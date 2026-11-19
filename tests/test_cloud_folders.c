@@ -66,6 +66,12 @@ int main(void)
     CHECK(gaudit_cloud_dropbox_paths("{\"personal\": {\"path\": \"/home/u/\\u0044ropbox\"}}", out, 4) == 0);
     CHECK(gaudit_cloud_dropbox_paths("{\"personal\": {\"path\": \"relative\"}}", out, 4) == 0);
 
+    /* A file in /proc says its size is 0 and has text all the same: read to
+     * its end (the mount list is such a file). The test's own status. */
+    char *proc = gaudit_cloud_read_text("/proc/self/status");
+    CHECK(proc != NULL && strstr(proc, "Name:") != NULL);
+    free(proc);
+
     if (mkdtemp(dir) == NULL)
         return 1;
     char home[1024], root[1024], mounts[1024], text[8192];

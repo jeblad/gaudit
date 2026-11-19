@@ -106,7 +106,7 @@ static const char *gathering_name(size_t i)
     return i < sizeof gathering_seen / sizeof gathering_seen[0] ? gathering_seen[i] : NULL;
 }
 
-static char *read_text(const char *path)
+char *gaudit_cloud_read_text(const char *path)
 {
     int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOCTTY);
     if (fd < 0)
@@ -116,10 +116,27 @@ static char *read_text(const char *path)
         close(fd);
         return NULL;
     }
-    char *buf = malloc((size_t)st.st_size + 1);
-    size_t got = 0;
-    while (buf != NULL && got < (size_t)st.st_size) {
-        ssize_t n = read(fd, buf + got, (size_t)st.st_size - got);
+    /* Read to the end, whatever size it gives: a file in /proc (the mount
+     * list) says 0 and has text all the same. At most MAX_FILE. */
+    size_t cap = (size_t)st.st_size + 1 > 4096 ? (size_t)st.st_size + 1 : 4096, got = 0;
+    char *buf = malloc(cap);
+    while (buf != NULL) {
+        if (got + 1 >= cap) {
+            if (cap > MAX_FILE) {
+                free(buf);
+                buf = NULL;  /* too large: not read at all, never cut */
+                break;
+            }
+            char *more = realloc(buf, cap * 2);
+            if (more == NULL) {
+                free(buf);
+                buf = NULL;
+                break;
+            }
+            buf = more;
+            cap *= 2;
+        }
+        ssize_t n = read(fd, buf + got, cap - 1 - got);
         if (n < 0 && errno == EINTR)
             continue;
         if (n <= 0)
@@ -130,6 +147,11 @@ static char *read_text(const char *path)
     if (buf != NULL)
         buf[got] = '\0';
     return buf;
+}
+
+static char *read_text(const char *path)
+{
+    return gaudit_cloud_read_text(path);
 }
 
 static int is_dir(const char *path)

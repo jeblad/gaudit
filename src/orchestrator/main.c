@@ -904,7 +904,7 @@ int main(int argc, char *argv[])
                                             (size_t)(argc - 3));
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
-    if ((argc == 3 || argc == 5) && strcmp(argv[1], "cloud") == 0)
+    if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
         return gaudit_cloud_mode(argc, argv);
     if (argc == 2 && strcmp(argv[1], "packages") == 0)
         return list_packages();
@@ -923,6 +923,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

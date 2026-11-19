@@ -74,6 +74,11 @@ int gaudit_cloud_find(const gaudit_cloud_where *where, gaudit_cloud_findings *ou
  * tests. */
 unsigned gaudit_cloud_dropbox_paths(const char *json, char out[][512], unsigned max);
 
+/* A text file read whole, to its end whatever size it gives (a file in
+ * /proc, such as the mount list, says 0), at most 1 MiB; NULL when it
+ * cannot be read or is larger. The caller frees it. For tests. */
+char *gaudit_cloud_read_text(const char *path);
+
 /* --- The gathering folder's name, and the words for the two disks -------------
  *
  * Named in the language the user's folders were named in at the first

@@ -34,10 +34,27 @@ static unsigned char *read_file(const char *path, size_t *len)
         close(fd);
         return NULL;
     }
-    unsigned char *buf = malloc((size_t)st.st_size + 1);
-    size_t got = 0;
-    while (buf != NULL && got < (size_t)st.st_size) {
-        ssize_t n = read(fd, buf + got, (size_t)st.st_size - got);
+    /* Read to the end, whatever size it gives: a file in /proc (a
+     * process's status) says 0 and has text all the same. At most MAX_FILE. */
+    size_t cap = (size_t)st.st_size + 1 > 4096 ? (size_t)st.st_size + 1 : 4096, got = 0;
+    unsigned char *buf = malloc(cap);
+    while (buf != NULL) {
+        if (got + 1 >= cap) {
+            if (cap > MAX_FILE) {
+                free(buf);
+                buf = NULL;  /* too large: not read at all, never cut */
+                break;
+            }
+            unsigned char *more = realloc(buf, cap * 2);
+            if (more == NULL) {
+                free(buf);
+                buf = NULL;
+                break;
+            }
+            buf = more;
+            cap *= 2;
+        }
+        ssize_t n = read(fd, buf + got, cap - 1 - got);
         if (n < 0 && errno == EINTR)
             continue;
         if (n <= 0)

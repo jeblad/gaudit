@@ -230,6 +230,45 @@ int main(void)
     CHECK(gaudit_public_remove_empty(dir, "Nowhere") == -1);
     CHECK(gaudit_public_remove_empty(dir, "Delat") == 0);  /* empty: removed */
 
+    /* The language the folders are named in, from their names: all three
+     * agreeing, whatever user-dirs.locale says; mixed says nothing; a name
+     * of the user's own is left out. */
+    {
+        unsigned char nbmo[1024];
+        const char *nbp[] = { "", "Content-Type: text/plain; charset=UTF-8\n",
+                              "Documents", "Dokumenter", "Downloads", "Nedlastinger",
+                              "Public", "Offentlig" };
+        size_t nblen = make_mo(nbmo, nbp, 4);
+        char nbdir[1100];
+        snprintf(nbdir, sizeof nbdir, "%s/loc2", dir);
+        mkdir(nbdir, 0755);
+        snprintf(p, sizeof p, "%s/nb", nbdir);
+        mkdir(p, 0755);
+        snprintf(p, sizeof p, "%s/nb/LC_MESSAGES", nbdir);
+        mkdir(p, 0755);
+        snprintf(p, sizeof p, "%s/nb/LC_MESSAGES/xdg-user-dirs.mo", nbdir);
+        put(p, nbmo, nblen);
+        const char *ld2[] = { nbdir, NULL };
+        gaudit_public_where lw = { .home = dir, .user_dirs = dirs_file, .user_locale = locale_file,
+                                   .locale_dirs = ld2 };
+        char lang[32];
+        const char *en = "XDG_DOWNLOAD_DIR=\"$HOME/Downloads\"\nXDG_DOCUMENTS_DIR=\"$HOME/Documents\"\n"
+                         "XDG_PUBLICSHARE_DIR=\"$HOME/Public\"\n";
+        put(dirs_file, en, strlen(en));   /* user-dirs.locale says nb_NO */
+        CHECK(gaudit_user_dirs_language(&lw, lang, sizeof lang) == 3 && strcmp(lang, "en") == 0);
+        const char *nb = "XDG_DOWNLOAD_DIR=\"$HOME/Nedlastinger\"\nXDG_DOCUMENTS_DIR=\"$HOME/Dokumenter\"\n"
+                         "XDG_PUBLICSHARE_DIR=\"$HOME/Offentlig\"\n";
+        put(dirs_file, nb, strlen(nb));
+        CHECK(gaudit_user_dirs_language(&lw, lang, sizeof lang) == 3 && strcmp(lang, "nb") == 0);
+        const char *mixed = "XDG_DOWNLOAD_DIR=\"$HOME/Downloads\"\nXDG_PUBLICSHARE_DIR=\"$HOME/Offentlig\"\n";
+        put(dirs_file, mixed, strlen(mixed));
+        CHECK(gaudit_user_dirs_language(&lw, lang, sizeof lang) == 2 && lang[0] == '\0');
+        const char *own = "XDG_DOWNLOAD_DIR=\"$HOME/Downloads\"\nXDG_PUBLICSHARE_DIR=\"$HOME/Delt\"\n"
+                          "XDG_DOCUMENTS_DIR=\"/srv/docs\"\n";
+        put(dirs_file, own, strlen(own));
+        CHECK(gaudit_user_dirs_language(&lw, lang, sizeof lang) == 1 && strcmp(lang, "en") == 0);
+    }
+
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

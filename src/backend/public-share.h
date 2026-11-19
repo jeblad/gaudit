@@ -156,3 +156,18 @@ int gaudit_mo_lookup(const unsigned char *data, size_t len, const char *msgid, c
  * against home into out. Exposed for tests. */
 gaudit_public_config gaudit_public_parse_user_dirs(const char *text, const char *home, char *out,
                                                    size_t out_len);
+
+/* The same for any key ("XDG_DOWNLOAD_DIR"). */
+gaudit_public_config gaudit_user_dirs_parse_key(const char *text, const char *home,
+                                                const char *key, char *out, size_t out_len);
+
+/* The language the user's folders are actually named in (John,
+ * 2026-11-20), told from their names on the disk, since user-dirs.locale
+ * may say another: a folder renamed in one language can stay when the
+ * language changes and the user says no to new names. Public, Downloads
+ * and Documents, as user-dirs.dirs gives them straight in the home folder,
+ * each named as English or as an installed xdg-user-dirs catalog
+ * translates it; out gets the language code ("en", "nb") when every one
+ * that can be told agrees, "" otherwise (a name of the user's own tells
+ * nothing). Returns how many could be told. */
+unsigned gaudit_user_dirs_language(const gaudit_public_where *where, char *out, size_t out_len);

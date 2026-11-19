@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "cloud-folders.h"
+#include "public-share.h"
 #include "cloud.h"
 #include "gaudit-cloud.h"
 #include "gaudit-orchestrator.h"
@@ -60,7 +61,10 @@ typedef struct {
      * when the page is made (cloud-folders.h), so what is shown and what is
      * written are the same. */
     char gathering[64];
-    const gaudit_cloud_language *lang;
+    gboolean gathering_there;           /* it is there already: kept whatever its language */
+    const gaudit_cloud_language *lang;  /* for the service chosen */
+    const gaudit_cloud_language *base;  /* user-dirs.locale's */
+    char dirs_lang[32];                 /* the user's folders' language, "" not known */
     /* What the user chose: the private disk, the shareable one, or both
      * (John, 2026-11-19). adding: the private one is there already, and
      * the shareable one is added beside it. */
@@ -278,6 +282,7 @@ static void step_model(Setup *s);
 static void step_rclone_config(Setup *s);
 static void step_token(Setup *s);
 static void step_login_way(Setup *s);
+static void choose_language(Setup *s);
 
 /* --- Looking again ---------------------------------------------------------- */
 
@@ -444,10 +449,10 @@ static void step_mount(Setup *s)
     int n = disks_of(s, disks);
     /* Translators: %s is the folder the cloud folders are gathered in, e.g. "Cloud". */
     g_autofree char *intro = g_strdup_printf(
-        n == 1 ? P_("Last, make a folder for it under ~/%s, where the cloud folders are gathered, "
-                    "and mount it there. Run these in a terminal:")
-               : P_("Last, make two folders for it under ~/%s, where the cloud folders are "
-                    "gathered, and mount one disk in each. Run these in a terminal:"),
+        n == 1 ? P_("Make a folder for it under ~/%s, where the cloud folders are gathered, and "
+                    "mount it there. Run these in a terminal:")
+               : P_("Make two folders for it under ~/%s, where the cloud folders are gathered, "
+                    "and mount one disk in each. Run these in a terminal:"),
         s->gathering);
     say(s, intro);
     for (int i = 0; i < n; i++) {
@@ -929,6 +934,7 @@ static void on_service_chosen(GtkButton *b, gpointer data)
             pick = 0;
         s->service = s->offered[pick];
         gtk_widget_set_sensitive(s->dropdown, FALSE);
+        choose_language(s);
         if (s->service < N_SERVICES && s->addable[pick]) {
             /* The private disk mounts at login already: the shareable one beside it. */
             g_strlcpy(s->remote, s->found_remote[pick], sizeof s->remote);
@@ -977,6 +983,33 @@ static void on_service_chosen(GtkButton *b, gpointer data)
     step_installed(s);
 }
 
+/* The language the folders are actually named in (John, 2026-11-20): the
+ * disks of the service chosen (its rclone-<id>-*.service units in the
+ * latest collection), then the names of the user's own folders (Public,
+ * Downloads, Documents), then user-dirs.locale (what gaudit_cloud_choose
+ * gave, kept in base). Other services' disks do not count: they may have
+ * been named in another language. With no gathering folder there yet, it
+ * is named in that language too. */
+static void choose_language(Setup *s)
+{
+    const GauditTaskInfo *task = gaudit_task_by_id("core.cloud");
+    GPtrArray *lines = task != NULL ? gaudit_cache_lines(task, NULL) : NULL;
+    g_autoptr(GPtrArray) disks = g_ptr_array_new_with_free_func(g_free);
+    g_autofree char *prefix = s->service < N_SERVICES
+        ? g_strdup_printf("rclone-%s-", services[s->service].id) : NULL;
+    for (guint i = 0; prefix != NULL && lines != NULL && i < lines->len; i++) {
+        gaudit_cloud_unit_line u;
+        if (gaudit_cloud_parse_unit(g_ptr_array_index(lines, i), &u) == 3
+            && g_str_has_prefix(u.file, prefix))
+            g_ptr_array_add(disks, g_strdup(u.path));
+    }
+    const gaudit_cloud_language *l = gaudit_cloud_language_in_use(
+        (const char *const *)disks->pdata, disks->len, s->dirs_lang, s->base);
+    s->lang = l;
+    if (!s->gathering_there)
+        g_strlcpy(s->gathering, l->gathering, sizeof s->gathering);
+}
+
 AdwNavigationPage *gaudit_cloud_setup_page(void)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
@@ -998,9 +1031,16 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
     g_object_add_weak_pointer(G_OBJECT(box), (gpointer *)&s->box);
     set_last(s, anchor);
     g_object_set_data_full(G_OBJECT(page), "gaudit-rclone-setup", s, setup_unref);
-    gaudit_cloud_choose(g_get_home_dir(), s->gathering, sizeof s->gathering, &s->lang);
+    gaudit_cloud_choose(g_get_home_dir(), s->gathering, sizeof s->gathering, &s->base);
+    s->lang = s->base;
     if (!gaudit_cloud_plain_folder(s->gathering))
         g_strlcpy(s->gathering, s->lang->gathering, sizeof s->gathering);
+    g_autofree char *gathering_path = g_build_filename(g_get_home_dir(), s->gathering, NULL);
+    s->gathering_there = g_file_test(gathering_path, G_FILE_TEST_IS_DIR);
+    gaudit_public_where w = { .home = g_get_home_dir() };
+    gaudit_user_dirs_language(&w, s->dirs_lang, sizeof s->dirs_lang);
+    s->service = G_MAXUINT;   /* none chosen yet */
+    choose_language(s);
 
     /* Not those rclone already reaches (from the latest collection). */
     const GauditTaskInfo *task = gaudit_task_by_id("core.cloud");

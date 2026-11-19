@@ -122,7 +122,15 @@ int gaudit_mo_lookup(const unsigned char *d, size_t len, const char *msgid, char
 gaudit_public_config gaudit_public_parse_user_dirs(const char *text, const char *home, char *out,
                                                    size_t out_len)
 {
-    static const char key[] = "XDG_PUBLICSHARE_DIR=";
+    return gaudit_user_dirs_parse_key(text, home, "XDG_PUBLICSHARE_DIR", out, out_len);
+}
+
+gaudit_public_config gaudit_user_dirs_parse_key(const char *text, const char *home,
+                                                const char *name, char *out, size_t out_len)
+{
+    char key[64];
+    if (snprintf(key, sizeof key, "%s=", name) >= (int)sizeof key)
+        return GAUDIT_PUBLIC_CONFIG_UNKNOWN;
     gaudit_public_config result = GAUDIT_PUBLIC_CONFIG_NONE;
     out[0] = '\0';
     for (const char *line = text; line != NULL && *line != '\0';) {
@@ -131,9 +139,9 @@ gaudit_public_config gaudit_public_parse_user_dirs(const char *text, const char 
         const char *p = line;
         while (p < line + ll && (*p == ' ' || *p == '\t'))
             p++;
-        if (p < line + ll && *p != '#' && strncmp(p, key, sizeof key - 1) == 0) {
+        if (p < line + ll && *p != '#' && strncmp(p, key, strlen(key)) == 0) {
             /* The last definition counts, as in a shell. */
-            p += sizeof key - 1;
+            p += strlen(key);
             char value[512];
             size_t v = 0;
             int ok = p < line + ll && *p == '"', closed = 0, dollar_home = 0;
@@ -784,4 +792,112 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
     if (where->publicshare != NULL && where->publicshare[0] == '/')
         read_gnome_user_share(where->proc != NULL ? where->proc : "/proc", where->uid,
                               where->publicshare, out);
+}
+
+/* --- The language the folders are named in -------------------------------------- */
+
+/* The languages a folder's name can be: English when it is the English
+ * name, and each installed catalog that translates one of msgids to it.
+ * At most max codes into langs; how many. */
+static unsigned name_languages(const char *name, const char *const *msgids,
+                               const char *const *dirs, char langs[][32], unsigned max)
+{
+    unsigned n = 0;
+    for (const char *const *m = msgids; *m != NULL && n == 0; m++)
+        if (strcmp(name, *m) == 0)
+            snprintf(langs[n++], 32, "en");
+    for (const char *const *dir = dirs; *dir != NULL; dir++) {
+        DIR *d = opendir(*dir);
+        if (d == NULL)
+            continue;
+        struct dirent *de;
+        while ((de = readdir(d)) != NULL && n < max) {
+            if (!plain_lang(de->d_name) || strlen(de->d_name) >= 32)
+                continue;
+            char path[1024];
+            snprintf(path, sizeof path, "%s/%s/LC_MESSAGES/xdg-user-dirs.mo", *dir, de->d_name);
+            size_t len = 0;
+            unsigned char *mo = read_file(path, &len);
+            int match = 0;
+            for (const char *const *m = msgids; mo != NULL && *m != NULL && !match; m++) {
+                char t[256];
+                match = gaudit_mo_lookup(mo, len, *m, t, sizeof t) == 0 && strcmp(t, name) == 0;
+            }
+            free(mo);
+            int seen = 0;
+            for (unsigned k = 0; k < n && !seen; k++)
+                seen = strcmp(langs[k], de->d_name) == 0;
+            if (match && !seen)
+                snprintf(langs[n++], 32, "%.31s", de->d_name);
+        }
+        closedir(d);
+    }
+    return n;
+}
+
+unsigned gaudit_user_dirs_language(const gaudit_public_where *where, char *out, size_t out_len)
+{
+    out[0] = '\0';
+    if (where == NULL || where->home == NULL)
+        return 0;
+    static const char *const usual[] = { "/usr/share/locale", "/usr/share/locale-langpack", NULL };
+    const char *const *dirs = where->locale_dirs != NULL ? where->locale_dirs : usual;
+    char p[1024], locale[64] = "";
+    snprintf(p, sizeof p, "%s/.config/user-dirs.dirs", where->home);
+    size_t len = 0;
+    char *text = (char *)read_file(where->user_dirs != NULL ? where->user_dirs : p, &len);
+    if (text == NULL)
+        return 0;
+    snprintf(p, sizeof p, "%s/.config/user-dirs.locale", where->home);
+    first_line(where->user_locale != NULL ? where->user_locale : p, locale, sizeof locale);
+    /* The folders whose names were made in the language of the time:
+     * three, so that one renamed by hand does not decide alone. The msgids
+     * are the English names xdg-user-dirs translates. */
+    static const struct { const char *key; const char *msgids[3]; } folders[] = {
+        { "XDG_PUBLICSHARE_DIR", { "Public", NULL } },
+        { "XDG_DOWNLOAD_DIR", { "Downloads", "Download", NULL } },
+        { "XDG_DOCUMENTS_DIR", { "Documents", NULL } },
+    };
+    char common[16][32];
+    unsigned n_common = 0, told = 0;
+    size_t hl = strlen(where->home);
+    for (size_t f = 0; f < sizeof folders / sizeof folders[0]; f++) {
+        char path[1024];
+        if (gaudit_user_dirs_parse_key(text, where->home, folders[f].key, path, sizeof path)
+                != GAUDIT_PUBLIC_CONFIG_SET
+            || strncmp(path, where->home, hl) != 0 || path[hl] != '/'
+            || strchr(path + hl + 1, '/') != NULL)
+            continue;  /* not a folder straight in the home folder: says nothing */
+        char langs[16][32];
+        unsigned n = name_languages(path + hl + 1, folders[f].msgids, dirs, langs, 16);
+        if (n == 0)
+            continue;  /* a name of the user's own */
+        if (told++ == 0) {
+            memcpy(common, langs, sizeof langs[0] * n);
+            n_common = n;
+            continue;
+        }
+        unsigned kept = 0;
+        for (unsigned i = 0; i < n_common; i++)
+            for (unsigned k = 0; k < n; k++)
+                if (strcmp(common[i], langs[k]) == 0) {
+                    memmove(common[kept++], common[i], 32);
+                    break;
+                }
+        n_common = kept;
+    }
+    free(text);
+    if (told == 0 || n_common == 0)
+        return told;
+    /* Several languages give the same names (French has Public, Documents
+     * too): user-dirs.locale's, if among them, then English, then the first. */
+    const char *pick = common[0];
+    for (unsigned i = 0; i < n_common; i++)
+        if (strcmp(common[i], "en") == 0)
+            pick = common[i];
+    for (unsigned i = 0; i < n_common; i++)
+        if (locale[0] != '\0' && lang_matches(common[i], locale))
+            pick = common[i];
+    snprintf(out, out_len, "%s", pick);
+    return told;
 }

@@ -98,6 +98,16 @@ const gaudit_cloud_language *gaudit_cloud_language_for(const char *locale);
 /* The language by its code ("nb"), NULL for one not in the table. */
 const gaudit_cloud_language *gaudit_cloud_language_by_code(const char *lang);
 
+/* The language the folders are actually named in (John, 2026-11-20), from
+ * what is on the disk, since user-dirs.locale may say another: the words of
+ * a disk already there (a name ending in " (private)", " (delt mappe)");
+ * else dirs_lang, the language the user's own folders are named in
+ * (gaudit_user_dirs_language: Public, Downloads, Documents; "" not known);
+ * else fallback. Any argument may be NULL. */
+const gaudit_cloud_language *gaudit_cloud_language_in_use(const char *const *disk_names,
+                                                          size_t n_disks, const char *dirs_lang,
+                                                          const gaudit_cloud_language *fallback);
+
 /* 1 when name is a gathering folder's name the program knows: every
  * language's, and those seen before (SkyTjenester). */
 int gaudit_cloud_gathering_known(const char *name);

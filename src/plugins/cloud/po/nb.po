@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 23:43+0100\n"
+"POT-Creation-Date: 2026-11-20 00:10+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -97,20 +97,20 @@ msgstr ""
 #: src/plugins/cloud/gaudit-cloud.c:447
 #, c-format
 msgid ""
-"Last, make a folder for it under ~/%s, where the cloud folders are gathered, "
-"and mount it there. Run these in a terminal:"
+"Make a folder for it under ~/%s, where the cloud folders are gathered, and "
+"mount it there. Run these in a terminal:"
 msgstr ""
-"Til slutt lager du en mappe for den under ~/%s, der skymappene samles, og "
-"monterer den der. Kjør disse i en terminal:"
+"Lag en mappe for den under ~/%s, der skymappene samles, og monter den der. "
+"Kjør disse i en terminal:"
 
 #: src/plugins/cloud/gaudit-cloud.c:449
 #, c-format
 msgid ""
-"Last, make two folders for it under ~/%s, where the cloud folders are "
-"gathered, and mount one disk in each. Run these in a terminal:"
+"Make two folders for it under ~/%s, where the cloud folders are gathered, "
+"and mount one disk in each. Run these in a terminal:"
 msgstr ""
-"Til slutt lager du to mapper for den under ~/%s, der skymappene samles, og "
-"monterer én disk i hver. Kjør disse i en terminal:"
+"Lag to mapper for den under ~/%s, der skymappene samles, og monter én disk i "
+"hver. Kjør disse i en terminal:"
 
 #
 #

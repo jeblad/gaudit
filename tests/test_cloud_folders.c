@@ -165,6 +165,19 @@ int main(void)
         failures++;
     gaudit_cloud_choose(home, g, sizeof g, &lang);   /* one there: that one */
     CHECK(strcmp(g, "Cloud") == 0 && strcmp(lang->lang, "nb") == 0);
+    /* The language on the disk wins over user-dirs.locale: a disk's words
+     * first, then the language the user's folders are named in. */
+    const gaudit_cloud_language *nb = gaudit_cloud_language_by_code("nb");
+    const char *disks[] = { "~/Cloud/Dropbox (private)" };
+    CHECK(strcmp(gaudit_cloud_language_in_use(disks, 1, "nb", nb)->lang, "en") == 0);
+    const char *disks_sv[] = { "/h/Molntjänster/Dropbox (delad mapp)" };
+    CHECK(strcmp(gaudit_cloud_language_in_use(disks_sv, 1, NULL, nb)->lang, "sv") == 0);
+    CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "en", nb)->lang, "en") == 0);
+    CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "nn_NO", nb)->lang, "nn") == 0);
+    CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "", nb)->lang, "nb") == 0);
+    CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "de", nb)->lang, "en") == 0);
+    const char *plain_names[] = { "~/Cloud/Jottacloud" };
+    CHECK(gaudit_cloud_language_in_use(plain_names, 1, NULL, nb) == nb);
 
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

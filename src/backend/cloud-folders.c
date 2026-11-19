@@ -54,6 +54,38 @@ const gaudit_cloud_language *gaudit_cloud_language_for(const char *locale)
     return l != NULL ? l : &gaudit_cloud_languages[0];
 }
 
+/* name ends in " (word)". */
+static int ends_with_word(const char *name, const char *word)
+{
+    size_t n = strlen(name), w = strlen(word);
+    return n > w + 3 && name[n - 1] == ')' && strncmp(name + n - w - 1, word, w) == 0
+           && name[n - w - 2] == '(' && name[n - w - 3] == ' ';
+}
+
+const gaudit_cloud_language *gaudit_cloud_language_in_use(const char *const *disk_names,
+                                                          size_t n_disks, const char *dirs_lang,
+                                                          const gaudit_cloud_language *fallback)
+{
+    for (size_t d = 0; disk_names != NULL && d < n_disks; d++) {
+        const char *base = disk_names[d] != NULL ? strrchr(disk_names[d], '/') : NULL;
+        base = base != NULL ? base + 1 : disk_names[d];
+        for (unsigned i = 0; base != NULL && i < gaudit_cloud_languages_count; i++)
+            if (ends_with_word(base, gaudit_cloud_languages[i].private_word)
+                || ends_with_word(base, gaudit_cloud_languages[i].shared_word))
+                return &gaudit_cloud_languages[i];
+    }
+    if (dirs_lang != NULL && dirs_lang[0] != '\0') {
+        char code[8] = "";
+        size_t n = strcspn(dirs_lang, "_.@");
+        if (n > 0 && n < sizeof code) {
+            memcpy(code, dirs_lang, n);
+            /* A language not in the table says only "not ours": English. */
+            return gaudit_cloud_language_for(code);
+        }
+    }
+    return fallback != NULL ? fallback : &gaudit_cloud_languages[0];
+}
+
 int gaudit_cloud_gathering_known(const char *name)
 {
     for (unsigned i = 0; name != NULL && i < gaudit_cloud_languages_count; i++)

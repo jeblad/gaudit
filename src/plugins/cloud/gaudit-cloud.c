@@ -504,6 +504,11 @@ static void step_mount(Setup *s)
                   "the encrypted folder, are not shown here, and the provider can read them. "
                   "The report can look for them, when you ask."));
     }
+    if (s->model & MODEL_PRIVATE)
+        say(s, P_("The service's own sharing, a link or a shared folder on its website, still "
+                  "works on what is on the private disk, but what it shares is encrypted: names "
+                  "and contents are unreadable to anyone without the passwords. To share a file "
+                  "with others, put it on the shareable disk."));
     if (n == 2 || s->adding)
         say(s, P_("To make a file private, move it from the shareable disk to the private one "
                   "in the file manager. It is then encrypted, and deleted from the shareable "

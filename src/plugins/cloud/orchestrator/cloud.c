@@ -120,6 +120,7 @@ int gaudit_cloud_collect(const char *home, const char *mounts, const char *root,
         shown(home, f->path, l.path, sizeof l.path);
         snprintf(l.name, sizeof l.name, "%s", f->name);
         snprintf(l.via, sizeof l.via, "%s", f->via);
+        snprintf(l.disk, sizeof l.disk, "%s", f->disk);
         if (gaudit_cloud_format_folder(&l, buf, sizeof buf) == 0 && fputs(buf, out) >= 0)
             count++;
     }

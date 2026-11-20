@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 01:02+0100\n"
+"POT-Creation-Date: 2026-11-20 01:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -744,331 +744,331 @@ msgid ""
 "button. No name is kept but those that look like secrets."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:116
+#: src/plugins/cloud/rules/report.scm:117
 msgid "under the law of the USA"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:117
+#: src/plugins/cloud/rules/report.scm:118
 msgid "under Swiss law"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:118
+#: src/plugins/cloud/rules/report.scm:119
 msgid "under Norwegian law"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:119
+#: src/plugins/cloud/rules/report.scm:120
 msgid "under the law of New Zealand"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:120
+#: src/plugins/cloud/rules/report.scm:121
 msgid "under the law where its server is"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:123
+#: src/plugins/cloud/rules/report.scm:133
 msgid "contents and names encrypted before they leave the computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:124
+#: src/plugins/cloud/rules/report.scm:134
 msgid "encrypted before it leaves the computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:125
+#: src/plugins/cloud/rules/report.scm:135
 msgid "the provider can read it unless a folder is set to be encrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:126
+#: src/plugins/cloud/rules/report.scm:136
 msgid "the provider can read it, except in a paid encrypted folder"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:127
-#: src/plugins/cloud/rules/report.scm:371
+#: src/plugins/cloud/rules/report.scm:137
+#: src/plugins/cloud/rules/report.scm:394
 msgid "the provider can read it"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:128
+#: src/plugins/cloud/rules/report.scm:138
 msgid "whether the provider can read it is not known"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:133
+#: src/plugins/cloud/rules/report.scm:143
 msgid "{path}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:134
+#: src/plugins/cloud/rules/report.scm:144
 msgid "probably {path}, its usual folder"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:135
+#: src/plugins/cloud/rules/report.scm:145
 msgid "mounted at {path}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:136
+#: src/plugins/cloud/rules/report.scm:146
 msgid "set up as {name}, without a folder of its own"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:137
+#: src/plugins/cloud/rules/report.scm:147
 msgid "installed; where its folder is cannot be seen"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:159
+#: src/plugins/cloud/rules/report.scm:169
 msgid "{service} through {client}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:167
+#: src/plugins/cloud/rules/report.scm:177
 msgid "{where} · where its login is made, and who keeps it, is not documented"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:169
+#: src/plugins/cloud/rules/report.scm:179
 msgid "{where} · {encryption} · {law}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:250
+#: src/plugins/cloud/rules/report.scm:271
 msgid "Unencrypted files at {service} are not looked for"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:251
+#: src/plugins/cloud/rules/report.scm:272
 msgid "Everything at {service} is under the encryption"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:253
+#: src/plugins/cloud/rules/report.scm:274
 msgid "Whether {service} has unencrypted files could not be found out"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:255
+#: src/plugins/cloud/rules/report.scm:276
 msgid "More than {n} files and folders at {service} are not encrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:258
+#: src/plugins/cloud/rules/report.scm:279
 msgid "{n} file or folder at {service} is not encrypted"
 msgid_plural "{n} files and folders at {service} are not encrypted"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:261
+#: src/plugins/cloud/rules/report.scm:282
 msgid "Everything at {service} is in the encrypted folder"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:271
+#: src/plugins/cloud/rules/report.scm:292
 msgid ""
 "Only the private disk is set up here · looking asks the service, so it is "
 "done only when you ask"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:273
+#: src/plugins/cloud/rules/report.scm:294
 msgid "Files that are not encrypted cannot be told apart from here"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:275
-#: src/plugins/cloud/rules/report.scm:417
+#: src/plugins/cloud/rules/report.scm:296
+#: src/plugins/cloud/rules/report.scm:453
 msgid "The service did not answer, or rclone could not reach it"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:276
+#: src/plugins/cloud/rules/report.scm:297
 msgid "The provider sees only that encrypted files are there"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:278
+#: src/plugins/cloud/rules/report.scm:299
 msgid ""
 "The provider can read them · move what is to be private to the private disk"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:280
+#: src/plugins/cloud/rules/report.scm:301
 msgid ""
 "The provider can read them · set up the shareable disk, to share them or to "
 "move them to the private one"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:316
+#: src/plugins/cloud/rules/report.scm:339
 msgid "SSH private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:317
+#: src/plugins/cloud/rules/report.scm:340
 msgid "probably an SSH private key, by its name"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:318
+#: src/plugins/cloud/rules/report.scm:341
 msgid "Private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:319
+#: src/plugins/cloud/rules/report.scm:342
 msgid "probably a key, by its name"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:320
+#: src/plugins/cloud/rules/report.scm:343
 msgid "PGP private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:321
+#: src/plugins/cloud/rules/report.scm:344
 msgid "PuTTY private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:322
+#: src/plugins/cloud/rules/report.scm:345
 msgid "GnuPG private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:323
+#: src/plugins/cloud/rules/report.scm:346
 msgid "Old GnuPG secret keyring"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:324
+#: src/plugins/cloud/rules/report.scm:347
 msgid "Certificate with private key"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:325
+#: src/plugins/cloud/rules/report.scm:348
 msgid "Java keystore"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:326
+#: src/plugins/cloud/rules/report.scm:349
 msgid "KeePass password database"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:327
+#: src/plugins/cloud/rules/report.scm:350
 msgid "Password store entry"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:328
+#: src/plugins/cloud/rules/report.scm:351
 msgid "GNOME keyring"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:329
+#: src/plugins/cloud/rules/report.scm:352
 msgid "KDE wallet"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:330
+#: src/plugins/cloud/rules/report.scm:353
 msgid "Saved browser passwords"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:331
+#: src/plugins/cloud/rules/report.scm:354
 msgid "Cryptocurrency wallet"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:332
+#: src/plugins/cloud/rules/report.scm:355
 msgid "Stored logins (.netrc)"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:333
+#: src/plugins/cloud/rules/report.scm:356
 msgid "PostgreSQL passwords"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:334
+#: src/plugins/cloud/rules/report.scm:357
 msgid "MySQL login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:335
+#: src/plugins/cloud/rules/report.scm:358
 msgid "Git passwords"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:336
+#: src/plugins/cloud/rules/report.scm:359
 msgid "AWS keys"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:337
+#: src/plugins/cloud/rules/report.scm:360
 msgid "Kubernetes credentials"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:338
+#: src/plugins/cloud/rules/report.scm:361
 msgid "Docker logins"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:339
+#: src/plugins/cloud/rules/report.scm:362
 msgid "GitHub login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:340
+#: src/plugins/cloud/rules/report.scm:363
 msgid "Cloud storage logins (rclone)"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:344
+#: src/plugins/cloud/rules/report.scm:367
 msgid "Looks like a secret"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:363
+#: src/plugins/cloud/rules/report.scm:386
 msgid "{service}: {path}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:367
+#: src/plugins/cloud/rules/report.scm:390
 msgid "{kind} · {why}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:370
+#: src/plugins/cloud/rules/report.scm:393
 msgid "encrypted with its own password; move it to the private disk"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:372
+#: src/plugins/cloud/rules/report.scm:395
 msgid "whether the provider can read it is not clear"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:413
+#: src/plugins/cloud/rules/report.scm:449
 msgid "Names at {service} are not looked at for secrets"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:414
+#: src/plugins/cloud/rules/report.scm:450
 msgid "Looking asks the service, so it is done only when you ask"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:416
+#: src/plugins/cloud/rules/report.scm:452
 msgid "Whether names at {service} look like secrets could not be found out"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:420
-#: src/plugins/cloud/rules/report.scm:426
+#: src/plugins/cloud/rules/report.scm:456
+#: src/plugins/cloud/rules/report.scm:462
 msgid "{n} name at {service} looks like a secret"
 msgid_plural "{n} names at {service} look like secrets"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:423
+#: src/plugins/cloud/rules/report.scm:459
 msgid "The look stopped after {n} names, so not all were seen"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:429
+#: src/plugins/cloud/rules/report.scm:465
 msgid "Of {n} name looked at, outside the encrypted folder"
 msgid_plural "Of {n} names looked at, outside the encrypted folder"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:433
+#: src/plugins/cloud/rules/report.scm:469
 msgid "No names at {service} look like secrets"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:434
+#: src/plugins/cloud/rules/report.scm:470
 msgid "{n} name looked at, outside the encrypted folder"
 msgid_plural "{n} names looked at, outside the encrypted folder"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:475
+#: src/plugins/cloud/rules/report.scm:513
 msgid "Cloud services could not be looked for"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:476
+#: src/plugins/cloud/rules/report.scm:514
 msgid "Nothing is known about the cloud services on this computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:482
+#: src/plugins/cloud/rules/report.scm:520
 msgid "{n} cloud program logs in in a way that is not documented"
 msgid_plural "{n} cloud programs log in in a way that is not documented"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:486
+#: src/plugins/cloud/rules/report.scm:524
 msgid "{n} cloud service where the provider can read your files"
 msgid_plural "{n} cloud services where the provider can read your files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:489
-#: src/plugins/cloud/rules/report.scm:530
+#: src/plugins/cloud/rules/report.scm:527
+#: src/plugins/cloud/rules/report.scm:568
 msgid "No cloud services found"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:490
-#: src/plugins/cloud/rules/report.scm:531
+#: src/plugins/cloud/rules/report.scm:528
+#: src/plugins/cloud/rules/report.scm:569
 msgid "{n} cloud service found"
 msgid_plural "{n} cloud services found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:493
+#: src/plugins/cloud/rules/report.scm:531
 msgid ""
 "What is in a cloud folder leaves the computer and is kept by someone else. "
 "Best is when it is encrypted before it leaves, so the provider cannot read "
@@ -1076,97 +1076,105 @@ msgid ""
 "open and that the system keeps up to date."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:498
-#: src/plugins/cloud/rules/report.scm:549
+#: src/plugins/cloud/rules/report.scm:536
+#: src/plugins/cloud/rules/report.scm:591
 msgid "{path} is not mounted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:499
+#: src/plugins/cloud/rules/report.scm:537
 msgid "What is put there now stays on this computer, unencrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:503
+#: src/plugins/cloud/rules/report.scm:541
 msgid "The provider can read them"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:507
+#: src/plugins/cloud/rules/report.scm:545
 msgid "{n} secret in a cloud folder the provider can read"
 msgid_plural "{n} secrets in cloud folders the provider can read"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:510
+#: src/plugins/cloud/rules/report.scm:548
 msgid "Move them out, or to the private disk"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:514
+#: src/plugins/cloud/rules/report.scm:552
 msgid "{n} secret in a cloud folder where it is unclear who can read it"
 msgid_plural ""
 "{n} secrets in cloud folders where it is unclear who can read them"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:517
+#: src/plugins/cloud/rules/report.scm:555
 msgid "Find out whether the folder is encrypted before it leaves"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:523
+#: src/plugins/cloud/rules/report.scm:561
 msgid "The provider can read what is sent there"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:524
+#: src/plugins/cloud/rules/report.scm:562
 msgid "Where its login is made, and who keeps it, is not documented"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:533
+#: src/plugins/cloud/rules/report.scm:571
 msgid "Nothing needs attention"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:535
+#: src/plugins/cloud/rules/report.scm:573
 msgid "Cloud Services on This Computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:536
+#: src/plugins/cloud/rules/report.scm:574
 msgid ""
 "Programs that keep a copy of your files in a cloud service, and what is "
 "known about each."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:542
+#: src/plugins/cloud/rules/report.scm:580
 msgid "Mounted at Login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:543
+#: src/plugins/cloud/rules/report.scm:581
 msgid "Services that mount a cloud folder each time you log in."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:550
+#: src/plugins/cloud/rules/report.scm:587
+msgid "{path} is switched off"
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:588
+msgid "Its service {file} does not mount it at login"
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:592
 msgid ""
 "Until it is, what is put there stays on this computer, unencrypted. Its "
 "service is {file}."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:553
+#: src/plugins/cloud/rules/report.scm:595
 msgid "{path} is mounted, but not at the next login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:554
+#: src/plugins/cloud/rules/report.scm:596
 msgid "Its service {file} is not switched on"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:557
+#: src/plugins/cloud/rules/report.scm:599
 msgid "{path} is mounted at each login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:558
+#: src/plugins/cloud/rules/report.scm:600
 msgid "By {file}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:562
+#: src/plugins/cloud/rules/report.scm:604
 msgid "Nothing mounts {service} at login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:566
+#: src/plugins/cloud/rules/report.scm:608
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1174,107 +1182,107 @@ msgid ""
 "login."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:568
+#: src/plugins/cloud/rules/report.scm:610
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
 "this computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:574
+#: src/plugins/cloud/rules/report.scm:616
 msgid "Files Not Encrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:575
+#: src/plugins/cloud/rules/report.scm:617
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
 "read. Looking for them asks the service, so it is done only when you ask, on "
 "its page."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:581
+#: src/plugins/cloud/rules/report.scm:623
 msgid "Secrets in Cloud Folders"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:582
+#: src/plugins/cloud/rules/report.scm:624
 msgid ""
 "Files that look like secrets, such as keys and stored logins, where a cloud "
 "service gets them. The folders kept on this computer are searched; at a "
 "service reached through rclone, only the names are looked at, when you ask."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:585
+#: src/plugins/cloud/rules/report.scm:627
 msgid "No secrets found in the cloud folders on this computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:586
+#: src/plugins/cloud/rules/report.scm:628
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:592
+#: src/plugins/cloud/rules/report.scm:634
 msgid ""
 "The cloud folders on this computer are searched for secrets in the full "
 "report, and on Home at the Thorough level."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:595
+#: src/plugins/cloud/rules/report.scm:637
 msgid ""
 "The search for secrets stopped at its limit in a large cloud folder, so not "
 "every file was looked at."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:598
+#: src/plugins/cloud/rules/report.scm:640
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:601
+#: src/plugins/cloud/rules/report.scm:643
 msgid ""
 "A file known by its name alone may not be what its name says: an id_ed25519 "
 "may be empty, and a .pem may hold only a certificate. Only its content can "
 "tell."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:605
+#: src/plugins/cloud/rules/report.scm:647
 msgid "Where the Cloud Folders Are"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:606
+#: src/plugins/cloud/rules/report.scm:648
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
 "see what leaves the computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:609
+#: src/plugins/cloud/rules/report.scm:651
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:612
+#: src/plugins/cloud/rules/report.scm:654
 msgid "One is enough; the others make it unclear where they belong"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:614
+#: src/plugins/cloud/rules/report.scm:656
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:617
+#: src/plugins/cloud/rules/report.scm:659
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:620
+#: src/plugins/cloud/rules/report.scm:662
 msgid ""
 "A cloud folder is moved in its own program's settings. Moved in the file "
 "manager, the program may take your files as deleted, and delete them from "
 "the service and every computer that syncs it."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:624
+#: src/plugins/cloud/rules/report.scm:666
 msgid ""
 "Encryption with rclone keeps what is in the files, and what they are called, "
 "private. The service still sees how large each file is, when it was changed "
@@ -1283,10 +1291,10 @@ msgid ""
 "there."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:627
+#: src/plugins/cloud/rules/report.scm:669
 msgid "rclone's settings are encrypted, so its setups were not read."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:630
+#: src/plugins/cloud/rules/report.scm:672
 msgid "There were more than could be listed."
 msgstr ""

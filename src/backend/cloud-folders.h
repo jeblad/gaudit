@@ -36,6 +36,10 @@ typedef struct {
     char via[128];      /* ... that crypt remote's name, "" for none */
     char under[128];    /* ... and the folder on this remote it keeps its files in
                            ("Encrypted"), "" when it is the remote's whole root */
+    char disk[8];       /* an rclone mount: "private" when what is mounted is the
+                           crypt remote, "plain" when it is the remote itself (each
+                           disk is judged for itself, John 2026-11-20); "" for
+                           anything else, an rclone remote not mounted too */
     int gathered;       /* the folder is under the gathering folder */
 } gaudit_cloud_finding;
 

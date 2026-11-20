@@ -4,9 +4,12 @@
  * side. Facts only; what they mean is the rule's.
  *
  *   (cloud-folder (client "...") (service "...") (how N) (path "...") (name "...")
- *                 (encrypted 0|1) (via "...") (gathered 0|1))              one per finding
+ *                 (encrypted 0|1) (via "...") (disk "") (gathered 0|1))   one per finding
  *
- * via: the name of the rclone crypt remote over it, "" for none.
+ * via: the name of the rclone crypt remote over it, "" for none; encrypted
+ * says the same, that a crypt remote is over it. disk: an rclone mount,
+ * "private" when the crypt remote is mounted, "plain" when the remote
+ * itself is (each disk judged for itself); "" otherwise.
  *   (cloud-end (count N) (more 0|1) (gathering "...") (gatherings N) (rclone-unreadable 0|1))  last
  *
  * how: 0 the client's settings name the folder, 1 its default folder is
@@ -29,6 +32,7 @@ typedef struct {
     char name[128];
     int encrypted, gathered;
     char via[128];
+    char disk[8];
 } gaudit_cloud_line;
 
 typedef struct {

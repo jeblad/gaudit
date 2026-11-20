@@ -21,6 +21,12 @@ static int plain_id(const char *s)
     return 1;
 }
 
+/* "", "plain" or "private". */
+static int plain_disk(const char *d)
+{
+    return d[0] == '\0' || strcmp(d, "plain") == 0 || strcmp(d, "private") == 0;
+}
+
 /* "", "~/..." or absolute. */
 static int plain_where(const char *s)
 {
@@ -33,13 +39,13 @@ int gaudit_cloud_format_folder(const gaudit_cloud_line *f, char *buf, size_t len
     if (!plain_id(f->client) || !plain_id(f->service) || f->how < 0 || f->how > 4
         || !plain_where(f->path) || gaudit_probe_quote(path, sizeof path, f->path) != 0
         || gaudit_probe_quote(name, sizeof name, f->name) != 0
-        || gaudit_probe_quote(via, sizeof via, f->via) != 0)
+        || gaudit_probe_quote(via, sizeof via, f->via) != 0 || !plain_disk(f->disk))
         return -1;
     int n = snprintf(buf, len,
                      "(cloud-folder (client \"%s\") (service \"%s\") (how %d) (path %s) (name %s)"
-                     " (encrypted %d) (via %s) (gathered %d))\n",
+                     " (encrypted %d) (via %s) (disk \"%s\") (gathered %d))\n",
                      f->client, f->service, f->how, path, name, f->encrypted ? 1 : 0, via,
-                     f->gathered ? 1 : 0);
+                     f->disk, f->gathered ? 1 : 0);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
@@ -77,10 +83,12 @@ int gaudit_cloud_parse_line(const char *line, gaudit_cloud_line *f, gaudit_cloud
         { .key = "name", .text = ff.name, .text_len = sizeof ff.name },
         { .key = "encrypted", .value = &enc, .max = 1 },
         { .key = "via", .text = ff.via, .text_len = sizeof ff.via },
+        { .key = "disk", .text = ff.disk, .text_len = sizeof ff.disk },
         { .key = "gathered", .value = &gath, .max = 1 },
     };
-    if (gaudit_sexpr_parse(copy, "cloud-folder", folder, 8) == 0) {
-        if (!plain_id(ff.client) || !plain_id(ff.service) || !plain_where(ff.path))
+    if (gaudit_sexpr_parse(copy, "cloud-folder", folder, 9) == 0) {
+        if (!plain_id(ff.client) || !plain_id(ff.service) || !plain_where(ff.path)
+            || !plain_disk(ff.disk))
             return -1;
         ff.how = (int)how;
         ff.encrypted = (int)enc;

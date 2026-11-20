@@ -7,7 +7,8 @@
 ;;   (input (system (host "...") (distro "...") (backend "..."))
 ;;          (level "quick"|"full")
 ;;          (collection (cloud-folder (client "...") (service "...") (how N) (path "...")
-;;                                    (name "...") (encrypted 0|1) (gathered 0|1)) ...
+;;                                    (name "...") (encrypted 0|1) (via "...") (disk "...")
+;;                                    (gathered 0|1)) ...
 ;;                      (cloud-unit (file "...") (path "...") (enabled 0|1) (mounted 0|1)) ...
 ;;                      (cloud-plain (remote "...") (status 0|1|2) (count N) (more 0|1)) ...
 ;;                      (cloud-secret (service "...") (remote "...") (path "...") (reason "...")
@@ -119,8 +120,17 @@
     ((nz) (msg (G_ "under the law of New Zealand")))
     (else (msg (G_ "under the law where its server is")))))
 
+;; Encrypted by rclone: what is mounted is the crypt remote (the private
+;; disk), or, for a setup not mounted, a crypt remote is over it. The
+;; remote mounted itself (the shareable disk) is not, whatever is over it:
+;; each disk is judged for itself (John, 2026-11-20).
+(define (rclone-encrypted? f)
+  (let ((disk (field f 'disk)))
+    (or (equal? disk "private")
+        (and (equal? disk "") (= (field f 'encrypted) 1)))))
+
 (define (encryption-text f kind)
-  (cond ((= (field f 'encrypted) 1) (msg (G_ "contents and names encrypted before they leave the computer")))
+  (cond ((rclone-encrypted? f) (msg (G_ "contents and names encrypted before they leave the computer")))
         ((eq? kind 'yes) (msg (G_ "encrypted before it leaves the computer")))
         ((eq? kind 'optional) (msg (G_ "the provider can read it unless a folder is set to be encrypted")))
         ((eq? kind 'paid) (msg (G_ "the provider can read it, except in a paid encrypted folder")))
@@ -139,7 +149,7 @@
 ;; --- Judging one finding ------------------------------------------------------
 
 (define (encrypted? f kind)
-  (or (= (field f 'encrypted) 1) (eq? kind 'yes)))
+  (or (rclone-encrypted? f) (eq? kind 'yes)))
 
 (define (verdict-of f)
   (let* ((s (service-of (field f 'service)))
@@ -240,8 +250,19 @@
         (else (has-unit? (cdr units) file))))
 
 ;; The shareable disk set up: the plain remote reachable from here too.
-(define (shareable? units f)
+(define (shareable-unit? units f)
   (has-unit? units (string-append "rclone-" (field f 'service) "-shared.service")))
+
+(define (shareable? items units f)
+  (or (shareable-unit? units f)
+      (let any ((is items))
+        (cond ((null? is) #f)
+              ((and (eq? (car (car is)) 'cloud-folder)
+                    (equal? (field (car is) 'client) "rclone")
+                    (equal? (field (car is) 'name) (field f 'name))
+                    (equal? (field (car is) 'disk) "plain"))
+               #t)
+              (else (any (cdr is)))))))
 
 (define (service-name f) (list 'text (list-ref (service-of (field f 'service)) 1)))
 
@@ -266,7 +287,7 @@
         ((and (= (field p 'status) 0) (> (field p 'count) 0)) 'warning)
         (else 'ok)))
 
-(define (plain-subtitle f p units)
+(define (plain-subtitle f p items units)
   (cond ((not p)
          (msg (G_ "Only the private disk is set up here · looking asks the service, so it is done only when you ask")))
         ((= (field p 'status) 2)
@@ -274,31 +295,33 @@
         ((= (field p 'status) 1)
          (msg (G_ "The service did not answer, or rclone could not reach it")))
         ((= (field p 'count) 0) (msg (G_ "The provider sees only that encrypted files are there")))
-        ((shareable? units f)
+        ((shareable? items units f)
          (msg (G_ "The provider can read them · move what is to be private to the private disk")))
         (else
          (msg (G_ "The provider can read them · set up the shareable disk, to share them or to move them to the private one")))))
 
 ;; Every encrypted rclone finding, numbered, with what a click found.
 (define (plain-rows items units)
-  (let loop ((ns (numbered items)) (out '()))
+  (let loop ((ns (numbered items)) (out '()) (seen '()))
     (if (null? ns)
         (reverse out)
         (let* ((n (car (car ns))) (f (cdr (car ns))))
+          ;; One row per remote, though both its disks may be mounted.
           (if (and (eq? (car f) 'cloud-folder) (equal? (field f 'client) "rclone")
-                   (= (field f 'encrypted) 1))
+                   (= (field f 'encrypted) 1) (not (member (field f 'name) seen)))
               (let ((p (plain-for items (field f 'name))))
                 ;; Not looked for, with the shareable disk there: the files
                 ;; are in sight already.
-                (if (and (not p) (shareable? units f))
-                    (loop (cdr ns) out)
+                (if (and (not p) (shareable? items units f))
+                    (loop (cdr ns) out (cons (field f 'name) seen))
                     (loop (cdr ns)
                           (cons (list 'row (list 'verdict (plain-verdict p))
                                       (list 'title (plain-title f p))
-                                      (list 'subtitle (plain-subtitle f p units))
+                                      (list 'subtitle (plain-subtitle f p items units))
                                       (list 'fix 'plain (list 'item n)))
-                                out))))
-              (loop (cdr ns) out))))))
+                                out)
+                          (cons (field f 'name) seen))))
+              (loop (cdr ns) out seen))))))
 
 ;; --- Secrets in cloud folders (John, 2026-11-19) -------------------------------
 ;;
@@ -397,12 +420,25 @@
         (else (names-for (cdr items) remote))))
 
 ;; Each rclone remote: whether its names were looked at, on a click.
+;; Whether an rclone finding before position n has the same remote: one
+;; row per remote, though both its disks may be mounted.
+(define (earlier-same? items n name)
+  (let loop ((ns (numbered items)))
+    (cond ((null? ns) #f)
+          ((>= (car (car ns)) n) #f)
+          ((and (eq? (car (cdr (car ns))) 'cloud-folder)
+                (equal? (field (cdr (car ns)) 'client) "rclone")
+                (equal? (field (cdr (car ns)) 'name) name))
+           #t)
+          (else (loop (cdr ns))))))
+
 (define (names-rows items)
   (let loop ((ns (numbered items)) (out '()))
     (if (null? ns)
         (reverse out)
         (let* ((n (car (car ns))) (f (cdr (car ns))))
-          (if (and (eq? (car f) 'cloud-folder) (equal? (field f 'client) "rclone"))
+          (if (and (eq? (car f) 'cloud-folder) (equal? (field f 'client) "rclone")
+                   (not (earlier-same? items n (field f 'name))))
               (let* ((l (names-for items (field f 'name)))
                      (sv (list 'service (service-name f)))
                      (row (lambda (verdict title subtitle)
@@ -445,7 +481,9 @@
          (end (first-with 'cloud-end items))
          (warned (keep (lambda (f) (eq? (verdict-of f) 'warning)) found))
          (units (keep (lambda (i) (eq? (car i) 'cloud-unit)) items))
-         (unmounted (keep (lambda (u) (= (field u 'mounted) 0)) units))
+         ;; Not mounted while switched on is a warning; switched off is the
+         ;; user's own choice, and is only said (John, 2026-11-20).
+         (unmounted (keep (lambda (u) (and (= (field u 'mounted) 0) (= (field u 'enabled) 1))) units))
          (no-login (not-at-login found units))
          (plain (plain-rows items units))
          (plain-warned (keep (lambda (r) (eq? (cadr (assq 'verdict (cdr r))) 'warning)) plain))
@@ -544,7 +582,11 @@
                    (append
                    (map (lambda (u)
                           (let ((path (list 'path (field u 'path))))
-                            (cond ((= (field u 'mounted) 0)
+                            (cond ((and (= (field u 'mounted) 0) (= (field u 'enabled) 0))
+                                   (list 'row (list 'verdict 'ok)
+                                         (list 'title (msg (G_ "{path} is switched off") path))
+                                         (list 'subtitle (msg (G_ "Its service {file} does not mount it at login") (list 'file (field u 'file))))))
+                                  ((= (field u 'mounted) 0)
                                    (list 'row (list 'verdict 'warning)
                                          (list 'title (msg (G_ "{path} is not mounted") path))
                                          (list 'subtitle (msg (G_ "Until it is, what is put there stays on this computer, unencrypted. Its service is {file}.") (list 'file (field u 'file))))))

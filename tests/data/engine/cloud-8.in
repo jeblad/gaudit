@@ -1,0 +1,9 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (cloud-folder (client "rclone") (service "dropbox") (how 3) (path "~/Cloud/Dropbox (shared folder)") (name "dropbox") (encrypted 1) (via "dropbox-crypt") (disk "plain") (gathered 1))
+  (cloud-folder (client "rclone") (service "jottacloud") (how 3) (path "~/Cloud/Jottacloud (private)") (name "jotta") (encrypted 1) (via "jotta-crypt") (disk "private") (gathered 1))
+  (cloud-unit (file "rclone-dropbox-private.service") (path "~/Cloud/Dropbox (private)") (enabled 0) (mounted 0))
+  (cloud-unit (file "rclone-dropbox-shared.service") (path "~/Cloud/Dropbox (shared folder)") (enabled 1) (mounted 1))
+  (cloud-unit (file "rclone-jottacloud-private.service") (path "~/Cloud/Jottacloud (private)") (enabled 1) (mounted 1))
+  (cloud-end (count 2) (more 0) (gathering "~/Cloud") (gatherings 1) (rclone-unreadable 0))))

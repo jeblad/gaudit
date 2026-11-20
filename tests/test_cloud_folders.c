@@ -125,15 +125,26 @@ int main(void)
     CHECK((f = find(&s, "megasync", "mega")) != NULL && f->how == GAUDIT_CLOUD_DEFAULT);
     CHECK((f = find(&s, "tresorit", "tresorit")) != NULL && f->how == GAUDIT_CLOUD_INSTALLED);
     CHECK((f = find(&s, "pcloud", "pcloud")) != NULL && f->how == GAUDIT_CLOUD_MOUNT);
-    /* rclone: drive covered by the crypt, and mounted through it (both
-     * mounted: the private one, the encrypted, counts; the mount list's
-     * \040 is a space); s3 left out; jottacloud mounted itself. */
+    /* rclone: drive covered by the crypt, with both its disks mounted, a
+     * finding each, judged for itself: the crypt remote mounted is the
+     * private disk, the remote itself the plain one (the mount list's \040
+     * is a space); s3 left out; jottacloud mounted itself, plain. */
+    int gd_private = 0, gd_plain = 0;
+    char want_plain[1200];
     snprintf(want, sizeof want, "%s/Cloud/Google (privat)", home);
-    CHECK((f = find(&s, "rclone", "google-drive")) != NULL && f->how == GAUDIT_CLOUD_MOUNT
-          && strcmp(f->path, want) == 0 && f->encrypted && strcmp(f->name, "gdrive") == 0
-          && strcmp(f->via, "secret") == 0 && strcmp(f->under, "vault") == 0);
+    snprintf(want_plain, sizeof want_plain, "%s/Cloud/Google (delt mappe)", home);
+    for (unsigned i = 0; i < s.n; i++) {
+        const gaudit_cloud_finding *g = &s.f[i];
+        if (strcmp(g->client, "rclone") != 0 || strcmp(g->service, "google-drive") != 0)
+            continue;
+        int common = g->how == GAUDIT_CLOUD_MOUNT && g->encrypted && strcmp(g->name, "gdrive") == 0
+                     && strcmp(g->via, "secret") == 0 && strcmp(g->under, "vault") == 0;
+        gd_private += common && strcmp(g->disk, "private") == 0 && strcmp(g->path, want) == 0;
+        gd_plain += common && strcmp(g->disk, "plain") == 0 && strcmp(g->path, want_plain) == 0;
+    }
+    CHECK(gd_private == 1 && gd_plain == 1);
     CHECK((f = find(&s, "rclone", "jottacloud")) != NULL && f->how == GAUDIT_CLOUD_MOUNT && f->gathered
-          && !f->encrypted && f->via[0] == '\0');
+          && !f->encrypted && f->via[0] == '\0' && strcmp(f->disk, "plain") == 0);
     for (unsigned i = 0; i < s.n; i++)
         CHECK(strstr(s.f[i].name, "SECRET") == NULL && strstr(s.f[i].path, "SECRET") == NULL);
     CHECK(find(&s, "jotta-cli", "jottacloud") != NULL);
@@ -141,7 +152,7 @@ int main(void)
     unsigned rclone_found = 0;
     for (unsigned i = 0; i < s.n; i++)
         rclone_found += strcmp(s.f[i].client, "rclone") == 0;
-    CHECK(rclone_found == 2);  /* not the s3 remote, not the crypt itself */
+    CHECK(rclone_found == 3);  /* drive's two disks and jotta; not s3, not the crypt itself */
 
     /* An encrypted rclone file: nothing read, said so. A second gathering
      * folder: counted. */

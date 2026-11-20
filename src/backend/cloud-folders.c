@@ -470,32 +470,39 @@ static void rclone(gaudit_cloud_findings *out, const char *home, const char *mou
         const char *service = rclone_service(rs[i].type);
         if (service == NULL)
             continue;
+        /* Each disk for itself: the remote mounted (the shareable disk, or
+         * the account as it is) and the crypt remote over it mounted (the
+         * private disk), a finding each; neither, one for the setup. */
         const char *names[2] = { rs[i].name, covered[i] ? rs[by[i]].name : NULL };
-        char mount[512] = "";
-        int crypt_mounted = 0;
+        char mount[2][512] = { "", "" };
         const char *line = mounts;
         while (line != NULL && *line != '\0') {
             char src[256], dst[512], fs[64];
             if (mount_line(line, src, dst, fs) && strcmp(fs, "fuse.rclone") == 0)
                 for (int k = 0; k < 2; k++)
-                    if (names[k] != NULL && strncmp(src, names[k], strlen(names[k])) == 0
-                        && src[strlen(names[k])] == ':' && (k == 1 || !crypt_mounted)) {
-                        /* Both mounted (a private and a shareable disk): the
-                         * encrypted one is where the files are meant to go. */
-                        snprintf(mount, sizeof mount, "%s", dst);
-                        crypt_mounted = k == 1;
-                    }
+                    if (names[k] != NULL && mount[k][0] == '\0'
+                        && strncmp(src, names[k], strlen(names[k])) == 0
+                        && src[strlen(names[k])] == ':')
+                        snprintf(mount[k], sizeof mount[k], "%s", dst);
             line = strchr(line, '\n');
             if (line != NULL)
                 line++;
         }
-        unsigned before = out->n;
-        add(out, "rclone", service, mount[0] != '\0' ? GAUDIT_CLOUD_MOUNT : GAUDIT_CLOUD_SETUP,
-            mount, rs[i].name);
-        if (out->n > before) {
-            out->f[out->n - 1].encrypted = covered[i];
+        static const char *const disks[2] = { "plain", "private" };
+        int any = mount[0][0] != '\0' || mount[1][0] != '\0';
+        for (int k = any ? 0 : 1; k < 2; k++) {
+            if (any && mount[k][0] == '\0')
+                continue;
+            unsigned before = out->n;
+            add(out, "rclone", service, any ? GAUDIT_CLOUD_MOUNT : GAUDIT_CLOUD_SETUP,
+                any ? mount[k] : "", rs[i].name);
+            if (out->n == before)
+                continue;
+            gaudit_cloud_finding *f = &out->f[out->n - 1];
+            f->encrypted = covered[i];
+            if (any)
+                snprintf(f->disk, sizeof f->disk, "%s", disks[k]);
             if (covered[i]) {
-                gaudit_cloud_finding *f = &out->f[out->n - 1];
                 snprintf(f->via, sizeof f->via, "%s", rs[by[i]].name);
                 /* "gdrive:vault/" -> "vault": where on the remote the
                  * encrypted files are, slashes at either end left out. */

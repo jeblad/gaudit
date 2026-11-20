@@ -21,6 +21,11 @@ case "$out" in
     *'(result "refused")'*) ;;
     *) echo "cloud unit: not refused by the mode: $out" >&2; status=1 ;;
 esac
+out=$(check 0 cloud switch on ../x.service)
+case "$out" in
+    *'(result "refused")'*) ;;
+    *) echo "cloud switch: not refused by the mode: $out" >&2; status=1 ;;
+esac
 check 2 cloud nothing-of-the-kind >/dev/null
 [ "$status" -eq 0 ] && echo "orchestrator-cloud: all checks passed"
 exit "$status"

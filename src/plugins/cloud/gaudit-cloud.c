@@ -1580,10 +1580,196 @@ static AdwNavigationPage *names_page(GPtrArray *lines, guint item)
     return page;
 }
 
+/* --- Mounting at login, switched on or off (John, 2026-11-20) --------------------
+ *
+ * A unit's page, from its row under Mounted at Login. Its action is the
+ * change from the state the unit is in when the page opens: Switch Off when
+ * it is on, Switch On when it is off, to the right as the default, with the
+ * command it runs shown. Undo, the opposite, is plain and to the far left,
+ * away from it, grey until the action is done and again once it is undone,
+ * when the action can be used again. Pressed, the orchestrator runs
+ * systemctl --user for this file only, as the user; then the collection
+ * runs again, so the report and Home follow. */
+
+typedef struct {
+    int refs;
+    char file[64];
+    gboolean was_on;         /* the state when the page opened */
+    gboolean undoing;        /* the run under way is Undo */
+    GtkWidget *box, *last;   /* weak */
+    GtkWidget *undo, *act;   /* weak */
+    char result[16];
+} UnitUi;
+
+static void unit_unref(gpointer p)
+{
+    UnitUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->box, &u->last, &u->undo, &u->act };
+    for (size_t i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_free(u);
+}
+
+static void unit_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void unit_say(UnitUi *u, const char *text)
+{
+    if (u->box == NULL || u->last == NULL)
+        return;
+    GtkWidget *l = gtk_label_new(text);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_insert_child_after(GTK_BOX(u->box), l, u->last);
+    g_object_remove_weak_pointer(G_OBJECT(u->last), (gpointer *)&u->last);
+    unit_weak(&u->last, l);
+}
+
+static gboolean on_switch_line(const char *line, gpointer data)
+{
+    UnitUi *u = data;
+    return u->result[0] == '\0'
+           && sscanf(line, "(cloud-switched (result \"%15[a-z]\"))", u->result) == 1;
+}
+
+static void on_unit_recollected(gaudit_run_status status, const GauditRunResult *result,
+                                gpointer data)
+{
+    (void)status;
+    (void)result;
+    (void)data;
+}
+
+static void on_switched(gboolean broken, gpointer data)
+{
+    UnitUi *u = data;
+    gboolean ok = !broken && strcmp(u->result, "done") == 0;
+    if (ok) {
+        unit_say(u, u->undoing ? P_("Undone. The report is made again from a new look at the "
+                                    "computer.")
+                               : P_("Done. The report is made again from a new look at the "
+                                    "computer."));
+        const GauditTaskInfo *task = gaudit_task_by_id("core.cloud");
+        if (task != NULL)
+            gaudit_session_run(gaudit_task_home_command(task, GAUDIT_LEVEL_QUICK), NULL,
+                               on_unit_recollected, NULL);
+    } else if (strcmp(u->result, "refused") == 0) {
+        unit_say(u, P_("The program does not switch this file: it is not one of its kind, or "
+                       "not where it should be."));
+    } else {
+        unit_say(u, P_("It did not go through. systemctl --user status and the file's name "
+                       "show why."));
+    }
+    /* Done: the action grey, Undo ready; undone: the other way round; it
+     * did not go through: as before it was pressed. */
+    gboolean act_done = u->undoing ? !ok : ok;
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, !act_done);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, act_done);
+    unit_unref(u);
+}
+
+static void switch_unit(UnitUi *u, gboolean undoing)
+{
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, FALSE);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, FALSE);
+    u->undoing = undoing;
+    u->result[0] = '\0';
+    u->refs++;
+    /* The action changes the state the page opened with; Undo puts it back. */
+    gboolean to_on = undoing ? u->was_on : !u->was_on;
+    const char *args[] = { "cloud", "switch", to_on ? "on" : "off", u->file, NULL };
+    gaudit_orchestrator_start(args, 90, FALSE, on_switch_line, on_switched, u);
+}
+
+static void on_unit_act(GtkButton *b, gpointer data)
+{
+    (void)b;
+    switch_unit(data, FALSE);
+}
+
+static void on_unit_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    switch_unit(data, TRUE);
+}
+
+static AdwNavigationPage *unit_page(GPtrArray *lines, guint item)
+{
+    gaudit_cloud_unit_line l;
+    if (lines == NULL || item >= lines->len
+        || gaudit_cloud_parse_unit(g_ptr_array_index(lines, item), &l) != 3)
+        return NULL;
+    /* Translators: the first %s is a folder, e.g. "~/Cloud/Dropbox (private)", the second a
+     * file name, e.g. "rclone-dropbox-private.service". */
+    g_autofree char *what = g_strdup_printf(
+        l.enabled ? P_("%s is mounted at each login, by %s.")
+                  : P_("%s is not mounted at login: %s is switched off."),
+        l.path, l.file);
+    const char *how =
+        l.enabled ? P_("Switching it off unmounts the folder now and at each login; what is at "
+                       "the service stays there. The program runs systemctl --user for this "
+                       "file only, as you, and asks for no password.")
+                  : P_("Switching it on mounts the folder now and at each login. The program "
+                       "runs systemctl --user for this file only, as you, and asks for no "
+                       "password.");
+    const char *note =
+        P_("While nothing is mounted, the folder is read-only and empty, so nothing is saved "
+           "there by mistake. Close windows that show the folder before switching it off: a "
+           "folder in use is let go only once nothing uses it.");
+    AdwNavigationPage *page = gaudit_fix_page_new(P_("Mount at Each Login"), what, how, NULL, note,
+                                                  NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    GtkWidget *anchor = g_object_get_data(G_OBJECT(page), "gaudit-fix-how");
+    if (box == NULL || anchor == NULL || !gaudit_cloud_plain_remote(l.file))
+        return page;
+    UnitUi *u = g_new0(UnitUi, 1);
+    u->refs = 1;
+    u->was_on = l.enabled;
+    g_strlcpy(u->file, l.file, sizeof u->file);
+    unit_weak(&u->box, box);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-cloud-unit", u, unit_unref);
+    /* The command the action runs, as it is run. */
+    g_autofree char *cmd = g_strdup_printf("systemctl --user %s --now %s",
+                                           l.enabled ? "disable" : "enable", l.file);
+    GtkWidget *field = gaudit_command_field_new(cmd);
+    gtk_box_insert_child_after(GTK_BOX(box), field, anchor);
+    /* Undo at the far left, the action at the far right. */
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, l.enabled ? P_("Switch On Again") : P_("Switch Off Again"));
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    gtk_widget_set_sensitive(undo, FALSE);
+    GtkWidget *act = gaudit_action_button_new(l.enabled ? P_("Switch Off") : P_("Switch On"),
+                                              FALSE, TRUE);
+    gtk_widget_set_halign(act, GTK_ALIGN_END);
+    gtk_widget_set_hexpand(act, TRUE);
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_unit_undo), u);
+    g_signal_connect(act, "clicked", G_CALLBACK(on_unit_act), u);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), act);
+    gtk_box_insert_child_after(GTK_BOX(box), row, field);
+    unit_weak(&u->undo, undo);
+    unit_weak(&u->act, act);
+    unit_weak(&u->last, row);
+    return page;
+}
+
 AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL)
         return NULL;
+    if (strcmp(fix_id, "unit") == 0)
+        return unit_page(lines, item);
     if (strcmp(fix_id, "plain") == 0)
         return plain_page(lines, item);
     if (strcmp(fix_id, "names") == 0)

@@ -6,6 +6,9 @@
  *   cloud names <remote>          on a click only: the names at the remote,
  *                                 outside its encrypted folder, that look like
  *                                 secrets (network)
+ *   cloud switch on|off <unit>    on a click only: systemctl --user enable or
+ *                                 disable --now, for an rclone-*.service of
+ *                                 the user's own in ~/.config/systemd/user
  *   cloud plain <remote>          on a click only: how many files and folders
  *                                 the remote has outside its encrypted folder,
  *                                 asked of the service with rclone (network)
@@ -50,3 +53,14 @@ int gaudit_cloud_plain(const char *home, const char *mounts, const char *remote,
  * (cloud-names ...). Only a remote the collection finds. 0 when written. */
 int gaudit_cloud_names(const char *home, const char *mounts, const char *remote,
                        const char *rclone, FILE *out);
+
+/* A unit's file name the plugin works on: rclone-[a-z0-9-]+.service, at
+ * most 64 bytes. */
+int gaudit_cloud_plain_unit(const char *file);
+
+/* Switches the unit file in home's ~/.config/systemd/user on ("on") or off
+ * ("off"), now and at login, with the systemctl at systemctl (NULL:
+ * /usr/bin/systemctl) as the user; result: done, failed, refused. Only a
+ * plain name, a regular file of uid's own. 0 when done. */
+int gaudit_cloud_switch(const char *home, unsigned uid, const char *how, const char *file,
+                        const char *systemctl, char *result, size_t len);

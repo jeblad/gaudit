@@ -229,8 +229,20 @@ static int plain_under(const char *u)
  * (*timed_out set when the time ran out). */
 typedef int (*rclone_line_fn)(const char *line, void *ctx);
 
+static int run_tool(const char *home, unsigned uid, char *const argv[], long timeout_ms,
+                    rclone_line_fn fn, void *ctx, int *timed_out);
+
 static int run_rclone(const char *home, char *const argv[], long timeout_ms, rclone_line_fn fn,
                       void *ctx, int *timed_out)
+{
+    return run_tool(home, (unsigned)-1, argv, timeout_ms, fn, ctx, timed_out);
+}
+
+/* The same, for any tool; uid other than -1 also gives it XDG_RUNTIME_DIR
+ * for that account (/run/user/<uid>, worked out, never taken from the
+ * environment), which systemctl --user needs to reach the user's manager. */
+static int run_tool(const char *home, unsigned uid, char *const argv[], long timeout_ms,
+                    rclone_line_fn fn, void *ctx, int *timed_out)
 {
     *timed_out = 0;
     int fds[2];
@@ -244,9 +256,11 @@ static int run_rclone(const char *home, char *const argv[], long timeout_ms, rcl
     }
     if (pid == 0) {
         /* rclone finds its settings, and its login, from HOME. */
-        char env_home[1100];
+        char env_home[1100], env_run[64];
         snprintf(env_home, sizeof env_home, "HOME=%s", home);
-        char *const env[] = { env_home, (char *)"LC_ALL=C", NULL };
+        snprintf(env_run, sizeof env_run, "XDG_RUNTIME_DIR=/run/user/%u", uid);
+        char *const env[] = { env_home, (char *)"LC_ALL=C",
+                              uid != (unsigned)-1 ? env_run : NULL, NULL };
         int null = open("/dev/null", O_RDWR | O_CLOEXEC);
         if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || null < 0 || dup2(null, STDIN_FILENO) < 0
             || dup2(fds[1], STDOUT_FILENO) < 0 || dup2(null, STDERR_FILENO) < 0 || chdir("/") != 0)
@@ -443,6 +457,50 @@ int gaudit_cloud_names(const char *home, const char *mounts, const char *remote,
     return fflush(out) == 0 ? 0 : 1;
 }
 
+/* --- Switching a mount at login on or off, on a click ------------------------ */
+
+int gaudit_cloud_plain_unit(const char *file)
+{
+    size_t n = file != NULL ? strlen(file) : 0;
+    if (n < 16 || n > 64 || strncmp(file, "rclone-", 7) != 0 || strcmp(file + n - 8, ".service") != 0)
+        return 0;
+    for (size_t i = 7; i < n - 8; i++)
+        if (!((file[i] >= 'a' && file[i] <= 'z') || (file[i] >= '0' && file[i] <= '9')
+              || file[i] == '-'))
+            return 0;
+    return file[7] != '-';
+}
+
+static int ignore_line(const char *line, void *ctx)
+{
+    (void)line;
+    (void)ctx;
+    return 0;
+}
+
+int gaudit_cloud_switch(const char *home, unsigned uid, const char *how, const char *file,
+                        const char *systemctl, char *result, size_t len)
+{
+    int on = how != NULL && strcmp(how, "on") == 0, off = how != NULL && strcmp(how, "off") == 0;
+    char path[1200];
+    struct stat st;
+    snprintf(path, sizeof path, "%s/.config/systemd/user/%s", home, file != NULL ? file : "");
+    /* Only a unit of the kind the plugin makes, a file of the user's own
+     * there, not a link. */
+    if ((!on && !off) || !gaudit_cloud_plain_unit(file) || lstat(path, &st) != 0
+        || !S_ISREG(st.st_mode) || st.st_uid != uid) {
+        snprintf(result, len, "refused");
+        return 2;
+    }
+    const char *bin = systemctl != NULL ? systemctl : "/usr/bin/systemctl";
+    char *const argv[] = { (char *)bin, (char *)"--user", (char *)(on ? "enable" : "disable"),
+                           (char *)"--now", (char *)file, NULL };
+    int timed_out;
+    int r = run_tool(home, uid, argv, 60000, ignore_line, NULL, &timed_out);
+    snprintf(result, len, "%s", r == 0 ? "done" : "failed");
+    return r == 0 ? 0 : 1;
+}
+
 int gaudit_cloud_mode(int argc, char *argv[])
 {
     struct passwd *pw = getpwuid(getuid());
@@ -452,6 +510,13 @@ int gaudit_cloud_mode(int argc, char *argv[])
         return gaudit_cloud_collect(pw->pw_dir, NULL, NULL, strcmp(argv[2], "full") == 0, stdout);
     if (argc == 4 && strcmp(argv[2], "names") == 0)
         return gaudit_cloud_names(pw->pw_dir, NULL, argv[3], NULL, stdout);
+    if (argc == 5 && strcmp(argv[2], "switch") == 0) {
+        char result[16];
+        gaudit_cloud_switch(pw->pw_dir, (unsigned)getuid(), argv[3], argv[4], NULL, result,
+                            sizeof result);
+        printf("(cloud-switched (result \"%s\"))\n", result);
+        return fflush(stdout) == 0 ? 0 : 1;
+    }
     if (argc == 4 && strcmp(argv[2], "plain") == 0)
         return gaudit_cloud_plain(pw->pw_dir, NULL, argv[3], NULL, stdout);
     if (argc == 8 && strcmp(argv[2], "unit") == 0) {

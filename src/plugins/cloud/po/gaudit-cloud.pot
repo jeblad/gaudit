@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 01:40+0100\n"
+"POT-Creation-Date: 2026-11-20 02:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -744,6 +744,79 @@ msgid ""
 "button. No name is kept but those that look like secrets."
 msgstr ""
 
+#: src/plugins/cloud/gaudit-cloud.c:1654
+msgid "Undone. The report is made again from a new look at the computer."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1656
+msgid "Done. The report is made again from a new look at the computer."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1663
+msgid ""
+"The program does not switch this file: it is not one of its kind, or not "
+"where it should be."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1666
+msgid ""
+"It did not go through. systemctl --user status and the file's name show why."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1715
+#, c-format
+msgid "%s is mounted at each login, by %s."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1716
+#, c-format
+msgid "%s is not mounted at login: %s is switched off."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1719
+msgid ""
+"Switching it off unmounts the folder now and at each login; what is at the "
+"service stays there. The program runs systemctl --user for this file only, "
+"as you, and asks for no password."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1722
+msgid ""
+"Switching it on mounts the folder now and at each login. The program runs "
+"systemctl --user for this file only, as you, and asks for no password."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1726
+msgid ""
+"While nothing is mounted, the folder is read-only and empty, so nothing is "
+"saved there by mistake. Close windows that show the folder before switching "
+"it off: a folder in use is let go only once nothing uses it."
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1729
+msgid "Mount at Each Login"
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1748
+msgid "Undo"
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1749
+msgid "Switch On Again"
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1749
+msgid "Switch Off Again"
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1752
+msgid "Switch Off"
+msgstr ""
+
+#: src/plugins/cloud/gaudit-cloud.c:1752
+msgid "Switch On"
+msgstr ""
+
 #: src/plugins/cloud/rules/report.scm:117
 msgid "under the law of the USA"
 msgstr ""
@@ -1077,7 +1150,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:536
-#: src/plugins/cloud/rules/report.scm:591
+#: src/plugins/cloud/rules/report.scm:596
 msgid "{path} is not mounted"
 msgstr ""
 
@@ -1140,41 +1213,41 @@ msgstr ""
 msgid "Services that mount a cloud folder each time you log in."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:587
+#: src/plugins/cloud/rules/report.scm:591
 msgid "{path} is switched off"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:588
+#: src/plugins/cloud/rules/report.scm:592
 msgid "Its service {file} does not mount it at login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:592
+#: src/plugins/cloud/rules/report.scm:597
 msgid ""
 "Until it is, what is put there stays on this computer, unencrypted. Its "
 "service is {file}."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:595
+#: src/plugins/cloud/rules/report.scm:601
 msgid "{path} is mounted, but not at the next login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:596
+#: src/plugins/cloud/rules/report.scm:602
 msgid "Its service {file} is not switched on"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:599
+#: src/plugins/cloud/rules/report.scm:606
 msgid "{path} is mounted at each login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:600
+#: src/plugins/cloud/rules/report.scm:607
 msgid "By {file}"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:604
+#: src/plugins/cloud/rules/report.scm:612
 msgid "Nothing mounts {service} at login"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:608
+#: src/plugins/cloud/rules/report.scm:616
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1182,107 +1255,107 @@ msgid ""
 "login."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:610
+#: src/plugins/cloud/rules/report.scm:618
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
 "this computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:616
+#: src/plugins/cloud/rules/report.scm:624
 msgid "Files Not Encrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:617
+#: src/plugins/cloud/rules/report.scm:625
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
 "read. Looking for them asks the service, so it is done only when you ask, on "
 "its page."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:623
+#: src/plugins/cloud/rules/report.scm:631
 msgid "Secrets in Cloud Folders"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:624
+#: src/plugins/cloud/rules/report.scm:632
 msgid ""
 "Files that look like secrets, such as keys and stored logins, where a cloud "
 "service gets them. The folders kept on this computer are searched; at a "
 "service reached through rclone, only the names are looked at, when you ask."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:627
+#: src/plugins/cloud/rules/report.scm:635
 msgid "No secrets found in the cloud folders on this computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:628
+#: src/plugins/cloud/rules/report.scm:636
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:634
+#: src/plugins/cloud/rules/report.scm:642
 msgid ""
 "The cloud folders on this computer are searched for secrets in the full "
 "report, and on Home at the Thorough level."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:637
+#: src/plugins/cloud/rules/report.scm:645
 msgid ""
 "The search for secrets stopped at its limit in a large cloud folder, so not "
 "every file was looked at."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:640
+#: src/plugins/cloud/rules/report.scm:648
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:643
+#: src/plugins/cloud/rules/report.scm:651
 msgid ""
 "A file known by its name alone may not be what its name says: an id_ed25519 "
 "may be empty, and a .pem may hold only a certificate. Only its content can "
 "tell."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:647
+#: src/plugins/cloud/rules/report.scm:655
 msgid "Where the Cloud Folders Are"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:648
+#: src/plugins/cloud/rules/report.scm:656
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
 "see what leaves the computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:651
+#: src/plugins/cloud/rules/report.scm:659
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:654
+#: src/plugins/cloud/rules/report.scm:662
 msgid "One is enough; the others make it unclear where they belong"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:656
+#: src/plugins/cloud/rules/report.scm:664
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:659
+#: src/plugins/cloud/rules/report.scm:667
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:662
+#: src/plugins/cloud/rules/report.scm:670
 msgid ""
 "A cloud folder is moved in its own program's settings. Moved in the file "
 "manager, the program may take your files as deleted, and delete them from "
 "the service and every computer that syncs it."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:666
+#: src/plugins/cloud/rules/report.scm:674
 msgid ""
 "Encryption with rclone keeps what is in the files, and what they are called, "
 "private. The service still sees how large each file is, when it was changed "
@@ -1291,10 +1364,10 @@ msgid ""
 "there."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:669
+#: src/plugins/cloud/rules/report.scm:677
 msgid "rclone's settings are encrypted, so its setups were not read."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:672
+#: src/plugins/cloud/rules/report.scm:680
 msgid "There were more than could be listed."
 msgstr ""

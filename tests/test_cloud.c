@@ -206,6 +206,50 @@ int main(void)
                                        NULL) == -1);
     }
 
+    /* Switching a unit on and off: systemctl --user with the unit's plain
+     * name, XDG_RUNTIME_DIR worked out from the uid; a name not plain, a
+     * file not there, or a link are refused before anything runs. */
+    {
+        char sc[1100], scfail[1100], result2[16];
+        snprintf(sc, sizeof sc, "%s/systemctl", dir);
+        snprintf(scfail, sizeof scfail, "%s/systemctl-fails", dir);
+        snprintf(text, sizeof text,
+                 "#!/bin/sh\n"
+                 "[ \"$1 $2 $3 $4\" = '--user disable --now rclone-jottacloud-private.service' ] || exit 3\n"
+                 "[ \"$XDG_RUNTIME_DIR\" = /run/user/%u ] || exit 4\n", (unsigned)getuid());
+        if ((fp = fopen(sc, "w")) != NULL) {
+            fputs(text, fp);
+            fclose(fp);
+        }
+        if ((fp = fopen(scfail, "w")) != NULL) {
+            fputs("#!/bin/sh\nexit 1\n", fp);
+            fclose(fp);
+        }
+        snprintf(p, sizeof p, "chmod 0755 -- '%s' '%s'", sc, scfail);
+        CHECK(system(p) == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "off", "rclone-jottacloud-private.service",
+                                  sc, result2, sizeof result2) == 0
+              && strcmp(result2, "done") == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "off", "rclone-jottacloud-private.service",
+                                  scfail, result2, sizeof result2) == 1
+              && strcmp(result2, "failed") == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "on", "../../x.service", sc, result2,
+                                  sizeof result2) == 2);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "on", "rclone-nowhere.service", sc,
+                                  result2, sizeof result2) == 2);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "maybe",
+                                  "rclone-jottacloud-private.service", sc, result2,
+                                  sizeof result2) == 2);
+        snprintf(p, sizeof p, "ln -s rclone-jottacloud-private.service '%s/.config/systemd/user/rclone-link.service'", home);
+        CHECK(system(p) == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "on", "rclone-link.service", sc, result2,
+                                  sizeof result2) == 2);
+        snprintf(p, sizeof p, "rm -f -- '%s/.config/systemd/user/rclone-link.service'", home);
+        CHECK(system(p) == 0);
+        CHECK(!gaudit_cloud_plain_unit("rclone-.service") && !gaudit_cloud_plain_unit("rclone-a b.service")
+              && gaudit_cloud_plain_unit("rclone-dropbox-shared.service"));
+    }
+
     /* Secrets in a cloud folder kept on this computer: only in the full
      * collection, the path shown from home, no content. */
     snprintf(p, sizeof p, "mkdir -p -- '%s/home/Dropbox/keys'", dir);

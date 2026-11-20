@@ -720,6 +720,9 @@ static void crypt_setup(Setup *s)
     say(s, P_("Write both passwords down and keep them somewhere safe, apart from this "
               "computer, such as a password manager. Without them the encrypted files cannot be "
               "read by anyone, you included, and nobody can recover them."));
+    say(s, P_("rclone shows both passwords in the terminal. Do not share what it printed with "
+              "anyone, also not when asking for help: whoever has the passwords and the account "
+              "can read the encrypted files."));
     button(s, P_("Check"), TRUE, G_CALLBACK(on_crypt_check));
 }
 
@@ -833,10 +836,12 @@ static void step_rclone_config(Setup *s)
         { "Option client_id.", TRUE, NULL, FALSE, P_("Press Enter, to leave it empty.") },
         { "Option client_secret.", TRUE, NULL, FALSE, NULL },
         { "Edit advanced config?", TRUE, "n", TRUE, NULL },
-        { P_("The kind of authentication"), FALSE, NULL, FALSE,
-          P_("Standard, the default.") },
-        { P_("The login token"), FALSE, P_("Paste the one you made"), FALSE, NULL },
-        { P_("Whether to use a non-standard device or mountpoint"), FALSE, "n", TRUE,
+        /* rclone's own headings, from its Jottacloud documentation and source
+         * (backend/jottacloud, 2026-11-20). */
+        { "Option config_type.", TRUE, "standard", TRUE,
+          P_("Standard authentication. Type the name, as for the storage.") },
+        { "Option config_login_token.", TRUE, P_("Paste the one you made"), FALSE, NULL },
+        { "Use a non-standard device/mountpoint?", TRUE, "n", TRUE,
           P_("The Archive section. y only to reach the Sync or Backup section of the service's "
              "own app.") },
         ANSWER_KEEP_QUIT(keep),

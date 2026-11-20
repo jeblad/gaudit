@@ -293,11 +293,16 @@ int gaudit_cloud_unit_text(const gaudit_cloud_setup_service *s, gaudit_cloud_dis
                      "\n"
                      "[Service]\n"
                      "Type=notify\n"
+                     "# A mount left behind with nothing behind it is cleared first.\n"
+                     "ExecStartPre=-%s -uz %s\n"
                      "ExecStartPre=/usr/bin/mkdir -p %s\n"
                      "ExecStartPre=/usr/bin/chmod 0700 %s\n"
                      "ExecStart=/usr/bin/rclone mount %s: %s --umask 077 "
                      "--vfs-cache-mode full --dir-cache-time 1h%s\n"
                      "ExecStop=%s -u %s\n"
+                     "# If the folder was in use, the mount is detached once nothing uses it,\n"
+                     "# so none is left behind.\n"
+                     "ExecStopPost=-%s -uz %s\n"
                      "# Read-only whenever nothing is mounted, so nothing is saved there by mistake.\n"
                      "ExecStopPost=-/usr/bin/chmod 0500 %s\n"
                      "Restart=on-failure\n"
@@ -305,9 +310,9 @@ int gaudit_cloud_unit_text(const gaudit_cloud_setup_service *s, gaudit_cloud_dis
                      "\n"
                      "[Install]\n"
                      "WantedBy=default.target\n",
-                     folder, unit, what, folder, gathering, folder, at, at, remote, at,
-                     disk == GAUDIT_CLOUD_DISK_SHARED ? " --exclude /Encrypted/**" : "", fusermount,
-                     at, at);
+                     folder, unit, what, folder, gathering, folder, fusermount, at, at, at, remote,
+                     at, disk == GAUDIT_CLOUD_DISK_SHARED ? " --exclude /Encrypted/**" : "",
+                     fusermount, at, fusermount, at, at);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 

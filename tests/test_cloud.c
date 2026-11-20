@@ -119,7 +119,10 @@ int main(void)
                                      folder, unit, sizeof unit) == 0
               && strstr(unit, "rclone mount dropbox: \"%h/Skytjenester/Dropbox (delt mappe)\" "
                               "--umask 077") != NULL
-              && strstr(unit, "--exclude /Encrypted/**") != NULL);
+              && strstr(unit, "--exclude /Encrypted/**") != NULL
+              && strstr(unit, "ExecStartPre=-/usr/bin/fusermount") != NULL
+              && strstr(unit, " -uz \"%h/Skytjenester/Dropbox (delt mappe)\"") != NULL
+              && strstr(unit, "ExecStopPost=-/usr/bin/fusermount") != NULL);
         gaudit_cloud_folder_name(sv, GAUDIT_CLOUD_DISK_PRIVATE, "privat", "delt mappe", folder,
                                  sizeof folder);
         CHECK(strcmp(folder, "Dropbox (privat)") == 0);   /* always with its kind */

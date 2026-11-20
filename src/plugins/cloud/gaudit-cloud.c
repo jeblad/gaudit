@@ -1115,6 +1115,13 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
                   "already, and mounted at each login. They are in the report."));
         return page;
     }
+    /* One way among several, said before anything is chosen (John,
+     * 2026-11-20); no other client is named or recommended. */
+    say(s, P_("rclone is one way among several. A service's own program, a program made by "
+              "others, or what the desktop has built in can keep a folder in step too, and the "
+              "report finds those as well. This page sets up rclone because its source code is "
+              "open, the system keeps it up to date, it logs in on this computer only, and it "
+              "can encrypt the files before they leave; whether that suits you is your choice."));
     say(s, P_("Which cloud service?"));
     GtkWidget *dd = gtk_drop_down_new_from_strings(names);
     for (gsize i = 0; i < nn; i++)

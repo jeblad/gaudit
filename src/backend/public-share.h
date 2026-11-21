@@ -237,6 +237,13 @@ typedef struct {
      * in with a desktop of their own (its settings only root can read). */
     int rd_installed, rd_read, rd_rdp, rd_vnc, rd_control, rd_prompt, rd_networks;
     int rd_desktop_on, rd_login_on;
+    /* Receiving files over Bluetooth (John, 2026-11-21; checked in Ubuntu
+     * 26.04's bluez-obexd and gnome-bluetooth 47.1): obexd takes a transfer
+     * only when an agent accepts it, and GNOME's agent runs only while the
+     * Bluetooth page in Settings is open, taking files from paired devices
+     * without asking, into Downloads, and asking for others. Blueman, when
+     * installed, has an agent of its own while it runs. */
+    int bt_obexd, bt_blueman;
     int minidlna_installed, minidlna_on;
 } gaudit_share_services;
 

@@ -1686,6 +1686,8 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
     read_ftp(where, out);
     read_others(where, out);
     read_remote(where, out);
+    out->bt_obexd = root_file(where, "/usr/libexec/bluetooth/obexd");
+    out->bt_blueman = root_file(where, "/usr/bin/blueman-applet");
 }
 
 /* --- The language the folders are named in -------------------------------------- */

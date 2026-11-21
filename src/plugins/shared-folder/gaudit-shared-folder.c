@@ -31,7 +31,8 @@ gboolean gaudit_shared_folder_line(const char *line, gboolean *last)
            || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0
            || gaudit_shared_parse_ftp(line, NULL) == 0
            || gaudit_shared_parse_server(line, NULL) == 0
-           || gaudit_shared_parse_remote(line, NULL) == 0;
+           || gaudit_shared_parse_remote(line, NULL) == 0
+           || gaudit_shared_parse_bluetooth(line, NULL) == 0;
 }
 
 /* --- After a change: the collection again ---------------------------------- */

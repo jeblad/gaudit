@@ -160,7 +160,7 @@ int main(void)
         if (gaudit_shared_parse_media(line, NULL) == 0 || gaudit_shared_parse_lock(line, NULL) == 0
             || gaudit_shared_parse_server(line, NULL) == 0 || gaudit_shared_parse_ftp(line, NULL) == 0
             || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0 || gaudit_shared_parse_nfs(line, NULL) == 0
-            || gaudit_shared_parse_remote(line, NULL) == 0)
+            || gaudit_shared_parse_remote(line, NULL) == 0 || gaudit_shared_parse_bluetooth(line, NULL) == 0)
             continue;
         gaudit_shared_samba sm;
         if (gaudit_shared_parse_samba(line, &sm) == 0) {

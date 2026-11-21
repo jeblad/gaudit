@@ -22,6 +22,7 @@
  *                                                     one per other server installed
  *   (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1) (networks N)
  *                  (desktop-on 0|1) (login-on 0|1))     when GNOME's remote desktop is installed
+ *   (shared-bluetooth (blueman 0|1))                    when Bluetooth file transfer (obexd) is installed
  *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
  *               (krb 0|1))                             one per export
  *   (shared-locked (result "done"|"failed"|"refused"))  after "shared lock|unlock rygel|webdav"
@@ -168,6 +169,8 @@ typedef struct {
     unsigned networks;
 } gaudit_shared_remote;
 
+int gaudit_shared_format_bluetooth(int blueman, char *buf, size_t len);
+int gaudit_shared_parse_bluetooth(const char *line, int *blueman);
 int gaudit_shared_format_remote(const gaudit_shared_remote *r, char *buf, size_t len);
 int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out);
 int gaudit_shared_format_server(const gaudit_shared_server *s, char *buf, size_t len);

@@ -199,6 +199,8 @@ int gaudit_shared_collect(const char *home, unsigned uid, const char *const *loc
         if (emit(out, gaudit_shared_format_lock(&lk, buf, sizeof buf), buf) != 0)
             return 1;
     }
+    if (sv.bt_obexd && emit(out, gaudit_shared_format_bluetooth(sv.bt_blueman, buf, sizeof buf), buf) != 0)
+        return 1;
     if (sv.rd_installed) {
         gaudit_shared_remote rd = { .read = sv.rd_read, .rdp = sv.rd_rdp, .vnc = sv.rd_vnc,
                                     .control = sv.rd_control, .prompt = sv.rd_prompt,

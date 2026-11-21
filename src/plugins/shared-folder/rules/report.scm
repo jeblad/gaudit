@@ -23,6 +23,7 @@
 ;;                      (shared-server (id "...") (on 0|1) (userdir 0|1)) ...
 ;;                      (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1)
 ;;                                     (networks N) (desktop-on 0|1) (login-on 0|1))
+;;                      (shared-bluetooth (blueman 0|1))
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
 ;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
@@ -520,6 +521,8 @@
          (ftps (keep (lambda (e) (eq? (car (cdr e)) 'shared-ftp)) entries))
          (servers (keep (lambda (e) (eq? (car (cdr e)) 'shared-server)) entries))
          (servers-on (keep (lambda (e) (= (field (cdr e) 'on) 1)) servers))
+         (bluetooth (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-bluetooth)) entries)))
+                      (if (null? e) #f (cdr (car e)))))
          (remote (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-remote)) entries)))
                    (if (null? e) #f (cdr (car e)))))
          (remote-desktop-on (and remote (remote-sharing? remote (lock-of locks "remote-desktop"))))
@@ -663,6 +666,20 @@
              (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
                          (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
                    (media-rows media-entry services locks))
+             '())
+         ;; Bluetooth (John, 2026-11-21): GNOME receives files only while
+         ;; its Bluetooth page is open, so there is nothing to lock; said
+         ;; as how it works. Blueman's agent runs while Blueman does.
+         (if bluetooth
+             (cons (list 'section (list 'title (msg (G_ "Bluetooth")))
+                         (list 'description (msg (G_ "Phones and other devices nearby can send files to this computer over Bluetooth."))))
+                   (append
+                    (list (row 'ok (msg (G_ "Files are received only while the Bluetooth page in Settings is open"))
+                               (msg (G_ "From a paired device without asking, into Downloads; from others only if you accept"))))
+                    (if (= (field bluetooth 'blueman) 1)
+                        (list (row 'advice (msg (G_ "Blueman can receive files whenever it runs"))
+                                   (msg (G_ "Its own settings decide whether it asks first"))))
+                        '())))
              '())
          (if remote
              (cons (list 'section (list 'title (msg (G_ "Remote Desktop")))

@@ -596,3 +596,20 @@ int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out)
                                        .desktop_on = (int)v[6], .login_on = (int)v[7] };
     return 0;
 }
+
+int gaudit_shared_format_bluetooth(int blueman, char *buf, size_t len)
+{
+    return done(snprintf(buf, len, "(shared-bluetooth (blueman %d))\n", blueman ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_bluetooth(const char *line, int *blueman)
+{
+    char copy[MAX_LINE];
+    long long a;
+    const gaudit_sexpr_field f[] = { { .key = "blueman", .value = &a, .max = 1 } };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-bluetooth", f, 1) != 0)
+        return -1;
+    if (blueman != NULL)
+        *blueman = (int)a;
+    return 0;
+}

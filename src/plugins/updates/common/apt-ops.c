@@ -48,6 +48,12 @@ static const char *const minidlna_lock_argv[] = { "/usr/bin/systemctl", "mask", 
 static const char *const minidlna_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "minidlna.service", NULL };
 static const char *const nfs_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "nfs-server.service", NULL };
 static const char *const nfs_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "nfs-server.service", NULL };
+static const char *const vsftpd_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "vsftpd.service", NULL };
+static const char *const vsftpd_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "vsftpd.service", NULL };
+static const char *const proftpd_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "proftpd.service", NULL };
+static const char *const proftpd_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "proftpd.service", NULL };
+static const char *const pureftpd_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "pure-ftpd.service", NULL };
+static const char *const pureftpd_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "pure-ftpd.service", NULL };
 static const char *const ufw_enable_argv[] = { "/usr/sbin/ufw", "--force", "enable", NULL };
 static const char *const firewalld_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "firewalld.service", NULL,
@@ -72,6 +78,12 @@ static const gaudit_apt_op ops[] = {
     { "minidlna-unlock",    minidlna_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "nfs-lock",           nfs_lock_argv,       GAUDIT_APT_ARGS_NONE, NULL },
     { "nfs-unlock",         nfs_unlock_argv,     GAUDIT_APT_ARGS_NONE, NULL },
+    { "vsftpd-lock",        vsftpd_lock_argv,    GAUDIT_APT_ARGS_NONE, NULL },
+    { "vsftpd-unlock",      vsftpd_unlock_argv,  GAUDIT_APT_ARGS_NONE, NULL },
+    { "proftpd-lock",       proftpd_lock_argv,   GAUDIT_APT_ARGS_NONE, NULL },
+    { "proftpd-unlock",     proftpd_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "pure-ftpd-lock",     pureftpd_lock_argv,  GAUDIT_APT_ARGS_NONE, NULL },
+    { "pure-ftpd-unlock",   pureftpd_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-firewall-config", install_fwconfig_argv, GAUDIT_APT_ARGS_NONE, NULL },
 };
 

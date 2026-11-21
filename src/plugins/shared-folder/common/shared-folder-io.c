@@ -391,7 +391,8 @@ int gaudit_shared_parse_media(const char *line, gaudit_shared_media *out)
 static int known_lock(const char *id)
 {
     return strcmp(id, "rygel") == 0 || strcmp(id, "webdav") == 0 || strcmp(id, "minidlna") == 0
-           || strcmp(id, "nfs") == 0;
+           || strcmp(id, "nfs") == 0 || strcmp(id, "vsftpd") == 0 || strcmp(id, "proftpd") == 0
+           || strcmp(id, "pure-ftpd") == 0;
 }
 
 int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len)
@@ -476,5 +477,48 @@ int gaudit_shared_parse_nfs_server(const char *line, int *on, unsigned *exports)
         *on = (int)a;
     if (exports != NULL)
         *exports = (unsigned)b;
+    return 0;
+}
+
+static int known_ftp(const char *id)
+{
+    return strcmp(id, "vsftpd") == 0 || strcmp(id, "proftpd") == 0 || strcmp(id, "pure-ftpd") == 0;
+}
+
+int gaudit_shared_format_ftp(const gaudit_shared_ftp *f, char *buf, size_t len)
+{
+    const int v[] = { f->anonymous, f->anon_write, f->local, f->tls };
+    for (size_t i = 0; i < 4; i++)
+        if (v[i] < 0 || v[i] > 2)
+            return -1;
+    if (!known_ftp(f->id))
+        return -1;
+    return done(snprintf(buf, len,
+                         "(shared-ftp (id \"%s\") (on %d) (anonymous %d) (anon-write %d) (local %d) (tls %d))\n",
+                         f->id, f->on ? 1 : 0, f->anonymous, f->anon_write, f->local, f->tls), len);
+}
+
+int gaudit_shared_parse_ftp(const char *line, gaudit_shared_ftp *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_ftp f = { 0 };
+    long long a, b, c, d, e;
+    const gaudit_sexpr_field fl[] = {
+        { .key = "id", .text = f.id, .text_len = sizeof f.id },
+        { .key = "on", .value = &a, .max = 1 },
+        { .key = "anonymous", .value = &b, .max = 2 },
+        { .key = "anon-write", .value = &c, .max = 2 },
+        { .key = "local", .value = &d, .max = 2 },
+        { .key = "tls", .value = &e, .max = 2 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-ftp", fl, 6) != 0 || !known_ftp(f.id))
+        return -1;
+    f.on = (int)a;
+    f.anonymous = (int)b;
+    f.anon_write = (int)c;
+    f.local = (int)d;
+    f.tls = (int)e;
+    if (out != NULL)
+        *out = f;
     return 0;
 }

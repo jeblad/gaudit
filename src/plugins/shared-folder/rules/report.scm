@@ -19,6 +19,7 @@
 ;;                                    (minidlna 0|1) (minidlna-on 0|1))
 ;;                      (shared-lock (id "rygel"|"webdav"|"minidlna"|"nfs") (locked 0|1|2)) ...
 ;;                      (shared-nfs-server (on 0|1) (exports N))
+;;                      (shared-ftp (id "...") (on 0|1) (anonymous A) (anon-write A) (local A) (tls A)) ...
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
 ;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
@@ -313,6 +314,38 @@
            (if on subtitle (msg (G_ "Exported, but the NFS server does not start · {what}") (list 'what subtitle)))
            (lock-fix lock))))
 
+;; --- FTP (John, 2026-11-21) --------------------------------------------------------
+;;
+;; FTP sends passwords and files in clear unless TLS is required; anonymous
+;; logins need no password at all. 2 is not known, and said so.
+
+(define (ftp-facts f)
+  (append
+   (if (= (field f 'anonymous) 1) (list (msg (G_ "anyone can log in without a password"))) '())
+   (if (= (field f 'anon-write) 1) (list (msg (G_ "and send files"))) '())
+   (if (and (= (field f 'local) 1) (not (= (field f 'tls) 1)))
+       (list (msg (G_ "accounts log in with their own password, sent unencrypted"))) '())))
+
+(define (ftp-unknown? f)
+  (or (= (field f 'anonymous) 2) (= (field f 'local) 2) (= (field f 'tls) 2)))
+
+(define (ftp-row entry lock)
+  (let* ((f (cdr entry)) (name (list 'text (field f 'id))) (lr (locked-row lock name))
+         (facts (ftp-facts f)))
+    (cond (lr lr)
+          ((= (field f 'on) 0)
+           (not-locked-row lock name
+                (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended"))))
+          ((pair? facts)
+           (apply row 'warning name (msg (G_ "Starts with the computer · {facts}") (list 'facts (join-msgs facts)))
+                  (lock-fix lock)))
+          ((ftp-unknown? f)
+           (apply row 'unknown name (msg (G_ "Starts with the computer · how it lets people in could not all be read"))
+                  (lock-fix lock)))
+          (else
+           (apply row 'ok name (msg (G_ "Starts with the computer · logins need a password, sent encrypted"))
+                  (lock-fix lock))))))
+
 (define (home verdict title subtitle)
   (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
 
@@ -401,6 +434,11 @@
                        (keep (lambda (e) (pair? (nfs-facts (cdr e)))) nfs-exports)
                        '()))
          (nfs-on (pair? nfs-open))
+         (ftps (keep (lambda (e) (eq? (car (cdr e)) 'shared-ftp)) entries))
+         (ftp-open (keep (lambda (e) (and (= (field (cdr e) 'on) 1)
+                                          (not (locked? (lock-of locks (field (cdr e) 'id))))
+                                          (pair? (ftp-facts (cdr e)))))
+                         ftps))
          (media-entry (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-media)) entries)))
                         (if (null? e) #f (car e))))
          (media (and media-entry (cdr media-entry)))
@@ -421,7 +459,8 @@
                     (list 'description (msg (G_ "Nothing is known about the shared folder.")))))
         (append
          (list (list 'report
-                     (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (> (+ n-services n-shared-secrets) 0)) 'warning)
+                     (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open)
+                                              (> (+ n-services n-shared-secrets) 0)) 'warning)
                                           ((= (field config 'state) 3) 'unknown)
                                           (else 'ok)))
                      (list 'title
@@ -451,6 +490,12 @@
                                    "{n} shared folders can be opened without a password")
                                n-guest (list 'n n-guest))
                          (msg (G_ "Anyone on the local network can open them"))))
+             '())
+         (if (pair? ftp-open)
+             (list (home 'warning
+                         (msgn (N_ "{n} FTP server lets people in openly" "{n} FTP servers let people in openly")
+                               (length ftp-open) (list 'n (length ftp-open)))
+                         (msg (G_ "Without a password, or with passwords sent unencrypted"))))
              '())
          (if nfs-on
              (list (home 'warning
@@ -513,6 +558,11 @@
              (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
                          (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
                    (media-rows media-entry services locks))
+             '())
+         (if (pair? ftps)
+             (cons (list 'section (list 'title (msg (G_ "FTP")))
+                         (list 'description (msg (G_ "Lets other computers fetch, and maybe send, files. Unless TLS is required, FTP sends passwords and files unencrypted."))))
+                   (map (lambda (e) (ftp-row e (lock-of locks (field (cdr e) 'id)))) ftps))
              '())
          (if nfs-server
              (let* ((lock (lock-of locks "nfs")) (on (= (field nfs-server 'on) 1))

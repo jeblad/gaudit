@@ -16,6 +16,8 @@
  *                 (minidlna 0|1) (minidlna-on 0|1))    when Rygel or MiniDLNA is installed
  *   (shared-lock (id "rygel"|"webdav"|"minidlna"|"nfs") (locked 0|1|2))   one per such service installed
  *   (shared-nfs-server (on 0|1) (exports N))           when the NFS server is installed
+ *   (shared-ftp (id "vsftpd"|"proftpd"|"pure-ftpd") (on 0|1) (anonymous A) (anon-write A)
+ *               (local A) (tls A))                     one per FTP server installed; A 0, 1, 2
  *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
  *               (krb 0|1))                             one per export
  *   (shared-locked (result "done"|"failed"|"refused"))  after "shared lock|unlock rygel|webdav"
@@ -144,6 +146,14 @@ int gaudit_shared_parse_nfs(const char *line, gaudit_shared_nfs *out);
 /* (shared-nfs-server (on) (exports)): 0, or -1. */
 int gaudit_shared_format_nfs_server(int on, unsigned exports, char *buf, size_t len);
 int gaudit_shared_parse_nfs_server(const char *line, int *on, unsigned *exports);
+/* An FTP server (see public-share.h). */
+typedef struct {
+    char id[16];
+    int on, anonymous, anon_write, local, tls;
+} gaudit_shared_ftp;
+
+int gaudit_shared_format_ftp(const gaudit_shared_ftp *f, char *buf, size_t len);
+int gaudit_shared_parse_ftp(const char *line, gaudit_shared_ftp *out);
 int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len);
 int gaudit_shared_parse_lock(const char *line, gaudit_shared_lock *out);
 int gaudit_shared_format_media(const gaudit_shared_media *m, char *buf, size_t len);

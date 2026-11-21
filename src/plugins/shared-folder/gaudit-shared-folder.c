@@ -27,7 +27,8 @@ gboolean gaudit_shared_folder_line(const char *line, gboolean *last)
            || gaudit_shared_parse_media(line, NULL) == 0
            || gaudit_shared_parse_lock(line, NULL) == 0
            || gaudit_shared_parse_nfs(line, NULL) == 0
-           || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0;
+           || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0
+           || gaudit_shared_parse_ftp(line, NULL) == 0;
 }
 
 /* --- After a change: the collection again ---------------------------------- */
@@ -490,7 +491,7 @@ static void lock_run(LockUi *u, gboolean undoing)
     u->refs++;
     /* The action changes the state the page opened with; Undo puts it back. */
     gboolean to_lock = undoing ? u->was_locked : !u->was_locked;
-    if (strcmp(u->id, "minidlna") == 0 || strcmp(u->id, "nfs") == 0) {
+    if (strcmp(u->id, "rygel") != 0 && strcmp(u->id, "webdav") != 0) {
         g_autofree char *cmd = g_strdup_printf("run %s-%s", u->id, to_lock ? "lock" : "unlock");
         if (!gaudit_session_run(cmd, NULL, on_lock_session, u))
             lock_finished(u, FALSE, FALSE);
@@ -520,14 +521,26 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
         return NULL;
     gboolean locked = l.locked == 1;
     gboolean nfs = strcmp(l.id, "nfs") == 0;
-    gboolean system = strcmp(l.id, "minidlna") == 0 || nfs;
+    gboolean ftp = strcmp(l.id, "vsftpd") == 0 || strcmp(l.id, "proftpd") == 0
+                   || strcmp(l.id, "pure-ftpd") == 0;
+    gboolean system = strcmp(l.id, "minidlna") == 0 || nfs || ftp;
+    g_autofree char *ftp_unit = g_strdup_printf("%s.service", l.id);
     const char *unit = strcmp(l.id, "rygel") == 0 ? "rygel.service"
                      : strcmp(l.id, "webdav") == 0 ? "gnome-user-share-webdav.service"
-                     : nfs ? "nfs-server.service" : "minidlna.service";
+                     : nfs ? "nfs-server.service" : ftp ? ftp_unit : "minidlna.service";
+    /* Translators: %s is an FTP server, e.g. "vsftpd". */
+    g_autofree char *ftp_title = g_strdup_printf(P_("Lock %s"), l.id);
     const char *title = strcmp(l.id, "rygel") == 0 ? P_("Lock Media Sharing")
                       : strcmp(l.id, "webdav") == 0 ? P_("Lock GNOME Sharing")
-                      : nfs ? P_("Lock the NFS Server") : P_("Lock MiniDLNA");
-    const char *what =
+                      : nfs ? P_("Lock the NFS Server") : ftp ? ftp_title : P_("Lock MiniDLNA");
+    /* Translators: %s is an FTP server, e.g. "vsftpd". */
+    g_autofree char *ftp_what = g_strdup_printf(
+        l.locked == 1 ? P_("%s is locked: it does not start, not with the computer nor by anything else.")
+                      : P_("%s is an FTP server: it lets other computers fetch, and maybe send, files. "
+                           "Unless it requires TLS, FTP sends passwords and files unencrypted, so others "
+                           "on the network can see them."),
+        l.id);
+    const char *what = ftp ? ftp_what :
         strcmp(l.id, "rygel") == 0
             ? (locked ? P_("Media Sharing is locked: nothing can start it, not Settings nor another "
                            "program.")

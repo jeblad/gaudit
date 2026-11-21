@@ -560,6 +560,24 @@ static const check_def nfs_lock_checks[] = {
 static const check_def nfs_unlock_checks[] = {
     { "nfs-unlock",        { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
 };
+static const check_def vsftpd_lock_checks[] = {
+    { "vsftpd-lock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def vsftpd_unlock_checks[] = {
+    { "vsftpd-unlock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def proftpd_lock_checks[] = {
+    { "proftpd-lock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def proftpd_unlock_checks[] = {
+    { "proftpd-unlock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def pure_ftpd_lock_checks[] = {
+    { "pure-ftpd-lock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def pure_ftpd_unlock_checks[] = {
+    { "pure-ftpd-unlock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
 static const check_def install_gufw_checks[] = {
     { "install-gufw",      { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -634,6 +652,12 @@ static const struct {
     { "minidlna-unlock", minidlna_unlock_checks, 1 },
     { "nfs-lock", nfs_lock_checks, 1 },
     { "nfs-unlock", nfs_unlock_checks, 1 },
+    { "vsftpd-lock", vsftpd_lock_checks, 1 },
+    { "vsftpd-unlock", vsftpd_unlock_checks, 1 },
+    { "proftpd-lock", proftpd_lock_checks, 1 },
+    { "proftpd-unlock", proftpd_unlock_checks, 1 },
+    { "pure-ftpd-lock", pure_ftpd_lock_checks, 1 },
+    { "pure-ftpd-unlock", pure_ftpd_unlock_checks, 1 },
     { "install-firewall-config", install_fwconfig_checks, 1 },
     { "ufw-allow-ssh", ufw_allow_ssh_checks, 1 },
     { "ufw-allow-kdeconnect", ufw_allow_kdeconnect_checks, 1 },

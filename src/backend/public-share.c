@@ -1079,6 +1079,9 @@ static const struct { const char *id, *unit, *program; } locks[GAUDIT_LOCK_COUNT
     { "webdav", "gnome-user-share-webdav.service", "/usr/libexec/gnome-user-share-webdav" },
     { "minidlna", "minidlna.service", "/usr/sbin/minidlnad" },
     { "nfs", "nfs-server.service", "/usr/sbin/rpc.nfsd" },
+    { "vsftpd", "vsftpd.service", "/usr/sbin/vsftpd" },
+    { "proftpd", "proftpd.service", "/usr/sbin/proftpd" },
+    { "pure-ftpd", "pure-ftpd.service", "/usr/sbin/pure-ftpd" },
 };
 
 const char *gaudit_share_lock_id(int lock)
@@ -1345,6 +1348,124 @@ static void read_nfs(const gaudit_share_where *w, gaudit_share_services *out)
     }
 }
 
+/* --- FTP ------------------------------------------------------------------------ */
+
+/* KEY=VALUE in vsftpd.conf: 1 YES, 0 NO, def when missing (its compiled
+ * default). */
+static int vsftpd_bool(const char *text, const char *key, int def)
+{
+    int v = def;
+    size_t k = strlen(key);
+    for (const char *l = text; l != NULL && *l != '\0'; l = strchr(l, '\n') != NULL ? strchr(l, '\n') + 1 : NULL) {
+        while (*l == ' ' || *l == '\t')
+            l++;
+        if (strncmp(l, key, k) != 0 || l[k] != '=')
+            continue;
+        const char *val = l + k + 1;
+        v = strncasecmp(val, "YES", 3) == 0 ? 1 : strncasecmp(val, "NO", 2) == 0 ? 0 : v;
+    }
+    return v;
+}
+
+/* A file's first word, for pure-ftpd's one file per option. */
+static int pure_option(const char *dir, const char *name, char *out, size_t len)
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s", dir, name);
+    size_t got = 0;
+    char *text = (char *)read_file(p, &got);
+    if (text == NULL)
+        return -1;
+    snprintf(out, len, "%s", trim(text));
+    out[strcspn(out, "\r\n")] = '\0';
+    free(text);
+    return 0;
+}
+
+static int unit_on(const gaudit_share_where *w, int lock)
+{
+    char p[1024], q[300];
+    struct stat st;
+    snprintf(q, sizeof q, "/etc/systemd/system/%s", locks[lock].unit);
+    under_etc(w, q, p, sizeof p);
+    if (masked(p))
+        return 0;
+    snprintf(q, sizeof q, "/etc/systemd/system/multi-user.target.wants/%s", locks[lock].unit);
+    under_etc(w, q, p, sizeof p);
+    return lstat(p, &st) == 0;
+}
+
+static void read_ftp(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    for (int i = 0; i < 3; i++) {
+        int lock = GAUDIT_LOCK_VSFTPD + i;
+        char sysunit[300], p[1024];
+        out->ftp[i].installed = root_file(w, locks[lock].program);
+        if (!out->ftp[i].installed)
+            continue;
+        snprintf(sysunit, sizeof sysunit, "/etc/systemd/system/%s", locks[lock].unit);
+        under_etc(w, sysunit, p, sizeof p);
+        out->locked[lock] = masked(p);
+        out->ftp[i].anonymous = out->ftp[i].anon_write = out->ftp[i].local = out->ftp[i].tls = 2;
+    }
+    /* vsftpd: its one file; a key missing has vsftpd's own default. */
+    if (out->ftp[0].installed) {
+        char p[1024];
+        out->ftp[0].on = unit_on(w, GAUDIT_LOCK_VSFTPD);
+        under_etc(w, "/etc/vsftpd.conf", p, sizeof p);
+        size_t got = 0;
+        char *text = (char *)read_file(p, &got);
+        if (text != NULL) {
+            out->ftp[0].anonymous = vsftpd_bool(text, "anonymous_enable", 1);
+            out->ftp[0].anon_write = out->ftp[0].anonymous && vsftpd_bool(text, "anon_upload_enable", 0)
+                                     && vsftpd_bool(text, "write_enable", 0);
+            out->ftp[0].local = vsftpd_bool(text, "local_enable", 0);
+            out->ftp[0].tls = vsftpd_bool(text, "ssl_enable", 0)
+                              && vsftpd_bool(text, "force_local_logins_ssl", 1);
+            free(text);
+        }
+    }
+    /* proftpd: an <Anonymous> section, and TLSRequired, as far as its
+     * files say; how logins go is not read further. */
+    if (out->ftp[1].installed) {
+        out->ftp[1].on = unit_on(w, GAUDIT_LOCK_PROFTPD);
+        char p[1024];
+        under_etc(w, "/etc/proftpd/proftpd.conf", p, sizeof p);
+        size_t got = 0;
+        char *text = (char *)read_file(p, &got);
+        if (text != NULL) {
+            out->ftp[1].anonymous = 0;
+            out->ftp[1].tls = 0;
+            out->ftp[1].local = 1;
+            for (char *l = text, *next; l != NULL && *l != '\0'; l = next) {
+                next = strchr(l, '\n');
+                if (next != NULL)
+                    *next++ = '\0';
+                char *t = trim(l);
+                if (strncasecmp(t, "<Anonymous", 10) == 0)
+                    out->ftp[1].anonymous = 1;
+                else if (strncasecmp(t, "Include", 7) == 0)
+                    out->ftp[1].tls = 2;  /* other files, not read */
+                else if (strncasecmp(t, "TLSRequired", 11) == 0 && strstr(t, "on") != NULL)
+                    out->ftp[1].tls = 1;
+            }
+            free(text);
+        }
+    }
+    /* pure-ftpd: one file per option; started by its init script. */
+    if (out->ftp[2].installed) {
+        char dir[1024], v[64];
+        under_etc(w, "/etc/pure-ftpd/conf", dir, sizeof dir);
+        out->ftp[2].on = !out->locked[GAUDIT_LOCK_PUREFTPD];
+        out->ftp[2].anonymous = pure_option(dir, "NoAnonymous", v, sizeof v) == 0
+                                    ? strcasecmp(v, "yes") != 0 : 1;
+        int unix_auth = pure_option(dir, "UnixAuthentication", v, sizeof v) == 0 && strcasecmp(v, "yes") == 0;
+        int pam_auth = pure_option(dir, "PAMAuthentication", v, sizeof v) == 0 && strcasecmp(v, "yes") == 0;
+        out->ftp[2].local = unix_auth || pam_auth;
+        out->ftp[2].tls = pure_option(dir, "TLS", v, sizeof v) == 0 ? atoi(v) >= 2 : 0;
+    }
+}
+
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out)
 {
     memset(out, 0, sizeof *out);
@@ -1363,6 +1484,7 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
         add_gnome(out, gnome_name, where->publicshare);
     read_media(where, out);
     read_nfs(where, out);
+    read_ftp(where, out);
 }
 
 /* --- The language the folders are named in -------------------------------------- */

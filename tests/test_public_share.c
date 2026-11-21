@@ -428,6 +428,51 @@ int main(void)
         CHECK(!sv.nfs_on && sv.locked[GAUDIT_LOCK_NFS] == 1);
     }
 
+    /* FTP: vsftpd as Ubuntu ships it (passwords in clear), then with a
+     * key missing (its own default: anonymous on), and pure-ftpd's files. */
+    {
+        char fp[1400], etc[1200];
+        snprintf(etc, sizeof etc, "%s/f", dir);
+        const char *fmk[] = { "/f", "/f/usr", "/f/usr/sbin", "/f/etc", "/f/etc/pure-ftpd", "/f/etc/pure-ftpd/conf",
+                              "/f/etc/systemd", "/f/etc/systemd/system", "/f/etc/systemd/system/multi-user.target.wants" };
+        for (size_t i = 0; i < sizeof fmk / sizeof fmk[0]; i++) {
+            snprintf(fp, sizeof fp, "%s%s", dir, fmk[i]);
+            mkdir(fp, 0755);
+        }
+        snprintf(fp, sizeof fp, "%s/usr/sbin/vsftpd", etc);
+        put(fp, "x", 1);
+        snprintf(fp, sizeof fp, "%s/etc/systemd/system/multi-user.target.wants/vsftpd.service", etc);
+        put(fp, "", 0);
+        const char *conf = "listen=NO\nanonymous_enable=NO\nlocal_enable=YES\nssl_enable=NO\n";
+        snprintf(fp, sizeof fp, "%s/etc/vsftpd.conf", etc);
+        put(fp, conf, strlen(conf));
+        snprintf(fp, sizeof fp, "%s/usr/sbin/pure-ftpd", etc);
+        put(fp, "x", 1);
+        snprintf(fp, sizeof fp, "%s/etc/pure-ftpd/conf/NoAnonymous", etc);
+        put(fp, "yes\n", 4);
+        snprintf(fp, sizeof fp, "%s/etc/pure-ftpd/conf/PAMAuthentication", etc);
+        put(fp, "yes\n", 4);
+        snprintf(fp, sizeof fp, "%s/etc/pure-ftpd/conf/TLS", etc);
+        put(fp, "2\n", 2);
+        gaudit_share_where fw = { .home = dir, .smb_conf = "/nonexistent", .proc = "/nonexistent",
+                                  .dconf_user = "/nonexistent", .gnome_share = "/nonexistent", .etc = etc };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&fw, &sv);
+        CHECK(sv.ftp[0].installed && sv.ftp[0].on && sv.ftp[0].anonymous == 0 && sv.ftp[0].local == 1
+              && sv.ftp[0].tls == 0);
+        CHECK(!sv.ftp[1].installed);
+        CHECK(sv.ftp[2].installed && sv.ftp[2].anonymous == 0 && sv.ftp[2].local == 1 && sv.ftp[2].tls == 1);
+        const char *bare = "local_enable=YES\n";
+        snprintf(fp, sizeof fp, "%s/etc/vsftpd.conf", etc);
+        put(fp, bare, strlen(bare));
+        gaudit_share_services_find(&fw, &sv);
+        CHECK(sv.ftp[0].anonymous == 1 && sv.ftp[0].anon_write == 0);
+        snprintf(fp, sizeof fp, "%s/etc/systemd/system/vsftpd.service", etc);
+        CHECK(symlink("/dev/null", fp) == 0);
+        gaudit_share_services_find(&fw, &sv);
+        CHECK(!sv.ftp[0].on && sv.locked[GAUDIT_LOCK_VSFTPD] == 1);
+    }
+
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

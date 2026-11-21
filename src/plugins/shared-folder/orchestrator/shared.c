@@ -185,13 +185,24 @@ int gaudit_shared_collect(const char *home, unsigned uid, const char *const *loc
     }
     /* Each sharing service there, and whether it is locked. */
     const int there[GAUDIT_LOCK_COUNT] = { sv.rygel_installed, sv.gnome_installed, sv.minidlna_installed,
-                                           sv.nfs_installed };
+                                           sv.nfs_installed, sv.ftp[0].installed, sv.ftp[1].installed,
+                                           sv.ftp[2].installed };
     for (int i = 0; i < GAUDIT_LOCK_COUNT; i++) {
         if (!there[i])
             continue;
         gaudit_shared_lock lk = { .locked = sv.locked[i] };
         snprintf(lk.id, sizeof lk.id, "%s", gaudit_share_lock_id(i));
         if (emit(out, gaudit_shared_format_lock(&lk, buf, sizeof buf), buf) != 0)
+            return 1;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (!sv.ftp[i].installed)
+            continue;
+        gaudit_shared_ftp fp = { .on = sv.ftp[i].on, .anonymous = sv.ftp[i].anonymous,
+                                 .anon_write = sv.ftp[i].anon_write, .local = sv.ftp[i].local,
+                                 .tls = sv.ftp[i].tls };
+        snprintf(fp.id, sizeof fp.id, "%s", gaudit_share_lock_id(GAUDIT_LOCK_VSFTPD + i));
+        if (emit(out, gaudit_shared_format_ftp(&fp, buf, sizeof buf), buf) != 0)
             return 1;
     }
     if (sv.nfs_installed) {
@@ -371,7 +382,10 @@ int gaudit_shared_lock_service(const char *home, unsigned uid, const char *how, 
     int lock = gaudit_share_lock_find(id);
     int locking = how != NULL && strcmp(how, "lock") == 0;
     int unlocking = how != NULL && strcmp(how, "unlock") == 0;
-    if (lock < 0 || lock == GAUDIT_LOCK_MINIDLNA || lock == GAUDIT_LOCK_NFS || (!locking && !unlocking))
+    /* The user's own services only; the system's go through the helper. */
+    if (lock != GAUDIT_LOCK_RYGEL && lock != GAUDIT_LOCK_WEBDAV)
+        return 2;
+    if (!locking && !unlocking)
         return 2;
     /* Only as the collection sees it: locking what is unlocked, unlocking
      * the user's own lock (never the administrator's). */

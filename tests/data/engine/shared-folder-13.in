@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (shared-config (state 1) (standard "~/Public") (exists 1) (locale "en_US") (default "Public") (names 95))
+  (shared-folder (name "Public") (lang "") (machine 1) (current 1) (standard 1) (link 0) (target "") (case 0) (entries 2))
+  (shared-lock (id "vsftpd") (locked 0))
+  (shared-lock (id "pure-ftpd") (locked 1))
+  (shared-ftp (id "vsftpd") (on 1) (anonymous 0) (anon-write 0) (local 1) (tls 0))
+  (shared-ftp (id "pure-ftpd") (on 0) (anonymous 0) (anon-write 2) (local 1) (tls 0))
+  (shared-end (folders 1) (services 0) (more 0) (usershares 0))))

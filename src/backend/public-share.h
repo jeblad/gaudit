@@ -139,6 +139,9 @@ typedef enum {
     GAUDIT_LOCK_WEBDAV,        /* gnome-user-share-webdav.service, the user's */
     GAUDIT_LOCK_MINIDLNA,      /* minidlna.service, the system's */
     GAUDIT_LOCK_NFS,           /* nfs-server.service, the system's */
+    GAUDIT_LOCK_VSFTPD,        /* vsftpd.service, the system's */
+    GAUDIT_LOCK_PROFTPD,       /* proftpd.service, the system's */
+    GAUDIT_LOCK_PUREFTPD,      /* pure-ftpd (its init script, through systemd), the system's */
     GAUDIT_LOCK_COUNT
 } gaudit_share_lock;
 
@@ -197,6 +200,14 @@ typedef struct {
         int insecure;       /* insecure: from any port, not only root's */
         int krb;            /* every client needs Kerberos */
     } nfs[16];
+    /* FTP servers (John, 2026-11-21), indexed as GAUDIT_LOCK_VSFTPD and on
+     * less that: installed; on at start-up; anonymous, anyone logs in without
+     * a password; anon_write, and may upload; local, accounts log in with
+     * their own password; tls, passwords are encrypted (only when TLS is
+     * required). 0 no, 1 yes, 2 not known. */
+    struct {
+        int installed, on, anonymous, anon_write, local, tls;
+    } ftp[3];
     int minidlna_installed, minidlna_on;
 } gaudit_share_services;
 

@@ -128,6 +128,12 @@ static const struct {
     { "run minidlna-unlock",    "minidlna-unlock\n",    5 * 60 * 1000L },
     { "run nfs-lock",           "nfs-lock\n",           5 * 60 * 1000L },
     { "run nfs-unlock",         "nfs-unlock\n",         5 * 60 * 1000L },
+    { "run vsftpd-lock", "vsftpd-lock\n", 5 * 60 * 1000L },
+    { "run vsftpd-unlock", "vsftpd-unlock\n", 5 * 60 * 1000L },
+    { "run proftpd-lock", "proftpd-lock\n", 5 * 60 * 1000L },
+    { "run proftpd-unlock", "proftpd-unlock\n", 5 * 60 * 1000L },
+    { "run pure-ftpd-lock", "pure-ftpd-lock\n", 5 * 60 * 1000L },
+    { "run pure-ftpd-unlock", "pure-ftpd-unlock\n", 5 * 60 * 1000L },
     { "run ufw-allow-ssh",      NULL,                  5 * 60 * 1000L },
     { "run ufw-allow-kdeconnect", NULL,                5 * 60 * 1000L },
     { "run ufw-allow-syncthing", NULL,                 5 * 60 * 1000L },
@@ -147,7 +153,9 @@ static const struct {
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
        RUN_UFW_ENABLE, RUN_FIREWALLD_ENABLE, RUN_INSTALL_GUFW, RUN_INSTALL_FWCONFIG,
-       RUN_MINIDLNA_LOCK, RUN_MINIDLNA_UNLOCK, RUN_NFS_LOCK, RUN_NFS_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_UFW_ALLOW_KDECONNECT,
+       RUN_MINIDLNA_LOCK, RUN_MINIDLNA_UNLOCK, RUN_NFS_LOCK, RUN_NFS_UNLOCK,
+       RUN_VSFTPD_LOCK, RUN_VSFTPD_UNLOCK, RUN_PROFTPD_LOCK, RUN_PROFTPD_UNLOCK, RUN_PUREFTPD_LOCK,
+       RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_UFW_ALLOW_KDECONNECT,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */

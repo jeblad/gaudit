@@ -258,7 +258,8 @@ add_executable(test_public_share test_public_share.c ${PROJECT_SOURCE_DIR}/src/b
                ${PROJECT_SOURCE_DIR}/src/backend/xdg-public-names.c ${PROJECT_SOURCE_DIR}/src/backend/dconf-read.c)
 target_include_directories(test_public_share PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_compile_definitions(test_public_share PRIVATE
-    DCONF_USER_1="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1")
+    DCONF_USER_1="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1"
+    DCONF_USER_2="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-2")
 add_test(NAME public-share COMMAND test_public_share)
 
 # dconf's database file, against one dconf itself compiled.

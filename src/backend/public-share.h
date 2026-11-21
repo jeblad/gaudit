@@ -120,6 +120,9 @@ typedef enum {
     GAUDIT_SHARE_RYGEL,              /* Rygel, GNOME's Media Sharing, on or running: DLNA, no login */
     GAUDIT_SHARE_MINIDLNA,           /* MiniDLNA, switched on at start-up: DLNA, no login */
     GAUDIT_SHARE_NFS,                /* an NFS export, while the NFS server starts */
+    GAUDIT_SHARE_RSYNC,              /* a module of rsync's server, while it starts */
+    GAUDIT_SHARE_AFP,                /* a Netatalk volume, while it starts */
+    GAUDIT_SHARE_APACHE,             /* a user's public_html, while Apache starts with userdir */
 } gaudit_share_kind;
 
 /* How a share is set up, as far as can be told (John, 2026-11-21): 0 no,
@@ -148,6 +151,8 @@ typedef enum {
     GAUDIT_LOCK_APACHE,
     GAUDIT_LOCK_NGINX,
     GAUDIT_LOCK_LIGHTTPD,
+    GAUDIT_LOCK_REMOTE,        /* gnome-remote-desktop.service, the user's: sharing this desktop */
+    GAUDIT_LOCK_REMOTE_LOGIN,  /* gnome-remote-desktop.service, the system's: remote login */
     GAUDIT_LOCK_COUNT
 } gaudit_share_lock;
 
@@ -222,6 +227,16 @@ typedef struct {
     struct {
         int installed, on, userdir;
     } other[6];
+    /* Remote desktop (John, 2026-11-21), GNOME's: rd_installed, its daemon
+     * there; from the user's dconf settings, rd_rdp and rd_vnc switched on
+     * (both off by default), rd_control, either lets the other side control
+     * it (view-only is on by default), rd_prompt, VNC asks before each
+     * connection (its default 'prompt'), rd_networks, gsd-sharing's
+     * networks for it; rd_desktop_on, its user unit enabled for the
+     * session; rd_login_on, the system unit enabled, which lets others log
+     * in with a desktop of their own (its settings only root can read). */
+    int rd_installed, rd_read, rd_rdp, rd_vnc, rd_control, rd_prompt, rd_networks;
+    int rd_desktop_on, rd_login_on;
     int minidlna_installed, minidlna_on;
 } gaudit_share_services;
 

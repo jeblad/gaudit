@@ -501,10 +501,60 @@ int main(void)
         CHECK(sv.other[rsync].installed && !sv.other[rsync].on);
         CHECK(sv.other[apache].installed && sv.other[apache].on && sv.other[apache].userdir);
         CHECK(!sv.other[0].installed);
+        /* rsync's modules, the global part their defaults; Netatalk's
+         * volumes, guests from its uam list; this user's public_html. */
+        const char *rconf = "read only = no\n[open]\n path = /srv/open\n"
+                            "[closed]\n path = /srv/closed\n auth users = backup\n read only = yes\n";
         snprintf(op, sizeof op, "%s/etc/rsyncd.conf", etc);
-        put(op, "[x]\n", 4);
+        put(op, rconf, strlen(rconf));
+        snprintf(op, sizeof op, "%s/usr/lib/systemd/system/netatalk.service", etc);
+        put(op, "", 0);
+        snprintf(op, sizeof op, "%s/etc/systemd/system/multi-user.target.wants/netatalk.service", etc);
+        put(op, "", 0);
+        snprintf(op, sizeof op, "%s/etc/netatalk", etc);
+        mkdir(op, 0755);
+        const char *aconf = "[Global]\n uam list = uams_dhx2.so uams_guest.so\n[Homes]\n basedir regex = /home\n"
+                            "[Time Machine]\n path = /srv/tm\n";
+        snprintf(op, sizeof op, "%s/etc/netatalk/afp.conf", etc);
+        put(op, aconf, strlen(aconf));
+        snprintf(op, sizeof op, "%s/public_html", dir);
+        mkdir(op, 0755);
         gaudit_share_services_find(&ow, &sv);
         CHECK(sv.other[rsync].on);
+        int open_ok = 0, closed_ok = 0, tm_ok = 0, html_ok = 0;
+        for (unsigned i = 0; i < sv.n; i++) {
+            const gaudit_share_service *x = &sv.s[i];
+            open_ok += x->kind == GAUDIT_SHARE_RSYNC && strcmp(x->path, "/srv/open") == 0 && x->guest == 1
+                       && x->writable == 1;
+            closed_ok += x->kind == GAUDIT_SHARE_RSYNC && strcmp(x->path, "/srv/closed") == 0 && x->guest == 0
+                         && x->writable == 0;
+            tm_ok += x->kind == GAUDIT_SHARE_AFP && strcmp(x->path, "/srv/tm") == 0 && x->guest == 1;
+            html_ok += x->kind == GAUDIT_SHARE_APACHE && strcmp(x->path, op) == 0;
+        }
+        CHECK(open_ok == 1 && closed_ok == 1 && tm_ok == 1 && html_ok == 1);
+    }
+
+    /* Remote desktop, from a dconf database dconf compiled: RDP on with
+     * control, VNC off but set to a password, one network. */
+    {
+        char rp[1400], etc[1200];
+        snprintf(etc, sizeof etc, "%s/r", dir);
+        const char *rmk[] = { "/r", "/r/usr", "/r/usr/libexec" };
+        for (size_t i = 0; i < sizeof rmk / sizeof rmk[0]; i++) {
+            snprintf(rp, sizeof rp, "%s%s", dir, rmk[i]);
+            mkdir(rp, 0755);
+        }
+        snprintf(rp, sizeof rp, "%s/usr/libexec/gnome-remote-desktop-daemon", etc);
+        put(rp, "x", 1);
+        gaudit_share_where rw = { .home = dir, .smb_conf = "/nonexistent", .proc = "/nonexistent",
+                                  .dconf_user = DCONF_USER_2, .gnome_share = "/nonexistent", .etc = etc };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&rw, &sv);
+        CHECK(sv.rd_installed && sv.rd_read && sv.rd_rdp && !sv.rd_vnc && sv.rd_control && !sv.rd_prompt
+              && sv.rd_networks == 1 && !sv.rd_login_on);
+        rw.dconf_user = "/nonexistent/user";  /* the defaults: off, view-only, asks */
+        gaudit_share_services_find(&rw, &sv);
+        CHECK(sv.rd_read && !sv.rd_rdp && !sv.rd_vnc && !sv.rd_control && sv.rd_prompt && sv.rd_networks == 0);
     }
 
     char cmd[1200];

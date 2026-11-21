@@ -21,6 +21,8 @@
 ;;                      (shared-nfs-server (on 0|1) (exports N))
 ;;                      (shared-ftp (id "...") (on 0|1) (anonymous A) (anon-write A) (local A) (tls A)) ...
 ;;                      (shared-server (id "...") (on 0|1) (userdir 0|1)) ...
+;;                      (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1)
+;;                                     (networks N) (desktop-on 0|1) (login-on 0|1))
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
 ;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
@@ -158,6 +160,9 @@
           ((equal? kind "rygel") (msg (G_ "Shared by Media Sharing (Rygel)")))
           ((equal? kind "minidlna") (msg (G_ "Shared by MiniDLNA, which starts at start-up")))
           ((equal? kind "nfs") (msg (G_ "Exported by the NFS server, which starts at start-up")))
+          ((equal? kind "rsync") (msg (G_ "A module of rsync's server, which starts at start-up")))
+          ((equal? kind "afp") (msg (G_ "A Netatalk volume, shared with Macs")))
+          ((equal? kind "apache") (msg (G_ "Your public_html, which Apache serves to the network")))
           (else (msg (G_ "Shared by Samba as {name}") name)))))
 
 (define (samba? s)
@@ -363,10 +368,63 @@
            (apply row 'warning name
                   (if (= (field v 'userdir) 1)
                       (msg (G_ "Starts with the computer · and serves every account's public_html folder to the network"))
-                      (msg (G_ "Starts with the computer · shares files on the network; how it is set up is not checked")))
+                      (if (member (field v 'id) '("rsync" "netatalk"))
+                          (msg (G_ "Starts with the computer · its folders are listed under Shared on the Local Network"))
+                          (msg (G_ "Starts with the computer · shares files on the network; how it is set up is not checked"))))
                   (lock-fix lock)))
           (else (not-locked-row lock name
                      (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended")))))))
+
+;; --- Remote desktop (John, 2026-11-21) ---------------------------------------------
+;;
+;; This program is for the computer in front of the user; a desktop seen or
+;; controlled from elsewhere is said as who can reach what.
+
+(define (remote-sharing? r lock)
+  (and (= (field r 'read) 1) (or (= (field r 'rdp) 1) (= (field r 'vnc) 1))
+       (or (= (field r 'desktop-on) 1) (> (field r 'networks) 0))
+       (not (locked? lock))))
+
+(define (remote-rows r dl ll)
+  ;; What each is, in plain words, first in every subtitle (John,
+  ;; 2026-11-21): one shares the session already logged in to, the other
+  ;; makes a new session for whoever logs in.
+  (let* ((desktop-name (msg (G_ "Remote Desktop"))) (login-name (msg (G_ "Remote Login")))
+         (desktop-what (msg (G_ "Shares the session you are already logged in to")))
+         (login-what (msg (G_ "Makes a new session for whoever logs in from the network")))
+         (with (lambda (what rest) (msg (G_ "{what} · {rest}") (list 'what what) (list 'rest rest))))
+         (locked-text (msg (G_ "locked, so nothing can start it until it is unlocked")))
+         (not-locked-text (msg (G_ "not switched on, but it can be; locking it until you need it is recommended"))))
+    (list
+     (cond ((= (field r 'read) 0)
+            (row 'unknown desktop-name (with desktop-what (msg (G_ "its settings could not be read")))))
+           ((remote-sharing? r dl)
+            (apply row 'warning
+                   (if (= (field r 'control) 1)
+                       (msg (G_ "Another computer can see and control this desktop"))
+                       (msg (G_ "Another computer can see this desktop")))
+                   (with desktop-what
+                         (if (and (= (field r 'vnc) 1) (= (field r 'prompt) 1) (= (field r 'rdp) 0))
+                             (msg (G_ "as you, with everything you are logged in to; VNC asks you before each connection"))
+                             (msg (G_ "as you, with everything you are logged in to"))))
+                   (lock-fix dl)))
+           ((and dl (= (field (cdr dl) 'locked) 2))
+            (row 'ok (msg (G_ "{name} is locked by the administrator") (list 'name desktop-name)) desktop-what))
+           ((locked? dl)
+            (apply row 'ok (msg (G_ "{name} is locked") (list 'name desktop-name))
+                   (with desktop-what locked-text) (lock-fix dl)))
+           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name desktop-name))
+                        (with desktop-what not-locked-text) (lock-fix dl))))
+     (cond ((and (= (field r 'login-on) 1) (not (locked? ll)))
+            (apply row 'warning (msg (G_ "Others can log in from the network"))
+                   (with login-what (msg (G_ "with a desktop of their own, on this computer"))) (lock-fix ll)))
+           ((and ll (= (field (cdr ll) 'locked) 2))
+            (row 'ok (msg (G_ "{name} is locked by the administrator") (list 'name login-name)) login-what))
+           ((locked? ll)
+            (apply row 'ok (msg (G_ "{name} is locked") (list 'name login-name))
+                   (with login-what locked-text) (lock-fix ll)))
+           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name login-name))
+                        (with login-what not-locked-text) (lock-fix ll)))))))
 
 (define (home verdict title subtitle)
   (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
@@ -414,6 +472,9 @@
         ((equal? by "rygel") (msg (G_ "Media Sharing (Rygel) shares it on the local network")))
         ((equal? by "minidlna") (msg (G_ "MiniDLNA shares it on the local network")))
         ((equal? by "nfs") (msg (G_ "The NFS server shares it on the network")))
+        ((equal? by "rsync") (msg (G_ "rsync's server shares it on the network")))
+        ((equal? by "afp") (msg (G_ "Netatalk shares it on the network")))
+        ((equal? by "apache") (msg (G_ "Apache serves it to the network")))
         ((equal? by "samba-user") (msg (G_ "shared on the local network from the file manager (Samba)")))
         (else (msg (G_ "Samba shares it on the local network")))))
 
@@ -459,6 +520,11 @@
          (ftps (keep (lambda (e) (eq? (car (cdr e)) 'shared-ftp)) entries))
          (servers (keep (lambda (e) (eq? (car (cdr e)) 'shared-server)) entries))
          (servers-on (keep (lambda (e) (= (field (cdr e) 'on) 1)) servers))
+         (remote (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-remote)) entries)))
+                   (if (null? e) #f (cdr (car e)))))
+         (remote-desktop-on (and remote (remote-sharing? remote (lock-of locks "remote-desktop"))))
+         (remote-login-on (and remote (= (field remote 'login-on) 1)
+                               (not (locked? (lock-of locks "remote-login")))))
          (ftp-open (keep (lambda (e) (and (= (field (cdr e) 'on) 1)
                                           (not (locked? (lock-of locks (field (cdr e) 'id))))
                                           (pair? (ftp-facts (cdr e)))))
@@ -484,6 +550,7 @@
         (append
          (list (list 'report
                      (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open) (pair? servers-on)
+                                              remote-desktop-on remote-login-on
                                               (> (+ n-services n-shared-secrets) 0)) 'warning)
                                           ((= (field config 'state) 3) 'unknown)
                                           (else 'ok)))
@@ -514,6 +581,14 @@
                                    "{n} shared folders can be opened without a password")
                                n-guest (list 'n n-guest))
                          (msg (G_ "Anyone on the local network can open them"))))
+             '())
+         (if remote-desktop-on
+             (list (home 'warning (msg (G_ "Another computer can see this desktop"))
+                         (msg (G_ "Remote Desktop is switched on"))))
+             '())
+         (if remote-login-on
+             (list (home 'warning (msg (G_ "Others can log in from the network"))
+                         (msg (G_ "Remote Login is switched on"))))
              '())
          (if (pair? servers-on)
              (list (home 'warning
@@ -588,6 +663,11 @@
              (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
                          (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
                    (media-rows media-entry services locks))
+             '())
+         (if remote
+             (cons (list 'section (list 'title (msg (G_ "Remote Desktop")))
+                         (list 'description (msg (G_ "Lets another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you."))))
+                   (remote-rows remote (lock-of locks "remote-desktop") (lock-of locks "remote-login")))
              '())
          (if (pair? servers)
              (cons (list 'section (list 'title (msg (G_ "Other Servers")))

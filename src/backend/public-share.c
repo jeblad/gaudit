@@ -1088,6 +1088,8 @@ static const struct { const char *id, *unit, *program; } locks[GAUDIT_LOCK_COUNT
     { "apache2", "apache2.service", "/usr/sbin/apache2" },
     { "nginx", "nginx.service", "/usr/sbin/nginx" },
     { "lighttpd", "lighttpd.service", "/usr/sbin/lighttpd" },
+    { "remote-desktop", "gnome-remote-desktop.service", "/usr/libexec/gnome-remote-desktop-daemon" },
+    { "remote-login", "gnome-remote-desktop.service", "/usr/libexec/gnome-remote-desktop-daemon" },
 };
 
 const char *gaudit_share_lock_id(int lock)
@@ -1472,6 +1474,108 @@ static void read_ftp(const gaudit_share_where *w, gaudit_share_services *out)
     }
 }
 
+/* rsyncd.conf: global parameters first, as every module's defaults, then
+ * one [module] each with its path; no "auth users" means no password,
+ * "read only = no" that others may write (read only is the default). */
+static void read_rsyncd(const char *path, gaudit_share_services *out)
+{
+    size_t got = 0;
+    char *text = (char *)read_file(path, &got);
+    if (text == NULL)
+        return;
+    int g_auth = 0, g_write = 0, in = 0, auth = 0, write = 0;
+    char module[128] = "", mpath[512] = "";
+#define RSYNC_FLUSH()                                                        \
+    do {                                                                     \
+        if (in && mpath[0] == '/') {                                         \
+            unsigned before = out->n;                                        \
+            add_share(out, GAUDIT_SHARE_RSYNC, module, mpath);               \
+            if (out->n > before) {                                           \
+                out->s[out->n - 1].guest = !auth;                            \
+                out->s[out->n - 1].writable = write;                         \
+            }                                                                \
+        }                                                                    \
+    } while (0)
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        char *l = trim(line);
+        if (*l == '#' || *l == '\0')
+            continue;
+        if (*l == '[') {
+            RSYNC_FLUSH();
+            char *close = strchr(l, ']');
+            if (close != NULL)
+                *close = '\0';
+            snprintf(module, sizeof module, "%s", trim(l + 1));
+            in = 1;
+            auth = g_auth;
+            write = g_write;
+            mpath[0] = '\0';
+            continue;
+        }
+        char *eq = strchr(l, '=');
+        if (eq == NULL)
+            continue;
+        *eq = '\0';
+        char *key = trim(l), *value = trim(eq + 1);
+        int *a = in ? &auth : &g_auth, *wr = in ? &write : &g_write;
+        if (strcasecmp(key, "auth users") == 0)
+            *a = value[0] != '\0';
+        else if (strcasecmp(key, "read only") == 0)
+            *wr = smb_bool(value) == 0;
+        else if (in && strcasecmp(key, "path") == 0)
+            snprintf(mpath, sizeof mpath, "%s", value);
+    }
+    RSYNC_FLUSH();
+#undef RSYNC_FLUSH
+    free(text);
+}
+
+/* afp.conf: guests allowed when [Global]'s "uam list" names uams_guest;
+ * each volume section with a path (not [Homes], whose paths are every
+ * account's own). */
+static void read_afp(const char *path, gaudit_share_services *out)
+{
+    size_t got = 0;
+    char *text = (char *)read_file(path, &got);
+    if (text == NULL)
+        return;
+    char *copy = strdup(text);
+    int guest = strstr(text, "uams_guest") != NULL;
+    char section[128] = "";
+    for (char *line = copy, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        char *l = trim(line);
+        if (*l == '#' || *l == ';' || *l == '\0')
+            continue;
+        if (*l == '[') {
+            char *close = strchr(l, ']');
+            if (close != NULL)
+                *close = '\0';
+            snprintf(section, sizeof section, "%s", trim(l + 1));
+            continue;
+        }
+        char *eq = strchr(l, '=');
+        if (eq == NULL || strcasecmp(section, "Global") == 0 || strcasecmp(section, "Homes") == 0)
+            continue;
+        *eq = '\0';
+        if (strcasecmp(trim(l), "path") != 0)
+            continue;
+        unsigned before = out->n;
+        add_share(out, GAUDIT_SHARE_AFP, section, trim(eq + 1));
+        if (out->n > before) {
+            out->s[out->n - 1].guest = guest;
+            out->s[out->n - 1].writable = 2;  /* its rights are not read */
+        }
+    }
+    free(copy);
+    free(text);
+}
+
 /* The other servers: that they are there, start, and are not locked. */
 static void read_others(const gaudit_share_where *w, gaudit_share_services *out)
 {
@@ -1490,13 +1594,75 @@ static void read_others(const gaudit_share_where *w, gaudit_share_services *out)
             struct stat st;
             under_etc(w, "/etc/rsyncd.conf", p, sizeof p);
             out->other[i].on = stat(p, &st) == 0;  /* its unit's condition */
+            if (out->other[i].on)
+                read_rsyncd(p, out);
+        }
+        if (lock == GAUDIT_LOCK_NETATALK && out->other[i].on) {
+            under_etc(w, "/etc/netatalk/afp.conf", p, sizeof p);
+            read_afp(p, out);
         }
         if (lock == GAUDIT_LOCK_APACHE) {
             struct stat st;
             under_etc(w, "/etc/apache2/mods-enabled/userdir.load", p, sizeof p);
             out->other[i].userdir = lstat(p, &st) == 0;
+            /* userdir serves every account's public_html: this user's, here. */
+            snprintf(p, sizeof p, "%s/public_html", w->home != NULL ? w->home : "");
+            if (out->other[i].on && out->other[i].userdir && lstat(p, &st) == 0 && S_ISDIR(st.st_mode)) {
+                unsigned before = out->n;
+                add_share(out, GAUDIT_SHARE_APACHE, "apache2", p);
+                if (out->n > before) {
+                    out->s[out->n - 1].guest = 1;
+                    out->s[out->n - 1].writable = 0;
+                }
+            }
         }
     }
+}
+
+/* --- Remote desktop -------------------------------------------------------------- */
+
+static void read_remote(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    out->rd_installed = root_file(w, "/usr/libexec/gnome-remote-desktop-daemon");
+    if (!out->rd_installed)
+        return;
+    char db[1024], p[1024];
+    if (w->dconf_user != NULL)
+        snprintf(db, sizeof db, "%s", w->dconf_user);
+    else
+        snprintf(db, sizeof db, "%s/.config/dconf/user", w->home != NULL ? w->home : "");
+    out->rd_read = 1;
+    /* Each key's default first, as the schema has it. */
+    int rdp = 0, rdp_view = 1, vnc = 0, vnc_view = 1;
+    char auth[32] = "prompt";
+    gaudit_dconf_status st[6] = {
+        gaudit_dconf_bool(db, "/org/gnome/desktop/remote-desktop/rdp/enable", &rdp),
+        gaudit_dconf_bool(db, "/org/gnome/desktop/remote-desktop/rdp/view-only", &rdp_view),
+        gaudit_dconf_bool(db, "/org/gnome/desktop/remote-desktop/vnc/enable", &vnc),
+        gaudit_dconf_bool(db, "/org/gnome/desktop/remote-desktop/vnc/view-only", &vnc_view),
+        gaudit_dconf_string(db, "/org/gnome/desktop/remote-desktop/vnc/auth-method", auth, sizeof auth),
+        GAUDIT_DCONF_MISSING,
+    };
+    unsigned nets = 0;
+    st[5] = gaudit_dconf_strv_count(
+        db, "/org/gnome/settings-daemon/plugins/sharing/gnome-remote-desktop/enabled-connections", &nets);
+    for (int i = 0; i < 6; i++)
+        if (st[i] == GAUDIT_DCONF_BAD)
+            out->rd_read = 0;
+    out->rd_rdp = rdp;
+    out->rd_vnc = vnc;
+    out->rd_control = (rdp && !rdp_view) || (vnc && !vnc_view);
+    out->rd_prompt = strcmp(auth, "prompt") == 0;
+    out->rd_networks = st[5] == GAUDIT_DCONF_FOUND ? (int)nets : 0;
+    out->locked[GAUDIT_LOCK_REMOTE] = user_unit_locked(w, GAUDIT_LOCK_REMOTE);
+    struct stat sb;
+    snprintf(p, sizeof p, "%s/.config/systemd/user/gnome-session.target.wants/gnome-remote-desktop.service",
+             w->home != NULL ? w->home : "");
+    out->rd_desktop_on = lstat(p, &sb) == 0 && !out->locked[GAUDIT_LOCK_REMOTE];
+    under_etc(w, "/etc/systemd/system/gnome-remote-desktop.service", p, sizeof p);
+    out->locked[GAUDIT_LOCK_REMOTE_LOGIN] = masked(p);
+    under_etc(w, "/etc/systemd/system/graphical.target.wants/gnome-remote-desktop.service", p, sizeof p);
+    out->rd_login_on = lstat(p, &sb) == 0 && !out->locked[GAUDIT_LOCK_REMOTE_LOGIN];
 }
 
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out)
@@ -1519,6 +1685,7 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
     read_nfs(where, out);
     read_ftp(where, out);
     read_others(where, out);
+    read_remote(where, out);
 }
 
 /* --- The language the folders are named in -------------------------------------- */

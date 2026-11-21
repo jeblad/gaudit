@@ -61,6 +61,7 @@ static const char *const service_unlock_argv[] = { "/usr/bin/systemctl", "unmask
 static const char *const lockable_units[] = {
     "ksmbd.service", "rsync.service", "netatalk.service",
     "apache2.service", "nginx.service", "lighttpd.service",
+    "gnome-remote-desktop.service",   /* remote login, the system's */
 };
 
 int gaudit_apt_lockable_unit(const char *unit)

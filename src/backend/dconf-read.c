@@ -215,3 +215,20 @@ gaudit_dconf_status gaudit_dconf_strv_count(const char *path, const char *key, u
     free(file);
     return st;
 }
+
+gaudit_dconf_status gaudit_dconf_bool(const char *path, const char *key, int *out)
+{
+    unsigned char *file = NULL;
+    const unsigned char *v = NULL;
+    size_t n = 0;
+    char type[8];
+    gaudit_dconf_status st = find(path, key, &file, &v, &n, type, sizeof type);
+    if (st == GAUDIT_DCONF_FOUND) {
+        if (strcmp(type, "b") != 0 || n != 1 || v[0] > 1)
+            st = GAUDIT_DCONF_BAD;
+        else
+            *out = v[0];
+    }
+    free(file);
+    return st;
+}

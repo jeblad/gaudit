@@ -21,3 +21,5 @@ typedef enum {
 /* key is a full path, "/org/gnome/desktop/file-sharing/require-password". */
 gaudit_dconf_status gaudit_dconf_string(const char *path, const char *key, char *out, size_t len);
 gaudit_dconf_status gaudit_dconf_strv_count(const char *path, const char *key, unsigned *count);
+/* A boolean: one byte, 0 or 1. */
+gaudit_dconf_status gaudit_dconf_bool(const char *path, const char *key, int *out);

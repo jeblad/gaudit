@@ -20,6 +20,8 @@
  *               (local A) (tls A))                     one per FTP server installed; A 0, 1, 2
  *   (shared-server (id "ksmbd"|"rsync"|"netatalk"|"apache2"|"nginx"|"lighttpd") (on 0|1) (userdir 0|1))
  *                                                     one per other server installed
+ *   (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1) (networks N)
+ *                  (desktop-on 0|1) (login-on 0|1))     when GNOME's remote desktop is installed
  *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
  *               (krb 0|1))                             one per export
  *   (shared-locked (result "done"|"failed"|"refused"))  after "shared lock|unlock rygel|webdav"
@@ -160,6 +162,14 @@ typedef struct {
     int on, userdir;
 } gaudit_shared_server;
 
+/* GNOME's remote desktop (see public-share.h). */
+typedef struct {
+    int read, rdp, vnc, control, prompt, desktop_on, login_on;
+    unsigned networks;
+} gaudit_shared_remote;
+
+int gaudit_shared_format_remote(const gaudit_shared_remote *r, char *buf, size_t len);
+int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out);
 int gaudit_shared_format_server(const gaudit_shared_server *s, char *buf, size_t len);
 int gaudit_shared_parse_server(const char *line, gaudit_shared_server *out);
 int gaudit_shared_format_ftp(const gaudit_shared_ftp *f, char *buf, size_t len);

@@ -30,6 +30,12 @@ static const char *const ufw_paths[]       = { "/usr/sbin/ufw", NULL };
 static const char *const ufw_pkgs[]        = { "ufw", NULL };
 static const char *const firewalld_paths[] = { "/usr/sbin/firewalld", NULL };
 static const char *const firewalld_pkgs[]  = { "firewalld", NULL };
+/* Graphical programs for the firewall: Gufw for ufw, firewall-config for
+ * firewalld (both in Ubuntu 26.04's archive, checked 2026-11-21). */
+static const char *const gufw_paths[]      = { "/usr/bin/gufw", NULL };
+static const char *const gufw_pkgs[]       = { "gufw", NULL };
+static const char *const fwconfig_paths[]  = { "/usr/bin/firewall-config", NULL };
+static const char *const fwconfig_pkgs[]   = { "firewall-config", NULL };
 /* Shared library: only the package name is used (it is detected by the
  * collector failing to start, not by a path). */
 static const char *const no_paths[]        = { NULL };
@@ -41,6 +47,8 @@ static const gaudit_capability capabilities[] = {
     { "freshclam", freshclam_paths, freshclam_pkgs },
     { "ufw",       ufw_paths,       ufw_pkgs },
     { "firewalld", firewalld_paths, firewalld_pkgs },
+    { "gufw",      gufw_paths,      gufw_pkgs },
+    { "firewall-config", fwconfig_paths, fwconfig_pkgs },
     { "libflatpak", no_paths,       libflatpak_pkgs },
     { "libjson-glib", no_paths,     libjson_glib_pkgs },
 };

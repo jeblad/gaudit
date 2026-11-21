@@ -11,7 +11,16 @@
 ;;                      (shared-folder (name "...") (lang "...") (machine 0|1) (current 0|1)
 ;;                                     (standard 0|1) (link 0|1) (target "...") (case 0|1)
 ;;                                     (entries N)) ...
-;;                      (shared-service (kind "...") (name "...") (path "...")) ...
+;;                      (shared-service (kind "...") (name "...") (path "...") (guest G) (write W)
+;;                                      (outside 0|1)) ...
+;;                      (shared-samba (smb1 0|1) (includes 0|1))
+;;                      (shared-gnome (password "never"|"on_write"|"always") (networks N) (read 0|1))
+;;                      (shared-media (rygel 0|1) (rygel-networks N) (rygel-read 0|1) (rygel-running 0|1)
+;;                                    (minidlna 0|1) (minidlna-on 0|1))
+;;                      (shared-lock (id "rygel"|"webdav"|"minidlna"|"nfs") (locked 0|1|2)) ...
+;;                      (shared-nfs-server (on 0|1) (exports N))
+;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
+;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
 ;;                      (shared-secret-scan (folders N) (skipped N) (found N) (more 0|1)
 ;;                                          (truncated 0|1))
@@ -144,10 +153,165 @@
         (kind (field s 'kind)))
     (cond ((equal? kind "samba-user") (msg (G_ "Shared from the file manager (Samba) as {name}") name))
           ((equal? kind "gnome") (msg (G_ "Shared by GNOME Sharing, which is running")))
+          ((equal? kind "rygel") (msg (G_ "Shared by Media Sharing (Rygel)")))
+          ((equal? kind "minidlna") (msg (G_ "Shared by MiniDLNA, which starts at start-up")))
+          ((equal? kind "nfs") (msg (G_ "Exported by the NFS server, which starts at start-up")))
           (else (msg (G_ "Shared by Samba as {name}") name)))))
 
-(define (service-row s)
-  (row 'warning (list 'text (field s 'path)) (service-subtitle s)))
+(define (samba? s)
+  (let ((kind (field s 'kind))) (or (equal? kind "samba") (equal? kind "samba-user"))))
+
+;; Who can reach it (John, 2026-11-21), as a fact: without a password, and
+;; whether others can change what is there.
+(define (access s)
+  (let ((guest (= (field s 'guest) 1)) (write (= (field s 'write) 1)))
+    (cond ((and guest write)
+           (msg (G_ "anyone on the local network can open it without a password, and change and delete its files")))
+          (guest (msg (G_ "anyone on the local network can open it without a password")))
+          (write (msg (G_ "others can change and delete its files")))
+          (else #f))))
+
+(define (service-row entry)
+  (let* ((n (car entry)) (s (cdr entry)) (a (access s)))
+    (if a
+        (apply row 'warning (list 'text (field s 'path))
+               (msg (G_ "{how} · {access}") (list 'how (service-subtitle s)) (list 'access a))
+               ;; GNOME Sharing's fix is on its own row, below.
+               (if (samba? s) (list (list 'fix 'samba-access (list 'item n))) '()))
+        (row 'warning (list 'text (field s 'path)) (service-subtitle s)))))
+
+;; --- Locked until needed (John, 2026-11-21) -----------------------------------
+;;
+;; A sharing service masked, so nothing starts it, not Settings nor a
+;; program over D-Bus: recommended until there is a clear need for it.
+
+(define (lock-of locks id)
+  (let ((l (keep (lambda (e) (equal? (field (cdr e) 'id) id)) locks)))
+    (if (null? l) #f (car l))))
+
+(define (locked? lock) (and lock (> (field (cdr lock) 'locked) 0)))
+
+(define (lock-fix lock) (if lock (list (list 'fix 'lock (list 'item (car lock)))) '()))
+
+;; A locked service's row, or #f when it is not locked.
+(define (locked-row lock name)
+  (cond ((not lock) #f)
+        ((= (field (cdr lock) 'locked) 2)
+         (row 'ok (msg (G_ "{name} is locked by the administrator") (list 'name name))
+              (msg (G_ "For every account on this computer, until the administrator unlocks it"))))
+        ((= (field (cdr lock) 'locked) 1)
+         (apply row 'ok (msg (G_ "{name} is locked") (list 'name name))
+                (msg (G_ "Nothing can start it, not Settings nor another program, until it is unlocked"))
+                (lock-fix lock)))
+        (else #f)))
+
+(define (not-locked-row lock name subtitle)
+  (apply row 'advice (msg (G_ "{name} is not locked") (list 'name name)) subtitle (lock-fix lock)))
+
+(define (gnome-row entry lock)
+  (let* ((g (cdr entry)) (nets (field g 'networks)) (pw (field g 'password))
+         (name (msg (G_ "GNOME Sharing"))) (lr (locked-row lock name)))
+    (cond (lr lr)
+          ((= (field g 'read) 0)
+           (row 'unknown (msg (G_ "Its settings could not be read"))
+                (msg (G_ "Whether it shares, and with a password, is not known"))))
+          ((= nets 0)
+           (not-locked-row lock name
+                (msg (G_ "Settings starts it on no network, but another program can; locking it until you need it is recommended"))))
+          ((equal? pw "always")
+           (apply row 'ok (msgn (N_ "Switched on for {n} network" "Switched on for {n} networks") nets (list 'n nets))
+                  (msg (G_ "A password is needed to open it")) (lock-fix lock)))
+          (else
+           (apply row 'warning (msgn (N_ "Switched on for {n} network" "Switched on for {n} networks") nets (list 'n nets))
+                  (if (equal? pw "never")
+                      (msg (G_ "No password: anyone there can open it, and change and delete its files"))
+                      (msg (G_ "A password only for changes: anyone there can open it")))
+                  (lock-fix lock))))))
+
+(define (join-paths paths)
+  (cond ((null? paths) "")
+        ((null? (cdr paths)) (car paths))
+        (else (string-append (car paths) ", " (join-paths (cdr paths))))))
+
+;; The folders a kind of service shares outside the folder for sharing,
+;; which people overlook (John, 2026-11-21): DLNA shares Music, Videos and
+;; Pictures by default, not ~/Public.
+(define (outside-paths services kind)
+  (map (lambda (s) (field s 'path))
+       (keep (lambda (s) (and (equal? (field s 'kind) kind) (= (field s 'outside) 1))) services)))
+
+(define (media-shares paths)
+  (if (null? paths)
+      (msg (G_ "Anyone on the local network can see and play what it shares; it has no password"))
+      (msgn (N_ "It shares {folders}, outside the folder for sharing: anyone on the local network can see and play it, without a password"
+                "It shares {folders}, outside the folder for sharing: anyone on the local network can see and play them, without a password")
+            (length paths) (list 'folders (list 'text (join-paths paths))))))
+
+(define (media-rows entry services locks)
+  (let* ((m (cdr entry)) (nets (field m 'rygel-networks))
+         (rl (lock-of locks "rygel")) (ml (lock-of locks "minidlna"))
+         (rygel-name (msg (G_ "Media Sharing"))) (minidlna-name (list 'text "MiniDLNA"))
+         (shares (media-shares (outside-paths services "rygel")))
+         (shares-minidlna (media-shares (outside-paths services "minidlna")))
+         (rygel
+          (cond ((= (field m 'rygel) 0) '())
+                ;; Locked, but started by hand and running: it shares all the same.
+                ((and (locked? rl) (= (field m 'rygel-running) 0)) (list (locked-row rl rygel-name)))
+                ((= (field m 'rygel-read) 0)
+                 (list (row 'unknown rygel-name (msg (G_ "Its settings could not be read")))))
+                ((= (field m 'rygel-running) 1)
+                 (list (apply row 'warning (msg (G_ "Media Sharing is running")) shares (lock-fix rl))))
+                ((> nets 0)
+                 (list (apply row 'warning (msgn (N_ "Media Sharing is switched on for {n} network"
+                                                     "Media Sharing is switched on for {n} networks")
+                                                 nets (list 'n nets))
+                              shares (lock-fix rl))))
+                ;; Off, as far as can be seen: no network chosen in
+                ;; Settings, not running when checked, and not locked, so
+                ;; another program can still start it (a D-Bus service).
+                (else (list (not-locked-row rl rygel-name
+                                 (msg (G_ "It is not switched on for any network, and was not running when checked, but another program can start it; locking it until you need it is recommended")))))))
+         (minidlna
+          (cond ((= (field m 'minidlna) 0) '())
+                ((locked? ml) (list (locked-row ml minidlna-name)))
+                ((= (field m 'minidlna-on) 1)
+                 (list (apply row 'warning (msg (G_ "MiniDLNA starts at start-up")) shares-minidlna
+                              (lock-fix ml))))
+                (else (list (not-locked-row ml minidlna-name
+                                 (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended"))))))))
+    (append rygel minidlna)))
+
+;; --- NFS (John, 2026-11-21) -------------------------------------------------------
+;;
+;; Without Kerberos, NFS takes each computer's word for who a user is: any
+;; computer allowed can act as any user but root. Said as facts.
+
+(define (nfs-facts n)
+  (let ((parts (append
+                (if (= (field n 'krb) 1) '()
+                    (list (msg (G_ "each computer's own word for who a user is"))))
+                (if (= (field n 'rw) 1) (list (msg (G_ "it can be changed"))) '())
+                (if (= (field n 'root) 1) (list (msg (G_ "root on such a computer is root on its files"))) '())
+                (if (= (field n 'insecure) 1) (list (msg (G_ "from any port, not only an administrator's"))) '()))))
+    parts))
+
+(define (join-msgs parts)
+  (cond ((null? parts) (list 'text ""))
+        ((null? (cdr parts)) (car parts))
+        (else (msg (G_ "{a} · {b}") (list 'a (car parts)) (list 'b (join-msgs (cdr parts)))))))
+
+(define (nfs-row entry on lock)
+  (let* ((n (cdr entry))
+         (who (if (= (field n 'everyone) 1)
+                  (msg (G_ "To every computer that can reach it"))
+                  (msg (G_ "To {clients}") (list 'clients (list 'text (field n 'clients))))))
+         (facts (nfs-facts n))
+         (subtitle (if (null? facts) who (msg (G_ "{who} · {facts}") (list 'who who)
+                                              (list 'facts (join-msgs facts))))))
+    (apply row (cond ((not on) 'advice) ((null? facts) 'ok) (else 'warning))
+           (list 'text (field n 'path))
+           (if on subtitle (msg (G_ "Exported, but the NFS server does not start · {what}") (list 'what subtitle)))
+           (lock-fix lock))))
 
 (define (home verdict title subtitle)
   (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
@@ -192,6 +356,9 @@
 
 (define (shared-by by)
   (cond ((equal? by "gnome") (msg (G_ "GNOME Sharing shares it on the local network")))
+        ((equal? by "rygel") (msg (G_ "Media Sharing (Rygel) shares it on the local network")))
+        ((equal? by "minidlna") (msg (G_ "MiniDLNA shares it on the local network")))
+        ((equal? by "nfs") (msg (G_ "The NFS server shares it on the network")))
         ((equal? by "samba-user") (msg (G_ "shared on the local network from the file manager (Samba)")))
         (else (msg (G_ "Samba shares it on the local network")))))
 
@@ -210,7 +377,38 @@
          (end (first-with 'shared-end entries))
          (folders (keep (lambda (e) (eq? (car (cdr e)) 'shared-folder)) entries))
          (others (keep (lambda (e) (= (field (cdr e) 'standard) 0)) folders))
-         (services (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'shared-service)) entries)))
+         (service-entries (keep (lambda (e) (eq? (car (cdr e)) 'shared-service)) entries))
+         (services (map cdr service-entries))
+         ;; GNOME Sharing has a Home row of its own, below.
+         (n-guest (length (keep (lambda (s) (and (samba? s) (= (field s 'guest) 1))) services)))
+         (samba-entry (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-samba)) entries)))
+                        (if (null? e) #f (car e))))
+         (smb1 (and samba-entry (= (field (cdr samba-entry) 'smb1) 1)))
+         (gnome-entry (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-gnome)) entries)))
+                        (if (null? e) #f (car e))))
+         (gnome (and gnome-entry (cdr gnome-entry)))
+         (locks (keep (lambda (e) (eq? (car (cdr e)) 'shared-lock)) entries))
+         ;; Switched on for a network shares only while Settings can start it.
+         (gnome-on (and gnome (= (field gnome 'read) 1) (> (field gnome 'networks) 0)
+                        (not (locked? (lock-of locks "webdav")))))
+         (gnome-open (and gnome-on (not (equal? (field gnome 'password) "always"))))
+         (nfs-server (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-nfs-server)) entries)))
+                       (if (null? e) #f (cdr (car e)))))
+         (nfs-exports (keep (lambda (e) (eq? (car (cdr e)) 'shared-nfs)) entries))
+         ;; Exports with something to say (no Kerberos, writable, root, any
+         ;; port), while the server starts.
+         (nfs-open (if (and nfs-server (= (field nfs-server 'on) 1))
+                       (keep (lambda (e) (pair? (nfs-facts (cdr e)))) nfs-exports)
+                       '()))
+         (nfs-on (pair? nfs-open))
+         (media-entry (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-media)) entries)))
+                        (if (null? e) #f (car e))))
+         (media (and media-entry (cdr media-entry)))
+         (media-on (and media (or (and (= (field media 'rygel) 1) (= (field media 'rygel-read) 1)
+                                       (or (and (> (field media 'rygel-networks) 0)
+                                                (not (locked? (lock-of locks "rygel"))))
+                                           (= (field media 'rygel-running) 1)))
+                                  (= (field media 'minidlna-on) 1))))
          (n-others (length others))
          (n-services (length services))
          (level (let ((l (assq 'level (cdr input)))) (if l (cadr l) "quick")))
@@ -223,7 +421,7 @@
                     (list 'description (msg (G_ "Nothing is known about the shared folder.")))))
         (append
          (list (list 'report
-                     (list 'verdict (cond ((> (+ n-services n-shared-secrets) 0) 'warning)
+                     (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (> (+ n-services n-shared-secrets) 0)) 'warning)
                                           ((= (field config 'state) 3) 'unknown)
                                           (else 'ok)))
                      (list 'title
@@ -246,6 +444,40 @@
                                    "{n} secrets are in folders shared on the local network")
                                n-shared-secrets (list 'n n-shared-secrets))
                          (msg (G_ "Move them into a folder of your own"))))
+             '())
+         (if (> n-guest 0)
+             (list (home 'warning
+                         (msgn (N_ "{n} shared folder can be opened without a password"
+                                   "{n} shared folders can be opened without a password")
+                               n-guest (list 'n n-guest))
+                         (msg (G_ "Anyone on the local network can open them"))))
+             '())
+         (if nfs-on
+             (list (home 'warning
+                         (msgn (N_ "The NFS server shares {n} folder openly" "The NFS server shares {n} folders openly")
+                               (length nfs-open) (list 'n (length nfs-open)))
+                         (msg (G_ "It takes each computer's own word for who a user is, or lets more in"))))
+             '())
+         (if media-on
+             (let ((n-out (length (keep (lambda (s) (and (member (field s 'kind) '("rygel" "minidlna"))
+                                                         (= (field s 'outside) 1)))
+                                        services))))
+               (list (home 'warning (msg (G_ "Media sharing has no password"))
+                           (if (> n-out 0)
+                               (msgn (N_ "It shares {n} folder outside the folder for sharing, open to anyone on the local network"
+                                         "It shares {n} folders outside the folder for sharing, open to anyone on the local network")
+                                     n-out (list 'n n-out))
+                               (msg (G_ "Anyone on the local network can see and play what it shares"))))))
+             '())
+         (if gnome-open
+             (list (home 'warning (msg (G_ "GNOME Sharing needs no password"))
+                         (msgn (N_ "Switched on for {n} network: anyone on it can open the folder for sharing"
+                                   "Switched on for {n} networks: anyone on them can open the folder for sharing")
+                               (field gnome 'networks) (list 'n (field gnome 'networks)))))
+             '())
+         (if smb1
+             (list (home 'warning (msg (G_ "Samba accepts SMB1, an old version of its protocol"))
+                         (msg (G_ "Newer computers do not need it"))))
              '())
          (if (> n-services 0)
              (list (home 'warning
@@ -270,7 +502,46 @@
          (if (> n-services 0)
              (cons (list 'section (list 'title (msg (G_ "Shared on the Local Network")))
                          (list 'description (msg (G_ "Others on the same network can read what is in these folders, at home or on a café's Wi-Fi."))))
-                   (map service-row services))
+                   (map service-row service-entries))
+             '())
+         (if gnome
+             (list (list 'section (list 'title (msg (G_ "GNOME Sharing")))
+                         (list 'description (msg (G_ "Shares the folder for sharing with others on the local network, on the networks it is switched on for, in Settings under Sharing."))))
+                   (gnome-row gnome-entry (lock-of locks "webdav")))
+             '())
+         (if media
+             (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
+                         (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
+                   (media-rows media-entry services locks))
+             '())
+         (if nfs-server
+             (let* ((lock (lock-of locks "nfs")) (on (= (field nfs-server 'on) 1))
+                    (lr (locked-row lock (msg (G_ "The NFS server")))))
+               (cons (list 'section (list 'title (msg (G_ "NFS")))
+                           (list 'description (msg (G_ "Shares folders with other computers, mostly Linux and macOS, as /etc/exports names them."))))
+                     (append
+                      (cond (lr (list lr))
+                            ((and (not on) (null? nfs-exports))
+                             (list (not-locked-row lock (msg (G_ "The NFS server"))
+                                        (msg (G_ "It is installed and exports nothing; locking it until you need it is recommended")))))
+                            ((not on)
+                             (list (not-locked-row lock (msg (G_ "The NFS server"))
+                                        (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended")))))
+                            (else '()))
+                      (map (lambda (e) (nfs-row e on lock)) nfs-exports))))
+             '())
+         (if gnome-on
+             (list (list 'note (msg (G_ "GNOME Sharing sends files, and the password when one is set, unencrypted over the network, so others on it can see what is sent."))))
+             '())
+         (if smb1
+             (list (list 'section (list 'title (msg (G_ "How Samba Is Set Up")))
+                         (list 'description (msg (G_ "Samba shares folders with Windows, macOS and other computers on the local network."))))
+                   (row 'warning (msg (G_ "SMB1 is accepted"))
+                        (msg (G_ "An old version of the protocol, with known weaknesses, which newer computers do not need"))
+                        (list 'fix 'samba-smb1 (list 'item (car samba-entry)))))
+             '())
+         (if (and samba-entry (= (field (cdr samba-entry) 'includes) 1))
+             (list (list 'note (msg (G_ "Samba's settings include other files, which the program does not read, so what they set is not shown."))))
              '())
          (if scan
              (cons (list 'section (list 'title (msg (G_ "Secrets in Folders for Sharing")))

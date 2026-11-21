@@ -96,30 +96,141 @@ static int on_chain(gaudit_nft_collect *c, unsigned family, const char *p, const
         c->sum.input_drop++;
     if (c->n_input < GAUDIT_NFT_MAX_INPUT) {
         c->input[c->n_input].family = (unsigned char)family;
+        c->input[c->n_input].policy_drop = has_policy && policy == NF_DROP;
+        c->input[c->n_input].decided = 0;
         memcpy(c->input[c->n_input].table, table, sizeof table);
         memcpy(c->input[c->n_input].chain, name, sizeof name);
         c->n_input++;
+    } else {
+        c->sum.unread++;
     }
     return 0;
+}
+
+/* The verdict of an immediate expression, or -1 when it sets a data
+ * register or a verdict other than accept, drop or return. */
+static int immediate_verdict(const char *p, const char *end)
+{
+    unsigned dreg = 1;
+    int code = -1, have_code = 0;
+    for (const struct nlattr *a = (const struct nlattr *)p; ATTR_OK(a, end); a = ATTR_NEXT(a)) {
+        if (ATTR_TYPE(a) == NFTA_IMMEDIATE_DREG) {
+            if (attr_u32(a, &dreg) != 0)
+                return -1;
+        } else if (ATTR_TYPE(a) == NFTA_IMMEDIATE_DATA) {
+            const char *dend = (const char *)a + a->nla_len;
+            for (const struct nlattr *d = (const struct nlattr *)ATTR_DATA(a); ATTR_OK(d, dend);
+                 d = ATTR_NEXT(d)) {
+                if (ATTR_TYPE(d) != NFTA_DATA_VERDICT)
+                    continue;
+                const char *vend = (const char *)d + d->nla_len;
+                for (const struct nlattr *v = (const struct nlattr *)ATTR_DATA(d); ATTR_OK(v, vend);
+                     v = ATTR_NEXT(v))
+                    if (ATTR_TYPE(v) == NFTA_VERDICT_CODE) {
+                        unsigned u;
+                        if (attr_u32(v, &u) != 0)
+                            return -1;
+                        code = (int)u;
+                        have_code = 1;
+                    }
+            }
+        }
+    }
+    if (dreg != NFT_REG_VERDICT || !have_code)
+        return -1;
+    return code == NF_DROP || code == NF_ACCEPT || code == NFT_RETURN ? code : -1;
+}
+
+/* What a rule decides whatever the packet: GAUDIT_NFT_DROP or _ACCEPT,
+ * 3 for an unconditional return (the policy decides), 0 when it depends on
+ * the packet or does something else (a jump comes back; an expression not
+ * known here is taken as a match). */
+static int rule_decides(const char *p, const char *end)
+{
+    int decided = 0;
+    for (const struct nlattr *e = (const struct nlattr *)p; ATTR_OK(e, end); e = ATTR_NEXT(e)) {
+        if (ATTR_TYPE(e) != NFTA_LIST_ELEM || decided != 0)
+            return 0;  /* anything after a verdict: not a plain rule */
+        char name[32] = "";
+        const char *data = NULL, *dend = NULL;
+        const char *eend = (const char *)e + e->nla_len;
+        for (const struct nlattr *a = (const struct nlattr *)ATTR_DATA(e); ATTR_OK(a, eend);
+             a = ATTR_NEXT(a)) {
+            if (ATTR_TYPE(a) == NFTA_EXPR_NAME && attr_str(a, name, sizeof name) != 0)
+                return 0;
+            if (ATTR_TYPE(a) == NFTA_EXPR_DATA) {
+                data = ATTR_DATA(a);
+                dend = (const char *)a + a->nla_len;
+            }
+        }
+        if (strcmp(name, "counter") == 0 || strcmp(name, "log") == 0)
+            continue;
+        if (strcmp(name, "reject") == 0) {
+            decided = GAUDIT_NFT_DROP;
+            continue;
+        }
+        if (strcmp(name, "immediate") == 0 && data != NULL) {
+            int v = immediate_verdict(data, dend);
+            if (v == NF_DROP)
+                decided = GAUDIT_NFT_DROP;
+            else if (v == NF_ACCEPT)
+                decided = GAUDIT_NFT_ACCEPT;
+            else if (v == NFT_RETURN)
+                decided = 3;
+            else
+                return 0;
+            continue;
+        }
+        return 0;
+    }
+    return decided;
 }
 
 static int on_rule(gaudit_nft_collect *c, unsigned family, const char *p, const char *end)
 {
     char table[GAUDIT_NFT_NAME_MAX] = "", chain[GAUDIT_NFT_NAME_MAX] = "";
+    const char *exprs = NULL, *eend = NULL;
     for (const struct nlattr *a = (const struct nlattr *)p; ATTR_OK(a, end); a = ATTR_NEXT(a)) {
         if (ATTR_TYPE(a) == NFTA_RULE_TABLE && attr_str(a, table, sizeof table) != 0)
             return -1;
         if (ATTR_TYPE(a) == NFTA_RULE_CHAIN && attr_str(a, chain, sizeof chain) != 0)
             return -1;
+        if (ATTR_TYPE(a) == NFTA_RULE_EXPRESSIONS) {
+            exprs = ATTR_DATA(a);
+            eend = (const char *)a + a->nla_len;
+        }
     }
     c->sum.rules++;
     for (unsigned i = 0; i < c->n_input; i++)
         if (c->input[i].family == family && strcmp(c->input[i].table, table) == 0
             && strcmp(c->input[i].chain, chain) == 0) {
             c->sum.input_rules++;
+            /* The kernel dumps a chain's rules in order, so the first
+             * unconditional verdict is the one every packet left meets. */
+            if (c->input[i].decided == 0 && exprs != NULL) {
+                int d = rule_decides(exprs, eend);
+                if (d == 3)
+                    d = c->input[i].policy_drop ? GAUDIT_NFT_DROP : GAUDIT_NFT_ACCEPT;
+                c->input[i].decided = (unsigned char)d;
+            }
             break;
         }
     return 0;
+}
+
+void gaudit_nft_finish(gaudit_nft_collect *c)
+{
+    c->sum.ipv4 = c->sum.ipv6 = 0;
+    for (unsigned i = 0; i < c->n_input; i++) {
+        int turns_away = c->input[i].decided != 0 ? c->input[i].decided == GAUDIT_NFT_DROP
+                                                   : c->input[i].policy_drop;
+        if (!turns_away)
+            continue;
+        if (c->input[i].family == NFPROTO_IPV4 || c->input[i].family == NFPROTO_INET)
+            c->sum.ipv4 = 1;
+        if (c->input[i].family == NFPROTO_IPV6 || c->input[i].family == NFPROTO_INET)
+            c->sum.ipv6 = 1;
+    }
 }
 
 int gaudit_nft_feed(gaudit_nft_collect *c, int msg, const void *buf, size_t len, unsigned seq)
@@ -211,6 +322,7 @@ int gaudit_nft_read(gaudit_nft_summary *out)
     close(fd);
     if (!ok)
         return -1;
+    gaudit_nft_finish(&c);
     *out = c.sum;
     return 0;
 }

@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "apt.h"
 
+#include "lan.h"
+
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -172,6 +174,15 @@ int gaudit_apt_arg_ok(const gaudit_apt_op *op, const char *arg)
         return gaudit_apt_package_ok(arg, "/var/lib/dpkg/info");
     if (op->args == GAUDIT_APT_ARGS_PPA)
         return gaudit_apt_ppa_ok(arg, "/etc/apt/sources.list.d");
+    if (op->args == GAUDIT_APT_ARGS_NET) {
+        /* One of the networks this computer is on, as the helper itself
+         * finds them now: never one of the caller's choosing. */
+        char nets[GAUDIT_LAN_MAX][GAUDIT_LAN_NET_MAX];
+        int n = gaudit_lan_nets("/proc", 1, nets, GAUDIT_LAN_MAX);
+        for (int i = 0; i < n; i++)
+            if (strcmp(nets[i], arg) == 0)
+                return 1;
+    }
     return 0;
 }
 
@@ -189,6 +200,8 @@ int gaudit_apt_run(const char *op, char *const *args, size_t n_args)
             return -1;
         argv[n++] = args[i];
     }
+    for (size_t i = 0; o->tail != NULL && o->tail[i] != NULL && n < sizeof argv / sizeof argv[0] - 1; i++)
+        argv[n++] = (char *)o->tail[i];
     argv[n] = NULL;
     int status = step(argv);
     /* add-apt-repository ends with 0 even when apt could not read the PPA

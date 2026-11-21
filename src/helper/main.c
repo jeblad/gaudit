@@ -35,6 +35,7 @@
 #include "vendor-pkg.h"
 #include "vendor.h"
 #include "selfcheck.h"
+#include "gaudit-local-session.h"
 #include "manifest-keys.h"
 #include "automatic.h"
 #include "integrity.h"
@@ -228,6 +229,29 @@ static int legacy_tables(void)
     return n;
 }
 
+/* Whether the computer has an IPv6 address on anything but loopback, so
+ * that other computers can reach it over IPv6 (a link-local address is
+ * enough on the local network). /proc/net/if_inet6 lists one address per
+ * line, the interface name last; it is absent without IPv6 in the kernel.
+ * Read to its end, since files in /proc give no size. */
+static int ipv6_used(void)
+{
+    FILE *f = fopen("/proc/net/if_inet6", "re");
+    if (f == NULL)
+        return 0;
+    char line[256];
+    int used = 0;
+    while (!used && fgets(line, sizeof line, f) != NULL) {
+        char addr[64], name[64];
+        unsigned idx, plen, scope, flags;
+        if (sscanf(line, "%63s %x %x %x %x %63s", addr, &idx, &plen, &scope, &flags, name) == 6
+            && strcmp(name, "lo") != 0)
+            used = 1;
+    }
+    fclose(f);
+    return used;
+}
+
 static void firewall(void *ctx)
 {
     (void)ctx;
@@ -235,9 +259,10 @@ static void firewall(void *ctx)
     if (gaudit_nft_read(&s) != 0)
         _exit(1);  /* no line: the caller reports the check as failed */
     printf("(firewall (tables %u) (chains %u) (input-chains %u) (input-drop %u)"
-           " (input-rules %u) (rules %u) (legacy %d))\n",
+           " (input-rules %u) (rules %u) (legacy %d) (ipv4 %u) (ipv6 %u) (ipv6-used %d)"
+           " (unread %u))\n",
            s.tables, s.chains, s.input_chains, s.input_drop, s.input_rules, s.rules,
-           legacy_tables());
+           legacy_tables(), s.ipv4, s.ipv6, ipv6_used(), s.unread);
 }
 
 /* --- integrity ------------------------------------------------------------ */
@@ -521,6 +546,47 @@ static const check_def apt_reinstall_checks[] = {
 static const check_def apt_add_ppa_checks[] = {
     { "add-ppa",           { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+/* The Firewall's: ufw and systemctl as root, as with sudo. */
+#define FIREWALL_TIMEOUT_MS (2 * 60 * 1000L)
+static const check_def minidlna_lock_checks[] = {
+    { "minidlna-lock",     { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def minidlna_unlock_checks[] = {
+    { "minidlna-unlock",   { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def nfs_lock_checks[] = {
+    { "nfs-lock",          { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def nfs_unlock_checks[] = {
+    { "nfs-unlock",        { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def install_gufw_checks[] = {
+    { "install-gufw",      { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_fwconfig_checks[] = {
+    { "install-firewall-config", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_allow_ssh_checks[] = {
+    { "ufw-allow-ssh",     { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_allow_kdeconnect_checks[] = {
+    { "ufw-allow-kdeconnect", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_allow_syncthing_checks[] = {
+    { "ufw-allow-syncthing", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_allow_gsconnect_tcp_checks[] = {
+    { "ufw-allow-gsconnect-tcp", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_allow_gsconnect_udp_checks[] = {
+    { "ufw-allow-gsconnect-udp", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def ufw_enable_checks[] = {
+    { "ufw-enable",        { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def firewalld_enable_checks[] = {
+    { "firewalld-enable",  { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
 /* Copying the user's download needs to read their files; checking it runs
  * gpgv and dpkg-deb as root without other capabilities, in the sandbox.
  * Installing is apt, as root like any apt step. */
@@ -563,6 +629,19 @@ static const struct {
     { "enable-apt-timers", apt_timers_checks, 1 },
     { "reinstall", apt_reinstall_checks, 1 },
     { "add-ppa", apt_add_ppa_checks, 1 },
+    { "install-gufw", install_gufw_checks, 1 },
+    { "minidlna-lock", minidlna_lock_checks, 1 },
+    { "minidlna-unlock", minidlna_unlock_checks, 1 },
+    { "nfs-lock", nfs_lock_checks, 1 },
+    { "nfs-unlock", nfs_unlock_checks, 1 },
+    { "install-firewall-config", install_fwconfig_checks, 1 },
+    { "ufw-allow-ssh", ufw_allow_ssh_checks, 1 },
+    { "ufw-allow-kdeconnect", ufw_allow_kdeconnect_checks, 1 },
+    { "ufw-allow-syncthing", ufw_allow_syncthing_checks, 1 },
+    { "ufw-allow-gsconnect-tcp", ufw_allow_gsconnect_tcp_checks, 1 },
+    { "ufw-allow-gsconnect-udp", ufw_allow_gsconnect_udp_checks, 1 },
+    { "ufw-enable", ufw_enable_checks, 1 },
+    { "firewalld-enable", firewalld_enable_checks, 1 },
     { "vendor-verify", vendor_verify_checks, 1 },
     { "vendor-install", vendor_install_checks, 1 },
     { "self-check", self_check_checks, 1 },
@@ -728,7 +807,7 @@ int main(int argc, char *argv[])
     int cmd = argc == 2 ? find_command(argv[1]) : -1;
     /* Commands with arguments come only through a session. */
     if (cmd >= 0 && (strncmp(argv[1], "vendor-", 7) == 0 || strcmp(argv[1], "reinstall") == 0
-                     || strcmp(argv[1], "add-ppa") == 0))
+                     || strcmp(argv[1], "add-ppa") == 0 || strncmp(argv[1], "ufw-allow-", 10) == 0))
         cmd = -1;
     int is_session = argc == 2 && strcmp(argv[1], "session") == 0;
     if (cmd < 0 && !is_session) {
@@ -752,6 +831,16 @@ int main(int argc, char *argv[])
      * the caller) and stderr. */
     if (syscall(SYS_close_range, 3U, ~0U, 0) != 0)
         return 1;
+    /* Never for a session of remote administration (John, 2026-11-21):
+     * polkit's policy refuses one already; this holds where the policy is
+     * not installed (a developer build) or was changed. The asker's own
+     * session, by the kernel and logind, never by the environment. Before
+     * helper-start, so the caller sees the run fail, not begin. */
+    if (caller >= 0
+        && gaudit_session_kind_of("/proc", "/run", asker, (uid_t)caller) == GAUDIT_SESSION_REMOTE) {
+        fputs("gaudit-helper: refused in a remote session\n", stderr);
+        return 1;
+    }
 
     /* The lease in seconds, so the caller can show it; 0 0 for a single
      * command. */

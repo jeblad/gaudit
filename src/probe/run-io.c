@@ -10,17 +10,6 @@
 #define MAX_LINE  1024
 #define MAX_COUNT 100000000LL
 
-gaudit_verdict gaudit_firewall_verdict(const gaudit_firewall_report *r)
-{
-    if (r == NULL)
-        return GAUDIT_VERDICT_UNKNOWN;
-    if (r->input_chains > 0 && (r->input_drop > 0 || r->input_rules > 0))
-        return GAUDIT_VERDICT_OK;
-    if (r->legacy > 0)
-        return GAUDIT_VERDICT_UNKNOWN;
-    return GAUDIT_VERDICT_WARNING;
-}
-
 int gaudit_conf_result_known(const char *result)
 {
     static const char *const names[] = {
@@ -180,9 +169,11 @@ int gaudit_run_format(const gaudit_run_event *ev, char *buf, size_t len)
     case GAUDIT_RUN_EVENT_FIREWALL:
         n = snprintf(buf, len,
                      "(firewall (verdict %d) (tables %u) (input-chains %u) (input-drop %u)"
-                     " (input-rules %u) (rules %u) (legacy %u) (listening %u))\n",
+                     " (input-rules %u) (rules %u) (legacy %u) (ipv4 %u) (ipv6 %u) (ipv6-used %u)"
+                     " (unread %u) (listening %u))\n",
                      (int)f->verdict, f->tables, f->input_chains, f->input_drop,
-                     f->input_rules, f->rules, f->legacy, f->listening);
+                     f->input_rules, f->rules, f->legacy, f->ipv4, f->ipv6, f->ipv6_used,
+                     f->unread, f->listening);
         break;
     case GAUDIT_RUN_EVENT_INTEGRITY_FILE: {
         char pkg[300], path[600];
@@ -287,6 +278,7 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
         *out = ev;
         return 0;
     }
+    long long i4, i6, i6u, un;
     const gaudit_sexpr_field fw[] = {
         { .key = "verdict",      .value = &a, .max = GAUDIT_VERDICT_CRITICAL },
         { .key = "tables",       .value = &b, .max = MAX_COUNT },
@@ -295,6 +287,10 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
         { .key = "input-rules",  .value = &e, .max = MAX_COUNT },
         { .key = "rules",        .value = &f, .max = MAX_COUNT },
         { .key = "legacy",       .value = &g, .max = MAX_COUNT },
+        { .key = "ipv4",         .value = &i4, .max = 1 },
+        { .key = "ipv6",         .value = &i6, .max = 1 },
+        { .key = "ipv6-used",    .value = &i6u, .max = 1 },
+        { .key = "unread",       .value = &un, .max = MAX_COUNT },
         { .key = "listening",    .value = &h, .max = 65536 },
     };
     long long k;
@@ -431,7 +427,8 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
         ev.firewall = (gaudit_firewall_report){
             .verdict = (gaudit_verdict)a, .tables = (unsigned)b, .input_chains = (unsigned)c,
             .input_drop = (unsigned)d, .input_rules = (unsigned)e, .rules = (unsigned)f,
-            .legacy = (unsigned)g, .listening = (unsigned)h,
+            .legacy = (unsigned)g, .ipv4 = (unsigned)i4, .ipv6 = (unsigned)i6,
+            .ipv6_used = (unsigned)i6u, .unread = (unsigned)un, .listening = (unsigned)h,
         };
         *out = ev;
         return 0;

@@ -45,17 +45,23 @@ int gaudit_shared_format_folder(const gaudit_shared_folder *f, char *buf, size_t
 
 static int known_kind(const char *k)
 {
-    return strcmp(k, "samba") == 0 || strcmp(k, "samba-user") == 0 || strcmp(k, "gnome") == 0;
+    static const char *const kinds[] = { "samba", "samba-user", "gnome", "rygel", "minidlna", "nfs" };
+    for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++)
+        if (strcmp(k, kinds[i]) == 0)
+            return 1;
+    return 0;
 }
 
 int gaudit_shared_format_service(const gaudit_shared_service *s, char *buf, size_t len)
 {
     char name[sizeof s->name * 2 + 3], path[sizeof s->path * 2 + 3];
     if (!known_kind(s->kind) || s->path[0] != '/' || gaudit_probe_quote(name, sizeof name, s->name) != 0
-        || gaudit_probe_quote(path, sizeof path, s->path) != 0)
+        || gaudit_probe_quote(path, sizeof path, s->path) != 0 || s->guest < 0 || s->guest > 2
+        || s->write < 0 || s->write > 2)
         return -1;
-    return done(snprintf(buf, len, "(shared-service (kind \"%s\") (name %s) (path %s))\n", s->kind,
-                         name, path), len);
+    return done(snprintf(buf, len,
+                         "(shared-service (kind \"%s\") (name %s) (path %s) (guest %d) (write %d) (outside %d))\n",
+                         s->kind, name, path, s->guest, s->write, s->outside ? 1 : 0), len);
 }
 
 int gaudit_shared_format_end(const gaudit_shared_end *e, char *buf, size_t len)
@@ -136,10 +142,16 @@ int gaudit_shared_parse_line(const char *line, gaudit_shared_config *c, gaudit_s
         { .key = "kind", .text = ss.kind, .text_len = sizeof ss.kind },
         { .key = "name", .text = ss.name, .text_len = sizeof ss.name },
         { .key = "path", .text = ss.path, .text_len = sizeof ss.path },
+        { .key = "guest", .value = &a, .max = 2 },
+        { .key = "write", .value = &b, .max = 2 },
+        { .key = "outside", .value = &d, .max = 1 },
     };
-    if (gaudit_sexpr_parse(copy, "shared-service", service, 3) == 0) {
+    if (gaudit_sexpr_parse(copy, "shared-service", service, 6) == 0) {
         if (!known_kind(ss.kind) || ss.path[0] != '/')
             return -1;
+        ss.guest = (int)a;
+        ss.write = (int)b;
+        ss.outside = (int)d;
         if (s != NULL)
             *s = ss;
         return GAUDIT_SHARED_LINE_SERVICE;
@@ -288,5 +300,181 @@ int gaudit_shared_parse_secret_scan(const char *line, gaudit_shared_secret_scan 
         return -1;
     if (s != NULL)
         *s = (gaudit_shared_secret_scan){ (unsigned)fo, (unsigned)sk, (unsigned)fd, (int)mo, (int)tr };
+    return 0;
+}
+
+int gaudit_shared_format_samba(const gaudit_shared_samba *s, char *buf, size_t len)
+{
+    return done(snprintf(buf, len, "(shared-samba (smb1 %d) (includes %d))\n", s->smb1 ? 1 : 0,
+                         s->includes ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_samba(const char *line, gaudit_shared_samba *out)
+{
+    char copy[MAX_LINE];
+    long long a, b;
+    const gaudit_sexpr_field f[] = {
+        { .key = "smb1", .value = &a, .max = 1 },
+        { .key = "includes", .value = &b, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-samba", f, 2) != 0)
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_shared_samba){ .smb1 = (int)a, .includes = (int)b };
+    return 0;
+}
+
+static int known_password(const char *p)
+{
+    return strcmp(p, "never") == 0 || strcmp(p, "on_write") == 0 || strcmp(p, "always") == 0;
+}
+
+int gaudit_shared_format_gnome(const gaudit_shared_gnome *g, char *buf, size_t len)
+{
+    if (!known_password(g->password) || g->networks > 1000)
+        return -1;
+    return done(snprintf(buf, len, "(shared-gnome (password \"%s\") (networks %u) (read %d))\n",
+                         g->password, g->networks, g->read ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_gnome(const char *line, gaudit_shared_gnome *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_gnome g = { 0 };
+    long long a, b;
+    const gaudit_sexpr_field f[] = {
+        { .key = "password", .text = g.password, .text_len = sizeof g.password },
+        { .key = "networks", .value = &a, .max = 1000 },
+        { .key = "read", .value = &b, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-gnome", f, 3) != 0
+        || !known_password(g.password))
+        return -1;
+    g.networks = (unsigned)a;
+    g.read = (int)b;
+    if (out != NULL)
+        *out = g;
+    return 0;
+}
+
+int gaudit_shared_format_media(const gaudit_shared_media *m, char *buf, size_t len)
+{
+    if (m->rygel_networks > 1000)
+        return -1;
+    return done(snprintf(buf, len,
+                         "(shared-media (rygel %d) (rygel-networks %u) (rygel-read %d) (rygel-running %d)"
+                         " (minidlna %d) (minidlna-on %d))\n",
+                         m->rygel ? 1 : 0, m->rygel_networks, m->rygel_read ? 1 : 0,
+                         m->rygel_running ? 1 : 0, m->minidlna ? 1 : 0, m->minidlna_on ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_media(const char *line, gaudit_shared_media *out)
+{
+    char copy[MAX_LINE];
+    long long a, b, c, d, e, f;
+    const gaudit_sexpr_field fl[] = {
+        { .key = "rygel", .value = &a, .max = 1 },
+        { .key = "rygel-networks", .value = &b, .max = 1000 },
+        { .key = "rygel-read", .value = &c, .max = 1 },
+        { .key = "rygel-running", .value = &d, .max = 1 },
+        { .key = "minidlna", .value = &e, .max = 1 },
+        { .key = "minidlna-on", .value = &f, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-media", fl, 6) != 0)
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_shared_media){ .rygel = (int)a, .rygel_networks = (unsigned)b, .rygel_read = (int)c,
+                                      .rygel_running = (int)d, .minidlna = (int)e, .minidlna_on = (int)f };
+    return 0;
+}
+
+static int known_lock(const char *id)
+{
+    return strcmp(id, "rygel") == 0 || strcmp(id, "webdav") == 0 || strcmp(id, "minidlna") == 0
+           || strcmp(id, "nfs") == 0;
+}
+
+int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len)
+{
+    if (!known_lock(l->id) || l->locked < 0 || l->locked > 2)
+        return -1;
+    return done(snprintf(buf, len, "(shared-lock (id \"%s\") (locked %d))\n", l->id, l->locked), len);
+}
+
+int gaudit_shared_parse_lock(const char *line, gaudit_shared_lock *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_lock l = { 0 };
+    long long a;
+    const gaudit_sexpr_field f[] = {
+        { .key = "id", .text = l.id, .text_len = sizeof l.id },
+        { .key = "locked", .value = &a, .max = 2 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-lock", f, 2) != 0 || !known_lock(l.id))
+        return -1;
+    l.locked = (int)a;
+    if (out != NULL)
+        *out = l;
+    return 0;
+}
+
+int gaudit_shared_format_nfs(const gaudit_shared_nfs *n, char *buf, size_t len)
+{
+    char path[sizeof n->path * 2 + 3], clients[sizeof n->clients * 2 + 3];
+    if (n->path[0] != '/' || gaudit_probe_quote(path, sizeof path, n->path) != 0
+        || gaudit_probe_quote(clients, sizeof clients, n->clients) != 0)
+        return -1;
+    return done(snprintf(buf, len,
+                         "(shared-nfs (path %s) (clients %s) (everyone %d) (rw %d) (root %d) (insecure %d)"
+                         " (krb %d))\n",
+                         path, clients, n->everyone ? 1 : 0, n->rw ? 1 : 0, n->root ? 1 : 0,
+                         n->insecure ? 1 : 0, n->krb ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_nfs(const char *line, gaudit_shared_nfs *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_nfs n = { 0 };
+    long long a, b, c, d, e;
+    const gaudit_sexpr_field f[] = {
+        { .key = "path", .text = n.path, .text_len = sizeof n.path },
+        { .key = "clients", .text = n.clients, .text_len = sizeof n.clients },
+        { .key = "everyone", .value = &a, .max = 1 },
+        { .key = "rw", .value = &b, .max = 1 },
+        { .key = "root", .value = &c, .max = 1 },
+        { .key = "insecure", .value = &d, .max = 1 },
+        { .key = "krb", .value = &e, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-nfs", f, 7) != 0 || n.path[0] != '/')
+        return -1;
+    n.everyone = (int)a;
+    n.rw = (int)b;
+    n.root = (int)c;
+    n.insecure = (int)d;
+    n.krb = (int)e;
+    if (out != NULL)
+        *out = n;
+    return 0;
+}
+
+int gaudit_shared_format_nfs_server(int on, unsigned exports, char *buf, size_t len)
+{
+    return done(snprintf(buf, len, "(shared-nfs-server (on %d) (exports %u))\n", on ? 1 : 0, exports), len);
+}
+
+int gaudit_shared_parse_nfs_server(const char *line, int *on, unsigned *exports)
+{
+    char copy[MAX_LINE];
+    long long a, b;
+    const gaudit_sexpr_field f[] = {
+        { .key = "on", .value = &a, .max = 1 },
+        { .key = "exports", .value = &b, .max = 1000 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-nfs-server", f, 2) != 0)
+        return -1;
+    if (on != NULL)
+        *on = (int)a;
+    if (exports != NULL)
+        *exports = (unsigned)b;
     return 0;
 }

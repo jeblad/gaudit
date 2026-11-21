@@ -3,6 +3,7 @@
  * format exists; it then moves to it, marked core. */
 #include "config.h"
 
+#include "gaudit-firewall.h"
 #include "gaudit-plugins.h"
 
 #include <glib/gi18n.h>
@@ -13,20 +14,40 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     .summary = N_("Checks that a firewall is actually filtering incoming network traffic."),
     .details = N_("A firewall decides which connections from other computers may reach "
                   "this one. Having a firewall program installed is not enough: it also "
-                  "has to be switched on. This check looks at the rules the system is "
-                  "using right now, whichever program set them up.\n\n"
+                  "has to be switched on. The quick check looks at how the firewall programs "
+                  "are set up; the full check looks at the rules the system is using right "
+                  "now, whichever program set them up, for IPv4 and IPv6 each.\n\n"
                   "Reading the rules needs the administrator password, because only the "
-                  "administrator may look at them. gAudit only reads the rules; it "
-                  "changes nothing."),
+                  "administrator may look at them. Firewall only reads; it changes nothing."),
+    .why = N_("Programs that wait for connections from other computers can be reached by "
+              "anyone on the same network, at home or on a café's Wi-Fi. A firewall keeps "
+              "out what you have not allowed, also from programs started later."),
+    .about_parameters = NULL,
+    .about_report = N_("The report shows whether incoming traffic is filtered, for IPv4 and "
+                       "IPv6 each, which firewall programs are installed and switched on, and "
+                       "how many services listen for connections from the network. A problem "
+                       "leads on to what to do about it. Without the rules, the report says "
+                       "only how the programs are set up."),
     .icon = "gaudit-fire-symbolic",
     .capabilities = NULL,  /* reads the kernel's rules: nothing to install */
     .params = NULL,
     .n_params = 0,
-    .run_command = "run firewall",
-    .home_probe = "status.firewall",
-    .home_tooltip = N_("Thorough check of the firewall"),
-    .home_level = GAUDIT_LEVEL_NORMAL,  /* under a second */
-    .home_title = N_("Firewall rules"),
+    /* How the programs are set up as the user, then the rules in the
+     * helper, as one collection. */
+    .run_command = "user firewall quick then run firewall",
+    .home_probe = NULL,
+    .home_tooltip = N_("Check the firewall"),
+    .home_commands = { [GAUDIT_LEVEL_QUICK] = "user firewall quick",
+                       /* under a second, and the password */
+                       [GAUDIT_LEVEL_NORMAL] = "user firewall quick then run firewall" },
+    .home_title = N_("Firewall"),
+    .collection_line = gaudit_firewall_line,
+    .text_domain = GAUDIT_FIREWALL_DOMAIN,
+    .fix_page = gaudit_firewall_fix_page,
+    /* Letting in, from the local network, what the user has reason to use. */
+    .extra_title = N_("Set Up the Firewall"),
+    .extra_icon = "list-add-symbolic",
+    .extra_page = gaudit_firewall_setup_page,
     .run_waiting = N_("Reading the firewall rules needs the administrator password."),
     .run_running = N_("Checking the firewall…"),
 };

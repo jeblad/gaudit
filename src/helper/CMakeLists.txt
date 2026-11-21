@@ -7,7 +7,8 @@ pkg_check_modules(HELPER_DEPS REQUIRED IMPORTED_TARGET libcap libseccomp libsodi
 # The sandbox on its own, so it can be tested.
 # Plugins add their checks (src/plugins/*/helper/).
 add_library(gaudit_sandbox STATIC sandbox.c lease.c sha256.c conf-write.c manifest.c selfcheck.c
-            ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c)
+            ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
+            ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)
 target_compile_definitions(gaudit_sandbox PRIVATE _GNU_SOURCE)
 target_include_directories(gaudit_sandbox PUBLIC . PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 
@@ -28,6 +29,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_
 target_link_libraries(gaudit_sandbox PUBLIC PkgConfig::HELPER_DEPS)
 
 add_executable(gaudit-helper main.c)
+# Only for gaudit-local-session.h, which the sandbox library builds.
+target_include_directories(gaudit-helper PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 target_compile_definitions(gaudit-helper PRIVATE _GNU_SOURCE PROJECT_BINARY_DIR="${PROJECT_BINARY_DIR}")
 target_link_libraries(gaudit-helper PRIVATE gaudit_sandbox gaudit_config)
 target_include_directories(gaudit-helper PRIVATE ${CMAKE_CURRENT_BINARY_DIR})

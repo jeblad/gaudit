@@ -21,7 +21,13 @@ gboolean gaudit_shared_folder_line(const char *line, gboolean *last)
     int kind = gaudit_shared_parse_line(line, NULL, NULL, NULL, NULL);
     *last = kind == GAUDIT_SHARED_LINE_END;
     return kind > 0 || gaudit_shared_parse_secret(line, NULL) == 0
-           || gaudit_shared_parse_secret_scan(line, NULL) == 0;
+           || gaudit_shared_parse_secret_scan(line, NULL) == 0
+           || gaudit_shared_parse_samba(line, NULL) == 0
+           || gaudit_shared_parse_gnome(line, NULL) == 0
+           || gaudit_shared_parse_media(line, NULL) == 0
+           || gaudit_shared_parse_lock(line, NULL) == 0
+           || gaudit_shared_parse_nfs(line, NULL) == 0
+           || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0;
 }
 
 /* --- After a change: the collection again ---------------------------------- */
@@ -323,8 +329,286 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
                                NULL, NULL, NULL, NULL);
 }
 
+/* --- How Samba shares (John, 2026-11-21) ------------------------------------- */
+
+/* A share open without a password, or one others can write to: where that
+ * is set, in the file manager for its own sharing, in smb.conf otherwise.
+ * The program changes nothing: a share may be set up so on purpose. */
+static AdwNavigationPage *samba_access_page(GPtrArray *lines, guint item)
+{
+    gaudit_shared_service s;
+    if (lines == NULL || item >= lines->len
+        || gaudit_shared_parse_line(g_ptr_array_index(lines, item), NULL, NULL, &s, NULL)
+               != GAUDIT_SHARED_LINE_SERVICE
+        || (s.guest != 1 && s.write != 1))
+        return NULL;
+    g_autofree char *name = g_utf8_make_valid(s.name, -1);
+    g_autofree char *path = g_utf8_make_valid(s.path, -1);
+    /* Translators: %s is a folder, e.g. "/home/u/Public". */
+    g_autofree char *what = g_strdup_printf(
+        s.guest == 1 && s.write == 1
+            ? P_("%s is shared so that anyone on the local network can open it without a password, "
+                 "and change and delete its files: at home, or on a café's Wi-Fi.")
+        : s.guest == 1
+            ? P_("%s is shared so that anyone on the local network can open it without a password: "
+                 "at home, or on a café's Wi-Fi.")
+            : P_("%s is shared so that others can change and delete its files."),
+        path);
+    gboolean user = strcmp(s.kind, "samba-user") == 0;
+    g_autofree char *how = user
+        ? g_strdup(P_("It was shared from the file manager. In Files, open the folder's Local Network "
+                      "Share from its menu, and take the tick off Guest access, and off Allow others "
+                      "to create and delete files, for what you did not mean."))
+        /* Translators: %s is the share's name, e.g. "media". */
+        : g_strdup_printf(P_("It is shared in Samba's settings, /etc/samba/smb.conf. As "
+                             "administrator, in its [%s] section, set guest ok = no for a "
+                             "password, and read only = yes so others cannot change it; then have "
+                             "Samba read its settings again with this command."), name);
+    return gaudit_fix_page_new(
+        P_("Who Can Open a Shared Folder"), what, how, user ? NULL : "sudo smbcontrol smbd reload-config",
+        P_("If it is shared like this on purpose, keep it as it is: the program changes nothing."),
+        NULL, NULL, NULL, NULL);
+}
+
+static AdwNavigationPage *samba_smb1_page(GPtrArray *lines, guint item)
+{
+    gaudit_shared_samba sm;
+    if (lines == NULL || item >= lines->len
+        || gaudit_shared_parse_samba(g_ptr_array_index(lines, item), &sm) != 0 || !sm.smb1)
+        return NULL;
+    return gaudit_fix_page_new(
+        P_("Samba Accepts SMB1"),
+        P_("Samba is set up to accept SMB1, the first version of its protocol. It has known "
+           "weaknesses, and computers from the last ten years do not need it: Windows has left it "
+           "out since 2017."),
+        P_("As administrator, in the [global] section of /etc/samba/smb.conf, change server min "
+           "protocol to SMB2_02, or take the line away, since that is Samba's own default. Then "
+           "have Samba read its settings again with this command."),
+        "sudo smbcontrol smbd reload-config",
+        P_("Something very old, such as a printer that scans to a folder, may only speak SMB1; it "
+           "then stops working, and the choice is yours."),
+        NULL, NULL, NULL, NULL);
+}
+
+/* --- Locked until needed (John, 2026-11-21) ----------------------------------
+ *
+ * A sharing service masked, so nothing starts it: not Settings, not a
+ * program over D-Bus. The action is the change from the state the page
+ * opened with (Lock, or Unlock), to the right, in the accent colour, as
+ * the default; Undo, its opposite, plain, to the far left. The user's own
+ * services (Rygel, GNOME Sharing) by the orchestrator as the user, no
+ * password; MiniDLNA, the system's, through the helper and the switch.
+ * Then the collection runs again, so the report and Home follow. */
+
+typedef struct {
+    int refs;
+    char id[16];
+    gboolean was_locked;
+    gboolean undoing;
+    GtkWidget *box, *last, *undo, *act;  /* weak */
+    char result[16];
+} LockUi;
+
+static void lock_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void lock_unref(gpointer p)
+{
+    LockUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->box, &u->last, &u->undo, &u->act };
+    for (size_t i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_free(u);
+}
+
+static void lock_say(LockUi *u, const char *text)
+{
+    if (u->box == NULL || u->last == NULL)
+        return;
+    GtkWidget *l = gtk_label_new(text);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_insert_child_after(GTK_BOX(u->box), l, u->last);
+    g_object_remove_weak_pointer(G_OBJECT(u->last), (gpointer *)&u->last);
+    lock_weak(&u->last, l);
+}
+
+static void lock_finished(LockUi *u, gboolean ok, gboolean refused)
+{
+    if (ok) {
+        lock_say(u, u->undoing ? P_("Undone. The report is made again from a new look at the computer.")
+                               : P_("Done. The report is made again from a new look at the computer."));
+        recollect();
+    } else if (refused) {
+        lock_say(u, P_("The program does not do this here: the service is not as the report found "
+                       "it. Open the report again."));
+    } else {
+        lock_say(u, P_("It did not go through. The command in a terminal shows why."));
+    }
+    gboolean act_done = u->undoing ? !ok : ok;
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, !act_done);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, act_done);
+    lock_unref(u);
+}
+
+static gboolean on_lock_line(const char *line, gpointer data)
+{
+    LockUi *u = data;
+    return u->result[0] == '\0'
+           && sscanf(line, "(shared-locked (result \"%15[a-z]\"))", u->result) == 1;
+}
+
+static void on_lock_done(gboolean broken, gpointer data)
+{
+    LockUi *u = data;
+    lock_finished(u, !broken && strcmp(u->result, "done") == 0, strcmp(u->result, "refused") == 0);
+}
+
+static void on_lock_session(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    gboolean ok = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_EXEC
+                  && result->exec.status == 0;
+    lock_finished(data, ok, FALSE);
+}
+
+static void lock_run(LockUi *u, gboolean undoing)
+{
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, FALSE);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, FALSE);
+    u->undoing = undoing;
+    u->result[0] = '\0';
+    u->refs++;
+    /* The action changes the state the page opened with; Undo puts it back. */
+    gboolean to_lock = undoing ? u->was_locked : !u->was_locked;
+    if (strcmp(u->id, "minidlna") == 0 || strcmp(u->id, "nfs") == 0) {
+        g_autofree char *cmd = g_strdup_printf("run %s-%s", u->id, to_lock ? "lock" : "unlock");
+        if (!gaudit_session_run(cmd, NULL, on_lock_session, u))
+            lock_finished(u, FALSE, FALSE);
+        return;
+    }
+    const char *args[] = { "shared", to_lock ? "lock" : "unlock", u->id, NULL };
+    gaudit_orchestrator_start(args, 90, FALSE, on_lock_line, on_lock_done, u);
+}
+
+static void on_lock_act(GtkButton *b, gpointer data)
+{
+    (void)b;
+    lock_run(data, FALSE);
+}
+
+static void on_lock_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    lock_run(data, TRUE);
+}
+
+static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
+{
+    gaudit_shared_lock l;
+    if (lines == NULL || item >= lines->len
+        || gaudit_shared_parse_lock(g_ptr_array_index(lines, item), &l) != 0 || l.locked == 2)
+        return NULL;
+    gboolean locked = l.locked == 1;
+    gboolean nfs = strcmp(l.id, "nfs") == 0;
+    gboolean system = strcmp(l.id, "minidlna") == 0 || nfs;
+    const char *unit = strcmp(l.id, "rygel") == 0 ? "rygel.service"
+                     : strcmp(l.id, "webdav") == 0 ? "gnome-user-share-webdav.service"
+                     : nfs ? "nfs-server.service" : "minidlna.service";
+    const char *title = strcmp(l.id, "rygel") == 0 ? P_("Lock Media Sharing")
+                      : strcmp(l.id, "webdav") == 0 ? P_("Lock GNOME Sharing")
+                      : nfs ? P_("Lock the NFS Server") : P_("Lock MiniDLNA");
+    const char *what =
+        strcmp(l.id, "rygel") == 0
+            ? (locked ? P_("Media Sharing is locked: nothing can start it, not Settings nor another "
+                           "program.")
+                      : P_("Media Sharing lets every device on the local network see and play the "
+                           "music, videos and pictures in the folders it shares, without a password: "
+                           "DLNA has none. Settings starts it on the networks chosen there, and other "
+                           "programs can start it too."))
+        : strcmp(l.id, "webdav") == 0
+            ? (locked ? P_("GNOME Sharing is locked: nothing can start it, not Settings nor another "
+                           "program.")
+                      : P_("GNOME Sharing shares the folder for sharing with others on the local "
+                           "network, on the networks Settings switches it on for, over plain HTTP. "
+                           "Without its own password setting, anyone there can open it, and change "
+                           "and delete its files."))
+        : nfs
+            ? (locked ? P_("The NFS server is locked: it does not start, not with the computer nor by "
+                           "anything else.")
+                      : P_("The NFS server shares the folders in /etc/exports with the computers named "
+                           "there. Without Kerberos it takes each computer's own word for who a user "
+                           "is, so any computer allowed can read, and where it may write, change, "
+                           "your files as you."))
+            : (locked ? P_("MiniDLNA is locked: it does not start, not with the computer nor by "
+                           "anything else.")
+                      : P_("MiniDLNA lets every device on the local network see and play what is in "
+                           "the folders it shares, without a password: DLNA has none."));
+    const char *how =
+        locked ? P_("Unlocking lets Settings and other programs start it again; it starts nothing by "
+                    "itself.")
+               : P_("Locking it until you have a clear need for it is recommended: it is then "
+                    "stopped, and nothing can start it, until it is unlocked here. Nothing else is "
+                    "changed, and the folders are left as they are.");
+    const char *note =
+        system ? P_("It is the system's service, so the switch beside the title asks for the "
+                    "administrator password.")
+               : P_("The program runs systemctl --user for this service only, as you, with no "
+                    "password, and stops it if it was started some other way. Run by hand, its "
+                    "program can still be started.");
+    AdwNavigationPage *page = gaudit_fix_page_new(title, what, how, NULL, note, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    GtkWidget *anchor = g_object_get_data(G_OBJECT(page), "gaudit-fix-how");
+    if (box == NULL || anchor == NULL)
+        return page;
+    LockUi *u = g_new0(LockUi, 1);
+    u->refs = 1;
+    u->was_locked = locked;
+    g_strlcpy(u->id, l.id, sizeof u->id);
+    lock_weak(&u->box, box);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-shared-lock", u, lock_unref);
+    /* The command the action runs, as it is run. */
+    g_autofree char *cmd = g_strdup_printf("%ssystemctl %s%s %s", system ? "sudo " : "",
+                                           system ? "" : "--user ",
+                                           locked ? "unmask" : "mask --now", unit);
+    GtkWidget *field = gaudit_command_field_new(cmd);
+    gtk_box_insert_child_after(GTK_BOX(box), field, anchor);
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, locked ? P_("Lock Again") : P_("Unlock Again"));
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    gtk_widget_set_sensitive(undo, FALSE);
+    GtkWidget *act = gaudit_action_button_new(locked ? P_("Unlock") : P_("Lock"), FALSE, TRUE);
+    gtk_widget_set_halign(act, GTK_ALIGN_END);
+    gtk_widget_set_hexpand(act, TRUE);
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_lock_undo), u);
+    g_signal_connect(act, "clicked", G_CALLBACK(on_lock_act), u);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), act);
+    gtk_box_insert_child_after(GTK_BOX(box), row, field);
+    lock_weak(&u->undo, undo);
+    lock_weak(&u->act, act);
+    lock_weak(&u->last, row);
+    return page;
+}
+
 AdwNavigationPage *gaudit_shared_folder_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
+    if (fix_id != NULL && strcmp(fix_id, "lock") == 0)
+        return lock_page(lines, item);
+    if (fix_id != NULL && strcmp(fix_id, "samba-access") == 0)
+        return samba_access_page(lines, item);
+    if (fix_id != NULL && strcmp(fix_id, "samba-smb1") == 0)
+        return samba_smb1_page(lines, item);
     if (fix_id != NULL
         && (strcmp(fix_id, "secret-shared") == 0 || strcmp(fix_id, "secret-public") == 0))
         return secret_page(fix_id, lines, item);

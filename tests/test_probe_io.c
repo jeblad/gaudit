@@ -51,11 +51,11 @@ int main(void)
     r->info_count = 9;
     r->until_epoch = 1800000000;
     r->service_down = 1;
-    in[GAUDIT_PROBE_LISTENING].mask = (1u << GAUDIT_PKGSYS_RPM) | (1u << GAUDIT_PKGSYS_NIX);
+    in[GAUDIT_PROBE_ANTIVIRUS].mask = (1u << GAUDIT_PKGSYS_RPM) | (1u << GAUDIT_PKGSYS_NIX);
     in[GAUDIT_PROBE_ANTIVIRUS].applicable = 0;
-    in[GAUDIT_PROBE_FIREWALL].unsupported = 1;
+    in[GAUDIT_PROBE_FLATPAK].unsupported = 1;
     snprintf(in[GAUDIT_PROBE_FLATPAK].missing_capability, sizeof in[0].missing_capability, "libflatpak");
-    snprintf(in[GAUDIT_PROBE_LISTENING].detail, sizeof in[0].detail, "dpkg/apt");
+    snprintf(in[GAUDIT_PROBE_SNAP].detail, sizeof in[0].detail, "dpkg/apt");
     snprintf(in[GAUDIT_PROBE_SNAP].text, sizeof in[0].text, "odd \"host\" \\ name");
 
     write_all(in);
@@ -97,7 +97,7 @@ int main(void)
     snprintf(extra, sizeof extra, "%s(probe (kind 99))\n", text);
     CHECK(gaudit_probe_parse_all(extra, out) != 0);
 
-#define BASE "(probe (kind 3) (verdict %s) (applicable 1) (unsupported 0) (age %s)" \
+#define BASE "(probe (kind 2) (verdict %s) (applicable 1) (unsupported 0) (age %s)" \
              " (count 0) (extra 0) (info 0) (mask 0) (until 0) (down 0)" \
              " (missing %s) (detail \"\") (text \"\"))"
     char line[2048];
@@ -120,7 +120,7 @@ int main(void)
     gaudit_probe_result lr;
     snprintf(line, sizeof line, BASE "\n", "2", "0", "\"\"");
     CHECK(gaudit_probe_parse_line(line, &lr) == 0);
-    CHECK(lr.kind == 3 && lr.verdict == GAUDIT_VERDICT_WARNING && lr.id != NULL);
+    CHECK(lr.kind == 2 && lr.verdict == GAUDIT_VERDICT_WARNING && lr.id != NULL);
     line[strlen(line) - 1] = '\0';                        /* without the newline too */
     CHECK(gaudit_probe_parse_line(line, &lr) == 0);
     char two[4096];
@@ -149,7 +149,7 @@ int main(void)
         { .type = GAUDIT_RUN_EVENT_ELEVATED, .elevated = 1 },
         { .type = GAUDIT_RUN_EVENT_FIREWALL, .firewall = { .verdict = GAUDIT_VERDICT_OK,
           .tables = 3, .input_chains = 2, .input_drop = 1, .input_rules = 7, .rules = 40, .legacy = 0,
-          .listening = 2 } },
+          .ipv4 = 1, .ipv6 = 0, .ipv6_used = 1, .unread = 3, .listening = 2 } },
         { .type = GAUDIT_RUN_EVENT_INTEGRITY_FILE, .file = { .kind = GAUDIT_INTEGRITY_FILE_CHANGED,
           .package = "libc6:amd64", .path = "/usr/lib/x86_64-linux-gnu/libc.so.6" } },
         { .type = GAUDIT_RUN_EVENT_INTEGRITY_FILE, .file = { .kind = GAUDIT_INTEGRITY_FILE_MISSING,
@@ -291,19 +291,6 @@ int main(void)
     ir = (gaudit_integrity_report){ 0 };
     CHECK(gaudit_integrity_verdict(&ir) == GAUDIT_VERDICT_UNKNOWN);  /* nothing checked */
 
-    /* The interim firewall verdict. */
-    gaudit_firewall_report fw = { 0 };
-    CHECK(gaudit_firewall_verdict(&fw) == GAUDIT_VERDICT_WARNING);       /* nothing at all */
-    fw.input_chains = 1;
-    CHECK(gaudit_firewall_verdict(&fw) == GAUDIT_VERDICT_WARNING);       /* accepts everything */
-    fw.input_drop = 1;
-    CHECK(gaudit_firewall_verdict(&fw) == GAUDIT_VERDICT_OK);            /* ufw: policy drop */
-    fw.input_drop = 0;
-    fw.input_rules = 12;
-    CHECK(gaudit_firewall_verdict(&fw) == GAUDIT_VERDICT_OK);            /* firewalld: rules */
-    fw = (gaudit_firewall_report){ .legacy = 2 };
-    CHECK(gaudit_firewall_verdict(&fw) == GAUDIT_VERDICT_UNKNOWN);       /* rules out of sight */
-    CHECK(gaudit_firewall_verdict(NULL) == GAUDIT_VERDICT_UNKNOWN);
 
     /* Packages without a source: round trip, and only the protocol parses. */
     gaudit_sourceless_package sp = { .name = "bzip2", .arch = "amd64", .version = "1.0.8-6ubuntu0.1",

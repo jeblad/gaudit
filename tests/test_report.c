@@ -97,6 +97,25 @@ int main(int argc, char *argv[])
         "(section (title (msg \"T\")) (description (msg \"D\")))",
         "(report (verdict OK) (title (msg \"T\")) (description (msg \"D\")))",
     };
+    /* A note's wiki page by a plain name only: never an address or a path. */
+    r = parse_one(HEAD, "(note (msg \"N\") (more \"Cloud-Services\"))");
+    CHECK(r != NULL);
+    if (r != NULL)
+        gaudit_report_free(r);
+    const char *bad_more[] = {
+        "(note (msg \"N\") (more \"https://example.com\"))",
+        "(note (msg \"N\") (more \"../Home\"))",
+        "(note (msg \"N\") (more \"\"))",
+        "(note (msg \"N\") (more Page))",
+        "(note (msg \"N\") (link \"Cloud-Services\"))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (more \"Cloud-Services\"))",
+    };
+    for (size_t i = 0; i < sizeof bad_more / sizeof bad_more[0]; i++) {
+        r = parse_one(HEAD, bad_more[i]);
+        CHECK(r == NULL);
+        if (r != NULL)
+            gaudit_report_free(r);
+    }
     for (size_t i = 0; i < sizeof bad_heads / sizeof bad_heads[0]; i++) {
         r = parse_one(bad_heads[i], NULL);
         if (r != NULL) {

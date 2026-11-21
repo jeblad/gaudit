@@ -101,12 +101,97 @@ static void chain(int family, const char *table, const char *name, const char *t
     msg_end();
 }
 
-static void rule(int family, const char *table, const char *chain_name, unsigned seq)
+/* Begins a nested attribute; nest_end closes it. */
+static struct nlattr *nest(int type, size_t *start)
+{
+    struct nlattr *a = attr(type | NLA_F_NESTED, NULL, 0);
+    *start = cur->nlmsg_len;
+    return a;
+}
+
+static void nest_end(struct nlattr *a, size_t start)
+{
+    a->nla_len = (uint16_t)(NLA_HDRLEN + (cur->nlmsg_len - start));
+}
+
+/* Expressions as nft sends them: a list of elements, each with its name
+ * and, for immediate, the verdict in a nested data attribute. */
+enum { E_MATCH, E_COUNTER, E_ACCEPT, E_DROP, E_REJECT, E_JUMP, E_RETURN };
+
+static void expr(int kind)
+{
+    static const char *const names[] = { "meta", "counter", "immediate", "immediate",
+                                         "reject", "immediate", "immediate" };
+    size_t s_elem, s_data;
+    struct nlattr *elem = nest(NFTA_LIST_ELEM, &s_elem);
+    attr_str(NFTA_EXPR_NAME, names[kind]);
+    struct nlattr *data = nest(NFTA_EXPR_DATA, &s_data);
+    if (kind == E_ACCEPT || kind == E_DROP || kind == E_JUMP || kind == E_RETURN) {
+        size_t s_imm, s_verdict;
+        attr_u32(NFTA_IMMEDIATE_DREG, NFT_REG_VERDICT);
+        struct nlattr *imm = nest(NFTA_IMMEDIATE_DATA, &s_imm);
+        struct nlattr *v = nest(NFTA_DATA_VERDICT, &s_verdict);
+        int code = kind == E_ACCEPT ? NF_ACCEPT : kind == E_DROP ? NF_DROP
+                 : kind == E_JUMP ? NFT_JUMP : NFT_RETURN;
+        attr_u32(NFTA_VERDICT_CODE, (unsigned)code);
+        if (kind == E_JUMP)
+            attr_str(NFTA_VERDICT_CHAIN, "elsewhere");
+        nest_end(v, s_verdict);
+        nest_end(imm, s_imm);
+    } else if (kind == E_MATCH) {
+        attr_u32(NFTA_META_KEY, NFT_META_IIF);
+        attr_u32(NFTA_META_DREG, NFT_REG_1);
+    }
+    nest_end(data, s_data);
+    nest_end(elem, s_elem);
+}
+
+/* A rule with up to three expressions (-1 ends the list). */
+static void rule_x(int family, const char *table, const char *chain_name, unsigned seq,
+                   int e1, int e2, int e3)
 {
     msg_begin(NFT(NFT_MSG_NEWRULE), family, seq);
     attr_str(NFTA_RULE_TABLE, table);
     attr_str(NFTA_RULE_CHAIN, chain_name);
+    if (e1 >= 0) {
+        size_t start;
+        struct nlattr *list = nest(NFTA_RULE_EXPRESSIONS, &start);
+        expr(e1);
+        if (e2 >= 0)
+            expr(e2);
+        if (e3 >= 0)
+            expr(e3);
+        nest_end(list, start);
+    }
     msg_end();
+}
+
+static void rule(int family, const char *table, const char *chain_name, unsigned seq)
+{
+    rule_x(family, table, chain_name, seq, -1, -1, -1);
+}
+
+/* One ruleset from scratch: the input chains given, then their rules. */
+static gaudit_nft_collect cov;
+
+static void cov_begin(void)
+{
+    memset(&cov, 0, sizeof cov);
+    used = 0;
+}
+
+static void cov_chains(void)
+{
+    done(2);
+    CHECK(gaudit_nft_feed(&cov, NFT_MSG_GETCHAIN, buf, used, 2) == 1);
+    used = 0;
+}
+
+static void cov_rules(void)
+{
+    done(3);
+    CHECK(gaudit_nft_feed(&cov, NFT_MSG_GETRULE, buf, used, 3) == 1);
+    gaudit_nft_finish(&cov);
 }
 
 int main(void)
@@ -180,6 +265,91 @@ int main(void)
     used = NLMSG_ALIGN(cur->nlmsg_len);
     CHECK(gaudit_nft_feed(&c, NFT_MSG_GETRULE, buf, used, 3) == -1);
     CHECK(gaudit_nft_feed(&c, 12345, buf, used, 3) == -1);               /* unknown request */
+
+    /* Coverage, each family for itself. ufw (iptables-nft): ip and ip6
+     * INPUT with policy drop, rules that only jump. */
+    cov_begin();
+    chain(NFPROTO_IPV4, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    chain(NFPROTO_IPV6, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    cov_chains();
+    rule_x(NFPROTO_IPV4, "filter", "INPUT", 3, E_JUMP, -1, -1);
+    rule_x(NFPROTO_IPV6, "filter", "INPUT", 3, E_COUNTER, E_JUMP, -1);
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 1 && cov.sum.ipv6 == 1 && cov.sum.unread == 0);
+
+    /* ufw with IPv6 switched off in its own setting: only ip drops. */
+    cov_begin();
+    chain(NFPROTO_IPV4, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    chain(NFPROTO_IPV6, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_ACCEPT, 2);
+    cov_chains();
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 1 && cov.sum.ipv6 == 0);
+
+    /* firewalld: inet, policy accept, conditional accepts, a jump, and an
+     * unconditional reject last. */
+    cov_begin();
+    chain(NFPROTO_INET, "firewalld", "filter_INPUT", "filter", NF_INET_LOCAL_IN, NF_ACCEPT, 2);
+    cov_chains();
+    rule_x(NFPROTO_INET, "firewalld", "filter_INPUT", 3, E_MATCH, E_ACCEPT, -1);
+    rule_x(NFPROTO_INET, "firewalld", "filter_INPUT", 3, E_MATCH, E_DROP, -1);
+    rule_x(NFPROTO_INET, "firewalld", "filter_INPUT", 3, E_JUMP, -1, -1);
+    rule_x(NFPROTO_INET, "firewalld", "filter_INPUT", 3, E_REJECT, -1, -1);
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 1 && cov.sum.ipv6 == 1);
+
+    /* Tailscale or Docker under iptables-nft, nothing else: an ip INPUT
+     * chain with accept policy and a few rules is no firewall. */
+    cov_begin();
+    chain(NFPROTO_IPV4, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_ACCEPT, 2);
+    cov_chains();
+    rule_x(NFPROTO_IPV4, "filter", "INPUT", 3, E_JUMP, -1, -1);
+    rule_x(NFPROTO_IPV4, "filter", "INPUT", 3, E_MATCH, E_DROP, -1);   /* one port closed */
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 0 && cov.sum.ipv6 == 0);
+
+    /* ... but beside ufw it takes nothing away: ufw's chain still drops. */
+    cov_begin();
+    chain(NFPROTO_IPV4, "filter", "INPUT", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    chain(NFPROTO_INET, "tailscale", "input", "filter", NF_INET_LOCAL_IN, NF_ACCEPT, 2);
+    cov_chains();
+    rule_x(NFPROTO_INET, "tailscale", "input", 3, E_COUNTER, E_ACCEPT, -1);
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 1 && cov.sum.ipv6 == 0);
+
+    /* Policy drop opened by an unconditional accept (`-A INPUT -j ACCEPT`),
+     * and a drop after it is never reached. */
+    cov_begin();
+    chain(NFPROTO_INET, "filter", "input", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    cov_chains();
+    rule_x(NFPROTO_INET, "filter", "input", 3, E_MATCH, E_ACCEPT, -1);
+    rule_x(NFPROTO_INET, "filter", "input", 3, E_ACCEPT, -1, -1);
+    rule_x(NFPROTO_INET, "filter", "input", 3, E_DROP, -1, -1);
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 0 && cov.sum.ipv6 == 0);
+
+    /* An unconditional return leaves it to the policy. */
+    cov_begin();
+    chain(NFPROTO_IPV6, "filter", "input", "filter", NF_INET_LOCAL_IN, NF_DROP, 2);
+    cov_chains();
+    rule_x(NFPROTO_IPV6, "filter", "input", 3, E_RETURN, -1, -1);
+    rule_x(NFPROTO_IPV6, "filter", "input", 3, E_ACCEPT, -1, -1);
+    cov_rules();
+    CHECK(cov.sum.ipv4 == 0 && cov.sum.ipv6 == 1);
+
+    /* Input chains beyond what is remembered are counted, not judged. */
+    cov_begin();
+    for (unsigned i = 0; i < GAUDIT_NFT_MAX_INPUT + 2; i++) {
+        char name[16];
+        snprintf(name, sizeof name, "in%u", i);
+        chain(NFPROTO_IPV4, "t", name, "filter", NF_INET_LOCAL_IN, NF_ACCEPT, 2);
+        if (used > sizeof buf - 512) {
+            CHECK(gaudit_nft_feed(&cov, NFT_MSG_GETCHAIN, buf, used, 2) == 0);
+            used = 0;
+        }
+    }
+    cov_chains();
+    cov_rules();
+    CHECK(cov.sum.unread == 2 && cov.sum.input_chains == GAUDIT_NFT_MAX_INPUT + 2);
 
     /* Without CAP_NET_ADMIN the kernel refuses, and the reader says so. */
     if (geteuid() != 0) {

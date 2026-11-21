@@ -46,10 +46,27 @@ int main(void)
     CHECK(gaudit_shared_format_config(&c, buf, sizeof buf) == 0
           && gaudit_shared_parse_line(buf, &c2, NULL, NULL, NULL) == GAUDIT_SHARED_LINE_CONFIG
           && strcmp(c2.standard, "~/Offentlig") == 0);
-    gaudit_shared_service s = { .kind = "samba-user", .name = "Bilder", .path = "/home/u/Bilder" }, s2;
+    gaudit_shared_service s = { .kind = "samba-user", .name = "Bilder", .path = "/home/u/Bilder",
+                                .guest = 1, .write = 2, .outside = 1 }, s2;
     CHECK(gaudit_shared_format_service(&s, buf, sizeof buf) == 0
           && gaudit_shared_parse_line(buf, NULL, NULL, &s2, NULL) == GAUDIT_SHARED_LINE_SERVICE
-          && strcmp(s2.path, s.path) == 0);
+          && strcmp(s2.path, s.path) == 0 && s2.guest == 1 && s2.write == 2 && s2.outside == 1);
+    CHECK(gaudit_shared_parse_line("(shared-service (kind \"samba\") (name \"x\") (path \"/x\") (guest 3) (write 0) (outside 1))",
+                                   NULL, NULL, NULL, NULL) == -1);
+    gaudit_shared_gnome gn = { .password = "on_write", .networks = 2, .read = 1 }, gn2;
+    CHECK(gaudit_shared_format_gnome(&gn, buf, sizeof buf) == 0 && gaudit_shared_parse_gnome(buf, &gn2) == 0
+          && strcmp(gn2.password, "on_write") == 0 && gn2.networks == 2 && gn2.read == 1);
+    CHECK(gaudit_shared_parse_gnome("(shared-gnome (password \"sometimes\") (networks 1) (read 1))", &gn2) == -1);
+    gaudit_shared_media md = { .rygel = 1, .rygel_networks = 3, .rygel_read = 1, .minidlna = 1 }, md2;
+    CHECK(gaudit_shared_format_media(&md, buf, sizeof buf) == 0 && gaudit_shared_parse_media(buf, &md2) == 0
+          && md2.rygel == 1 && md2.rygel_networks == 3 && md2.minidlna == 1 && md2.minidlna_on == 0);
+    gaudit_shared_lock lk = { .id = "webdav", .locked = 2 }, lk2;
+    CHECK(gaudit_shared_format_lock(&lk, buf, sizeof buf) == 0 && gaudit_shared_parse_lock(buf, &lk2) == 0
+          && strcmp(lk2.id, "webdav") == 0 && lk2.locked == 2);
+    CHECK(gaudit_shared_parse_lock("(shared-lock (id \"sshd\") (locked 1))", &lk2) == -1);
+    gaudit_shared_samba sb = { .smb1 = 1 }, sb2;
+    CHECK(gaudit_shared_format_samba(&sb, buf, sizeof buf) == 0 && gaudit_shared_parse_samba(buf, &sb2) == 0
+          && sb2.smb1 == 1 && sb2.includes == 0);
     /* Refused: a name with a folder in it, an unknown kind, a relative
      * share, a standard that is neither ~/ nor absolute. */
     CHECK(gaudit_shared_parse_line("(shared-folder (name \"a/b\") (lang \"\") (machine 0) (current 0)"
@@ -102,11 +119,17 @@ int main(void)
     snprintf(us, sizeof us, "%s/usershares", dir);
     snprintf(conf, sizeof conf, "%s/smb.conf", dir);
     char text[1600];
-    snprintf(text, sizeof text, "[global]\n  usershare path = %s\n[printers]\n path = /var/spool\n"
-                                "[media]\n Path = /srv/media\n", us);
+    /* Samba's [global] sets defaults for every share; [media] is open to
+     * guests and writable by its own settings, the usershare by its own
+     * guest_ok (allowed here) and its ACL for everyone. */
+    snprintf(text, sizeof text, "[global]\n  usershare path = %s\n  usershare allow guests = yes\n"
+                                "  server min protocol = NT1\n  read only = no\n[printers]\n path = /var/spool\n"
+                                "[media]\n Path = /srv/media\n  public = yes\n"
+                                "[docs]\n path = /srv/docs\n writable = no\n", us);
     put(conf, text);
     snprintf(p, sizeof p, "%s/bilder", us);
-    snprintf(text, sizeof text, "#VERSION 2\npath=%s/Public\ncomment=\nsharename=Bilder\n", dir);
+    snprintf(text, sizeof text, "#VERSION 2\npath=%s/Public\ncomment=\nusershare_acl=S-1-1-0:F,\n"
+                                "guest_ok=y\nsharename=Bilder\n", dir);
     put(p, text);
     snprintf(proc, sizeof proc, "%s/proc", dir);
     snprintf(locales, sizeof locales, "%s/locale", dir);
@@ -118,7 +141,7 @@ int main(void)
     CHECK(gaudit_shared_collect(dir, (unsigned)getuid(), ld, conf, proc, 0, mem) == 0);
     fclose(mem);
     int config = 0, folders = 0, standard = 0, services = 0, end = 0, bad = 0;
-    int netrc = 0, kdbx = 0, scans = 0;
+    int netrc = 0, kdbx = 0, scans = 0, samba = 0, media = 0, docs = 0, bilder = 0;
     for (char *line = strtok(out, "\n"); line != NULL; line = strtok(NULL, "\n")) {
         gaudit_shared_folder ff;
         gaudit_shared_service ss;
@@ -133,6 +156,14 @@ int main(void)
             bad += strstr(line, "password b") != NULL;  /* never content */
             continue;
         }
+        /* Whether Rygel or MiniDLNA is installed is the host's own. */
+        if (gaudit_shared_parse_media(line, NULL) == 0 || gaudit_shared_parse_lock(line, NULL) == 0)
+            continue;
+        gaudit_shared_samba sm;
+        if (gaudit_shared_parse_samba(line, &sm) == 0) {
+            samba += sm.smb1 == 1 && sm.includes == 0;
+            continue;
+        }
         if (gaudit_shared_parse_secret_scan(line, &scan) == 0) {
             scans += scan.folders == 2 && scan.found == 2 && !scan.more;
             continue;
@@ -140,15 +171,68 @@ int main(void)
         switch (gaudit_shared_parse_line(line, &cc, &ff, &ss, &ee)) {
         case GAUDIT_SHARED_LINE_CONFIG: config += cc.state == 1 && strcmp(cc.standard, "~/Offentlig") == 0; break;
         case GAUDIT_SHARED_LINE_FOLDER: folders++; standard += ff.standard; break;
-        case GAUDIT_SHARED_LINE_SERVICE: services++; break;
-        case GAUDIT_SHARED_LINE_END: end += ee.folders == 2 && ee.services == 2; break;
+        case GAUDIT_SHARED_LINE_SERVICE:
+            services++;
+            media += strcmp(ss.name, "media") == 0 && ss.guest == 1 && ss.write == 1;
+            docs += strcmp(ss.name, "docs") == 0 && ss.guest == 0 && ss.write == 0;
+            bilder += strcmp(ss.name, "Bilder") == 0 && ss.guest == 1 && ss.write == 1
+                      && ss.outside == 1;  /* ~/Public, while ~/Offentlig is the one in use */
+            break;
+        case GAUDIT_SHARED_LINE_END: end += ee.folders == 2 && ee.services == 3; break;
         default: fprintf(stderr, "refused: %s\n", line); bad++;
         }
     }
     free(out);
-    /* Offentlig and Public; the usershare and [media] (not [printers]). */
-    CHECK(config == 1 && folders == 2 && standard == 1 && services == 2 && end == 1 && bad == 0);
+    /* Offentlig and Public; the usershare, [media] and [docs] (not [printers]). */
+    CHECK(config == 1 && folders == 2 && standard == 1 && services == 3 && end == 1 && bad == 0);
+    CHECK(samba == 1 && media == 1 && docs == 1 && bilder == 1);
     CHECK(netrc == 1 && kdbx == 1 && scans == 1);
+
+    /* Locking a sharing service: a systemctl of the test's own writes down
+     * what it was asked and masks as systemctl does; nothing in this /proc
+     * runs Rygel, so nothing is signalled. */
+    {
+        char etc[1200], home[1200], fproc[1200], sctl[1200], log[1200];
+        snprintf(etc, sizeof etc, "%s/lk", dir);
+        snprintf(home, sizeof home, "%s/lkhome", dir);
+        snprintf(fproc, sizeof fproc, "%s/lkproc", dir);
+        const char *lkmk[] = { "/lk", "/lk/usr", "/lk/usr/bin", "/lkhome", "/lkhome/.config",
+                             "/lkhome/.config/systemd", "/lkhome/.config/systemd/user", "/lkproc" };
+        for (size_t i = 0; i < sizeof lkmk / sizeof lkmk[0]; i++) {
+            snprintf(p, sizeof p, "%s%s", dir, lkmk[i]);
+            mkdir(p, 0755);
+        }
+        snprintf(p, sizeof p, "%s/usr/bin/rygel", etc);
+        put(p, "x");
+        snprintf(log, sizeof log, "%s/lk/calls", dir);
+        snprintf(sctl, sizeof sctl, "%s/lk/systemctl", dir);
+        char script[3000];
+        snprintf(script, sizeof script,
+                 "#!/bin/sh\necho \"$* $XDG_RUNTIME_DIR\" >> '%s'\n"
+                 "u=\"$HOME/.config/systemd/user/rygel.service\"\n"
+                 "case \"$2\" in mask) ln -s /dev/null \"$u\";; unmask) rm -f \"$u\";; esac\n", log);
+        put(sctl, script);
+        chmod(sctl, 0755);
+        unsigned uid = (unsigned)getuid();
+        CHECK(gaudit_shared_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 0);
+        CHECK(gaudit_shared_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 2);  /* locked */
+        CHECK(gaudit_shared_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 0);
+        CHECK(gaudit_shared_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 2); /* not locked */
+        CHECK(gaudit_shared_lock_service(home, uid, "lock", "minidlna", sctl, fproc, etc) == 2); /* the system's */
+        CHECK(gaudit_shared_lock_service(home, uid, "lock", "sshd", sctl, fproc, etc) == 2);
+        CHECK(gaudit_shared_lock_service(home, uid, "lock", "webdav", sctl, fproc, etc) == 2);   /* not installed */
+        CHECK(gaudit_shared_lock_service(home, uid, "stop", "rygel", sctl, fproc, etc) == 2);
+        char want[256], got[2048] = "";
+        FILE *lf = fopen(log, "r");
+        if (lf != NULL) {
+            size_t n = fread(got, 1, sizeof got - 1, lf);
+            got[n] = '\0';
+            fclose(lf);
+        }
+        snprintf(want, sizeof want, "--user mask --now rygel.service /run/user/%u\n"
+                                    "--user unmask rygel.service /run/user/%u\n", uid, uid);
+        CHECK(strcmp(got, want) == 0);
+    }
 
     snprintf(p, sizeof p, "rm -rf -- '%s'", dir);
     if (system(p) != 0)

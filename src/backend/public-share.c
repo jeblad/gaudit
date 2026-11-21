@@ -4,6 +4,8 @@
 #endif
 #include "public-share.h"
 
+#include "dconf-read.h"
+
 #include "xdg-public-names.h"
 
 #include <dirent.h>
@@ -680,15 +682,69 @@ static char *trim(char *s)
     return s;
 }
 
-/* smb.conf: the shares' paths ([homes] is the home folder), and where the
- * usershares are kept. Parameter names are compared without case or
- * spaces, as Samba does. */
-static void read_smb_conf(const char *path, const char *home, gaudit_share_services *out,
-                          char *usershare_dir, size_t len)
+/* A Samba boolean: 1 yes, 0 no, -1 neither. */
+static int smb_bool(const char *v)
 {
-    size_t got = 0;
-    char *text = (char *)read_file(path, &got);
+    if (strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0 || strcmp(v, "1") == 0)
+        return 1;
+    if (strcasecmp(v, "no") == 0 || strcasecmp(v, "false") == 0 || strcmp(v, "0") == 0)
+        return 0;
+    return -1;
+}
+
+/* What a parameter says about guests and writing, into guest and write
+ * (left as they are when it says nothing). Samba's synonyms: "public" for
+ * "guest ok", "guest only" implies it; "writable", "writeable" and
+ * "write ok" are the inverse of "read only". */
+static void smb_access(const char *key, const char *value, int *guest, int *write)
+{
+    int b = smb_bool(value);
+    if (b < 0)
+        return;
+    if (strcmp(key, "guestok") == 0 || strcmp(key, "public") == 0)
+        *guest = b;
+    else if (strcmp(key, "guestonly") == 0 && b)
+        *guest = 1;
+    else if (strcmp(key, "readonly") == 0)
+        *write = !b;
+    else if (strcmp(key, "writable") == 0 || strcmp(key, "writeable") == 0 || strcmp(key, "writeok") == 0)
+        *write = b;
+}
+
+/* server min protocol below SMB2: SMB1 and its forerunners. */
+static int smb1_protocol(const char *v)
+{
+    static const char *const old[] = { "CORE", "COREPLUS", "LANMAN1", "LANMAN2", "NT1" };
+    for (size_t i = 0; i < sizeof old / sizeof old[0]; i++)
+        if (strcasecmp(v, old[i]) == 0)
+            return 1;
+    return 0;
+}
+
+typedef struct {
+    int guest, write;            /* the defaults [global] sets for every share */
+    int usershare_guests;        /* usershare allow guests */
+} smb_globals;
+
+/* One pass over smb.conf: globals (pass 0), or the shares (pass 1). */
+static void smb_pass(char *text, int pass, const char *home, smb_globals *g,
+                     gaudit_share_services *out, char *usershare_dir, size_t len)
+{
     char section[128] = "";
+    int in_share = 0, guest = 0, write = 0;
+    char share_path[512] = "";
+    /* A share ends where the next section starts, or at the end. */
+#define FLUSH_SHARE()                                                                  \
+    do {                                                                               \
+        if (pass == 1 && in_share && share_path[0] != '\0') {                          \
+            unsigned before = out->n;                                                  \
+            add_share(out, GAUDIT_SHARE_SAMBA, section, share_path);                   \
+            if (out->n > before) {                                                     \
+                out->s[out->n - 1].guest = guest;                                      \
+                out->s[out->n - 1].writable = write;                                   \
+            }                                                                          \
+        }                                                                              \
+    } while (0)
     for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
         next = strchr(line, '\n');
         if (next != NULL)
@@ -699,10 +755,16 @@ static void read_smb_conf(const char *path, const char *home, gaudit_share_servi
         if (*l == '[') {
             char *close = strchr(l, ']');
             if (close != NULL) {
+                FLUSH_SHARE();
                 *close = '\0';
                 snprintf(section, sizeof section, "%s", l + 1);
+                in_share = strcasecmp(section, "global") != 0 && strcasecmp(section, "printers") != 0
+                           && strcasecmp(section, "print$") != 0;
+                guest = g->guest;
+                write = g->write;
+                share_path[0] = '\0';
                 if (strcasecmp(section, "homes") == 0)
-                    add_share(out, GAUDIT_SHARE_SAMBA, "homes", home);
+                    snprintf(share_path, sizeof share_path, "%s", home);
             }
             continue;
         }
@@ -717,17 +779,62 @@ static void read_smb_conf(const char *path, const char *home, gaudit_share_servi
                 key[k++] = (char)(*c >= 'A' && *c <= 'Z' ? *c + 32 : *c);
         key[k] = '\0';
         char *value = trim(eq + 1);
-        if (strcasecmp(section, "global") == 0 && strcmp(key, "usersharepath") == 0)
-            snprintf(usershare_dir, len, "%s", value);
-        else if (strcmp(key, "path") == 0 && strcasecmp(section, "global") != 0
-                 && strcasecmp(section, "printers") != 0 && strcasecmp(section, "homes") != 0
-                 && strstr(value, "%") == NULL)
-            add_share(out, GAUDIT_SHARE_SAMBA, section, value);
+        int global = strcasecmp(section, "global") == 0;
+        if (pass == 0 && global) {
+            if (strcmp(key, "usersharepath") == 0)
+                snprintf(usershare_dir, len, "%s", value);
+            else if (strcmp(key, "serverminprotocol") == 0 || strcmp(key, "minprotocol") == 0)
+                out->smb1 = smb1_protocol(value);
+            else if (strcmp(key, "usershareallowguests") == 0)
+                g->usershare_guests = smb_bool(value) == 1;
+            else
+                smb_access(key, value, &g->guest, &g->write);
+        }
+        if (pass == 0 && strcmp(key, "include") == 0)
+            out->includes = 1;
+        if (pass == 1 && in_share) {
+            if (strcmp(key, "path") == 0 && strcasecmp(section, "homes") != 0)
+                snprintf(share_path, sizeof share_path, "%s", strstr(value, "%") == NULL ? value : "");
+            else
+                smb_access(key, value, &guest, &write);
+        }
     }
+    FLUSH_SHARE();
+#undef FLUSH_SHARE
+}
+
+/* smb.conf: the shares' paths ([homes] is the home folder), how each is
+ * set up, Samba as a whole, and where the usershares are kept. Parameter
+ * names are compared without case or spaces, as Samba does. */
+static void read_smb_conf(const char *path, const char *home, gaudit_share_services *out,
+                          char *usershare_dir, size_t len, smb_globals *g)
+{
+    size_t got = 0;
+    char *text = (char *)read_file(path, &got);
+    if (text == NULL)
+        return;
+    out->samba_read = 1;
+    char *copy = strdup(text);
+    if (copy != NULL) {
+        smb_pass(text, 0, home, g, out, usershare_dir, len);
+        smb_pass(copy, 1, home, g, out, usershare_dir, len);
+    }
+    free(copy);
     free(text);
 }
 
-static void read_usershares(const char *dir, gaudit_share_services *out)
+/* A usershare's ACL ("S-1-1-0:F,S-1-5-21-...:R"): whether everyone
+ * (S-1-1-0) may change files, not denied. */
+static int acl_everyone_writes(const char *acl)
+{
+    const char *p = strstr(acl, "S-1-1-0:");
+    if (p == NULL)
+        return 0;
+    char right = p[8];
+    return right == 'F' || right == 'f';
+}
+
+static void read_usershares(const char *dir, const smb_globals *g, gaudit_share_services *out)
 {
     DIR *d = opendir(dir);
     if (d == NULL) {
@@ -745,6 +852,7 @@ static void read_usershares(const char *dir, gaudit_share_services *out)
         size_t got = 0;
         char *text = (char *)read_file(path, &got);
         char shared[512] = "", name[128] = "";
+        int guest_ok = 0, writes = 0;
         snprintf(name, sizeof name, "%.127s", de->d_name);
         for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
             next = strchr(line, '\n');
@@ -754,23 +862,72 @@ static void read_usershares(const char *dir, gaudit_share_services *out)
                 snprintf(shared, sizeof shared, "%s", trim(line + 5));
             else if (strncmp(line, "sharename=", 10) == 0)
                 snprintf(name, sizeof name, "%s", trim(line + 10));
+            else if (strncmp(line, "guest_ok=", 9) == 0)
+                guest_ok = line[9] == 'y' || line[9] == 'Y';
+            else if (strncmp(line, "usershare_acl=", 14) == 0)
+                writes = acl_everyone_writes(line + 14);
         }
         free(text);
+        unsigned before = out->n;
         add_share(out, GAUDIT_SHARE_SAMBA_USER, name, shared);
+        if (out->n > before) {
+            /* guest_ok counts only where smb.conf allows guests for
+             * usershares; without the file, not known. */
+            out->s[out->n - 1].guest = !guest_ok ? 0 : !out->samba_read ? 2 : g->usershare_guests;
+            out->s[out->n - 1].writable = writes;
+        }
     }
     closedir(d);
 }
 
-/* gnome-user-share's programs running as uid. */
-static void read_gnome_user_share(const char *proc, unsigned uid, const char *publicshare,
-                                  gaudit_share_services *out)
+/* GNOME Sharing's settings, from the user's dconf database. */
+static int user_unit_locked(const gaudit_share_where *w, int lock);
+
+static void read_gnome_settings(const gaudit_share_where *where, gaudit_share_services *out)
 {
+    struct stat st;
+    const char *program = where->gnome_share != NULL ? where->gnome_share
+                                                     : "/usr/libexec/gnome-user-share-webdav";
+    out->gnome_installed = lstat(program, &st) == 0 && S_ISREG(st.st_mode)
+                           && (where->gnome_share != NULL || st.st_uid == 0);
+    if (!out->gnome_installed)
+        return;
+    out->locked[GAUDIT_LOCK_WEBDAV] = user_unit_locked(where, GAUDIT_LOCK_WEBDAV);
+    char db[1024];
+    if (where->dconf_user != NULL)
+        snprintf(db, sizeof db, "%s", where->dconf_user);
+    else
+        snprintf(db, sizeof db, "%s/.config/dconf/user", where->home != NULL ? where->home : "");
+    snprintf(out->gnome_password, sizeof out->gnome_password, "never");
+    out->gnome_read = 1;
+    char pw[16];
+    gaudit_dconf_status a = gaudit_dconf_string(db, "/org/gnome/desktop/file-sharing/require-password",
+                                                pw, sizeof pw);
+    if (a == GAUDIT_DCONF_FOUND && (strcmp(pw, "never") == 0 || strcmp(pw, "on_write") == 0
+                                    || strcmp(pw, "always") == 0))
+        snprintf(out->gnome_password, sizeof out->gnome_password, "%s", pw);
+    else if (a != GAUDIT_DCONF_MISSING)
+        out->gnome_read = 0;
+    unsigned n = 0;
+    gaudit_dconf_status b = gaudit_dconf_strv_count(
+        db, "/org/gnome/settings-daemon/plugins/sharing/gnome-user-share-webdav/enabled-connections", &n);
+    if (b == GAUDIT_DCONF_FOUND)
+        out->gnome_networks = (int)n;
+    else if (b != GAUDIT_DCONF_MISSING)
+        out->gnome_read = 0;
+}
+
+/* The user's own processes: gnome-user-share's and Rygel's programs
+ * running as uid, by the program each runs. */
+static void read_running(const char *proc, unsigned uid, int *gnome, char *gnome_name, size_t len,
+                         int *rygel)
+{
+    *gnome = *rygel = 0;
     DIR *d = opendir(proc);
     if (d == NULL)
         return;
-    int seen = 0;
     struct dirent *de;
-    while (!seen && (de = readdir(d)) != NULL) {
+    while ((!*gnome || !*rygel) && (de = readdir(d)) != NULL) {
         if (de->d_name[0] < '1' || de->d_name[0] > '9')
             continue;
         char path[512], target[512];
@@ -790,25 +947,422 @@ static void read_gnome_user_share(const char *proc, unsigned uid, const char *pu
         target[n] = '\0';
         const char *base = strrchr(target, '/');
         base = base != NULL ? base + 1 : target;
-        if (strncmp(base, "gnome-user-share", 16) == 0) {
-            add_share(out, GAUDIT_SHARE_GNOME, base, publicshare);
-            seen = 1;
+        if (!*gnome && strncmp(base, "gnome-user-share", 16) == 0) {
+            *gnome = 1;
+            snprintf(gnome_name, len, "%s", base);
+        } else if (strcmp(base, "rygel") == 0) {
+            *rygel = 1;
         }
     }
     closedir(d);
+}
+
+static void add_gnome(gaudit_share_services *out, const char *name, const char *publicshare)
+{
+    unsigned before = out->n;
+    add_share(out, GAUDIT_SHARE_GNOME, name, publicshare);
+    if (out->n > before) {
+        /* Its own setting, when it could be read: no password at all, a
+         * password only for changes, or always one. */
+        gaudit_share_service *g = &out->s[out->n - 1];
+        const char *pw = out->gnome_password;
+        g->guest = !out->gnome_read || pw[0] == '\0' ? 2 : strcmp(pw, "always") != 0;
+        g->writable = !out->gnome_read || pw[0] == '\0' ? 2 : strcmp(pw, "never") == 0;
+    }
+}
+
+/* A folder Rygel or MiniDLNA shares: DLNA has no login, so anyone on the
+ * network can read it, and none can change it. */
+static void add_media(gaudit_share_services *out, gaudit_share_kind kind, const char *name,
+                      const char *path)
+{
+    unsigned before = out->n;
+    add_share(out, kind, name, path);
+    if (out->n > before) {
+        out->s[out->n - 1].guest = 1;
+        out->s[out->n - 1].writable = 0;
+    }
+}
+
+static void under_etc(const gaudit_share_where *w, const char *path, char *out, size_t len)
+{
+    snprintf(out, len, "%s%s", w->etc != NULL ? w->etc : "", path);
+}
+
+static int root_file(const gaudit_share_where *w, const char *path)
+{
+    char p[1024];
+    struct stat st;
+    under_etc(w, path, p, sizeof p);
+    return lstat(p, &st) == 0 && S_ISREG(st.st_mode) && (w->etc != NULL || st.st_uid == 0);
+}
+
+/* [MediaExport] in a rygel.conf: 1 with its uris (and enabled) read, 0
+ * when the file has no such section, -1 when it cannot be read. */
+static int rygel_uris(const char *path, int *enabled, char *uris, size_t len)
+{
+    size_t got = 0;
+    char *text = (char *)read_file(path, &got);
+    if (text == NULL)
+        return -1;
+    int in = 0, found = 0;
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        char *l = trim(line);
+        if (*l == '[') {
+            in = strncmp(l, "[MediaExport]", 13) == 0;
+            found |= in;
+            continue;
+        }
+        char *eq = strchr(l, '=');
+        if (!in || eq == NULL || *l == '#')
+            continue;
+        *eq = '\0';
+        char *key = trim(l), *value = trim(eq + 1);
+        if (strcmp(key, "uris") == 0)
+            snprintf(uris, len, "%s", value);
+        else if (strcmp(key, "enabled") == 0)
+            *enabled = strcmp(value, "false") != 0;
+    }
+    free(text);
+    return found;
+}
+
+/* Rygel's folders, each an absolute path: @MUSIC@, @VIDEOS@ and
+ * @PICTURES@ through user-dirs.dirs, file:// URIs and plain paths; anything
+ * else (another scheme, an escaped character) is left out. */
+static void rygel_folders(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    char user_conf[1024], sys_conf[1024], uris[2048] = "";
+    int enabled = 1;
+    snprintf(user_conf, sizeof user_conf, "%s/.config/rygel.conf", w->home != NULL ? w->home : "");
+    under_etc(w, "/etc/rygel.conf", sys_conf, sizeof sys_conf);
+    if (rygel_uris(user_conf, &enabled, uris, sizeof uris) != 1) {
+        enabled = 1;
+        uris[0] = '\0';
+        if (rygel_uris(sys_conf, &enabled, uris, sizeof uris) < 0)
+            snprintf(uris, sizeof uris, "@MUSIC@;@VIDEOS@;@PICTURES@");  /* Rygel's own default */
+    }
+    if (!enabled)
+        return;
+    char dirs_file[1024];
+    snprintf(dirs_file, sizeof dirs_file, "%s/.config/user-dirs.dirs", w->home != NULL ? w->home : "");
+    size_t got = 0;
+    char *dirs = (char *)read_file(dirs_file, &got);
+    static const struct { const char *var, *key; } vars[] = {
+        { "@MUSIC@", "XDG_MUSIC_DIR" }, { "@VIDEOS@", "XDG_VIDEOS_DIR" }, { "@PICTURES@", "XDG_PICTURES_DIR" },
+    };
+    char *save = NULL;
+    for (char *u = strtok_r(uris, ";", &save); u != NULL; u = strtok_r(NULL, ";", &save)) {
+        u = trim(u);
+        char path[1024] = "";
+        for (size_t v = 0; v < sizeof vars / sizeof vars[0]; v++)
+            if (strcmp(u, vars[v].var) == 0 && dirs != NULL
+                && gaudit_user_dirs_parse_key(dirs, w->home, vars[v].key, path, sizeof path)
+                       != GAUDIT_PUBLIC_CONFIG_SET)
+                path[0] = '\0';
+        if (path[0] == '\0' && strncmp(u, "file://", 7) == 0 && u[7] == '/')
+            snprintf(path, sizeof path, "%s", u + 7);
+        else if (path[0] == '\0' && u[0] == '/')
+            snprintf(path, sizeof path, "%s", u);
+        if (path[0] != '/' || strchr(path, '%') != NULL)
+            continue;
+        add_media(out, GAUDIT_SHARE_RYGEL, "rygel", path);
+    }
+    free(dirs);
+}
+
+static const struct { const char *id, *unit, *program; } locks[GAUDIT_LOCK_COUNT] = {
+    { "rygel", "rygel.service", "/usr/bin/rygel" },
+    { "webdav", "gnome-user-share-webdav.service", "/usr/libexec/gnome-user-share-webdav" },
+    { "minidlna", "minidlna.service", "/usr/sbin/minidlnad" },
+    { "nfs", "nfs-server.service", "/usr/sbin/rpc.nfsd" },
+};
+
+const char *gaudit_share_lock_id(int lock)
+{
+    return lock >= 0 && lock < GAUDIT_LOCK_COUNT ? locks[lock].id : NULL;
+}
+
+const char *gaudit_share_lock_unit(int lock)
+{
+    return lock >= 0 && lock < GAUDIT_LOCK_COUNT ? locks[lock].unit : NULL;
+}
+
+const char *gaudit_share_lock_program(int lock)
+{
+    return lock >= 0 && lock < GAUDIT_LOCK_COUNT ? locks[lock].program : NULL;
+}
+
+int gaudit_share_lock_find(const char *id)
+{
+    for (int i = 0; id != NULL && i < GAUDIT_LOCK_COUNT; i++)
+        if (strcmp(locks[i].id, id) == 0)
+            return i;
+    return -1;
+}
+
+/* A unit masked: its file a link to /dev/null. */
+static int masked(const char *path)
+{
+    char target[64];
+    ssize_t n = readlink(path, target, sizeof target - 1);
+    if (n <= 0)
+        return 0;
+    target[n] = '\0';
+    return strcmp(target, "/dev/null") == 0;
+}
+
+/* A user unit's lock: 2 masked for every account, 1 masked by the user. */
+static int user_unit_locked(const gaudit_share_where *w, int lock)
+{
+    char unit[1024], sys[256];
+    snprintf(sys, sizeof sys, "/etc/systemd/user/%s", locks[lock].unit);
+    under_etc(w, sys, unit, sizeof unit);
+    if (masked(unit))
+        return 2;
+    snprintf(unit, sizeof unit, "%s/.config/systemd/user/%s", w->home != NULL ? w->home : "",
+             locks[lock].unit);
+    return masked(unit);
+}
+
+static void read_media(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    out->rygel_installed = root_file(w, "/usr/bin/rygel");
+    if (out->rygel_installed) {
+        out->locked[GAUDIT_LOCK_RYGEL] = user_unit_locked(w, GAUDIT_LOCK_RYGEL);
+        char db[1024];
+        if (w->dconf_user != NULL)
+            snprintf(db, sizeof db, "%s", w->dconf_user);
+        else
+            snprintf(db, sizeof db, "%s/.config/dconf/user", w->home != NULL ? w->home : "");
+        unsigned n = 0;
+        gaudit_dconf_status st = gaudit_dconf_strv_count(
+            db, "/org/gnome/settings-daemon/plugins/sharing/rygel/enabled-connections", &n);
+        out->rygel_read = st != GAUDIT_DCONF_BAD;
+        out->rygel_networks = st == GAUDIT_DCONF_FOUND ? (int)n : 0;
+        /* Its folders while it shares: running, or switched on for a network
+         * and not locked (locked, Settings cannot start it). */
+        if (out->rygel_running || (out->rygel_networks > 0 && !out->locked[GAUDIT_LOCK_RYGEL]))
+            rygel_folders(w, out);
+    }
+    out->minidlna_installed = root_file(w, "/usr/sbin/minidlnad");
+    if (!out->minidlna_installed)
+        return;
+    char link[1024];
+    struct stat st;
+    under_etc(w, "/etc/systemd/system/minidlna.service", link, sizeof link);
+    out->locked[GAUDIT_LOCK_MINIDLNA] = masked(link);
+    under_etc(w, "/etc/systemd/system/multi-user.target.wants/minidlna.service", link, sizeof link);
+    /* Masked, the link left by enabling it starts nothing. */
+    out->minidlna_on = lstat(link, &st) == 0 && !out->locked[GAUDIT_LOCK_MINIDLNA];
+    if (!out->minidlna_on)
+        return;
+    char conf[1024];
+    under_etc(w, "/etc/minidlna.conf", conf, sizeof conf);
+    size_t got = 0;
+    char *text = (char *)read_file(conf, &got);
+    int any = 0;
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        char *l = trim(line);
+        if (strncmp(l, "media_dir=", 10) != 0)
+            continue;
+        /* media_dir=[A|V|P|...,]/path: the types first, when given. */
+        char *v = l + 10, *comma = strchr(v, ',');
+        if (comma != NULL && comma < strchr(v, '/'))
+            v = comma + 1;
+        add_media(out, GAUDIT_SHARE_MINIDLNA, "minidlna", trim(v));
+        any = 1;
+    }
+    free(text);
+    if (text != NULL && !any)
+        add_media(out, GAUDIT_SHARE_MINIDLNA, "minidlna", "/var/lib/minidlna");  /* its default */
+}
+
+/* --- NFS ------------------------------------------------------------------------ */
+
+/* One client's options into the export's facts; defaults ro, root_squash,
+ * secure, sec=sys. */
+static void nfs_options(const char *opts, int *rw, int *root, int *insecure, int *krb)
+{
+    char copy[256];
+    snprintf(copy, sizeof copy, "%s", opts != NULL ? opts : "");
+    int this_rw = 0, this_krb = 0;
+    char *save = NULL;
+    for (char *o = strtok_r(copy, ",", &save); o != NULL; o = strtok_r(NULL, ",", &save)) {
+        if (strcmp(o, "rw") == 0)
+            this_rw = 1;
+        else if (strcmp(o, "ro") == 0)
+            this_rw = 0;
+        else if (strcmp(o, "no_root_squash") == 0)
+            *root = 1;
+        else if (strcmp(o, "insecure") == 0)
+            *insecure = 1;
+        else if (strncmp(o, "sec=", 4) == 0)
+            this_krb = strncmp(o + 4, "krb5", 4) == 0 && strstr(o + 4, "sys") == NULL;
+    }
+    *rw |= this_rw;
+    *krb &= this_krb;
+}
+
+static int nfs_everyone(const char *client)
+{
+    if (client[0] == '\0' || strcmp(client, "*") == 0)
+        return 1;
+    const char *slash = strrchr(client, '/');
+    return slash != NULL && (strcmp(slash, "/0") == 0 || strcmp(slash, "/0.0.0.0") == 0);
+}
+
+static void nfs_line(char *l, gaudit_share_services *out)
+{
+    /* The path: plain, or in double quotes; \040 as a space. */
+    char path[512] = "";
+    size_t n = 0;
+    if (*l == '"') {
+        l++;
+        while (*l != '\0' && *l != '"' && n + 1 < sizeof path)
+            path[n++] = *l++;
+        if (*l == '"')
+            l++;
+    } else {
+        while (*l != '\0' && *l != ' ' && *l != '\t' && n + 1 < sizeof path)
+            path[n++] = *l++;
+    }
+    path[n] = '\0';
+    if (path[0] != '/' || out->n_nfs >= sizeof out->nfs / sizeof out->nfs[0])
+        return;
+    char *w = strstr(path, "\\040");
+    while (w != NULL) {
+        *w = ' ';
+        memmove(w + 1, w + 4, strlen(w + 4) + 1);
+        w = strstr(w + 1, "\\040");
+    }
+    int rw = 0, root = 0, insecure = 0, krb = 1, everyone = 0, clients = 0;
+    char defaults[256] = "", shown[128] = "";
+    char *save = NULL;
+    for (char *t = strtok_r(l, " \t", &save); t != NULL; t = strtok_r(NULL, " \t", &save)) {
+        if (t[0] == '-') {
+            snprintf(defaults, sizeof defaults, "%s", t + 1);
+            continue;
+        }
+        char *paren = strchr(t, '(');
+        char opts[256];
+        if (paren != NULL) {
+            *paren = '\0';
+            snprintf(opts, sizeof opts, "%s", paren + 1);
+            char *close = strchr(opts, ')');
+            if (close != NULL)
+                *close = '\0';
+        } else {
+            snprintf(opts, sizeof opts, "%s", defaults);
+        }
+        nfs_options(opts, &rw, &root, &insecure, &krb);
+        everyone |= nfs_everyone(t);
+        size_t used = strlen(shown);
+        snprintf(shown + used, sizeof shown - used, "%s%s", used > 0 ? " " : "", t[0] != '\0' ? t : "*");
+        clients++;
+    }
+    if (clients == 0) {  /* no client at all: every computer, read-only */
+        nfs_options(defaults, &rw, &root, &insecure, &krb);
+        everyone = 1;
+        snprintf(shown, sizeof shown, "*");
+    }
+    unsigned i = out->n_nfs++;
+    snprintf(out->nfs[i].path, sizeof out->nfs[i].path, "%s", path);
+    snprintf(out->nfs[i].clients, sizeof out->nfs[i].clients, "%s", shown);
+    out->nfs[i].everyone = everyone;
+    out->nfs[i].rw = rw;
+    out->nfs[i].root = root;
+    out->nfs[i].insecure = insecure;
+    out->nfs[i].krb = krb;
+}
+
+static void nfs_file(const char *path, gaudit_share_services *out)
+{
+    size_t got = 0;
+    char *text = (char *)read_file(path, &got);
+    if (text == NULL)
+        return;
+    /* A backslash at the end of a line joins the next. */
+    for (char *bs = strstr(text, "\\\n"); bs != NULL; bs = strstr(bs, "\\\n")) {
+        bs[0] = ' ';
+        bs[1] = ' ';
+    }
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        char *hash = strchr(line, '#');
+        if (hash != NULL)
+            *hash = '\0';
+        char *l = trim(line);
+        if (*l != '\0')
+            nfs_line(l, out);
+    }
+    free(text);
+}
+
+static void read_nfs(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    out->nfs_installed = root_file(w, "/usr/sbin/rpc.nfsd");
+    if (!out->nfs_installed)
+        return;
+    char p[1024];
+    struct stat st;
+    under_etc(w, "/etc/systemd/system/nfs-server.service", p, sizeof p);
+    out->locked[GAUDIT_LOCK_NFS] = masked(p);
+    under_etc(w, "/etc/systemd/system/multi-user.target.wants/nfs-server.service", p, sizeof p);
+    out->nfs_on = lstat(p, &st) == 0 && !out->locked[GAUDIT_LOCK_NFS];
+    under_etc(w, "/etc/exports", p, sizeof p);
+    nfs_file(p, out);
+    under_etc(w, "/etc/exports.d", p, sizeof p);
+    DIR *d = opendir(p);
+    if (d != NULL) {
+        struct dirent *de;
+        while ((de = readdir(d)) != NULL) {
+            size_t len = strlen(de->d_name);
+            if (de->d_name[0] == '.' || len < 9 || strcmp(de->d_name + len - 8, ".exports") != 0)
+                continue;
+            char f[1300];
+            snprintf(f, sizeof f, "%s/%s", p, de->d_name);
+            nfs_file(f, out);
+        }
+        closedir(d);
+    }
+    /* While it starts, each export is a folder shared on the network. */
+    for (unsigned i = 0; out->nfs_on && i < out->n_nfs; i++) {
+        unsigned before = out->n;
+        add_share(out, GAUDIT_SHARE_NFS, "nfs", out->nfs[i].path);
+        if (out->n > before) {
+            out->s[out->n - 1].guest = !out->nfs[i].krb;
+            out->s[out->n - 1].writable = out->nfs[i].rw;
+        }
+    }
 }
 
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out)
 {
     memset(out, 0, sizeof *out);
     char usershare_dir[512] = "/var/lib/samba/usershares";
+    smb_globals g = { 0 };
     read_smb_conf(where->smb_conf != NULL ? where->smb_conf : "/etc/samba/smb.conf",
                   where->home != NULL ? where->home : "", out, usershare_dir,
-                  sizeof usershare_dir);
-    read_usershares(usershare_dir, out);
-    if (where->publicshare != NULL && where->publicshare[0] == '/')
-        read_gnome_user_share(where->proc != NULL ? where->proc : "/proc", where->uid,
-                              where->publicshare, out);
+                  sizeof usershare_dir, &g);
+    read_usershares(usershare_dir, &g, out);
+    read_gnome_settings(where, out);
+    int gnome = 0;
+    char gnome_name[128] = "";
+    read_running(where->proc != NULL ? where->proc : "/proc", where->uid, &gnome, gnome_name,
+                 sizeof gnome_name, &out->rygel_running);
+    if (gnome && where->publicshare != NULL && where->publicshare[0] == '/')
+        add_gnome(out, gnome_name, where->publicshare);
+    read_media(where, out);
+    read_nfs(where, out);
 }
 
 /* --- The language the folders are named in -------------------------------------- */

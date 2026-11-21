@@ -163,6 +163,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/rules/report.scm
                ${TEST_RULES}/core.shared-folder/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/cloud/rules/report.scm
                ${TEST_RULES}/core.cloud/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/firewall/rules/report.scm
+               ${TEST_RULES}/core.firewall/report.scm COPYONLY)
 add_executable(test-engine ${PROJECT_SOURCE_DIR}/src/engine/main.c ${PROJECT_SOURCE_DIR}/src/engine/confine.c)
 target_compile_definitions(test-engine PRIVATE _GNU_SOURCE ENGINE_RULES_DIR="${TEST_RULES}")
 target_link_libraries(test-engine PRIVATE PkgConfig::GUILE gaudit_sandbox gaudit_config)
@@ -253,9 +255,32 @@ add_test(NAME xdg-names COMMAND test_xdg_names)
 
 # The public share folder and the folders with a name it could have had.
 add_executable(test_public_share test_public_share.c ${PROJECT_SOURCE_DIR}/src/backend/public-share.c
-               ${PROJECT_SOURCE_DIR}/src/backend/xdg-public-names.c)
+               ${PROJECT_SOURCE_DIR}/src/backend/xdg-public-names.c ${PROJECT_SOURCE_DIR}/src/backend/dconf-read.c)
 target_include_directories(test_public_share PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_compile_definitions(test_public_share PRIVATE
+    DCONF_USER_1="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1")
 add_test(NAME public-share COMMAND test_public_share)
+
+# dconf's database file, against one dconf itself compiled.
+add_executable(test_dconf test_dconf.c)
+target_include_directories(test_dconf PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_link_libraries(test_dconf PRIVATE gaudit_backend)
+add_test(NAME dconf COMMAND test_dconf ${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1)
+
+# Local or remote session, from logind's records on a tree of the test's own.
+add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)
+target_include_directories(test_local_session PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
+add_test(NAME local-session COMMAND test_local_session)
+
+# Firewall: its line format, and its collection on a tree of the test's own.
+add_executable(test_firewall test_firewall.c
+               ${PROJECT_SOURCE_DIR}/src/plugins/firewall/orchestrator/firewall.c)
+target_include_directories(test_firewall PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/plugins/firewall/orchestrator
+                           ${PROJECT_SOURCE_DIR}/src/plugins/firewall/common
+                           ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
+target_link_libraries(test_firewall PRIVATE gaudit_probe gaudit_backend)
+add_test(NAME firewall COMMAND test_firewall)
 
 # Shared Folder: its line format, and its collection on a home of the test's own.
 add_executable(test_shared_folder test_shared_folder.c

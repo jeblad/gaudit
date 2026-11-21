@@ -96,6 +96,7 @@ int gaudit_listening_read(const char *tcp, const char *tcp6, uid_t uid, gaudit_l
     if (a < 0 || b < 0 || (a == 0 && b == 0))
         return -1;
     out->services = out->own = 0;
+    out->ssh = (sets.any[22 / 8] >> (22 % 8)) & 1;
     for (size_t i = 0; i < sizeof sets.any; i++) {
         out->services += (unsigned)__builtin_popcount(sets.any[i]);
         out->own += (unsigned)__builtin_popcount(sets.own[i]);

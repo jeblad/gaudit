@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 23:54+0100\n"
+"POT-Creation-Date: 2026-11-21 13:54+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -74,62 +74,63 @@ msgstr "Sjekk sikkerhetstilstanden på denne datamaskinen"
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:486 src/gui/gaudit-run-page.c:267
+#: src/gui/gaudit-app.c:486 src/gui/gaudit-run-page.c:193
 msgid "The report could not be made"
 msgstr "Rapporten kunne ikke lages"
 
-#: src/gui/gaudit-window.c:32 src/plugins/private-files/plugin.c:13
+#: src/gui/gaudit-window.c:31 src/plugins/private-files/plugin.c:13
 msgid "Private Files"
 msgstr "Private filer"
 
-#: src/gui/gaudit-window.c:34 src/plugins/updates/plugin.c:13
+#: src/gui/gaudit-window.c:33 src/plugins/updates/plugin.c:13
 #: src/plugins/updates/plugin.c:52
 msgid "Updates"
 msgstr "Oppdateringer"
 
-#: src/gui/gaudit-window.c:35
+#: src/gui/gaudit-window.c:34
 msgid "Flatpak"
 msgstr "Flatpak"
 
-#: src/gui/gaudit-window.c:36
+#: src/gui/gaudit-window.c:35
 msgid "Snap"
 msgstr "Snap"
 
-#: src/gui/gaudit-window.c:39 src/plugins/firewall/plugin.c:12
+#: src/gui/gaudit-window.c:38 src/plugins/firewall/plugin.c:13
+#: src/plugins/firewall/plugin.c:43
 msgid "Firewall"
 msgstr "Brannmur"
 
-#: src/gui/gaudit-window.c:40
+#: src/gui/gaudit-window.c:39
 msgid "Antivirus"
 msgstr "Antivirus"
 
-#: src/gui/gaudit-window.c:46
+#: src/gui/gaudit-window.c:45
 msgid "Quick"
 msgstr "Rask"
 
-#: src/gui/gaudit-window.c:46
+#: src/gui/gaudit-window.c:45
 msgid "Normal"
 msgstr "Vanlig"
 
-#: src/gui/gaudit-window.c:46
+#: src/gui/gaudit-window.c:45
 msgid "Thorough"
 msgstr "Grundig"
 
-#: src/gui/gaudit-window.c:169 src/gui/gaudit-window.c:452
-#: src/gui/gaudit-window.c:732 src/gui/gaudit-window.c:811
+#: src/gui/gaudit-window.c:168 src/gui/gaudit-window.c:424
+#: src/gui/gaudit-window.c:704 src/gui/gaudit-window.c:783
 msgid "Checking…"
 msgstr "Sjekker …"
 
-#: src/gui/gaudit-window.c:170
+#: src/gui/gaudit-window.c:169
 msgid "Looking at the status of this computer."
 msgstr "Ser på tilstanden til denne datamaskinen."
 
-#: src/gui/gaudit-window.c:175
+#: src/gui/gaudit-window.c:174
 msgid "No signs of problems found"
 msgstr "Fant ingen tegn til problemer"
 
 #. Translators: Keep the meaning: a clean result is not a guarantee.
-#: src/gui/gaudit-window.c:177
+#: src/gui/gaudit-window.c:176
 msgid ""
 "This does not prove the computer is safe, only that the checks found nothing "
 "wrong."
@@ -137,197 +138,151 @@ msgstr ""
 "Dette beviser ikke at datamaskinen er trygg, bare at sjekkene ikke fant noe "
 "galt."
 
-#: src/gui/gaudit-window.c:182
+#: src/gui/gaudit-window.c:181
 msgid "Some things need attention"
 msgstr "Noe trenger oppmerksomhet"
 
-#: src/gui/gaudit-window.c:187
+#: src/gui/gaudit-window.c:186
 msgid "Serious problems found"
 msgstr "Fant alvorlige problemer"
 
-#: src/gui/gaudit-window.c:193
+#: src/gui/gaudit-window.c:192
 msgid "Some checks could not be completed"
 msgstr "Noen sjekker kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:229 src/gui/gaudit-sourceless-page.c:203
+#: src/gui/gaudit-window.c:228 src/gui/gaudit-sourceless-page.c:203
 msgid "Not supported on this system yet"
 msgstr "Støttes ikke på dette systemet ennå"
 
-#: src/gui/gaudit-window.c:235
+#: src/gui/gaudit-window.c:234
 msgid "Software needed to check snaps is missing"
 msgstr "Programvare som trengs for å sjekke snaps, mangler"
 
-#: src/gui/gaudit-window.c:237
+#: src/gui/gaudit-window.c:236
 msgid "The snap service is not running, so snaps are not updated"
 msgstr "Snap-tjenesten kjører ikke, så snaps blir ikke oppdatert"
 
-#: src/gui/gaudit-window.c:239
+#: src/gui/gaudit-window.c:238
 msgid "Could not check the snaps"
 msgstr "Kunne ikke sjekke snapene"
 
 #. Translators: %s is a date.
-#: src/gui/gaudit-window.c:248
+#: src/gui/gaudit-window.c:247
 #, c-format
 msgid "Automatic updates are paused until %s"
 msgstr "Automatiske oppdateringer er satt på pause til %s"
 
-#: src/gui/gaudit-window.c:253
+#: src/gui/gaudit-window.c:252
 #, c-format
 msgid "Last updated %d day ago"
 msgid_plural "Last updated %d days ago"
 msgstr[0] "Sist oppdatert for %d dag siden"
 msgstr[1] "Sist oppdatert for %d dager siden"
 
-#: src/gui/gaudit-window.c:259
+#: src/gui/gaudit-window.c:258
 #, c-format
 msgid "%u snap is held back from updates"
 msgid_plural "%u snaps are held back from updates"
 msgstr[0] "%u snap holdes tilbake fra oppdateringer"
 msgstr[1] "%u snaps holdes tilbake fra oppdateringer"
 
-#: src/gui/gaudit-window.c:266
+#: src/gui/gaudit-window.c:265
 #, c-format
 msgid "%u snap runs in developer mode, without a working sandbox"
 msgid_plural "%u snaps run in developer mode, without a working sandbox"
 msgstr[0] "%u snap kjører i utviklermodus, uten en fungerende sandkasse"
 msgstr[1] "%u snaps kjører i utviklermodus, uten en fungerende sandkasse"
 
-#: src/gui/gaudit-window.c:273
+#: src/gui/gaudit-window.c:272
 msgid "Snaps are updated automatically"
 msgstr "Snaps oppdateres automatisk"
 
-#: src/gui/gaudit-window.c:275
+#: src/gui/gaudit-window.c:274
 #, c-format
 msgid "%u snap runs without a sandbox by design (classic)"
 msgid_plural "%u snaps run without a sandbox by design (classic)"
 msgstr[0] "%u snap kjører uten sandkasse med vilje (classic)"
 msgstr[1] "%u snaps kjører uten sandkasse med vilje (classic)"
 
-#: src/gui/gaudit-window.c:284
+#: src/gui/gaudit-window.c:283
 msgid "Snap apps"
 msgstr "Snap-apper"
 
-#: src/gui/gaudit-window.c:288
+#: src/gui/gaudit-window.c:287
 msgid "An antivirus program is installed"
 msgstr "Et antivirusprogram er installert"
 
-#: src/gui/gaudit-window.c:289
+#: src/gui/gaudit-window.c:288
 msgid "No antivirus program found"
 msgstr "Fant ikke noe antivirusprogram"
 
-#: src/gui/gaudit-window.c:290
+#: src/gui/gaudit-window.c:289
 msgid "Antivirus program"
 msgstr "Antivirusprogram"
 
-#: src/gui/gaudit-window.c:294
-msgid "A firewall is installed"
-msgstr "En brannmur er installert"
-
-#: src/gui/gaudit-window.c:295
-msgid "No firewall found"
-msgstr "Fant ingen brannmur"
-
-#: src/gui/gaudit-window.c:296
-msgid "Firewall program"
-msgstr "Brannmurprogram"
-
-#: src/gui/gaudit-window.c:300
-msgid "Could not find out which services listen on the network"
-msgstr "Kunne ikke finne ut hvilke tjenester som lytter på nettverket"
-
-#: src/gui/gaudit-window.c:302
-msgid "No services listen for connections from the network"
-msgstr "Ingen tjenester lytter etter tilkoblinger fra nettverket"
-
-#: src/gui/gaudit-window.c:305
-#, c-format
-msgid "%u service listens for connections from the network."
-msgid_plural "%u services listen for connections from the network."
-msgstr[0] "%u tjeneste lytter etter tilkoblinger fra nettverket."
-msgstr[1] "%u tjenester lytter etter tilkoblinger fra nettverket."
-
-#: src/gui/gaudit-window.c:309
-msgid "None of them run under your account."
-msgstr "Ingen av dem kjører under kontoen din."
-
-#: src/gui/gaudit-window.c:310
-#, c-format
-msgid "%u of them runs under your account."
-msgid_plural "%u of them run under your account."
-msgstr[0] "%u av dem kjører under kontoen din."
-msgstr[1] "%u av dem kjører under kontoen din."
-
-#: src/gui/gaudit-window.c:315
-msgid "The firewall check shows whether they can be reached."
-msgstr "Brannmursjekken viser om de kan nås."
-
-#: src/gui/gaudit-window.c:317
-msgid "Network services"
-msgstr "Nettverkstjenester"
-
-#: src/gui/gaudit-window.c:321
+#: src/gui/gaudit-window.c:293
 msgid "Software needed to check Flatpak apps is missing"
 msgstr "Programvare som trengs for å sjekke Flatpak-apper, mangler"
 
-#: src/gui/gaudit-window.c:323
+#: src/gui/gaudit-window.c:295
 msgid "Could not check the Flatpak apps"
 msgstr "Kunne ikke sjekke Flatpak-appene"
 
-#: src/gui/gaudit-window.c:325
+#: src/gui/gaudit-window.c:297
 msgid "No apps use runtimes without security updates"
 msgstr "Ingen apper bruker runtimes uten sikkerhetsoppdateringer"
 
-#: src/gui/gaudit-window.c:330
+#: src/gui/gaudit-window.c:302
 #, c-format
 msgid "%u app uses a runtime without security updates"
 msgid_plural "%u apps use runtimes without security updates"
 msgstr[0] "%u app bruker en runtime uten sikkerhetsoppdateringer"
 msgstr[1] "%u apper bruker runtimes uten sikkerhetsoppdateringer"
 
-#: src/gui/gaudit-window.c:335
+#: src/gui/gaudit-window.c:307
 #, c-format
 msgid "%u unused outdated runtime can be removed"
 msgid_plural "%u unused outdated runtimes can be removed"
 msgstr[0] "%u ubrukt, utdatert runtime kan fjernes"
 msgstr[1] "%u ubrukte, utdaterte runtimes kan fjernes"
 
-#: src/gui/gaudit-window.c:340
+#: src/gui/gaudit-window.c:312
 #, c-format
 msgid "%u outdated runtime is kept but not used by any app"
 msgid_plural "%u outdated runtimes are kept but not used by any app"
 msgstr[0] "%u utdatert runtime er beholdt, men brukes ikke av noen app"
 msgstr[1] "%u utdaterte runtimes er beholdt, men brukes ikke av noen app"
 
-#: src/gui/gaudit-window.c:355
+#: src/gui/gaudit-window.c:327
 msgid "Flatpak apps"
 msgstr "Flatpak-apper"
 
-#: src/gui/gaudit-window.c:571
+#: src/gui/gaudit-window.c:543
 msgid "Report Level"
 msgstr "Rapportnivå"
 
-#: src/gui/gaudit-window.c:638
+#: src/gui/gaudit-window.c:610
 msgid "No report at this level"
 msgstr "Ingen rapport på dette nivået"
 
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:717
+#: src/gui/gaudit-window.c:689
 #, c-format
 msgid "Shown from %s"
 msgstr "Vises fra %s"
 
-#: src/gui/gaudit-window.c:721
+#: src/gui/gaudit-window.c:693
 msgid "Its check runs on the plugin's own page"
 msgstr "Sjekken kjøres på pluginens egen side"
 
-#: src/gui/gaudit-window.c:727 src/gui/gaudit-window.c:777
-#: src/gui/gaudit-window.c:806 src/gui/gaudit-window.c:827
+#: src/gui/gaudit-window.c:699 src/gui/gaudit-window.c:749
+#: src/gui/gaudit-window.c:778 src/gui/gaudit-window.c:799
 msgid "Switch to administrator to run this check"
 msgstr "Bytt til administrator for å kjøre denne sjekken"
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:752
+#: src/gui/gaudit-window.c:724
 #, c-format
 msgid "Checked at %s"
 msgstr "Sjekket kl. %s"
@@ -335,66 +290,66 @@ msgstr "Sjekket kl. %s"
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:761 src/gui/gaudit-window.c:819
+#: src/gui/gaudit-window.c:733 src/gui/gaudit-window.c:791
 #: src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:774 src/gui/gaudit-task-page.c:1224
+#: src/gui/gaudit-window.c:746 src/gui/gaudit-task-page.c:1224
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:775 src/gui/gaudit-task-page.c:1184
+#: src/gui/gaudit-window.c:747 src/gui/gaudit-task-page.c:1184
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
-#: src/gui/gaudit-window.c:778 src/gui/gaudit-window.c:828
+#: src/gui/gaudit-window.c:750 src/gui/gaudit-window.c:800
 msgid "Not run yet"
 msgstr "Ikke kjørt ennå"
 
-#: src/gui/gaudit-window.c:911
+#: src/gui/gaudit-window.c:883
 msgid "checked as Debian"
 msgstr "sjekkes som Debian"
 
-#: src/gui/gaudit-window.c:912
+#: src/gui/gaudit-window.c:884
 msgid "checked as Fedora"
 msgstr "sjekkes som Fedora"
 
-#: src/gui/gaudit-window.c:913
+#: src/gui/gaudit-window.c:885
 msgid "checked as Arch"
 msgstr "sjekkes som Arch"
 
-#: src/gui/gaudit-window.c:914
+#: src/gui/gaudit-window.c:886
 msgid "general checks only"
 msgstr "bare generelle sjekker"
 
-#: src/gui/gaudit-window.c:917
+#: src/gui/gaudit-window.c:889
 msgid "Unknown system"
 msgstr "Ukjent system"
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:920 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:892 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr "%s · %s"
 
-#: src/gui/gaudit-window.c:923
+#: src/gui/gaudit-window.c:895
 msgid "This computer"
 msgstr "Denne maskinen"
 
-#: src/gui/gaudit-window.c:927
+#: src/gui/gaudit-window.c:899
 msgid "Unknown host name"
 msgstr "Ukjent vertsnavn"
 
 #
-#: src/gui/gaudit-window.c:940
+#: src/gui/gaudit-window.c:912
 msgid "The program was started with settings that load other code"
 msgstr "Programmet ble startet med innstillinger som laster inn annen kode"
 
-#: src/gui/gaudit-window.c:942
+#: src/gui/gaudit-window.c:914
 msgid ""
 "They point only to folders the administrator controls. Removed before it "
 "opened."
@@ -403,7 +358,7 @@ msgstr ""
 "åpnet."
 
 #
-#: src/gui/gaudit-window.c:943
+#: src/gui/gaudit-window.c:915
 msgid ""
 "Some point to places others than the administrator can change. Removed "
 "before it opened."
@@ -411,18 +366,33 @@ msgstr ""
 "Noen peker til steder andre enn administratoren kan endre. Fjernet før "
 "programmet åpnet."
 
-#: src/gui/gaudit-window.c:951 src/gui/gaudit-window.c:953
-#: src/gui/gaudit-report.c:534 src/gui/gaudit-report.c:536
+#: src/gui/gaudit-window.c:923 src/gui/gaudit-window.c:925
+#: src/gui/gaudit-report.c:553 src/gui/gaudit-report.c:555
 msgid "Recommendation"
 msgstr "Anbefaling"
 
 #
-#: src/gui/gaudit-window.c:965
+#: src/gui/gaudit-window.c:939
+msgid "The program runs in a remote session"
+msgstr "Programmet kjører i en fjernøkt"
+
+#: src/gui/gaudit-window.c:941
+msgid ""
+"It checks the computer it runs on, from that computer's own desktop. Here it "
+"gives no administrator rights, so checks and changes that need the password "
+"are not run."
+msgstr ""
+"Det sjekker datamaskinen det kjører på, fra den datamaskinens eget "
+"skrivebord. Her gir det ingen administratorrettigheter, så sjekker og "
+"endringer som trenger passordet, kjøres ikke."
+
+#
+#: src/gui/gaudit-window.c:950
 msgid "The program's self-check"
 msgstr "Programmets egenkontroll"
 
-#: src/gui/gaudit-window.c:997 src/gui/gaudit-window.c:1070
-#: src/gui/gaudit-window.c:1780 src/gui/gaudit-task-page.c:817
+#: src/gui/gaudit-window.c:982 src/gui/gaudit-window.c:1055
+#: src/gui/gaudit-window.c:1769 src/gui/gaudit-task-page.c:817
 msgid "Home"
 msgstr "Hjem"
 
@@ -430,78 +400,82 @@ msgstr "Hjem"
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:1015 src/gui/gaudit-window.c:1070
+#: src/gui/gaudit-window.c:1000 src/gui/gaudit-window.c:1055
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
 
-#: src/gui/gaudit-window.c:1054
+#: src/gui/gaudit-window.c:1039
 msgid "The parameters are set back"
 msgstr "Parametrene er satt tilbake"
 
-#: src/gui/gaudit-window.c:1070 src/gui/gaudit-window.c:1137
-#: src/gui/gaudit-window.c:1156 src/gui/gaudit-task-page.c:808
+#: src/gui/gaudit-window.c:1055 src/gui/gaudit-window.c:1122
+#: src/gui/gaudit-window.c:1141 src/gui/gaudit-task-page.c:808
 msgid "Information"
 msgstr "Informasjon"
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1139 src/gui/gaudit-window.c:1155
+#: src/gui/gaudit-window.c:1124 src/gui/gaudit-window.c:1140
 #, c-format
 msgid "About %s"
 msgstr "Om %s"
 
-#: src/gui/gaudit-window.c:1144 src/gui/gaudit-window.c:1146
-#: src/gui/gaudit-window.c:1161 src/gui/gaudit-window.c:1163
+#: src/gui/gaudit-window.c:1129 src/gui/gaudit-window.c:1131
+#: src/gui/gaudit-window.c:1146 src/gui/gaudit-window.c:1148
 msgid "Menu for this page"
 msgstr "Meny for denne siden"
 
-#: src/gui/gaudit-window.c:1174
+#: src/gui/gaudit-window.c:1159
 msgid "Check again"
 msgstr "Sjekk på nytt"
 
-#: src/gui/gaudit-window.c:1175
+#: src/gui/gaudit-window.c:1160
 msgid "Set the parameters back"
 msgstr "Sett parametrene tilbake"
 
-#: src/gui/gaudit-window.c:1176
+#: src/gui/gaudit-window.c:1161
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1278 src/gui/gaudit-window.c:1325
+#: src/gui/gaudit-window.c:1263 src/gui/gaudit-window.c:1310
 msgid "Parameters"
 msgstr "Parametere"
 
-#: src/gui/gaudit-window.c:1301 src/gui/gaudit-run-page.c:496
-#: src/gui/gaudit-run-page.c:531
+#: src/gui/gaudit-window.c:1286 src/gui/gaudit-run-page.c:419
+#: src/gui/gaudit-run-page.c:454
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1301 src/gui/gaudit-run-page.c:497
+#: src/gui/gaudit-window.c:1286 src/gui/gaudit-run-page.c:420
 msgid "Simplified Report"
 msgstr "Forenklet rapport"
 
-#: src/gui/gaudit-window.c:1491
+#: src/gui/gaudit-window.c:1476
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1492
+#: src/gui/gaudit-window.c:1477
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1503
+#: src/gui/gaudit-window.c:1488
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1580 src/gui/gaudit-window.c:1582
+#: src/gui/gaudit-window.c:1537
+msgid "No administrator rights in a remote session"
+msgstr "Ingen administratorrettigheter i en fjernøkt"
+
+#: src/gui/gaudit-window.c:1569 src/gui/gaudit-window.c:1571
 msgid "Running as you. Switch to administrator"
 msgstr "Kjører som deg. Bytt til administrator"
 
-#: src/gui/gaudit-window.c:1587 src/gui/gaudit-window.c:1589
+#: src/gui/gaudit-window.c:1576 src/gui/gaudit-window.c:1578
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1597
+#: src/gui/gaudit-window.c:1586
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -510,21 +484,21 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1603
+#: src/gui/gaudit-window.c:1592
 msgid "Drop Administrator Rights"
 msgstr "Slipp administratorrettigheter"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1650 src/gui/gaudit-window.c:1770
-#: src/gui/gaudit-window.c:1796
+#: src/gui/gaudit-window.c:1639 src/gui/gaudit-window.c:1759
+#: src/gui/gaudit-window.c:1785
 msgid "Audit Center"
 msgstr "Auditsenter"
 
-#: src/gui/gaudit-window.c:1682
+#: src/gui/gaudit-window.c:1671
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1683
+#: src/gui/gaudit-window.c:1672
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -532,36 +506,36 @@ msgstr ""
 "En sjekk kjører fortsatt. Lukker du, stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1684 src/gui/gaudit-task-page.c:364
+#: src/gui/gaudit-window.c:1673 src/gui/gaudit-task-page.c:364
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1685
+#: src/gui/gaudit-window.c:1674
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1780 src/gui/gaudit-task-page.c:818
+#: src/gui/gaudit-window.c:1769 src/gui/gaudit-task-page.c:818
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:1955 src/gui/gaudit-window.c:1973
+#: src/gui/gaudit-window.c:1944 src/gui/gaudit-window.c:1962
 msgid "Not checked: no password was given, or it was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:1956 src/gui/gaudit-window.c:1974
+#: src/gui/gaudit-window.c:1945 src/gui/gaudit-window.c:1963
 msgid "Not checked: the password was not accepted"
 msgstr "Ikke sjekket: passordet ble ikke godtatt"
 
-#: src/gui/gaudit-window.c:1957 src/gui/gaudit-window.c:1975
+#: src/gui/gaudit-window.c:1946 src/gui/gaudit-window.c:1964
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:1958 src/gui/gaudit-window.c:1976
-#: src/gui/gaudit-run-page.c:310
+#: src/gui/gaudit-window.c:1947 src/gui/gaudit-window.c:1965
+#: src/gui/gaudit-run-page.c:233
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:1972
+#: src/gui/gaudit-window.c:1961
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
@@ -577,7 +551,7 @@ msgstr "Trenger oppmerksomhet"
 msgid "Serious"
 msgstr "Alvorlig"
 
-#: src/gui/gaudit-task-page.c:60 src/gui/gaudit-run-page.c:105
+#: src/gui/gaudit-task-page.c:60 src/gui/gaudit-run-page.c:38
 msgid "Unknown"
 msgstr "Ukjent"
 
@@ -940,50 +914,30 @@ msgstr ""
 msgid "This check is not supported on this operating system yet."
 msgstr "Denne sjekken støttes ikke på dette operativsystemet ennå."
 
-#: src/gui/gaudit-run-page.c:70
-msgid "To switch it on, run this command in a terminal:"
-msgstr "Kjør denne kommandoen i en terminal for å slå den på:"
-
-#: src/gui/gaudit-run-page.c:76
-msgid ""
-"If you use this computer from another one, for example over SSH, allow that "
-"in the firewall first, or you will be shut out."
-msgstr ""
-"Bruker du denne datamaskinen fra en annen, for eksempel over SSH, må du "
-"tillate det i brannmuren først, ellers blir du stengt ute."
-
-#: src/gui/gaudit-run-page.c:79
-msgid "No known firewall program is installed."
-msgstr "Ingen kjent brannmur er installert."
-
-#: src/gui/gaudit-run-page.c:80 src/gui/gaudit-category.c:28
-msgid "Choose a Firewall"
-msgstr "Velg en brannmur"
-
-#: src/gui/gaudit-run-page.c:116
+#: src/gui/gaudit-run-page.c:42
 msgid "No changed package files found"
 msgstr "Fant ingen endrede pakkefiler"
 
-#: src/gui/gaudit-run-page.c:119
+#: src/gui/gaudit-run-page.c:45
 #, c-format
 msgid "%lu package file has changed or is missing"
 msgid_plural "%lu package files have changed or are missing"
 msgstr[0] "%lu pakkefil er endret eller mangler"
 msgstr[1] "%lu pakkefiler er endret eller mangler"
 
-#: src/gui/gaudit-run-page.c:123
+#: src/gui/gaudit-run-page.c:49
 msgid "Some package files could not be checked"
 msgstr "Noen pakkefiler kunne ikke sjekkes"
 
-#: src/gui/gaudit-run-page.c:138
+#: src/gui/gaudit-run-page.c:64
 msgid "Waiting for the password"
 msgstr "Venter på passordet"
 
-#: src/gui/gaudit-run-page.c:143
+#: src/gui/gaudit-run-page.c:69
 msgid "Waiting for administrator rights"
 msgstr "Venter på administratorrettigheter"
 
-#: src/gui/gaudit-run-page.c:145
+#: src/gui/gaudit-run-page.c:71
 msgid ""
 "Use the switch beside the title to give the password. The check goes on from "
 "there."
@@ -991,38 +945,38 @@ msgstr ""
 "Bruk bryteren ved siden av tittelen for å gi passordet. Sjekken fortsetter "
 "derfra."
 
-#: src/gui/gaudit-run-page.c:268
+#: src/gui/gaudit-run-page.c:194
 msgid "The check ran, but its report could not be put together."
 msgstr "Sjekken ble kjørt, men rapporten kunne ikke settes sammen."
 
-#: src/gui/gaudit-run-page.c:289 src/gui/gaudit-run-page.c:493
+#: src/gui/gaudit-run-page.c:215 src/gui/gaudit-run-page.c:416
 msgid "Writing the report…"
 msgstr "Skriver rapporten …"
 
-#: src/gui/gaudit-run-page.c:301
+#: src/gui/gaudit-run-page.c:224
 msgid "The search was stopped"
 msgstr "Søket ble stoppet"
 
-#: src/gui/gaudit-run-page.c:302
+#: src/gui/gaudit-run-page.c:225
 msgid ""
 "Nothing is known from this run. Run it again, perhaps with fewer folders."
 msgstr ""
 "Ingenting er kjent fra denne kjøringen. Kjør den på nytt, kanskje med færre "
 "mapper."
 
-#: src/gui/gaudit-run-page.c:304
+#: src/gui/gaudit-run-page.c:227
 msgid "The check was cancelled"
 msgstr "Sjekken ble avbrutt"
 
-#: src/gui/gaudit-run-page.c:305
+#: src/gui/gaudit-run-page.c:228
 msgid "No password was given, so nothing was checked."
 msgstr "Det ble ikke oppgitt noe passord, så ingenting ble sjekket."
 
-#: src/gui/gaudit-run-page.c:307
+#: src/gui/gaudit-run-page.c:230
 msgid "Not authorized"
 msgstr "Ikke autorisert"
 
-#: src/gui/gaudit-run-page.c:308
+#: src/gui/gaudit-run-page.c:231
 msgid ""
 "The password was not accepted, or this account may not run administrator "
 "checks."
@@ -1030,55 +984,55 @@ msgstr ""
 "Passordet ble ikke godtatt, eller denne kontoen har ikke lov til å kjøre "
 "administratorsjekker."
 
-#: src/gui/gaudit-run-page.c:311
+#: src/gui/gaudit-run-page.c:234
 msgid "Nothing is known from this run."
 msgstr "Denne kjøringen ga ingen kunnskap."
 
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
-#: src/gui/gaudit-run-page.c:359
+#: src/gui/gaudit-run-page.c:282
 #, c-format
 msgid "Looked at %s files and folders so far · now in %s"
 msgstr "Har sett på %s filer og mapper så langt · nå i %s"
 
-#: src/gui/gaudit-run-page.c:360
+#: src/gui/gaudit-run-page.c:283
 #, c-format
 msgid "Looked at %s files and folders so far."
 msgstr "Har sett på %s filer og mapper så langt."
 
-#: src/gui/gaudit-run-page.c:364
+#: src/gui/gaudit-run-page.c:287
 msgid "The search is taking a long time. Keep going?"
 msgstr "Søket tar lang tid. Fortsette?"
 
-#: src/gui/gaudit-run-page.c:369
+#: src/gui/gaudit-run-page.c:292
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:372
+#: src/gui/gaudit-run-page.c:295
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/gui/gaudit-run-page.c:431
+#: src/gui/gaudit-run-page.c:354
 msgid "Waiting for the other check to finish…"
 msgstr "Venter på at den andre sjekken blir ferdig …"
 
-#: src/gui/gaudit-run-page.c:443
+#: src/gui/gaudit-run-page.c:366
 msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
-#: src/gui/gaudit-run-page.c:453
+#: src/gui/gaudit-run-page.c:376
 msgid "In progress, processing…"
 msgstr "Pågår, behandler …"
 
-#: src/gui/gaudit-run-page.c:455
+#: src/gui/gaudit-run-page.c:378
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
-#: src/gui/gaudit-run-page.c:463
+#: src/gui/gaudit-run-page.c:386
 msgid "In progress, restart?"
 msgstr "Pågår, starte på nytt?"
 
-#: src/gui/gaudit-run-page.c:465
+#: src/gui/gaudit-run-page.c:388
 msgid ""
 "Another check is still running. Stop it and start this one, or wait until it "
 "has finished; this one starts then."
@@ -1086,108 +1040,84 @@ msgstr ""
 "En annen sjekk kjører fortsatt. Stopp den og start denne, eller vent til den "
 "er ferdig; denne starter da."
 
-#: src/gui/gaudit-run-page.c:471
+#: src/gui/gaudit-run-page.c:394
 msgid "Stop and Restart"
 msgstr "Stopp og start på nytt"
 
-#: src/gui/gaudit-run-page.c:475
+#: src/gui/gaudit-run-page.c:398
 msgid "Wait"
 msgstr "Vent"
 
-#: src/plugins/firewall/gaudit-firewall-text.c:14
-msgid "Incoming connections are blocked unless a rule allows them."
-msgstr "Innkommende tilkoblinger blokkeres med mindre en regel tillater dem."
-
-#: src/plugins/firewall/gaudit-firewall-text.c:15
-#, c-format
-msgid "Incoming connections pass through %u firewall rule."
-msgid_plural "Incoming connections pass through %u firewall rules."
-msgstr[0] "Innkommende tilkoblinger går gjennom %u brannmurregel."
-msgstr[1] "Innkommende tilkoblinger går gjennom %u brannmurregler."
-
-#: src/plugins/firewall/gaudit-firewall-text.c:19
-msgid "The firewall is filtering incoming traffic"
-msgstr "Brannmuren filtrerer innkommende trafikk"
-
-#: src/plugins/firewall/gaudit-firewall-text.c:22
-msgid "This shows that a firewall is active, not that its rules suit you."
-msgstr "Dette viser at en brannmur er aktiv, ikke at reglene passer for deg."
-
-#: src/plugins/firewall/gaudit-firewall-text.c:27
-msgid "The firewall could not be checked fully"
-msgstr "Brannmuren kunne ikke sjekkes helt"
+#: src/gui/gaudit-report.c:585
+msgid "Read more"
+msgstr "Les mer"
 
 #
-#: src/plugins/firewall/gaudit-firewall-text.c:28
-msgid ""
-"This system uses the older iptables, whose rules the program cannot read yet."
-msgstr ""
-"Dette systemet bruker den eldre iptables, og programmet kan ikke lese "
-"reglene der ennå."
+#: src/gui/gaudit-report.c:589
+msgid "Read more: on the program's wiki, in your browser"
+msgstr "Les mer: på programmets wiki, i nettleseren"
 
-#: src/plugins/firewall/gaudit-firewall-text.c:32
-msgid "No firewall is filtering incoming traffic"
-msgstr "Ingen brannmur filtrerer innkommende trafikk"
-
-#: src/plugins/firewall/gaudit-firewall-text.c:35
-msgid ""
-"Nothing listens for connections from the network right now, so nothing is "
-"exposed yet. A firewall still protects against services started later."
-msgstr ""
-"Ingenting lytter etter tilkoblinger fra nettverket nå, så ingenting er "
-"utsatt ennå. En brannmur beskytter likevel mot tjenester som startes senere."
-
-#: src/plugins/firewall/gaudit-firewall-text.c:37
-#, c-format
-msgid ""
-"%u service listens for connections from the network, and other computers can "
-"reach it."
-msgid_plural ""
-"%u services listen for connections from the network, and other computers can "
-"reach them."
-msgstr[0] ""
-"%u tjeneste lytter etter tilkoblinger fra nettverket, og andre datamaskiner "
-"kan nå den."
-msgstr[1] ""
-"%u tjenester lytter etter tilkoblinger fra nettverket, og andre datamaskiner "
-"kan nå dem."
-
-#: src/plugins/firewall/plugin.c:13
+#: src/plugins/firewall/plugin.c:14
 msgid "Checks that a firewall is actually filtering incoming network traffic."
 msgstr "Sjekker at en brannmur faktisk filtrerer innkommende nettverkstrafikk."
 
-#: src/plugins/firewall/plugin.c:14
+#: src/plugins/firewall/plugin.c:15
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having a firewall program installed is not enough: it also has to be "
-"switched on. This check looks at the rules the system is using right now, "
-"whichever program set them up.\n"
+"switched on. The quick check looks at how the firewall programs are set up; "
+"the full check looks at the rules the system is using right now, whichever "
+"program set them up, for IPv4 and IPv6 each.\n"
 "\n"
 "Reading the rules needs the administrator password, because only the "
-"administrator may look at them. gAudit only reads the rules; it changes "
-"nothing."
+"administrator may look at them. Firewall only reads; it changes nothing."
 msgstr ""
 "En brannmur bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå "
 "denne. Det er ikke nok å ha et brannmurprogram installert: det må også være "
-"slått på. Denne sjekken ser på reglene systemet faktisk bruker nå, uansett "
-"hvilket program som satte dem opp.\n"
+"slått på. Den raske sjekken ser på hvordan brannmurprogrammene er satt opp; "
+"den fullstendige sjekken ser på reglene systemet bruker akkurat nå, uansett "
+"hvilket program som satte dem opp, for IPv4 og IPv6 hver for seg.\n"
 "\n"
-"Administratorpassordet trengs for å lese reglene, fordi bare administratoren "
-"har lov til å se dem. gAudit leser bare reglene; det endrer ingenting."
+"For å lese reglene trengs administratorpassordet, fordi bare administratoren "
+"kan se dem. Brannmur bare leser; den endrer ingenting."
 
-#: src/plugins/firewall/plugin.c:27
-msgid "Thorough check of the firewall"
-msgstr "Grundig sjekk av brannmur"
+#: src/plugins/firewall/plugin.c:22
+msgid ""
+"Programs that wait for connections from other computers can be reached by "
+"anyone on the same network, at home or on a café's Wi-Fi. A firewall keeps "
+"out what you have not allowed, also from programs started later."
+msgstr ""
+"Programmer som venter på tilkoblinger fra andre datamaskiner, kan nås av "
+"alle på samme nettverk, hjemme eller på kafeens Wi-Fi. En brannmur holder "
+"ute det du ikke har tillatt, også fra programmer som startes senere."
 
-#: src/plugins/firewall/plugin.c:29
-msgid "Firewall rules"
-msgstr "Brannmurreglene"
+#: src/plugins/firewall/plugin.c:26
+msgid ""
+"The report shows whether incoming traffic is filtered, for IPv4 and IPv6 "
+"each, which firewall programs are installed and switched on, and how many "
+"services listen for connections from the network. A problem leads on to what "
+"to do about it. Without the rules, the report says only how the programs are "
+"set up."
+msgstr ""
+"Rapporten viser om innkommende trafikk filtreres, for IPv4 og IPv6 hver for "
+"seg, hvilke brannmurprogrammer som er installert og slått på, og hvor mange "
+"tjenester som lytter etter tilkoblinger fra nettverket. Et problem leder "
+"videre til hva du kan gjøre med det. Uten reglene sier rapporten bare "
+"hvordan programmene er satt opp."
 
-#: src/plugins/firewall/plugin.c:30
+#: src/plugins/firewall/plugin.c:39
+msgid "Check the firewall"
+msgstr "Sjekk brannmuren"
+
+#: src/plugins/firewall/plugin.c:48
+msgid "Set Up the Firewall"
+msgstr "Sett opp brannmuren"
+
+#: src/plugins/firewall/plugin.c:51
 msgid "Reading the firewall rules needs the administrator password."
 msgstr "Administratorpassordet trengs for å lese brannmurreglene."
 
-#: src/plugins/firewall/plugin.c:31
+#: src/plugins/firewall/plugin.c:52
 msgid "Checking the firewall…"
 msgstr "Sjekker brannmuren …"
 
@@ -1470,7 +1400,17 @@ msgid ""
 "recommendation. The full report, and Home at the Thorough level, also search "
 "every other folder a service shares. A folder on another disk, a network "
 "folder or a link is not searched."
-msgstr "Rapporten viser mappa som brukes til deling, de andre mappene som ligner på den, og det som deler mapper på denne datamaskinen. En mappe som ligner på den, leder til en side som kan rydde den.\n\nDen ser også etter filer som ser ut som hemmeligheter, for eksempel nøkler og lagrede innlogginger, lagt der ved en feil: i en mappe som er delt på lokalnettet, en advarsel; i en mappe for deling som ingenting deler nå, en anbefaling. Den fullstendige rapporten, og Hjem på nivået Grundig, gjennomsøker også alle andre mapper en tjeneste deler. En mappe på en annen disk, en nettverksmappe eller en lenke gjennomsøkes ikke."
+msgstr ""
+"Rapporten viser mappa som brukes til deling, de andre mappene som ligner på "
+"den, og det som deler mapper på denne datamaskinen. En mappe som ligner på "
+"den, leder til en side som kan rydde den.\n"
+"\n"
+"Den ser også etter filer som ser ut som hemmeligheter, for eksempel nøkler "
+"og lagrede innlogginger, lagt der ved en feil: i en mappe som er delt på "
+"lokalnettet, en advarsel; i en mappe for deling som ingenting deler nå, en "
+"anbefaling. Den fullstendige rapporten, og Hjem på nivået Grundig, "
+"gjennomsøker også alle andre mapper en tjeneste deler. En mappe på en annen "
+"disk, en nettverksmappe eller en lenke gjennomsøkes ikke."
 
 #: src/plugins/shared-folder/plugin.c:54
 msgid "The shared folder"
@@ -1627,6 +1567,10 @@ msgid ""
 msgstr ""
 "En virusskanner med åpen kildekode. Den finner kjent skadevare i filer, også "
 "skadevare for andre systemer som du ellers kunne ha sendt videre."
+
+#: src/gui/gaudit-category.c:28
+msgid "Choose a Firewall"
+msgstr "Velg en brannmur"
 
 #: src/gui/gaudit-category.c:29
 msgid ""
@@ -2337,585 +2281,139 @@ msgid ""
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
 
-#~ msgid ""
-#~ "The report shows the folder in use for sharing, the other folders that "
-#~ "look like it, and what shares folders on this computer. A folder that "
-#~ "looks like it leads to a page that can tidy it."
-#~ msgstr ""
-#~ "Rapporten viser mappa som er i bruk for deling, de andre mappene som "
-#~ "ligner på den, og det som deler mapper på denne datamaskinen. En mappe "
-#~ "som ligner på den, leder til en side som kan rydde den."
+#~ msgid "A firewall is installed"
+#~ msgstr "En brannmur er installert"
 
-#~ msgid "Taken from the system's folders"
-#~ msgstr "Hentes fra systemets mapper"
+#~ msgid "No firewall found"
+#~ msgstr "Fant ingen brannmur"
 
-#~ msgid ""
-#~ "An empty or relative entry: the folder the program happens to be started "
-#~ "in"
-#~ msgstr ""
-#~ "En tom eller relativ oppføring: mappa programmet tilfeldigvis startes fra"
+#~ msgid "Firewall program"
+#~ msgstr "Brannmurprogram"
+
+#~ msgid "Could not find out which services listen on the network"
+#~ msgstr "Kunne ikke finne ut hvilke tjenester som lytter på nettverket"
+
+#~ msgid "No services listen for connections from the network"
+#~ msgstr "Ingen tjenester lytter etter tilkoblinger fra nettverket"
 
 #, c-format
+#~ msgid "%u service listens for connections from the network."
+#~ msgid_plural "%u services listen for connections from the network."
+#~ msgstr[0] "%u tjeneste lytter etter tilkoblinger fra nettverket."
+#~ msgstr[1] "%u tjenester lytter etter tilkoblinger fra nettverket."
+
+#~ msgid "None of them run under your account."
+#~ msgstr "Ingen av dem kjører under kontoen din."
+
+#, c-format
+#~ msgid "%u of them runs under your account."
+#~ msgid_plural "%u of them run under your account."
+#~ msgstr[0] "%u av dem kjører under kontoen din."
+#~ msgstr[1] "%u av dem kjører under kontoen din."
+
+#~ msgid "The firewall check shows whether they can be reached."
+#~ msgstr "Brannmursjekken viser om de kan nås."
+
+#~ msgid "Network services"
+#~ msgstr "Nettverkstjenester"
+
+#~ msgid "To switch it on, run this command in a terminal:"
+#~ msgstr "Kjør denne kommandoen i en terminal for å slå den på:"
+
 #~ msgid ""
-#~ "Removed before the program opened: %s. Code they pointed to may have run "
-#~ "all the same, so look into where they came from."
+#~ "If you use this computer from another one, for example over SSH, allow "
+#~ "that in the firewall first, or you will be shut out."
 #~ msgstr ""
-#~ "Fjernet før programmet åpnet: %s. Koden de pekte på kan likevel ha kjørt, "
-#~ "så finn ut hvor de kom fra."
+#~ "Bruker du denne datamaskinen fra en annen, for eksempel over SSH, må du "
+#~ "tillate det i brannmuren først, ellers blir du stengt ute."
+
+#~ msgid "No known firewall program is installed."
+#~ msgstr "Ingen kjent brannmur er installert."
+
+#~ msgid ""
+#~ "Most firewall programs have a setting of their own for IPv6 or IPv4. In "
+#~ "ufw it is IPV6=yes in /etc/default/ufw, followed by sudo ufw reload."
+#~ msgstr ""
+#~ "De fleste brannmurprogrammer har en egen innstilling for IPv6 eller IPv4. "
+#~ "I ufw er det IPV6=yes i /etc/default/ufw, fulgt av sudo ufw reload."
+
+#~ msgid "The firewall is filtering incoming traffic"
+#~ msgstr "Brannmuren filtrerer innkommende trafikk"
+
+#~ msgid "Incoming connections are turned away unless a rule allows them."
+#~ msgstr "Innkommende tilkoblinger avvises med mindre en regel tillater dem."
+
+#~ msgid "This shows that a firewall is active, not that its rules suit you."
+#~ msgstr ""
+#~ "Dette viser at en brannmur er aktiv, ikke at reglene passer for deg."
+
+#~ msgid "The firewall could not be checked fully"
+#~ msgstr "Brannmuren kunne ikke sjekkes helt"
 
 #
-#~ msgid "gAudit itself"
-#~ msgstr "gAudit selv"
+#~ msgid ""
+#~ "This system uses the older iptables, whose rules the program cannot read "
+#~ "yet."
+#~ msgstr ""
+#~ "Dette systemet bruker den eldre iptables, og programmet kan ikke lese "
+#~ "reglene der ennå."
 
-#~ msgid "The list is signed by gAudit"
-#~ msgstr "Lista er signert av gAudit"
-
-#~ msgid "gAudit's window"
-#~ msgstr "gAudits vindu"
-
-#~ msgid "How gAudit Runs"
-#~ msgstr "Hvordan gAudit kjører"
-
-#
-#~ msgid "gAudit Itself"
-#~ msgstr "gAudit selv"
+#~ msgid "There are more firewall chains than the program can judge."
+#~ msgstr "Det finnes flere brannmurkjeder enn programmet kan vurdere."
 
 #~ msgid ""
-#~ "Installed from a downloaded package, or from a software source that is no "
-#~ "longer set up. Nothing keeps them up to date."
+#~ "Nothing listens for connections from the network right now, so nothing is "
+#~ "exposed yet. A firewall still protects against services started later."
 #~ msgstr ""
-#~ "Installert fra en nedlastet pakke, eller fra en programvarekilde som ikke "
-#~ "lenger er satt opp. Ingenting holder dem oppdatert."
+#~ "Ingenting lytter etter tilkoblinger fra nettverket nå, så ingenting er "
+#~ "utsatt ennå. En brannmur beskytter likevel mot tjenester som startes "
+#~ "senere."
 
 #, c-format
-#~ msgid "needed by %s and %d more"
-#~ msgid_plural "needed by %s and %d more"
-#~ msgstr[0] "trengs av %s og %d til"
-#~ msgstr[1] "trengs av %s og %d til"
+#~ msgid ""
+#~ "%u service listens for connections from the network, and other computers "
+#~ "can reach it."
+#~ msgid_plural ""
+#~ "%u services listen for connections from the network, and other computers "
+#~ "can reach them."
+#~ msgstr[0] ""
+#~ "%u tjeneste lytter etter tilkoblinger fra nettverket, og andre "
+#~ "datamaskiner kan nå den."
+#~ msgstr[1] ""
+#~ "%u tjenester lytter etter tilkoblinger fra nettverket, og andre "
+#~ "datamaskiner kan nå dem."
 
-#, c-format
-#~ msgid "needed by %s"
-#~ msgstr "trengs av %s"
-
-#~ msgid "Not every check can run, because some need administrator rights."
-#~ msgstr ""
-#~ "Ikke alle sjekker kan gjøres, fordi noen krever administratorrettigheter."
-
-#, c-format
-#~ msgid "Checked %lu files from %lu packages (%lu MB) in %u seconds."
-#~ msgstr "Sjekket %lu filer fra %lu pakker (%lu MB) på %u sekunder."
+#~ msgid "Incoming IPv6 traffic is not filtered"
+#~ msgstr "Innkommende IPv6-trafikk filtreres ikke"
 
 #~ msgid ""
-#~ "This means no changes were found, not that the computer is proven clean."
+#~ "The firewall turns away incoming IPv4 connections that no rule allows, "
+#~ "but not IPv6 ones, and this computer can be reached over IPv6."
 #~ msgstr ""
-#~ "Det betyr at ingen endringer ble funnet, ikke at datamaskinen er bevist "
-#~ "ren."
+#~ "Brannmuren avviser innkommende IPv4-tilkoblinger som ingen regel "
+#~ "tillater, men ikke IPv6-tilkoblinger, og datamaskinen kan nås over IPv6."
 
-#~ msgid "Changed"
-#~ msgstr "Endret"
-
-#~ msgid "The file differs from the one the package installed."
-#~ msgstr "Filen er ikke lik den pakken installerte."
+#~ msgid "Incoming IPv4 traffic is not filtered"
+#~ msgstr "Innkommende IPv4-trafikk filtreres ikke"
 
 #~ msgid ""
-#~ "If you did not change these files yourself, put the packages' own files "
-#~ "back by reinstalling them:"
+#~ "The firewall turns away incoming IPv6 connections that no rule allows, "
+#~ "but not IPv4 ones."
 #~ msgstr ""
-#~ "Hvis du ikke har endret disse filene selv, kan du legge tilbake pakkenes "
-#~ "egne filer ved å installere pakkene på nytt:"
+#~ "Brannmuren avviser innkommende IPv6-tilkoblinger som ingen regel "
+#~ "tillater, men ikke IPv4-tilkoblinger."
 
-#~ msgid "The package installed the file, but it is gone."
-#~ msgstr "Pakken installerte filen, men den er borte."
+#~ msgid "No firewall is filtering incoming traffic"
+#~ msgstr "Ingen brannmur filtrerer innkommende trafikk"
 
-#~ msgid ""
-#~ "Even with administrator rights, these could not be read, so they were not "
-#~ "checked."
-#~ msgstr ""
-#~ "Disse kunne ikke leses selv med administratorrettigheter, så de ble ikke "
-#~ "sjekket."
+#~ msgid "Thorough check of the firewall"
+#~ msgstr "Grundig sjekk av brannmur"
+
+#~ msgid "Firewall rules"
+#~ msgstr "Brannmurreglene"
 
 #, c-format
-#~ msgid "Showing %u of %lu files."
-#~ msgstr "Viser %u av %lu filer."
-
-#, c-format
-#~ msgid "%lu line in the packages' checksum lists could not be read."
-#~ msgid_plural "%lu lines in the packages' checksum lists could not be read."
-#~ msgstr[0] "%lu linje i pakkenes sjekksumlister kunne ikke leses."
-#~ msgstr[1] "%lu linjer i pakkenes sjekksumlister kunne ikke leses."
-
-#~ msgid "Checking how updates reach this computer…"
-#~ msgstr "Sjekker hvordan oppdateringer når fram til datamaskinen …"
-
-#~ msgid "Package Files"
-#~ msgstr "Pakkefiler"
-
-#~ msgid ""
-#~ "Checks that the files your software was installed with have not been "
-#~ "changed since."
-#~ msgstr ""
-#~ "Sjekker at filene programvaren ble installert med, ikke er endret siden."
-
-#~ msgid ""
-#~ "Every program installed from a package comes with a list of its files and "
-#~ "a checksum for each. This check reads every one of those files and "
-#~ "compares it with its checksum, so a changed or missing file shows up, "
-#~ "whether a person, a program or malware changed it. Your own settings in /"
-#~ "etc are not counted: changing them is normal.\n"
-#~ "\n"
-#~ "It reads tens of thousands of files and can take from half a minute to "
-#~ "several minutes. Reading all of them needs the administrator password. "
-#~ "gAudit only reads; it changes nothing.\n"
-#~ "\n"
-#~ "A clean result means no changes were found, not that the computer is "
-#~ "proven clean: the checksums are not signed once installed, so someone "
-#~ "with full control of the computer could change them too."
-#~ msgstr ""
-#~ "Hvert program som er installert fra en pakke, kommer med en liste over "
-#~ "filene sine og en sjekksum for hver av dem. Denne sjekken leser hver av "
-#~ "disse filene og sammenligner den med sjekksummen, så en endret eller "
-#~ "manglende fil blir funnet, enten det var en person, et program eller "
-#~ "skadevare som endret den. Dine egne innstillinger i /etc telles ikke med: "
-#~ "å endre dem er normalt.\n"
-#~ "\n"
-#~ "Den leser titusenvis av filer og kan ta fra et halvt minutt til flere "
-#~ "minutter. Administratorpassordet trengs for å lese alle. gAudit bare "
-#~ "leser; ingenting blir endret.\n"
-#~ "\n"
-#~ "Et rent resultat betyr at ingen endringer ble funnet, ikke at "
-#~ "datamaskinen er bevist ren: sjekksummene er ikke signert etter "
-#~ "installasjonen, så den som har full kontroll over datamaskinen, kan endre "
-#~ "dem også."
-
-#~ msgid "Package files"
-#~ msgstr "Pakkefilene"
-
-#, c-format
-#~ msgid "This looks like %s, but its package system (%s) was not found"
-#~ msgstr "Dette ser ut som %s, men pakkesystemet (%s) ble ikke funnet"
-
-#~ msgid "a known distribution"
-#~ msgstr "en kjent distribusjon"
-
-#~ msgid "Package system"
-#~ msgstr "Pakkesystem"
-
-#, c-format
-#~ msgid "Packages managed by %s are not checked"
-#~ msgstr "Pakker som styres av %s, blir ikke sjekket"
-
-#~ msgid "Other package systems"
-#~ msgstr "Andre pakkesystemer"
-
-#~ msgid "Could not find out where security updates come from"
-#~ msgstr "Fant ikke ut hvor sikkerhetsoppdateringene kommer fra"
-
-#~ msgid "Security updates come directly from the distribution"
-#~ msgstr "Sikkerhetsoppdateringene kommer direkte fra distribusjonen"
-
-#, c-format
-#~ msgid "Security updates come from %s, a mirror that may lag behind"
-#~ msgstr ""
-#~ "Sikkerhetsoppdateringene kommer fra %s, et speil som kan ligge etter"
-
-#~ msgid "Source of security updates"
-#~ msgstr "Kilde for sikkerhetsoppdateringer"
-
-#~ msgid "Could not find out when updates were last checked for"
-#~ msgstr "Fant ikke ut når det sist ble sett etter oppdateringer"
-
-#~ msgid "Last checked today"
-#~ msgstr "Sist sjekket i dag"
-
-#, c-format
-#~ msgid "Last checked %d day ago"
-#~ msgid_plural "Last checked %d days ago"
-#~ msgstr[0] "Sist sjekket for %d dag siden"
-#~ msgstr[1] "Sist sjekket for %d dager siden"
-
-#~ msgid "Checking for updates"
-#~ msgstr "Se etter oppdateringer"
-
-#~ msgid "Could not find out whether updates are waiting"
-#~ msgstr "Fant ikke ut om det venter oppdateringer"
-
-#~ msgid "No updates are waiting"
-#~ msgstr "Ingen oppdateringer venter"
-
-#, c-format
-#~ msgid "%u update is waiting to be installed"
-#~ msgid_plural "%u updates are waiting to be installed"
-#~ msgstr[0] "%u oppdatering venter på å bli installert"
-#~ msgstr[1] "%u oppdateringer venter på å bli installert"
-
-#~ msgid "Pending updates"
-#~ msgstr "Ventende oppdateringer"
-
-#~ msgid "Could not find out where the installed packages come from"
-#~ msgstr "Fant ikke ut hvor de installerte pakkene kommer fra"
-
-#~ msgid "All packages come from a software source"
-#~ msgstr "Alle pakker kommer fra en programvarekilde"
-
-#, c-format
-#~ msgid "%u package is no longer offered by any software source"
-#~ msgid_plural "%u packages are no longer offered by any software source"
-#~ msgstr[0] "%u pakke tilbys ikke lenger av noen programvarekilde"
-#~ msgstr[1] "%u pakker tilbys ikke lenger av noen programvarekilde"
-
-#~ msgid "Updates are installed automatically"
-#~ msgstr "Oppdateringer installeres automatisk"
-
-#~ msgid "Automatic updates are switched off"
-#~ msgstr "Automatiske oppdateringer er slått av"
-
-#~ msgid "Could not find out whether automatic updates are switched on"
-#~ msgstr "Fant ikke ut om automatiske oppdateringer er slått på"
-
-#~ msgid "Automatic updates"
-#~ msgstr "Automatiske oppdateringer"
-
-#, c-format
-#~ msgid "_About %s"
-#~ msgstr "_Om %s"
-
-#~ msgid "Origin"
-#~ msgstr "Opphav"
-
-#~ msgid "Owner"
-#~ msgstr "Eier"
-
-#~ msgid "License"
-#~ msgstr "Lisens"
-
-#~ msgid "Source"
-#~ msgstr "Kildekode"
-
-#~ msgid "Kind"
-#~ msgstr "Type"
-
-#~ msgid "Built into gAudit"
-#~ msgstr "Innebygd i gAudit"
-
-#~ msgid "About"
-#~ msgstr "Om"
-
-#~ msgid "Do Not Search This Folder"
-#~ msgstr "Ikke sjekk denne mappen"
-
-#~ msgid "Another check is running"
-#~ msgstr "En annen sjekk kjører"
-
-#~ msgid "Wait until it has finished, then start this one again."
-#~ msgstr "Vent til den er ferdig, og start så denne på nytt."
-
-#~ msgid "Could not check the private files"
-#~ msgstr "Kunne ikke sjekke de private filene"
-
-#~ msgid "Private files and folders are protected"
-#~ msgstr "Private filer og mapper er beskyttet"
-
-#, c-format
-#~ msgid "%u private file or folder can be reached by others: %s"
-#~ msgid_plural "%u private files or folders can be reached by others, e.g. %s"
-#~ msgstr[0] "%u privat fil eller mappe kan nås av andre: %s"
-#~ msgstr[1] "%u private filer eller mapper kan nås av andre, f.eks. %s"
-
-#~ msgid "Usual places for secrets"
-#~ msgstr "Vanlige steder for hemmeligheter"
-
-#~ msgid "Permissions SSH or GnuPG refuse"
-#~ msgstr "Tilganger som SSH eller GnuPG ikke godtar"
-
-#~ msgid "Stored passwords or keys"
-#~ msgstr "Lagrede passord eller nøkler"
-
-#~ msgid "SSH private key"
-#~ msgstr "Privat SSH-nøkkel"
-
-#~ msgid "Private key"
-#~ msgstr "Privat nøkkel"
-
-#~ msgid "PGP private key"
-#~ msgstr "Privat PGP-nøkkel"
-
-#~ msgid "PuTTY private key"
-#~ msgstr "Privat PuTTY-nøkkel"
-
-#~ msgid "GnuPG private key"
-#~ msgstr "Privat GnuPG-nøkkel"
-
-#~ msgid "Old GnuPG secret keyring"
-#~ msgstr "Gammel hemmelig GnuPG-nøkkelring"
-
-#~ msgid "Certificate with private key"
-#~ msgstr "Sertifikat med privat nøkkel"
-
-#~ msgid "Java keystore"
-#~ msgstr "Java-nøkkellager"
-
-#~ msgid "KeePass password database"
-#~ msgstr "KeePass-passorddatabase"
-
-#~ msgid "Password store entry"
-#~ msgstr "Oppføring i passordlager"
-
-#~ msgid "GNOME keyring"
-#~ msgstr "GNOME-nøkkelring"
-
-#~ msgid "KDE wallet"
-#~ msgstr "KDE-lommebok"
-
-#~ msgid "Saved browser passwords"
-#~ msgstr "Lagrede nettleserpassord"
-
-#~ msgid "Cryptocurrency wallet"
-#~ msgstr "Kryptovaluta-lommebok"
-
-#~ msgid "Stored logins (.netrc)"
-#~ msgstr "Lagrede innlogginger (.netrc)"
-
-#~ msgid "PostgreSQL passwords"
-#~ msgstr "PostgreSQL-passord"
-
-#~ msgid "MySQL login"
-#~ msgstr "MySQL-innlogging"
-
-#~ msgid "Git passwords"
-#~ msgstr "Git-passord"
-
-#~ msgid "AWS keys"
-#~ msgstr "AWS-nøkler"
-
-#~ msgid "Kubernetes credentials"
-#~ msgstr "Kubernetes-legitimasjon"
-
-#~ msgid "Docker logins"
-#~ msgstr "Docker-innlogginger"
-
-#~ msgid "GitHub login"
-#~ msgstr "GitHub-innlogging"
-
-#~ msgid "Cloud storage logins (rclone)"
-#~ msgstr "Innlogginger til skylagring (rclone)"
-
-#~ msgid "No secrets found outside the usual places"
-#~ msgstr "Ingen hemmeligheter funnet utenfor de vanlige stedene"
-
-#, c-format
-#~ msgid "%u secret found, only you can read it"
-#~ msgid_plural "%u secrets found, only you can read them"
-#~ msgstr[0] "%u hemmelighet funnet, bare du kan lese den"
-#~ msgstr[1] "%u hemmeligheter funnet, bare du kan lese dem"
-
-#, c-format
-#~ msgid "%u secret can be read by others"
-#~ msgid_plural "%u secrets can be read by others"
-#~ msgstr[0] "%u hemmelighet kan leses av andre"
-#~ msgstr[1] "%u hemmeligheter kan leses av andre"
-
-#~ msgid "Your home folder could not be searched"
-#~ msgstr "Hjemmemappen kunne ikke gjennomsøkes"
-
-#~ msgid "Others can change what is in your home folder."
-#~ msgstr "Andre kan endre innholdet i hjemmemappen din."
-
-#, c-format
-#~ msgid "Every account on this computer can read %s."
-#~ msgstr "Alle kontoer på denne datamaskinen kan lese %s."
-
-#, c-format
-#~ msgid "Members of a group can read %s."
-#~ msgstr "Medlemmer av en gruppe kan lese %s."
-
-#~ msgid ""
-#~ "Run this command in a terminal. Others can still see the names of your "
-#~ "files, but no longer change them."
-#~ msgstr ""
-#~ "Kjør denne kommandoen i en terminal. Andre kan fortsatt se navnene på "
-#~ "filene dine, men ikke lenger endre dem."
-
-#~ msgid ""
-#~ "Its name has characters that cannot be shown exactly here, so no command "
-#~ "is given. In the file manager, open its properties and let only you read "
-#~ "it."
-#~ msgstr ""
-#~ "Navnet har tegn som ikke kan vises nøyaktig her, så ingen kommando blir "
-#~ "gitt. Åpne egenskapene i filbehandleren og la bare deg selv lese den."
-
-#~ msgid ""
-#~ "Run this command in a terminal. Afterwards only you can read it; it stays "
-#~ "where it is."
-#~ msgstr ""
-#~ "Kjør denne kommandoen i en terminal. Etterpå kan bare du lese den; den "
-#~ "blir liggende der den er."
-
-#~ msgid "If you no longer need it, deleting it is safer still."
-#~ msgstr "Trenger du den ikke lenger, er det enda tryggere å slette den."
-
-#~ msgid "Make It Private"
-#~ msgstr "Gjør den privat"
-
-#, c-format
-#~ msgid "%s · %04o"
-#~ msgstr "%s · %04o"
-
-#~ msgid ""
-#~ "Secrets only you can read are normal. This means none were found that "
-#~ "others can read, not that every secret was found."
-#~ msgstr ""
-#~ "Hemmeligheter som bare du kan lese, er normalt. Dette betyr at ingen ble "
-#~ "funnet som andre kan lese, ikke at alle hemmeligheter ble funnet."
-
-#~ msgid ""
-#~ "Anyone who can use these accounts can copy them. Open each one marked "
-#~ "with a warning to see how to close it."
-#~ msgstr ""
-#~ "Alle som kan bruke disse kontoene, kan kopiere dem. Åpne hver av dem som "
-#~ "er merket med en advarsel, for å se hvordan du stenger den."
-
-#~ msgid "Nothing is known about the files that were not searched."
-#~ msgstr "Ingenting er kjent om filene som ikke ble gjennomsøkt."
-
-#~ msgid "Every account can read these"
-#~ msgstr "Alle kontoer kan lese disse"
-
-#~ msgid ""
-#~ "Any other account on this computer can read them, including programs "
-#~ "running as those accounts."
-#~ msgstr ""
-#~ "Alle andre kontoer på denne datamaskinen kan lese dem, også programmer "
-#~ "som kjører som de kontoene."
-
-#~ msgid "Members of a group can read these"
-#~ msgstr "Medlemmer av en gruppe kan lese disse"
-
-#~ msgid ""
-#~ "Accounts in a group that has access to the file, or to a folder on the "
-#~ "way, can read them."
-#~ msgstr ""
-#~ "Kontoer i en gruppe som har tilgang til filen, eller til en mappe på "
-#~ "veien, kan lese dem."
-
-#~ msgid "Only you can read these"
-#~ msgstr "Bare du kan lese disse"
-
-#~ msgid ""
-#~ "This is how secrets should be kept. Listed so you know where they are."
-#~ msgstr "Slik skal hemmeligheter oppbevares. De listes så du vet hvor de er."
-
-#~ msgid ""
-#~ "Your home folder has more files than the search goes through, so it "
-#~ "stopped before the end."
-#~ msgstr ""
-#~ "Hjemmemappen din har flere filer enn søket går gjennom, så det stoppet "
-#~ "før det var ferdig."
-
-#~ msgid "Owned by another account"
-#~ msgstr "Eies av en annen konto"
-
-#~ msgid "To make them readable by you only, run this command in a terminal:"
-#~ msgstr ""
-#~ "For at bare du skal kunne lese dem, kjør denne kommandoen i en terminal:"
-
-#~ msgid ""
-#~ "Some files are not in the command: they belong to another account, or "
-#~ "their names could not be shown exactly. Change those by hand."
-#~ msgstr ""
-#~ "Noen filer er ikke med i kommandoen: de tilhører en annen konto, eller "
-#~ "navnene deres kunne ikke vises nøyaktig. Endre dem for hånd."
-
-#~ msgid "Private files"
-#~ msgstr "Private filer"
-
-#~ msgid "Needs administrator rights"
-#~ msgstr "Krever administratorrettigheter"
-
-#~ msgid "Checks"
-#~ msgstr "Sjekker"
-
-#~ msgid "Package Integrity"
-#~ msgstr "Pakkeintegritet"
-
-#~ msgid "Run Again"
-#~ msgstr "Kjør igjen"
-
-#~ msgid "Run These Checks"
-#~ msgstr "Kjør disse sjekkene"
-
-#, c-format
-#~ msgid "%s The results shown are from %s."
-#~ msgstr "%s Resultatene som vises er fra kl. %s."
-
-#~ msgid "A closer look with administrator rights. Asks for your password."
-#~ msgstr ""
-#~ "En grundigere sjekk med administratorrettigheter. Ber om passordet ditt."
-
-#~ msgid "Checks that need your password"
-#~ msgstr "Sjekker som krever passord"
-
-#~ msgid ""
-#~ "Some things only the system itself may read, such as the firewall's "
-#~ "rules. gAudit then asks for your password once and runs these checks "
-#~ "together. They only read: nothing on the computer is changed. The "
-#~ "administrator rights end two minutes after the last check, and never "
-#~ "later than thirty minutes after you gave the password. While gAudit holds "
-#~ "them, a red dot is shown in front of Audit Center."
-#~ msgstr ""
-#~ "Noe kan bare systemet selv lese, som brannmurens regler. gAudit ber da om "
-#~ "passordet ditt én gang og kjører disse sjekkene sammen. De bare leser: "
-#~ "ingenting på datamaskinen endres. Administratorrettighetene slutter to "
-#~ "minutter etter siste sjekk, og aldri senere enn tretti minutter etter at "
-#~ "du ga passordet. Mens gAudit har dem, vises en rød prikk foran "
-#~ "Auditsenter."
-
-#~ msgid "A check could not be completed."
-#~ msgstr "En sjekk kunne ikke fullføres."
-
-#~ msgid "Checks without a password"
-#~ msgstr "Sjekker uten passord"
-
-#~ msgid "More about this"
-#~ msgstr "Mer om dette"
-
-#~ msgid "Debian"
-#~ msgstr "Debian"
-
-#~ msgid "Fedora"
-#~ msgstr "Fedora"
-
-#~ msgid "Arch"
-#~ msgstr "Arch"
-
-#~ msgid "generic"
-#~ msgstr "generell"
-
-#, c-format
-#~ msgid "%s – %s"
-#~ msgstr "%s – %s"
-
-#, c-format
-#~ msgid "Status: %s (%s)"
-#~ msgstr "Status: %s (%s)"
-
-#~ msgid "A quick look that does not need your password."
-#~ msgstr "En rask titt som ikke krever passordet ditt."
-
-#~ msgid ""
-#~ "No known firewall program is installed. Install one first, for example "
-#~ "ufw."
-#~ msgstr ""
-#~ "Ingen kjent brannmur er installert. Installer en først, for eksempel ufw."
-
-#~ msgid ""
-#~ "Other computers on the network can reach every service running on this "
-#~ "one. Switch the firewall on in the settings of your firewall program."
-#~ msgstr ""
-#~ "Andre datamaskiner på nettverket kan nå alle tjenester som kjører på "
-#~ "denne. Slå på brannmuren i innstillingene til brannmurprogrammet ditt."
-
-#~ msgid "Check started"
-#~ msgstr "Sjekken er startet"
-
-#~ msgid "Running checks is not implemented yet."
-#~ msgstr "Kjøring av sjekker er ikke implementert ennå."
+#~ msgid "Incoming connections pass through %u firewall rule."
+#~ msgid_plural "Incoming connections pass through %u firewall rules."
+#~ msgstr[0] "Innkommende tilkoblinger går gjennom %u brannmurregel."
+#~ msgstr[1] "Innkommende tilkoblinger går gjennom %u brannmurregler."

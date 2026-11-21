@@ -4,6 +4,7 @@
 #include "collector.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
+#include "gaudit-local-session.h"
 #include "gaudit-task.h"
 
 #include <string.h>
@@ -303,15 +304,22 @@ static gboolean on_line(const char *line, gpointer user_data)
 
 static gboolean join_collection(Run *run)
 {
-    if (run->result.kind != GAUDIT_RESULT_INTEGRITY || run->collection_line == NULL)
+    gboolean firewall = run->result.kind == GAUDIT_RESULT_FIREWALL;
+    if ((!firewall && run->result.kind != GAUDIT_RESULT_INTEGRITY) || run->collection_line == NULL)
         return FALSE;
     GPtrArray *lines = g_ptr_array_new_with_free_func(g_free);
     for (guint i = 0; i < run->collected->len; i++)
         g_ptr_array_add(lines, g_strdup(g_ptr_array_index(run->collected, i)));
     gboolean ok = TRUE;
-    for (guint i = 0; ok && i <= run->result.n_files; i++) {
+    /* The firewall's rules are one line; the package files their findings
+     * and then their result. */
+    guint n_files = firewall ? 0 : run->result.n_files;
+    for (guint i = 0; ok && i <= n_files; i++) {
         gaudit_run_event ev = { 0 };
-        if (i < run->result.n_files) {
+        if (firewall) {
+            ev.type = GAUDIT_RUN_EVENT_FIREWALL;
+            ev.firewall = run->result.firewall;
+        } else if (i < n_files) {
             ev.type = GAUDIT_RUN_EVENT_INTEGRITY_FILE;
             ev.file = run->result.files[i];
         } else {
@@ -397,6 +405,12 @@ static void pump(void)
 
 static void queue_helper_part(Run *run, const char *command)
 {
+    /* Never from a session of remote administration: refused here, before
+     * any password is asked for (the helper and polkit refuse it too). */
+    if (gaudit_session_remote()) {
+        end_run(run, GAUDIT_RUN_DENIED);
+        return;
+    }
     g_free(run->helper);
     run->helper = g_strdup(command);
     g_queue_push_tail(&S.queue, run);
@@ -701,6 +715,17 @@ void gaudit_session_cancel(void)
     for (guint i = 0; all != NULL && i < all->len; i++)
         if (is_live(g_ptr_array_index(all, i)))
             cancel_run(g_ptr_array_index(all, i));
+}
+
+gboolean gaudit_session_remote(void)
+{
+    static gsize once;
+    static gboolean remote;
+    if (g_once_init_enter(&once)) {
+        remote = gaudit_session_kind_of("/proc", "/run", getpid(), getuid()) == GAUDIT_SESSION_REMOTE;
+        g_once_init_leave(&once, 1);
+    }
+    return remote;
 }
 
 gboolean gaudit_session_elevated(void)

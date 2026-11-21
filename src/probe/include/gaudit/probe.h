@@ -13,13 +13,12 @@
 extern "C" {
 #endif
 
-/* Also the display order on Home. The update rows are gone: Updates is a
- * plugin with a collection of its own (src/plugins/updates), and Home
- * shows its report as one row. */
+/* Also the display order on Home. The update and firewall rows are gone:
+ * Updates and Firewall are plugins with collections of their own
+ * (src/plugins/updates, src/plugins/firewall), and Home shows their
+ * reports. */
 typedef enum {
     GAUDIT_PROBE_ANTIVIRUS = 0,     /* some known antivirus program is installed */
-    GAUDIT_PROBE_FIREWALL,          /* some known firewall is installed */
-    GAUDIT_PROBE_LISTENING,         /* services listening for the network (informs only) */
     GAUDIT_PROBE_FLATPAK,           /* Flatpak apps on end-of-life runtimes */
     GAUDIT_PROBE_SNAP,              /* snaps that are not kept up to date or unconfined */
     GAUDIT_PROBE_COUNT
@@ -30,11 +29,10 @@ typedef enum {
 
 typedef struct {
     gaudit_probe_kind kind;
-    const char *id;           /* stable key, e.g. "status.firewall" (static; from the kind) */
+    const char *id;           /* stable key, e.g. "status.antivirus" (static; from the kind) */
     gaudit_verdict verdict;
     int64_t age_seconds;      /* _SNAP, see below */
-    unsigned count;           /* _FLATPAK: eol apps;
-                                 _LISTENING: services, extra_count: of those the user's own */
+    unsigned count;           /* _FLATPAK: eol apps */
     unsigned extra_count;     /* _FLATPAK: unused end-of-life refs */
     unsigned info_count;      /* _FLATPAK: end-of-life runtimes kept (pinned) but unused */
     int applicable;           /* 0: does not apply here (e.g. no Flatpak), not shown */
@@ -66,7 +64,7 @@ void gaudit_probe_init(gaudit_probe_result out[GAUDIT_PROBE_COUNT]);
 /* The probes in independent tasks, so they can run side by side (the
  * orchestrator runs each in its own process) and a slow one does not hold
  * up the rest. A task may fill several kinds. */
-#define GAUDIT_PROBE_TASK_COUNT 4
+#define GAUDIT_PROBE_TASK_COUNT 3
 
 /* The kinds a task fills, as 1 << kind; 0 for an unknown task. */
 unsigned gaudit_probe_task_kinds(int task);
@@ -77,7 +75,7 @@ void gaudit_probe_run_task(int task, const gaudit_pkg_backend *pkg,
                            const gaudit_pkg_backend *expected, int64_t now,
                            gaudit_probe_result out[GAUDIT_PROBE_COUNT]);
 
-/* Stable key for a kind, e.g. "status.firewall"; NULL for an unknown kind. */
+/* Stable key for a kind, e.g. "status.antivirus"; NULL for an unknown kind. */
 const char *gaudit_probe_id(gaudit_probe_kind kind);
 
 /* One result as a single line S-expression, newline-terminated, for the

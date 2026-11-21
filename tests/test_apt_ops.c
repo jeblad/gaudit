@@ -70,6 +70,28 @@ int main(void)
                    " --with-new-pkgs upgrade --update"));
     CHECK(shown_is("enable-apt-timers", NULL, 0,
                    "sudo systemctl enable --now apt-daily.timer apt-daily-upgrade.timer"));
+    /* The Firewall's, and that they take no arguments. */
+    const char *lan[] = { "192.168.1.0/24" }, *lan6[] = { "fd00:1:2::/64" };
+    CHECK(shown_is("ufw-allow-ssh", lan, 1, "sudo ufw allow from 192.168.1.0/24 to any app OpenSSH"));
+    CHECK(shown_is("ufw-allow-gsconnect-udp", lan6, 1,
+                   "sudo ufw allow from fd00:1:2::/64 to any port 1714:1764 proto udp"));
+    CHECK(shown_is("ufw-allow-syncthing", lan, 1, "sudo ufw allow from 192.168.1.0/24 to any app syncthing"));
+    /* Only a network, in its usual form, and exactly one. */
+    const char *bad_nets[] = { "any", "0.0.0.0/0", "192.168.1.0", "192.168.001.0/24", "::/0",
+                               "192.168.1.0/24 to any", "fd00:0001::/64", "10.0.0.0/33" };
+    for (size_t i = 0; i < sizeof bad_nets / sizeof bad_nets[0]; i++)
+        CHECK(!gaudit_apt_op_args_ok(gaudit_apt_op_find("ufw-allow-ssh"), &bad_nets[i], 1));
+    CHECK(!gaudit_apt_op_args_ok(gaudit_apt_op_find("ufw-allow-ssh"), NULL, 0));
+    CHECK(shown_is("ufw-enable", NULL, 0, "sudo ufw --force enable"));
+    CHECK(shown_is("firewalld-enable", NULL, 0, "sudo systemctl enable --now firewalld.service"));
+    CHECK(shown_is("minidlna-lock", NULL, 0, "sudo systemctl mask --now minidlna.service"));
+    CHECK(shown_is("minidlna-unlock", NULL, 0, "sudo systemctl unmask minidlna.service"));
+    CHECK(shown_is("nfs-lock", NULL, 0, "sudo systemctl mask --now nfs-server.service"));
+    CHECK(shown_is("install-gufw", NULL, 0,
+                   "sudo apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+                   " install gufw"));
+    const char *extra[] = { "8080/tcp" };
+    CHECK(!gaudit_apt_op_args_ok(gaudit_apt_op_find("ufw-enable"), extra, 1));
     const char *pkgs[] = { "openssh-server", "libc6:amd64" };
     char buf[1024];
     CHECK(gaudit_apt_op_shown(gaudit_apt_op_find("reinstall"), pkgs, 2, buf, sizeof buf) == 0

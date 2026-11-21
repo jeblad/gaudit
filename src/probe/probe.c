@@ -7,8 +7,6 @@
 
 static const char *const probe_ids[GAUDIT_PROBE_COUNT] = {
     [GAUDIT_PROBE_ANTIVIRUS]            = "status.antivirus",
-    [GAUDIT_PROBE_FIREWALL]             = "status.firewall",
-    [GAUDIT_PROBE_LISTENING]            = "status.listening",
     [GAUDIT_PROBE_FLATPAK]              = "status.flatpak",
     [GAUDIT_PROBE_SNAP]                 = "status.snap",
 };
@@ -20,7 +18,6 @@ const char *gaudit_probe_id(gaudit_probe_kind kind)
 
 /* Capabilities per category, in distro-neutral terms. */
 static const char *const antivirus_caps[] = { "clamav", NULL };
-static const char *const firewall_caps[]  = { "ufw", "firewalld", NULL };
 
 static gaudit_verdict any_present(const gaudit_pkg_backend *pkg, const char *const *ids)
 {
@@ -28,22 +25,6 @@ static gaudit_verdict any_present(const gaudit_pkg_backend *pkg, const char *con
         if (pkg->capability != NULL && gaudit_capability_present(pkg->capability(*id)))
             return GAUDIT_VERDICT_OK;
     return GAUDIT_VERDICT_WARNING;
-}
-
-/* Informs only: without root, Home cannot tell whether a firewall stands
- * in front of these services (the firewall check on page 2 can). */
-static void listening(const gaudit_pkg_backend *pkg, gaudit_probe_result *r)
-{
-    if (pkg->listening == NULL) {
-        r->applicable = 0;
-        return;
-    }
-    unsigned services = 0, own = 0;
-    if (pkg->listening(&services, &own) != GAUDIT_BACKEND_OK)
-        return;
-    r->count = services;
-    r->extra_count = own;
-    r->verdict = GAUDIT_VERDICT_OK;
 }
 
 static void flatpak(const gaudit_pkg_backend *pkg, gaudit_probe_result *r)
@@ -134,10 +115,9 @@ void gaudit_probe_init(gaudit_probe_result out[GAUDIT_PROBE_COUNT])
 
 /* Each task fills the kinds it lists. */
 static const unsigned task_kinds[GAUDIT_PROBE_TASK_COUNT] = {
-    BIT(GAUDIT_PROBE_ANTIVIRUS) | BIT(GAUDIT_PROBE_FIREWALL),
+    BIT(GAUDIT_PROBE_ANTIVIRUS),
     BIT(GAUDIT_PROBE_FLATPAK),
     BIT(GAUDIT_PROBE_SNAP),
-    BIT(GAUDIT_PROBE_LISTENING),
 };
 
 unsigned gaudit_probe_task_kinds(int task)
@@ -155,16 +135,12 @@ void gaudit_probe_run_task(int task, const gaudit_pkg_backend *pkg,
     switch (task) {
     case 0:
         out[GAUDIT_PROBE_ANTIVIRUS].verdict = any_present(pkg, antivirus_caps);
-        out[GAUDIT_PROBE_FIREWALL].verdict = any_present(pkg, firewall_caps);
         break;
     case 1:
         flatpak(pkg, &out[GAUDIT_PROBE_FLATPAK]);
         break;
     case 2:
         snap(pkg, now, &out[GAUDIT_PROBE_SNAP]);
-        break;
-    case 3:
-        listening(pkg, &out[GAUDIT_PROBE_LISTENING]);
         break;
     default:
         break;

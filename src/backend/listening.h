@@ -11,6 +11,7 @@
 typedef struct {
     unsigned services;  /* distinct ports */
     unsigned own;       /* ... of those, with a socket owned by uid */
+    int ssh;            /* 1 when port 22, SSH's, is among them */
 } gaudit_listening;
 
 /* Reads the given files (either may be missing). -1 if neither could be

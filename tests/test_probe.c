@@ -98,8 +98,6 @@ int main(void)
     /* Missing programs. */
     all_good(); fake.antivirus = 0;
     CHECK(run(GAUDIT_PROBE_ANTIVIRUS) == GAUDIT_VERDICT_WARNING);
-    all_good(); fake.firewall = 0;
-    CHECK(run(GAUDIT_PROBE_FIREWALL) == GAUDIT_VERDICT_WARNING);
 
     /* Flatpak: counts, and when the row does not apply. */
     all_good(); fake.flatpak.eol_apps = 2; fake.flatpak.eol_unused = 3;

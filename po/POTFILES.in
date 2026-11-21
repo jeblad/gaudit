@@ -4,7 +4,6 @@ src/gui/gaudit-task-page.c
 src/gui/gaudit-task.c
 src/gui/gaudit-run-page.c
 src/gui/gaudit-report.c
-src/plugins/firewall/gaudit-firewall-text.c
 src/plugins/firewall/plugin.c
 src/plugins/updates/plugin.c
 src/plugins/private-files/plugin.c

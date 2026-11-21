@@ -9,7 +9,6 @@
 #include "gaudit-self.h"
 #include "gaudit-crossfade.h"
 #include "gaudit-category.h"
-#include "gaudit-firewall-text.h"
 #include "gaudit-session.h"
 #include "gaudit-task.h"
 #include "gaudit-task-page.h"
@@ -34,9 +33,9 @@ static const struct {
     { N_("Updates"), "core.updates", { 0 }, 0 },
     { N_("Flatpak"), NULL, { GAUDIT_PROBE_FLATPAK }, 1 },
     { N_("Snap"), NULL, { GAUDIT_PROBE_SNAP }, 1 },
-    /* Listening ports belong here: the firewall check is what turns them
-     * into a finding. */
-    { N_("Firewall"), "core.firewall", { GAUDIT_PROBE_FIREWALL, GAUDIT_PROBE_LISTENING }, 2 },
+    /* Its report, with the listening services: the firewall is what turns
+     * them into a finding. */
+    { N_("Firewall"), "core.firewall", { 0 }, 0 },
     { N_("Antivirus"), NULL, { GAUDIT_PROBE_ANTIVIRUS }, 1 },
 };
 #define N_HOME_GROUPS (sizeof home_groups / sizeof home_groups[0])
@@ -288,33 +287,6 @@ static const char *probe_text(const gaudit_probe_result *r, char **subtitle)
                              ? _("An antivirus program is installed")
                              : _("No antivirus program found"));
         return _("Antivirus program");
-
-    case GAUDIT_PROBE_FIREWALL:
-        *subtitle = g_strdup(r->verdict == GAUDIT_VERDICT_OK
-                             ? _("A firewall is installed")
-                             : _("No firewall found"));
-        return _("Firewall program");
-
-    case GAUDIT_PROBE_LISTENING:
-        if (r->verdict == GAUDIT_VERDICT_UNKNOWN) {
-            *subtitle = g_strdup(_("Could not find out which services listen on the network"));
-        } else if (r->count == 0) {
-            *subtitle = g_strdup(_("No services listen for connections from the network"));
-        } else {
-            g_autofree char *how_many = g_strdup_printf(
-                ngettext("%u service listens for connections from the network.",
-                         "%u services listen for connections from the network.", r->count),
-                r->count);
-            g_autofree char *whose = r->extra_count == 0
-                ? g_strdup(_("None of them run under your account."))
-                : g_strdup_printf(ngettext("%u of them runs under your account.",
-                                           "%u of them run under your account.", r->extra_count),
-                                  r->extra_count);
-            /* Translators: Home cannot see the firewall; page 2 can. */
-            *subtitle = g_strdup_printf("%s %s %s", how_many, whose,
-                _("The firewall check shows whether they can be reached."));
-        }
-        return _("Network services");
 
     case GAUDIT_PROBE_FLATPAK:
         if (r->missing_capability[0] != '\0') {
@@ -960,6 +932,19 @@ static AdwNavigationPage *build_home(GauditWindow *self)
             g_signal_connect(env_row, "activated", G_CALLBACK(on_environ_row_activated), self);
             adw_preferences_group_add(machine, GTK_WIDGET(env_row));
         }
+        /* A session for remote administration: no administrator rights. */
+        if (gaudit_session_remote()) {
+            AdwActionRow *remote_row = ADW_ACTION_ROW(adw_action_row_new());
+            adw_preferences_row_set_title(ADW_PREFERENCES_ROW(remote_row),
+                                          _("The program runs in a remote session"));
+            adw_action_row_set_subtitle(remote_row,
+                _("It checks the computer it runs on, from that computer's own desktop. Here it "
+                  "gives no administrator rights, so checks and changes that need the password "
+                  "are not run."));
+            adw_action_row_set_subtitle_lines(remote_row, 0);
+            adw_action_row_add_prefix(remote_row, gaudit_verdict_icon_new(GAUDIT_VERDICT_WARNING));
+            adw_preferences_group_add(machine, GTK_WIDGET(remote_row));
+        }
         /* gAudit checking itself, at Thorough: it needs the password. */
         AdwActionRow *self_row = ADW_ACTION_ROW(adw_action_row_new());
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(self_row), _("The program's self-check"));
@@ -1547,6 +1532,10 @@ static void switch_update(GauditWindow *self, GtkWidget *box)
         gtk_menu_button_popdown(GTK_MENU_BUTTON(marker));
     gtk_widget_set_visible(marker, elevated);
     gtk_widget_set_visible(as_user, !elevated);
+    if (gaudit_session_remote()) {
+        gtk_widget_set_sensitive(as_user, FALSE);
+        gtk_widget_set_tooltip_text(as_user, _("No administrator rights in a remote session"));
+    }
     /* The content's own only while the sidebar is out of view. */
     gboolean collapsed = self->split != NULL && adw_navigation_split_view_get_collapsed(self->split);
     gtk_widget_set_visible(box, g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL

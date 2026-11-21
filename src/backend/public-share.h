@@ -117,19 +117,87 @@ typedef enum {
     GAUDIT_SHARE_SAMBA = 0,          /* a share in smb.conf */
     GAUDIT_SHARE_SAMBA_USER,         /* a usershare */
     GAUDIT_SHARE_GNOME,              /* gnome-user-share, running */
+    GAUDIT_SHARE_RYGEL,              /* Rygel, GNOME's Media Sharing, on or running: DLNA, no login */
+    GAUDIT_SHARE_MINIDLNA,           /* MiniDLNA, switched on at start-up: DLNA, no login */
+    GAUDIT_SHARE_NFS,                /* an NFS export, while the NFS server starts */
 } gaudit_share_kind;
 
+/* How a share is set up, as far as can be told (John, 2026-11-21): 0 no,
+ * 1 yes, 2 not known. guest: it can be reached without a password;
+ * writable: others can change and delete files in it. */
 typedef struct {
     gaudit_share_kind kind;
     char name[128];   /* the share's name; the program for GNOME */
     char path[512];   /* what it shares, absolute */
+    int guest;
+    int writable;
 } gaudit_share_service;
+
+/* The sharing services that can be locked until they are needed. */
+typedef enum {
+    GAUDIT_LOCK_RYGEL = 0,     /* rygel.service, the user's */
+    GAUDIT_LOCK_WEBDAV,        /* gnome-user-share-webdav.service, the user's */
+    GAUDIT_LOCK_MINIDLNA,      /* minidlna.service, the system's */
+    GAUDIT_LOCK_NFS,           /* nfs-server.service, the system's */
+    GAUDIT_LOCK_COUNT
+} gaudit_share_lock;
+
+/* "rygel", "webdav", "minidlna"; the unit; the program it runs. */
+const char *gaudit_share_lock_id(int lock);
+const char *gaudit_share_lock_unit(int lock);
+const char *gaudit_share_lock_program(int lock);
+int gaudit_share_lock_find(const char *id);
 
 typedef struct {
     gaudit_share_service s[GAUDIT_SHARE_MAX];
     unsigned n;
     int more;
     int usershares_unreadable;  /* the usershare folder is there, but not readable by the user */
+    /* Samba as a whole, from smb.conf's [global]: samba_read, the file was
+     * read; smb1, it accepts SMB1 (server min protocol NT1 or older; since
+     * Samba 4.11 the default is SMB2_02); includes, it includes other
+     * files, which are not read. */
+    int samba_read, smb1, includes;
+    /* GNOME Sharing (gnome-user-share's WebDAV, John, 2026-11-21), from the
+     * user's dconf settings: installed, its program there; password, its
+     * require-password ("never" by default, "on_write", "always"); networks,
+     * how many network connections gsd-sharing switches it on for
+     * (enabled-connections, none by default); read, 0 when the settings file
+     * could not be trusted. Over plain HTTP, whatever it is set to. */
+    int gnome_installed, gnome_networks, gnome_read;
+    char gnome_password[16];
+    /* Media sharing over DLNA/UPnP, which has no login at all (John,
+     * 2026-11-21): Rygel, GNOME's Media Sharing, switched on per network as
+     * GNOME Sharing is (enabled-connections at .../sharing/rygel/), its
+     * folders from [MediaExport] uris in ~/.config/rygel.conf, else
+     * /etc/rygel.conf (@MUSIC@, @VIDEOS@, @PICTURES@ by default, through
+     * user-dirs.dirs); MiniDLNA, a system service, its media_dir lines in
+     * /etc/minidlna.conf. rygel_read 0: its settings could not be trusted. */
+    int rygel_installed, rygel_networks, rygel_read, rygel_running;
+    /* Locked (John, 2026-11-21): the service's unit masked, so nothing
+     * starts it, not Settings nor a program over D-Bus (their D-Bus
+     * services name the units): 1 locked (for Rygel and GNOME Sharing by
+     * the user, ~/.config/systemd/user/<unit> a link to /dev/null; for
+     * MiniDLNA in /etc/systemd/system), 2 locked by the administrator for
+     * every account (/etc/systemd/user), which the user cannot undo. */
+    int locked[GAUDIT_LOCK_COUNT];
+    /* NFS (John, 2026-11-21): the server installed, and on at start-up
+     * (nfs-server.service enabled, not masked); each export in /etc/exports
+     * and the .exports files in /etc/exports.d, with what its clients get. Without
+     * Kerberos (sec=krb5*), NFS takes each computer's own word for who a
+     * user is, so it has no password in the sense a person means. */
+    int nfs_installed, nfs_on;
+    unsigned n_nfs;
+    struct {
+        char path[512];
+        char clients[128];  /* as written, cut short with "…" */
+        int everyone;       /* "*", no client, or a /0 network */
+        int rw;             /* any client may write */
+        int root;           /* no_root_squash: root elsewhere is root on its files */
+        int insecure;       /* insecure: from any port, not only root's */
+        int krb;            /* every client needs Kerberos */
+    } nfs[16];
+    int minidlna_installed, minidlna_on;
 } gaudit_share_services;
 
 typedef struct {
@@ -138,6 +206,9 @@ typedef struct {
     const char *smb_conf;     /* default /etc/samba/smb.conf */
     const char *proc;         /* default /proc */
     unsigned uid;
+    const char *dconf_user;   /* default <home>/.config/dconf/user */
+    const char *gnome_share;  /* default /usr/libexec/gnome-user-share-webdav */
+    const char *etc;          /* default "": put before /etc/... and /usr/... paths, for tests */
 } gaudit_share_where;
 
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out);

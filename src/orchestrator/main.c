@@ -38,6 +38,7 @@
 #include "report.h"
 #include "fix-mode.h"
 #include "secrets-mode.h"
+#include "firewall-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -115,6 +116,23 @@ static const struct {
     { "run apt-upgrade",        "apt-upgrade\n",        50 * 60 * 1000L },
     { "run apt-upgrade-update", "apt-upgrade-update\n", 50 * 60 * 1000L },
     { "run enable-apt-timers",  "enable-apt-timers\n",  50 * 60 * 1000L },
+    /* The Firewall's (common/apt-ops.h too); "run ufw-allow-<service>
+     * <net>" carries a local network, which the helper checks is one this
+     * computer is on. */
+    { "run ufw-enable",         "ufw-enable\n",         5 * 60 * 1000L },
+    { "run firewalld-enable",   "firewalld-enable\n",   5 * 60 * 1000L },
+    { "run install-gufw",       "install-gufw\n",       50 * 60 * 1000L },
+    { "run install-firewall-config", "install-firewall-config\n", 50 * 60 * 1000L },
+    /* Shared Folder's: MiniDLNA locked until needed, or unlocked. */
+    { "run minidlna-lock",      "minidlna-lock\n",      5 * 60 * 1000L },
+    { "run minidlna-unlock",    "minidlna-unlock\n",    5 * 60 * 1000L },
+    { "run nfs-lock",           "nfs-lock\n",           5 * 60 * 1000L },
+    { "run nfs-unlock",         "nfs-unlock\n",         5 * 60 * 1000L },
+    { "run ufw-allow-ssh",      NULL,                  5 * 60 * 1000L },
+    { "run ufw-allow-kdeconnect", NULL,                5 * 60 * 1000L },
+    { "run ufw-allow-syncthing", NULL,                 5 * 60 * 1000L },
+    { "run ufw-allow-gsconnect-tcp", NULL,             5 * 60 * 1000L },
+    { "run ufw-allow-gsconnect-udp", NULL,             5 * 60 * 1000L },
     { "run reinstall",          NULL,                  50 * 60 * 1000L },
     /* "run add-ppa <ppa>" sets up again a PPA the release upgrade switched off. */
     { "run add-ppa",            NULL,                  50 * 60 * 1000L },
@@ -127,8 +145,13 @@ static const struct {
     { "run self-check",         "self-check\n",        5 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
-       RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS, RUN_REINSTALL,
+       RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
+       RUN_UFW_ENABLE, RUN_FIREWALLD_ENABLE, RUN_INSTALL_GUFW, RUN_INSTALL_FWCONFIG,
+       RUN_MINIDLNA_LOCK, RUN_MINIDLNA_UNLOCK, RUN_NFS_LOCK, RUN_NFS_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_UFW_ALLOW_KDECONNECT,
+       RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_KINDS };
+/* The kinds are the table's positions: the two must never drift apart. */
+_Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
 static int is_exec_kind(int kind)
 {
@@ -139,7 +162,8 @@ static int is_exec_kind(int kind)
 static int takes_args(int kind)
 {
     return kind == RUN_REINSTALL || kind == RUN_ADD_PPA || kind == RUN_VENDOR_VERIFY
-           || kind == RUN_VENDOR_INSTALL;
+           || kind == RUN_VENDOR_INSTALL
+           || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP);
 }
 
 static int is_vendor_kind(int kind)
@@ -409,7 +433,7 @@ static int on_helper_line(char *line, void *ctx)
     if (st->helper_bytes > MAX_HELPER_OUT)
         return -1;
     long long version, caller, idle, cap, ok, failed;
-    long long tables, chains, ichains, idrop, irules, rules, legacy;
+    long long tables, chains, ichains, idrop, irules, rules, legacy, ip4, ip6, ip6used, unread;
     char reason[16];
     const gaudit_sexpr_field start[] = {
         { .key = "version", .value = &version, .min = 1, .max = 1 },
@@ -431,6 +455,10 @@ static int on_helper_line(char *line, void *ctx)
         { .key = "input-rules",  .value = &irules,  .max = 100000000 },
         { .key = "rules",        .value = &rules,   .max = 100000000 },
         { .key = "legacy",       .value = &legacy,  .max = 1000 },
+        { .key = "ipv4",         .value = &ip4,     .max = 1 },
+        { .key = "ipv6",         .value = &ip6,     .max = 1 },
+        { .key = "ipv6-used",    .value = &ip6used, .max = 1 },
+        { .key = "unread",       .value = &unread,  .max = 100000000 },
     };
     const gaudit_sexpr_field end[] = {
         { .key = "reason", .text = reason, .text_len = sizeof reason },
@@ -523,8 +551,11 @@ static int on_helper_line(char *line, void *ctx)
             .tables = (unsigned)tables, .input_chains = (unsigned)ichains,
             .input_drop = (unsigned)idrop, .input_rules = (unsigned)irules,
             .rules = (unsigned)rules, .legacy = (unsigned)legacy,
+            .ipv4 = (unsigned)ip4, .ipv6 = (unsigned)ip6, .ipv6_used = (unsigned)ip6used,
+            .unread = (unsigned)unread,
         };
-        st->fw.verdict = gaudit_firewall_verdict(&st->fw);
+        /* The plugin's rule decides; this line only carries the facts. */
+        st->fw.verdict = GAUDIT_VERDICT_UNKNOWN;
         /* Read here, as the user: what the firewall stands in front of. */
         unsigned services = 0, own = 0;
         const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
@@ -902,6 +933,8 @@ int main(int argc, char *argv[])
     if (argc >= 3 && strcmp(argv[1], "secrets") == 0)
         return gaudit_private_files_secrets(argv[2], (const char *const *)argv + 3,
                                             (size_t)(argc - 3));
+    if (argc >= 3 && strcmp(argv[1], "firewall") == 0)
+        return gaudit_firewall_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -923,6 +956,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

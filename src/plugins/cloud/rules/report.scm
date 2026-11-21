@@ -141,10 +141,10 @@
   (let ((path (list 'path (field f 'path))))
     (case (field f 'how)
       ((0) (msg (G_ "{path}") path))
-      ((1) (msg (G_ "probably {path}, its usual folder") path))
-      ((3) (msg (G_ "mounted at {path}") path))
-      ((4) (msg (G_ "set up as {name}, without a folder of its own") (list 'name (field f 'name))))
-      (else (msg (G_ "installed; where its folder is cannot be seen"))))))
+      ((1) (msg (G_ "Probably {path}, its usual folder") path))
+      ((3) (msg (G_ "Mounted at {path}") path))
+      ((4) (msg (G_ "Set up as {name}, without a folder of its own") (list 'name (field f 'name))))
+      (else (msg (G_ "Installed; where its folder is cannot be seen"))))))
 
 ;; --- Judging one finding ------------------------------------------------------
 
@@ -289,7 +289,7 @@
 
 (define (plain-subtitle f p items units)
   (cond ((not p)
-         (msg (G_ "Only the private disk is set up here · looking asks the service, so it is done only when you ask")))
+         (msg (G_ "Only the private disk is set up · to find out, the program must ask the service over the network, which it does only when you ask")))
         ((= (field p 'status) 2)
          (msg (G_ "Files that are not encrypted cannot be told apart from here")))
         ((= (field p 'status) 1)
@@ -337,9 +337,9 @@
 
 (define secret-kinds
   (list (cons "openssh-private-key" (G_ "SSH private key"))
-        (cons "ssh-key-name"        (G_ "probably an SSH private key, by its name"))
+        (cons "ssh-key-name"        (G_ "Probably an SSH private key, by its name"))
         (cons "pem-private-key"     (G_ "Private key"))
-        (cons "key-file-name"       (G_ "probably a key, by its name"))
+        (cons "key-file-name"       (G_ "Probably a key, by its name"))
         (cons "pgp-private-key"     (G_ "PGP private key"))
         (cons "putty-private-key"   (G_ "PuTTY private key"))
         (cons "gnupg-private-key"   (G_ "GnuPG private key"))
@@ -447,7 +447,7 @@
                 (loop (cdr ns)
                       (cons (cond ((not l)
                                    (row 'advice (msg (G_ "Names at {service} are not looked at for secrets") sv)
-                                        (msg (G_ "Looking asks the service, so it is done only when you ask"))))
+                                        (msg (G_ "To find out, the program must ask the service over the network, which it does only when you ask"))))
                                   ((= (field l 'status) 1)
                                    (row 'unknown (msg (G_ "Whether names at {service} look like secrets could not be found out") sv)
                                         (msg (G_ "The service did not answer, or rclone could not reach it"))))
@@ -569,6 +569,11 @@
                              (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                    n (list 'n n)))
                          (msg (G_ "Nothing needs attention"))))))
+         ;; What the report rests on, said before the first group, with the
+         ;; one link to the wiki, whose page leads to each group's rules
+         ;; (John, 2026-11-20).
+         (list (list 'note (msg (G_ "The program looks for known programs, in places it knows of, typically where they keep their settings and folders. A program it does not know, or one set up in an unusual way, is not found. A report with nothing found only means that the program found nothing; a cloud storage program may still be there."))
+                     (list 'more "Cloud-Services")))
          (if (> n 0)
              (cons (list 'section (list 'title (msg (G_ "Cloud Services on This Computer")))
                          (list 'description (msg (G_ "Programs that keep a copy of your files in a cloud service, and what is known about each."))))
@@ -604,7 +609,7 @@
                                   (else
                                    (list 'row (list 'verdict 'ok)
                                          (list 'title (msg (G_ "{path} is mounted at each login") path))
-                                         (list 'subtitle (msg (G_ "By {file}") (list 'file (field u 'file))))
+                                         (list 'subtitle (msg (G_ "Mounted by the service {file}") (list 'file (field u 'file))))
                                          fix)))))
                         (keep (lambda (e) (eq? (car (cdr e)) 'cloud-unit)) (numbered items)))
                    (map (lambda (f)
@@ -622,14 +627,14 @@
          ;; Files outside the encrypted folder, looked for on a click.
          (if (> (length plain) 0)
              (cons (list 'section (list 'title (msg (G_ "Files Not Encrypted")))
-                         (list 'description (msg (G_ "Files at a service outside its encrypted folder, which the provider can read. Looking for them asks the service, so it is done only when you ask, on its page."))))
+                         (list 'description (msg (G_ "Files at a service outside its encrypted folder, which the provider can read. To find them, the program must ask the service over the network, which it does only when you ask, on the service's page."))))
                    plain)
              '())
          ;; Secrets where a cloud service gets them.
          (let ((rows (append (secret-rows items) names)))
            (if (or (> (length rows) 0) scan)
                (cons (list 'section (list 'title (msg (G_ "Secrets in Cloud Folders")))
-                           (list 'description (msg (G_ "Files that look like secrets, such as keys and stored logins, where a cloud service gets them. The folders kept on this computer are searched; at a service reached through rclone, only the names are looked at, when you ask."))))
+                           (list 'description (msg (G_ "Files that look like secrets, such as keys and stored logins, where a cloud service gets them. The program searches the cloud folders on this computer; at a service rclone connects to, it looks only at the names, and only when you ask."))))
                      (if (and scan (= (length (secret-rows items)) 0))
                          (cons (list 'row (list 'verdict 'ok)
                                      (list 'title (msg (G_ "No secrets found in the cloud folders on this computer")))

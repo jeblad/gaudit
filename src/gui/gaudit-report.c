@@ -223,6 +223,20 @@ static gboolean fields(const Sx *sx, const char *const *keys, gboolean last_opti
     return TRUE;
 }
 
+/* A wiki page's name a rule may give: [A-Za-z0-9-], 1 to 80. The address is
+ * built here from the program's own, fixed wiki address, so a rule never
+ * gives an address of its own. */
+static gboolean wiki_page_name(const char *s)
+{
+    size_t n = s != NULL ? strlen(s) : 0;
+    if (n == 0 || n > 80 || s[0] == '-')
+        return FALSE;
+    for (const char *c = s; *c != '\0'; c++)
+        if (!g_ascii_isalnum(*c) && *c != '-')
+            return FALSE;
+    return TRUE;
+}
+
 static gboolean verdict_of(const Sx *field, gaudit_verdict *out)
 {
     if (field->items->len != 2 || !is_symbol(item(field, 1), NULL))
@@ -299,7 +313,12 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
                      && item(at, 1)->num >= 0 && item(at, 1)->num < 100000;
             }
         } else if (headed(sx, "note")) {
-            ok = sx->items->len == 2 && valid_msg(item(sx, 1), 0);
+            /* (note MSG [(more "Page-Name")]): more names a wiki page. */
+            const Sx *more = sx->items->len == 3 ? item(sx, 2) : NULL;
+            ok = (sx->items->len == 2 || sx->items->len == 3) && valid_msg(item(sx, 1), 0)
+                 && (more == NULL
+                     || (headed(more, "more") && more->items->len == 2
+                         && item(more, 1)->kind == SX_STRING && wiki_page_name(item(more, 1)->text)));
         } else if (headed(sx, "home")) {
             static const char *const keys[] = { "verdict", "title", "subtitle", NULL };
             gaudit_verdict v;
@@ -554,7 +573,23 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
             adw_preferences_group_add(group, GTK_WIDGET(row));
         } else if (headed(e, "note")) {
             g_autofree char *t = msg_text(item(e, 1), domain);
-            gtk_box_append(GTK_BOX(box), small_note(t));
+            GtkWidget *note = small_note(t);
+            if (e->items->len == 3) {
+                /* Read more, a link at the end of the note's text (John,
+                 * 2026-11-20): the rule's text escaped, the address the
+                 * program's own fixed one with a plain page name, opened in
+                 * the browser on a click. */
+                g_autofree char *uri = g_strdup_printf("%s/wiki/%s", GAUDIT_WEBSITE,
+                                                       item(item(e, 2), 1)->text);
+                g_autofree char *esc = g_markup_escape_text(t != NULL ? t : "", -1);
+                g_autofree char *read = g_markup_escape_text(_("Read more"), -1);
+                g_autofree char *markup = g_strdup_printf("%s <a href=\"%s\">%s</a>", esc, uri,
+                                                          read);
+                gtk_label_set_markup(GTK_LABEL(note), markup);
+                gtk_widget_set_tooltip_text(note, _("Read more: on the program's wiki, in your "
+                                                    "browser"));
+            }
+            gtk_box_append(GTK_BOX(box), note);
             group = NULL;
         }
     }

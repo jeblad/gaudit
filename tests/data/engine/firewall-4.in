@@ -1,0 +1,8 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "firewall")
+ (collection
+  (fw-program (id "ufw") (installed 1) (on 1) (ipv6 0))
+  (fw-listening (status 0) (services 2) (own 1) (ssh 0))
+  (fw-end (programs 1) (ipv6-used 1))
+    (firewall (verdict 3) (tables 2) (input-chains 2) (input-drop 1) (input-rules 4) (rules 30) (legacy 0) (ipv4 1) (ipv6 0) (ipv6-used 1) (unread 0) (listening 2))
+ ))

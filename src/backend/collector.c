@@ -59,7 +59,8 @@ int gaudit_sexpr_parse(const char *text, const char *head,
 
         char key[32];
         size_t n = 0;
-        while ((*p >= 'a' && *p <= 'z') || *p == '-') {
+        /* A letter first, then letters, digits and dashes (ipv6-used). */
+        while ((*p >= 'a' && *p <= 'z') || *p == '-' || (n > 0 && *p >= '0' && *p <= '9')) {
             if (n + 1 >= sizeof key)
                 return -1;
             key[n++] = *p++;

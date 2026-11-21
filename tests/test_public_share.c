@@ -269,6 +269,165 @@ int main(void)
         CHECK(gaudit_user_dirs_language(&lw, lang, sizeof lang) == 1 && strcmp(lang, "en") == 0);
     }
 
+    /* GNOME Sharing's settings, from a dconf database dconf itself
+     * compiled: a password only for changes, switched on for two networks.
+     * Not installed, nothing is read; installed with no settings file, the
+     * defaults (no password, no network). */
+    {
+        char program[1200];
+        snprintf(program, sizeof program, "%s/gnome-user-share-webdav", dir);
+        gaudit_share_where gw = { .home = dir, .smb_conf = "/nonexistent", .proc = "/nonexistent",
+                                  .dconf_user = DCONF_USER_1, .gnome_share = program };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&gw, &sv);
+        CHECK(!sv.gnome_installed);
+        put(program, "#!/bin/sh\n", 10);
+        gaudit_share_services_find(&gw, &sv);
+        CHECK(sv.gnome_installed && sv.gnome_read && strcmp(sv.gnome_password, "on_write") == 0
+              && sv.gnome_networks == 2);
+        gw.dconf_user = "/nonexistent/user";
+        gaudit_share_services_find(&gw, &sv);
+        CHECK(sv.gnome_installed && sv.gnome_read && strcmp(sv.gnome_password, "never") == 0
+              && sv.gnome_networks == 0);
+    }
+
+    /* Media sharing: Rygel running, its folders from the user's rygel.conf
+     * (@MUSIC@ through user-dirs.dirs, a file:// URI, and one that is not
+     * a folder), switched on for one network; MiniDLNA on at start-up with
+     * a typed media_dir. */
+    {
+        char mp[1400];
+        const char *mk[] = { "/m", "/m/usr", "/m/usr/bin", "/m/usr/sbin", "/m/etc", "/m/etc/systemd",
+                             "/m/etc/systemd/system", "/m/etc/systemd/system/multi-user.target.wants",
+                             "/m/proc", "/m/proc/42", "/mh", "/mh/.config" };
+        for (size_t i = 0; i < sizeof mk / sizeof mk[0]; i++) {
+            snprintf(mp, sizeof mp, "%s%s", dir, mk[i]);
+            mkdir(mp, 0755);
+        }
+        char etc[1200], home[1200], proc[1200];
+        snprintf(etc, sizeof etc, "%s/m", dir);
+        snprintf(home, sizeof home, "%s/mh", dir);
+        snprintf(proc, sizeof proc, "%s/m/proc", dir);
+        snprintf(mp, sizeof mp, "%s/usr/bin/rygel", etc);
+        put(mp, "x", 1);
+        snprintf(mp, sizeof mp, "%s/usr/sbin/minidlnad", etc);
+        put(mp, "x", 1);
+        snprintf(mp, sizeof mp, "%s/etc/systemd/system/multi-user.target.wants/minidlna.service", etc);
+        put(mp, "", 0);
+        const char *mconf = "#media_dir=/old\nmedia_dir=V,/srv/video\nport=8200\n";
+        snprintf(mp, sizeof mp, "%s/etc/minidlna.conf", etc);
+        put(mp, mconf, strlen(mconf));
+        const char *sysconf = "[MediaExport]\nenabled=true\nuris=@PICTURES@\n";
+        snprintf(mp, sizeof mp, "%s/etc/rygel.conf", etc);
+        put(mp, sysconf, strlen(sysconf));
+        const char *userconf = "[general]\nport=0\n[MediaExport]\nuris=@MUSIC@;file:///srv/media;smb://x/y\n";
+        snprintf(mp, sizeof mp, "%s/.config/rygel.conf", home);
+        put(mp, userconf, strlen(userconf));
+        const char *udirs = "XDG_MUSIC_DIR=\"$HOME/Musikk\"\n";
+        snprintf(mp, sizeof mp, "%s/.config/user-dirs.dirs", home);
+        put(mp, udirs, strlen(udirs));
+        char status[64];
+        snprintf(status, sizeof status, "Name:\trygel\nUid:\t%u\t%u\t%u\t%u\n", 1000u, 1000u, 1000u, 1000u);
+        snprintf(mp, sizeof mp, "%s/42/status", proc);
+        put(mp, status, strlen(status));
+        snprintf(mp, sizeof mp, "%s/42/exe", proc);
+        if (symlink("/usr/bin/rygel", mp) != 0)
+            failures++;
+        gaudit_share_where mw = { .home = home, .smb_conf = "/nonexistent", .proc = proc, .uid = 1000,
+                                  .dconf_user = DCONF_USER_1, .gnome_share = "/nonexistent", .etc = etc };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&mw, &sv);
+        CHECK(sv.rygel_installed && sv.rygel_running && sv.rygel_read && sv.rygel_networks == 0);
+        CHECK(sv.minidlna_installed && sv.minidlna_on);
+        int music = 0, media = 0, video = 0, other = 0;
+        char want[1300];
+        snprintf(want, sizeof want, "%s/Musikk", home);
+        for (unsigned i = 0; i < sv.n; i++) {
+            const gaudit_share_service *x = &sv.s[i];
+            CHECK(x->guest == 1 && x->writable == 0);
+            if (x->kind == GAUDIT_SHARE_RYGEL && strcmp(x->path, want) == 0) music++;
+            else if (x->kind == GAUDIT_SHARE_RYGEL && strcmp(x->path, "/srv/media") == 0) media++;
+            else if (x->kind == GAUDIT_SHARE_MINIDLNA && strcmp(x->path, "/srv/video") == 0) video++;
+            else other++;
+        }
+        CHECK(music == 1 && media == 1 && video == 1 && other == 0);
+        CHECK(sv.locked[GAUDIT_LOCK_RYGEL] == 0 && sv.locked[GAUDIT_LOCK_MINIDLNA] == 0);
+        /* Locked: Rygel by the user, MiniDLNA in /etc; masked, MiniDLNA's
+         * enabled link starts nothing, and its folders are not shared. */
+        snprintf(mp, sizeof mp, "%s/.config/systemd", home);
+        mkdir(mp, 0755);
+        snprintf(mp, sizeof mp, "%s/.config/systemd/user", home);
+        mkdir(mp, 0755);
+        snprintf(mp, sizeof mp, "%s/.config/systemd/user/rygel.service", home);
+        CHECK(symlink("/dev/null", mp) == 0);
+        snprintf(mp, sizeof mp, "%s/etc/systemd/system/minidlna.service", etc);
+        CHECK(symlink("/dev/null", mp) == 0);
+        gaudit_share_services_find(&mw, &sv);
+        CHECK(sv.locked[GAUDIT_LOCK_RYGEL] == 1 && sv.locked[GAUDIT_LOCK_MINIDLNA] == 1 && !sv.minidlna_on);
+        for (unsigned i = 0; i < sv.n; i++)
+            CHECK(sv.s[i].kind != GAUDIT_SHARE_MINIDLNA);
+        /* Masked for every account: the administrator's. */
+        snprintf(mp, sizeof mp, "%s/etc/systemd/user", etc);
+        mkdir(mp, 0755);
+        snprintf(mp, sizeof mp, "%s/etc/systemd/user/rygel.service", etc);
+        CHECK(symlink("/dev/null", mp) == 0);
+        gaudit_share_services_find(&mw, &sv);
+        CHECK(sv.locked[GAUDIT_LOCK_RYGEL] == 2);
+    }
+
+    /* NFS: the exports as /etc/exports and exports.d write them. */
+    {
+        char np[1400], etc[1200];
+        snprintf(etc, sizeof etc, "%s/n", dir);
+        const char *nmk[] = { "/n", "/n/usr", "/n/usr/sbin", "/n/etc", "/n/etc/exports.d", "/n/etc/systemd",
+                              "/n/etc/systemd/system", "/n/etc/systemd/system/multi-user.target.wants" };
+        for (size_t i = 0; i < sizeof nmk / sizeof nmk[0]; i++) {
+            snprintf(np, sizeof np, "%s%s", dir, nmk[i]);
+            mkdir(np, 0755);
+        }
+        snprintf(np, sizeof np, "%s/usr/sbin/rpc.nfsd", etc);
+        put(np, "x", 1);
+        const char *ex = "# comment\n/srv/backup  *(rw,no_root_squash)\n"
+                         "\"/srv/my files\" 192.168.1.0/24(sec=krb5p) 10.0.0.0/8(sec=krb5)\n"
+                         "/srv/old \\\n   host.example(ro,insecure)\n"
+                         "/srv/def -rw\n";
+        snprintf(np, sizeof np, "%s/etc/exports", etc);
+        put(np, ex, strlen(ex));
+        const char *ex2 = "/srv/x 0.0.0.0/0(ro)\n";
+        snprintf(np, sizeof np, "%s/etc/exports.d/x.exports", etc);
+        put(np, ex2, strlen(ex2));
+        gaudit_share_where nw = { .home = dir, .smb_conf = "/nonexistent", .proc = "/nonexistent",
+                                  .dconf_user = "/nonexistent", .gnome_share = "/nonexistent", .etc = etc };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&nw, &sv);
+        CHECK(sv.nfs_installed && !sv.nfs_on && sv.n_nfs == 5);
+        for (unsigned i = 0; i < sv.n; i++)
+            CHECK(sv.s[i].kind != GAUDIT_SHARE_NFS);  /* it does not start: nothing shared */
+        if (sv.n_nfs == 5) {
+            CHECK(strcmp(sv.nfs[0].path, "/srv/backup") == 0 && sv.nfs[0].everyone && sv.nfs[0].rw
+                  && sv.nfs[0].root && !sv.nfs[0].krb);
+            CHECK(strcmp(sv.nfs[1].path, "/srv/my files") == 0 && !sv.nfs[1].everyone && !sv.nfs[1].rw
+                  && sv.nfs[1].krb);
+            CHECK(strcmp(sv.nfs[2].path, "/srv/old") == 0 && sv.nfs[2].insecure && !sv.nfs[2].rw
+                  && strcmp(sv.nfs[2].clients, "host.example") == 0);
+            CHECK(strcmp(sv.nfs[3].path, "/srv/def") == 0 && sv.nfs[3].everyone && sv.nfs[3].rw);
+            CHECK(strcmp(sv.nfs[4].path, "/srv/x") == 0 && sv.nfs[4].everyone && !sv.nfs[4].rw);
+        }
+        snprintf(np, sizeof np, "%s/etc/systemd/system/multi-user.target.wants/nfs-server.service", etc);
+        put(np, "", 0);
+        gaudit_share_services_find(&nw, &sv);
+        unsigned shared = 0, krb = 0;
+        for (unsigned i = 0; i < sv.n; i++) {
+            shared += sv.s[i].kind == GAUDIT_SHARE_NFS;
+            krb += sv.s[i].kind == GAUDIT_SHARE_NFS && sv.s[i].guest == 0;  /* only Kerberos asks who */
+        }
+        CHECK(sv.nfs_on && shared == 5 && krb == 1);
+        snprintf(np, sizeof np, "%s/etc/systemd/system/nfs-server.service", etc);
+        CHECK(symlink("/dev/null", np) == 0);
+        gaudit_share_services_find(&nw, &sv);
+        CHECK(!sv.nfs_on && sv.locked[GAUDIT_LOCK_NFS] == 1);
+    }
+
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

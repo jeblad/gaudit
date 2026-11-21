@@ -7,10 +7,27 @@
  *                  (names N))
  *   (shared-folder (name "...") (lang "...") (machine 0|1) (current 0|1) (standard 0|1)
  *                  (link 0|1) (target "...") (case 0|1) (entries N))      one per folder
- *   (shared-service (kind "...") (name "...") (path "..."))              one per service
+ *   (shared-service (kind "...") (name "...") (path "...") (guest G) (write W) (outside 0|1))
+ *                                                                        one per service
+ *   (shared-samba (smb1 0|1) (includes 0|1))                when smb.conf could be read
+ *   (shared-gnome (password "never"|"on_write"|"always") (networks N) (read 0|1))
+ *                                                     when GNOME Sharing is installed
+ *   (shared-media (rygel 0|1) (rygel-networks N) (rygel-read 0|1) (rygel-running 0|1)
+ *                 (minidlna 0|1) (minidlna-on 0|1))    when Rygel or MiniDLNA is installed
+ *   (shared-lock (id "rygel"|"webdav"|"minidlna"|"nfs") (locked 0|1|2))   one per such service installed
+ *   (shared-nfs-server (on 0|1) (exports N))           when the NFS server is installed
+ *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
+ *               (krb 0|1))                             one per export
+ *   (shared-locked (result "done"|"failed"|"refused"))  after "shared lock|unlock rygel|webdav"
  *   (shared-end (folders N) (services N) (more 0|1) (usershares 0|1))    last
  *
  * state: 0 none set up, 1 set, 2 switched off, 3 could not be read. The
+ * guest: the share can be reached without a password; write: others can
+ * change and delete its files; each 0 no, 1 yes, 2 not known (GNOME
+ * Sharing's own settings, for now); outside: the folder is not the folder
+ * for sharing or inside it, which people overlook (DLNA shares Music,
+ * Videos and Pictures by default, John, 2026-11-21). smb1: Samba accepts SMB1; includes:
+ * smb.conf includes other files, which are not read. The
  * standard folder is "~/name" when it is in the home folder, else
  * absolute. A folder's name is straight in the home folder. entries:
  * counted up to 1000, -1 could not be read, -2 on another filesystem (a
@@ -57,7 +74,21 @@ typedef struct {
     char kind[16];
     char name[128];
     char path[256];
+    int guest, write;  /* 0, 1, 2 */
+    int outside;       /* not the folder for sharing, nor inside it */
 } gaudit_shared_service;
+
+typedef struct {
+    int smb1, includes;
+} gaudit_shared_samba;
+
+/* GNOME Sharing's WebDAV: its password setting, how many networks it is
+ * switched on for, and whether its settings could be read. */
+typedef struct {
+    char password[16];
+    unsigned networks;
+    int read;
+} gaudit_shared_gnome;
 
 typedef struct {
     unsigned folders, services;
@@ -81,6 +112,44 @@ int gaudit_shared_format_config(const gaudit_shared_config *c, char *buf, size_t
 int gaudit_shared_format_folder(const gaudit_shared_folder *f, char *buf, size_t len);
 int gaudit_shared_format_service(const gaudit_shared_service *s, char *buf, size_t len);
 int gaudit_shared_format_end(const gaudit_shared_end *e, char *buf, size_t len);
+int gaudit_shared_format_samba(const gaudit_shared_samba *s, char *buf, size_t len);
+/* (shared-samba ...): 0, or -1 for anything else. */
+int gaudit_shared_parse_samba(const char *line, gaudit_shared_samba *out);
+/* Media sharing over DLNA, which has no login: Rygel (GNOME's Media
+ * Sharing) installed, how many networks it is switched on for, whether
+ * its settings could be read, whether it runs; MiniDLNA installed, and
+ * switched on at start-up. The folders each shares are shared-service
+ * lines of kind "rygel" (while it runs) and "minidlna" (while on). */
+typedef struct {
+    int rygel, rygel_read, rygel_running, minidlna, minidlna_on;
+    unsigned rygel_networks;
+} gaudit_shared_media;
+
+/* A sharing service that can be locked until it is needed (John,
+ * 2026-11-21): its id and whether it is locked, 2 by the administrator. */
+typedef struct {
+    char id[16];
+    int locked;
+} gaudit_shared_lock;
+
+/* An NFS export: who may reach it and what they get (see public-share.h). */
+typedef struct {
+    char path[256];
+    char clients[128];
+    int everyone, rw, root, insecure, krb;
+} gaudit_shared_nfs;
+
+int gaudit_shared_format_nfs(const gaudit_shared_nfs *n, char *buf, size_t len);
+int gaudit_shared_parse_nfs(const char *line, gaudit_shared_nfs *out);
+/* (shared-nfs-server (on) (exports)): 0, or -1. */
+int gaudit_shared_format_nfs_server(int on, unsigned exports, char *buf, size_t len);
+int gaudit_shared_parse_nfs_server(const char *line, int *on, unsigned *exports);
+int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len);
+int gaudit_shared_parse_lock(const char *line, gaudit_shared_lock *out);
+int gaudit_shared_format_media(const gaudit_shared_media *m, char *buf, size_t len);
+int gaudit_shared_parse_media(const char *line, gaudit_shared_media *out);
+int gaudit_shared_format_gnome(const gaudit_shared_gnome *g, char *buf, size_t len);
+int gaudit_shared_parse_gnome(const char *line, gaudit_shared_gnome *out);
 
 /* One collection line: its kind (gaudit_shared_line), the matching struct
  * filled in (any may be NULL when not wanted); -1 for anything else. */

@@ -1,0 +1,7 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fw-program (id "ufw") (installed 1) (on 0) (ipv6 1))
+  (fw-listening (status 0) (services 2) (own 1) (ssh 0))
+  (fw-end (programs 1) (ipv6-used 1))
+ ))

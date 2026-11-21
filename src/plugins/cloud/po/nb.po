@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 12:20+0100\n"
+"POT-Creation-Date: 2026-11-20 13:33+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1106,20 +1106,20 @@ msgid "{path}"
 msgstr "{path}"
 
 #: src/plugins/cloud/rules/report.scm:144
-msgid "probably {path}, its usual folder"
-msgstr "trolig {path}, den vanlige mappa"
+msgid "Probably {path}, its usual folder"
+msgstr "Trolig {path}, den vanlige mappa"
 
 #: src/plugins/cloud/rules/report.scm:145
-msgid "mounted at {path}"
-msgstr "montert på {path}"
+msgid "Mounted at {path}"
+msgstr "Montert på {path}"
 
 #: src/plugins/cloud/rules/report.scm:146
-msgid "set up as {name}, without a folder of its own"
-msgstr "satt opp som {name}, uten egen mappe"
+msgid "Set up as {name}, without a folder of its own"
+msgstr "Satt opp som {name}, uten egen mappe"
 
 #: src/plugins/cloud/rules/report.scm:147
-msgid "installed; where its folder is cannot be seen"
-msgstr "installert; hvor mappa ligger, kan ikke ses"
+msgid "Installed; where its folder is cannot be seen"
+msgstr "Installert; hvor mappa ligger, kan ikke ses"
 
 #: src/plugins/cloud/rules/report.scm:169
 msgid "{service} through {client}"
@@ -1163,11 +1163,11 @@ msgstr "Alt hos {service} ligger i den krypterte mappa"
 
 #: src/plugins/cloud/rules/report.scm:292
 msgid ""
-"Only the private disk is set up here · looking asks the service, so it is "
-"done only when you ask"
+"Only the private disk is set up · to find out, the program must ask the "
+"service over the network, which it does only when you ask"
 msgstr ""
-"Bare den private disken er satt opp her · å se etter spør tjenesten, så det "
-"gjøres bare når du ber om det"
+"Bare den private disken er satt opp · for å finne det ut må programmet "
+"spørre tjenesten over nettet, og det skjer bare når du ber om det"
 
 #: src/plugins/cloud/rules/report.scm:294
 msgid "Files that are not encrypted cannot be told apart from here"
@@ -1202,16 +1202,16 @@ msgid "SSH private key"
 msgstr "Privat SSH-nøkkel"
 
 #: src/plugins/cloud/rules/report.scm:340
-msgid "probably an SSH private key, by its name"
-msgstr "trolig en privat SSH-nøkkel, etter navnet"
+msgid "Probably an SSH private key, by its name"
+msgstr "Trolig en privat SSH-nøkkel, etter navnet"
 
 #: src/plugins/cloud/rules/report.scm:341
 msgid "Private key"
 msgstr "Privat nøkkel"
 
 #: src/plugins/cloud/rules/report.scm:342
-msgid "probably a key, by its name"
-msgstr "trolig en nøkkel, etter navnet"
+msgid "Probably a key, by its name"
+msgstr "Trolig en nøkkel, etter navnet"
 
 #: src/plugins/cloud/rules/report.scm:343
 msgid "PGP private key"
@@ -1322,8 +1322,12 @@ msgid "Names at {service} are not looked at for secrets"
 msgstr "Navnene hos {service} er ikke sjekket for hemmeligheter"
 
 #: src/plugins/cloud/rules/report.scm:450
-msgid "Looking asks the service, so it is done only when you ask"
-msgstr "Å se etter spør tjenesten, så det gjøres bare når du ber om det"
+msgid ""
+"To find out, the program must ask the service over the network, which it "
+"does only when you ask"
+msgstr ""
+"For å finne det ut må programmet spørre tjenesten over nettet, og det skjer "
+"bare når du ber om det"
 
 #: src/plugins/cloud/rules/report.scm:452
 msgid "Whether names at {service} look like secrets could not be found out"
@@ -1401,7 +1405,7 @@ msgstr ""
 "program som har åpen kildekode og som systemet holder oppdatert."
 
 #: src/plugins/cloud/rules/report.scm:536
-#: src/plugins/cloud/rules/report.scm:596
+#: src/plugins/cloud/rules/report.scm:601
 msgid "{path} is not mounted"
 msgstr "{path} er ikke montert"
 
@@ -1450,11 +1454,24 @@ msgstr ""
 msgid "Nothing needs attention"
 msgstr "Ingenting trenger oppmerksomhet"
 
-#: src/plugins/cloud/rules/report.scm:573
+#: src/plugins/cloud/rules/report.scm:575
+msgid ""
+"The program looks for known programs, in places it knows of, typically where "
+"they keep their settings and folders. A program it does not know, or one set "
+"up in an unusual way, is not found. A report with nothing found only means "
+"that the program found nothing; a cloud storage program may still be there."
+msgstr ""
+"Programmet leter etter kjente programmer, på steder det kjenner til, typisk "
+"der de har innstillingene og mappene sine. Et ukjent program, eller et som "
+"er satt opp på en uvanlig måte, blir ikke funnet. En rapport uten funn betyr "
+"bare at programmet ikke fant noe; et program for skylagring kan likevel "
+"finnes."
+
+#: src/plugins/cloud/rules/report.scm:578
 msgid "Cloud Services on This Computer"
 msgstr "Skytjenester på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:574
+#: src/plugins/cloud/rules/report.scm:579
 msgid ""
 "Programs that keep a copy of your files in a cloud service, and what is "
 "known about each."
@@ -1463,23 +1480,23 @@ msgstr ""
 "kjent om hver."
 
 #
-#: src/plugins/cloud/rules/report.scm:580
+#: src/plugins/cloud/rules/report.scm:585
 msgid "Mounted at Login"
 msgstr "Montert ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:581
+#: src/plugins/cloud/rules/report.scm:586
 msgid "Services that mount a cloud folder each time you log in."
 msgstr "Tjenester som monterer en skymappe hver gang du logger inn."
 
-#: src/plugins/cloud/rules/report.scm:591
+#: src/plugins/cloud/rules/report.scm:596
 msgid "{path} is switched off"
 msgstr "{path} er slått av"
 
-#: src/plugins/cloud/rules/report.scm:592
+#: src/plugins/cloud/rules/report.scm:597
 msgid "Its service {file} does not mount it at login"
 msgstr "Tjenesten {file} monterer den ikke ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:597
+#: src/plugins/cloud/rules/report.scm:602
 msgid ""
 "Until it is, what is put there stays on this computer, unencrypted. Its "
 "service is {file}."
@@ -1487,27 +1504,27 @@ msgstr ""
 "Til den er det, blir det som legges der, liggende på denne datamaskinen, "
 "ukryptert. Tjenesten er {file}."
 
-#: src/plugins/cloud/rules/report.scm:601
+#: src/plugins/cloud/rules/report.scm:606
 msgid "{path} is mounted, but not at the next login"
 msgstr "{path} er montert, men ikke ved neste innlogging"
 
-#: src/plugins/cloud/rules/report.scm:602
+#: src/plugins/cloud/rules/report.scm:607
 msgid "Its service {file} is not switched on"
 msgstr "Tjenesten {file} er ikke slått på"
 
-#: src/plugins/cloud/rules/report.scm:606
+#: src/plugins/cloud/rules/report.scm:611
 msgid "{path} is mounted at each login"
 msgstr "{path} monteres ved hver innlogging"
 
-#: src/plugins/cloud/rules/report.scm:607
-msgid "By {file}"
-msgstr "Av {file}"
-
 #: src/plugins/cloud/rules/report.scm:612
+msgid "Mounted by the service {file}"
+msgstr "Montert av tjenesten {file}"
+
+#: src/plugins/cloud/rules/report.scm:617
 msgid "Nothing mounts {service} at login"
 msgstr "Ingenting monterer {service} ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:616
+#: src/plugins/cloud/rules/report.scm:621
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1519,7 +1536,7 @@ msgstr ""
 "liggende på denne datamaskinen. Sett opp med rclone kan lage en tjeneste som "
 "monterer den ved hver innlogging."
 
-#: src/plugins/cloud/rules/report.scm:618
+#: src/plugins/cloud/rules/report.scm:623
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1529,46 +1546,47 @@ msgstr ""
 "innlogging til den monteres igjen, og det som legges der i mellomtiden, blir "
 "liggende på denne datamaskinen."
 
-#: src/plugins/cloud/rules/report.scm:624
+#: src/plugins/cloud/rules/report.scm:629
 msgid "Files Not Encrypted"
 msgstr "Filer som ikke er kryptert"
 
-#: src/plugins/cloud/rules/report.scm:625
+#: src/plugins/cloud/rules/report.scm:630
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
-"read. Looking for them asks the service, so it is done only when you ask, on "
-"its page."
+"read. To find them, the program must ask the service over the network, which "
+"it does only when you ask, on the service's page."
 msgstr ""
 "Filer hos en tjeneste, utenfor den krypterte mappa, som leverandøren kan "
-"lese. Å se etter dem spør tjenesten, så det gjøres bare når du ber om det, "
-"på siden for den."
+"lese. For å finne dem må programmet spørre tjenesten over nettet, og det "
+"skjer bare når du ber om det, på siden for tjenesten."
 
-#: src/plugins/cloud/rules/report.scm:631
+#: src/plugins/cloud/rules/report.scm:636
 msgid "Secrets in Cloud Folders"
 msgstr "Hemmeligheter i skymapper"
 
-#: src/plugins/cloud/rules/report.scm:632
+#: src/plugins/cloud/rules/report.scm:637
 msgid ""
 "Files that look like secrets, such as keys and stored logins, where a cloud "
-"service gets them. The folders kept on this computer are searched; at a "
-"service reached through rclone, only the names are looked at, when you ask."
+"service gets them. The program searches the cloud folders on this computer; "
+"at a service rclone connects to, it looks only at the names, and only when "
+"you ask."
 msgstr ""
 "Filer som ser ut som hemmeligheter, for eksempel nøkler og lagrede "
-"innlogginger, der en skytjeneste får dem. Mappene som holdes på denne "
-"datamaskinen, gjennomsøkes; hos en tjeneste som nås gjennom rclone, ses bare "
-"navnene på, når du ber om det."
+"innlogginger, der en skytjeneste får dem. Programmet søker gjennom "
+"skymappene på denne datamaskinen; hos en tjeneste rclone kobler til, ser det "
+"bare på navnene, og bare når du ber om det."
 
-#: src/plugins/cloud/rules/report.scm:635
+#: src/plugins/cloud/rules/report.scm:640
 msgid "No secrets found in the cloud folders on this computer"
 msgstr "Ingen hemmeligheter funnet i skymappene på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:636
+#: src/plugins/cloud/rules/report.scm:641
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
-#: src/plugins/cloud/rules/report.scm:642
+#: src/plugins/cloud/rules/report.scm:647
 msgid ""
 "The cloud folders on this computer are searched for secrets in the full "
 "report, and on Home at the Thorough level."
@@ -1576,7 +1594,7 @@ msgstr ""
 "Skymappene på denne datamaskinen gjennomsøkes etter hemmeligheter i den "
 "fullstendige rapporten, og på Hjem på nivået Grundig."
 
-#: src/plugins/cloud/rules/report.scm:645
+#: src/plugins/cloud/rules/report.scm:650
 msgid ""
 "The search for secrets stopped at its limit in a large cloud folder, so not "
 "every file was looked at."
@@ -1584,13 +1602,13 @@ msgstr ""
 "Søket etter hemmeligheter stoppet ved grensen sin i en stor skymappe, så "
 "ikke alle filene ble sett på."
 
-#: src/plugins/cloud/rules/report.scm:648
+#: src/plugins/cloud/rules/report.scm:653
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 "Bare de første hemmelighetene som ble funnet, står på lista; det finnes "
 "flere."
 
-#: src/plugins/cloud/rules/report.scm:651
+#: src/plugins/cloud/rules/report.scm:656
 msgid ""
 "A file known by its name alone may not be what its name says: an id_ed25519 "
 "may be empty, and a .pem may hold only a certificate. Only its content can "
@@ -1600,11 +1618,11 @@ msgstr ""
 "id_ed25519 kan være tom, og en .pem kan inneholde bare et sertifikat. Bare "
 "innholdet kan avgjøre det."
 
-#: src/plugins/cloud/rules/report.scm:655
+#: src/plugins/cloud/rules/report.scm:660
 msgid "Where the Cloud Folders Are"
 msgstr "Hvor skymappene ligger"
 
-#: src/plugins/cloud/rules/report.scm:656
+#: src/plugins/cloud/rules/report.scm:661
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
@@ -1613,28 +1631,28 @@ msgstr ""
 "Skymapper samlet under én mappe, som ~/Cloud, gir ett sted å se hva som "
 "forlater datamaskinen."
 
-#: src/plugins/cloud/rules/report.scm:659
+#: src/plugins/cloud/rules/report.scm:664
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] "{n} mappe for å samle skymapper"
 msgstr[1] "{n} mapper for å samle skymapper"
 
-#: src/plugins/cloud/rules/report.scm:662
+#: src/plugins/cloud/rules/report.scm:667
 msgid "One is enough; the others make it unclear where they belong"
 msgstr "Én holder; de andre gjør det uklart hvor de hører hjemme"
 
-#: src/plugins/cloud/rules/report.scm:664
+#: src/plugins/cloud/rules/report.scm:669
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] "{n} skymappe er ikke samlet med de andre"
 msgstr[1] "{n} skymapper er ikke samlet med de andre"
 
-#: src/plugins/cloud/rules/report.scm:667
+#: src/plugins/cloud/rules/report.scm:672
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""
 "Flytt hver av dem i programmets egne innstillinger, aldri i filbehandleren"
 
-#: src/plugins/cloud/rules/report.scm:670
+#: src/plugins/cloud/rules/report.scm:675
 msgid ""
 "A cloud folder is moved in its own program's settings. Moved in the file "
 "manager, the program may take your files as deleted, and delete them from "
@@ -1644,7 +1662,7 @@ msgstr ""
 "filbehandleren, kan programmet tro at filene dine er slettet, og slette dem "
 "fra tjenesten og fra alle datamaskiner som synkroniserer den."
 
-#: src/plugins/cloud/rules/report.scm:674
+#: src/plugins/cloud/rules/report.scm:679
 msgid ""
 "Encryption with rclone keeps what is in the files, and what they are called, "
 "private. The service still sees how large each file is, when it was changed "
@@ -1657,10 +1675,10 @@ msgstr ""
 "opp, og hvor mange filer og mapper det er. Den ser også at de er kryptert: "
 "krypteringen holder filene private, men skjuler ikke at de finnes."
 
-#: src/plugins/cloud/rules/report.scm:677
+#: src/plugins/cloud/rules/report.scm:682
 msgid "rclone's settings are encrypted, so its setups were not read."
 msgstr "Innstillingene til rclone er kryptert, så oppsettene ble ikke lest."
 
-#: src/plugins/cloud/rules/report.scm:680
+#: src/plugins/cloud/rules/report.scm:685
 msgid "There were more than could be listed."
 msgstr "Det var flere enn det var plass til å vise."

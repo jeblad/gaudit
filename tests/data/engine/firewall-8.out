@@ -1,0 +1,7 @@
+(report (verdict unknown) (title (msg "nftables is set up by hand")) (description (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))
+(home (verdict unknown) (title (msg "nftables is set up by hand")) (subtitle (msg "Whether its rules filter is checked at the Normal level")))
+(section (title (msg "Firewall Programs")) (description (msg "The programs that set up the firewall, and whether their own settings switch them on.")))
+(row (verdict ok) (title (msg "nftables, set up by hand")) (subtitle (msg "Its rules are loaded at start-up, from /etc/nftables.conf")))
+(section (title (msg "Network Services")) (description (msg "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")))
+(row (verdict ok) (title (msg "Network services")) (subtitle (msg "{services} · {own} of them under your account" (services (msgn "{n} service listens for connections from the network" "{n} services listen for connections from the network" 2 (n 2))) (own 1))))
+(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: the full report does it, and Home at the Normal level."))

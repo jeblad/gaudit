@@ -53,6 +53,10 @@ typedef struct {
     unsigned input_rules;   /* rules in those chains */
     unsigned rules;         /* rules in every chain */
     unsigned legacy;        /* legacy iptables tables loaded (not visible in nftables) */
+    unsigned ipv4;          /* 1 when incoming IPv4 is filtered */
+    unsigned ipv6;          /* 1 when incoming IPv6 is filtered */
+    unsigned ipv6_used;     /* 1 when the computer has an IPv6 address besides loopback */
+    unsigned unread;        /* input chains beyond what the helper remembers, not judged */
     unsigned listening;     /* services listening for the network (the orchestrator's count) */
 } gaudit_firewall_report;
 
@@ -186,12 +190,6 @@ typedef struct {
  * malformed lists, make it unknown when nothing worse was found. */
 gaudit_verdict gaudit_integrity_verdict(const gaudit_integrity_report *r);
 
-/* The firewall's verdict from what the helper found. Interim, in C, until
- * the rule engine takes over: incoming traffic must meet a filter chain
- * that drops by default or has rules. Legacy iptables tables hide their
- * rules from nftables, so with no nftables input filter the answer is
- * then unknown, not a warning. */
-gaudit_verdict gaudit_firewall_verdict(const gaudit_firewall_report *r);
 
 /* One event as a newline-terminated line. 0 on success, -1 if it does not
  * fit. */

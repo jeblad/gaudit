@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "apt-ops.h"
 
+#include "lan.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -21,13 +23,56 @@ static const char *const reinstall_argv[] = { APT_GET, "install", "--reinstall",
  * Launchpad, and fetches the lists; -y: nothing could answer its question. */
 static const char *const add_ppa_argv[] = { "/usr/bin/add-apt-repository", "-y", NULL };
 
+/* The Firewall's (core.firewall): switching the program on, and letting a
+ * service in from one local network the computer is on (lan.h), each only
+ * when the user chooses it. --force: ufw otherwise asks whether to go on,
+ * since it can cut an SSH session, and nothing could answer it from the
+ * page; the page says so instead. The services by the ufw profiles their
+ * own packages ship (checked in Ubuntu 26.04's packages, 2026-11-21:
+ * openssh-server's OpenSSH, kdeconnect's KDEConnect, syncthing's
+ * syncthing); GSConnect ships none, so its ports, those of KDE Connect,
+ * whose protocol it speaks. */
+static const char *const ufw_allow_from_argv[] = { "/usr/sbin/ufw", "allow", "from", NULL };
+static const char *const tail_ssh[] = { "to", "any", "app", "OpenSSH", NULL };
+static const char *const tail_kdeconnect[] = { "to", "any", "app", "KDEConnect", NULL };
+static const char *const tail_syncthing[] = { "to", "any", "app", "syncthing", NULL };
+static const char *const tail_gsconnect_tcp[] = { "to", "any", "port", "1714:1764", "proto", "tcp", NULL };
+static const char *const tail_gsconnect_udp[] = { "to", "any", "port", "1714:1764", "proto", "udp", NULL };
+/* A graphical program for the firewall, recommended when none is there:
+ * the package from the archive, as any apt step. */
+static const char *const install_gufw_argv[] = { APT_GET, "install", "gufw", NULL };
+static const char *const install_fwconfig_argv[] = { APT_GET, "install", "firewall-config", NULL };
+/* Shared Folder's (core.shared-folder): MiniDLNA, a system service,
+ * locked until it is needed, or unlocked (John, 2026-11-21). */
+static const char *const minidlna_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "minidlna.service", NULL };
+static const char *const minidlna_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "minidlna.service", NULL };
+static const char *const nfs_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "nfs-server.service", NULL };
+static const char *const nfs_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "nfs-server.service", NULL };
+static const char *const ufw_enable_argv[] = { "/usr/sbin/ufw", "--force", "enable", NULL };
+static const char *const firewalld_enable_argv[] = {
+    "/usr/bin/systemctl", "enable", "--now", "firewalld.service", NULL,
+};
+
 static const gaudit_apt_op ops[] = {
-    { "apt-update",         update_argv,         GAUDIT_APT_ARGS_NONE },
-    { "apt-upgrade",        upgrade_argv,        GAUDIT_APT_ARGS_NONE },
-    { "apt-upgrade-update", upgrade_update_argv, GAUDIT_APT_ARGS_NONE },
-    { "enable-apt-timers",  timers_argv,         GAUDIT_APT_ARGS_NONE },
-    { "reinstall",          reinstall_argv,      GAUDIT_APT_ARGS_PACKAGES },
-    { "add-ppa",            add_ppa_argv,        GAUDIT_APT_ARGS_PPA },
+    { "apt-update",         update_argv,         GAUDIT_APT_ARGS_NONE, NULL },
+    { "apt-upgrade",        upgrade_argv,        GAUDIT_APT_ARGS_NONE, NULL },
+    { "apt-upgrade-update", upgrade_update_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "enable-apt-timers",  timers_argv,         GAUDIT_APT_ARGS_NONE, NULL },
+    { "reinstall",          reinstall_argv,      GAUDIT_APT_ARGS_PACKAGES, NULL },
+    { "add-ppa",            add_ppa_argv,        GAUDIT_APT_ARGS_PPA, NULL },
+    { "ufw-allow-ssh",      ufw_allow_from_argv, GAUDIT_APT_ARGS_NET, tail_ssh },
+    { "ufw-allow-kdeconnect", ufw_allow_from_argv, GAUDIT_APT_ARGS_NET, tail_kdeconnect },
+    { "ufw-allow-syncthing", ufw_allow_from_argv, GAUDIT_APT_ARGS_NET, tail_syncthing },
+    { "ufw-allow-gsconnect-tcp", ufw_allow_from_argv, GAUDIT_APT_ARGS_NET, tail_gsconnect_tcp },
+    { "ufw-allow-gsconnect-udp", ufw_allow_from_argv, GAUDIT_APT_ARGS_NET, tail_gsconnect_udp },
+    { "ufw-enable",         ufw_enable_argv,     GAUDIT_APT_ARGS_NONE, NULL },
+    { "firewalld-enable",   firewalld_enable_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-gufw",       install_gufw_argv,   GAUDIT_APT_ARGS_NONE, NULL },
+    { "minidlna-lock",      minidlna_lock_argv,  GAUDIT_APT_ARGS_NONE, NULL },
+    { "minidlna-unlock",    minidlna_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "nfs-lock",           nfs_lock_argv,       GAUDIT_APT_ARGS_NONE, NULL },
+    { "nfs-unlock",         nfs_unlock_argv,     GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-firewall-config", install_fwconfig_argv, GAUDIT_APT_ARGS_NONE, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)
@@ -63,6 +108,8 @@ int gaudit_apt_op_args_ok(const gaudit_apt_op *op, const char *const *args, size
         return 1;
     case GAUDIT_APT_ARGS_PPA:
         return n_args == 1 && gaudit_apt_plain_ppa(args[0]);
+    case GAUDIT_APT_ARGS_NET:
+        return n_args == 1 && gaudit_lan_plain_net(args[0]);
     }
     return 0;
 }
@@ -83,6 +130,9 @@ int gaudit_apt_op_shown(const gaudit_apt_op *op, const char *const *args, size_t
             return -1;
     for (size_t i = 0; i < n_args; i++)
         if (append(buf, len, &used, args[i]) != 0)
+            return -1;
+    for (size_t i = 0; op->tail != NULL && op->tail[i] != NULL; i++)
+        if (append(buf, len, &used, op->tail[i]) != 0)
             return -1;
     return 0;
 }

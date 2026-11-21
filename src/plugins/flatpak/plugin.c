@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The Flatpak plugin's description, in C until the plugin description
+ * format exists; it then moves to it, marked core. */
+#include "config.h"
+
+#include "gaudit-flatpak.h"
+#include "gaudit-plugins.h"
+
+#include <glib/gi18n.h>
+
+const GauditTaskInfo gaudit_plugin_flatpak = {
+    .id = "core.flatpak",
+    .title = N_("Flatpak"),
+    .summary = N_("Shows what each Flatpak app may reach beyond its sandbox."),
+    .details = N_("A Flatpak app runs in a sandbox, a fence that keeps it from the rest of the "
+                  "computer unless it asks for more. Each app says what it needs: the whole home "
+                  "folder, every device, the way out of the sandbox altogether. This plugin reads "
+                  "what every installed app is allowed, including changes made with overrides, "
+                  "and whether its runtime still gets security updates.\n\n"
+                  "It reads only what is on this computer, and says who can reach what. It does "
+                  "not judge how well an app is made. It changes nothing."),
+    .why = N_("An app that may reach your whole home folder can read every file there, keys and "
+              "passwords included. One that may leave its sandbox can do anything you can. "
+              "Knowing which apps have that is the first step to deciding whether they should."),
+    .about_parameters = NULL,
+    .about_report = N_("The report lists every installed app with what it may reach. A way out of "
+                       "the sandbox, the whole computer, or a runtime that no longer gets updates "
+                       "is a warning; the whole home folder, X11 without Wayland, every device, a "
+                       "program downloaded from its vendor, or a publisher Flathub has not "
+                       "verified is a recommendation. Each leads to what can be done."),
+    .icon = "gaudit-packages-symbolic",
+    .capabilities = NULL,
+    .params = NULL,
+    .n_params = 0,
+    .run_command = "user flatpak quick",
+    .home_probe = NULL,
+    .home_tooltip = N_("See what each Flatpak app may reach"),
+    .home_commands = { [GAUDIT_LEVEL_QUICK] = "user flatpak quick" },
+    .home_title = N_("Flatpak"),
+    .collection_line = gaudit_flatpak_line,
+    .text_domain = GAUDIT_FLATPAK_DOMAIN,
+    .fix_page = gaudit_flatpak_fix_page,
+    .run_waiting = N_("Looking at the Flatpak apps…"),
+    .run_running = N_("Looking at the Flatpak apps…"),
+};

@@ -31,7 +31,9 @@ static const struct {
     { N_("Private Files"), "core.private-files", { 0 }, 0 },
     /* Its report, as one row: the facts are its own collection's. */
     { N_("Updates"), "core.updates", { 0 }, 0 },
-    { N_("Flatpak"), NULL, { GAUDIT_PROBE_FLATPAK }, 1 },
+    /* Its row for end-of-life apps (which also hides the group without
+     * Flatpak), and the plugin's own for what apps may reach. */
+    { N_("Flatpak"), "core.flatpak", { GAUDIT_PROBE_FLATPAK }, 1 },
     { N_("Snap"), NULL, { GAUDIT_PROBE_SNAP }, 1 },
     /* Its report, with the listening services: the firewall is what turns
      * them into a finding. */

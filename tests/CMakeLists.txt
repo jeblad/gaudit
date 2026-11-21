@@ -165,6 +165,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/cloud/rules/report.scm
                ${TEST_RULES}/core.cloud/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/firewall/rules/report.scm
                ${TEST_RULES}/core.firewall/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/flatpak/rules/report.scm
+               ${TEST_RULES}/core.flatpak/report.scm COPYONLY)
 add_executable(test-engine ${PROJECT_SOURCE_DIR}/src/engine/main.c ${PROJECT_SOURCE_DIR}/src/engine/confine.c)
 target_compile_definitions(test-engine PRIVATE _GNU_SOURCE ENGINE_RULES_DIR="${TEST_RULES}")
 target_link_libraries(test-engine PRIVATE PkgConfig::GUILE gaudit_sandbox gaudit_config)
@@ -267,6 +269,15 @@ add_executable(test_dconf test_dconf.c)
 target_include_directories(test_dconf PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_link_libraries(test_dconf PRIVATE gaudit_backend)
 add_test(NAME dconf COMMAND test_dconf ${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1)
+
+# Flatpak: what an app may reach, the lines, and the collection.
+add_executable(test_flatpak_plugin test_flatpak_plugin.c
+               ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/orchestrator/flatpak-mode.c)
+target_include_directories(test_flatpak_plugin PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/orchestrator
+                           ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/common ${PROJECT_SOURCE_DIR}/src/backend)
+target_link_libraries(test_flatpak_plugin PRIVATE gaudit_probe gaudit_backend gaudit_config)
+add_test(NAME flatpak-plugin COMMAND test_flatpak_plugin)
 
 # Local or remote session, from logind's records on a tree of the test's own.
 add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)

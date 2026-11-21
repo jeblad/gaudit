@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 15:26+0100\n"
+"POT-Creation-Date: 2026-11-22 00:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -80,200 +80,201 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/gui/gaudit-window.c:34
+#: src/gui/gaudit-window.c:36 src/plugins/flatpak/plugin.c:13
+#: src/plugins/flatpak/plugin.c:39
 msgid "Flatpak"
 msgstr ""
 
-#: src/gui/gaudit-window.c:35
+#: src/gui/gaudit-window.c:37
 msgid "Snap"
 msgstr ""
 
-#: src/gui/gaudit-window.c:38 src/plugins/firewall/plugin.c:13
+#: src/gui/gaudit-window.c:40 src/plugins/firewall/plugin.c:13
 #: src/plugins/firewall/plugin.c:43
 msgid "Firewall"
 msgstr ""
 
-#: src/gui/gaudit-window.c:39
+#: src/gui/gaudit-window.c:41
 msgid "Antivirus"
 msgstr ""
 
-#: src/gui/gaudit-window.c:45
+#: src/gui/gaudit-window.c:47
 msgid "Quick"
 msgstr ""
 
-#: src/gui/gaudit-window.c:45
+#: src/gui/gaudit-window.c:47
 msgid "Normal"
 msgstr ""
 
-#: src/gui/gaudit-window.c:45
+#: src/gui/gaudit-window.c:47
 msgid "Thorough"
 msgstr ""
 
-#: src/gui/gaudit-window.c:168 src/gui/gaudit-window.c:424
-#: src/gui/gaudit-window.c:704 src/gui/gaudit-window.c:783
+#: src/gui/gaudit-window.c:170 src/gui/gaudit-window.c:426
+#: src/gui/gaudit-window.c:706 src/gui/gaudit-window.c:785
 msgid "Checking…"
 msgstr ""
 
-#: src/gui/gaudit-window.c:169
+#: src/gui/gaudit-window.c:171
 msgid "Looking at the status of this computer."
 msgstr ""
 
-#: src/gui/gaudit-window.c:174
+#: src/gui/gaudit-window.c:176
 msgid "No signs of problems found"
 msgstr ""
 
 #. Translators: Keep the meaning: a clean result is not a guarantee.
-#: src/gui/gaudit-window.c:176
+#: src/gui/gaudit-window.c:178
 msgid ""
 "This does not prove the computer is safe, only that the checks found nothing "
 "wrong."
 msgstr ""
 
-#: src/gui/gaudit-window.c:181
+#: src/gui/gaudit-window.c:183
 msgid "Some things need attention"
 msgstr ""
 
-#: src/gui/gaudit-window.c:186
+#: src/gui/gaudit-window.c:188
 msgid "Serious problems found"
 msgstr ""
 
-#: src/gui/gaudit-window.c:192
+#: src/gui/gaudit-window.c:194
 msgid "Some checks could not be completed"
 msgstr ""
 
-#: src/gui/gaudit-window.c:228 src/gui/gaudit-sourceless-page.c:203
+#: src/gui/gaudit-window.c:230 src/gui/gaudit-sourceless-page.c:203
 msgid "Not supported on this system yet"
 msgstr ""
 
-#: src/gui/gaudit-window.c:234
+#: src/gui/gaudit-window.c:236
 msgid "Software needed to check snaps is missing"
 msgstr ""
 
-#: src/gui/gaudit-window.c:236
+#: src/gui/gaudit-window.c:238
 msgid "The snap service is not running, so snaps are not updated"
 msgstr ""
 
-#: src/gui/gaudit-window.c:238
+#: src/gui/gaudit-window.c:240
 msgid "Could not check the snaps"
 msgstr ""
 
 #. Translators: %s is a date.
-#: src/gui/gaudit-window.c:247
+#: src/gui/gaudit-window.c:249
 #, c-format
 msgid "Automatic updates are paused until %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:252
+#: src/gui/gaudit-window.c:254
 #, c-format
 msgid "Last updated %d day ago"
 msgid_plural "Last updated %d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:258
+#: src/gui/gaudit-window.c:260
 #, c-format
 msgid "%u snap is held back from updates"
 msgid_plural "%u snaps are held back from updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:265
+#: src/gui/gaudit-window.c:267
 #, c-format
 msgid "%u snap runs in developer mode, without a working sandbox"
 msgid_plural "%u snaps run in developer mode, without a working sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:272
+#: src/gui/gaudit-window.c:274
 msgid "Snaps are updated automatically"
 msgstr ""
 
-#: src/gui/gaudit-window.c:274
+#: src/gui/gaudit-window.c:276
 #, c-format
 msgid "%u snap runs without a sandbox by design (classic)"
 msgid_plural "%u snaps run without a sandbox by design (classic)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:283
+#: src/gui/gaudit-window.c:285
 msgid "Snap apps"
 msgstr ""
 
-#: src/gui/gaudit-window.c:287
+#: src/gui/gaudit-window.c:289
 msgid "An antivirus program is installed"
 msgstr ""
 
-#: src/gui/gaudit-window.c:288
+#: src/gui/gaudit-window.c:290
 msgid "No antivirus program found"
 msgstr ""
 
-#: src/gui/gaudit-window.c:289
+#: src/gui/gaudit-window.c:291
 msgid "Antivirus program"
 msgstr ""
 
-#: src/gui/gaudit-window.c:293
+#: src/gui/gaudit-window.c:295
 msgid "Software needed to check Flatpak apps is missing"
 msgstr ""
 
-#: src/gui/gaudit-window.c:295
+#: src/gui/gaudit-window.c:297
 msgid "Could not check the Flatpak apps"
 msgstr ""
 
-#: src/gui/gaudit-window.c:297
+#: src/gui/gaudit-window.c:299
 msgid "No apps use runtimes without security updates"
 msgstr ""
 
-#: src/gui/gaudit-window.c:302
+#: src/gui/gaudit-window.c:304
 #, c-format
 msgid "%u app uses a runtime without security updates"
 msgid_plural "%u apps use runtimes without security updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:307
+#: src/gui/gaudit-window.c:309
 #, c-format
 msgid "%u unused outdated runtime can be removed"
 msgid_plural "%u unused outdated runtimes can be removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:312
+#: src/gui/gaudit-window.c:314
 #, c-format
 msgid "%u outdated runtime is kept but not used by any app"
 msgid_plural "%u outdated runtimes are kept but not used by any app"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-window.c:327
+#: src/gui/gaudit-window.c:329
 msgid "Flatpak apps"
 msgstr ""
 
-#: src/gui/gaudit-window.c:543
+#: src/gui/gaudit-window.c:545
 msgid "Report Level"
 msgstr ""
 
-#: src/gui/gaudit-window.c:610
+#: src/gui/gaudit-window.c:612
 msgid "No report at this level"
 msgstr ""
 
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:689
+#: src/gui/gaudit-window.c:691
 #, c-format
 msgid "Shown from %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:693
+#: src/gui/gaudit-window.c:695
 msgid "Its check runs on the plugin's own page"
 msgstr ""
 
-#: src/gui/gaudit-window.c:699 src/gui/gaudit-window.c:749
-#: src/gui/gaudit-window.c:778 src/gui/gaudit-window.c:799
+#: src/gui/gaudit-window.c:701 src/gui/gaudit-window.c:751
+#: src/gui/gaudit-window.c:780 src/gui/gaudit-window.c:801
 msgid "Switch to administrator to run this check"
 msgstr ""
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:724
+#: src/gui/gaudit-window.c:726
 #, c-format
 msgid "Checked at %s"
 msgstr ""
@@ -281,98 +282,98 @@ msgstr ""
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:733 src/gui/gaudit-window.c:791
+#: src/gui/gaudit-window.c:735 src/gui/gaudit-window.c:793
 #: src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:746 src/gui/gaudit-task-page.c:1224
+#: src/gui/gaudit-window.c:748 src/gui/gaudit-task-page.c:1224
 msgid "Not available on this system"
 msgstr ""
 
-#: src/gui/gaudit-window.c:747 src/gui/gaudit-task-page.c:1184
+#: src/gui/gaudit-window.c:749 src/gui/gaudit-task-page.c:1184
 msgid "Software is missing"
 msgstr ""
 
-#: src/gui/gaudit-window.c:750 src/gui/gaudit-window.c:800
+#: src/gui/gaudit-window.c:752 src/gui/gaudit-window.c:802
 msgid "Not run yet"
 msgstr ""
 
-#: src/gui/gaudit-window.c:883
+#: src/gui/gaudit-window.c:885
 msgid "checked as Debian"
 msgstr ""
 
-#: src/gui/gaudit-window.c:884
+#: src/gui/gaudit-window.c:886
 msgid "checked as Fedora"
 msgstr ""
 
-#: src/gui/gaudit-window.c:885
+#: src/gui/gaudit-window.c:887
 msgid "checked as Arch"
 msgstr ""
 
-#: src/gui/gaudit-window.c:886
+#: src/gui/gaudit-window.c:888
 msgid "general checks only"
 msgstr ""
 
-#: src/gui/gaudit-window.c:889
+#: src/gui/gaudit-window.c:891
 msgid "Unknown system"
 msgstr ""
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:892 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:894 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:895
+#: src/gui/gaudit-window.c:897
 msgid "This computer"
 msgstr ""
 
-#: src/gui/gaudit-window.c:899
+#: src/gui/gaudit-window.c:901
 msgid "Unknown host name"
 msgstr ""
 
-#: src/gui/gaudit-window.c:912
+#: src/gui/gaudit-window.c:914
 msgid "The program was started with settings that load other code"
 msgstr ""
 
-#: src/gui/gaudit-window.c:914
+#: src/gui/gaudit-window.c:916
 msgid ""
 "They point only to folders the administrator controls. Removed before it "
 "opened."
 msgstr ""
 
-#: src/gui/gaudit-window.c:915
+#: src/gui/gaudit-window.c:917
 msgid ""
 "Some point to places others than the administrator can change. Removed "
 "before it opened."
 msgstr ""
 
-#: src/gui/gaudit-window.c:923 src/gui/gaudit-window.c:925
+#: src/gui/gaudit-window.c:925 src/gui/gaudit-window.c:927
 #: src/gui/gaudit-report.c:553 src/gui/gaudit-report.c:555
 msgid "Recommendation"
 msgstr ""
 
-#: src/gui/gaudit-window.c:939
+#: src/gui/gaudit-window.c:941
 msgid "The program runs in a remote session"
 msgstr ""
 
-#: src/gui/gaudit-window.c:941
+#: src/gui/gaudit-window.c:943
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
 "gives no administrator rights, so checks and changes that need the password "
 "are not run."
 msgstr ""
 
-#: src/gui/gaudit-window.c:950
+#: src/gui/gaudit-window.c:952
 msgid "The program's self-check"
 msgstr ""
 
-#: src/gui/gaudit-window.c:982 src/gui/gaudit-window.c:1055
-#: src/gui/gaudit-window.c:1769 src/gui/gaudit-task-page.c:817
+#: src/gui/gaudit-window.c:984 src/gui/gaudit-window.c:1057
+#: src/gui/gaudit-window.c:1771 src/gui/gaudit-task-page.c:817
 msgid "Home"
 msgstr ""
 
@@ -380,137 +381,137 @@ msgstr ""
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:1000 src/gui/gaudit-window.c:1055
+#: src/gui/gaudit-window.c:1002 src/gui/gaudit-window.c:1057
 #, c-format
 msgid "%s › %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1039
+#: src/gui/gaudit-window.c:1041
 msgid "The parameters are set back"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1055 src/gui/gaudit-window.c:1122
-#: src/gui/gaudit-window.c:1141 src/gui/gaudit-task-page.c:808
+#: src/gui/gaudit-window.c:1057 src/gui/gaudit-window.c:1124
+#: src/gui/gaudit-window.c:1143 src/gui/gaudit-task-page.c:808
 msgid "Information"
 msgstr ""
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1124 src/gui/gaudit-window.c:1140
+#: src/gui/gaudit-window.c:1126 src/gui/gaudit-window.c:1142
 #, c-format
 msgid "About %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1129 src/gui/gaudit-window.c:1131
-#: src/gui/gaudit-window.c:1146 src/gui/gaudit-window.c:1148
+#: src/gui/gaudit-window.c:1131 src/gui/gaudit-window.c:1133
+#: src/gui/gaudit-window.c:1148 src/gui/gaudit-window.c:1150
 msgid "Menu for this page"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1159
+#: src/gui/gaudit-window.c:1161
 msgid "Check again"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1160
+#: src/gui/gaudit-window.c:1162
 msgid "Set the parameters back"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1161
+#: src/gui/gaudit-window.c:1163
 msgid "Collect again with the same settings"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1263 src/gui/gaudit-window.c:1310
+#: src/gui/gaudit-window.c:1265 src/gui/gaudit-window.c:1312
 msgid "Parameters"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1286 src/gui/gaudit-run-page.c:419
+#: src/gui/gaudit-window.c:1288 src/gui/gaudit-run-page.c:419
 #: src/gui/gaudit-run-page.c:454
 msgid "Report"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1286 src/gui/gaudit-run-page.c:420
+#: src/gui/gaudit-window.c:1288 src/gui/gaudit-run-page.c:420
 msgid "Simplified Report"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1476
+#: src/gui/gaudit-window.c:1478
 msgid "_Preferences"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1477
+#: src/gui/gaudit-window.c:1479
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1488
+#: src/gui/gaudit-window.c:1490
 msgid "Main Menu"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1537
+#: src/gui/gaudit-window.c:1539
 msgid "No administrator rights in a remote session"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1569 src/gui/gaudit-window.c:1571
+#: src/gui/gaudit-window.c:1571 src/gui/gaudit-window.c:1573
 msgid "Running as you. Switch to administrator"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1576 src/gui/gaudit-window.c:1578
+#: src/gui/gaudit-window.c:1578 src/gui/gaudit-window.c:1580
 msgid "Running with administrator rights"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1586
+#: src/gui/gaudit-window.c:1588
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
 "password."
 msgstr ""
 
-#: src/gui/gaudit-window.c:1592
+#: src/gui/gaudit-window.c:1594
 msgid "Drop Administrator Rights"
 msgstr ""
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1639 src/gui/gaudit-window.c:1759
-#: src/gui/gaudit-window.c:1785
+#: src/gui/gaudit-window.c:1641 src/gui/gaudit-window.c:1761
+#: src/gui/gaudit-window.c:1787
 msgid "Audit Center"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1671
+#: src/gui/gaudit-window.c:1673
 msgid "Stop the Check and Close?"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1672
+#: src/gui/gaudit-window.c:1674
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
 msgstr ""
 
-#: src/gui/gaudit-window.c:1673 src/gui/gaudit-task-page.c:364
+#: src/gui/gaudit-window.c:1675 src/gui/gaudit-task-page.c:364
 msgid "_Cancel"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1674
+#: src/gui/gaudit-window.c:1676
 msgid "_Stop and Close"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1769 src/gui/gaudit-task-page.c:818
+#: src/gui/gaudit-window.c:1771 src/gui/gaudit-task-page.c:818
 msgid "Overall status"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1944 src/gui/gaudit-window.c:1962
+#: src/gui/gaudit-window.c:1946 src/gui/gaudit-window.c:1964
 msgid "Not checked: no password was given, or it was stopped"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1945 src/gui/gaudit-window.c:1963
+#: src/gui/gaudit-window.c:1947 src/gui/gaudit-window.c:1965
 msgid "Not checked: the password was not accepted"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1946 src/gui/gaudit-window.c:1964
+#: src/gui/gaudit-window.c:1948 src/gui/gaudit-window.c:1966
 msgid "Another check is running. Try again when it has finished"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1947 src/gui/gaudit-window.c:1965
+#: src/gui/gaudit-window.c:1949 src/gui/gaudit-window.c:1967
 #: src/gui/gaudit-run-page.c:233
 msgid "The check could not be completed"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1961
+#: src/gui/gaudit-window.c:1963
 msgid "Not checked: it was stopped"
 msgstr ""
 
@@ -1024,6 +1025,47 @@ msgstr ""
 
 #: src/plugins/firewall/plugin.c:52
 msgid "Checking the firewall…"
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:14
+msgid "Shows what each Flatpak app may reach beyond its sandbox."
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:15
+msgid ""
+"A Flatpak app runs in a sandbox, a fence that keeps it from the rest of the "
+"computer unless it asks for more. Each app says what it needs: the whole "
+"home folder, every device, the way out of the sandbox altogether. This "
+"plugin reads what every installed app is allowed, including changes made "
+"with overrides, and whether its runtime still gets security updates.\n"
+"\n"
+"It reads only what is on this computer, and says who can reach what. It does "
+"not judge how well an app is made. It changes nothing."
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:22
+msgid ""
+"An app that may reach your whole home folder can read every file there, keys "
+"and passwords included. One that may leave its sandbox can do anything you "
+"can. Knowing which apps have that is the first step to deciding whether they "
+"should."
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:26
+msgid ""
+"The report lists every installed app with what it may reach. A way out of "
+"the sandbox, the whole computer, or a runtime that no longer gets updates is "
+"a warning; the whole home folder, X11 without Wayland, every device, a "
+"program downloaded from its vendor, or a publisher Flathub has not verified "
+"is a recommendation. Each leads to what can be done."
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:37
+msgid "See what each Flatpak app may reach"
+msgstr ""
+
+#: src/plugins/flatpak/plugin.c:43 src/plugins/flatpak/plugin.c:44
+msgid "Looking at the Flatpak apps…"
 msgstr ""
 
 #: src/plugins/updates/plugin.c:14

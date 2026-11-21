@@ -8,6 +8,7 @@ G_BEGIN_DECLS
 
 extern const GauditTaskInfo gaudit_plugin_firewall;
 extern const GauditTaskInfo gaudit_plugin_updates;
+extern const GauditTaskInfo gaudit_plugin_flatpak;
 extern const GauditTaskInfo gaudit_plugin_private_files;
 extern const GauditTaskInfo gaudit_plugin_shared_folder;
 extern const GauditTaskInfo gaudit_plugin_cloud;

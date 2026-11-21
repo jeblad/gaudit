@@ -13,6 +13,7 @@
 static const GauditTaskInfo *const tasks[] = {
     &gaudit_plugin_private_files,  /* first, as on Home */
     &gaudit_plugin_updates,
+    &gaudit_plugin_flatpak,
     &gaudit_plugin_firewall,
     &gaudit_plugin_shared_folder,
     &gaudit_plugin_cloud,

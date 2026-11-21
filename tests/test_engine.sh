@@ -37,6 +37,13 @@ for n in 1 2 3 4 5 6 7 8 9 10; do
         echo "firewall-$n: report differs:" >&2; diff "$data/firewall-$n.out" out.$$ >&2; status=1
     fi
 done
+for n in 1 2 3; do
+    if ! "$engine" report core.flatpak < "$data/flatpak-$n.in" > out.$$ 2>/dev/null; then
+        echo "flatpak-$n: no report" >&2; status=1
+    elif ! cmp -s out.$$ "$data/flatpak-$n.out"; then
+        echo "flatpak-$n: report differs:" >&2; diff "$data/flatpak-$n.out" out.$$ >&2; status=1
+    fi
+done
 for n in $(seq 1 18); do
     if ! "$engine" report core.shared-folder < "$data/shared-folder-$n.in" > out.$$ 2>/dev/null; then
         echo "shared-folder-$n: no report" >&2; status=1

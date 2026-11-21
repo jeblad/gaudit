@@ -1,0 +1,1 @@
+(report (verdict unknown) (title (msg "The Flatpak apps could not be looked at")) (description (msg "The library the program reads Flatpak with, libflatpak0, is not installed.")))

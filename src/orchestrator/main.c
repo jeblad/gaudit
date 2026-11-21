@@ -39,6 +39,7 @@
 #include "fix-mode.h"
 #include "secrets-mode.h"
 #include "firewall-mode.h"
+#include "flatpak-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -945,6 +946,8 @@ int main(int argc, char *argv[])
                                             (size_t)(argc - 3));
     if (argc >= 3 && strcmp(argv[1], "firewall") == 0)
         return gaudit_firewall_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "flatpak") == 0)
+        return gaudit_flatpak_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -966,6 +969,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

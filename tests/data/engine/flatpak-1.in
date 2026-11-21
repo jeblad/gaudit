@@ -7,4 +7,6 @@
   (fp-app (id "org.gnome.Calculator") (name "Calculator") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
   (fp-app (id "org.old.App") (name "Old App") (where "system") (eol 1) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 2) (deployed 1600000000) (offered 1))
   (fp-app (id "social.whalebird.WhalebirdDesktop") (name "Whalebird") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 2) (deployed 1700000000) (offered 0))
-  (fp-end (apps 5) (eol-apps 1) (eol-unused 0) (eol-pinned 0) (more 0))))
+  (fp-app (id "com.spotify.Client") (name "Spotify") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 1) (verified 0) (deployed 1763700000) (offered 1))
+  (fp-app (id "org.example.Editor") (name "Editor") (where "user") (eol 0) (home 2) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+  (fp-end (apps 7) (eol-apps 1) (eol-unused 0) (eol-pinned 0) (more 0))))

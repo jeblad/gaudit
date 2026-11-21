@@ -50,7 +50,11 @@ static AdwNavigationPage *reach_page(const gaudit_fp_app *a)
         { a->host == 0 && a->home > 0, "--nofilesystem=home",
           P_("This takes your home folder away from it, reading too; it then reaches only what you "
              "open with it.") },
-        { a->devall, "--nodevice=all", P_("It may use every device, cameras and microphones included.") },
+        { a->devall, "--nodevice=all",
+          P_("It may use every device: cameras, microphones and disc drives too. Flatpak has no "
+             "narrower permission for many of them, so an app that needs one device often gets them "
+             "all. Taking them away stops what it needed them for, such as reading discs; if it never "
+             "does that for you, you will not notice.") },
         { a->x11, "--nosocket=x11 --nosocket=fallback-x11",
           P_("It uses X11 without Wayland, which lets it see keys typed in other windows.") },
     };

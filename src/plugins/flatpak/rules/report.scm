@@ -57,8 +57,13 @@
 (define (reads? a key) (> (field a key) 0))
 (define (changes? a key) (= (field a key) 2))
 
-;; The reaches that make it a warning, and those that make it a recommendation.
-(define (serious? a) (or (on? a 'escape) (on? a 'bus) (changes? a 'host)))
+;; The reaches that make it a warning, and those that make it a recommendation;
+;; extra data and verification are facts on the row, nothing more.
+;; A warning (John, 2026-11-22): a way out of the sandbox, the whole bus,
+;; or files to change anywhere or in the whole home folder, where the files
+;; that start programs at login are (~/.bashrc, ~/.config/autostart), so a
+;; way out at the next login.
+(define (serious? a) (or (on? a 'escape) (on? a 'bus) (changes? a 'host) (changes? a 'home)))
 ;; No longer offered by its source: it gets no updates (John, 2026-11-22).
 (define (gone? a) (= (field a 'offered) 0))
 (define (minor? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
@@ -100,14 +105,12 @@
 (define (app-row entry)
   (let* ((n (car entry)) (a (cdr entry))
          (verdict (cond ((or (serious? a) (on? a 'eol) (gone? a)) 'warning)
-                        ((or (minor? a) (on? a 'extra) (= (field a 'verified) 0)) 'advice)
+                        ((minor? a) 'advice)
                         (else 'ok)))
          (fix (cond ((serious? a) 'reach)
                     ((gone? a) 'gone)
                     ((on? a 'eol) 'eol)
                     ((minor? a) 'reach)
-                    ((on? a 'extra) 'extra)
-                    ((= (field a 'verified) 0) 'unverified)
                     (else #f))))
     (apply row verdict (list 'text (field a 'name)) (join-msgs (facts a))
            (if fix (list (list 'fix fix (list 'item n))) '()))))
@@ -160,7 +163,7 @@
                        (msgn (N_ "{n} Flatpak app may reach beyond its sandbox"
                                  "{n} Flatpak apps may reach beyond their sandbox")
                              (length serious) (list 'n (length serious)))
-                       (msg (G_ "Out of the sandbox, the whole computer, or the session bus")))
+                       (msg (G_ "Out of the sandbox, the session bus, or files to change in the whole home folder or beyond")))
                  (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
                        (msg (G_ "Nothing needs attention")))))
        (list (list 'section (list 'title (msg (G_ "Apps")))

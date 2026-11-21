@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 00:08+0100\n"
+"POT-Creation-Date: 2026-11-22 00:41+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -88,7 +88,7 @@ msgid "Updates"
 msgstr "Oppdateringer"
 
 #: src/gui/gaudit-window.c:36 src/plugins/flatpak/plugin.c:13
-#: src/plugins/flatpak/plugin.c:39
+#: src/plugins/flatpak/plugin.c:40
 msgid "Flatpak"
 msgstr "Flatpak"
 
@@ -1136,7 +1136,15 @@ msgid ""
 "\n"
 "It reads only what is on this computer, and says who can reach what. It does "
 "not judge how well an app is made. It changes nothing."
-msgstr "En Flatpak-app kjører i en sandkasse, et gjerde som holder den unna resten av datamaskinen hvis den ikke ber om mer. Hver app sier hva den trenger: hele hjemmemappen, alle enheter, eller veien helt ut av sandkassen. Denne pluginen leser hva hver installert app har lov til, også endringer gjort med overstyringer, og om runtimen fortsatt får sikkerhetsoppdateringer.\n\nDen leser bare det som ligger på datamaskinen, og sier hvem som kan nå hva. Den vurderer ikke hvor godt en app er laget. Den endrer ingenting."
+msgstr ""
+"En Flatpak-app kjører i en sandkasse, et gjerde som holder den unna resten "
+"av datamaskinen hvis den ikke ber om mer. Hver app sier hva den trenger: "
+"hele hjemmemappen, alle enheter, eller veien helt ut av sandkassen. Denne "
+"pluginen leser hva hver installert app har lov til, også endringer gjort med "
+"overstyringer, og om runtimen fortsatt får sikkerhetsoppdateringer.\n"
+"\n"
+"Den leser bare det som ligger på datamaskinen, og sier hvem som kan nå hva. "
+"Den vurderer ikke hvor godt en app er laget. Den endrer ingenting."
 
 #: src/plugins/flatpak/plugin.c:22
 msgid ""
@@ -1144,22 +1152,27 @@ msgid ""
 "and passwords included. One that may leave its sandbox can do anything you "
 "can. Knowing which apps have that is the first step to deciding whether they "
 "should."
-msgstr "En app som kan nå hele hjemmemappen din, kan lese alle filene der, også nøkler og passord. En som kan forlate sandkassen, kan gjøre alt du kan. Å vite hvilke apper som har det, er første steg mot å avgjøre om de skal ha det."
+msgstr ""
+"En app som kan nå hele hjemmemappen din, kan lese alle filene der, også "
+"nøkler og passord. En som kan forlate sandkassen, kan gjøre alt du kan. Å "
+"vite hvilke apper som har det, er første steg mot å avgjøre om de skal ha "
+"det."
 
 #: src/plugins/flatpak/plugin.c:26
 msgid ""
 "The report lists every installed app with what it may reach. A way out of "
-"the sandbox, the whole computer, or a runtime that no longer gets updates is "
-"a warning; the whole home folder, X11 without Wayland, every device, a "
-"program downloaded from its vendor, or a publisher Flathub has not verified "
-"is a recommendation. Each leads to what can be done."
-msgstr "Rapporten viser hver installert app med det den kan nå. En vei ut av sandkassen, hele datamaskinen eller en runtime som ikke lenger får oppdateringer, er en advarsel; hele hjemmemappen, X11 uten Wayland, alle enheter, et program lastet ned fra leverandøren, eller en utgiver Flathub ikke har verifisert, er en anbefaling. Hver av dem leder til hva som kan gjøres."
+"the sandbox, files to change in the whole home folder or beyond, or an app "
+"that no longer gets updates is a warning; reading the whole home folder, X11 "
+"without Wayland or every device is a recommendation. A program downloaded "
+"from its vendor, and whether Flathub has verified who publishes it, are said "
+"as facts. Each problem leads to what can be done."
+msgstr "Rapporten viser hver installert app med det den kan nå. En vei ut av sandkassen, filer å endre i hele hjemmemappen eller utenfor den, eller en app som ikke lenger får oppdateringer, er en advarsel; å lese hele hjemmemappen, X11 uten Wayland eller alle enheter er en anbefaling. Et program lastet ned fra leverandøren, og om Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem leder til hva som kan gjøres."
 
-#: src/plugins/flatpak/plugin.c:37
+#: src/plugins/flatpak/plugin.c:38
 msgid "See what each Flatpak app may reach"
 msgstr "Se hva hver Flatpak-app kan nå"
 
-#: src/plugins/flatpak/plugin.c:43 src/plugins/flatpak/plugin.c:44
+#: src/plugins/flatpak/plugin.c:44 src/plugins/flatpak/plugin.c:45
 msgid "Looking at the Flatpak apps…"
 msgstr "Ser på Flatpak-appene …"
 

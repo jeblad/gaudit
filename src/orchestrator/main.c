@@ -135,6 +135,8 @@ static const struct {
     { "run pure-ftpd-lock", "pure-ftpd-lock\n", 5 * 60 * 1000L },
     { "run pure-ftpd-unlock", "pure-ftpd-unlock\n", 5 * 60 * 1000L },
     { "run ufw-allow-ssh",      NULL,                  5 * 60 * 1000L },
+    { "run service-lock",       NULL,                  5 * 60 * 1000L },
+    { "run service-unlock",     NULL,                  5 * 60 * 1000L },
     { "run ufw-allow-kdeconnect", NULL,                5 * 60 * 1000L },
     { "run ufw-allow-syncthing", NULL,                 5 * 60 * 1000L },
     { "run ufw-allow-gsconnect-tcp", NULL,             5 * 60 * 1000L },
@@ -155,7 +157,7 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_UFW_ENABLE, RUN_FIREWALLD_ENABLE, RUN_INSTALL_GUFW, RUN_INSTALL_FWCONFIG,
        RUN_MINIDLNA_LOCK, RUN_MINIDLNA_UNLOCK, RUN_NFS_LOCK, RUN_NFS_UNLOCK,
        RUN_VSFTPD_LOCK, RUN_VSFTPD_UNLOCK, RUN_PROFTPD_LOCK, RUN_PROFTPD_UNLOCK, RUN_PUREFTPD_LOCK,
-       RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_UFW_ALLOW_KDECONNECT,
+       RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_SERVICE_LOCK, RUN_SERVICE_UNLOCK, RUN_UFW_ALLOW_KDECONNECT,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
@@ -171,7 +173,7 @@ static int takes_args(int kind)
 {
     return kind == RUN_REINSTALL || kind == RUN_ADD_PPA || kind == RUN_VENDOR_VERIFY
            || kind == RUN_VENDOR_INSTALL
-           || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP);
+           || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP);  /* service-lock among them */
 }
 
 static int is_vendor_kind(int kind)

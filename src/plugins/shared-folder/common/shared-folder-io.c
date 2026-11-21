@@ -392,7 +392,9 @@ static int known_lock(const char *id)
 {
     return strcmp(id, "rygel") == 0 || strcmp(id, "webdav") == 0 || strcmp(id, "minidlna") == 0
            || strcmp(id, "nfs") == 0 || strcmp(id, "vsftpd") == 0 || strcmp(id, "proftpd") == 0
-           || strcmp(id, "pure-ftpd") == 0;
+           || strcmp(id, "pure-ftpd") == 0 || strcmp(id, "ksmbd") == 0 || strcmp(id, "rsync") == 0
+           || strcmp(id, "netatalk") == 0 || strcmp(id, "apache2") == 0 || strcmp(id, "nginx") == 0
+           || strcmp(id, "lighttpd") == 0;
 }
 
 int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len)
@@ -520,5 +522,41 @@ int gaudit_shared_parse_ftp(const char *line, gaudit_shared_ftp *out)
     f.tls = (int)e;
     if (out != NULL)
         *out = f;
+    return 0;
+}
+
+static int known_server(const char *id)
+{
+    static const char *const ids[] = { "ksmbd", "rsync", "netatalk", "apache2", "nginx", "lighttpd" };
+    for (size_t i = 0; i < sizeof ids / sizeof ids[0]; i++)
+        if (strcmp(id, ids[i]) == 0)
+            return 1;
+    return 0;
+}
+
+int gaudit_shared_format_server(const gaudit_shared_server *v, char *buf, size_t len)
+{
+    if (!known_server(v->id))
+        return -1;
+    return done(snprintf(buf, len, "(shared-server (id \"%s\") (on %d) (userdir %d))\n", v->id,
+                         v->on ? 1 : 0, v->userdir ? 1 : 0), len);
+}
+
+int gaudit_shared_parse_server(const char *line, gaudit_shared_server *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_server v = { 0 };
+    long long a, b;
+    const gaudit_sexpr_field f[] = {
+        { .key = "id", .text = v.id, .text_len = sizeof v.id },
+        { .key = "on", .value = &a, .max = 1 },
+        { .key = "userdir", .value = &b, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-server", f, 3) != 0 || !known_server(v.id))
+        return -1;
+    v.on = (int)a;
+    v.userdir = (int)b;
+    if (out != NULL)
+        *out = v;
     return 0;
 }

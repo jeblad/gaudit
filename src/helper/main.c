@@ -578,6 +578,12 @@ static const check_def pure_ftpd_lock_checks[] = {
 static const check_def pure_ftpd_unlock_checks[] = {
     { "pure-ftpd-unlock", { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
 };
+static const check_def service_lock_checks[] = {
+    { "service-lock",      { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
+static const check_def service_unlock_checks[] = {
+    { "service-unlock",    { .unconfined = 1 }, apt_exec, FIREWALL_TIMEOUT_MS, 0 },
+};
 static const check_def install_gufw_checks[] = {
     { "install-gufw",      { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -652,6 +658,8 @@ static const struct {
     { "minidlna-unlock", minidlna_unlock_checks, 1 },
     { "nfs-lock", nfs_lock_checks, 1 },
     { "nfs-unlock", nfs_unlock_checks, 1 },
+    { "service-lock", service_lock_checks, 1 },
+    { "service-unlock", service_unlock_checks, 1 },
     { "vsftpd-lock", vsftpd_lock_checks, 1 },
     { "vsftpd-unlock", vsftpd_unlock_checks, 1 },
     { "proftpd-lock", proftpd_lock_checks, 1 },
@@ -831,7 +839,8 @@ int main(int argc, char *argv[])
     int cmd = argc == 2 ? find_command(argv[1]) : -1;
     /* Commands with arguments come only through a session. */
     if (cmd >= 0 && (strncmp(argv[1], "vendor-", 7) == 0 || strcmp(argv[1], "reinstall") == 0
-                     || strcmp(argv[1], "add-ppa") == 0 || strncmp(argv[1], "ufw-allow-", 10) == 0))
+                     || strcmp(argv[1], "add-ppa") == 0 || strncmp(argv[1], "ufw-allow-", 10) == 0
+                     || strncmp(argv[1], "service-", 8) == 0))
         cmd = -1;
     int is_session = argc == 2 && strcmp(argv[1], "session") == 0;
     if (cmd < 0 && !is_session) {

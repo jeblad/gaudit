@@ -1082,6 +1082,12 @@ static const struct { const char *id, *unit, *program; } locks[GAUDIT_LOCK_COUNT
     { "vsftpd", "vsftpd.service", "/usr/sbin/vsftpd" },
     { "proftpd", "proftpd.service", "/usr/sbin/proftpd" },
     { "pure-ftpd", "pure-ftpd.service", "/usr/sbin/pure-ftpd" },
+    { "ksmbd", "ksmbd.service", "/usr/sbin/ksmbd.mountd" },
+    { "rsync", "rsync.service", "/usr/bin/rsync" },
+    { "netatalk", "netatalk.service", "/usr/sbin/netatalk" },
+    { "apache2", "apache2.service", "/usr/sbin/apache2" },
+    { "nginx", "nginx.service", "/usr/sbin/nginx" },
+    { "lighttpd", "lighttpd.service", "/usr/sbin/lighttpd" },
 };
 
 const char *gaudit_share_lock_id(int lock)
@@ -1466,6 +1472,33 @@ static void read_ftp(const gaudit_share_where *w, gaudit_share_services *out)
     }
 }
 
+/* The other servers: that they are there, start, and are not locked. */
+static void read_others(const gaudit_share_where *w, gaudit_share_services *out)
+{
+    for (int i = 0; i < 6; i++) {
+        int lock = GAUDIT_LOCK_KSMBD + i;
+        char q[300], p[1024];
+        snprintf(q, sizeof q, "/usr/lib/systemd/system/%s", locks[lock].unit);
+        out->other[i].installed = root_file(w, q);
+        if (!out->other[i].installed)
+            continue;
+        snprintf(q, sizeof q, "/etc/systemd/system/%s", locks[lock].unit);
+        under_etc(w, q, p, sizeof p);
+        out->locked[lock] = masked(p);
+        out->other[i].on = unit_on(w, lock);
+        if (lock == GAUDIT_LOCK_RSYNC && out->other[i].on) {
+            struct stat st;
+            under_etc(w, "/etc/rsyncd.conf", p, sizeof p);
+            out->other[i].on = stat(p, &st) == 0;  /* its unit's condition */
+        }
+        if (lock == GAUDIT_LOCK_APACHE) {
+            struct stat st;
+            under_etc(w, "/etc/apache2/mods-enabled/userdir.load", p, sizeof p);
+            out->other[i].userdir = lstat(p, &st) == 0;
+        }
+    }
+}
+
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out)
 {
     memset(out, 0, sizeof *out);
@@ -1485,6 +1518,7 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
     read_media(where, out);
     read_nfs(where, out);
     read_ftp(where, out);
+    read_others(where, out);
 }
 
 /* --- The language the folders are named in -------------------------------------- */

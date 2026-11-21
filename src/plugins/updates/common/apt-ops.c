@@ -54,6 +54,23 @@ static const char *const proftpd_lock_argv[] = { "/usr/bin/systemctl", "mask", "
 static const char *const proftpd_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "proftpd.service", NULL };
 static const char *const pureftpd_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "pure-ftpd.service", NULL };
 static const char *const pureftpd_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "pure-ftpd.service", NULL };
+/* Any of the servers below, locked until needed or unlocked: the unit is
+ * the argument, checked against this list on every side. */
+static const char *const service_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", NULL };
+static const char *const service_unlock_argv[] = { "/usr/bin/systemctl", "unmask", NULL };
+static const char *const lockable_units[] = {
+    "ksmbd.service", "rsync.service", "netatalk.service",
+    "apache2.service", "nginx.service", "lighttpd.service",
+};
+
+int gaudit_apt_lockable_unit(const char *unit)
+{
+    for (size_t i = 0; unit != NULL && i < sizeof lockable_units / sizeof lockable_units[0]; i++)
+        if (strcmp(unit, lockable_units[i]) == 0)
+            return 1;
+    return 0;
+}
+
 static const char *const ufw_enable_argv[] = { "/usr/sbin/ufw", "--force", "enable", NULL };
 static const char *const firewalld_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "firewalld.service", NULL,
@@ -84,6 +101,8 @@ static const gaudit_apt_op ops[] = {
     { "proftpd-unlock",     proftpd_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "pure-ftpd-lock",     pureftpd_lock_argv,  GAUDIT_APT_ARGS_NONE, NULL },
     { "pure-ftpd-unlock",   pureftpd_unlock_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "service-lock",       service_lock_argv,   GAUDIT_APT_ARGS_UNIT, NULL },
+    { "service-unlock",     service_unlock_argv, GAUDIT_APT_ARGS_UNIT, NULL },
     { "install-firewall-config", install_fwconfig_argv, GAUDIT_APT_ARGS_NONE, NULL },
 };
 
@@ -122,6 +141,8 @@ int gaudit_apt_op_args_ok(const gaudit_apt_op *op, const char *const *args, size
         return n_args == 1 && gaudit_apt_plain_ppa(args[0]);
     case GAUDIT_APT_ARGS_NET:
         return n_args == 1 && gaudit_lan_plain_net(args[0]);
+    case GAUDIT_APT_ARGS_UNIT:
+        return n_args == 1 && gaudit_apt_lockable_unit(args[0]);
     }
     return 0;
 }

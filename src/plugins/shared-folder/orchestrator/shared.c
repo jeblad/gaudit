@@ -186,13 +186,23 @@ int gaudit_shared_collect(const char *home, unsigned uid, const char *const *loc
     /* Each sharing service there, and whether it is locked. */
     const int there[GAUDIT_LOCK_COUNT] = { sv.rygel_installed, sv.gnome_installed, sv.minidlna_installed,
                                            sv.nfs_installed, sv.ftp[0].installed, sv.ftp[1].installed,
-                                           sv.ftp[2].installed };
+                                           sv.ftp[2].installed, sv.other[0].installed, sv.other[1].installed,
+                                           sv.other[2].installed, sv.other[3].installed, sv.other[4].installed,
+                                           sv.other[5].installed };
     for (int i = 0; i < GAUDIT_LOCK_COUNT; i++) {
         if (!there[i])
             continue;
         gaudit_shared_lock lk = { .locked = sv.locked[i] };
         snprintf(lk.id, sizeof lk.id, "%s", gaudit_share_lock_id(i));
         if (emit(out, gaudit_shared_format_lock(&lk, buf, sizeof buf), buf) != 0)
+            return 1;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (!sv.other[i].installed)
+            continue;
+        gaudit_shared_server srv = { .on = sv.other[i].on, .userdir = sv.other[i].userdir };
+        snprintf(srv.id, sizeof srv.id, "%s", gaudit_share_lock_id(GAUDIT_LOCK_KSMBD + i));
+        if (emit(out, gaudit_shared_format_server(&srv, buf, sizeof buf), buf) != 0)
             return 1;
     }
     for (int i = 0; i < 3; i++) {

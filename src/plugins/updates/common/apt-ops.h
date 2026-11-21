@@ -17,6 +17,7 @@ typedef enum {
     GAUDIT_APT_ARGS_PACKAGES,  /* one or more plain package names (reinstall) */
     GAUDIT_APT_ARGS_PPA,       /* exactly one "ppa:owner/name" (add-ppa) */
     GAUDIT_APT_ARGS_NET,       /* exactly one local network, "192.168.1.0/24" (the Firewall's) */
+    GAUDIT_APT_ARGS_UNIT,      /* exactly one unit from the fixed list (Shared Folder's locks) */
 } gaudit_apt_args;
 
 typedef struct {
@@ -49,3 +50,8 @@ int gaudit_apt_plain_package(const char *name);
  * name, each [a-z0-9][a-z0-9+.-]*, at most 64 characters, "/" between.
  * 1 yes, 0 no. */
 int gaudit_apt_plain_ppa(const char *ppa);
+
+/* A system unit Shared Folder may lock or unlock: one of a fixed list of
+ * servers that share files (ksmbd, rsync, netatalk, Apache, nginx,
+ * lighttpd). 1 yes, 0 no. */
+int gaudit_apt_lockable_unit(const char *unit);

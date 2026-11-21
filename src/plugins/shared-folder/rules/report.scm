@@ -20,6 +20,7 @@
 ;;                      (shared-lock (id "rygel"|"webdav"|"minidlna"|"nfs") (locked 0|1|2)) ...
 ;;                      (shared-nfs-server (on 0|1) (exports N))
 ;;                      (shared-ftp (id "...") (on 0|1) (anonymous A) (anon-write A) (local A) (tls A)) ...
+;;                      (shared-server (id "...") (on 0|1) (userdir 0|1)) ...
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
 ;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
@@ -346,6 +347,27 @@
            (apply row 'ok name (msg (G_ "Starts with the computer · logins need a password, sent encrypted"))
                   (lock-fix lock))))))
 
+;; --- Other servers (John, 2026-11-21): only that they are there and start --------
+
+(define (server-name id)
+  (cond ((equal? id "ksmbd") (msg (G_ "ksmbd, the kernel's SMB server")))
+        ((equal? id "rsync") (msg (G_ "rsync's server")))
+        ((equal? id "netatalk") (msg (G_ "Netatalk, sharing with Macs (AFP)")))
+        ((equal? id "apache2") (list 'text "Apache"))
+        (else (list 'text id))))
+
+(define (server-row entry lock)
+  (let* ((v (cdr entry)) (name (server-name (field v 'id))) (lr (locked-row lock name)))
+    (cond (lr lr)
+          ((= (field v 'on) 1)
+           (apply row 'warning name
+                  (if (= (field v 'userdir) 1)
+                      (msg (G_ "Starts with the computer · and serves every account's public_html folder to the network"))
+                      (msg (G_ "Starts with the computer · shares files on the network; how it is set up is not checked")))
+                  (lock-fix lock)))
+          (else (not-locked-row lock name
+                     (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended")))))))
+
 (define (home verdict title subtitle)
   (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
 
@@ -435,6 +457,8 @@
                        '()))
          (nfs-on (pair? nfs-open))
          (ftps (keep (lambda (e) (eq? (car (cdr e)) 'shared-ftp)) entries))
+         (servers (keep (lambda (e) (eq? (car (cdr e)) 'shared-server)) entries))
+         (servers-on (keep (lambda (e) (= (field (cdr e) 'on) 1)) servers))
          (ftp-open (keep (lambda (e) (and (= (field (cdr e) 'on) 1)
                                           (not (locked? (lock-of locks (field (cdr e) 'id))))
                                           (pair? (ftp-facts (cdr e)))))
@@ -459,7 +483,7 @@
                     (list 'description (msg (G_ "Nothing is known about the shared folder.")))))
         (append
          (list (list 'report
-                     (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open)
+                     (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open) (pair? servers-on)
                                               (> (+ n-services n-shared-secrets) 0)) 'warning)
                                           ((= (field config 'state) 3) 'unknown)
                                           (else 'ok)))
@@ -490,6 +514,12 @@
                                    "{n} shared folders can be opened without a password")
                                n-guest (list 'n n-guest))
                          (msg (G_ "Anyone on the local network can open them"))))
+             '())
+         (if (pair? servers-on)
+             (list (home 'warning
+                         (msgn (N_ "{n} other server shares files" "{n} other servers share files")
+                               (length servers-on) (list 'n (length servers-on)))
+                         (msg (G_ "They start with the computer; how they are set up is not checked"))))
              '())
          (if (pair? ftp-open)
              (list (home 'warning
@@ -558,6 +588,11 @@
              (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
                          (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
                    (media-rows media-entry services locks))
+             '())
+         (if (pair? servers)
+             (cons (list 'section (list 'title (msg (G_ "Other Servers")))
+                         (list 'description (msg (G_ "Servers that share files with other computers. The program checks only that they are there and start, not how they are set up."))))
+                   (map (lambda (e) (server-row e (lock-of locks (field (cdr e) 'id)))) servers))
              '())
          (if (pair? ftps)
              (cons (list 'section (list 'title (msg (G_ "FTP")))

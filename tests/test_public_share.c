@@ -473,6 +473,40 @@ int main(void)
         CHECK(!sv.ftp[0].on && sv.locked[GAUDIT_LOCK_VSFTPD] == 1);
     }
 
+    /* The other servers: rsync enabled but without its settings file does
+     * not start; Apache on with userdir. */
+    {
+        char op[1400], etc[1200];
+        snprintf(etc, sizeof etc, "%s/o", dir);
+        const char *omk[] = { "/o", "/o/usr", "/o/usr/lib", "/o/usr/lib/systemd", "/o/usr/lib/systemd/system",
+                              "/o/etc", "/o/etc/apache2", "/o/etc/apache2/mods-enabled", "/o/etc/systemd",
+                              "/o/etc/systemd/system", "/o/etc/systemd/system/multi-user.target.wants" };
+        for (size_t i = 0; i < sizeof omk / sizeof omk[0]; i++) {
+            snprintf(op, sizeof op, "%s%s", dir, omk[i]);
+            mkdir(op, 0755);
+        }
+        const char *files[] = { "/usr/lib/systemd/system/rsync.service", "/usr/lib/systemd/system/apache2.service",
+                                "/etc/systemd/system/multi-user.target.wants/rsync.service",
+                                "/etc/systemd/system/multi-user.target.wants/apache2.service",
+                                "/etc/apache2/mods-enabled/userdir.load" };
+        for (size_t i = 0; i < sizeof files / sizeof files[0]; i++) {
+            snprintf(op, sizeof op, "%s%s", etc, files[i]);
+            put(op, "", 0);
+        }
+        gaudit_share_where ow = { .home = dir, .smb_conf = "/nonexistent", .proc = "/nonexistent",
+                                  .dconf_user = "/nonexistent", .gnome_share = "/nonexistent", .etc = etc };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&ow, &sv);
+        int rsync = GAUDIT_LOCK_RSYNC - GAUDIT_LOCK_KSMBD, apache = GAUDIT_LOCK_APACHE - GAUDIT_LOCK_KSMBD;
+        CHECK(sv.other[rsync].installed && !sv.other[rsync].on);
+        CHECK(sv.other[apache].installed && sv.other[apache].on && sv.other[apache].userdir);
+        CHECK(!sv.other[0].installed);
+        snprintf(op, sizeof op, "%s/etc/rsyncd.conf", etc);
+        put(op, "[x]\n", 4);
+        gaudit_share_services_find(&ow, &sv);
+        CHECK(sv.other[rsync].on);
+    }
+
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

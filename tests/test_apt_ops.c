@@ -87,6 +87,10 @@ int main(void)
     CHECK(shown_is("minidlna-lock", NULL, 0, "sudo systemctl mask --now minidlna.service"));
     CHECK(shown_is("minidlna-unlock", NULL, 0, "sudo systemctl unmask minidlna.service"));
     CHECK(shown_is("nfs-lock", NULL, 0, "sudo systemctl mask --now nfs-server.service"));
+    const char *unit[] = { "apache2.service" }, *bad_unit[] = { "sshd.service" };
+    CHECK(shown_is("service-lock", unit, 1, "sudo systemctl mask --now apache2.service"));
+    CHECK(!gaudit_apt_op_args_ok(gaudit_apt_op_find("service-lock"), bad_unit, 1));
+    CHECK(!gaudit_apt_op_args_ok(gaudit_apt_op_find("service-unlock"), NULL, 0));
     CHECK(shown_is("install-gufw", NULL, 0,
                    "sudo apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
                    " install gufw"));

@@ -174,6 +174,8 @@ int gaudit_apt_arg_ok(const gaudit_apt_op *op, const char *arg)
         return gaudit_apt_package_ok(arg, "/var/lib/dpkg/info");
     if (op->args == GAUDIT_APT_ARGS_PPA)
         return gaudit_apt_ppa_ok(arg, "/etc/apt/sources.list.d");
+    if (op->args == GAUDIT_APT_ARGS_UNIT)
+        return gaudit_apt_lockable_unit(arg);
     if (op->args == GAUDIT_APT_ARGS_NET) {
         /* One of the networks this computer is on, as the helper itself
          * finds them now: never one of the caller's choosing. */

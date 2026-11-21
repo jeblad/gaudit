@@ -142,6 +142,12 @@ typedef enum {
     GAUDIT_LOCK_VSFTPD,        /* vsftpd.service, the system's */
     GAUDIT_LOCK_PROFTPD,       /* proftpd.service, the system's */
     GAUDIT_LOCK_PUREFTPD,      /* pure-ftpd (its init script, through systemd), the system's */
+    GAUDIT_LOCK_KSMBD,         /* the other servers (John, 2026-11-21): only that they are there and start */
+    GAUDIT_LOCK_RSYNC,
+    GAUDIT_LOCK_NETATALK,
+    GAUDIT_LOCK_APACHE,
+    GAUDIT_LOCK_NGINX,
+    GAUDIT_LOCK_LIGHTTPD,
     GAUDIT_LOCK_COUNT
 } gaudit_share_lock;
 
@@ -208,6 +214,14 @@ typedef struct {
     struct {
         int installed, on, anonymous, anon_write, local, tls;
     } ftp[3];
+    /* Other servers that share files, from GAUDIT_LOCK_KSMBD on: installed
+     * (the unit its package ships, in /usr/lib/systemd/system), on at
+     * start-up (enabled, not masked; rsync also needs /etc/rsyncd.conf), and
+     * for Apache whether userdir is on (every account's public_html). How
+     * each is set up is not read yet. */
+    struct {
+        int installed, on, userdir;
+    } other[6];
     int minidlna_installed, minidlna_on;
 } gaudit_share_services;
 

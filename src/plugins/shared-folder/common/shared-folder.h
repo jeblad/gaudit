@@ -18,6 +18,8 @@
  *   (shared-nfs-server (on 0|1) (exports N))           when the NFS server is installed
  *   (shared-ftp (id "vsftpd"|"proftpd"|"pure-ftpd") (on 0|1) (anonymous A) (anon-write A)
  *               (local A) (tls A))                     one per FTP server installed; A 0, 1, 2
+ *   (shared-server (id "ksmbd"|"rsync"|"netatalk"|"apache2"|"nginx"|"lighttpd") (on 0|1) (userdir 0|1))
+ *                                                     one per other server installed
  *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
  *               (krb 0|1))                             one per export
  *   (shared-locked (result "done"|"failed"|"refused"))  after "shared lock|unlock rygel|webdav"
@@ -152,6 +154,14 @@ typedef struct {
     int on, anonymous, anon_write, local, tls;
 } gaudit_shared_ftp;
 
+/* Another server that shares files: only that it is there and starts. */
+typedef struct {
+    char id[16];
+    int on, userdir;
+} gaudit_shared_server;
+
+int gaudit_shared_format_server(const gaudit_shared_server *s, char *buf, size_t len);
+int gaudit_shared_parse_server(const char *line, gaudit_shared_server *out);
 int gaudit_shared_format_ftp(const gaudit_shared_ftp *f, char *buf, size_t len);
 int gaudit_shared_parse_ftp(const char *line, gaudit_shared_ftp *out);
 int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len);

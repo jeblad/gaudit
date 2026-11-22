@@ -11,6 +11,7 @@
 add_subdirectory(firewall)
 add_subdirectory(flatpak)
 add_subdirectory(snap)
+add_subdirectory(file-sharing)
 add_subdirectory(updates)
 add_subdirectory(private-files)
 add_subdirectory(shared-folder)

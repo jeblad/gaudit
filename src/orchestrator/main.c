@@ -41,6 +41,7 @@
 #include "firewall-mode.h"
 #include "flatpak-mode.h"
 #include "snap-mode.h"
+#include "p2p-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -964,6 +965,8 @@ int main(int argc, char *argv[])
         return gaudit_flatpak_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "snap") == 0)
         return gaudit_snap_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "p2p") == 0)
+        return gaudit_p2p_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -985,6 +988,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

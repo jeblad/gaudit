@@ -45,6 +45,13 @@ for n in 1 2 3 4 5 6; do
     fi
 done
 for n in 1 2; do
+    if ! "$engine" report core.file-sharing < "$data/file-sharing-$n.in" > out.$$ 2>/dev/null; then
+        echo "file-sharing-$n: no report" >&2; status=1
+    elif ! cmp -s out.$$ "$data/file-sharing-$n.out"; then
+        echo "file-sharing-$n: report differs:" >&2; diff "$data/file-sharing-$n.out" out.$$ >&2; status=1
+    fi
+done
+for n in 1 2; do
     if ! "$engine" report core.snap < "$data/snap-$n.in" > out.$$ 2>/dev/null; then
         echo "snap-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/snap-$n.out"; then

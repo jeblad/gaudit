@@ -1,0 +1,4 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fs-end (clients 0) (shares 0) (more 0))))

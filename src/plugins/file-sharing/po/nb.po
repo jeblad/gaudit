@@ -1,0 +1,444 @@
+# Norwegian Bokmål translation for gaudit-file-sharing.
+# This file is distributed under the same license as the gaudit package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gaudit-file-sharing\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-22 22:36+0100\n"
+"PO-Revision-Date: 2026-11-22 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: Norwegian Bokmål\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:40
+msgid ""
+"In qBittorrent, Tools › Options › Web UI: switch the Web UI off, or set its "
+"address to 127.0.0.1 so only this computer reaches it, and give it a "
+"password of your own."
+msgstr "I qBittorrent, Verktøy › Innstillinger › Web UI: slå Web UI av, eller sett adressen til 127.0.0.1 så bare denne datamaskinen når den, og gi den et eget passord."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:43
+msgid ""
+"In its Web UI, Options › Web UI: set the address to 127.0.0.1 so only this "
+"computer reaches it, and give it a password of your own; without one, it "
+"makes a new temporary password at each start."
+msgstr "I Web UI, Innstillinger › Web UI: sett adressen til 127.0.0.1 så bare denne datamaskinen når den, og gi den et eget passord; uten det lager den et nytt midlertidig passord ved hver start."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:47
+msgid ""
+"In Transmission, Edit › Preferences › Remote: switch remote access off, or "
+"allow only 127.0.0.1, and require a user name and password."
+msgstr "I Transmission, Rediger › Innstillinger › Fjernstyring: slå fjernstyring av, eller tillat bare 127.0.0.1, og krev brukernavn og passord."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:50
+msgid ""
+"In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on rpc-"
+"authentication-required, with the daemon stopped: it writes the file again "
+"when it stops, and a change made while it runs is lost."
+msgstr "I settings.json, sett rpc-whitelist til 127.0.0.1 og slå på rpc-authentication-required, med tjenesten stoppet: den skriver filen på nytt når den stopper, og en endring gjort mens den kjører, går tapt."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:54
+msgid "In Deluge, Preferences › Daemon: switch Allow Remote Connections off."
+msgstr "I Deluge, Innstillinger › Daemon: slå av Allow Remote Connections."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:56
+msgid ""
+"In Deluge's web page, Preferences › Interface: change the password. Its "
+"default, deluge, is in its own documentation for anyone to read. Or set "
+"interface to 127.0.0.1 in ~/.config/deluge/web.conf, with it stopped, so "
+"only this computer reaches it."
+msgstr "På Deluges nettside, Innstillinger › Interface: bytt passordet. Standardpassordet, deluge, står i dokumentasjonen for alle å lese. Eller sett interface til 127.0.0.1 i ~/.config/deluge/web.conf, med den stoppet, så bare denne datamaskinen når den."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:59
+msgid ""
+"In the program's own settings, keep control to this computer only, and give "
+"it a password."
+msgstr "I programmets egne innstillinger: hold styringen til bare denne datamaskinen, og gi den et passord."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:67
+#, c-format
+msgid ""
+"%s can be controlled from the network, and its web page has the default "
+"password."
+msgstr "%s kan styres fra nettet, og nettsiden har standardpassordet."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:69
+#, c-format
+msgid "%s can be controlled from the network by anyone, without a password."
+msgstr "%s kan styres fra nettet av hvem som helst, uten passord."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:70
+#, c-format
+msgid ""
+"%s can be controlled from the network, with a password that is sent "
+"unencrypted."
+msgstr "%s kan styres fra nettet, med et passord som sendes ukryptert."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:72
+msgid "Control From the Network"
+msgstr "Styring fra nettet"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:73
+msgid ""
+"Whoever controls it can make it fetch anything, and see and fetch what it "
+"has downloaded. Kept to this computer, it is controlled from here only."
+msgstr "Den som styrer den, kan få den til å hente hva som helst, og se og hente det den har lastet ned. Holdt til denne datamaskinen, styres den bare herfra."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:82
+#, c-format
+msgid ""
+"%s opens its port in the router by itself (UPnP or NAT-PMP), so strangers on "
+"the internet can connect to it."
+msgstr "%s åpner porten sin i ruteren selv (UPnP eller NAT-PMP), så fremmede på internett kan koble seg til den."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:86
+msgid "A Port Opened in the Router"
+msgstr "En port åpnet i ruteren"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:87
+msgid ""
+"That is how such programs find each other, and it is common. Switching it "
+"off in the program's network settings (Use UPnP / NAT-PMP port forwarding) "
+"keeps the router closed: downloads still work, often more slowly, and a port "
+"you open in the router yourself is a choice you make there."
+msgstr "Slik finner slike programmer hverandre, og det er vanlig. Slår du det av i programmets nettverksinnstillinger (UPnP / NAT-PMP-portvideresending), holdes ruteren lukket: nedlastinger virker fortsatt, ofte saktere, og en port du åpner i ruteren selv, er et valg du tar der."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:90
+msgid ""
+"The router decides whether it lets a program open ports; many do by default."
+msgstr "Ruteren avgjør om den lar et program åpne porter; mange gjør det som standard."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:98
+#, c-format
+msgid "%s is shared by %s with everyone on its network."
+msgstr "%s deles av %s med alle på nettverket dens."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:100
+msgid "A Folder Chosen to Share"
+msgstr "En mappe valgt for deling"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:101
+msgid ""
+"Everyone there can browse it and fetch what is in it, also what is put there "
+"later. Check that it holds only what you mean to share; in Nicotine+, "
+"Preferences › Shares lists what is shared, and whether only friends you have "
+"added may see it."
+msgstr "Alle der kan bla i den og hente det som ligger i den, også det som legges der senere. Sjekk at den bare har det du mener å dele; i Nicotine+ viser Innstillinger › Delinger hva som deles, og om bare venner du har lagt til, kan se det."
+
+#. Translators: %s is a program, e.g. "cloudflared".
+#: src/plugins/file-sharing/gaudit-file-sharing.c:111
+#, c-format
+msgid ""
+"%s is a service of the system's, started with the computer, that makes a "
+"service here reachable from the internet."
+msgstr "%s er en tjeneste i systemet, startet med datamaskinen, som gjør en tjeneste her nåbar fra internett."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:113
+#, c-format
+msgid ""
+"%s runs now, and makes a service on this computer reachable from the "
+"internet."
+msgstr "%s kjører nå, og gjør en tjeneste på denne datamaskinen nåbar fra internett."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:118
+msgid "A Tunnel to the Internet"
+msgstr "En tunnel til internett"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:119
+msgid "If it is not meant, this stops it and keeps it from starting again."
+msgstr "Er det ikke meningen, stopper dette den og hindrer at den starter igjen."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:120
+msgid ""
+"If it is not meant, stop it where it was started (Ctrl-C), or end the "
+"program. A tunnel goes past the router and its firewall, so what it reaches "
+"can be reached by anyone who knows its address."
+msgstr "Er det ikke meningen, så stopp den der den ble startet (Ctrl-C), eller avslutt programmet. En tunnel går forbi ruteren og brannmuren dens, så det den når, kan nås av alle som kjenner adressen."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:123
+msgid ""
+"A tunnel is often set up on purpose, to show something to someone; then stop "
+"it when you are done."
+msgstr "En tunnel settes ofte opp med vilje, for å vise noe til noen; stopp den da når du er ferdig."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:131
+#, c-format
+msgid ""
+"%s looks like a secret, and lies in what %s shares with strangers on the "
+"internet."
+msgstr "%s ser ut som en hemmelighet, og ligger i det %s deler med fremmede på internett."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:134
+msgid "A Secret in What Is Shared"
+msgstr "En hemmelighet i det som deles"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:135
+msgid ""
+"Move it to a folder of your own, in the file manager. Whether someone "
+"fetched it cannot be seen from here, so replacing it, a new key or a changed "
+"password, is the way to be sure."
+msgstr "Flytt den til en mappe av dine egne, i filbehandleren. Om noen har hentet den, kan ikke ses herfra, så å erstatte den, en ny nøkkel eller et endret passord, er måten å være sikker på."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:145
+#, c-format
+msgid ""
+"%s starts at login, so it listens on the local network all the time, not "
+"only when you send."
+msgstr "%s starter ved innlogging, så den lytter på lokalnettet hele tiden, ikke bare når du sender."
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:147
+msgid "Always Listening"
+msgstr "Lytter hele tiden"
+
+#: src/plugins/file-sharing/gaudit-file-sharing.c:148
+msgid ""
+"Started when you want to send or receive, it listens only then. Switch off "
+"starting at login in its own settings, or in Startup Applications, and check "
+"whether it accepts files without asking."
+msgstr "Startet når du vil sende eller ta imot, lytter den bare da. Slå av start ved innlogging i dens egne innstillinger, eller i Oppstartsprogrammer, og sjekk om den tar imot filer uten å spørre."
+
+#: src/plugins/file-sharing/rules/report.scm:92
+msgid "Running now"
+msgstr "Kjører nå"
+
+#: src/plugins/file-sharing/rules/report.scm:92
+#: src/plugins/file-sharing/rules/report.scm:165
+msgid "running now"
+msgstr "kjører nå"
+
+#: src/plugins/file-sharing/rules/report.scm:95
+msgid "Starts at login"
+msgstr "Starter ved innlogging"
+
+#: src/plugins/file-sharing/rules/report.scm:95
+msgid "starts at login"
+msgstr "starter ved innlogging"
+
+#: src/plugins/file-sharing/rules/report.scm:98
+msgid "Installed, not running"
+msgstr "Installert, kjører ikke"
+
+#: src/plugins/file-sharing/rules/report.scm:98
+msgid "installed, not running"
+msgstr "installert, kjører ikke"
+
+#: src/plugins/file-sharing/rules/report.scm:101
+msgid "Its web page has the default password, which everyone can look up"
+msgstr "Nettsiden har standardpassordet, som alle kan slå opp"
+
+#: src/plugins/file-sharing/rules/report.scm:102
+msgid "its web page has the default password, which everyone can look up"
+msgstr "nettsiden har standardpassordet, som alle kan slå opp"
+
+#: src/plugins/file-sharing/rules/report.scm:104
+msgid "Anyone on the network can control it, without a password"
+msgstr "Hvem som helst på nettet kan styre den, uten passord"
+
+#: src/plugins/file-sharing/rules/report.scm:105
+msgid "anyone on the network can control it, without a password"
+msgstr "hvem som helst på nettet kan styre den, uten passord"
+
+#: src/plugins/file-sharing/rules/report.scm:107
+msgid "Can be controlled from the network, with a password sent unencrypted"
+msgstr "Kan styres fra nettet, med et passord som sendes ukryptert"
+
+#: src/plugins/file-sharing/rules/report.scm:108
+msgid "can be controlled from the network, with a password sent unencrypted"
+msgstr "kan styres fra nettet, med et passord som sendes ukryptert"
+
+#: src/plugins/file-sharing/rules/report.scm:111
+msgid ""
+"Opens its port in the router by itself, so it can be reached from the "
+"internet"
+msgstr "Åpner porten sin i ruteren selv, så den kan nås fra internett"
+
+#: src/plugins/file-sharing/rules/report.scm:112
+msgid ""
+"opens its port in the router by itself, so it can be reached from the "
+"internet"
+msgstr "åpner porten sin i ruteren selv, så den kan nås fra internett"
+
+#: src/plugins/file-sharing/rules/report.scm:115
+msgid "Shares what it has downloaded, from {folder}, while it seeds"
+msgstr "Deler det den har lastet ned, fra {folder}, mens den deler videre"
+
+#: src/plugins/file-sharing/rules/report.scm:116
+msgid "shares what it has downloaded, from {folder}, while it seeds"
+msgstr "deler det den har lastet ned, fra {folder}, mens den deler videre"
+
+#: src/plugins/file-sharing/rules/report.scm:119
+msgid "Its settings could not be read"
+msgstr "Innstillingene kunne ikke leses"
+
+#: src/plugins/file-sharing/rules/report.scm:119
+msgid "its settings could not be read"
+msgstr "innstillingene kunne ikke leses"
+
+#: src/plugins/file-sharing/rules/report.scm:121
+msgid "Its settings are not read"
+msgstr "Innstillingene leses ikke"
+
+#: src/plugins/file-sharing/rules/report.scm:121
+msgid "its settings are not read"
+msgstr "innstillingene leses ikke"
+
+#: src/plugins/file-sharing/rules/report.scm:127
+#: src/plugins/file-sharing/rules/report.scm:131
+#: src/plugins/file-sharing/rules/report.scm:161
+#: src/plugins/file-sharing/rules/report.scm:165
+msgid "{a} · {b}"
+msgstr "{a} · {b}"
+
+#: src/plugins/file-sharing/rules/report.scm:148
+msgid "Shared by {client} with everyone on its network"
+msgstr "Delt av {client} med alle på nettverket dens"
+
+#: src/plugins/file-sharing/rules/report.scm:154
+#: src/plugins/file-sharing/rules/report.scm:155
+#: src/plugins/file-sharing/rules/report.scm:156
+msgid "Sends a file once, with a code you pass on"
+msgstr "Sender en fil én gang, med en kode du gir videre"
+
+#: src/plugins/file-sharing/rules/report.scm:157
+msgid "Shares over Tor while you share, then stops"
+msgstr "Deler over Tor mens du deler, og stopper så"
+
+#: src/plugins/file-sharing/rules/report.scm:158
+msgid "Sends files on the local network while it runs"
+msgstr "Sender filer på lokalnettet mens den kjører"
+
+#: src/plugins/file-sharing/rules/report.scm:161
+msgid "starts at login, so it listens all the time"
+msgstr "starter ved innlogging, så den lytter hele tiden"
+
+#: src/plugins/file-sharing/rules/report.scm:172
+msgid ""
+"A service of the system's, started with the computer, makes something here "
+"reachable from the internet"
+msgstr "En tjeneste i systemet, startet med datamaskinen, gjør noe her nåbart fra internett"
+
+#: src/plugins/file-sharing/rules/report.scm:173
+msgid ""
+"Running now, it makes something on this computer reachable from the internet"
+msgstr "Kjører nå, og gjør noe på denne datamaskinen nåbart fra internett"
+
+#: src/plugins/file-sharing/rules/report.scm:179
+msgid "Looks like a secret, in what {client} shares"
+msgstr "Ser ut som en hemmelighet, i det {client} deler"
+
+#: src/plugins/file-sharing/rules/report.scm:195
+msgid "{n} thing needs attention"
+msgid_plural "{n} things need attention"
+msgstr[0] "{n} ting trenger oppmerksomhet"
+msgstr[1] "{n} ting trenger oppmerksomhet"
+
+#: src/plugins/file-sharing/rules/report.scm:197
+#: src/plugins/file-sharing/rules/report.scm:203
+msgid "No file sharing programs found"
+msgstr "Fant ingen fildelingsprogrammer"
+
+#: src/plugins/file-sharing/rules/report.scm:198
+#: src/plugins/file-sharing/rules/report.scm:204
+msgid "No file sharing program can be controlled by others"
+msgstr "Ingen fildelingsprogrammer kan styres av andre"
+
+#: src/plugins/file-sharing/rules/report.scm:199
+msgid ""
+"Programs that share files straight with others on the internet for as long "
+"as they run, and what makes something on this computer reachable from there."
+msgstr "Programmer som deler filer direkte med andre på internett så lenge de kjører, og det som gjør noe på denne datamaskinen nåbart derfra."
+
+#: src/plugins/file-sharing/rules/report.scm:205
+msgid "Nothing needs attention"
+msgstr "Ingenting trenger oppmerksomhet"
+
+#: src/plugins/file-sharing/rules/report.scm:209
+msgid "{n} file sharing program can be controlled by others"
+msgid_plural "{n} file sharing programs can be controlled by others"
+msgstr[0] "{n} fildelingsprogram kan styres av andre"
+msgstr[1] "{n} fildelingsprogrammer kan styres av andre"
+
+#: src/plugins/file-sharing/rules/report.scm:212
+msgid "Without a password, or with one everyone can look up"
+msgstr "Uten passord, eller med et som alle kan slå opp"
+
+#: src/plugins/file-sharing/rules/report.scm:216
+msgid "{n} tunnel reaches this computer from the internet"
+msgid_plural "{n} tunnels reach this computer from the internet"
+msgstr[0] "{n} tunnel når denne datamaskinen fra internett"
+msgstr[1] "{n} tunneler når denne datamaskinen fra internett"
+
+#: src/plugins/file-sharing/rules/report.scm:219
+msgid "Something here can be reached past the router"
+msgstr "Noe her kan nås forbi ruteren"
+
+#: src/plugins/file-sharing/rules/report.scm:223
+msgid "{n} secret lies in what is shared"
+msgid_plural "{n} secrets lie in what is shared"
+msgstr[0] "{n} hemmelighet ligger i det som deles"
+msgstr[1] "{n} hemmeligheter ligger i det som deles"
+
+#: src/plugins/file-sharing/rules/report.scm:225
+msgid "Strangers on the internet may fetch it"
+msgstr "Fremmede på internett kan hente den"
+
+#: src/plugins/file-sharing/rules/report.scm:227
+msgid ""
+"The program looks for programs it knows, where they keep their settings. One "
+"it does not know, or one set up in an unusual way, is not found."
+msgstr "Programmet ser etter programmer det kjenner, der de har innstillingene sine. Et det ikke kjenner, eller et som er satt opp på en uvanlig måte, blir ikke funnet."
+
+#: src/plugins/file-sharing/rules/report.scm:229
+msgid "Programs That Share"
+msgstr "Programmer som deler"
+
+#: src/plugins/file-sharing/rules/report.scm:230
+msgid ""
+"They share with strangers on the internet for as long as they run, and many "
+"start at login."
+msgstr "De deler med fremmede på internett så lenge de kjører, og mange starter ved innlogging."
+
+#: src/plugins/file-sharing/rules/report.scm:234
+msgid "Folders Chosen to Share"
+msgstr "Mapper valgt for deling"
+
+#: src/plugins/file-sharing/rules/report.scm:235
+msgid ""
+"Everyone on the program's network can browse these folders and fetch what is "
+"in them."
+msgstr "Alle på programmets nettverk kan bla i disse mappene og hente det som ligger i dem."
+
+#: src/plugins/file-sharing/rules/report.scm:239
+msgid "Secrets in What Is Shared"
+msgstr "Hemmeligheter i det som deles"
+
+#: src/plugins/file-sharing/rules/report.scm:240
+msgid ""
+"Files that look like keys or stored logins, in a folder a program shares."
+msgstr "Filer som ser ut som nøkler eller lagrede innlogginger, i en mappe et program deler."
+
+#: src/plugins/file-sharing/rules/report.scm:244
+msgid "Tunnels"
+msgstr "Tunneler"
+
+#: src/plugins/file-sharing/rules/report.scm:245
+msgid ""
+"A tunnel makes a service on this computer reachable from the internet, past "
+"the router and its firewall."
+msgstr "En tunnel gjør en tjeneste på denne datamaskinen nåbar fra internett, forbi ruteren og brannmuren dens."
+
+#: src/plugins/file-sharing/rules/report.scm:249
+msgid "For Single Transfers"
+msgstr "For enkeltoverføringer"
+
+#: src/plugins/file-sharing/rules/report.scm:250
+msgid ""
+"Tools that send a file now and then. Once a transfer is done, they share "
+"nothing, unless they keep running."
+
+msgstr "Verktøy som sender en fil nå og da. Når en overføring er ferdig, deler de ingenting, med mindre de fortsetter å kjøre."

@@ -11,6 +11,7 @@ add_library(gaudit_backend STATIC
   snap-runner.c
   xdg-public-names.c
   public-share.c
+  file-sharing.c
   dconf-read.c
   cloud-folders.c
   debian/pkg-debian.c

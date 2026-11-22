@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 22:15+0100\n"
+"POT-Creation-Date: 2026-11-22 22:38+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -92,7 +92,8 @@ msgstr "Oppdateringer"
 msgid "Flatpak"
 msgstr "Flatpak"
 
-#: src/gui/gaudit-window.c:37
+#: src/gui/gaudit-window.c:37 src/plugins/snap/plugin.c:13
+#: src/plugins/snap/plugin.c:44
 msgid "Snap"
 msgstr "Snap"
 
@@ -1192,6 +1193,105 @@ msgstr "Se hva hver Flatpak-app kan nå"
 msgid "Looking at the Flatpak apps…"
 msgstr "Ser på Flatpak-appene …"
 
+#: src/plugins/snap/plugin.c:14
+msgid "Shows what each snap may reach beyond its sandbox."
+msgstr "Viser hva hver snap kan nå utenfor sandkassen sin."
+
+#: src/plugins/snap/plugin.c:15
+msgid ""
+"A snap runs in a sandbox, a fence that keeps it from the rest of the "
+"computer, and reaches more only through interfaces that are connected: your "
+"files, your keys, the camera, the way out of the sandbox altogether. Some "
+"snaps have no sandbox at all. This plugin reads which interfaces every "
+"installed snap has connected, whether the store has verified who publishes "
+"it, and whether it is kept up to date.\n"
+"\n"
+"It reads only what is on this computer, from snapd, and says who can reach "
+"what. It does not judge how well a snap is made. It changes nothing unless "
+"you ask it to."
+msgstr "En snap kjører i en sandkasse, et gjerde som holder den unna resten av datamaskinen, og når mer bare gjennom interfaces som er koblet til: filene dine, nøklene dine, kameraet, veien helt ut av sandkassen. Noen snaps har ingen sandkasse i det hele tatt. Denne pluginen leser hvilke interfaces hver installert snap har koblet til, om butikken har verifisert hvem som gir den ut, og om den holdes oppdatert.\n\nDen leser bare det som ligger på datamaskinen, fra snapd, og sier hvem som kan nå hva. Den vurderer ikke hvor godt en snap er laget. Den endrer ingenting med mindre du ber om det."
+
+#: src/plugins/snap/plugin.c:24
+msgid ""
+"A snap that may read your SSH keys, or leave its sandbox, can do so as you "
+"if it is taken over. Knowing which snaps have that is the first step to "
+"deciding whether they should."
+msgstr "En snap som kan lese SSH-nøklene dine, eller forlate sandkassen, kan gjøre det som deg hvis den blir tatt over. Å vite hvilke snaps som har det, er første steg mot å avgjøre om de skal ha det."
+
+#: src/plugins/snap/plugin.c:28
+msgid ""
+"The report lists every installed snap with what it may reach. No sandbox, "
+"developer mode, an interface out of the sandbox, a snap installed from a "
+"file or held from updates without end is a warning. Wide access (your files, "
+"keys, X11, cameras and microphones, the network's or the firewall's "
+"settings) is a warning when the store has not verified who publishes the "
+"snap, since someone other than the developer is then one more who can change "
+"what runs, and a recommendation when it has. Each problem leads to what can "
+"be done."
+msgstr "Rapporten viser hver installert snap med det den kan nå. Ingen sandkasse, utviklermodus, et interface ut av sandkassen, en snap installert fra en fil eller holdt igjen fra oppdateringer på ubestemt tid, er en advarsel. Bred tilgang (filene dine, nøkler, X11, kameraer og mikrofoner, nettverkets eller brannmurens innstillinger) er en advarsel når butikken ikke har verifisert hvem som gir ut snapen, siden noen andre enn utvikleren da er én til som kan endre det som kjører, og en anbefaling når den har det. Hvert problem leder til hva som kan gjøres."
+
+#: src/plugins/snap/plugin.c:42
+msgid "See what each snap may reach"
+msgstr "Se hva hver snap kan nå"
+
+#: src/plugins/snap/plugin.c:48 src/plugins/snap/plugin.c:49
+msgid "Looking at the snaps…"
+msgstr "Ser på snapene …"
+
+#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:43
+msgid "File Sharing"
+msgstr "Fildeling"
+
+#: src/plugins/file-sharing/plugin.c:14
+msgid ""
+"Finds programs that share files with strangers on the internet, and who can "
+"control them."
+msgstr "Finner programmer som deler filer med fremmede på internett, og hvem som kan styre dem."
+
+#: src/plugins/file-sharing/plugin.c:15
+msgid ""
+"File Sharing is about standing sharing straight with others on the internet, "
+"peer to peer, with no service in between: programs such as qBittorrent, "
+"Transmission, Deluge and Nicotine+, which share for as long as they run, and "
+"often start at login. Tools for a single transfer, such as Warp or "
+"LocalSend, are listed apart: they share nothing once the transfer is done.\n"
+"\n"
+"For each program it says whether it runs and starts at login, whether it "
+"opens a port in the router by itself, who can control it from the network, "
+"and what it shares. It also finds tunnels that make something on this "
+"computer reachable from the internet. It reads their settings and what runs, "
+"and changes nothing. It never looks at what is downloaded or shared, only "
+"where."
+msgstr "Fildeling handler om deling som står på hele tiden, direkte med andre på internett, fra maskin til maskin, uten en tjeneste imellom: programmer som qBittorrent, Transmission, Deluge og Nicotine+, som deler så lenge de kjører, og ofte starter ved innlogging. Verktøy for én overføring, som Warp eller LocalSend, vises for seg: de deler ingenting når overføringen er ferdig.\n\nFor hvert program sier den om det kjører og starter ved innlogging, om det åpner en port i ruteren selv, hvem som kan styre det fra nettet, og hva det deler. Den finner også tunneler som gjør noe på denne datamaskinen nåbart fra internett. Den leser innstillingene deres og hva som kjører, og endrer ingenting. Den ser aldri på hva som lastes ned eller deles, bare hvor."
+
+#: src/plugins/file-sharing/plugin.c:25
+msgid ""
+"A program that shares with strangers is reachable by them, and one that can "
+"be controlled from the network without a password can be made to do anything "
+"it can. Knowing which run, and how they are set up, is the first step to "
+"deciding whether that is what you want."
+msgstr "Et program som deler med fremmede, kan nås av dem, og et som kan styres fra nettet uten passord, kan fås til å gjøre alt det kan. Å vite hvilke som kjører, og hvordan de er satt opp, er første steg mot å avgjøre om det er det du vil."
+
+#: src/plugins/file-sharing/plugin.c:29
+msgid ""
+"The report lists the programs found and how each is set up. Control from the "
+"network without a password, or with one everyone can look up, a tunnel to "
+"the internet, and a secret in what is shared are warnings. Control with a "
+"password, a port opened in the router by the program, and folders chosen to "
+"share are recommendations. At the thorough level, what is shared is also "
+"searched for files that look like secrets."
+msgstr "Rapporten viser programmene som ble funnet, og hvordan hvert er satt opp. Styring fra nettet uten passord, eller med et som alle kan slå opp, en tunnel til internett og en hemmelighet i det som deles, er advarsler. Styring med passord, en port åpnet i ruteren av programmet og mapper valgt for deling er anbefalinger. På grundig nivå søkes det som deles også etter filer som ser ut som hemmeligheter."
+
+#: src/plugins/file-sharing/plugin.c:41
+msgid "See which programs share files, and how"
+msgstr "Se hvilke programmer som deler filer, og hvordan"
+
+#
+#
+#: src/plugins/file-sharing/plugin.c:47 src/plugins/file-sharing/plugin.c:48
+msgid "Looking for file sharing programs…"
+msgstr "Ser etter fildelingsprogrammer …"
+
 #: src/plugins/updates/plugin.c:14
 msgid ""
 "Checks that this computer looks for updates, installs them, and gets them "
@@ -1429,7 +1529,26 @@ msgid ""
 "It can tidy a duplicate: move what is in it into the folder in use, never "
 "replacing anything, and remove it once it is empty. It never deletes files, "
 "and changes nothing while something shares one of the folders."
-msgstr "Delt mappe handler om deling på lokalnettet: mapper og tjenester som andre datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n\nEt skrivebord som følger den vanlige standarden, har én mappe for det du deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger språket du hadde da du logget inn første gang, så etter et bytte av språk kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som deles.\n\nDelt mappe finner mappa som er i bruk, og alle andre mapper i hjemmemappa med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser også etter det som deler mapper, og hvordan: Samba, også delingen du gjør fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP, fjernskrivebord og webtjenere du har startet selv. Den trenger ikke passord.\n\nDen kan rydde en dublett: flytte det som ligger i den over til mappa som er i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri filer, og endrer ingenting så lenge noe deler en av mappene."
+msgstr ""
+"Delt mappe handler om deling på lokalnettet: mapper og tjenester som andre "
+"datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av "
+"ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n"
+"\n"
+"Et skrivebord som følger den vanlige standarden, har én mappe for det du "
+"deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger "
+"språket du hadde da du logget inn første gang, så etter et bytte av språk "
+"kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som "
+"deles.\n"
+"\n"
+"Delt mappe finner mappa som er i bruk, og alle andre mapper i hjemmemappa "
+"med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser "
+"også etter det som deler mapper, og hvordan: Samba, også delingen du gjør "
+"fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP, fjernskrivebord og "
+"webtjenere du har startet selv. Den trenger ikke passord.\n"
+"\n"
+"Den kan rydde en dublett: flytte det som ligger i den over til mappa som er "
+"i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri "
+"filer, og endrer ingenting så lenge noe deler en av mappene."
 
 #: src/plugins/shared-folder/plugin.c:36
 msgid ""
@@ -1522,7 +1641,25 @@ msgid ""
 "It only finds out. It never moves a cloud folder: that is done in each "
 "program's own settings, since moving it any other way can make the program "
 "think your files were deleted."
-msgstr "Skytjenester handler om filer som lagres hos en leverandør, på andres datamaskiner, og holdes i takt med denne. Hvem som kan lese dem der, avhenger av tjenesten.\n\nSkytjenester ser etter programmer som synkroniserer en mappe med en skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den det som er kjent: om filene krypteres før de forlater datamaskinen, så leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om programmets kildekode er åpen; og om systemet holder det oppdatert.\n\nDen sier også hvor et program i mellom logger inn på tjenesten for deg: går påloggingen gjennom nettjenesten til den som lager programmet, kan også de nå filene dine.\n\nDen bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert programs egne innstillinger, siden flytting på annen måte kan få programmet til å tro at filene dine er slettet."
+msgstr ""
+"Skytjenester handler om filer som lagres hos en leverandør, på andres "
+"datamaskiner, og holdes i takt med denne. Hvem som kan lese dem der, "
+"avhenger av tjenesten.\n"
+"\n"
+"Skytjenester ser etter programmer som synkroniserer en mappe med en "
+"skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller "
+"Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den "
+"det som er kjent: om filene krypteres før de forlater datamaskinen, så "
+"leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om "
+"programmets kildekode er åpen; og om systemet holder det oppdatert.\n"
+"\n"
+"Den sier også hvor et program i mellom logger inn på tjenesten for deg: går "
+"påloggingen gjennom nettjenesten til den som lager programmet, kan også de "
+"nå filene dine.\n"
+"\n"
+"Den bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert "
+"programs egne innstillinger, siden flytting på annen måte kan få programmet "
+"til å tro at filene dine er slettet."
 
 #: src/plugins/cloud/plugin.c:34
 msgid ""

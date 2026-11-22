@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The File Sharing plugin's description, in C until the plugin description
+ * format exists; it then moves to it, marked core. */
+#include "config.h"
+
+#include "gaudit-file-sharing.h"
+#include "gaudit-plugins.h"
+
+#include <glib/gi18n.h>
+
+const GauditTaskInfo gaudit_plugin_file_sharing = {
+    .id = "core.file-sharing",
+    .title = N_("File Sharing"),
+    .summary = N_("Finds programs that share files with strangers on the internet, and who can control them."),
+    .details = N_("File Sharing is about standing sharing straight with others on the internet, peer to "
+                  "peer, with no service in between: programs such as qBittorrent, Transmission, Deluge "
+                  "and Nicotine+, which share for as long as they run, and often start at login. Tools "
+                  "for a single transfer, such as Warp or LocalSend, are listed apart: they share nothing "
+                  "once the transfer is done.\n\n"
+                  "For each program it says whether it runs and starts at login, whether it opens a port "
+                  "in the router by itself, who can control it from the network, and what it shares. It "
+                  "also finds tunnels that make something on this computer reachable from the internet. "
+                  "It reads their settings and what runs, and changes nothing. It never looks at what is "
+                  "downloaded or shared, only where."),
+    .why = N_("A program that shares with strangers is reachable by them, and one that can be controlled "
+              "from the network without a password can be made to do anything it can. Knowing which run, "
+              "and how they are set up, is the first step to deciding whether that is what you want."),
+    .about_parameters = NULL,
+    .about_report = N_("The report lists the programs found and how each is set up. Control from the "
+                       "network without a password, or with one everyone can look up, a tunnel to the "
+                       "internet, and a secret in what is shared are warnings. Control with a password, a "
+                       "port opened in the router by the program, and folders chosen to share are "
+                       "recommendations. At the thorough level, what is shared is also searched for files "
+                       "that look like secrets."),
+    .icon = "gaudit-packages-symbolic",
+    .capabilities = NULL,
+    .params = NULL,
+    .n_params = 0,
+    .run_command = "user p2p full",
+    .home_probe = NULL,
+    .home_tooltip = N_("See which programs share files, and how"),
+    .home_commands = { [GAUDIT_LEVEL_QUICK] = "user p2p quick", [GAUDIT_LEVEL_THOROUGH] = "user p2p full" },
+    .home_title = N_("File Sharing"),
+    .collection_line = gaudit_file_sharing_line,
+    .text_domain = GAUDIT_FILE_SHARING_DOMAIN,
+    .fix_page = gaudit_file_sharing_fix_page,
+    .run_waiting = N_("Looking for file sharing programs…"),
+    .run_running = N_("Looking for file sharing programs…"),
+};

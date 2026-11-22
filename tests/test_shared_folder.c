@@ -35,6 +35,17 @@ static void put(const char *path, const char *text)
 
 int main(void)
 {
+    /* A web server's line round-trips; the program's name stays plain. */
+    {
+        gaudit_shared_web w = { .program = "Vite", .port = 5173 }, w2;
+        char wb[256];
+        CHECK(gaudit_shared_format_web(&w, wb, sizeof wb) == 0 && gaudit_shared_parse_web(wb, &w2) == 0
+              && strcmp(w2.program, "Vite") == 0 && w2.port == 5173);
+        snprintf(w.program, sizeof w.program, "evil\"x");
+        CHECK(gaudit_shared_format_web(&w, wb, sizeof wb) == -1);
+        CHECK(gaudit_shared_parse_web("(shared-web (program \"Vite\") (port 0))", NULL) == -1);
+    }
+
     /* Round trips, with a name in UTF-8 and a quote. */
     char buf[2048];
     gaudit_shared_folder f = { .lang = "de", .current = 1, .entries = 12 }, f2;
@@ -160,7 +171,8 @@ int main(void)
         if (gaudit_shared_parse_media(line, NULL) == 0 || gaudit_shared_parse_lock(line, NULL) == 0
             || gaudit_shared_parse_server(line, NULL) == 0 || gaudit_shared_parse_ftp(line, NULL) == 0
             || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0 || gaudit_shared_parse_nfs(line, NULL) == 0
-            || gaudit_shared_parse_remote(line, NULL) == 0 || gaudit_shared_parse_bluetooth(line, NULL) == 0)
+            || gaudit_shared_parse_remote(line, NULL) == 0 || gaudit_shared_parse_bluetooth(line, NULL) == 0
+            || gaudit_shared_parse_web(line, NULL) == 0)
             continue;
         gaudit_shared_samba sm;
         if (gaudit_shared_parse_samba(line, &sm) == 0) {

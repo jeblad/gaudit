@@ -32,7 +32,8 @@ gboolean gaudit_shared_folder_line(const char *line, gboolean *last)
            || gaudit_shared_parse_ftp(line, NULL) == 0
            || gaudit_shared_parse_server(line, NULL) == 0
            || gaudit_shared_parse_remote(line, NULL) == 0
-           || gaudit_shared_parse_bluetooth(line, NULL) == 0;
+           || gaudit_shared_parse_bluetooth(line, NULL) == 0
+           || gaudit_shared_parse_web(line, NULL) == 0;
 }
 
 /* --- After a change: the collection again ---------------------------------- */
@@ -646,8 +647,41 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
     return page;
 }
 
+/* A web server the user started (John, 2026-11-22), serving files or its
+ * own pages to the local network: how to keep it to this computer. The
+ * program runs nothing: it is the user's own, started by hand. */
+static AdwNavigationPage *web_page(GPtrArray *lines, guint item)
+{
+    gaudit_shared_service sv;
+    gaudit_shared_web w;
+    g_autofree char *problem = NULL;
+    if (gaudit_shared_parse_line(g_ptr_array_index(lines, item), NULL, NULL, &sv, NULL) == GAUDIT_SHARED_LINE_SERVICE
+        && strcmp(sv.kind, "web") == 0)
+        /* Translators: the first %s is a program, e.g. "python http.server"; the second a folder. */
+        problem = g_strdup_printf(P_("%s serves %s to everyone on the local network, without a password."),
+                                  sv.name, sv.path);
+    else if (gaudit_shared_parse_web(g_ptr_array_index(lines, item), &w) == 0)
+        /* Translators: %s is a program, e.g. "Vite"; %u a port number. */
+        problem = g_strdup_printf(P_("%s listens on port %u for everyone on the local network."), w.program,
+                                  w.port);
+    else
+        return NULL;
+    return gaudit_fix_page_new(
+        P_("A Web Server You Started"), problem,
+        P_("If only this computer is to reach it, start it again for this computer only, with its option for "
+           "the address: python3 -m http.server --bind 127.0.0.1, php -S 127.0.0.1:8000, Django's runserver "
+           "127.0.0.1:8000, Flask's --host 127.0.0.1, and for Vite and most others --host 127.0.0.1. Stopping "
+           "it, with Ctrl-C where it was started, ends it at once."),
+        NULL,
+        P_("It is shown only while it runs. If you started it to try a page on a phone or another computer, "
+           "it is meant; stop it when you are done."),
+        NULL, NULL, NULL, NULL);
+}
+
 AdwNavigationPage *gaudit_shared_folder_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
+    if (fix_id != NULL && strcmp(fix_id, "web") == 0 && lines != NULL && item < lines->len)
+        return web_page(lines, item);
     if (fix_id != NULL && strcmp(fix_id, "lock") == 0)
         return lock_page(lines, item);
     if (fix_id != NULL && strcmp(fix_id, "samba-access") == 0)

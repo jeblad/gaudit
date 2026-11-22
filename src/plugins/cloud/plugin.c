@@ -15,7 +15,10 @@ const GauditTaskInfo gaudit_plugin_cloud = {
     .title = N_("Cloud Services"),
     .summary = N_("Finds the programs that keep a copy of your files in a cloud service, and "
                   "says who can read what is sent there."),
-    .details = N_("Cloud Services looks for programs that synchronise a folder with a cloud "
+    .details = N_("Cloud Services is about files stored with a provider, on other people's "
+                  "computers, and kept in step with this one. Who can read them there depends on "
+                  "the service.\n\n"
+                  "Cloud Services looks for programs that synchronise a folder with a cloud "
                   "service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
                   "Jottacloud, and finds where their folders are. For each service it says what "
                   "is known: whether files are encrypted before they leave the computer, so the "

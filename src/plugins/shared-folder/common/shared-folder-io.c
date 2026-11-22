@@ -46,7 +46,7 @@ int gaudit_shared_format_folder(const gaudit_shared_folder *f, char *buf, size_t
 static int known_kind(const char *k)
 {
     static const char *const kinds[] = { "samba", "samba-user", "gnome", "rygel", "minidlna", "nfs",
-                                         "rsync", "afp", "apache" };
+                                         "rsync", "afp", "apache", "web" };
     for (size_t i = 0; i < sizeof kinds / sizeof kinds[0]; i++)
         if (strcmp(k, kinds[i]) == 0)
             return 1;
@@ -594,6 +594,43 @@ int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out)
         *out = (gaudit_shared_remote){ .read = (int)v[0], .rdp = (int)v[1], .vnc = (int)v[2],
                                        .control = (int)v[3], .prompt = (int)v[4], .networks = (unsigned)v[5],
                                        .desktop_on = (int)v[6], .login_on = (int)v[7] };
+    return 0;
+}
+
+/* A program's name from the backend's table: letters, digits, space, '.' and '-'. */
+static int plain_program(const char *p)
+{
+    if (p == NULL || p[0] == '\0')
+        return 0;
+    for (const char *c = p; *c != '\0'; c++)
+        if (!((*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c == ' '
+              || *c == '.' || *c == '-'))
+            return 0;
+    return 1;
+}
+
+int gaudit_shared_format_web(const gaudit_shared_web *w, char *buf, size_t len)
+{
+    if (!plain_program(w->program) || w->port == 0 || w->port > 65535)
+        return -1;
+    return done(snprintf(buf, len, "(shared-web (program \"%s\") (port %u))\n", w->program, w->port), len);
+}
+
+int gaudit_shared_parse_web(const char *line, gaudit_shared_web *out)
+{
+    char copy[MAX_LINE];
+    gaudit_shared_web w = { 0 };
+    long long port;
+    const gaudit_sexpr_field f[] = {
+        { .key = "program", .text = w.program, .text_len = sizeof w.program },
+        { .key = "port", .value = &port, .max = 65535 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-web", f, 2) != 0 || port == 0
+        || !plain_program(w.program))
+        return -1;
+    w.port = (unsigned)port;
+    if (out != NULL)
+        *out = w;
     return 0;
 }
 

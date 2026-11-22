@@ -41,7 +41,7 @@ static void shown_standard(const char *home, const char *standard, char *out, si
 /* --- Secrets where the folders for sharing are ------------------------------- */
 
 static const char *const service_kinds[] = { "samba", "samba-user", "gnome", "rygel", "minidlna", "nfs",
-                                         "rsync", "afp", "apache" };
+                                         "rsync", "afp", "apache", "web" };
 
 typedef struct {
     FILE *out;
@@ -165,7 +165,7 @@ int gaudit_shared_collect(const char *home, unsigned uid, const char *const *loc
     gaudit_share_services sv;
     gaudit_share_services_find(&sw, &sv);
     static const char *const kinds[] = { "samba", "samba-user", "gnome", "rygel", "minidlna", "nfs",
-                                         "rsync", "afp", "apache" };
+                                         "rsync", "afp", "apache", "web" };
     unsigned services = 0;
     for (unsigned i = 0; i < sv.n; i++) {
         gaudit_shared_service o = { 0 };
@@ -201,6 +201,16 @@ int gaudit_shared_collect(const char *home, unsigned uid, const char *const *loc
     }
     if (sv.bt_obexd && emit(out, gaudit_shared_format_bluetooth(sv.bt_blueman, buf, sizeof buf), buf) != 0)
         return 1;
+    /* Web servers the user started that serve their own pages; those that
+     * serve files are among the services above. */
+    for (unsigned i = 0; i < sv.n_web; i++) {
+        if (sv.web[i].file)
+            continue;
+        gaudit_shared_web web = { .port = sv.web[i].port };
+        snprintf(web.program, sizeof web.program, "%s", sv.web[i].program);
+        if (emit(out, gaudit_shared_format_web(&web, buf, sizeof buf), buf) != 0)
+            return 1;
+    }
     if (sv.rd_installed) {
         gaudit_shared_remote rd = { .read = sv.rd_read, .rdp = sv.rd_rdp, .vnc = sv.rd_vnc,
                                     .control = sv.rd_control, .prompt = sv.rd_prompt,

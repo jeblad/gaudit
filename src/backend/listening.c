@@ -104,6 +104,51 @@ int gaudit_listening_read(const char *tcp, const char *tcp6, uid_t uid, gaudit_l
     return 0;
 }
 
+/* As read_file, collecting the user's own sockets: 1 read, 0 missing, -1 malformed. */
+static int read_own(const char *path, uid_t uid, gaudit_listen_socket *out, int max, int *n)
+{
+    if (path == NULL)
+        return 0;
+    FILE *f = fopen(path, "re");
+    if (f == NULL)
+        return 0;
+    char line[512];
+    int lines = 0, bad = 0;
+    if (fgets(line, sizeof line, f) == NULL || strstr(line, "local_address") == NULL)
+        bad = 1;
+    while (!bad && fgets(line, sizeof line, f) != NULL) {
+        if (++lines > MAX_LINES) {
+            bad = 1;
+            break;
+        }
+        char addr[40];
+        unsigned port, state, owner;
+        unsigned long inode;
+        if (sscanf(line, " %*u: %39[0-9A-Fa-f]:%x %*[0-9A-Fa-f]:%*x %x %*x:%*x %*x:%*x %*x %u %*u %lu",
+                   addr, &port, &state, &owner, &inode) != 5 || port > 65535) {
+            bad = 1;
+            break;
+        }
+        if (state != TCP_LISTEN || owner != uid || inode == 0 || is_loopback(addr, strlen(addr)))
+            continue;
+        if (*n < max)
+            out[(*n)++] = (gaudit_listen_socket){ .inode = inode, .port = port };
+    }
+    fclose(f);
+    return bad ? -1 : 1;
+}
+
+int gaudit_listening_own(const char *tcp, const char *tcp6, uid_t uid, gaudit_listen_socket *out,
+                         int max)
+{
+    if (out == NULL || max <= 0)
+        return -1;
+    int n = 0;
+    int a = read_own(tcp, uid, out, max, &n);
+    int b = read_own(tcp6, uid, out, max, &n);
+    return a < 0 || b < 0 || (a == 0 && b == 0) ? -1 : n;
+}
+
 gaudit_backend_status gaudit_listening_here(unsigned *out_services, unsigned *out_own)
 {
     if (out_services == NULL || out_own == NULL)

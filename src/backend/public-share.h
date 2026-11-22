@@ -123,6 +123,7 @@ typedef enum {
     GAUDIT_SHARE_RSYNC,              /* a module of rsync's server, while it starts */
     GAUDIT_SHARE_AFP,                /* a Netatalk volume, while it starts */
     GAUDIT_SHARE_APACHE,             /* a user's public_html, while Apache starts with userdir */
+    GAUDIT_SHARE_WEB,                /* a folder a web server the user started serves, while it runs */
 } gaudit_share_kind;
 
 /* How a share is set up, as far as can be told (John, 2026-11-21): 0 no,
@@ -245,6 +246,18 @@ typedef struct {
      * installed, has an agent of its own while it runs. */
     int bt_obexd, bt_blueman;
     int minidlna_installed, minidlna_on;
+    /* Web servers the user started (John, 2026-11-22: often while making a
+     * site), listening on an address other than loopback, so the local
+     * network reaches them: the user's own sockets joined to the user's own
+     * processes through /proc/<pid>/fd, only while they run. file, a server
+     * of files, whose folder is also a share of kind GAUDIT_SHARE_WEB;
+     * otherwise a program's own pages, whose files are not known. */
+    unsigned n_web;
+    struct {
+        char program[32];
+        unsigned port;
+        int file;
+    } web[8];
 } gaudit_share_services;
 
 typedef struct {
@@ -259,6 +272,15 @@ typedef struct {
 } gaudit_share_where;
 
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out);
+
+/* What a running program is, from its arguments (NUL-separated, as in
+ * /proc/<pid>/cmdline): 0 not a web server the table knows, 1 a program's
+ * own pages (Vite, Django, Flask …), 2 a server of files (python3 -m
+ * http.server, php -S, http-server, serve, ruby -run -e httpd). Its name
+ * into program; for a server of files, the folder it was given, if any,
+ * into dir (empty when it serves the folder it runs in). Exposed for tests. */
+int gaudit_web_server_kind(const char *cmdline, size_t len, char *program, size_t plen, char *dir,
+                           size_t dlen);
 
 /* Whether path is folder or inside it (both absolute, no trailing '/'). */
 int gaudit_path_within(const char *path, const char *folder);

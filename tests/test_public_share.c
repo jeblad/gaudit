@@ -557,6 +557,76 @@ int main(void)
         CHECK(sv.rd_read && !sv.rd_rdp && !sv.rd_vnc && !sv.rd_control && sv.rd_prompt && sv.rd_networks == 0);
     }
 
+    /* Web servers the user started (John, 2026-11-22): what each is, from
+     * its arguments, and the user's own listening socket joined to its
+     * process; loopback is not sharing. */
+    {
+        char prog[32], d[512];
+        static const char py[] = "python3\0-m\0http.server\0-d\0site\0" "8000";
+        CHECK(gaudit_web_server_kind(py, sizeof py, prog, sizeof prog, d, sizeof d) == 2
+              && strcmp(prog, "python http.server") == 0 && strcmp(d, "site") == 0);
+        static const char php[] = "php\0-S\0" "0.0.0.0:8080\0-t\0/srv/www";
+        CHECK(gaudit_web_server_kind(php, sizeof php, prog, sizeof prog, d, sizeof d) == 2 && strcmp(d, "/srv/www") == 0);
+        static const char vite[] = "node\0/home/u/app/node_modules/.bin/vite\0--host";
+        CHECK(gaudit_web_server_kind(vite, sizeof vite, prog, sizeof prog, d, sizeof d) == 1 && strcmp(prog, "Vite") == 0);
+        static const char dj[] = "python3\0manage.py\0runserver\0" "0.0.0.0:8000";
+        CHECK(gaudit_web_server_kind(dj, sizeof dj, prog, sizeof prog, d, sizeof d) == 1 && strcmp(prog, "Django") == 0);
+        static const char hs[] = "node\0/usr/lib/node_modules/http-server/bin/http-server\0public\0-p\0" "8081";
+        CHECK(gaudit_web_server_kind(hs, sizeof hs, prog, sizeof prog, d, sizeof d) == 2 && strcmp(d, "public") == 0);
+        static const char spot[] = "/usr/share/spotify/spotify";
+        CHECK(gaudit_web_server_kind(spot, sizeof spot, prog, sizeof prog, d, sizeof d) == 0);
+        static const char hugo[] = "hugo\0version";
+        CHECK(gaudit_web_server_kind(hugo, sizeof hugo, prog, sizeof prog, d, sizeof d) == 0);
+
+        char wproc[1100], wp[1300], site[1200];
+        snprintf(wproc, sizeof wproc, "%s/webproc", dir);
+        snprintf(site, sizeof site, "%s/site", dir);
+        mkdir(wproc, 0755);
+        mkdir(site, 0755);
+        snprintf(wp, sizeof wp, "%s/net", wproc);
+        mkdir(wp, 0755);
+        /* Port 8000 (0x1F40) on every address, inode 4242; port 5173 on loopback, inode 4343. */
+        const char *tcp = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+                          "   0: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 4242 1\n"
+                          "   1: 0100007F:1435 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 4343 1\n";
+        snprintf(wp, sizeof wp, "%s/net/tcp", wproc);
+        put(wp, tcp, strlen(tcp));
+        /* Process 77 holds 4242 and serves ./site; process 78 holds 4343 (loopback). */
+        const char *pids[] = { "77", "78" };
+        const char *inodes[] = { "socket:[4242]", "socket:[4343]" };
+        for (int i = 0; i < 2; i++) {
+            snprintf(wp, sizeof wp, "%s/%s", wproc, pids[i]);
+            mkdir(wp, 0755);
+            snprintf(wp, sizeof wp, "%s/%s/fd", wproc, pids[i]);
+            mkdir(wp, 0755);
+            snprintf(wp, sizeof wp, "%s/%s/fd/3", wproc, pids[i]);
+            if (symlink(inodes[i], wp) != 0)
+                failures++;
+            char st[64];
+            snprintf(st, sizeof st, "Name:\tx\nUid:\t1000\t1000\t1000\t1000\n");
+            snprintf(wp, sizeof wp, "%s/%s/status", wproc, pids[i]);
+            put(wp, st, strlen(st));
+            snprintf(wp, sizeof wp, "%s/%s/cmdline", wproc, pids[i]);
+            if (i == 0)
+                put(wp, "python3\0-m\0http.server\0-d\0site", 31);
+            else
+                put(wp, "node\0vite", 9);
+            snprintf(wp, sizeof wp, "%s/%s/cwd", wproc, pids[i]);
+            if (symlink(dir, wp) != 0)
+                failures++;
+        }
+        gaudit_share_where ww = { .home = dir, .smb_conf = "/nonexistent", .proc = wproc, .uid = 1000,
+                                  .dconf_user = "/nonexistent/user", .gnome_share = "/nonexistent", .etc = "/nonexistent" };
+        gaudit_share_services sv;
+        gaudit_share_services_find(&ww, &sv);
+        CHECK(sv.n_web == 1 && sv.web[0].port == 8000 && sv.web[0].file
+              && strcmp(sv.web[0].program, "python http.server") == 0);
+        int served = 0;
+        for (unsigned i = 0; i < sv.n; i++)
+            served += sv.s[i].kind == GAUDIT_SHARE_WEB && strcmp(sv.s[i].path, site) == 0 && sv.s[i].guest == 1;
+        CHECK(served == 1);
+    }
+
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
     if (system(cmd) != 0)

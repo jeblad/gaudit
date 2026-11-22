@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 20:53+0100\n"
+"POT-Creation-Date: 2026-11-22 22:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,175 +18,175 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/plugins/snap/gaudit-snap.c:50
+#: src/plugins/snap/gaudit-snap.c:49
 msgid ""
 "personal-files: it may change particular hidden files in your home folder, "
 "such as those that start programs when you log in."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:52
+#: src/plugins/snap/gaudit-snap.c:51
 msgid ""
 "personal-files: it may read particular hidden files in your home folder."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:54
+#: src/plugins/snap/gaudit-snap.c:53
 msgid "system-files: it may change particular files of the system."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:55
+#: src/plugins/snap/gaudit-snap.c:54
 msgid "system-files: it may read particular files of the system."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:57
+#: src/plugins/snap/gaudit-snap.c:56
 msgid ""
 "snapd-control: it may install, remove and change snaps, so it can give "
 "itself anything."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:59
+#: src/plugins/snap/gaudit-snap.c:58
 msgid "docker-support: it may run containers, which in practice is root."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:61
+#: src/plugins/snap/gaudit-snap.c:60
 msgid ""
 "lxd-support: it may run containers and virtual machines, which in practice "
 "is root."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:63
+#: src/plugins/snap/gaudit-snap.c:62
 msgid ""
 "multipass-support: it may run virtual machines with the system's rights."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:65
+#: src/plugins/snap/gaudit-snap.c:64
 msgid "kubernetes-support: it may run containers, which in practice is root."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:67
+#: src/plugins/snap/gaudit-snap.c:66
 msgid "greengrass-support: it may run containers, which in practice is root."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:69
+#: src/plugins/snap/gaudit-snap.c:68
 msgid "kernel-module-control: it may load code into the kernel."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:71
+#: src/plugins/snap/gaudit-snap.c:70
 msgid "kernel-module-load: it may load kernel modules."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:73
+#: src/plugins/snap/gaudit-snap.c:72
 msgid "mount-control: it may mount filesystems."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:75
+#: src/plugins/snap/gaudit-snap.c:74
 msgid ""
 "block-devices: it may read and write whole disks, past every file's "
 "permissions."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:77
+#: src/plugins/snap/gaudit-snap.c:76
 msgid "raw-volume: it may read and write disk partitions directly."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:79
+#: src/plugins/snap/gaudit-snap.c:78
 msgid "physical-memory-control: it may write the computer's memory directly."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:81
+#: src/plugins/snap/gaudit-snap.c:80
 msgid "io-ports-control: it may talk to hardware directly."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:83
+#: src/plugins/snap/gaudit-snap.c:82
 msgid "desktop-launch: it may start other programs outside its sandbox."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:85
+#: src/plugins/snap/gaudit-snap.c:84
 msgid ""
 "home: it may read and change the files in your home folder that are not "
 "hidden."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:87
+#: src/plugins/snap/gaudit-snap.c:86
 msgid ""
 "removable-media: it may read and change what is on USB sticks and other "
 "removable disks."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:89
+#: src/plugins/snap/gaudit-snap.c:88
 msgid ""
 "ssh-keys: it may read your SSH keys, which log you in to other computers."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:91
+#: src/plugins/snap/gaudit-snap.c:90
 msgid "gpg-keys: it may read your GPG keys, which sign and decrypt for you."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:93
+#: src/plugins/snap/gaudit-snap.c:92
 msgid "password-manager-service: it may read the passwords your desktop keeps."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:95
+#: src/plugins/snap/gaudit-snap.c:94
 msgid "x11: it uses X11, which lets it see keys typed in other windows."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:97
+#: src/plugins/snap/gaudit-snap.c:96
 msgid "camera: it may use the cameras."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:99
+#: src/plugins/snap/gaudit-snap.c:98
 msgid "audio-record: it may record from the microphones."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:101
+#: src/plugins/snap/gaudit-snap.c:100
 msgid "raw-usb: it may talk to any USB device directly."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:103
+#: src/plugins/snap/gaudit-snap.c:102
 msgid "network-control: it may change the network's settings."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:105
+#: src/plugins/snap/gaudit-snap.c:104
 msgid "firewall-control: it may change the firewall."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:107
+#: src/plugins/snap/gaudit-snap.c:106
 msgid ""
 "system-observe: it may see every process and much of the system's state."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:109
+#: src/plugins/snap/gaudit-snap.c:108
 msgid "process-control: it may stop and change other processes."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:111
+#: src/plugins/snap/gaudit-snap.c:110
 msgid "login-session-control: it may control login sessions."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:153
+#: src/plugins/snap/gaudit-snap.c:152
 msgid "It was connected by hand, not by the store's decision."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:154
+#: src/plugins/snap/gaudit-snap.c:153
 msgid "It was connected automatically, as the store allows for this snap."
 msgstr ""
 
 #. Translators: %s is a snap's name, e.g. "Spotify".
-#: src/plugins/snap/gaudit-snap.c:167
+#: src/plugins/snap/gaudit-snap.c:166
 #, c-format
 msgid "%s may reach beyond its sandbox."
 msgstr ""
 
 #. Translators: %s is a list of commands, e.g. "sudo snap connect vlc:home".
-#: src/plugins/snap/gaudit-snap.c:169
+#: src/plugins/snap/gaudit-snap.c:168
 #, c-format
 msgid "To connect it again: %s"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:171
+#: src/plugins/snap/gaudit-snap.c:170
 msgid "What the Snap May Reach"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:172
+#: src/plugins/snap/gaudit-snap.c:171
 msgid ""
 "Each command takes one of these away. Some snaps stop doing what you need "
 "without what they asked for: try the snap afterwards, and if it no longer "
@@ -194,34 +194,34 @@ msgid ""
 "administrator password."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:184
+#: src/plugins/snap/gaudit-snap.c:183
 #, c-format
 msgid "%s runs in developer mode: its sandbox only logs what it would stop."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:185
+#: src/plugins/snap/gaudit-snap.c:184
 #, c-format
 msgid ""
 "%s has classic confinement: it runs without a sandbox, and may do anything "
 "you can."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:188
+#: src/plugins/snap/gaudit-snap.c:187
 msgid "Developer Mode"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:188
+#: src/plugins/snap/gaudit-snap.c:187
 msgid "No Sandbox"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:189
+#: src/plugins/snap/gaudit-snap.c:188
 msgid ""
 "Developer mode is for trying a snap while it is made, and is not allowed in "
 "the store's stable channel, so it is most often left from testing. If you "
 "did not mean it, install it again from the store as an ordinary snap."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:192
+#: src/plugins/snap/gaudit-snap.c:191
 msgid ""
 "Some programs need it, such as editors and tools that work on the whole "
 "computer, and the store reviews every classic snap. All the same it means "
@@ -231,68 +231,68 @@ msgid ""
 "anything."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:204
+#: src/plugins/snap/gaudit-snap.c:203
 #, c-format
 msgid ""
 "%s was installed from a file, not from the store: it is never updated, and "
 "the store has not signed it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:209
+#: src/plugins/snap/gaudit-snap.c:208
 msgid "Installed From a File"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:210
+#: src/plugins/snap/gaudit-snap.c:209
 msgid ""
 "If the store has the same snap, this switches it to the store's, which then "
 "gets updates. If you built it yourself, or it comes from somewhere you "
 "trust, it stays as it is until you install a newer file."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:213
+#: src/plugins/snap/gaudit-snap.c:212
 msgid "snapd replaces the snap with the store's; its data stays."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:218
+#: src/plugins/snap/gaudit-snap.c:217
 #, c-format
 msgid "%s is held from updates without end."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:221
+#: src/plugins/snap/gaudit-snap.c:220
 msgid "Held From Updates"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:222
+#: src/plugins/snap/gaudit-snap.c:221
 msgid ""
 "Someone held it on purpose, maybe because a new version broke something. "
 "Until it is let go, it gets no fixes. This lets snapd update it again as "
 "usual."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:230
+#: src/plugins/snap/gaudit-snap.c:229
 #, c-format
 msgid "%s is a base, what snaps are built on, and no installed snap uses it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:231
+#: src/plugins/snap/gaudit-snap.c:230
 #, c-format
 msgid ""
 "%s holds shared content, such as themes or libraries, and no installed snap "
 "uses it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:235 src/plugins/snap/rules/report.scm:254
+#: src/plugins/snap/gaudit-snap.c:234 src/plugins/snap/rules/report.scm:254
 msgid "Left Behind"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:236
+#: src/plugins/snap/gaudit-snap.c:235
 msgid ""
 "It was most likely installed with a snap that is gone, and left. If you no "
 "longer need it, this removes it. Removing it is your choice; the program "
 "never removes anything."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:238
+#: src/plugins/snap/gaudit-snap.c:237
 msgid "snapd refuses to remove what something still needs."
 msgstr ""
 

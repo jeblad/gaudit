@@ -258,9 +258,9 @@ target_include_directories(test_xdg_names PRIVATE ${PROJECT_SOURCE_DIR}/src/back
 add_test(NAME xdg-names COMMAND test_xdg_names)
 
 # The public share folder and the folders with a name it could have had.
-add_executable(test_public_share test_public_share.c ${PROJECT_SOURCE_DIR}/src/backend/public-share.c
+add_executable(test_public_share test_public_share.c ${PROJECT_SOURCE_DIR}/src/backend/public-share.c ${PROJECT_SOURCE_DIR}/src/backend/listening.c
                ${PROJECT_SOURCE_DIR}/src/backend/xdg-public-names.c ${PROJECT_SOURCE_DIR}/src/backend/dconf-read.c)
-target_include_directories(test_public_share PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_include_directories(test_public_share PRIVATE ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/backend/include ${PROJECT_SOURCE_DIR}/src/model/include)
 target_compile_definitions(test_public_share PRIVATE
     DCONF_USER_1="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1"
     DCONF_USER_2="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-2")

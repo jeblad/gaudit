@@ -5,6 +5,7 @@
 #include "public-share.h"
 
 #include "dconf-read.h"
+#include "listening.h"
 
 #include "xdg-public-names.h"
 
@@ -1665,6 +1666,223 @@ static void read_remote(const gaudit_share_where *w, gaudit_share_services *out)
     out->rd_login_on = lstat(p, &sb) == 0 && !out->locked[GAUDIT_LOCK_REMOTE_LOGIN];
 }
 
+/* --- Web servers the user started (John, 2026-11-22) ------------------------- */
+
+/* A word's own name: after the last '/', without .js, .mjs or .cjs. */
+static void word_name(const char *w, char *out, size_t len)
+{
+    const char *slash = strrchr(w, '/');
+    snprintf(out, len, "%s", slash != NULL ? slash + 1 : w);
+    size_t n = strlen(out);
+    static const char *const ext[] = { ".js", ".mjs", ".cjs" };
+    for (size_t i = 0; i < sizeof ext / sizeof ext[0]; i++) {
+        size_t e = strlen(ext[i]);
+        if (n > e && strcmp(out + n - e, ext[i]) == 0) {
+            out[n - e] = '\0';
+            break;
+        }
+    }
+}
+
+/* The first argument after index i that is not an option, or NULL. */
+static const char *first_plain(char *const *argv, int argc, int i)
+{
+    for (int k = i + 1; k < argc; k++)
+        if (argv[k][0] != '-')
+            return argv[k];
+        else if (strcmp(argv[k], "-p") == 0 || strcmp(argv[k], "--port") == 0 || strcmp(argv[k], "-a") == 0
+                 || strcmp(argv[k], "-l") == 0 || strcmp(argv[k], "--listen") == 0)
+            k++;  /* its value */
+    return NULL;
+}
+
+static int has(char *const *argv, int argc, const char *w)
+{
+    for (int i = 1; i < argc; i++)
+        if (strcmp(argv[i], w) == 0)
+            return i;
+    return 0;
+}
+
+int gaudit_web_server_kind(const char *cmdline, size_t len, char *program, size_t plen, char *dir,
+                           size_t dlen)
+{
+    program[0] = dir[0] = '\0';
+    char buf[4096];
+    if (cmdline == NULL || len == 0 || len >= sizeof buf)
+        return 0;
+    memcpy(buf, cmdline, len);
+    buf[len] = '\0';
+    char *argv[64];
+    int argc = 0;
+    for (size_t i = 0; i < len && argc < 64; i += strlen(buf + i) + 1)
+        if (buf[i] != '\0')
+            argv[argc++] = buf + i;
+    if (argc == 0)
+        return 0;
+    char base[64];
+    word_name(argv[0], base, sizeof base);
+    /* Servers of files: what they serve is a folder. */
+    if (strncmp(base, "python", 6) == 0) {
+        int m = has(argv, argc, "-m");
+        if (m > 0 && m + 1 < argc && (strcmp(argv[m + 1], "http.server") == 0 || strcmp(argv[m + 1], "SimpleHTTPServer") == 0)) {
+            snprintf(program, plen, "python http.server");
+            for (int i = m + 2; i < argc; i++) {
+                if ((strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--directory") == 0) && i + 1 < argc)
+                    snprintf(dir, dlen, "%s", argv[i + 1]);
+                else if (strncmp(argv[i], "--directory=", 12) == 0)
+                    snprintf(dir, dlen, "%s", argv[i] + 12);
+            }
+            return 2;
+        }
+        if (m > 0 && m + 1 < argc && strcmp(argv[m + 1], "flask") == 0 && has(argv, argc, "run"))
+            return snprintf(program, plen, "Flask"), 1;
+        if (m > 0 && m + 1 < argc && strcmp(argv[m + 1], "uvicorn") == 0)
+            return snprintf(program, plen, "Uvicorn"), 1;
+        for (int i = 1; i < argc; i++) {
+            char w[64];
+            word_name(argv[i], w, sizeof w);
+            if (strcmp(w, "manage.py") == 0 && has(argv, argc, "runserver"))
+                return snprintf(program, plen, "Django"), 1;
+        }
+    }
+    if (strcmp(base, "php") == 0 && has(argv, argc, "-S")) {
+        snprintf(program, plen, "php -S");
+        int t = has(argv, argc, "-t");
+        if (t > 0 && t + 1 < argc)
+            snprintf(dir, dlen, "%s", argv[t + 1]);
+        return 2;
+    }
+    if (strcmp(base, "ruby") == 0 && has(argv, argc, "-run") && has(argv, argc, "httpd")) {
+        snprintf(program, plen, "ruby httpd");
+        const char *d = first_plain(argv, argc, has(argv, argc, "httpd"));
+        if (d != NULL)
+            snprintf(dir, dlen, "%s", d);
+        return 2;
+    }
+    /* A program run by an interpreter (node, bun, deno, ruby, python), or on its own. */
+    static const struct { const char *name; const char *shown; int file; const char *needs; } table[] = {
+        { "http-server", "http-server", 2, NULL }, { "serve", "serve", 2, NULL },
+        { "vite", "Vite", 1, NULL }, { "next", "Next.js", 1, NULL }, { "webpack", "webpack", 1, "serve" },
+        { "webpack-dev-server", "webpack", 1, NULL }, { "react-scripts", "React", 1, "start" },
+        { "nuxt", "Nuxt", 1, NULL }, { "nuxi", "Nuxt", 1, NULL }, { "astro", "Astro", 1, NULL },
+        { "ng", "Angular", 1, "serve" }, { "eleventy", "Eleventy", 1, "--serve" },
+        { "hugo", "Hugo", 1, "server" }, { "mkdocs", "MkDocs", 1, "serve" }, { "jekyll", "Jekyll", 1, "serve" },
+        { "rails", "Rails", 1, "server" }, { "flask", "Flask", 1, "run" }, { "uvicorn", "Uvicorn", 1, NULL },
+        { "gunicorn", "Gunicorn", 1, NULL },
+    };
+    for (int i = 0; i < argc && i < 3; i++) {
+        char w[64];
+        word_name(argv[i], w, sizeof w);
+        for (size_t t = 0; t < sizeof table / sizeof table[0]; t++) {
+            if (strcmp(w, table[t].name) != 0)
+                continue;
+            if (table[t].needs != NULL && !has(argv, argc, table[t].needs)
+                && !(strcmp(table[t].needs, "server") == 0 && (has(argv, argc, "serve") || has(argv, argc, "s"))))
+                continue;
+            snprintf(program, plen, "%s", table[t].shown);
+            if (table[t].file == 2) {
+                const char *d = first_plain(argv, argc, i);
+                if (d != NULL)
+                    snprintf(dir, dlen, "%s", d);
+            }
+            return table[t].file;
+        }
+    }
+    return 0;
+}
+
+/* Each of the user's processes holding one of socks: what it is, and for a
+ * server of files the folder it serves (its argument, against the folder it
+ * runs in, or that folder). */
+static void read_web(const gaudit_share_where *where, gaudit_share_services *out)
+{
+    const char *proc = where->proc != NULL ? where->proc : "/proc";
+    char tcp[512], tcp6[512];
+    snprintf(tcp, sizeof tcp, "%s/net/tcp", proc);
+    snprintf(tcp6, sizeof tcp6, "%s/net/tcp6", proc);
+    gaudit_listen_socket socks[64];
+    int n = gaudit_listening_own(tcp, tcp6, (uid_t)where->uid, socks, 64);
+    if (n <= 0)
+        return;
+    DIR *d = opendir(proc);
+    if (d == NULL)
+        return;
+    struct dirent *de;
+    while (out->n_web < sizeof out->web / sizeof out->web[0] && (de = readdir(d)) != NULL) {
+        if (de->d_name[0] < '1' || de->d_name[0] > '9')
+            continue;
+        char path[600];
+        snprintf(path, sizeof path, "%s/%s/status", proc, de->d_name);
+        size_t got = 0;
+        char *status = (char *)read_file(path, &got);
+        const char *u = status != NULL ? strstr(status, "\nUid:") : NULL;
+        unsigned real = 0;
+        int mine = u != NULL && sscanf(u + 6, "%u", &real) == 1 && real == where->uid;
+        free(status);
+        if (!mine)
+            continue;
+        /* Which of the sockets it holds, if any. */
+        snprintf(path, sizeof path, "%s/%s/fd", proc, de->d_name);
+        DIR *fds = opendir(path);
+        unsigned port = 0;
+        struct dirent *fe;
+        while (port == 0 && fds != NULL && (fe = readdir(fds)) != NULL) {
+            char link[1000], target[64];
+            snprintf(link, sizeof link, "%s/%s", path, fe->d_name);
+            ssize_t l = readlink(link, target, sizeof target - 1);
+            unsigned long inode;
+            if (l <= 0)
+                continue;
+            target[l] = '\0';
+            if (sscanf(target, "socket:[%lu]", &inode) != 1)
+                continue;
+            for (int k = 0; k < n; k++)
+                if (socks[k].inode == inode)
+                    port = socks[k].port;
+        }
+        if (fds != NULL)
+            closedir(fds);
+        if (port == 0)
+            continue;
+        snprintf(path, sizeof path, "%s/%s/cmdline", proc, de->d_name);
+        size_t clen = 0;
+        char *cmd = (char *)read_file(path, &clen);
+        char program[32], arg_dir[512];
+        int kind = cmd != NULL ? gaudit_web_server_kind(cmd, clen, program, sizeof program, arg_dir, sizeof arg_dir) : 0;
+        free(cmd);
+        if (kind == 0)
+            continue;
+        out->web[out->n_web].port = port;
+        out->web[out->n_web].file = kind == 2;
+        snprintf(out->web[out->n_web].program, sizeof out->web[out->n_web].program, "%s", program);
+        out->n_web++;
+        if (kind != 2)
+            continue;
+        /* The folder it serves, absolute. */
+        char cwd[512] = "", folder[1100];
+        snprintf(path, sizeof path, "%s/%s/cwd", proc, de->d_name);
+        ssize_t cl = readlink(path, cwd, sizeof cwd - 1);
+        if (cl > 0)
+            cwd[cl] = '\0';
+        else
+            cwd[0] = '\0';
+        if (arg_dir[0] == '/')
+            snprintf(folder, sizeof folder, "%s", arg_dir);
+        else if (cwd[0] == '/' && arg_dir[0] != '\0' && strcmp(arg_dir, ".") != 0)
+            snprintf(folder, sizeof folder, "%s/%s", cwd, arg_dir);
+        else
+            snprintf(folder, sizeof folder, "%s", cwd);
+        unsigned before = out->n;
+        add_share(out, GAUDIT_SHARE_WEB, program, folder);
+        if (out->n > before) {
+            out->s[out->n - 1].guest = 1;     /* no login */
+            out->s[out->n - 1].writable = 0;  /* they only serve */
+        }
+    }
+    closedir(d);
+}
+
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out)
 {
     memset(out, 0, sizeof *out);
@@ -1686,6 +1904,7 @@ void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_se
     read_ftp(where, out);
     read_others(where, out);
     read_remote(where, out);
+    read_web(where, out);
     out->bt_obexd = root_file(where, "/usr/libexec/bluetooth/obexd");
     out->bt_blueman = root_file(where, "/usr/bin/blueman-applet");
 }

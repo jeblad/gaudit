@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 20:23+0100\n"
+"POT-Creation-Date: 2026-11-22 22:15+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -43,7 +43,7 @@ msgstr ""
 msgid "General"
 msgstr "Generelt"
 
-#: src/gui/gaudit-app.c:365 src/plugins/cloud/plugin.c:34
+#: src/gui/gaudit-app.c:365 src/plugins/cloud/plugin.c:37
 msgid "There is nothing to set yet."
 msgstr ""
 "Det er ingenting å stille inn ennå. Senere blir du spurt om hvilken mappe du "
@@ -1173,7 +1173,16 @@ msgid ""
 "when it has. A program downloaded from its vendor, and whether Flathub has "
 "verified who publishes it, are said as facts. Each problem leads to what can "
 "be done."
-msgstr "Rapporten viser hver installert app med det den kan nå. En vei ut av sandkassen, hele sesjons- eller systembussen, eller en app som ikke lenger får oppdateringer, er en advarsel. Bred tilgang (hele hjemmemappen eller hele datamaskinen, for å lese eller endre, X11 uten Wayland, alle enheter) er en advarsel når Flathub ikke har verifisert hvem som gir ut appen, siden noen andre enn utvikleren da er én til som kan endre det som kjører, og en anbefaling når den har det. Et program lastet ned fra leverandøren, og om Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem leder til hva som kan gjøres."
+msgstr ""
+"Rapporten viser hver installert app med det den kan nå. En vei ut av "
+"sandkassen, hele sesjons- eller systembussen, eller en app som ikke lenger "
+"får oppdateringer, er en advarsel. Bred tilgang (hele hjemmemappen eller "
+"hele datamaskinen, for å lese eller endre, X11 uten Wayland, alle enheter) "
+"er en advarsel når Flathub ikke har verifisert hvem som gir ut appen, siden "
+"noen andre enn utvikleren da er én til som kan endre det som kjører, og en "
+"anbefaling når den har det. Et program lastet ned fra leverandøren, og om "
+"Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem "
+"leder til hva som kan gjøres."
 
 #: src/plugins/flatpak/plugin.c:41
 msgid "See what each Flatpak app may reach"
@@ -1399,6 +1408,11 @@ msgstr ""
 
 #: src/plugins/shared-folder/plugin.c:18
 msgid ""
+"Shared Folder is about sharing on the local network: folders and services "
+"that other computers on the same network can reach. Whether they can also be "
+"reached from outside depends on the router and any firewall beyond it, which "
+"the program does not see.\n"
+"\n"
 "A desktop that follows the usual standard has one folder for what you share "
 "with others on the local network, called Public in English. Its name follows "
 "the language you had when you first logged in, so after a change of language "
@@ -1407,30 +1421,17 @@ msgid ""
 "\n"
 "Shared Folder finds the folder in use and every other folder in your home "
 "folder with a name it could have had, in any language and from older "
-"versions. It also looks for what shares folders: Samba, including the "
-"sharing you do from the file manager, and GNOME Sharing. It needs no "
+"versions. It also looks for what shares folders, and how: Samba, including "
+"the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
+"FTP, remote desktop, and web servers you have started yourself. It needs no "
 "password.\n"
 "\n"
 "It can tidy a duplicate: move what is in it into the folder in use, never "
 "replacing anything, and remove it once it is empty. It never deletes files, "
 "and changes nothing while something shares one of the folders."
-msgstr ""
-"Et skrivebord som følger den vanlige standarden, har én mappe for det du "
-"deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger "
-"språket du hadde da du logget inn første gang, så etter et bytte av språk "
-"kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som "
-"deles.\n"
-"\n"
-"Delt mappe finner mappa som er i bruk, og alle andre mapper i hjemmemappa "
-"med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser "
-"også etter det som deler mapper: Samba, også delingen du gjør fra "
-"filbehandleren, og GNOME Deling. Den trenger ikke passord.\n"
-"\n"
-"Den kan rydde en dublett: flytte det som ligger i den over til mappa som er "
-"i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri "
-"filer, og endrer ingenting så lenge noe deler en av mappene."
+msgstr "Delt mappe handler om deling på lokalnettet: mapper og tjenester som andre datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n\nEt skrivebord som følger den vanlige standarden, har én mappe for det du deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger språket du hadde da du logget inn første gang, så etter et bytte av språk kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som deles.\n\nDelt mappe finner mappa som er i bruk, og alle andre mapper i hjemmemappa med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser også etter det som deler mapper, og hvordan: Samba, også delingen du gjør fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP, fjernskrivebord og webtjenere du har startet selv. Den trenger ikke passord.\n\nDen kan rydde en dublett: flytte det som ligger i den over til mappa som er i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri filer, og endrer ingenting så lenge noe deler en av mappene."
 
-#: src/plugins/shared-folder/plugin.c:31
+#: src/plugins/shared-folder/plugin.c:36
 msgid ""
 "What is in a shared folder can be read by others on the same network, at "
 "home or on a café's Wi-Fi. With two folders for the same thing, it is easy "
@@ -1442,7 +1443,7 @@ msgstr ""
 "legge en fil i den som deles når du mente den andre, eller omvendt. Deling "
 "er ofte slått på uten at folk vet om det."
 
-#: src/plugins/shared-folder/plugin.c:35
+#: src/plugins/shared-folder/plugin.c:40
 msgid ""
 "There is nothing to set yet. Later you will be asked which folder you mean "
 "to use for sharing, and whether the sharing found is meant."
@@ -1450,7 +1451,7 @@ msgstr ""
 "Det er ingenting å stille inn ennå. Senere blir du spurt om hvilken mappe du "
 "mener å bruke til deling, og om delingen som er funnet, er ment."
 
-#: src/plugins/shared-folder/plugin.c:37
+#: src/plugins/shared-folder/plugin.c:42
 msgid ""
 "The report shows the folder in use for sharing, the other folders that look "
 "like it, and what shares folders on this computer. A folder that looks like "
@@ -1474,16 +1475,16 @@ msgstr ""
 "gjennomsøker også alle andre mapper en tjeneste deler. En mappe på en annen "
 "disk, en nettverksmappe eller en lenke gjennomsøkes ikke."
 
-#: src/plugins/shared-folder/plugin.c:54
+#: src/plugins/shared-folder/plugin.c:59
 msgid "The shared folder"
 msgstr "Den delte mappa"
 
-#: src/plugins/shared-folder/plugin.c:55
+#: src/plugins/shared-folder/plugin.c:60
 msgid "See the shared folder and what shares folders"
 msgstr "Se den delte mappa og det som deler mapper"
 
 #
-#: src/plugins/shared-folder/plugin.c:59 src/plugins/shared-folder/plugin.c:60
+#: src/plugins/shared-folder/plugin.c:64 src/plugins/shared-folder/plugin.c:65
 msgid "Looking at your folders…"
 msgstr "Ser på mappene dine …"
 
@@ -1502,6 +1503,10 @@ msgstr ""
 
 #: src/plugins/cloud/plugin.c:18
 msgid ""
+"Cloud Services is about files stored with a provider, on other people's "
+"computers, and kept in step with this one. Who can read them there depends "
+"on the service.\n"
+"\n"
 "Cloud Services looks for programs that synchronise a folder with a cloud "
 "service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
 "Jottacloud, and finds where their folders are. For each service it says what "
@@ -1517,23 +1522,9 @@ msgid ""
 "It only finds out. It never moves a cloud folder: that is done in each "
 "program's own settings, since moving it any other way can make the program "
 "think your files were deleted."
-msgstr ""
-"Skytjenester ser etter programmer som synkroniserer en mappe med en "
-"skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller "
-"Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den "
-"det som er kjent: om filene krypteres før de forlater datamaskinen, så "
-"leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om "
-"programmets kildekode er åpen; og om systemet holder det oppdatert.\n"
-"\n"
-"Den sier også hvor et program i mellom logger inn på tjenesten for deg: går "
-"påloggingen gjennom nettjenesten til den som lager programmet, kan også de "
-"nå filene dine.\n"
-"\n"
-"Den bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert "
-"programs egne innstillinger, siden flytting på annen måte kan få programmet "
-"til å tro at filene dine er slettet."
+msgstr "Skytjenester handler om filer som lagres hos en leverandør, på andres datamaskiner, og holdes i takt med denne. Hvem som kan lese dem der, avhenger av tjenesten.\n\nSkytjenester ser etter programmer som synkroniserer en mappe med en skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den det som er kjent: om filene krypteres før de forlater datamaskinen, så leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om programmets kildekode er åpen; og om systemet holder det oppdatert.\n\nDen sier også hvor et program i mellom logger inn på tjenesten for deg: går påloggingen gjennom nettjenesten til den som lager programmet, kan også de nå filene dine.\n\nDen bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert programs egne innstillinger, siden flytting på annen måte kan få programmet til å tro at filene dine er slettet."
 
-#: src/plugins/cloud/plugin.c:31
+#: src/plugins/cloud/plugin.c:34
 msgid ""
 "What is in a cloud folder leaves the computer and is kept by someone else. "
 "Knowing which services are set up, and who can read what is sent there, is "
@@ -1543,7 +1534,7 @@ msgstr ""
 "andre. Å vite hvilke tjenester som er satt opp, og hvem som kan lese det som "
 "sendes dit, er første steg for å avgjøre om det er det du vil."
 
-#: src/plugins/cloud/plugin.c:35
+#: src/plugins/cloud/plugin.c:38
 msgid ""
 "The report lists the cloud services found, with their folders and what is "
 "known about each. A service where the provider can read your files is a "
@@ -1572,22 +1563,22 @@ msgstr ""
 "å flytte den til den private disken."
 
 #
-#: src/plugins/cloud/plugin.c:55
+#: src/plugins/cloud/plugin.c:58
 msgid "Cloud services"
 msgstr "Skytjenester"
 
 #
-#: src/plugins/cloud/plugin.c:56
+#: src/plugins/cloud/plugin.c:59
 msgid "See the cloud services on this computer"
 msgstr "Se skytjenestene på denne datamaskinen"
 
-#: src/plugins/cloud/plugin.c:60
+#: src/plugins/cloud/plugin.c:63
 msgid "Set Up With rclone"
 msgstr "Sett opp med rclone"
 
 #
 #
-#: src/plugins/cloud/plugin.c:63 src/plugins/cloud/plugin.c:64
+#: src/plugins/cloud/plugin.c:66 src/plugins/cloud/plugin.c:67
 msgid "Looking for cloud services…"
 msgstr "Ser etter skytjenester …"
 

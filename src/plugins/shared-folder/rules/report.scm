@@ -24,6 +24,7 @@
 ;;                      (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1)
 ;;                                     (networks N) (desktop-on 0|1) (login-on 0|1))
 ;;                      (shared-bluetooth (blueman 0|1))
+;;                      (shared-web (program "...") (port N)) ...
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
 ;;                                  (insecure 0|1) (krb 0|1)) ...
 ;;                      (shared-secret (path "...") (reason "...") (by "...")) ...
@@ -164,6 +165,7 @@
           ((equal? kind "rsync") (msg (G_ "A module of rsync's server, which starts at start-up")))
           ((equal? kind "afp") (msg (G_ "A Netatalk volume, shared with Macs")))
           ((equal? kind "apache") (msg (G_ "Your public_html, which Apache serves to the network")))
+          ((equal? kind "web") (msg (G_ "Served to the local network by {name}, which you started") name))
           (else (msg (G_ "Shared by Samba as {name}") name)))))
 
 (define (samba? s)
@@ -185,7 +187,9 @@
         (apply row 'warning (list 'text (field s 'path))
                (msg (G_ "{how} · {access}") (list 'how (service-subtitle s)) (list 'access a))
                ;; GNOME Sharing's fix is on its own row, below.
-               (if (samba? s) (list (list 'fix 'samba-access (list 'item n))) '()))
+               (cond ((samba? s) (list (list 'fix 'samba-access (list 'item n))))
+                     ((equal? (field s 'kind) "web") (list (list 'fix 'web (list 'item n))))
+                     (else '())))
         (row 'warning (list 'text (field s 'path)) (service-subtitle s)))))
 
 ;; --- Locked until needed (John, 2026-11-21) -----------------------------------
@@ -476,6 +480,7 @@
         ((equal? by "rsync") (msg (G_ "rsync's server shares it on the network")))
         ((equal? by "afp") (msg (G_ "Netatalk shares it on the network")))
         ((equal? by "apache") (msg (G_ "Apache serves it to the network")))
+        ((equal? by "web") (msg (G_ "A web server you started serves it to the local network")))
         ((equal? by "samba-user") (msg (G_ "shared on the local network from the file manager (Samba)")))
         (else (msg (G_ "Samba shares it on the local network")))))
 
@@ -521,6 +526,7 @@
          (ftps (keep (lambda (e) (eq? (car (cdr e)) 'shared-ftp)) entries))
          (servers (keep (lambda (e) (eq? (car (cdr e)) 'shared-server)) entries))
          (servers-on (keep (lambda (e) (= (field (cdr e) 'on) 1)) servers))
+         (webs (keep (lambda (e) (eq? (car (cdr e)) 'shared-web)) entries))
          (bluetooth (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-bluetooth)) entries)))
                       (if (null? e) #f (cdr (car e)))))
          (remote (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-remote)) entries)))
@@ -656,6 +662,19 @@
              (cons (list 'section (list 'title (msg (G_ "Shared on the Local Network")))
                          (list 'description (msg (G_ "Others on the same network can read what is in these folders, at home or on a café's Wi-Fi."))))
                    (map service-row service-entries))
+             '())
+         ;; Web servers the user started (John, 2026-11-22), serving their
+         ;; own pages to the local network: a recommendation to keep them
+         ;; to this computer, never on Home. Those that serve files are
+         ;; shared folders, above.
+         (if (pair? webs)
+             (cons (list 'section (list 'title (msg (G_ "Web Servers You Started")))
+                         (list 'description (msg (G_ "Programs for making a site or an app, listening for the whole local network rather than this computer only. Shown only while they run."))))
+                   (map (lambda (e)
+                          (row 'advice (list 'text (field (cdr e) 'program))
+                               (msg (G_ "Listens on port {port} for the whole local network") (list 'port (field (cdr e) 'port)))
+                               (list 'fix 'web (list 'item (car e)))))
+                        webs))
              '())
          (if gnome
              (list (list 'section (list 'title (msg (G_ "GNOME Sharing")))

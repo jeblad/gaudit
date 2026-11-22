@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 20:51+0100\n"
+"POT-Creation-Date: 2026-11-22 22:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/gui/gaudit-app.c:365 src/plugins/cloud/plugin.c:34
+#: src/gui/gaudit-app.c:365 src/plugins/cloud/plugin.c:37
 msgid "There is nothing to set yet."
 msgstr ""
 
@@ -1219,6 +1219,11 @@ msgstr ""
 
 #: src/plugins/shared-folder/plugin.c:18
 msgid ""
+"Shared Folder is about sharing on the local network: folders and services "
+"that other computers on the same network can reach. Whether they can also be "
+"reached from outside depends on the router and any firewall beyond it, which "
+"the program does not see.\n"
+"\n"
 "A desktop that follows the usual standard has one folder for what you share "
 "with others on the local network, called Public in English. Its name follows "
 "the language you had when you first logged in, so after a change of language "
@@ -1227,8 +1232,9 @@ msgid ""
 "\n"
 "Shared Folder finds the folder in use and every other folder in your home "
 "folder with a name it could have had, in any language and from older "
-"versions. It also looks for what shares folders: Samba, including the "
-"sharing you do from the file manager, and GNOME Sharing. It needs no "
+"versions. It also looks for what shares folders, and how: Samba, including "
+"the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
+"FTP, remote desktop, and web servers you have started yourself. It needs no "
 "password.\n"
 "\n"
 "It can tidy a duplicate: move what is in it into the folder in use, never "
@@ -1236,7 +1242,7 @@ msgid ""
 "and changes nothing while something shares one of the folders."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:31
+#: src/plugins/shared-folder/plugin.c:36
 msgid ""
 "What is in a shared folder can be read by others on the same network, at "
 "home or on a café's Wi-Fi. With two folders for the same thing, it is easy "
@@ -1244,13 +1250,13 @@ msgid ""
 "other way round. Sharing is often switched on without people knowing it."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:35
+#: src/plugins/shared-folder/plugin.c:40
 msgid ""
 "There is nothing to set yet. Later you will be asked which folder you mean "
 "to use for sharing, and whether the sharing found is meant."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:37
+#: src/plugins/shared-folder/plugin.c:42
 msgid ""
 "The report shows the folder in use for sharing, the other folders that look "
 "like it, and what shares folders on this computer. A folder that looks like "
@@ -1264,15 +1270,15 @@ msgid ""
 "folder or a link is not searched."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:54
+#: src/plugins/shared-folder/plugin.c:59
 msgid "The shared folder"
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:55
+#: src/plugins/shared-folder/plugin.c:60
 msgid "See the shared folder and what shares folders"
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:59 src/plugins/shared-folder/plugin.c:60
+#: src/plugins/shared-folder/plugin.c:64 src/plugins/shared-folder/plugin.c:65
 msgid "Looking at your folders…"
 msgstr ""
 
@@ -1288,6 +1294,10 @@ msgstr ""
 
 #: src/plugins/cloud/plugin.c:18
 msgid ""
+"Cloud Services is about files stored with a provider, on other people's "
+"computers, and kept in step with this one. Who can read them there depends "
+"on the service.\n"
+"\n"
 "Cloud Services looks for programs that synchronise a folder with a cloud "
 "service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
 "Jottacloud, and finds where their folders are. For each service it says what "
@@ -1305,14 +1315,14 @@ msgid ""
 "think your files were deleted."
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:31
+#: src/plugins/cloud/plugin.c:34
 msgid ""
 "What is in a cloud folder leaves the computer and is kept by someone else. "
 "Knowing which services are set up, and who can read what is sent there, is "
 "the first step to deciding whether that is what you want."
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:35
+#: src/plugins/cloud/plugin.c:38
 msgid ""
 "The report lists the cloud services found, with their folders and what is "
 "known about each. A service where the provider can read your files is a "
@@ -1328,19 +1338,19 @@ msgid ""
 "private disk."
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:55
+#: src/plugins/cloud/plugin.c:58
 msgid "Cloud services"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:56
+#: src/plugins/cloud/plugin.c:59
 msgid "See the cloud services on this computer"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:60
+#: src/plugins/cloud/plugin.c:63
 msgid "Set Up With rclone"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:63 src/plugins/cloud/plugin.c:64
+#: src/plugins/cloud/plugin.c:66 src/plugins/cloud/plugin.c:67
 msgid "Looking for cloud services…"
 msgstr ""
 

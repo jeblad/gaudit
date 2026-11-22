@@ -25,9 +25,11 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
     .about_parameters = NULL,
     .about_report = N_("The report lists every installed app with what it may reach. A way out of "
                        "the sandbox, the whole session or system bus, or an app that no longer "
-                       "gets updates is a warning; reading or changing the whole home folder or "
-                       "the computer, X11 without Wayland or every device is a recommendation. "
-                       "Many apps not made for Flatpak ask for the files as a matter of course. A program "
+                       "gets updates is a warning. Wide access (the whole home folder or the "
+                       "computer, to read or change, X11 without Wayland, every device) is a "
+                       "warning when Flathub has not verified who publishes the app, since someone "
+                       "other than the developer is then one more who can change what runs, and a "
+                       "recommendation when it has. A program "
                        "downloaded from its vendor, and whether Flathub has verified who publishes "
                        "it, are said as facts. Each problem leads to what can be done."),
     .icon = "gaudit-packages-symbolic",

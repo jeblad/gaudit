@@ -21,10 +21,10 @@
 ;; Only facts that can be read locally, said as who can reach what (John,
 ;; 2026-11-21): never how well an app is made, or whether its developers
 ;; are still at it. A way out of the sandbox, the whole bus, an
-;; end-of-life runtime or an app no longer offered is a warning; reading or
-;; changing the whole home folder or the computer, X11 without Wayland or
-;; every device is a recommendation (an app not adapted to Flatpak's
-;; portals asks for the files as a matter of course; John, 2026-11-22);
+;; end-of-life runtime or an app no longer offered is a warning; so is
+;; wide access (the whole home folder or the computer, to read or change,
+;; X11 without Wayland, every device) by an app Flathub has not verified,
+;; which is a recommendation when it has (John, 2026-11-22);
 ;; extra data and whether Flathub has verified the publisher are facts on
 ;; the row only (John, 2026-11-22). Texts are English msgids in the
 ;; plugin's own text domain (G_, and N_ for a singular and plural pair).
@@ -74,11 +74,24 @@
 
 ;; The reaches that make it a warning, and those that make it a recommendation;
 ;; extra data and verification are facts on the row, nothing more.
-;; A warning: a way out of the sandbox, or the whole bus. Files to change
-;; in the whole home folder or anywhere are what an app not adapted to
-;; Flatpak's portals asks for as a matter of course, so a recommendation
-;; (John, 2026-11-22), with reading only offered on its page.
-(define (serious? a) (or (on? a 'escape) (on? a 'bus)))
+;; A warning: a way out of the sandbox, or the whole bus; and files to
+;; change in the whole home folder or anywhere when Flathub has not
+;; verified who publishes it, or that is not known (John, 2026-11-22). The
+;; threat is the app taken over, so defence in depth: one that may change
+;; every file, the ones that start programs at login included, is a way
+;; out, and someone other than its developer publishing it is one more
+;; who can change what runs. Verified, it is a recommendation: an app not
+;; adapted to Flatpak's portals asks for the files as a matter of course.
+;; Both are facts the row says; nothing here is a likelihood.
+(define (writes-wide? a) (or (changes? a 'host) (changes? a 'home)))
+(define (verified? a) (= (field a 'verified) 1))
+;; The same holds for every wide reach an app taken over could misuse
+;; (John, 2026-11-22): reading the whole home folder or the computer, X11
+;; without Wayland (keys typed elsewhere), every device (cameras,
+;; microphones). Each is a recommendation when verified, and a warning when
+;; not, or not known.
+(define (wide? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
+(define (serious? a) (or (on? a 'escape) (on? a 'bus) (and (wide? a) (not (verified? a)))))
 ;; No longer offered by its source: it gets no updates (John, 2026-11-22).
 (define (gone? a) (= (field a 'offered) 0))
 (define (minor? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
@@ -105,7 +118,12 @@
                              (msg (G_ "no longer offered by its source, so it gets no updates")))) '())
    (if (on? a 'eol) (list (cons (msg (G_ "No longer gets security updates")) (msg (G_ "no longer gets security updates")))) '())
    (if (on? a 'extra) (list (cons (msg (G_ "Its program comes from the vendor")) (msg (G_ "its program comes from the vendor")))) '())
-   (if (= (field a 'verified) 0) (list (cons (msg (G_ "Not verified by Flathub")) (msg (G_ "not verified by Flathub")))) '())))
+   (cond ((= (field a 'verified) 0) (list (cons (msg (G_ "Not verified by Flathub")) (msg (G_ "not verified by Flathub")))))
+         ;; Said only where it decides the warning.
+         ((and (= (field a 'verified) 2) (wide? a))
+          (list (cons (msg (G_ "Not known whether Flathub has verified who publishes it"))
+                      (msg (G_ "not known whether Flathub has verified who publishes it")))))
+         (else '()))))
 
 (define (join-rest parts)
   (if (null? (cdr parts))
@@ -325,14 +343,45 @@
                                  "The sources they were installed from no longer offer them")
                              (length stale-used) (list 'n (length stale-used)))))
            '())
-       (list (if (pair? serious)
-                 (home 'warning
-                       (msgn (N_ "{n} Flatpak app may reach beyond its sandbox"
-                                 "{n} Flatpak apps may reach beyond their sandbox")
-                             (length serious) (list 'n (length serious)))
-                       (msg (G_ "Out of the sandbox, or the whole session or system bus")))
-                 (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
-                       (msg (G_ "Nothing needs attention")))))
+       ;; One row per kind of reach, each app counted once, in the heaviest
+       ;; it has (John, 2026-11-22: eighteen apps in one row said too little).
+       (let* ((escapes (keep (lambda (e) (or (on? (cdr e) 'escape) (on? (cdr e) 'bus))) serious))
+              (writers (keep (lambda (e) (and (not (on? (cdr e) 'escape)) (not (on? (cdr e) 'bus))
+                                              (writes-wide? (cdr e))))
+                             serious))
+              (others (keep (lambda (e) (and (not (on? (cdr e) 'escape)) (not (on? (cdr e) 'bus))
+                                             (not (writes-wide? (cdr e)))))
+                            serious))
+              (n-of (lambda (l) (length l))))
+         (if (null? serious)
+             (list (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
+                         (msg (G_ "Nothing needs attention"))))
+             (append
+              (if (pair? escapes)
+                  (list (home 'warning
+                              (msgn (N_ "{n} Flatpak app may leave its sandbox"
+                                        "{n} Flatpak apps may leave their sandbox")
+                                    (n-of escapes) (list 'n (n-of escapes)))
+                              (msg (G_ "Or use the whole session or system bus"))))
+                  '())
+              (if (pair? writers)
+                  (list (home 'warning
+                              (msgn (N_ "{n} Flatpak app may change files in your whole home folder or beyond"
+                                        "{n} Flatpak apps may change files in your whole home folder or beyond")
+                                    (n-of writers) (list 'n (n-of writers)))
+                              (msgn (N_ "Flathub has not verified who publishes it"
+                                        "Flathub has not verified who publishes them")
+                                    (n-of writers) (list 'n (n-of writers)))))
+                  '())
+              (if (pair? others)
+                  (list (home 'warning
+                              (msgn (N_ "{n} Flatpak app has wide access"
+                                        "{n} Flatpak apps have wide access")
+                                    (n-of others) (list 'n (n-of others)))
+                              (msgn (N_ "To read your files, see keys typed elsewhere, or use every device · Flathub has not verified who publishes it"
+                                        "To read your files, see keys typed elsewhere, or use every device · Flathub has not verified who publishes them")
+                                    (n-of others) (list 'n (n-of others)))))
+                  '()))))
        (if (or up au-entry)
            (append
             (list (list 'section (list 'title (msg (G_ "Kept Up to Date")))

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 09:10+0100\n"
+"POT-Creation-Date: 2026-11-22 20:23+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -88,7 +88,7 @@ msgid "Updates"
 msgstr "Oppdateringer"
 
 #: src/gui/gaudit-window.c:36 src/plugins/flatpak/plugin.c:13
-#: src/plugins/flatpak/plugin.c:41
+#: src/plugins/flatpak/plugin.c:43
 msgid "Flatpak"
 msgstr "Flatpak"
 
@@ -1166,25 +1166,20 @@ msgstr ""
 msgid ""
 "The report lists every installed app with what it may reach. A way out of "
 "the sandbox, the whole session or system bus, or an app that no longer gets "
-"updates is a warning; reading or changing the whole home folder or the "
-"computer, X11 without Wayland or every device is a recommendation. Many apps "
-"not made for Flatpak ask for the files as a matter of course. A program "
-"downloaded from its vendor, and whether Flathub has verified who publishes "
-"it, are said as facts. Each problem leads to what can be done."
-msgstr ""
-"Rapporten viser hver installert app med det den kan nå. En vei ut av "
-"sandkassen, hele sesjons- eller systembussen, eller en app som ikke lenger "
-"får oppdateringer, er en advarsel; å lese eller endre hele hjemmemappen "
-"eller datamaskinen, X11 uten Wayland eller alle enheter er en anbefaling. "
-"Mange apper som ikke er laget for Flatpak, ber om filene som en selvfølge. "
-"Et program lastet ned fra leverandøren, og om Flathub har verifisert hvem "
-"som gir det ut, sies som fakta. Hvert problem leder til hva som kan gjøres."
+"updates is a warning. Wide access (the whole home folder or the computer, to "
+"read or change, X11 without Wayland, every device) is a warning when Flathub "
+"has not verified who publishes the app, since someone other than the "
+"developer is then one more who can change what runs, and a recommendation "
+"when it has. A program downloaded from its vendor, and whether Flathub has "
+"verified who publishes it, are said as facts. Each problem leads to what can "
+"be done."
+msgstr "Rapporten viser hver installert app med det den kan nå. En vei ut av sandkassen, hele sesjons- eller systembussen, eller en app som ikke lenger får oppdateringer, er en advarsel. Bred tilgang (hele hjemmemappen eller hele datamaskinen, for å lese eller endre, X11 uten Wayland, alle enheter) er en advarsel når Flathub ikke har verifisert hvem som gir ut appen, siden noen andre enn utvikleren da er én til som kan endre det som kjører, og en anbefaling når den har det. Et program lastet ned fra leverandøren, og om Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem leder til hva som kan gjøres."
 
-#: src/plugins/flatpak/plugin.c:39
+#: src/plugins/flatpak/plugin.c:41
 msgid "See what each Flatpak app may reach"
 msgstr "Se hva hver Flatpak-app kan nå"
 
-#: src/plugins/flatpak/plugin.c:45 src/plugins/flatpak/plugin.c:46
+#: src/plugins/flatpak/plugin.c:47 src/plugins/flatpak/plugin.c:48
 msgid "Looking at the Flatpak apps…"
 msgstr "Ser på Flatpak-appene …"
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 09:10+0100\n"
+"POT-Creation-Date: 2026-11-22 20:23+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -81,7 +81,7 @@ msgid "Updates"
 msgstr ""
 
 #: src/gui/gaudit-window.c:36 src/plugins/flatpak/plugin.c:13
-#: src/plugins/flatpak/plugin.c:41
+#: src/plugins/flatpak/plugin.c:43
 msgid "Flatpak"
 msgstr ""
 
@@ -1059,18 +1059,20 @@ msgstr ""
 msgid ""
 "The report lists every installed app with what it may reach. A way out of "
 "the sandbox, the whole session or system bus, or an app that no longer gets "
-"updates is a warning; reading or changing the whole home folder or the "
-"computer, X11 without Wayland or every device is a recommendation. Many apps "
-"not made for Flatpak ask for the files as a matter of course. A program "
-"downloaded from its vendor, and whether Flathub has verified who publishes "
-"it, are said as facts. Each problem leads to what can be done."
+"updates is a warning. Wide access (the whole home folder or the computer, to "
+"read or change, X11 without Wayland, every device) is a warning when Flathub "
+"has not verified who publishes the app, since someone other than the "
+"developer is then one more who can change what runs, and a recommendation "
+"when it has. A program downloaded from its vendor, and whether Flathub has "
+"verified who publishes it, are said as facts. Each problem leads to what can "
+"be done."
 msgstr ""
 
-#: src/plugins/flatpak/plugin.c:39
+#: src/plugins/flatpak/plugin.c:41
 msgid "See what each Flatpak app may reach"
 msgstr ""
 
-#: src/plugins/flatpak/plugin.c:45 src/plugins/flatpak/plugin.c:46
+#: src/plugins/flatpak/plugin.c:47 src/plugins/flatpak/plugin.c:48
 msgid "Looking at the Flatpak apps…"
 msgstr ""
 

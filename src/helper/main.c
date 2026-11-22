@@ -551,6 +551,10 @@ static const check_def fp_auto_weekly_checks[] = { { "flatpak-auto-weekly", { .u
 static const check_def fp_auto_2weeks_checks[] = { { "flatpak-auto-2weeks", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
 static const check_def fp_auto_off_checks[] = { { "flatpak-auto-off", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
 
+static const check_def snap_disconnect_checks[] = {
+    { "snap-disconnect", { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
+};
+
 /* A system tool as root, as with sudo: no sandbox (apt needs the network,
  * every capability and its maintainer scripts). The operations are fixed
  * (apt.c), and an upgrade can take a long time. */
@@ -709,6 +713,7 @@ static const struct {
     { "flatpak-auto-weekly", fp_auto_weekly_checks, 1 },
     { "flatpak-auto-2weeks", fp_auto_2weeks_checks, 1 },
     { "flatpak-auto-off", fp_auto_off_checks, 1 },
+    { "snap-disconnect", snap_disconnect_checks, 1 },
 };
 
 static int find_command(const char *name)

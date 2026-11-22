@@ -1,0 +1,513 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-22 20:53+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/plugins/snap/gaudit-snap.c:50
+msgid ""
+"personal-files: it may change particular hidden files in your home folder, "
+"such as those that start programs when you log in."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:52
+msgid ""
+"personal-files: it may read particular hidden files in your home folder."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:54
+msgid "system-files: it may change particular files of the system."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:55
+msgid "system-files: it may read particular files of the system."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:57
+msgid ""
+"snapd-control: it may install, remove and change snaps, so it can give "
+"itself anything."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:59
+msgid "docker-support: it may run containers, which in practice is root."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:61
+msgid ""
+"lxd-support: it may run containers and virtual machines, which in practice "
+"is root."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:63
+msgid ""
+"multipass-support: it may run virtual machines with the system's rights."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:65
+msgid "kubernetes-support: it may run containers, which in practice is root."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:67
+msgid "greengrass-support: it may run containers, which in practice is root."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:69
+msgid "kernel-module-control: it may load code into the kernel."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:71
+msgid "kernel-module-load: it may load kernel modules."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:73
+msgid "mount-control: it may mount filesystems."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:75
+msgid ""
+"block-devices: it may read and write whole disks, past every file's "
+"permissions."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:77
+msgid "raw-volume: it may read and write disk partitions directly."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:79
+msgid "physical-memory-control: it may write the computer's memory directly."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:81
+msgid "io-ports-control: it may talk to hardware directly."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:83
+msgid "desktop-launch: it may start other programs outside its sandbox."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:85
+msgid ""
+"home: it may read and change the files in your home folder that are not "
+"hidden."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:87
+msgid ""
+"removable-media: it may read and change what is on USB sticks and other "
+"removable disks."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:89
+msgid ""
+"ssh-keys: it may read your SSH keys, which log you in to other computers."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:91
+msgid "gpg-keys: it may read your GPG keys, which sign and decrypt for you."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:93
+msgid "password-manager-service: it may read the passwords your desktop keeps."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:95
+msgid "x11: it uses X11, which lets it see keys typed in other windows."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:97
+msgid "camera: it may use the cameras."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:99
+msgid "audio-record: it may record from the microphones."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:101
+msgid "raw-usb: it may talk to any USB device directly."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:103
+msgid "network-control: it may change the network's settings."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:105
+msgid "firewall-control: it may change the firewall."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:107
+msgid ""
+"system-observe: it may see every process and much of the system's state."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:109
+msgid "process-control: it may stop and change other processes."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:111
+msgid "login-session-control: it may control login sessions."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:153
+msgid "It was connected by hand, not by the store's decision."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:154
+msgid "It was connected automatically, as the store allows for this snap."
+msgstr ""
+
+#. Translators: %s is a snap's name, e.g. "Spotify".
+#: src/plugins/snap/gaudit-snap.c:167
+#, c-format
+msgid "%s may reach beyond its sandbox."
+msgstr ""
+
+#. Translators: %s is a list of commands, e.g. "sudo snap connect vlc:home".
+#: src/plugins/snap/gaudit-snap.c:169
+#, c-format
+msgid "To connect it again: %s"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:171
+msgid "What the Snap May Reach"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:172
+msgid ""
+"Each command takes one of these away. Some snaps stop doing what you need "
+"without what they asked for: try the snap afterwards, and if it no longer "
+"works for you, connect it again. The switch beside the title asks for the "
+"administrator password."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:184
+#, c-format
+msgid "%s runs in developer mode: its sandbox only logs what it would stop."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:185
+#, c-format
+msgid ""
+"%s has classic confinement: it runs without a sandbox, and may do anything "
+"you can."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:188
+msgid "Developer Mode"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:188
+msgid "No Sandbox"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:189
+msgid ""
+"Developer mode is for trying a snap while it is made, and is not allowed in "
+"the store's stable channel, so it is most often left from testing. If you "
+"did not mean it, install it again from the store as an ordinary snap."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:192
+msgid ""
+"Some programs need it, such as editors and tools that work on the whole "
+"computer, and the store reviews every classic snap. All the same it means "
+"there is no fence: if the snap is taken over, so is your account. If an "
+"ordinary snap, a package from your distribution or a Flatpak does the same, "
+"consider that instead. Removing it is your choice; the program never removes "
+"anything."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:204
+#, c-format
+msgid ""
+"%s was installed from a file, not from the store: it is never updated, and "
+"the store has not signed it."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:209
+msgid "Installed From a File"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:210
+msgid ""
+"If the store has the same snap, this switches it to the store's, which then "
+"gets updates. If you built it yourself, or it comes from somewhere you "
+"trust, it stays as it is until you install a newer file."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:213
+msgid "snapd replaces the snap with the store's; its data stays."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:218
+#, c-format
+msgid "%s is held from updates without end."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:221
+msgid "Held From Updates"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:222
+msgid ""
+"Someone held it on purpose, maybe because a new version broke something. "
+"Until it is let go, it gets no fixes. This lets snapd update it again as "
+"usual."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:230
+#, c-format
+msgid "%s is a base, what snaps are built on, and no installed snap uses it."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:231
+#, c-format
+msgid ""
+"%s holds shared content, such as themes or libraries, and no installed snap "
+"uses it."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:235 src/plugins/snap/rules/report.scm:254
+msgid "Left Behind"
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:236
+msgid ""
+"It was most likely installed with a snap that is gone, and left. If you no "
+"longer need it, this removes it. Removing it is your choice; the program "
+"never removes anything."
+msgstr ""
+
+#: src/plugins/snap/gaudit-snap.c:238
+msgid "snapd refuses to remove what something still needs."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:108
+msgid "Has no sandbox (classic)"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:108
+msgid "has no sandbox (classic)"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:110
+msgid "Its sandbox only logs (developer mode)"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:111
+msgid "its sandbox only logs (developer mode)"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:114
+msgid "May leave its sandbox: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:115
+msgid "may leave its sandbox: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:118
+msgid "Wide access: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:119
+msgid "wide access: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:122
+msgid "Connected by hand: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:123
+msgid "connected by hand: {ifaces}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:126
+msgid "Installed from a file: never updated, not signed by the store"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:127
+msgid "installed from a file: never updated, not signed by the store"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:130
+msgid "Held from updates without end"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:130
+msgid "held from updates without end"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:133
+msgid "An update waits until it is closed"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:133
+msgid "an update waits until it is closed"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:136
+msgid "Its publisher is not verified by the store"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:137
+msgid "its publisher is not verified by the store"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:139
+msgid "Not known whether the store has verified its publisher"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:140
+msgid "not known whether the store has verified its publisher"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:146 src/plugins/snap/rules/report.scm:151
+msgid "{a} · {b}"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:149
+msgid "Stays within its sandbox"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:168
+msgid "A base no installed snap uses"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:169
+msgid "Shared content no installed snap uses"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:196
+msgid "Snap is not installed"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:197
+msgid "There are no snaps on this computer."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:199
+msgid "The snaps could not be looked at"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:202
+msgid "snapd, which runs and updates the snaps, does not answer."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:204
+msgid "A library the program reads snapd with, json-glib, is not installed."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:205
+msgid "Nothing is known about the snaps."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:211
+msgid "{n} snap needs attention"
+msgid_plural "{n} snaps need attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:213 src/plugins/snap/rules/report.scm:216
+msgid "No snap reaches far beyond its sandbox"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:214
+msgid ""
+"What each installed snap may reach, from the interfaces snapd has connected. "
+"It says nothing about how well a snap is made."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:217
+msgid "Nothing needs attention"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:221
+msgid "{n} snap may leave its sandbox"
+msgid_plural "{n} snaps may leave their sandbox"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:223
+msgid "No sandbox, developer mode, or an interface out of it"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:227
+msgid "{n} snap has wide access"
+msgid_plural "{n} snaps have wide access"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:229
+msgid "The store has not verified who publishes it"
+msgid_plural "The store has not verified who publishes them"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:235
+msgid "{n} snap is installed from a file"
+msgid_plural "{n} snaps are installed from a file"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:237
+msgid "It is never updated"
+msgid_plural "They are never updated"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:242
+msgid "{n} snap is held from updates without end"
+msgid_plural "{n} snaps are held from updates without end"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/snap/rules/report.scm:245
+msgid "Until it is let go, it gets no fixes"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:247
+msgid "Snaps"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:248
+msgid "Each snap, and what it may reach beyond its sandbox."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:250
+msgid "No snaps with programs are installed"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:250
+msgid "Only the system's own, if anything"
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:255
+msgid ""
+"Not snaps you use, but parts that came along when a snap was installed, and "
+"that no installed snap needs now."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:259
+msgid "There were more than can be listed; the first are shown."
+msgstr ""
+
+#: src/plugins/snap/rules/report.scm:261
+msgid ""
+"What a snap may reach is what snapd has connected for it. Whether it uses "
+"that is not seen from here."
+msgstr ""

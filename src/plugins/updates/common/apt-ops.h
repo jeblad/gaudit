@@ -18,6 +18,7 @@ typedef enum {
     GAUDIT_APT_ARGS_PPA,       /* exactly one "ppa:owner/name" (add-ppa) */
     GAUDIT_APT_ARGS_NET,       /* exactly one local network, "192.168.1.0/24" (the Firewall's) */
     GAUDIT_APT_ARGS_UNIT,      /* exactly one unit from the fixed list (Shared Folder's locks) */
+    GAUDIT_APT_ARGS_SNAP_PLUG, /* exactly one "<snap>:<plug>" (the Snap plugin's disconnect) */
 } gaudit_apt_args;
 
 typedef struct {
@@ -55,3 +56,9 @@ int gaudit_apt_plain_ppa(const char *ppa);
  * servers that share files (ksmbd, rsync, netatalk, Apache, nginx,
  * lighttpd). 1 yes, 0 no. */
 int gaudit_apt_lockable_unit(const char *unit);
+
+/* A snap's plug that may be disconnected: "<snap>:<plug>", each a name as
+ * snapd allows them ([a-z0-9-], not starting or ending with '-', at most
+ * 63). Disconnecting only takes access away; connecting again is the
+ * user's own command, shown on the page. 1 yes, 0 no. */
+int gaudit_apt_plain_snap_plug(const char *ref);

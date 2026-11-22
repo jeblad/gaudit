@@ -40,6 +40,7 @@
 #include "secrets-mode.h"
 #include "firewall-mode.h"
 #include "flatpak-mode.h"
+#include "snap-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -158,6 +159,8 @@ static const struct {
     { "run flatpak-auto-weekly", "flatpak-auto-weekly\n", 5 * 60 * 1000L },
     { "run flatpak-auto-2weeks", "flatpak-auto-2weeks\n", 5 * 60 * 1000L },
     { "run flatpak-auto-off",    "flatpak-auto-off\n",    5 * 60 * 1000L },
+    /* Snap's: "run snap-disconnect <snap>:<plug>" takes one access away. */
+    { "run snap-disconnect",     NULL,                     5 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -167,13 +170,14 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_SERVICE_LOCK, RUN_SERVICE_UNLOCK, RUN_UFW_ALLOW_KDECONNECT,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
-       RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_KINDS };
+       RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
+       RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
 static int is_exec_kind(int kind)
 {
-    return kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA;
+    return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT;
 }
 
 /* The runs whose request carries arguments after its words. */
@@ -181,7 +185,8 @@ static int takes_args(int kind)
 {
     return kind == RUN_REINSTALL || kind == RUN_ADD_PPA || kind == RUN_VENDOR_VERIFY
            || kind == RUN_VENDOR_INSTALL
-           || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP);  /* service-lock among them */
+           || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP)  /* service-lock among them */
+           || kind == RUN_SNAP_DISCONNECT;
 }
 
 static int is_vendor_kind(int kind)
@@ -957,6 +962,8 @@ int main(int argc, char *argv[])
         return gaudit_firewall_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "flatpak") == 0)
         return gaudit_flatpak_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "snap") == 0)
+        return gaudit_snap_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -978,6 +985,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

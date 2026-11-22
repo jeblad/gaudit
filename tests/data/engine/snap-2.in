@@ -1,0 +1,4 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (sn-state (status "not-running"))))

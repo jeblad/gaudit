@@ -1,0 +1,1 @@
+(report (verdict unknown) (title (msg "The snaps could not be looked at")) (description (msg "snapd, which runs and updates the snaps, does not answer.")))

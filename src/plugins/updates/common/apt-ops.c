@@ -72,6 +72,24 @@ int gaudit_apt_lockable_unit(const char *unit)
     return 0;
 }
 
+static const char *const snap_disconnect_argv[] = { "/usr/bin/snap", "disconnect", NULL };
+
+static int snap_name(const char *s, size_t n)
+{
+    if (n == 0 || n > 63 || s[0] == '-' || s[n - 1] == '-')
+        return 0;
+    for (size_t i = 0; i < n; i++)
+        if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= '0' && s[i] <= '9') || s[i] == '-'))
+            return 0;
+    return 1;
+}
+
+int gaudit_apt_plain_snap_plug(const char *ref)
+{
+    const char *colon = ref != NULL ? strchr(ref, ':') : NULL;
+    return colon != NULL && snap_name(ref, (size_t)(colon - ref)) && snap_name(colon + 1, strlen(colon + 1));
+}
+
 static const char *const ufw_enable_argv[] = { "/usr/sbin/ufw", "--force", "enable", NULL };
 static const char *const firewalld_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "firewalld.service", NULL,
@@ -105,6 +123,7 @@ static const gaudit_apt_op ops[] = {
     { "service-lock",       service_lock_argv,   GAUDIT_APT_ARGS_UNIT, NULL },
     { "service-unlock",     service_unlock_argv, GAUDIT_APT_ARGS_UNIT, NULL },
     { "install-firewall-config", install_fwconfig_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "snap-disconnect",    snap_disconnect_argv, GAUDIT_APT_ARGS_SNAP_PLUG, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)
@@ -144,6 +163,8 @@ int gaudit_apt_op_args_ok(const gaudit_apt_op *op, const char *const *args, size
         return n_args == 1 && gaudit_lan_plain_net(args[0]);
     case GAUDIT_APT_ARGS_UNIT:
         return n_args == 1 && gaudit_apt_lockable_unit(args[0]);
+    case GAUDIT_APT_ARGS_SNAP_PLUG:
+        return n_args == 1 && gaudit_apt_plain_snap_plug(args[0]);
     }
     return 0;
 }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 00:42+0100\n"
+"POT-Creation-Date: 2026-11-22 07:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,41 +18,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:37
+#: src/plugins/flatpak/gaudit-flatpak.c:38
 msgid ""
 "It may talk to Flatpak itself, which lets it start programs outside its "
 "sandbox: a way out of the sandbox."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:40
+#: src/plugins/flatpak/gaudit-flatpak.c:41
 msgid ""
 "It may use the whole session or system bus, which other programs listen on."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:42
+#: src/plugins/flatpak/gaudit-flatpak.c:43
 msgid ""
 "It may read and change files anywhere on the computer that you can. If it "
-"only needs to read them, this keeps it to reading."
-msgstr ""
-
-#: src/plugins/flatpak/gaudit-flatpak.c:45
-msgid "This takes the whole computer away from it, reading too."
+"only needs to read them, this keeps it to reading. Apps not made for Flatpak "
+"often ask for this, since they open files themselves rather than through the "
+"file chooser Flatpak offers."
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:47
+msgid "This takes the whole computer away from it, reading too."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:49
 msgid ""
 "It may read and change every file in your home folder, keys and passwords "
 "included, and the files that start programs when you log in. If it only "
-"needs to read them, this keeps it to reading."
+"needs to read them, this keeps it to reading. Apps not made for Flatpak "
+"often ask for this, since they open files themselves rather than through the "
+"file chooser Flatpak offers."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:51
+#: src/plugins/flatpak/gaudit-flatpak.c:54
 msgid ""
 "This takes your home folder away from it, reading too; it then reaches only "
 "what you open with it."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:54
+#: src/plugins/flatpak/gaudit-flatpak.c:57
 msgid ""
 "It may use every device: cameras, microphones and disc drives too. Flatpak "
 "has no narrower permission for many of them, so an app that needs one device "
@@ -60,28 +64,28 @@ msgid ""
 "reading discs; if it never does that for you, you will not notice."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:59
+#: src/plugins/flatpak/gaudit-flatpak.c:62
 msgid ""
 "It uses X11 without Wayland, which lets it see keys typed in other windows."
 msgstr ""
 
 #. Translators: %s is an app's name, e.g. "Zoom".
-#: src/plugins/flatpak/gaudit-flatpak.c:77
+#: src/plugins/flatpak/gaudit-flatpak.c:80
 #, c-format
 msgid "%s may reach beyond its sandbox."
 msgstr ""
 
 #. Translators: %s is an app's id, e.g. "us.zoom.Zoom".
-#: src/plugins/flatpak/gaudit-flatpak.c:79
+#: src/plugins/flatpak/gaudit-flatpak.c:82
 #, c-format
 msgid "To put every change back: flatpak override --user --reset %s"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:81
+#: src/plugins/flatpak/gaudit-flatpak.c:84
 msgid "What the App May Reach"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:82
+#: src/plugins/flatpak/gaudit-flatpak.c:85
 msgid ""
 "Each command takes one of these away for your account only. Some apps stop "
 "working without what they asked for: try the app afterwards, and if it no "
@@ -89,36 +93,36 @@ msgid ""
 "a window."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:95
+#: src/plugins/flatpak/gaudit-flatpak.c:98
 #, c-format
 msgid ""
 "%s, or the runtime it runs on, has reached its end of life: it no longer "
 "gets security updates."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:98
+#: src/plugins/flatpak/gaudit-flatpak.c:101
 msgid "End of Life"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:99
+#: src/plugins/flatpak/gaudit-flatpak.c:102
 msgid ""
 "Update first: the app may have moved on already. If it is still at its end "
 "of life, its developers have to move it to a newer runtime; until they do, "
 "it runs without the fixes the runtime underneath would get."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:109
+#: src/plugins/flatpak/gaudit-flatpak.c:112
 #, c-format
 msgid ""
 "%s is no longer offered by the source it was installed from, so it gets no "
 "updates: the version you have stays as it is, security problems and all."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:112
+#: src/plugins/flatpak/gaudit-flatpak.c:115
 msgid "No Longer Offered"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:113
+#: src/plugins/flatpak/gaudit-flatpak.c:116
 msgid ""
 "Look for the app elsewhere: under another name or id on Flathub, from its "
 "developers, or as a package from your distribution. Until you have something "
@@ -126,252 +130,439 @@ msgid ""
 "program never removes anything."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:117
+#: src/plugins/flatpak/gaudit-flatpak.c:120
 msgid ""
 "This is read from the list Flatpak kept the last time it looked for updates. "
 "If that was long ago, look for updates first, and check again."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:126
+#: src/plugins/flatpak/gaudit-flatpak.c:129
 #, c-format
 msgid ""
 "%s downloads its program from its vendor when it is installed, as extra data."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:128
+#: src/plugins/flatpak/gaudit-flatpak.c:131
 msgid "A Program From the Vendor"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:129
+#: src/plugins/flatpak/gaudit-flatpak.c:132
 msgid ""
 "Flathub then packs the vendor's own program in a sandbox, but does not build "
 "it from its source code, so what runs is what the vendor ships. That is "
 "common for programs whose source is not open, and not wrong in itself."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:139
+#: src/plugins/flatpak/gaudit-flatpak.c:142
 #, c-format
 msgid "Flathub has not verified who publishes %s."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:141
+#: src/plugins/flatpak/gaudit-flatpak.c:144
 msgid "Not Verified by Flathub"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:142
+#: src/plugins/flatpak/gaudit-flatpak.c:145
 msgid ""
 "Flathub marks an app as verified when it is published by the original "
 "developer or an authorized party. Without the mark, someone else packs it: "
 "often a careful volunteer, but the developer has not vouched for it."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:74
+#. Translators: %s is a Flatpak id, e.g. "org.electronjs.Electron2.BaseApp".
+#: src/plugins/flatpak/gaudit-flatpak.c:158
+#, c-format
+msgid ""
+"%s is a base for building apps: flatpak-builder copies its files into an app "
+"as it builds it, and the app does not need it afterwards."
+msgstr ""
+
+#. Translators: %s is a Flatpak id, e.g. "org.freedesktop.Sdk".
+#: src/plugins/flatpak/gaudit-flatpak.c:163
+#, c-format
+msgid ""
+"%s is an SDK, the tools and files for building apps. No installed app runs "
+"on it."
+msgstr ""
+
+#. Translators: %s is a Flatpak id, e.g. "org.freedesktop.Sdk.Extension.node22".
+#: src/plugins/flatpak/gaudit-flatpak.c:167
+#, c-format
+msgid ""
+"%s adds tools to an SDK for building apps, such as a compiler for another "
+"language. No installed app runs on the SDK it belongs to."
+msgstr ""
+
+#. Translators: %s is a Flatpak id, e.g. "org.gnome.Platform".
+#: src/plugins/flatpak/gaudit-flatpak.c:172
+#, c-format
+msgid "%s is a runtime, what apps run on, and no installed app runs on it."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:180
+msgid ""
+"If you build Flatpak apps yourself, you may want to keep it; flatpak-builder "
+"fetches it again when it is needed."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:183
+msgid ""
+"It is installed for every account, so Flatpak asks for the administrator "
+"password itself."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:186
+msgid "It has reached its end of life and no longer gets security updates."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:190
+#: src/plugins/flatpak/rules/report.scm:247
+msgid "Left Behind"
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:191
+msgid ""
+"It was most likely installed when an app was built or tried out, and then "
+"left. Flatpak's own cleanup, flatpak uninstall --unused, does not always "
+"remove such things: a base for building counts as an app, and what was "
+"installed on its own is kept. If you no longer need it, this removes it. "
+"Removing it is your choice; the program never removes anything."
+msgstr ""
+
+#. Translators: the first %s is a Flatpak id, e.g. "org.freedesktop.Platform.GL.default";
+#. * the second a source's name, e.g. "gnome-nightly".
+#: src/plugins/flatpak/gaudit-flatpak.c:206
+#, c-format
+msgid ""
+"%s was installed from %s, which no longer offers it, so it gets no updates: "
+"Flatpak updates each from where it came."
+msgstr ""
+
+#. Translators: %s is a source's name, e.g. "flathub".
+#: src/plugins/flatpak/gaudit-flatpak.c:215
+#, c-format
+msgid ""
+"%s offers the very same. Installing it again from there moves it, so it gets "
+"updates from that source from then on; the apps that use it go on as before."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:219
+msgid ""
+"No other source set up offers it. Look for updates for the apps that use it: "
+"a newer version may run on a newer runtime, and this one is then no longer "
+"needed."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:223
+msgid ""
+"No other source set up offers it, and no app uses it now. If you no longer "
+"need it, this removes it. Removing it is your choice; the program never "
+"removes anything."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:227
+#: src/plugins/flatpak/rules/report.scm:241
+msgid "Not Updated"
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:228
+msgid ""
+"This is read from the list Flatpak kept the last time it looked for updates. "
+"If no app comes from that source any longer, the source itself can be "
+"removed: flatpak remote-delete and its name."
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:240
+msgid "The App on Flathub"
+msgstr ""
+
+#: src/plugins/flatpak/gaudit-flatpak.c:241
+msgid "Its description, and who publishes it"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:81
 msgid "May leave its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:74
+#: src/plugins/flatpak/rules/report.scm:81
 msgid "may leave its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:75
+#: src/plugins/flatpak/rules/report.scm:82
 msgid "May use the whole session or system bus"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:76
+#: src/plugins/flatpak/rules/report.scm:83
 msgid "may use the whole session or system bus"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:77
+#: src/plugins/flatpak/rules/report.scm:84
 msgid "May read and change every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:78
+#: src/plugins/flatpak/rules/report.scm:85
 msgid "may read and change every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:79
+#: src/plugins/flatpak/rules/report.scm:86
 msgid "May read every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:79
+#: src/plugins/flatpak/rules/report.scm:86
 msgid "may read every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:82
+#: src/plugins/flatpak/rules/report.scm:89
 msgid "May read and change your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:83
+#: src/plugins/flatpak/rules/report.scm:90
 msgid "may read and change your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:84
+#: src/plugins/flatpak/rules/report.scm:91
 msgid "May read your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:85
+#: src/plugins/flatpak/rules/report.scm:92
 msgid "may read your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:87
+#: src/plugins/flatpak/rules/report.scm:94
 msgid "May use every device"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:87
+#: src/plugins/flatpak/rules/report.scm:94
 msgid "may use every device"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:88
+#: src/plugins/flatpak/rules/report.scm:95
 msgid "Uses X11 without Wayland"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:88
+#: src/plugins/flatpak/rules/report.scm:95
 msgid "uses X11 without Wayland"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:89
+#: src/plugins/flatpak/rules/report.scm:96
 msgid "No longer offered by its source, so it gets no updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:90
+#: src/plugins/flatpak/rules/report.scm:97
 msgid "no longer offered by its source, so it gets no updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:91
+#: src/plugins/flatpak/rules/report.scm:98
 msgid "No longer gets security updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:91
+#: src/plugins/flatpak/rules/report.scm:98
+#: src/plugins/flatpak/rules/report.scm:163
 msgid "no longer gets security updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:92
+#: src/plugins/flatpak/rules/report.scm:99
 msgid "Its program comes from the vendor"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:92
+#: src/plugins/flatpak/rules/report.scm:99
 msgid "its program comes from the vendor"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:93
+#: src/plugins/flatpak/rules/report.scm:100
 msgid "Not verified by Flathub"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:93
+#: src/plugins/flatpak/rules/report.scm:100
 msgid "not verified by Flathub"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:98
-#: src/plugins/flatpak/rules/report.scm:103
+#: src/plugins/flatpak/rules/report.scm:105
+#: src/plugins/flatpak/rules/report.scm:110
+#: src/plugins/flatpak/rules/report.scm:136
+#: src/plugins/flatpak/rules/report.scm:141
+#: src/plugins/flatpak/rules/report.scm:163
 msgid "{a} · {b}"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:101
+#: src/plugins/flatpak/rules/report.scm:108
 msgid "Stays within its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:129
-msgid "Flatpak is not installed"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:130
-msgid "There are no Flatpak apps on this computer."
-msgstr ""
-
 #: src/plugins/flatpak/rules/report.scm:132
-msgid "The Flatpak apps could not be looked at"
+msgid "No longer offered by {origin}, so it gets no updates"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:134
+msgid "no other source set up offers it"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:135
+msgid "{other} offers it"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:141
+msgid "no app uses it now"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:150
+msgid ""
+"Used to build apps · {n} installed app was built on it, and does not need it "
+"to run"
+msgid_plural ""
+"Used to build apps · {n} installed apps were built on it, and do not need it "
+"to run"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/flatpak/rules/report.scm:153
+msgid "Used to build apps · no installed app was built on it"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:154
+msgid "Used to build apps · no installed app runs on it"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:155
+msgid "Adds to an SDK for building apps · no installed app runs on that SDK"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:156
+msgid "No installed app runs on it"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:181
+msgid "Flatpak is not installed"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:182
+msgid "There are no Flatpak apps on this computer."
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:184
+msgid "The Flatpak apps could not be looked at"
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:187
 msgid ""
 "The library the program reads Flatpak with, libflatpak0, is not installed."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:136
+#: src/plugins/flatpak/rules/report.scm:188
 msgid "Nothing is known about the Flatpak apps."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:142
+#: src/plugins/flatpak/rules/report.scm:194
 msgid "{n} app may reach beyond its sandbox"
 msgid_plural "{n} apps may reach beyond their sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:146
+#: src/plugins/flatpak/rules/report.scm:198
 msgid "{n} app no longer gets security updates"
 msgid_plural "{n} apps no longer get security updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:149
+#: src/plugins/flatpak/rules/report.scm:202
+msgid "{n} runtime the apps use gets no updates"
+msgid_plural "{n} runtimes the apps use get no updates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/flatpak/rules/report.scm:205
 msgid "No app reaches far beyond its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:150
+#: src/plugins/flatpak/rules/report.scm:206
 msgid ""
 "What each installed app may reach, from its own permissions and the "
 "overrides that change them. It says nothing about how well an app is made."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:155
+#: src/plugins/flatpak/rules/report.scm:211
 msgid "{n} Flatpak app is no longer offered by its source"
 msgid_plural "{n} Flatpak apps are no longer offered by their source"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:158
+#: src/plugins/flatpak/rules/report.scm:214
 msgid "It gets no updates"
 msgid_plural "They get no updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:163
+#: src/plugins/flatpak/rules/report.scm:219
+msgid "{n} Flatpak runtime gets no updates"
+msgid_plural "{n} Flatpak runtimes get no updates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/flatpak/rules/report.scm:222
+msgid "The source it was installed from no longer offers it"
+msgid_plural "The sources they were installed from no longer offer them"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/flatpak/rules/report.scm:228
 msgid "{n} Flatpak app may reach beyond its sandbox"
 msgid_plural "{n} Flatpak apps may reach beyond their sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:166
-msgid ""
-"Out of the sandbox, the session bus, or files to change in the whole home "
-"folder or beyond"
+#: src/plugins/flatpak/rules/report.scm:231
+msgid "Out of the sandbox, or the whole session or system bus"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:167
+#: src/plugins/flatpak/rules/report.scm:232
 msgid "No Flatpak app reaches far beyond its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:168
+#: src/plugins/flatpak/rules/report.scm:233
 msgid "Nothing needs attention"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:169
+#: src/plugins/flatpak/rules/report.scm:234
 msgid "Apps"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:170
+#: src/plugins/flatpak/rules/report.scm:235
 msgid "Each app, and what it may reach beyond its sandbox."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:172
+#: src/plugins/flatpak/rules/report.scm:237
 msgid "No apps are installed"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:172
+#: src/plugins/flatpak/rules/report.scm:237
 msgid "Only runtimes, if anything"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:175
-msgid "There were more apps than can be listed; the first are shown."
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:178
+#: src/plugins/flatpak/rules/report.scm:242
 msgid ""
-"Whether an app is still offered is read from the list Flatpak kept the last "
-"time it looked for updates, never asked over the network."
+"Runtimes and their extensions, what apps run on, that the source they were "
+"installed from no longer offers. Flatpak updates each from where it came, so "
+"these stay as they are."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:180
+#: src/plugins/flatpak/rules/report.scm:248
+msgid ""
+"Not apps you use, but parts that came along when an app was installed, built "
+"or tried out, and that no installed app needs now. Flatpak's own cleanup "
+"does not always remove them."
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:252
+msgid "There were more than can be listed; the first are shown."
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:255
+msgid ""
+"Whether an app or a runtime is still offered is read from the list Flatpak "
+"kept the last time it looked for updates, never asked over the network."
+msgstr ""
+
+#: src/plugins/flatpak/rules/report.scm:257
 msgid ""
 "What an app may reach is what it asked for, and what overrides add or take "
 "away. Whether it uses that is not seen from here."

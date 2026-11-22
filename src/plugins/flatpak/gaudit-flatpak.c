@@ -20,7 +20,8 @@ gboolean gaudit_flatpak_line(const char *line, gboolean *last)
         *last = strcmp(status, "ok") != 0;
         return TRUE;
     }
-    return *last || gaudit_fp_parse_app(line, NULL) == 0;
+    return *last || gaudit_fp_parse_app(line, NULL) == 0 || gaudit_fp_parse_left(line, NULL) == 0
+        || gaudit_fp_parse_stale(line, NULL) == 0;
 }
 
 /* What an app may reach, as overrides that take each away: copy only,
@@ -40,13 +41,15 @@ static AdwNavigationPage *reach_page(const gaudit_fp_app *a)
           P_("It may use the whole session or system bus, which other programs listen on.") },
         { a->host == 2, host_ro,
           P_("It may read and change files anywhere on the computer that you can. If it only needs to "
-             "read them, this keeps it to reading.") },
+             "read them, this keeps it to reading. Apps not made for Flatpak often ask for this, since "
+             "they open files themselves rather than through the file chooser Flatpak offers.") },
         { a->host > 0, "--nofilesystem=host",
           P_("This takes the whole computer away from it, reading too.") },
         { a->host == 0 && a->home == 2, home_ro,
           P_("It may read and change every file in your home folder, keys and passwords included, and "
              "the files that start programs when you log in. If it only needs to read them, this "
-             "keeps it to reading.") },
+             "keeps it to reading. Apps not made for Flatpak often ask for this, since they open files "
+             "themselves rather than through the file chooser Flatpak offers.") },
         { a->host == 0 && a->home > 0, "--nofilesystem=home",
           P_("This takes your home folder away from it, reading too; it then reaches only what you "
              "open with it.") },
@@ -145,21 +148,125 @@ static AdwNavigationPage *unverified_page(const gaudit_fp_app *a)
         NULL, NULL, NULL, NULL, NULL, NULL);
 }
 
+/* What no installed app runs on: what it is, and the command that removes
+ * it, to copy only; removing is the user's choice (John, 2026-11-22). */
+static AdwNavigationPage *left_page(const gaudit_fp_left *l)
+{
+    g_autofree char *problem = NULL;
+    if (strcmp(l->kind, "base") == 0)
+        /* Translators: %s is a Flatpak id, e.g. "org.electronjs.Electron2.BaseApp". */
+        problem = g_strdup_printf(P_("%s is a base for building apps: flatpak-builder copies its files "
+                                     "into an app as it builds it, and the app does not need it "
+                                     "afterwards."), l->id);
+    else if (strcmp(l->kind, "sdk") == 0)
+        /* Translators: %s is a Flatpak id, e.g. "org.freedesktop.Sdk". */
+        problem = g_strdup_printf(P_("%s is an SDK, the tools and files for building apps. No installed "
+                                     "app runs on it."), l->id);
+    else if (strcmp(l->kind, "sdk-ext") == 0)
+        /* Translators: %s is a Flatpak id, e.g. "org.freedesktop.Sdk.Extension.node22". */
+        problem = g_strdup_printf(P_("%s adds tools to an SDK for building apps, such as a compiler for "
+                                     "another language. No installed app runs on the SDK it belongs to."),
+                                  l->id);
+    else
+        /* Translators: %s is a Flatpak id, e.g. "org.gnome.Platform". */
+        problem = g_strdup_printf(P_("%s is a runtime, what apps run on, and no installed app runs on it."),
+                                  l->id);
+    g_autofree char *command = g_strdup_printf("flatpak uninstall %s %s/%s/%s/%s",
+                                               strcmp(l->where, "user") == 0 ? "--user" : "--system",
+                                               gaudit_fp_left_is_app(l) ? "app" : "runtime",
+                                               l->id, l->arch, l->branch);
+    const char *parts[4];
+    gsize n = 0;
+    parts[n++] = P_("If you build Flatpak apps yourself, you may want to keep it; flatpak-builder "
+                    "fetches it again when it is needed.");
+    if (strcmp(l->where, "system") == 0)
+        parts[n++] = P_("It is installed for every account, so Flatpak asks for the administrator "
+                        "password itself.");
+    if (l->eol)
+        parts[n++] = P_("It has reached its end of life and no longer gets security updates.");
+    parts[n] = NULL;
+    g_autofree char *note = g_strjoinv(" ", (char **)parts);
+    return gaudit_fix_page_new(
+        P_("Left Behind"), problem,
+        P_("It was most likely installed when an app was built or tried out, and then left. Flatpak's "
+           "own cleanup, flatpak uninstall --unused, does not always remove such things: a base for "
+           "building counts as an app, and what was installed on its own is kept. If you no longer "
+           "need it, this removes it. Removing it is your choice; the program never removes "
+           "anything."),
+        command, note, NULL, NULL, NULL, NULL);
+}
+
+/* A runtime its source no longer offers: installing it again from another
+ * source that does, or, unused, what removes it; to copy only. */
+static AdwNavigationPage *stale_page(const gaudit_fp_stale *st)
+{
+    const char *scope = strcmp(st->where, "user") == 0 ? "--user" : "--system";
+    /* Translators: the first %s is a Flatpak id, e.g. "org.freedesktop.Platform.GL.default";
+     * the second a source's name, e.g. "gnome-nightly". */
+    g_autofree char *problem = g_strdup_printf(P_("%s was installed from %s, which no longer offers it, so it "
+                                                  "gets no updates: Flatpak updates each from where it came."),
+                                               st->id, st->origin);
+    g_autofree char *command = NULL;
+    g_autofree char *how = NULL;
+    if (st->other[0] != '\0') {
+        command = g_strdup_printf("flatpak install %s --reinstall %s runtime/%s/%s/%s", scope, st->other, st->id,
+                                  st->arch, st->branch);
+        /* Translators: %s is a source's name, e.g. "flathub". */
+        how = g_strdup_printf(P_("%s offers the very same. Installing it again from there moves it, so it gets "
+                                 "updates from that source from then on; the apps that use it go on as before."),
+                              st->other);
+    } else if (st->used) {
+        how = g_strdup(P_("No other source set up offers it. Look for updates for the apps that use it: a newer "
+                          "version may run on a newer runtime, and this one is then no longer needed."));
+    } else {
+        command = g_strdup_printf("flatpak uninstall %s runtime/%s/%s/%s", scope, st->id, st->arch, st->branch);
+        how = g_strdup(P_("No other source set up offers it, and no app uses it now. If you no longer need it, "
+                          "this removes it. Removing it is your choice; the program never removes anything."));
+    }
+    return gaudit_fix_page_new(
+        P_("Not Updated"), problem, how, command,
+        P_("This is read from the list Flatpak kept the last time it looked for updates. If no app comes from "
+           "that source any longer, the source itself can be removed: flatpak remote-delete and its name."),
+        NULL, NULL, NULL, NULL);
+}
+
+/* The app's own page on Flathub (John, 2026-11-22), only when it came from
+ * Flathub's address: a fixed prefix and a plain id, never a remote's own
+ * homepage, which the account's settings can change. */
+static AdwNavigationPage *with_flathub(AdwNavigationPage *page, const gaudit_fp_app *a)
+{
+    if (page != NULL && a->flathub && gaudit_fp_plain_id(a->id)) {
+        g_autofree char *uri = g_strconcat("https://flathub.org/apps/", a->id, NULL);
+        gaudit_fix_page_add_link(page, P_("The App on Flathub"),
+                                 P_("Its description, and who publishes it"), uri);
+    }
+    return page;
+}
+
 AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     gaudit_fp_app a;
-    if (fix_id == NULL || lines == NULL || item >= lines->len
-        || gaudit_fp_parse_app(g_ptr_array_index(lines, item), &a) != 0)
+    if (fix_id == NULL || lines == NULL || item >= lines->len)
+        return NULL;
+    if (strcmp(fix_id, "stale") == 0) {
+        gaudit_fp_stale st;
+        return gaudit_fp_parse_stale(g_ptr_array_index(lines, item), &st) == 0 ? stale_page(&st) : NULL;
+    }
+    if (strcmp(fix_id, "left") == 0) {
+        gaudit_fp_left l;
+        return gaudit_fp_parse_left(g_ptr_array_index(lines, item), &l) == 0 ? left_page(&l) : NULL;
+    }
+    if (gaudit_fp_parse_app(g_ptr_array_index(lines, item), &a) != 0)
         return NULL;
     if (strcmp(fix_id, "reach") == 0)
-        return reach_page(&a);
+        return with_flathub(reach_page(&a), &a);
     if (strcmp(fix_id, "gone") == 0 && a.offered == 0)
-        return gone_page(&a);
+        return with_flathub(gone_page(&a), &a);
     if (strcmp(fix_id, "eol") == 0 && a.eol)
-        return eol_page(&a);
+        return with_flathub(eol_page(&a), &a);
     if (strcmp(fix_id, "extra") == 0 && a.extra)
-        return extra_page(&a);
+        return with_flathub(extra_page(&a), &a);
     if (strcmp(fix_id, "unverified") == 0 && a.verified == 0)
-        return unverified_page(&a);
+        return with_flathub(unverified_page(&a), &a);
     return NULL;
 }

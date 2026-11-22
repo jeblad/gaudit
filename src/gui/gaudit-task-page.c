@@ -126,6 +126,44 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
     return page;
 }
 
+static void on_fix_link(AdwActionRow *row, gpointer user_data)
+{
+    (void)user_data;
+    const char *uri = g_object_get_data(G_OBJECT(row), "gaudit-uri");
+    if (uri == NULL)
+        return;
+    GtkUriLauncher *launcher = gtk_uri_launcher_new(uri);
+    GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(row));
+    gtk_uri_launcher_launch(launcher, GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL, NULL, NULL, NULL);
+    g_object_unref(launcher);
+}
+
+void gaudit_fix_page_add_link(AdwNavigationPage *page, const char *title, const char *subtitle,
+                              const char *uri)
+{
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL || uri == NULL)
+        return;
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(list, "boxed-list");
+    AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+    if (subtitle != NULL)
+        adw_action_row_set_subtitle(row, subtitle);
+    GtkWidget *icon = gtk_image_new_from_icon_name("gaudit-external-link-symbolic");
+    gtk_accessible_update_property(GTK_ACCESSIBLE(icon), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                   _("Opens in your browser"), -1);
+    adw_action_row_add_suffix(row, icon);
+    gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+    g_object_set_data_full(G_OBJECT(row), "gaudit-uri", g_strdup(uri), g_free);
+    g_signal_connect(row, "activated", G_CALLBACK(on_fix_link), NULL);
+    gtk_list_box_append(GTK_LIST_BOX(list), GTK_WIDGET(row));
+    gtk_widget_set_margin_top(list, 12);
+    gtk_box_append(GTK_BOX(box), list);
+}
+
 /* --- A fix in steps ------------------------------------------------------- */
 
 AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *problem,

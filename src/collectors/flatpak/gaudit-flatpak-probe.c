@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-flatpak-probe: collector for the Flatpak status on Home.
  *
- * Runs as the user, reads only local data (no network), and prints one
- * S-expression on stdout:
+ * Runs as the user, reads only local data (no network). With "apps" it
+ * prints the Flatpak plugin's lines (flatpak-lines.h); without, one
+ * S-expression on stdout for Home's row:
  *
  *   (flatpak (apps N) (eol-apps N) (eol-unused N) (eol-pinned N))
  *
@@ -200,6 +201,19 @@ static int still_offered(FlatpakInstallation *inst, FlatpakInstalledRef *ref)
     return g_hash_table_contains(set, key);
 }
 
+/* The app came from a remote whose address is Flathub's own, whatever the
+ * remote is named: a name anyone can give. */
+static int from_flathub(FlatpakInstallation *inst, FlatpakInstalledRef *ref)
+{
+    const char *origin = flatpak_installed_ref_get_origin(ref);
+    if (origin == NULL)
+        return 0;
+    g_autoptr(FlatpakRemote) remote = flatpak_installation_get_remote_by_name(inst, origin, NULL, NULL);
+    g_autofree char *url = remote != NULL ? flatpak_remote_get_url(remote) : NULL;
+    return url != NULL && (strcmp(url, "https://dl.flathub.org/repo/") == 0
+                           || strcmp(url, "https://dl.flathub.org/repo") == 0);
+}
+
 static char *read_text(const char *path)
 {
     char *text = NULL;
@@ -215,6 +229,293 @@ static void plain_name(const char *in, char *out, size_t len)
     out[n] = '\0';
 }
 
+/* An app named "*.BaseApp": a base flatpak-builder copies into the apps it
+ * builds, never run on its own (John, 2026-11-22). */
+static gboolean is_base_app(const char *id)
+{
+    return g_str_has_suffix(id, ".BaseApp");
+}
+
+static GKeyFile *ref_metadata(FlatpakInstalledRef *ref)
+{
+    g_autoptr(GBytes) md = flatpak_installed_ref_load_metadata(ref, NULL, NULL);
+    if (md == NULL)
+        return NULL;
+    gsize len;
+    const char *data = g_bytes_get_data(md, &len);
+    GKeyFile *kf = g_key_file_new();
+    if (!g_key_file_load_from_data(kf, data, len, G_KEY_FILE_NONE, NULL)) {
+        g_key_file_unref(kf);
+        return NULL;
+    }
+    return kf;
+}
+
+/* "name/arch/branch" from "kind/name/arch/branch" or "name/arch/branch". */
+static char *strip_kind(const char *ref)
+{
+    if (g_str_has_prefix(ref, "app/"))
+        return g_strdup(ref + 4);
+    if (g_str_has_prefix(ref, "runtime/"))
+        return g_strdup(ref + 8);
+    return g_strdup(ref);
+}
+
+static gboolean is_sdk_name(const char *name, GHashTable *sdk_names)
+{
+    return g_str_has_suffix(name, ".Sdk") || g_hash_table_contains(sdk_names, name);
+}
+
+/* What no installed app runs on: base apps, SDKs and their extensions, and
+ * other runtimes that are not extensions (John, 2026-11-22). */
+typedef struct {
+    GHashTable *runs_on;    /* "name/arch/branch" an installed app runs on */
+    GHashTable *sdk_names;  /* names apps give as "sdk=" */
+    GHashTable *bases;      /* "name/arch/branch" an app names as "base=", with how many */
+    GHashTable *ext_names;  /* "name/branch" an app names as an extension of its own */
+    GHashTable *ext_under;  /* "name./branch": every extension under name (subdirectories) */
+} app_uses;
+
+/* The extensions an app names in its own metadata ("[Extension
+ * org.freedesktop.Sdk.Extension.node24]" with version=26.08: ClamUI's,
+ * John 2026-11-22), each with the versions it takes (version=, versions=,
+ * or the app's own branch). */
+static void app_extensions(GKeyFile *kf, const char *app_branch, app_uses *u)
+{
+    g_auto(GStrv) groups = g_key_file_get_groups(kf, NULL);
+    for (gsize i = 0; groups != NULL && groups[i] != NULL; i++) {
+        if (!g_str_has_prefix(groups[i], "Extension "))
+            continue;
+        const char *name = groups[i] + strlen("Extension ");
+        g_autofree char *version = g_key_file_get_string(kf, groups[i], "version", NULL);
+        g_autofree char *versions = g_key_file_get_string(kf, groups[i], "versions", NULL);
+        gboolean under = g_key_file_get_boolean(kf, groups[i], "subdirectories", NULL);
+        g_auto(GStrv) list = g_strsplit(versions != NULL ? versions
+                                        : version != NULL ? version
+                                        : app_branch != NULL ? app_branch : "", ";", -1);
+        for (gsize j = 0; list[j] != NULL; j++) {
+            if (list[j][0] == '\0')
+                continue;
+            g_hash_table_add(u->ext_names, g_strdup_printf("%s/%s", name, list[j]));
+            if (under)
+                g_hash_table_add(u->ext_under, g_strdup_printf("%s./%s", name, list[j]));
+        }
+    }
+}
+
+/* An app names name/branch as an extension of its own, or names what it
+ * lies under with subdirectories. */
+static gboolean app_extension_used(const app_uses *u, const char *name, const char *branch)
+{
+    g_autofree char *key = g_strdup_printf("%s/%s", name, branch);
+    if (g_hash_table_contains(u->ext_names, key))
+        return TRUE;
+    GHashTableIter it;
+    gpointer k;
+    g_hash_table_iter_init(&it, u->ext_under);
+    while (g_hash_table_iter_next(&it, &k, NULL)) {
+        const char *slash = strrchr(k, '/');
+        size_t len = (size_t)(slash - (const char *)k);
+        if (strcmp(slash + 1, branch) == 0 && strncmp(name, k, len) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/* What the installed apps, base apps left out, run on, were built with
+ * and on. */
+static void uses_read(GPtrArray *all_refs, app_uses *u)
+{
+    u->runs_on = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    u->sdk_names = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    u->bases = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    u->ext_names = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    u->ext_under = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GHashTable *runs_on = u->runs_on, *sdk_names = u->sdk_names, *bases = u->bases;
+    for (guint i = 0; i < all_refs->len; i++) {
+        GPtrArray *refs = all_refs->pdata[i];
+        for (guint j = 0; j < refs->len; j++) {
+            FlatpakInstalledRef *ref = refs->pdata[j];
+            if (flatpak_ref_get_kind(FLATPAK_REF(ref)) != FLATPAK_REF_KIND_APP
+                || is_base_app(flatpak_ref_get_name(FLATPAK_REF(ref))))
+                continue;
+            g_autoptr(GKeyFile) kf = ref_metadata(ref);
+            if (kf == NULL)
+                continue;
+            g_autofree char *runtime = g_key_file_get_string(kf, "Application", "runtime", NULL);
+            g_autofree char *sdk = g_key_file_get_string(kf, "Application", "sdk", NULL);
+            g_autofree char *base = g_key_file_get_string(kf, "Application", "base", NULL);
+            app_extensions(kf, flatpak_ref_get_branch(FLATPAK_REF(ref)), u);
+            if (runtime != NULL)
+                g_hash_table_add(runs_on, strip_kind(runtime));
+            if (sdk != NULL) {
+                g_auto(GStrv) parts = g_strsplit(sdk, "/", 2);
+                if (parts[0] != NULL)
+                    g_hash_table_add(sdk_names, g_strdup(parts[0]));
+            }
+            if (base != NULL) {
+                g_autofree char *key = strip_kind(base);
+                gpointer n = g_hash_table_lookup(bases, key);
+                g_hash_table_replace(bases, g_steal_pointer(&key), GUINT_TO_POINTER(GPOINTER_TO_UINT(n) + 1));
+            }
+        }
+    }
+}
+
+static void uses_free(app_uses *u)
+{
+    g_hash_table_unref(u->runs_on);
+    g_hash_table_unref(u->sdk_names);
+    g_hash_table_unref(u->bases);
+    g_hash_table_unref(u->ext_names);
+    g_hash_table_unref(u->ext_under);
+}
+
+static void list_left(GPtrArray *installations, GPtrArray *all_refs, const app_uses *u,
+                      GHashTable *runtime_names, int *more)
+{
+    GHashTable *runs_on = u->runs_on, *sdk_names = u->sdk_names, *bases = u->bases;
+    unsigned shown = 0;
+    for (guint i = 0; i < all_refs->len; i++) {
+        GPtrArray *refs = all_refs->pdata[i];
+        gboolean is_user = flatpak_installation_get_is_user(installations->pdata[i]);
+        for (guint j = 0; j < refs->len; j++) {
+            FlatpakInstalledRef *ref = refs->pdata[j];
+            FlatpakRef *r = FLATPAK_REF(ref);
+            const char *name = flatpak_ref_get_name(r);
+            g_autofree char *key = ref_key(ref);
+            gaudit_fp_left l = { .eol = ref_is_eol(ref) };
+            if (flatpak_ref_get_kind(r) == FLATPAK_REF_KIND_APP) {
+                if (!is_base_app(name))
+                    continue;
+                snprintf(l.kind, sizeof l.kind, "base");
+                l.built = GPOINTER_TO_UINT(g_hash_table_lookup(bases, key));
+            } else {
+                if (g_hash_table_contains(runs_on, key)
+                    || app_extension_used(u, name, flatpak_ref_get_branch(r) != NULL ? flatpak_ref_get_branch(r) : ""))
+                    continue;
+                g_autoptr(GKeyFile) kf = ref_metadata(ref);
+                g_autofree char *parent = kf != NULL ? g_key_file_get_string(kf, "ExtensionOf", "ref", NULL) : NULL;
+                if (parent != NULL) {
+                    /* Only an SDK's own extensions ("org.freedesktop.Sdk.Extension.node22");
+                     * .Locale, .Debug and .GL.* follow what they extend. */
+                    g_autofree char *pkey = strip_kind(parent);
+                    g_auto(GStrv) parts = g_strsplit(pkey, "/", 2);
+                    g_autofree char *prefix = parts[0] != NULL ? g_strconcat(parts[0], ".Extension.", NULL) : NULL;
+                    if (prefix == NULL || !is_sdk_name(parts[0], sdk_names) || !g_str_has_prefix(name, prefix)
+                        || g_hash_table_contains(runs_on, pkey))
+                        continue;
+                    snprintf(l.kind, sizeof l.kind, "sdk-ext");
+                } else if (is_extension(name, runtime_names)) {
+                    /* Not every extension says so: org.freedesktop.Platform.openh264
+                     * has no [ExtensionOf] (checked on Flathub, 2026-11-22). */
+                    continue;
+                } else {
+                    snprintf(l.kind, sizeof l.kind, "%s", is_sdk_name(name, sdk_names) ? "sdk" : "runtime");
+                }
+            }
+            snprintf(l.id, sizeof l.id, "%s", name);
+            snprintf(l.arch, sizeof l.arch, "%s", flatpak_ref_get_arch(r));
+            snprintf(l.branch, sizeof l.branch, "%s", flatpak_ref_get_branch(r) != NULL ? flatpak_ref_get_branch(r) : "");
+            snprintf(l.where, sizeof l.where, "%s", is_user ? "user" : "system");
+            char buf[512];
+            if (gaudit_fp_format_left(&l, buf, sizeof buf) != 0)
+                continue;
+            if (shown >= GAUDIT_FP_LEFT_MAX) {
+                *more = 1;
+                continue;
+            }
+            fputs(buf, stdout);
+            shown++;
+        }
+    }
+}
+
+/* A configured remote of inst, other than origin, whose cached list offers
+ * key; Flathub first. NULL when none. */
+static char *other_remote(FlatpakInstallation *inst, const char *origin, const char *key)
+{
+    g_autoptr(GPtrArray) remotes = flatpak_installation_list_remotes(inst, NULL, NULL);
+    if (remotes == NULL)
+        return NULL;
+    char *found = NULL;
+    for (guint i = 0; i < remotes->len; i++) {
+        FlatpakRemote *remote = remotes->pdata[i];
+        const char *name = flatpak_remote_get_name(remote);
+        if (flatpak_remote_get_disabled(remote) || !gaudit_fp_plain_id(name) || strcmp(name, origin) == 0)
+            continue;
+        GHashTable *set = offered_refs(inst, name);
+        if (set == NULL || !g_hash_table_contains(set, key))
+            continue;
+        if (strcmp(name, "flathub") == 0) {
+            g_free(found);
+            return g_strdup(name);
+        }
+        if (found == NULL)
+            found = g_strdup(name);
+    }
+    return found;
+}
+
+/* Runtimes and extensions their remote no longer offers, so they get no
+ * updates (John, 2026-11-22: GL extensions installed from gnome-nightly,
+ * which no longer has them). In use when an app runs on it or on what it
+ * extends. */
+static void list_stale(GPtrArray *installations, GPtrArray *all_refs, const app_uses *u, int *more)
+{
+    unsigned shown = 0;
+    for (guint i = 0; i < all_refs->len; i++) {
+        GPtrArray *refs = all_refs->pdata[i];
+        FlatpakInstallation *inst = installations->pdata[i];
+        gboolean is_user = flatpak_installation_get_is_user(inst);
+        for (guint j = 0; j < refs->len; j++) {
+            FlatpakInstalledRef *ref = refs->pdata[j];
+            FlatpakRef *r = FLATPAK_REF(ref);
+            if (flatpak_ref_get_kind(r) != FLATPAK_REF_KIND_RUNTIME || still_offered(inst, ref) != 0)
+                continue;
+            const char *name = flatpak_ref_get_name(r);
+            g_autofree char *key = ref_key(ref);
+            gboolean used = g_hash_table_contains(u->runs_on, key)
+                || app_extension_used(u, name, flatpak_ref_get_branch(r) != NULL ? flatpak_ref_get_branch(r) : "");
+            g_autoptr(GKeyFile) kf = ref_metadata(ref);
+            g_autofree char *parent = kf != NULL ? g_key_file_get_string(kf, "ExtensionOf", "ref", NULL) : NULL;
+            if (!used && parent != NULL) {
+                g_autofree char *pkey = strip_kind(parent);
+                used = g_hash_table_contains(u->runs_on, pkey);
+            }
+            if (!used) {
+                /* An extension without [ExtensionOf] (openh264): by name. */
+                GHashTableIter it;
+                gpointer k;
+                g_hash_table_iter_init(&it, u->runs_on);
+                while (!used && g_hash_table_iter_next(&it, &k, NULL)) {
+                    g_auto(GStrv) parts = g_strsplit(k, "/", 2);
+                    size_t len = parts[0] != NULL ? strlen(parts[0]) : 0;
+                    used = len > 0 && strncmp(name, parts[0], len) == 0 && name[len] == '.';
+                }
+            }
+            const char *origin = flatpak_installed_ref_get_origin(ref);
+            g_autofree char *other = other_remote(inst, origin, key);
+            gaudit_fp_stale st = { .used = used };
+            snprintf(st.id, sizeof st.id, "%s", name);
+            snprintf(st.arch, sizeof st.arch, "%s", flatpak_ref_get_arch(r));
+            snprintf(st.branch, sizeof st.branch, "%s", flatpak_ref_get_branch(r) != NULL ? flatpak_ref_get_branch(r) : "");
+            snprintf(st.where, sizeof st.where, "%s", is_user ? "user" : "system");
+            snprintf(st.origin, sizeof st.origin, "%s", origin);
+            snprintf(st.other, sizeof st.other, "%s", other != NULL ? other : "");
+            char buf[512];
+            if (gaudit_fp_format_stale(&st, buf, sizeof buf) != 0)
+                continue;
+            if (shown >= GAUDIT_FP_LEFT_MAX) {
+                *more = 1;
+                continue;
+            }
+            fputs(buf, stdout);
+            shown++;
+        }
+    }
+}
+
 static int list_apps(GPtrArray *installations, GPtrArray *all_refs, GHashTable *eol_runtimes,
                      const char *system_dir, const char *user_dir, unsigned *shown, int *more)
 {
@@ -227,7 +528,7 @@ static int list_apps(GPtrArray *installations, GPtrArray *all_refs, GHashTable *
             if (flatpak_ref_get_kind(FLATPAK_REF(ref)) != FLATPAK_REF_KIND_APP)
                 continue;
             const char *id = flatpak_ref_get_name(FLATPAK_REF(ref));
-            if (!gaudit_fp_plain_id(id))
+            if (!gaudit_fp_plain_id(id) || is_base_app(id))
                 continue;
             if (*shown >= GAUDIT_FP_APPS_MAX) {
                 *more = 1;
@@ -257,6 +558,7 @@ static int list_apps(GPtrArray *installations, GPtrArray *all_refs, GHashTable *
                 .bus = perms.bus, .escape = perms.escape, .extra = perms.extra,
                 .verified = verified(inst, ref, id),
                 .offered = still_offered(inst, ref),
+                .flathub = from_flathub(inst, ref),
             };
             snprintf(a.id, sizeof a.id, "%s", id);
             plain_name(flatpak_installed_ref_get_appdata_name(ref), a.name, sizeof a.name);
@@ -387,6 +689,11 @@ int main(int argc, char *argv[])
         unsigned shown = 0;
         int more = 0;
         list_apps(installations, all_refs, eol_runtimes, DEFAULT_SYSTEM_DIR, user_dir, &shown, &more);
+        app_uses uses;
+        uses_read(all_refs, &uses);
+        list_stale(installations, all_refs, &uses, &more);
+        list_left(installations, all_refs, &uses, runtime_names, &more);
+        uses_free(&uses);
         gaudit_fp_end e = { .apps = apps, .eol_apps = eol_apps, .eol_unused = eol_unused,
                             .eol_pinned = eol_pinned, .more = more };
         char buf[256];

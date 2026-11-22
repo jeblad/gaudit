@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The orchestrator's "flatpak" mode, as the user:
  *
- *   flatpak quick    the collection: each app and what it may reach
+ *   flatpak quick    the collection: each app and what it may reach, and
+ *                    what no installed app runs on
  *
  * The collector (gaudit-flatpak-probe, the only part linked against
  * libflatpak) reads local data only; its lines are checked here before
@@ -43,15 +44,21 @@ int gaudit_flatpak_collect(const char *flatpak_bin, const char *probe, FILE *out
     }
     /* Every line one of the collector's kinds, the end last and once. */
     int ended = 0, bad = 0;
-    unsigned apps = 0;
+    unsigned apps = 0, left = 0, stale = 0;
     for (char *line = buf, *next; line != NULL && *line != '\0' && !bad; line = next) {
         next = strchr(line, '\n');
         if (next != NULL)
             *next++ = '\0';
         gaudit_fp_app a;
+        gaudit_fp_left l;
+        gaudit_fp_stale s;
         gaudit_fp_end e;
         if (!ended && gaudit_fp_parse_app(line, &a) == 0 && apps < GAUDIT_FP_APPS_MAX)
             apps++;
+        else if (!ended && gaudit_fp_parse_left(line, &l) == 0 && left < GAUDIT_FP_LEFT_MAX)
+            left++;
+        else if (!ended && gaudit_fp_parse_stale(line, &s) == 0 && stale < GAUDIT_FP_LEFT_MAX)
+            stale++;
         else if (!ended && gaudit_fp_parse_end(line, &e) == 0)
             ended = 1;
         else

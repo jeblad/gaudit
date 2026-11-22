@@ -1,0 +1,11 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fp-state (status "ok"))
+  (fp-app (id "md.obsidian.Obsidian") (name "Obsidian") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763000000) (offered 1))
+  (fp-left (id "org.electronjs.Electron2.BaseApp") (arch "x86_64") (branch "24.08") (where "user") (kind "base") (eol 0) (built 0))
+  (fp-left (id "org.electronjs.Electron2.BaseApp") (arch "x86_64") (branch "26.08") (where "user") (kind "base") (eol 0) (built 1))
+  (fp-left (id "org.freedesktop.Sdk") (arch "x86_64") (branch "23.08") (where "user") (kind "sdk") (eol 1) (built 0))
+  (fp-left (id "org.freedesktop.Sdk.Extension.node22") (arch "x86_64") (branch "25.08") (where "user") (kind "sdk-ext") (eol 0) (built 0))
+  (fp-left (id "org.gnome.Platform") (arch "x86_64") (branch "47") (where "system") (kind "runtime") (eol 0) (built 0))
+  (fp-end (apps 3) (eol-apps 0) (eol-unused 0) (eol-pinned 1) (more 0))))

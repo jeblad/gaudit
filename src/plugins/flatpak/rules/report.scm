@@ -9,15 +9,22 @@
 ;;                      (fp-app (id "...") (name "...") (where "system"|"user") (eol 0|1)
 ;;                              (home 0|1|2) (host 0|1|2) (x11 0|1) (devall 0|1) (bus 0|1)
 ;;                              (escape 0|1) (extra 0|1) (verified 0|1|2) (deployed N) (offered 0|1|2)) ...
+;;                      (fp-left (id "...") (arch "...") (branch "...") (where "system"|"user")
+;;                               (kind "base"|"sdk"|"sdk-ext"|"runtime") (eol 0|1) (built N)) ...
+;;                      (fp-stale (id "...") (arch "...") (branch "...") (where "system"|"user")
+;;                                (origin "...") (other "...") (used 0|1)) ...
 ;;                      (fp-end (apps N) (eol-apps N) (eol-unused N) (eol-pinned N) (more 0|1))))
 ;;
 ;; Only facts that can be read locally, said as who can reach what (John,
 ;; 2026-11-21): never how well an app is made, or whether its developers
-;; are still at it. A way out of the sandbox, the whole computer or an
-;; end-of-life runtime is a warning; the whole home folder, X11 without
-;; Wayland, every device, extra data or a publisher Flathub has not
-;; verified is a recommendation. Texts are English msgids in the plugin's
-;; own text domain (G_, and N_ for a singular and plural pair).
+;; are still at it. A way out of the sandbox, the whole bus, an
+;; end-of-life runtime or an app no longer offered is a warning; reading or
+;; changing the whole home folder or the computer, X11 without Wayland or
+;; every device is a recommendation (an app not adapted to Flatpak's
+;; portals asks for the files as a matter of course; John, 2026-11-22);
+;; extra data and whether Flathub has verified the publisher are facts on
+;; the row only (John, 2026-11-22). Texts are English msgids in the
+;; plugin's own text domain (G_, and N_ for a singular and plural pair).
 
 (define (field item key)
   (let ((entry (assq key (cdr item))))
@@ -59,11 +66,11 @@
 
 ;; The reaches that make it a warning, and those that make it a recommendation;
 ;; extra data and verification are facts on the row, nothing more.
-;; A warning (John, 2026-11-22): a way out of the sandbox, the whole bus,
-;; or files to change anywhere or in the whole home folder, where the files
-;; that start programs at login are (~/.bashrc, ~/.config/autostart), so a
-;; way out at the next login.
-(define (serious? a) (or (on? a 'escape) (on? a 'bus) (changes? a 'host) (changes? a 'home)))
+;; A warning: a way out of the sandbox, or the whole bus. Files to change
+;; in the whole home folder or anywhere are what an app not adapted to
+;; Flatpak's portals asks for as a matter of course, so a recommendation
+;; (John, 2026-11-22), with reading only offered on its page.
+(define (serious? a) (or (on? a 'escape) (on? a 'bus)))
 ;; No longer offered by its source: it gets no updates (John, 2026-11-22).
 (define (gone? a) (= (field a 'offered) 0))
 (define (minor? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
@@ -115,12 +122,57 @@
     (apply row verdict (list 'text (field a 'name)) (join-msgs (facts a))
            (if fix (list (list 'fix fix (list 'item n))) '()))))
 
+;; A runtime or extension its source no longer offers gets no updates (John,
+;; 2026-11-22: GL extensions installed from gnome-nightly): a warning while
+;; an app runs on it or on what it extends, also on Home; a recommendation
+;; otherwise.
+(define (stale-row entry)
+  (let* ((n (car entry)) (st (cdr entry))
+         (origin (list 'origin (field st 'origin)))
+         (gone (msg (G_ "No longer offered by {origin}, so it gets no updates") origin))
+         (where (if (equal? (field st 'other) "")
+                    (msg (G_ "no other source set up offers it"))
+                    (msg (G_ "{other} offers it") (list 'other (field st 'other)))))
+         (text (msg (G_ "{a} · {b}") (list 'a gone) (list 'b where))))
+    (row (if (on? st 'used) 'warning 'advice)
+         (list 'text (string-append (field st 'id) " " (field st 'branch)))
+         (if (on? st 'used)
+             text
+             (msg (G_ "{a} · {b}") (list 'a text) (list 'b (msg (G_ "no app uses it now")))))
+         (list 'fix 'stale (list 'item n)))))
+
+;; What no installed app runs on (John, 2026-11-22): a recommendation each,
+;; never on Home, since nothing runs from it; often left from building or
+;; trying an app.
+(define (left-what l)
+  (let ((kind (field l 'kind)) (built (field l 'built)))
+    (cond ((and (equal? kind "base") (> built 0))
+           (msgn (N_ "Used to build apps · {n} installed app was built on it, and does not need it to run"
+                     "Used to build apps · {n} installed apps were built on it, and do not need it to run")
+                 built (list 'n built)))
+          ((equal? kind "base") (msg (G_ "Used to build apps · no installed app was built on it")))
+          ((equal? kind "sdk") (msg (G_ "Used to build apps · no installed app runs on it")))
+          ((equal? kind "sdk-ext") (msg (G_ "Adds to an SDK for building apps · no installed app runs on that SDK")))
+          (else (msg (G_ "No installed app runs on it"))))))
+
+(define (left-row entry)
+  (let* ((n (car entry)) (l (cdr entry))
+         (what (left-what l)))
+    (row 'advice (list 'text (string-append (field l 'id) " " (field l 'branch)))
+         (if (on? l 'eol)
+             (msg (G_ "{a} · {b}") (list 'a what) (list 'b (msg (G_ "no longer gets security updates"))))
+             what)
+         (list 'fix 'left (list 'item n)))))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (state (first-with 'fp-state entries))
          (status (if state (field state 'status) "error"))
          (end (first-with 'fp-end entries))
          (apps (keep (lambda (e) (eq? (car (cdr e)) 'fp-app)) entries))
+         (left (keep (lambda (e) (eq? (car (cdr e)) 'fp-left)) entries))
+         (stale (keep (lambda (e) (eq? (car (cdr e)) 'fp-stale)) entries))
+         (stale-used (keep (lambda (e) (on? (cdr e) 'used)) stale))
          (serious (keep (lambda (e) (serious? (cdr e))) apps))
          (eol (keep (lambda (e) (or (on? (cdr e) 'eol) (gone? (cdr e)))) apps))
          (gone (keep (lambda (e) (gone? (cdr e))) apps)))
@@ -137,7 +189,7 @@
      (else
       (append
        (list (list 'report
-                   (list 'verdict (cond ((or (pair? serious) (pair? eol)) 'warning) (else 'ok)))
+                   (list 'verdict (cond ((or (pair? serious) (pair? eol) (pair? stale-used)) 'warning) (else 'ok)))
                    (list 'title (cond ((pair? serious)
                                        (msgn (N_ "{n} app may reach beyond its sandbox"
                                                  "{n} apps may reach beyond their sandbox")
@@ -146,6 +198,10 @@
                                        (msgn (N_ "{n} app no longer gets security updates"
                                                  "{n} apps no longer get security updates")
                                              (length eol) (list 'n (length eol))))
+                                      ((pair? stale-used)
+                                       (msgn (N_ "{n} runtime the apps use gets no updates"
+                                                 "{n} runtimes the apps use get no updates")
+                                             (length stale-used) (list 'n (length stale-used))))
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
                    (list 'description (msg (G_ "What each installed app may reach, from its own permissions and the overrides that change them. It says nothing about how well an app is made.")))))
        ;; Home: the reach, and apps no longer offered; end-of-life apps
@@ -158,12 +214,21 @@
                        (msgn (N_ "It gets no updates" "They get no updates") (length gone)
                              (list 'n (length gone)))))
            '())
+       (if (pair? stale-used)
+           (list (home 'warning
+                       (msgn (N_ "{n} Flatpak runtime gets no updates"
+                                 "{n} Flatpak runtimes get no updates")
+                             (length stale-used) (list 'n (length stale-used)))
+                       (msgn (N_ "The source it was installed from no longer offers it"
+                                 "The sources they were installed from no longer offer them")
+                             (length stale-used) (list 'n (length stale-used)))))
+           '())
        (list (if (pair? serious)
                  (home 'warning
                        (msgn (N_ "{n} Flatpak app may reach beyond its sandbox"
                                  "{n} Flatpak apps may reach beyond their sandbox")
                              (length serious) (list 'n (length serious)))
-                       (msg (G_ "Out of the sandbox, the session bus, or files to change in the whole home folder or beyond")))
+                       (msg (G_ "Out of the sandbox, or the whole session or system bus")))
                  (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
                        (msg (G_ "Nothing needs attention")))))
        (list (list 'section (list 'title (msg (G_ "Apps")))
@@ -171,10 +236,22 @@
        (if (null? apps)
            (list (row 'ok (msg (G_ "No apps are installed")) (msg (G_ "Only runtimes, if anything"))))
            (map app-row apps))
-       (if (and end (= (field end 'more) 1))
-           (list (list 'note (msg (G_ "There were more apps than can be listed; the first are shown."))))
+       (if (pair? stale)
+           (append
+            (list (list 'section (list 'title (msg (G_ "Not Updated")))
+                        (list 'description (msg (G_ "Runtimes and their extensions, what apps run on, that the source they were installed from no longer offers. Flatpak updates each from where it came, so these stay as they are.")))))
+            (map stale-row stale))
            '())
-       (if (pair? gone)
-           (list (list 'note (msg (G_ "Whether an app is still offered is read from the list Flatpak kept the last time it looked for updates, never asked over the network."))))
+       (if (pair? left)
+           (append
+            (list (list 'section (list 'title (msg (G_ "Left Behind")))
+                        (list 'description (msg (G_ "Not apps you use, but parts that came along when an app was installed, built or tried out, and that no installed app needs now. Flatpak's own cleanup does not always remove them.")))))
+            (map left-row left))
+           '())
+       (if (and end (= (field end 'more) 1))
+           (list (list 'note (msg (G_ "There were more than can be listed; the first are shown."))))
+           '())
+       (if (or (pair? gone) (pair? stale))
+           (list (list 'note (msg (G_ "Whether an app or a runtime is still offered is read from the list Flatpak kept the last time it looked for updates, never asked over the network."))))
            '())
        (list (list 'note (msg (G_ "What an app may reach is what it asked for, and what overrides add or take away. Whether it uses that is not seen from here.")))))))))

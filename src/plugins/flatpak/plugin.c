@@ -24,9 +24,10 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
               "Knowing which apps have that is the first step to deciding whether they should."),
     .about_parameters = NULL,
     .about_report = N_("The report lists every installed app with what it may reach. A way out of "
-                       "the sandbox, files to change in the whole home folder or beyond, or an app "
-                       "that no longer gets updates is a warning; reading the whole home folder, "
-                       "X11 without Wayland or every device is a recommendation. A program "
+                       "the sandbox, the whole session or system bus, or an app that no longer "
+                       "gets updates is a warning; reading or changing the whole home folder or "
+                       "the computer, X11 without Wayland or every device is a recommendation. "
+                       "Many apps not made for Flatpak ask for the files as a matter of course. A program "
                        "downloaded from its vendor, and whether Flathub has verified who publishes "
                        "it, are said as facts. Each problem leads to what can be done."),
     .icon = "gaudit-packages-symbolic",

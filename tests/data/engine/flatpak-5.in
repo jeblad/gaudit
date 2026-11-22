@@ -1,0 +1,9 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fp-state (status "ok"))
+  (fp-app (id "org.gnome.Example") (name "Example") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763000000) (offered 1))
+  (fp-stale (id "org.freedesktop.Platform.GL.default") (arch "x86_64") (branch "25.08") (where "user") (origin "gnome-nightly") (other "flathub") (used 1))
+  (fp-stale (id "org.freedesktop.Platform.VAAPI.nvidia") (arch "x86_64") (branch "25.08") (where "user") (origin "gnome-nightly") (other "") (used 1))
+  (fp-stale (id "org.freedesktop.Platform.GL.default") (arch "x86_64") (branch "24.08") (where "user") (origin "gnome-nightly") (other "") (used 0))
+  (fp-end (apps 1) (eol-apps 0) (eol-unused 0) (eol-pinned 0) (more 0))))

@@ -84,6 +84,12 @@ typedef struct {
 /* A fix page with one or more steps, each with its own field and buttons:
  * never one compound command. on_fixed (may be NULL) is called after any
  * step that ran and succeeded. */
+/* A row at the end of a fix page that opens uri in the browser on a
+ * click, with the external-link icon. uri is the caller's own fixed
+ * address, never text from a collection or a rule. */
+void gaudit_fix_page_add_link(AdwNavigationPage *page, const char *title, const char *subtitle,
+                              const char *uri);
+
 AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *problem,
                                              const char *how, const GauditFixStep *steps,
                                              gsize n_steps, const char *note,

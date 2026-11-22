@@ -85,11 +85,11 @@ int main(void)
 
     /* The lines. */
     gaudit_fp_app a = { .id = "us.zoom.Zoom", .name = "Zoom \"Workplace\"", .where = "system", .devall = 1,
-                        .extra = 1, .verified = 0, .deployed = 1763700000, .offered = 0 }, b;
+                        .extra = 1, .verified = 0, .deployed = 1763700000, .offered = 0, .flathub = 1 }, b;
     char buf[1024];
     CHECK(gaudit_fp_format_app(&a, buf, sizeof buf) == 0);
     CHECK(gaudit_fp_parse_app(buf, &b) == 0 && strcmp(b.name, a.name) == 0 && b.devall && b.extra
-          && b.verified == 0 && b.deployed == a.deployed && b.offered == 0);
+          && b.verified == 0 && b.deployed == a.deployed && b.offered == 0 && b.flathub == 1);
     snprintf(a.id, sizeof a.id, "../evil");
     CHECK(gaudit_fp_format_app(&a, buf, sizeof buf) == -1);
     CHECK(gaudit_fp_parse_app("(fp-app (id \"x/y\") (name \"n\") (where \"system\") (eol 0) (home 0) (host 0)"
@@ -101,6 +101,38 @@ int main(void)
     gaudit_fp_end e = { .apps = 3, .eol_apps = 1 }, e2;
     CHECK(gaudit_fp_format_end(&e, buf, sizeof buf) == 0 && gaudit_fp_parse_end(buf, &e2) == 0 && e2.apps == 3);
     CHECK(gaudit_fp_parse_end("(fp-end (apps 1) (eol-apps 2) (eol-unused 0) (eol-pinned 0) (more 0))", &e2) == -1);
+
+    /* What no installed app runs on: round-trips; only known kinds, plain
+     * names, and built only for a base app. */
+    gaudit_fp_left l = { .id = "org.electronjs.Electron2.BaseApp", .arch = "x86_64", .branch = "24.08",
+                         .where = "user", .kind = "base", .built = 2 }, l2;
+    CHECK(gaudit_fp_format_left(&l, buf, sizeof buf) == 0 && gaudit_fp_parse_left(buf, &l2) == 0
+          && strcmp(l2.branch, "24.08") == 0 && l2.built == 2 && gaudit_fp_left_is_app(&l2));
+    snprintf(l.kind, sizeof l.kind, "sdk");
+    CHECK(gaudit_fp_format_left(&l, buf, sizeof buf) == -1);  /* built, but not a base app */
+    l.built = 0;
+    CHECK(gaudit_fp_format_left(&l, buf, sizeof buf) == 0 && gaudit_fp_parse_left(buf, &l2) == 0
+          && !gaudit_fp_left_is_app(&l2));
+    snprintf(l.branch, sizeof l.branch, "24.08; rm");
+    CHECK(gaudit_fp_format_left(&l, buf, sizeof buf) == -1);
+    CHECK(gaudit_fp_parse_left("(fp-left (id \"org.x.Sdk\") (arch \"x86_64\") (branch \"1\") (where \"user\")"
+                               " (kind \"theme\") (eol 0) (built 0))", NULL) == -1);
+    CHECK(gaudit_fp_parse_left("(fp-left (id \"org.x.Sdk\") (arch \"x86/64\") (branch \"1\") (where \"user\")"
+                               " (kind \"sdk\") (eol 0) (built 0))", NULL) == -1);
+
+    /* A runtime its source no longer offers: round-trips; another source
+     * never the origin itself, names plain. */
+    gaudit_fp_stale sl = { .id = "org.freedesktop.Platform.GL.default", .arch = "x86_64", .branch = "25.08",
+                           .where = "user", .origin = "gnome-nightly", .other = "flathub", .used = 1 }, sl2;
+    CHECK(gaudit_fp_format_stale(&sl, buf, sizeof buf) == 0 && gaudit_fp_parse_stale(buf, &sl2) == 0
+          && strcmp(sl2.other, "flathub") == 0 && sl2.used);
+    sl.other[0] = '\0';
+    CHECK(gaudit_fp_format_stale(&sl, buf, sizeof buf) == 0 && gaudit_fp_parse_stale(buf, &sl2) == 0
+          && sl2.other[0] == '\0');
+    snprintf(sl.other, sizeof sl.other, "gnome-nightly");
+    CHECK(gaudit_fp_format_stale(&sl, buf, sizeof buf) == -1);
+    snprintf(sl.other, sizeof sl.other, "flat hub");
+    CHECK(gaudit_fp_format_stale(&sl, buf, sizeof buf) == -1);
 
     /* The orchestrator's collection, with a collector of the test's own:
      * Flatpak missing; the collector's lines checked; a bad line refused. */
@@ -116,9 +148,15 @@ int main(void)
     put(bin, "#!/bin/sh\n", 0755);
     put(probe, "#!/bin/sh\n"
                "echo '(fp-app (id \"org.example.App\") (name \"App\") (where \"user\") (eol 0) (home 1) (host 0)"
-               " (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1) (offered 1))'\n"
+               " (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1) (offered 1) (flathub 1))'\n"
+               "echo '(fp-left (id \"org.freedesktop.Sdk\") (arch \"x86_64\") (branch \"25.08\") (where \"user\")"
+               " (kind \"sdk\") (eol 0) (built 0))'\n"
+               "echo '(fp-stale (id \"org.freedesktop.Platform.GL.default\") (arch \"x86_64\") (branch \"25.08\")"
+               " (where \"user\") (origin \"gnome-nightly\") (other \"flathub\") (used 1))'\n"
                "echo '(fp-end (apps 1) (eol-apps 0) (eol-unused 0) (eol-pinned 0) (more 0))'\n", 0755);
     text = collect(bin, probe);
+    CHECK(text != NULL && strstr(text, "(fp-left (id \"org.freedesktop.Sdk\")") != NULL);
+    CHECK(text != NULL && strstr(text, "(fp-stale (id \"org.freedesktop.Platform.GL.default\")") != NULL);
     CHECK(text != NULL && strstr(text, "(fp-app (id \"org.example.App\")") != NULL
           && strstr(text, "(fp-end (apps 1)") != NULL);
     free(text);

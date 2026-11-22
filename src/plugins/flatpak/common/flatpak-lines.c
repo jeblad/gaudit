@@ -76,17 +76,18 @@ int gaudit_fp_format_app(const gaudit_fp_app *a, char *buf, size_t len)
         return -1;
     return done(snprintf(buf, len,
                          "(fp-app (id \"%s\") (name %s) (where \"%s\") (eol %d) (home %d) (host %d) (x11 %d)"
-                         " (devall %d) (bus %d) (escape %d) (extra %d) (verified %d) (deployed %lld) (offered %d))\n",
+                         " (devall %d) (bus %d) (escape %d) (extra %d) (verified %d) (deployed %lld) (offered %d)"
+                         " (flathub %d))\n",
                          a->id, name, a->where, a->eol ? 1 : 0, a->home, a->host,
                          a->x11 ? 1 : 0, a->devall ? 1 : 0, a->bus ? 1 : 0, a->escape ? 1 : 0,
-                         a->extra ? 1 : 0, a->verified, a->deployed, a->offered), len);
+                         a->extra ? 1 : 0, a->verified, a->deployed, a->offered, a->flathub ? 1 : 0), len);
 }
 
 int gaudit_fp_parse_app(const char *line, gaudit_fp_app *out)
 {
     char copy[MAX_LINE];
     gaudit_fp_app a = { 0 };
-    long long v[11];
+    long long v[12];
     const gaudit_sexpr_field f[] = {
         { .key = "id", .text = a.id, .text_len = sizeof a.id },
         { .key = "name", .text = a.name, .text_len = sizeof a.name },
@@ -102,8 +103,9 @@ int gaudit_fp_parse_app(const char *line, gaudit_fp_app *out)
         { .key = "verified", .value = &v[8], .max = 2 },
         { .key = "deployed", .value = &v[9], .max = 4102444800LL },
         { .key = "offered", .value = &v[10], .max = 2 },
+        { .key = "flathub", .value = &v[11], .max = 1 },
     };
-    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-app", f, 14) != 0
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-app", f, 15) != 0
         || !gaudit_fp_plain_id(a.id) || (strcmp(a.where, "system") != 0 && strcmp(a.where, "user") != 0))
         return -1;
     a.eol = (int)v[0];
@@ -117,8 +119,107 @@ int gaudit_fp_parse_app(const char *line, gaudit_fp_app *out)
     a.verified = (int)v[8];
     a.deployed = v[9];
     a.offered = (int)v[10];
+    a.flathub = (int)v[11];
     if (out != NULL)
         *out = a;
+    return 0;
+}
+
+static int known_kind(const char *k)
+{
+    return strcmp(k, "base") == 0 || strcmp(k, "sdk") == 0 || strcmp(k, "sdk-ext") == 0
+        || strcmp(k, "runtime") == 0;
+}
+
+static int left_ok(const gaudit_fp_left *l)
+{
+    return gaudit_fp_plain_id(l->id) && gaudit_fp_plain_id(l->arch) && strlen(l->arch) < sizeof l->arch
+        && gaudit_fp_plain_id(l->branch) && strlen(l->branch) < sizeof l->branch
+        && (strcmp(l->where, "system") == 0 || strcmp(l->where, "user") == 0) && known_kind(l->kind)
+        && (strcmp(l->kind, "base") == 0 || l->built == 0);
+}
+
+int gaudit_fp_left_is_app(const gaudit_fp_left *l)
+{
+    return strcmp(l->kind, "base") == 0;
+}
+
+int gaudit_fp_format_left(const gaudit_fp_left *l, char *buf, size_t len)
+{
+    if (!left_ok(l))
+        return -1;
+    return done(snprintf(buf, len,
+                         "(fp-left (id \"%s\") (arch \"%s\") (branch \"%s\") (where \"%s\") (kind \"%s\")"
+                         " (eol %d) (built %u))\n",
+                         l->id, l->arch, l->branch, l->where, l->kind, l->eol ? 1 : 0, l->built), len);
+}
+
+int gaudit_fp_parse_left(const char *line, gaudit_fp_left *out)
+{
+    char copy[MAX_LINE];
+    gaudit_fp_left l = { 0 };
+    long long v[2];
+    const gaudit_sexpr_field f[] = {
+        { .key = "id", .text = l.id, .text_len = sizeof l.id },
+        { .key = "arch", .text = l.arch, .text_len = sizeof l.arch },
+        { .key = "branch", .text = l.branch, .text_len = sizeof l.branch },
+        { .key = "where", .text = l.where, .text_len = sizeof l.where },
+        { .key = "kind", .text = l.kind, .text_len = sizeof l.kind },
+        { .key = "eol", .value = &v[0], .max = 1 },
+        { .key = "built", .value = &v[1], .max = GAUDIT_FP_APPS_MAX * 10 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-left", f, 7) != 0)
+        return -1;
+    l.eol = (int)v[0];
+    l.built = (unsigned)v[1];
+    if (!left_ok(&l))
+        return -1;
+    if (out != NULL)
+        *out = l;
+    return 0;
+}
+
+static int stale_ok(const gaudit_fp_stale *st)
+{
+    return gaudit_fp_plain_id(st->id) && gaudit_fp_plain_id(st->arch) && strlen(st->arch) < sizeof st->arch
+        && gaudit_fp_plain_id(st->branch) && strlen(st->branch) < sizeof st->branch
+        && (strcmp(st->where, "system") == 0 || strcmp(st->where, "user") == 0)
+        && gaudit_fp_plain_id(st->origin) && strlen(st->origin) < sizeof st->origin
+        && (st->other[0] == '\0' || (gaudit_fp_plain_id(st->other) && strlen(st->other) < sizeof st->other
+                                     && strcmp(st->other, st->origin) != 0));
+}
+
+int gaudit_fp_format_stale(const gaudit_fp_stale *st, char *buf, size_t len)
+{
+    if (!stale_ok(st))
+        return -1;
+    return done(snprintf(buf, len,
+                         "(fp-stale (id \"%s\") (arch \"%s\") (branch \"%s\") (where \"%s\") (origin \"%s\")"
+                         " (other \"%s\") (used %d))\n",
+                         st->id, st->arch, st->branch, st->where, st->origin, st->other, st->used ? 1 : 0), len);
+}
+
+int gaudit_fp_parse_stale(const char *line, gaudit_fp_stale *out)
+{
+    char copy[MAX_LINE];
+    gaudit_fp_stale st = { 0 };
+    long long used;
+    const gaudit_sexpr_field f[] = {
+        { .key = "id", .text = st.id, .text_len = sizeof st.id },
+        { .key = "arch", .text = st.arch, .text_len = sizeof st.arch },
+        { .key = "branch", .text = st.branch, .text_len = sizeof st.branch },
+        { .key = "where", .text = st.where, .text_len = sizeof st.where },
+        { .key = "origin", .text = st.origin, .text_len = sizeof st.origin },
+        { .key = "other", .text = st.other, .text_len = sizeof st.other },
+        { .key = "used", .value = &used, .max = 1 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-stale", f, 7) != 0)
+        return -1;
+    st.used = (int)used;
+    if (!stale_ok(&st))
+        return -1;
+    if (out != NULL)
+        *out = st;
     return 0;
 }
 

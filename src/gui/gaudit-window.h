@@ -58,6 +58,11 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
 
 /* A short in-app message at the bottom of the window. */
 void gaudit_window_toast(GauditWindow *self, const char *text);
+/* A toast that a run waits for administrator rights, one per key (the
+ * run's command): no time limit, so it stays until the user closes it or
+ * it is withdrawn, for one key or every one (key NULL). */
+void gaudit_window_admin_toast(GauditWindow *self, const char *key, const char *text);
+void gaudit_window_admin_toast_withdraw(GauditWindow *self, const char *key);
 
 /* The summary at the top of Home, after a result came in. */
 void gaudit_window_set_worst(GauditWindow *self, gaudit_verdict worst);

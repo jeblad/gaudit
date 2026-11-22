@@ -10,6 +10,9 @@
  *            (kind "base"|"sdk"|"sdk-ext"|"runtime") (eol 0|1) (built N))   at most 50
  *   (fp-stale (id "...") (arch "...") (branch "...") (where "system"|"user")
  *             (origin "...") (other "..."|"") (used 0|1))            at most 50
+ *   (fp-updates (pending N) (known 0|1) (system-refs N) (user-refs N) (changed-days N))
+ *   (fp-auto (user 0|1|2|3) (user-profile "...") (system 0|1|2|3) (system-profile "...")
+ *            (other 0|1) (tool "gnome-software"|"discover"|""))
  *   (fp-end (apps N) (eol-apps N) (eol-unused N) (eol-pinned N) (more 0|1))  last
  *
  * none: Flatpak is not installed; missing-library: libflatpak0 is not
@@ -40,7 +43,19 @@
  * no longer offers, from the same cached list as an app's "offered", so
  * it gets no updates. other: another remote of the same installation
  * whose cached list offers the very ref, Flathub first, "" when none.
- * used: an app runs on it, or on what it extends. */
+ * used: an app runs on it, or on what it extends.
+ *
+ * fp-updates (John, 2026-11-22): pending, the installed refs whose commit
+ * is not the one their remote's cached list names, so what was waiting
+ * when Flatpak last looked (never the network); known 0 when there is no
+ * such list at all; how many refs each installation has; and how many
+ * days since anything was last installed or updated (its deploy folder).
+ * fp-auto: gAudit's own timer for the user's apps and for every
+ * account's (0 none, 1 there and switched on, 2 there but off, 3 a file
+ * of that name that is not gAudit's) with its profile (flatpak-auto.h);
+ * other: another unit runs "flatpak update"; tool: GNOME Software or
+ * Discover with Flatpak support is installed, which updates while it
+ * runs, by its own settings. */
 #pragma once
 
 #include <stddef.h>
@@ -90,6 +105,21 @@ typedef struct {
     int used;
 } gaudit_fp_stale;
 
+typedef struct {
+    unsigned pending, system_refs, user_refs, changed_days;
+    int known;
+} gaudit_fp_updates;
+
+typedef struct {
+    int user, system, other;
+    char user_profile[8], system_profile[8];
+    char tool[16];
+} gaudit_fp_auto_line;
+
+int gaudit_fp_format_updates(const gaudit_fp_updates *u, char *buf, size_t len);
+int gaudit_fp_parse_updates(const char *line, gaudit_fp_updates *out);
+int gaudit_fp_format_auto(const gaudit_fp_auto_line *a, char *buf, size_t len);
+int gaudit_fp_parse_auto(const char *line, gaudit_fp_auto_line *out);
 int gaudit_fp_format_stale(const gaudit_fp_stale *st, char *buf, size_t len);
 int gaudit_fp_parse_stale(const char *line, gaudit_fp_stale *out);
 int gaudit_fp_format_state(const char *status, char *buf, size_t len);

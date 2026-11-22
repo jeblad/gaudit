@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #include "flatpak-lines.h"
 #include "flatpak-perms.h"
@@ -175,11 +176,14 @@ static GHashTable *offered_refs(FlatpakInstallation *inst, const char *remote)
     g_autoptr(GPtrArray) refs = flatpak_installation_list_remote_refs_sync_full(
         inst, remote, FLATPAK_QUERY_FLAGS_ONLY_CACHED, NULL, NULL);
     if (refs != NULL) {
-        set = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+        /* Each ref with the commit the list names, NULL when it names none. */
+        set = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
         for (guint i = 0; i < refs->len; i++) {
             FlatpakRef *r = refs->pdata[i];
-            g_hash_table_add(set, g_strdup_printf("%s/%s/%s", flatpak_ref_get_name(r),
-                                                  flatpak_ref_get_arch(r), flatpak_ref_get_branch(r)));
+            const char *commit = flatpak_ref_get_commit(r);
+            g_hash_table_insert(set, g_strdup_printf("%s/%s/%s", flatpak_ref_get_name(r),
+                                                     flatpak_ref_get_arch(r), flatpak_ref_get_branch(r)),
+                                commit != NULL ? g_strdup(commit) : NULL);
         }
     }
     g_hash_table_insert(offered_sets, g_strdup(key), set != NULL ? g_hash_table_ref(set) : NULL);
@@ -429,6 +433,48 @@ static void list_left(GPtrArray *installations, GPtrArray *all_refs, const app_u
             shown++;
         }
     }
+}
+
+/* What was waiting when Flatpak last looked: each installed ref whose
+ * commit is not the one its remote's cached list names. Never the
+ * network. And how many days since anything was installed or updated. */
+static void count_updates(GPtrArray *installations, GPtrArray *all_refs)
+{
+    gaudit_fp_updates u = { 0 };
+    time_t newest = 0;
+    for (guint i = 0; i < all_refs->len; i++) {
+        GPtrArray *refs = all_refs->pdata[i];
+        FlatpakInstallation *inst = installations->pdata[i];
+        gboolean is_user = flatpak_installation_get_is_user(inst);
+        for (guint j = 0; j < refs->len; j++) {
+            FlatpakInstalledRef *ref = refs->pdata[j];
+            if (is_user)
+                u.user_refs++;
+            else
+                u.system_refs++;
+            struct stat st;
+            const char *deploy = flatpak_installed_ref_get_deploy_dir(ref);
+            if (deploy != NULL && stat(deploy, &st) == 0 && st.st_mtime > newest)
+                newest = st.st_mtime;
+            const char *origin = flatpak_installed_ref_get_origin(ref);
+            GHashTable *set = origin != NULL ? offered_refs(inst, origin) : NULL;
+            if (set == NULL || g_hash_table_size(set) == 0)
+                continue;
+            u.known = 1;
+            g_autofree char *key = ref_key(ref);
+            const char *offered = g_hash_table_lookup(set, key);
+            const char *have = flatpak_ref_get_commit(FLATPAK_REF(ref));
+            if (offered != NULL && have != NULL && strcmp(offered, have) != 0)
+                u.pending++;
+        }
+    }
+    time_t now = time(NULL);
+    u.changed_days = newest > 0 && now > newest ? (unsigned)((now - newest) / 86400) : 0;
+    if (u.changed_days > 100000)
+        u.changed_days = 100000;
+    char buf[256];
+    if (gaudit_fp_format_updates(&u, buf, sizeof buf) == 0)
+        fputs(buf, stdout);
 }
 
 /* A configured remote of inst, other than origin, whose cached list offers
@@ -689,6 +735,7 @@ int main(int argc, char *argv[])
         unsigned shown = 0;
         int more = 0;
         list_apps(installations, all_refs, eol_runtimes, DEFAULT_SYSTEM_DIR, user_dir, &shown, &more);
+        count_updates(installations, all_refs);
         app_uses uses;
         uses_read(all_refs, &uses);
         list_stale(installations, all_refs, &uses, &more);

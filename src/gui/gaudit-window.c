@@ -51,6 +51,10 @@ struct _GauditWindow {
     AdwApplicationWindow parent_instance;
 
     GSettings *settings;  /* NULL when the schema is not installed */
+    /* The toasts saying a run waits for administrator rights, by the run's
+     * command: they stay until the user closes them, the switch is
+     * pressed, or the run no longer waits (John, 2026-11-22). */
+    GHashTable *admin_toasts;
     /* The user/administrator switch, stuck at the top left beside whatever
      * is the title: in the sidebar's root and each folder, and in the
      * content's pages while the window is narrow (collapsed), so it is
@@ -1733,6 +1737,15 @@ static void gaudit_window_dispose(GObject *object)
         g_object_weak_unref(g_ptr_array_index(win->switches, i), switch_gone, win);
     g_clear_pointer(&win->switches, g_ptr_array_unref);
     g_clear_object(&GAUDIT_WINDOW(object)->settings);
+    if (win->admin_toasts != NULL) {
+        /* Gone with the window: nothing of theirs should reach it after. */
+        GHashTableIter it;
+        gpointer toast;
+        g_hash_table_iter_init(&it, win->admin_toasts);
+        while (g_hash_table_iter_next(&it, NULL, &toast))
+            g_signal_handlers_disconnect_by_data(toast, win);
+        g_clear_pointer(&win->admin_toasts, g_hash_table_unref);
+    }
     G_OBJECT_CLASS(gaudit_window_parent_class)->dispose(object);
 }
 
@@ -1974,6 +1987,57 @@ void gaudit_window_toast(GauditWindow *self, const char *text)
     GtkWidget *overlay = adw_application_window_get_content(ADW_APPLICATION_WINDOW(self));
     if (ADW_IS_TOAST_OVERLAY(overlay))
         adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay), adw_toast_new(text));
+}
+
+static void on_admin_toast_dismissed(AdwToast *toast, gpointer data)
+{
+    GauditWindow *self = data;
+    if (self->admin_toasts == NULL)
+        return;
+    GHashTableIter it;
+    gpointer value;
+    g_hash_table_iter_init(&it, self->admin_toasts);
+    while (g_hash_table_iter_next(&it, NULL, &value))
+        if (value == toast) {
+            g_hash_table_iter_remove(&it);
+            break;
+        }
+}
+
+void gaudit_window_admin_toast(GauditWindow *self, const char *key, const char *text)
+{
+    g_return_if_fail(GAUDIT_IS_WINDOW(self) && key != NULL && text != NULL);
+    GtkWidget *overlay = adw_application_window_get_content(ADW_APPLICATION_WINDOW(self));
+    if (!ADW_IS_TOAST_OVERLAY(overlay))
+        return;
+    if (self->admin_toasts == NULL)
+        self->admin_toasts = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_object_unref);
+    if (g_hash_table_contains(self->admin_toasts, key))
+        return;
+    AdwToast *toast = adw_toast_new(text);
+    adw_toast_set_timeout(toast, 0);  /* until closed, or what it says is over */
+    g_signal_connect(toast, "dismissed", G_CALLBACK(on_admin_toast_dismissed), self);
+    g_hash_table_insert(self->admin_toasts, g_strdup(key), g_object_ref(toast));
+    adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay), toast);
+}
+
+void gaudit_window_admin_toast_withdraw(GauditWindow *self, const char *key)
+{
+    g_return_if_fail(GAUDIT_IS_WINDOW(self));
+    if (self->admin_toasts == NULL)
+        return;
+    /* Dismissing calls back into the table, so take them out first. */
+    g_autoptr(GPtrArray) gone = g_ptr_array_new_with_free_func(g_object_unref);
+    GHashTableIter it;
+    gpointer k, toast;
+    g_hash_table_iter_init(&it, self->admin_toasts);
+    while (g_hash_table_iter_next(&it, &k, &toast))
+        if (key == NULL || strcmp(k, key) == 0) {
+            g_ptr_array_add(gone, g_object_ref(toast));
+            g_hash_table_iter_remove(&it);
+        }
+    for (guint i = 0; i < gone->len; i++)
+        adw_toast_dismiss(g_ptr_array_index(gone, i));
 }
 
 void gaudit_window_set_worst(GauditWindow *self, gaudit_verdict worst)

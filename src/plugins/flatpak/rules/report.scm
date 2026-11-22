@@ -13,6 +13,9 @@
 ;;                               (kind "base"|"sdk"|"sdk-ext"|"runtime") (eol 0|1) (built N)) ...
 ;;                      (fp-stale (id "...") (arch "...") (branch "...") (where "system"|"user")
 ;;                                (origin "...") (other "...") (used 0|1)) ...
+;;                      (fp-updates (pending N) (known 0|1) (system-refs N) (user-refs N) (changed-days N))
+;;                      (fp-auto (user 0|1|2|3) (user-profile "...") (system 0|1|2|3) (system-profile "...")
+;;                               (other 0|1) (tool "..."))
 ;;                      (fp-end (apps N) (eol-apps N) (eol-unused N) (eol-pinned N) (more 0|1))))
 ;;
 ;; Only facts that can be read locally, said as who can reach what (John,
@@ -44,6 +47,11 @@
   (cond ((null? lst) '())
         ((pred (car lst)) (cons (car lst) (keep pred (cdr lst))))
         (else (keep pred (cdr lst)))))
+
+(define (first-entry head entries)
+  (cond ((null? entries) #f)
+        ((eq? (car (cdar entries)) head) (car entries))
+        (else (first-entry head (cdr entries)))))
 
 (define (first-with head entries)
   (cond ((null? entries) #f)
@@ -141,6 +149,85 @@
              (msg (G_ "{a} · {b}") (list 'a text) (list 'b (msg (G_ "no app uses it now")))))
          (list 'fix 'stale (list 'item n)))))
 
+;; Kept up to date (John, 2026-11-22). What updates the apps: the
+;; program's own timers, another unit running flatpak update, or GNOME
+;; Software or Discover with Flatpak support (said as such, its settings
+;; not read). Nothing for an installation that has apps is a
+;; recommendation; updates waiting while nothing has been installed or
+;; updated for more than two weeks is a warning, also on Home, whatever
+;; is set up, since that is the effect not taking place.
+(define stale-days 14)
+
+(define (profile-msg id)
+  (cond ((equal? id "daily") (msg (G_ "every day")))
+        ((equal? id "2days") (msg (G_ "about every two days")))
+        ((equal? id "weekly") (msg (G_ "every week")))
+        (else (msg (G_ "about every two weeks")))))
+
+(define (auto-rows au up n)
+  (let* ((user-refs (if up (field up 'user-refs) 0))
+         (system-refs (if up (field up 'system-refs) 0))
+         (tool (field au 'tool))
+         (other (on? au 'other))
+         (covered-user (or (= user-refs 0) (= (field au 'user) 1) other (not (equal? tool ""))))
+         (covered-system (or (= system-refs 0) (= (field au 'system) 1) other (not (equal? tool ""))))
+         (fix (list 'fix 'auto (list 'item n))))
+    (append
+     (if (= (field au 'system) 1)
+         (list (row 'ok (msg (G_ "Apps installed for all users are updated automatically"))
+                    (msg (G_ "By the program's own timer, {when}") (list 'when (profile-msg (field au 'system-profile))))
+                    fix))
+         '())
+     (if (= (field au 'user) 1)
+         (list (row 'ok (msg (G_ "Apps installed for you only are updated automatically"))
+                    (msg (G_ "By the program's own timer, {when}") (list 'when (profile-msg (field au 'user-profile))))
+                    fix))
+         '())
+     (if (or (= (field au 'system) 2) (= (field au 'user) 2))
+         (list (row 'advice (msg (G_ "The program's timer is switched off"))
+                    (msg (G_ "Its files are there, but nothing starts it")) fix))
+         '())
+     (if other
+         (list (row 'ok (msg (G_ "Another timer updates the apps"))
+                    (msg (G_ "A service set up on this computer runs flatpak update"))))
+         '())
+     (if (not (equal? tool ""))
+         (list (row 'ok (msg (G_ "An app store can update them"))
+                    (if (equal? tool "discover")
+                        (msg (G_ "Discover updates Flatpak apps while it runs, as it is set up there"))
+                        (msg (G_ "GNOME Software updates Flatpak apps while it runs, as it is set up there")))))
+         '())
+     (if (and covered-user covered-system)
+         '()
+         ;; Named by the installation it is about, so it never reads as
+         ;; contradicting a row above that one is covered (John, 2026-11-22).
+         (list (cond ((and (not covered-user) (not covered-system))
+                      (row 'advice (msg (G_ "Nothing updates the Flatpak apps automatically"))
+                           (msg (G_ "Neither the apps installed for you only nor those for all users: they are as new as the last time someone updated them"))
+                           fix))
+                     ((not covered-user)
+                      (row 'advice (msg (G_ "Apps installed for you only are not updated automatically"))
+                           (msg (G_ "They are as new as the last time you updated them")) fix))
+                     (else
+                      (row 'advice (msg (G_ "Apps installed for all users are not updated automatically"))
+                           (msg (G_ "They are as new as the last time someone updated them")) fix))))))))
+
+(define (waiting-row up fix)
+  (let ((pending (field up 'pending)) (days (field up 'changed-days)))
+    (cond ((not (on? up 'known))
+           (row 'unknown (msg (G_ "Whether updates are waiting is not known"))
+                (msg (G_ "Flatpak has no list from its sources yet"))))
+          ((= pending 0)
+           (row 'ok (msg (G_ "No updates were waiting"))
+                (msg (G_ "When Flatpak last looked for them"))))
+          ((> days stale-days)
+           (apply row 'warning (msgn (N_ "{n} update is waiting" "{n} updates are waiting") pending (list 'n pending))
+                  (msg (G_ "Nothing has been installed or updated for {days} days") (list 'days days))
+                  fix))
+          (else
+           (row 'ok (msgn (N_ "{n} update is waiting" "{n} updates are waiting") pending (list 'n pending))
+                (msg (G_ "When Flatpak last looked for them")))))))
+
 ;; What no installed app runs on (John, 2026-11-22): a recommendation each,
 ;; never on Home, since nothing runs from it; often left from building or
 ;; trying an app.
@@ -173,6 +260,10 @@
          (left (keep (lambda (e) (eq? (car (cdr e)) 'fp-left)) entries))
          (stale (keep (lambda (e) (eq? (car (cdr e)) 'fp-stale)) entries))
          (stale-used (keep (lambda (e) (on? (cdr e) 'used)) stale))
+         (up-entry (first-entry 'fp-updates entries))
+         (up (and up-entry (cdr up-entry)))
+         (au-entry (first-entry 'fp-auto entries))
+         (overdue (and up (on? up 'known) (> (field up 'pending) 0) (> (field up 'changed-days) stale-days)))
          (serious (keep (lambda (e) (serious? (cdr e))) apps))
          (eol (keep (lambda (e) (or (on? (cdr e) 'eol) (gone? (cdr e)))) apps))
          (gone (keep (lambda (e) (gone? (cdr e))) apps)))
@@ -189,7 +280,7 @@
      (else
       (append
        (list (list 'report
-                   (list 'verdict (cond ((or (pair? serious) (pair? eol) (pair? stale-used)) 'warning) (else 'ok)))
+                   (list 'verdict (cond ((or (pair? serious) (pair? eol) (pair? stale-used) overdue) 'warning) (else 'ok)))
                    (list 'title (cond ((pair? serious)
                                        (msgn (N_ "{n} app may reach beyond its sandbox"
                                                  "{n} apps may reach beyond their sandbox")
@@ -198,6 +289,10 @@
                                        (msgn (N_ "{n} app no longer gets security updates"
                                                  "{n} apps no longer get security updates")
                                              (length eol) (list 'n (length eol))))
+                                      (overdue
+                                       (msgn (N_ "{n} update has waited for more than two weeks"
+                                                 "{n} updates have waited for more than two weeks")
+                                             (field up 'pending) (list 'n (field up 'pending))))
                                       ((pair? stale-used)
                                        (msgn (N_ "{n} runtime the apps use gets no updates"
                                                  "{n} runtimes the apps use get no updates")
@@ -213,6 +308,13 @@
                              (length gone) (list 'n (length gone)))
                        (msgn (N_ "It gets no updates" "They get no updates") (length gone)
                              (list 'n (length gone)))))
+           '())
+       (if overdue
+           (list (home 'warning
+                       (msgn (N_ "{n} Flatpak update is waiting" "{n} Flatpak updates are waiting")
+                             (field up 'pending) (list 'n (field up 'pending)))
+                       (msg (G_ "Nothing has been installed or updated for {days} days")
+                            (list 'days (field up 'changed-days)))))
            '())
        (if (pair? stale-used)
            (list (home 'warning
@@ -231,6 +333,13 @@
                        (msg (G_ "Out of the sandbox, or the whole session or system bus")))
                  (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
                        (msg (G_ "Nothing needs attention")))))
+       (if (or up au-entry)
+           (append
+            (list (list 'section (list 'title (msg (G_ "Kept Up to Date")))
+                        (list 'description (msg (G_ "What updates the Flatpak apps, and what was waiting the last time Flatpak looked for updates.")))))
+            (if up (list (waiting-row up (if au-entry (list (list 'fix 'auto (list 'item (car au-entry)))) '()))) '())
+            (if au-entry (auto-rows (cdr au-entry) up (car au-entry)) '()))
+           '())
        (list (list 'section (list 'title (msg (G_ "Apps")))
                    (list 'description (msg (G_ "Each app, and what it may reach beyond its sandbox.")))))
        (if (null? apps)

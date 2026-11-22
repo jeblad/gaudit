@@ -6,6 +6,9 @@
  * automatic-updates drop-in is read as on by gAudit's own apt reader. */
 #include "apt-conf.h"
 #include "automatic.h"
+#include "flatpak-auto.h"
+#include "flatpak-lines.h"
+#include "fp-auto-system.h"
 #include "conf-write.h"
 #include "sha256.h"
 
@@ -234,6 +237,28 @@ int main(void)
     plan.mode = 0644;
     plan.values = "Not Valid";
     CHECK_R(gaudit_conf_write(&env, &plan), GAUDIT_CONF_ERROR);
+
+    /* Every account's Flatpak apps (fp-auto-system.h): written, changed to
+     * another profile, the same again, recognised, removed, and never over
+     * a file the program did not write. systemctl is not run here. */
+    mkdir(at("etc/systemd"), 0755);
+    mkdir(at("etc/systemd/system"), 0755);
+    put("usr/bin/flatpak", "#!/bin/sh\n");
+    gaudit_fp_auto_line fl;
+    CHECK_R(gaudit_fp_auto_system_set(&env, GAUDIT_FP_AUTO_WEEKLY, NULL), GAUDIT_CONF_WRITTEN);
+    CHECK(gaudit_fp_auto_find(base, base, &fl) == 0 && fl.system == 2 && strcmp(fl.system_profile, "weekly") == 0);
+    CHECK_R(gaudit_fp_auto_system_set(&env, GAUDIT_FP_AUTO_DAILY, NULL), GAUDIT_CONF_WRITTEN);
+    CHECK_R(gaudit_fp_auto_system_set(&env, GAUDIT_FP_AUTO_DAILY, NULL), GAUDIT_CONF_UNCHANGED);
+    mkdir(at("etc/systemd/system/timers.target.wants"), 0755);
+    CHECK(symlink("../" GAUDIT_FP_AUTO_TIMER, at("etc/systemd/system/timers.target.wants/" GAUDIT_FP_AUTO_TIMER)) == 0);
+    CHECK(gaudit_fp_auto_find(base, base, &fl) == 0 && fl.system == 1 && strcmp(fl.system_profile, "daily") == 0);
+    CHECK_R(gaudit_fp_auto_system_set(&env, -1, NULL), GAUDIT_CONF_REMOVED);
+    CHECK(!exists("etc/systemd/system/" GAUDIT_FP_AUTO_TIMER) && !exists("etc/systemd/system/" GAUDIT_FP_AUTO_SERVICE));
+    CHECK_R(gaudit_fp_auto_system_set(&env, -1, NULL), GAUDIT_CONF_NOT_THERE);
+    put("etc/systemd/system/" GAUDIT_FP_AUTO_TIMER, "[Timer]\nOnCalendar=hourly\n");
+    CHECK_R(gaudit_fp_auto_system_set(&env, GAUDIT_FP_AUTO_WEEKLY, NULL), GAUDIT_CONF_FOREIGN);
+    CHECK(gaudit_fp_auto_find(base, base, &fl) == 0 && fl.system == 3 && fl.system_profile[0] == '\0');
+    CHECK(strcmp(get("etc/systemd/system/" GAUDIT_FP_AUTO_TIMER), "[Timer]\nOnCalendar=hourly\n") == 0);
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);
     if (failures == 0)

@@ -3,8 +3,12 @@
 
 #include "gaudit-flatpak.h"
 
+#include "flatpak-auto.h"
 #include "flatpak-lines.h"
+#include "gaudit-orchestrator.h"
+#include "gaudit-session.h"
 #include "gaudit-task-page.h"
+#include "gaudit-task.h"
 
 #include <string.h>
 
@@ -21,7 +25,8 @@ gboolean gaudit_flatpak_line(const char *line, gboolean *last)
         return TRUE;
     }
     return *last || gaudit_fp_parse_app(line, NULL) == 0 || gaudit_fp_parse_left(line, NULL) == 0
-        || gaudit_fp_parse_stale(line, NULL) == 0;
+        || gaudit_fp_parse_stale(line, NULL) == 0 || gaudit_fp_parse_updates(line, NULL) == 0
+        || gaudit_fp_parse_auto(line, NULL) == 0;
 }
 
 /* What an app may reach, as overrides that take each away: copy only,
@@ -243,11 +248,375 @@ static AdwNavigationPage *with_flathub(AdwNavigationPage *page, const gaudit_fp_
     return page;
 }
 
+/* --- Updated automatically (John, 2026-11-22) ------------------------------
+ *
+ * One of a few profiles, as Software Updater offers for apt, in a dropdown
+ * with Never first; the action applies the choice, to the right, in the
+ * accent colour; Undo, to the far left, puts back what the page opened
+ * with. The user's own apps by the orchestrator as the user, no password;
+ * every account's through the helper and the switch. Then the collection
+ * runs again. */
+
+static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    (void)status;
+    (void)result;
+    (void)data;
+}
+
+static void recollect(void)
+{
+    const GauditTaskInfo *task = gaudit_task_by_id("core.flatpak");
+    if (task != NULL)
+        gaudit_session_run(gaudit_task_home_command(task, GAUDIT_LEVEL_QUICK), NULL, on_recollected, NULL);
+}
+
+/* The dropdown's choices: Never, then the profiles in their order. */
+#define CHOICE_NEVER 0
+
+typedef struct {
+    int refs;
+    gboolean user_part, system_part;
+    int user_open, system_open;   /* the profile each had when the page opened, -1 none */
+    int user_now, system_now;     /* the profile in place now, as the page made it */
+    int target;                   /* the profile being applied, -1 off */
+    gboolean undoing, did_apply;
+    char result[16];
+    GtkWidget *box, *last, *undo, *act, *combo, *timer;  /* weak */
+} AutoUi;
+
+static void auto_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void auto_unref(gpointer p)
+{
+    AutoUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->box, &u->last, &u->undo, &u->act, &u->combo, &u->timer };
+    for (size_t i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_free(u);
+}
+
+static void auto_say(AutoUi *u, const char *text)
+{
+    if (u->box == NULL || u->last == NULL)
+        return;
+    GtkWidget *l = gtk_label_new(text);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_insert_child_after(GTK_BOX(u->box), l, u->last);
+    g_object_remove_weak_pointer(G_OBJECT(u->last), (gpointer *)&u->last);
+    auto_weak(&u->last, l);
+}
+
+static int chosen_profile(AutoUi *u)
+{
+    guint i = u->combo != NULL ? adw_combo_row_get_selected(ADW_COMBO_ROW(u->combo)) : CHOICE_NEVER;
+    return i == CHOICE_NEVER || i == GTK_INVALID_LIST_POSITION ? -1 : (int)i - 1;
+}
+
+/* Whether applying p changes either part (John, 2026-11-22: with only the
+ * user's own timer there, Never compared with every account's "none" and
+ * did nothing). */
+static gboolean changes(AutoUi *u, int p)
+{
+    return (u->user_part && u->user_now != p) || (u->system_part && u->system_now != p);
+}
+
+/* A timer of the program's is in place for either part. */
+static gboolean any_timer(AutoUi *u)
+{
+    return (u->user_part && u->user_now >= 0) || (u->system_part && u->system_now >= 0);
+}
+
+static void auto_buttons(AutoUi *u, gboolean busy)
+{
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, !busy && changes(u, chosen_profile(u)));
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, !busy && u->did_apply);
+    if (u->combo != NULL)
+        gtk_widget_set_sensitive(u->combo, !busy);
+}
+
+static void auto_show_timer(AutoUi *u)
+{
+    if (u->timer == NULL)
+        return;
+    int p = chosen_profile(u);
+    char text[1024];
+    if (p < 0)
+        gtk_label_set_text(GTK_LABEL(u->timer),
+                           any_timer(u) ? P_("Removed: the program's timer and its service, the files listed above. "
+                                             "Nothing else is changed.")
+                                        : P_("Nothing is written: there is no timer of the program's to remove."));
+    else if (gaudit_fp_auto_timer_text(p, text, sizeof text) != 0)
+        gtk_label_set_text(GTK_LABEL(u->timer), "");
+    else
+        gtk_label_set_text(GTK_LABEL(u->timer), text);
+}
+
+static void on_choice(GObject *combo, GParamSpec *pspec, gpointer data)
+{
+    (void)combo;
+    (void)pspec;
+    AutoUi *u = data;
+    auto_show_timer(u);
+    auto_buttons(u, FALSE);
+}
+
+static const char *result_text(const char *r, gboolean system)
+{
+    if (strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0)
+        return system ? P_("For all users: the timer is in place.") : P_("For you only: the timer is in place.");
+    if (strcmp(r, "removed") == 0 || strcmp(r, "not-there") == 0)
+        return system ? P_("For all users: the timer is removed.") : P_("For you only: the timer is removed.");
+    if (strcmp(r, "foreign") == 0)
+        return system ? P_("For all users: a file of the same name is there that the program did not write, so nothing was changed.")
+                      : P_("For you only: a file of the same name is there that the program did not write, so nothing was changed.");
+    if (strcmp(r, "edited") == 0)
+        return P_("For all users: the program's files have been changed since it wrote them, so nothing was changed.");
+    return system ? P_("For all users: it did not go through.") : P_("For you only: it did not go through.");
+}
+
+static void auto_finish(AutoUi *u, gboolean ok)
+{
+    /* Undo can be used while either part differs from what the page opened
+     * with, also when only one of them went through. */
+    u->did_apply = u->user_now != u->user_open || u->system_now != u->system_open;
+    if (ok && u->undoing && u->combo != NULL) {
+        int back = u->system_part && u->system_open >= 0 ? u->system_open : u->user_open;
+        adw_combo_row_set_selected(ADW_COMBO_ROW(u->combo), back >= 0 ? (guint)back + 1 : CHOICE_NEVER);
+    }
+    recollect();
+    auto_show_timer(u);
+    auto_buttons(u, FALSE);
+    auto_unref(u);
+}
+
+static int part_target(AutoUi *u, gboolean system)
+{
+    if (!u->undoing)
+        return u->target;
+    return system ? u->system_open : u->user_open;
+}
+
+static void on_system_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    AutoUi *u = data;
+    gboolean ok = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF;
+    const char *r = ok ? result->conf.result : "error";
+    if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
+        auto_say(u, P_("For all users: nothing was changed, since the administrator password was not given."));
+    else
+        auto_say(u, result_text(r, TRUE));
+    gboolean good = ok && (strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0
+                           || strcmp(r, "removed") == 0 || strcmp(r, "not-there") == 0);
+    if (good)
+        u->system_now = part_target(u, TRUE);
+    auto_finish(u, good);
+}
+
+static void run_system(AutoUi *u)
+{
+    /* It waits for the switch, without a time limit: say so, or it looks
+     * stuck (John, 2026-11-22). */
+    if (!gaudit_session_elevated())
+        auto_say(u, P_("For all users: waiting for administrator rights. Use the switch beside the "
+                       "title; the program then goes on by itself."));
+    int p = part_target(u, TRUE);
+    g_autofree char *cmd = g_strdup_printf("run flatpak-auto-%s", p < 0 ? "off" : gaudit_fp_auto_id(p));
+    if (!gaudit_session_run(cmd, NULL, on_system_done, u)) {
+        auto_say(u, result_text("error", TRUE));
+        auto_finish(u, FALSE);
+    }
+}
+
+static gboolean on_user_line(const char *line, gpointer data)
+{
+    AutoUi *u = data;
+    return u->result[0] == '\0' && sscanf(line, "(fp-auto-done (result \"%15[a-z-]\"))", u->result) == 1;
+}
+
+static void on_user_done(gboolean broken, gpointer data)
+{
+    AutoUi *u = data;
+    const char *r = broken || u->result[0] == '\0' ? "error" : u->result;
+    auto_say(u, result_text(r, FALSE));
+    gboolean good = strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0 || strcmp(r, "removed") == 0
+                    || strcmp(r, "not-there") == 0;
+    if (good)
+        u->user_now = part_target(u, FALSE);
+    if (good && u->system_part && u->system_now != part_target(u, TRUE)) {
+        run_system(u);
+        return;
+    }
+    auto_finish(u, good);
+}
+
+static void auto_run(AutoUi *u, gboolean undoing)
+{
+    u->undoing = undoing;
+    u->target = chosen_profile(u);
+    u->result[0] = '\0';
+    u->refs++;
+    auto_buttons(u, TRUE);
+    /* Only the parts that change: no password asked for what stays. */
+    if (u->user_part && u->user_now != part_target(u, FALSE)) {
+        int p = part_target(u, FALSE);
+        const char *args[] = { "flatpak", "auto", p < 0 ? "off" : gaudit_fp_auto_id(p), NULL };
+        gaudit_orchestrator_start(args, 90, FALSE, on_user_line, on_user_done, u);
+        return;
+    }
+    if (u->system_part && u->system_now != part_target(u, TRUE)) {
+        run_system(u);
+        return;
+    }
+    auto_finish(u, TRUE);
+}
+
+static void on_auto_act(GtkButton *b, gpointer data)
+{
+    (void)b;
+    auto_run(data, FALSE);
+}
+
+static void on_auto_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    auto_run(data, TRUE);
+}
+
+static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
+{
+    gaudit_fp_auto_line a;
+    if (gaudit_fp_parse_auto(g_ptr_array_index(lines, item), &a) != 0)
+        return NULL;
+    gaudit_fp_updates up = { 0 };
+    gboolean have_up = FALSE;
+    for (guint i = 0; i < lines->len && !have_up; i++)
+        have_up = gaudit_fp_parse_updates(g_ptr_array_index(lines, i), &up) == 0;
+    /* A part for each installation that has refs, or has the program's timer. */
+    gboolean user_part = (have_up && up.user_refs > 0) || a.user == 1 || a.user == 2;
+    gboolean system_part = (have_up && up.system_refs > 0) || a.system == 1 || a.system == 2;
+    if (!user_part && !system_part)
+        user_part = TRUE;
+    int user_open = a.user == 1 ? gaudit_fp_auto_from_id(a.user_profile) : -1;
+    int system_open = a.system == 1 ? gaudit_fp_auto_from_id(a.system_profile) : -1;
+    const char *problem =
+        (user_part && user_open >= 0) || (system_part && system_open >= 0)
+            ? P_("The program's timer updates the Flatpak apps.")
+            : P_("Nothing the program knows of updates the Flatpak apps by itself, so they are as new as the last "
+                 "time someone updated them.");
+    const char *how =
+        P_("Choose how often, as in Software Updater. The program then writes a timer of its own that runs "
+           "flatpak update, and the computer catches up a run it missed while it was off. Updates are "
+           "installed even when they give an app new permissions: Flatpak has no way to hold those back, "
+           "and asks nothing when it runs by itself. The report shows what each app may reach, so look at "
+           "it now and then.");
+    g_autoptr(GString) note = g_string_new(NULL);
+    if (a.tool[0] != '\0') {
+        g_string_append(note, strcmp(a.tool, "discover") == 0
+                                  ? P_("Discover also updates Flatpak apps while it runs, as it is set up there.")
+                                  : P_("GNOME Software also updates Flatpak apps while it runs, as it is set up there."));
+        g_string_append_c(note, ' ');
+    }
+    if (system_part)
+        g_string_append(note, P_("Apps installed for all users need a timer of the system's, so the switch beside the "
+                                 "title asks for the administrator password."));
+    else
+        g_string_append(note, P_("For you only: the timer is yours, written as you, with no password."));
+    AdwNavigationPage *page = gaudit_fix_page_new(P_("Update Flatpak Apps Automatically"), problem, how,
+                                                  "flatpak update", note->str, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL)
+        return page;
+    AutoUi *u = g_new0(AutoUi, 1);
+    u->refs = 1;
+    u->user_part = user_part;
+    u->system_part = system_part;
+    u->user_open = user_open;
+    u->system_open = system_open;
+    u->user_now = user_open;
+    u->system_now = system_open;
+    auto_weak(&u->box, box);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-flatpak-auto", u, auto_unref);
+
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(list, "boxed-list");
+    const char *choices[] = { P_("Never"), P_("Every day"), P_("About every two days"), P_("Every week"),
+                              P_("About every two weeks"), NULL };
+    GtkStringList *model = gtk_string_list_new(choices);
+    GtkWidget *combo = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(combo), P_("Update Flatpak Apps"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(combo),
+                                user_part && system_part ? P_("Apps installed for you only and for all users")
+                                : system_part            ? P_("Apps installed for all users")
+                                                         : P_("Apps installed for you only"));
+    adw_combo_row_set_model(ADW_COMBO_ROW(combo), G_LIST_MODEL(model));
+    g_object_unref(model);
+    int open = system_part && system_open >= 0 ? system_open : user_open;
+    /* Off: every week suggested, since few update daily (John, 2026-11-22). */
+    adw_combo_row_set_selected(ADW_COMBO_ROW(combo), open >= 0 ? (guint)open + 1 : GAUDIT_FP_AUTO_WEEKLY + 1);
+    gtk_list_box_append(GTK_LIST_BOX(list), combo);
+    gtk_box_append(GTK_BOX(box), list);
+    auto_weak(&u->combo, combo);
+
+    /* What is written where, shown before anything is pressed. */
+    g_autoptr(GString) where = g_string_new(P_("Written, as the program's own files:"));
+    if (user_part)
+        g_string_append(where, "\n~/.config/systemd/user/" GAUDIT_FP_AUTO_SERVICE "\n~/.config/systemd/user/" GAUDIT_FP_AUTO_TIMER);
+    if (system_part)
+        g_string_append(where, "\n/etc/systemd/system/" GAUDIT_FP_AUTO_SERVICE "\n/etc/systemd/system/" GAUDIT_FP_AUTO_TIMER);
+    GtkWidget *where_label = gtk_label_new(where->str);
+    gtk_label_set_wrap(GTK_LABEL(where_label), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(where_label), 0.0f);
+    gtk_box_append(GTK_BOX(box), where_label);
+    GtkWidget *timer = gtk_label_new(NULL);
+    gtk_label_set_selectable(GTK_LABEL(timer), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(timer), 0.0f);
+    gtk_label_set_wrap(GTK_LABEL(timer), TRUE);
+    gtk_widget_add_css_class(timer, "monospace");
+    gtk_widget_add_css_class(timer, "card");
+    gtk_widget_set_margin_top(timer, 6);
+    gtk_box_append(GTK_BOX(box), timer);
+    auto_weak(&u->timer, timer);
+
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
+    gtk_widget_set_halign(act, GTK_ALIGN_END);
+    gtk_widget_set_hexpand(act, TRUE);
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_auto_undo), u);
+    g_signal_connect(act, "clicked", G_CALLBACK(on_auto_act), u);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), act);
+    gtk_box_append(GTK_BOX(box), row);
+    auto_weak(&u->undo, undo);
+    auto_weak(&u->act, act);
+    auto_weak(&u->last, row);
+    g_signal_connect(combo, "notify::selected", G_CALLBACK(on_choice), u);
+    auto_show_timer(u);
+    auto_buttons(u, FALSE);
+    return page;
+}
+
 AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     gaudit_fp_app a;
     if (fix_id == NULL || lines == NULL || item >= lines->len)
         return NULL;
+    if (strcmp(fix_id, "auto") == 0)
+        return auto_page(lines, item);
     if (strcmp(fix_id, "stale") == 0) {
         gaudit_fp_stale st;
         return gaudit_fp_parse_stale(g_ptr_array_index(lines, item), &st) == 0 ? stale_page(&st) : NULL;

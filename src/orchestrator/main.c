@@ -152,6 +152,12 @@ static const struct {
     { "run vendor-install",     NULL,                  50 * 60 * 1000L },
     /* gAudit checking itself (selfcheck.h): its files and these processes. */
     { "run self-check",         "self-check\n",        5 * 60 * 1000L },
+    /* Flatpak's: gAudit's own timer for every account's apps (conf-write.h). */
+    { "run flatpak-auto-daily",  "flatpak-auto-daily\n",  5 * 60 * 1000L },
+    { "run flatpak-auto-2days",  "flatpak-auto-2days\n",  5 * 60 * 1000L },
+    { "run flatpak-auto-weekly", "flatpak-auto-weekly\n", 5 * 60 * 1000L },
+    { "run flatpak-auto-2weeks", "flatpak-auto-2weeks\n", 5 * 60 * 1000L },
+    { "run flatpak-auto-off",    "flatpak-auto-off\n",    5 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -160,7 +166,8 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_VSFTPD_LOCK, RUN_VSFTPD_UNLOCK, RUN_PROFTPD_LOCK, RUN_PROFTPD_UNLOCK, RUN_PUREFTPD_LOCK,
        RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_SERVICE_LOCK, RUN_SERVICE_UNLOCK, RUN_UFW_ALLOW_KDECONNECT,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
-       RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_KINDS };
+       RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
+       RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
@@ -536,11 +543,13 @@ static int on_helper_line(char *line, void *ctx)
         }
         return emit_end(GAUDIT_RUN_FAILED);
     }
-    if (st->kind == RUN_CONF_ON || st->kind == RUN_CONF_REMOVE) {
+    int conf_on = st->kind == RUN_CONF_ON || (st->kind >= RUN_FP_AUTO_DAILY && st->kind <= RUN_FP_AUTO_2WEEKS);
+    int conf_remove = st->kind == RUN_CONF_REMOVE || st->kind == RUN_FP_AUTO_OFF;
+    if (conf_on || conf_remove) {
         gaudit_run_event ev;
         if (!st->have_result && gaudit_run_parse_line(line, &ev) == 0
             && ev.type == GAUDIT_RUN_EVENT_CONF
-            && strcmp(ev.conf.action, st->kind == RUN_CONF_ON ? "on" : "remove") == 0) {
+            && strcmp(ev.conf.action, conf_on ? "on" : "remove") == 0) {
             st->have_result = 1;
             st->conf = ev.conf;
             return 0;

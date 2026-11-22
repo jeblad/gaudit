@@ -2,6 +2,7 @@
 #include "flatpak-lines.h"
 
 #include "collector.h"
+#include "flatpak-auto.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -176,6 +177,84 @@ int gaudit_fp_parse_left(const char *line, gaudit_fp_left *out)
         return -1;
     if (out != NULL)
         *out = l;
+    return 0;
+}
+
+int gaudit_fp_format_updates(const gaudit_fp_updates *u, char *buf, size_t len)
+{
+    return done(snprintf(buf, len,
+                         "(fp-updates (pending %u) (known %d) (system-refs %u) (user-refs %u) (changed-days %u))\n",
+                         u->pending, u->known ? 1 : 0, u->system_refs, u->user_refs, u->changed_days), len);
+}
+
+int gaudit_fp_parse_updates(const char *line, gaudit_fp_updates *out)
+{
+    char copy[MAX_LINE];
+    long long v[5];
+    const gaudit_sexpr_field f[] = {
+        { .key = "pending", .value = &v[0], .max = 100000 },
+        { .key = "known", .value = &v[1], .max = 1 },
+        { .key = "system-refs", .value = &v[2], .max = 100000 },
+        { .key = "user-refs", .value = &v[3], .max = 100000 },
+        { .key = "changed-days", .value = &v[4], .max = 100000 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-updates", f, 5) != 0
+        || v[0] > v[2] + v[3])
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_fp_updates){ .pending = (unsigned)v[0], .known = (int)v[1], .system_refs = (unsigned)v[2],
+                                    .user_refs = (unsigned)v[3], .changed_days = (unsigned)v[4] };
+    return 0;
+}
+
+static int auto_profile_ok(int state, const char *profile)
+{
+    /* A profile only for gAudit's own timer, and then one it knows. */
+    if (state == 1 || state == 2)
+        return gaudit_fp_auto_from_id(profile) >= 0;
+    return profile[0] == '\0';
+}
+
+static int auto_ok(const gaudit_fp_auto_line *a)
+{
+    return a->user >= 0 && a->user <= 3 && a->system >= 0 && a->system <= 3
+        && auto_profile_ok(a->user, a->user_profile) && auto_profile_ok(a->system, a->system_profile)
+        && (a->other == 0 || a->other == 1)
+        && (a->tool[0] == '\0' || strcmp(a->tool, "gnome-software") == 0 || strcmp(a->tool, "discover") == 0);
+}
+
+int gaudit_fp_format_auto(const gaudit_fp_auto_line *a, char *buf, size_t len)
+{
+    if (!auto_ok(a))
+        return -1;
+    return done(snprintf(buf, len,
+                         "(fp-auto (user %d) (user-profile \"%s\") (system %d) (system-profile \"%s\")"
+                         " (other %d) (tool \"%s\"))\n",
+                         a->user, a->user_profile, a->system, a->system_profile, a->other, a->tool), len);
+}
+
+int gaudit_fp_parse_auto(const char *line, gaudit_fp_auto_line *out)
+{
+    char copy[MAX_LINE];
+    gaudit_fp_auto_line a = { 0 };
+    long long v[3];
+    const gaudit_sexpr_field f[] = {
+        { .key = "user", .value = &v[0], .max = 3 },
+        { .key = "user-profile", .text = a.user_profile, .text_len = sizeof a.user_profile },
+        { .key = "system", .value = &v[1], .max = 3 },
+        { .key = "system-profile", .text = a.system_profile, .text_len = sizeof a.system_profile },
+        { .key = "other", .value = &v[2], .max = 1 },
+        { .key = "tool", .text = a.tool, .text_len = sizeof a.tool },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fp-auto", f, 6) != 0)
+        return -1;
+    a.user = (int)v[0];
+    a.system = (int)v[1];
+    a.other = (int)v[2];
+    if (!auto_ok(&a))
+        return -1;
+    if (out != NULL)
+        *out = a;
     return 0;
 }
 

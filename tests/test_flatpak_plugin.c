@@ -3,6 +3,7 @@
  * overrides as Flatpak merges them; the collection's lines; and the
  * orchestrator's collection with a collector of the test's own. */
 #define _GNU_SOURCE
+#include "flatpak-auto.h"
 #include "flatpak-lines.h"
 #include "flatpak-mode.h"
 #include "flatpak-perms.h"
@@ -34,6 +35,8 @@ static void put(const char *path, const char *text, mode_t mode)
     }
 }
 
+static const char *root_dir = "/nonexistent";
+
 static char *collect(const char *bin, const char *probe)
 {
     char *text = NULL;
@@ -43,7 +46,7 @@ static char *collect(const char *bin, const char *probe)
     if (out == NULL)
         return NULL;
     fflush(stdout);
-    gaudit_flatpak_collect(bin, probe, out);
+    gaudit_flatpak_collect(bin, probe, root_dir, root_dir, out);
     fclose(out);
     return text;
 }
@@ -164,6 +167,78 @@ int main(void)
     text = collect(bin, probe);
     CHECK(text != NULL && text[0] == '\0');  /* refused: only the state, error */
     free(text);
+
+    /* Updated automatically (flatpak-auto.h): the lines round-trip; a
+     * profile only with the program's own timer. */
+    gaudit_fp_updates up = { .pending = 3, .known = 1, .system_refs = 4, .user_refs = 2, .changed_days = 21 }, up2;
+    CHECK(gaudit_fp_format_updates(&up, buf, sizeof buf) == 0 && gaudit_fp_parse_updates(buf, &up2) == 0
+          && up2.pending == 3 && up2.changed_days == 21);
+    CHECK(gaudit_fp_parse_updates("(fp-updates (pending 9) (known 1) (system-refs 4) (user-refs 2) (changed-days 1))", NULL) == -1);
+    gaudit_fp_auto_line au = { .user = 1, .user_profile = "weekly", .tool = "discover" }, au2;
+    CHECK(gaudit_fp_format_auto(&au, buf, sizeof buf) == 0 && gaudit_fp_parse_auto(buf, &au2) == 0
+          && au2.user == 1 && strcmp(au2.user_profile, "weekly") == 0 && strcmp(au2.tool, "discover") == 0);
+    snprintf(au.user_profile, sizeof au.user_profile, "hourly");
+    CHECK(gaudit_fp_format_auto(&au, buf, sizeof buf) == -1);
+    au.user = 0;
+    snprintf(au.user_profile, sizeof au.user_profile, "weekly");
+    CHECK(gaudit_fp_format_auto(&au, buf, sizeof buf) == -1);  /* a profile without the timer */
+    for (int i = 0; i < GAUDIT_FP_AUTO_N; i++) {
+        char timer[1024];
+        CHECK(gaudit_fp_auto_timer_text(i, timer, sizeof timer) == 0 && gaudit_fp_auto_timer_profile(timer) == i
+              && gaudit_fp_auto_from_id(gaudit_fp_auto_id(i)) == i);
+    }
+
+    /* The user's own timer: written, the same again, changed, removed;
+     * never over a file of that name the program did not write. */
+    char home[1200], unit[1400], result[16], cwd[1024];
+    if (getcwd(cwd, sizeof cwd) == NULL)
+        return 1;
+    snprintf(home, sizeof home, "%s/%s/home", cwd, dir);
+    mkdir(home, 0755);
+    snprintf(unit, sizeof unit, "%s/.config/systemd/user/" GAUDIT_FP_AUTO_TIMER, home);
+    CHECK(gaudit_fp_auto_user_files(home, GAUDIT_FP_AUTO_2WEEKS, result, sizeof result) == 0
+          && strcmp(result, "written") == 0);
+    gaudit_fp_auto_line found;
+    CHECK(gaudit_fp_auto_find(dir, home, &found) == 0 && found.user == 2 && strcmp(found.user_profile, "2weeks") == 0
+          && found.system == 0 && !found.other && found.tool[0] == '\0');
+    CHECK(gaudit_fp_auto_user_files(home, GAUDIT_FP_AUTO_2WEEKS, result, sizeof result) == 0
+          && strcmp(result, "unchanged") == 0);
+    CHECK(gaudit_fp_auto_user_files(home, GAUDIT_FP_AUTO_DAILY, result, sizeof result) == 0
+          && strcmp(result, "written") == 0);
+    CHECK(gaudit_fp_auto_user_files(home, -1, result, sizeof result) == 0 && strcmp(result, "removed") == 0
+          && access(unit, F_OK) != 0);
+    put(unit, "[Timer]\nOnCalendar=hourly\n", 0644);
+    CHECK(gaudit_fp_auto_user_files(home, GAUDIT_FP_AUTO_DAILY, result, sizeof result) == 1
+          && strcmp(result, "foreign") == 0);
+    CHECK(gaudit_fp_auto_user_files(home, -1, result, sizeof result) == 1 && strcmp(result, "foreign") == 0
+          && access(unit, F_OK) == 0);
+    CHECK(gaudit_fp_auto_find(dir, home, &found) == 0 && found.user == 3);
+    unlink(unit);
+    /* Another unit that runs flatpak update, and an app store's plugin. */
+    char other[1400], plugin[256];
+    snprintf(other, sizeof other, "%s/.config/systemd/user/my-flatpak.service", home);
+    put(other, "[Service]\nExecStart=/usr/bin/flatpak update -y\n", 0644);
+    snprintf(plugin, sizeof plugin, "%s/usr", dir);
+    mkdir(plugin, 0755);
+    snprintf(plugin, sizeof plugin, "%s/usr/lib64", dir);
+    mkdir(plugin, 0755);
+    snprintf(plugin, sizeof plugin, "%s/usr/lib64/gnome-software", dir);
+    mkdir(plugin, 0755);
+    snprintf(plugin, sizeof plugin, "%s/usr/lib64/gnome-software/plugins-23", dir);
+    mkdir(plugin, 0755);
+    snprintf(plugin, sizeof plugin, "%s/usr/lib64/gnome-software/plugins-23/libgs_plugin_flatpak.so", dir);
+    put(plugin, "", 0644);
+    CHECK(gaudit_fp_auto_find(dir, home, &found) == 0 && found.user == 0 && found.other
+          && strcmp(found.tool, "gnome-software") == 0);
+    /* The orchestrator's mode, systemctl left out. */
+    char *text2 = NULL;
+    size_t len2 = 0;
+    FILE *mem = open_memstream(&text2, &len2);
+    CHECK(mem != NULL && gaudit_flatpak_auto_user(home, 1000, GAUDIT_FP_AUTO_WEEKLY, NULL, mem) == 0);
+    if (mem != NULL)
+        fclose(mem);
+    CHECK(text2 != NULL && strcmp(text2, "(fp-auto-done (result \"written\"))\n") == 0);
+    free(text2);
 
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);

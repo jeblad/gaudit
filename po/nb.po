@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 07:46+0100\n"
+"POT-Creation-Date: 2026-11-22 09:10+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/gui/gaudit-app.c:332
+#: src/gui/gaudit-app.c:336
 #, c-format
 msgid "%s needs administrator rights. Use the switch beside the title."
 msgstr ""
@@ -24,7 +24,7 @@ msgstr ""
 #
 #
 #
-#: src/gui/gaudit-app.c:335
+#: src/gui/gaudit-app.c:339
 msgid ""
 "The program's self-check needs administrator rights. Use the switch beside "
 "the title."
@@ -32,49 +32,49 @@ msgstr ""
 "Programmets egenkontroll trenger administratorrettigheter. Bruk bryteren ved "
 "siden av tittelen."
 
-#: src/gui/gaudit-app.c:337
+#: src/gui/gaudit-app.c:341
 msgid ""
 "This change needs administrator rights. Use the switch beside the title."
 msgstr ""
 "Denne endringen trenger administratorrettigheter. Bruk bryteren ved siden av "
 "tittelen."
 
-#: src/gui/gaudit-app.c:356
+#: src/gui/gaudit-app.c:362
 msgid "General"
 msgstr "Generelt"
 
-#: src/gui/gaudit-app.c:359 src/plugins/cloud/plugin.c:34
+#: src/gui/gaudit-app.c:365 src/plugins/cloud/plugin.c:34
 msgid "There is nothing to set yet."
 msgstr ""
 "Det er ingenting å stille inn ennå. Senere blir du spurt om hvilken mappe du "
 "mener å bruke til deling, og om delingen som er funnet, er ment."
 
-#: src/gui/gaudit-app.c:369
+#: src/gui/gaudit-app.c:375
 msgid "Open Main Menu"
 msgstr "Åpne hovedmenyen"
 
-#: src/gui/gaudit-app.c:370
+#: src/gui/gaudit-app.c:376
 msgid "Preferences"
 msgstr "Innstillinger"
 
-#: src/gui/gaudit-app.c:371 src/gui/gaudit-app.c:391
+#: src/gui/gaudit-app.c:377 src/gui/gaudit-app.c:397
 msgid "Keyboard Shortcuts"
 msgstr "Tastatursnarveier"
 
-#: src/gui/gaudit-app.c:372
+#: src/gui/gaudit-app.c:378
 msgid "Quit"
 msgstr "Avslutt"
 
-#: src/gui/gaudit-app.c:416 data/gaudit.desktop.in:6
+#: src/gui/gaudit-app.c:422 data/gaudit.desktop.in:6
 msgid "Check the security status of this computer"
 msgstr "Sjekk sikkerhetstilstanden på denne datamaskinen"
 
 #. Translators: Replace with your names, one per line.
-#: src/gui/gaudit-app.c:423
+#: src/gui/gaudit-app.c:429
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:486 src/gui/gaudit-run-page.c:193
+#: src/gui/gaudit-app.c:492 src/gui/gaudit-run-page.c:193
 msgid "The report could not be made"
 msgstr "Rapporten kunne ikke lages"
 
@@ -117,21 +117,21 @@ msgstr "Vanlig"
 msgid "Thorough"
 msgstr "Grundig"
 
-#: src/gui/gaudit-window.c:170 src/gui/gaudit-window.c:426
-#: src/gui/gaudit-window.c:706 src/gui/gaudit-window.c:785
+#: src/gui/gaudit-window.c:174 src/gui/gaudit-window.c:430
+#: src/gui/gaudit-window.c:710 src/gui/gaudit-window.c:789
 msgid "Checking…"
 msgstr "Sjekker …"
 
-#: src/gui/gaudit-window.c:171
+#: src/gui/gaudit-window.c:175
 msgid "Looking at the status of this computer."
 msgstr "Ser på tilstanden til denne datamaskinen."
 
-#: src/gui/gaudit-window.c:176
+#: src/gui/gaudit-window.c:180
 msgid "No signs of problems found"
 msgstr "Fant ingen tegn til problemer"
 
 #. Translators: Keep the meaning: a clean result is not a guarantee.
-#: src/gui/gaudit-window.c:178
+#: src/gui/gaudit-window.c:182
 msgid ""
 "This does not prove the computer is safe, only that the checks found nothing "
 "wrong."
@@ -139,151 +139,151 @@ msgstr ""
 "Dette beviser ikke at datamaskinen er trygg, bare at sjekkene ikke fant noe "
 "galt."
 
-#: src/gui/gaudit-window.c:183
+#: src/gui/gaudit-window.c:187
 msgid "Some things need attention"
 msgstr "Noe trenger oppmerksomhet"
 
-#: src/gui/gaudit-window.c:188
+#: src/gui/gaudit-window.c:192
 msgid "Serious problems found"
 msgstr "Fant alvorlige problemer"
 
-#: src/gui/gaudit-window.c:194
+#: src/gui/gaudit-window.c:198
 msgid "Some checks could not be completed"
 msgstr "Noen sjekker kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:230 src/gui/gaudit-sourceless-page.c:203
+#: src/gui/gaudit-window.c:234 src/gui/gaudit-sourceless-page.c:203
 msgid "Not supported on this system yet"
 msgstr "Støttes ikke på dette systemet ennå"
 
-#: src/gui/gaudit-window.c:236
+#: src/gui/gaudit-window.c:240
 msgid "Software needed to check snaps is missing"
 msgstr "Programvare som trengs for å sjekke snaps, mangler"
 
-#: src/gui/gaudit-window.c:238
+#: src/gui/gaudit-window.c:242
 msgid "The snap service is not running, so snaps are not updated"
 msgstr "Snap-tjenesten kjører ikke, så snaps blir ikke oppdatert"
 
-#: src/gui/gaudit-window.c:240
+#: src/gui/gaudit-window.c:244
 msgid "Could not check the snaps"
 msgstr "Kunne ikke sjekke snapene"
 
 #. Translators: %s is a date.
-#: src/gui/gaudit-window.c:249
+#: src/gui/gaudit-window.c:253
 #, c-format
 msgid "Automatic updates are paused until %s"
 msgstr "Automatiske oppdateringer er satt på pause til %s"
 
-#: src/gui/gaudit-window.c:254
+#: src/gui/gaudit-window.c:258
 #, c-format
 msgid "Last updated %d day ago"
 msgid_plural "Last updated %d days ago"
 msgstr[0] "Sist oppdatert for %d dag siden"
 msgstr[1] "Sist oppdatert for %d dager siden"
 
-#: src/gui/gaudit-window.c:260
+#: src/gui/gaudit-window.c:264
 #, c-format
 msgid "%u snap is held back from updates"
 msgid_plural "%u snaps are held back from updates"
 msgstr[0] "%u snap holdes tilbake fra oppdateringer"
 msgstr[1] "%u snaps holdes tilbake fra oppdateringer"
 
-#: src/gui/gaudit-window.c:267
+#: src/gui/gaudit-window.c:271
 #, c-format
 msgid "%u snap runs in developer mode, without a working sandbox"
 msgid_plural "%u snaps run in developer mode, without a working sandbox"
 msgstr[0] "%u snap kjører i utviklermodus, uten en fungerende sandkasse"
 msgstr[1] "%u snaps kjører i utviklermodus, uten en fungerende sandkasse"
 
-#: src/gui/gaudit-window.c:274
+#: src/gui/gaudit-window.c:278
 msgid "Snaps are updated automatically"
 msgstr "Snaps oppdateres automatisk"
 
-#: src/gui/gaudit-window.c:276
+#: src/gui/gaudit-window.c:280
 #, c-format
 msgid "%u snap runs without a sandbox by design (classic)"
 msgid_plural "%u snaps run without a sandbox by design (classic)"
 msgstr[0] "%u snap kjører uten sandkasse med vilje (classic)"
 msgstr[1] "%u snaps kjører uten sandkasse med vilje (classic)"
 
-#: src/gui/gaudit-window.c:285
+#: src/gui/gaudit-window.c:289
 msgid "Snap apps"
 msgstr "Snap-apper"
 
-#: src/gui/gaudit-window.c:289
+#: src/gui/gaudit-window.c:293
 msgid "An antivirus program is installed"
 msgstr "Et antivirusprogram er installert"
 
-#: src/gui/gaudit-window.c:290
+#: src/gui/gaudit-window.c:294
 msgid "No antivirus program found"
 msgstr "Fant ikke noe antivirusprogram"
 
-#: src/gui/gaudit-window.c:291
+#: src/gui/gaudit-window.c:295
 msgid "Antivirus program"
 msgstr "Antivirusprogram"
 
-#: src/gui/gaudit-window.c:295
+#: src/gui/gaudit-window.c:299
 msgid "Software needed to check Flatpak apps is missing"
 msgstr "Programvare som trengs for å sjekke Flatpak-apper, mangler"
 
-#: src/gui/gaudit-window.c:297
+#: src/gui/gaudit-window.c:301
 msgid "Could not check the Flatpak apps"
 msgstr "Kunne ikke sjekke Flatpak-appene"
 
-#: src/gui/gaudit-window.c:299
+#: src/gui/gaudit-window.c:303
 msgid "No apps use runtimes without security updates"
 msgstr "Ingen apper bruker runtimes uten sikkerhetsoppdateringer"
 
-#: src/gui/gaudit-window.c:304
+#: src/gui/gaudit-window.c:308
 #, c-format
 msgid "%u app uses a runtime without security updates"
 msgid_plural "%u apps use runtimes without security updates"
 msgstr[0] "%u app bruker en runtime uten sikkerhetsoppdateringer"
 msgstr[1] "%u apper bruker runtimes uten sikkerhetsoppdateringer"
 
-#: src/gui/gaudit-window.c:309
+#: src/gui/gaudit-window.c:313
 #, c-format
 msgid "%u unused outdated runtime can be removed"
 msgid_plural "%u unused outdated runtimes can be removed"
 msgstr[0] "%u ubrukt, utdatert runtime kan fjernes"
 msgstr[1] "%u ubrukte, utdaterte runtimes kan fjernes"
 
-#: src/gui/gaudit-window.c:314
+#: src/gui/gaudit-window.c:318
 #, c-format
 msgid "%u outdated runtime is kept but not used by any app"
 msgid_plural "%u outdated runtimes are kept but not used by any app"
 msgstr[0] "%u utdatert runtime er beholdt, men brukes ikke av noen app"
 msgstr[1] "%u utdaterte runtimes er beholdt, men brukes ikke av noen app"
 
-#: src/gui/gaudit-window.c:329
+#: src/gui/gaudit-window.c:333
 msgid "Flatpak apps"
 msgstr "Flatpak-apper"
 
-#: src/gui/gaudit-window.c:545
+#: src/gui/gaudit-window.c:549
 msgid "Report Level"
 msgstr "Rapportnivå"
 
-#: src/gui/gaudit-window.c:612
+#: src/gui/gaudit-window.c:616
 msgid "No report at this level"
 msgstr "Ingen rapport på dette nivået"
 
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:691
+#: src/gui/gaudit-window.c:695
 #, c-format
 msgid "Shown from %s"
 msgstr "Vises fra %s"
 
-#: src/gui/gaudit-window.c:695
+#: src/gui/gaudit-window.c:699
 msgid "Its check runs on the plugin's own page"
 msgstr "Sjekken kjøres på pluginens egen side"
 
-#: src/gui/gaudit-window.c:701 src/gui/gaudit-window.c:751
-#: src/gui/gaudit-window.c:780 src/gui/gaudit-window.c:801
+#: src/gui/gaudit-window.c:705 src/gui/gaudit-window.c:755
+#: src/gui/gaudit-window.c:784 src/gui/gaudit-window.c:805
 msgid "Switch to administrator to run this check"
 msgstr "Bytt til administrator for å kjøre denne sjekken"
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:726
+#: src/gui/gaudit-window.c:730
 #, c-format
 msgid "Checked at %s"
 msgstr "Sjekket kl. %s"
@@ -291,66 +291,66 @@ msgstr "Sjekket kl. %s"
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:735 src/gui/gaudit-window.c:793
+#: src/gui/gaudit-window.c:739 src/gui/gaudit-window.c:797
 #: src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:748 src/gui/gaudit-task-page.c:1262
+#: src/gui/gaudit-window.c:752 src/gui/gaudit-task-page.c:1262
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:749 src/gui/gaudit-task-page.c:1222
+#: src/gui/gaudit-window.c:753 src/gui/gaudit-task-page.c:1222
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
-#: src/gui/gaudit-window.c:752 src/gui/gaudit-window.c:802
+#: src/gui/gaudit-window.c:756 src/gui/gaudit-window.c:806
 msgid "Not run yet"
 msgstr "Ikke kjørt ennå"
 
-#: src/gui/gaudit-window.c:885
+#: src/gui/gaudit-window.c:889
 msgid "checked as Debian"
 msgstr "sjekkes som Debian"
 
-#: src/gui/gaudit-window.c:886
+#: src/gui/gaudit-window.c:890
 msgid "checked as Fedora"
 msgstr "sjekkes som Fedora"
 
-#: src/gui/gaudit-window.c:887
+#: src/gui/gaudit-window.c:891
 msgid "checked as Arch"
 msgstr "sjekkes som Arch"
 
-#: src/gui/gaudit-window.c:888
+#: src/gui/gaudit-window.c:892
 msgid "general checks only"
 msgstr "bare generelle sjekker"
 
-#: src/gui/gaudit-window.c:891
+#: src/gui/gaudit-window.c:895
 msgid "Unknown system"
 msgstr "Ukjent system"
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:894 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:898 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr "%s · %s"
 
-#: src/gui/gaudit-window.c:897
+#: src/gui/gaudit-window.c:901
 msgid "This computer"
 msgstr "Denne maskinen"
 
-#: src/gui/gaudit-window.c:901
+#: src/gui/gaudit-window.c:905
 msgid "Unknown host name"
 msgstr "Ukjent vertsnavn"
 
 #
-#: src/gui/gaudit-window.c:914
+#: src/gui/gaudit-window.c:918
 msgid "The program was started with settings that load other code"
 msgstr "Programmet ble startet med innstillinger som laster inn annen kode"
 
-#: src/gui/gaudit-window.c:916
+#: src/gui/gaudit-window.c:920
 msgid ""
 "They point only to folders the administrator controls. Removed before it "
 "opened."
@@ -359,7 +359,7 @@ msgstr ""
 "åpnet."
 
 #
-#: src/gui/gaudit-window.c:917
+#: src/gui/gaudit-window.c:921
 msgid ""
 "Some point to places others than the administrator can change. Removed "
 "before it opened."
@@ -367,17 +367,17 @@ msgstr ""
 "Noen peker til steder andre enn administratoren kan endre. Fjernet før "
 "programmet åpnet."
 
-#: src/gui/gaudit-window.c:925 src/gui/gaudit-window.c:927
+#: src/gui/gaudit-window.c:929 src/gui/gaudit-window.c:931
 #: src/gui/gaudit-report.c:553 src/gui/gaudit-report.c:555
 msgid "Recommendation"
 msgstr "Anbefaling"
 
 #
-#: src/gui/gaudit-window.c:941
+#: src/gui/gaudit-window.c:945
 msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
-#: src/gui/gaudit-window.c:943
+#: src/gui/gaudit-window.c:947
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
 "gives no administrator rights, so checks and changes that need the password "
@@ -388,12 +388,12 @@ msgstr ""
 "endringer som trenger passordet, kjøres ikke."
 
 #
-#: src/gui/gaudit-window.c:952
+#: src/gui/gaudit-window.c:956
 msgid "The program's self-check"
 msgstr "Programmets egenkontroll"
 
-#: src/gui/gaudit-window.c:984 src/gui/gaudit-window.c:1057
-#: src/gui/gaudit-window.c:1771 src/gui/gaudit-task-page.c:855
+#: src/gui/gaudit-window.c:988 src/gui/gaudit-window.c:1061
+#: src/gui/gaudit-window.c:1784 src/gui/gaudit-task-page.c:855
 msgid "Home"
 msgstr "Hjem"
 
@@ -401,82 +401,82 @@ msgstr "Hjem"
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:1002 src/gui/gaudit-window.c:1057
+#: src/gui/gaudit-window.c:1006 src/gui/gaudit-window.c:1061
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
 
-#: src/gui/gaudit-window.c:1041
+#: src/gui/gaudit-window.c:1045
 msgid "The parameters are set back"
 msgstr "Parametrene er satt tilbake"
 
-#: src/gui/gaudit-window.c:1057 src/gui/gaudit-window.c:1124
-#: src/gui/gaudit-window.c:1143 src/gui/gaudit-task-page.c:846
+#: src/gui/gaudit-window.c:1061 src/gui/gaudit-window.c:1128
+#: src/gui/gaudit-window.c:1147 src/gui/gaudit-task-page.c:846
 msgid "Information"
 msgstr "Informasjon"
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1126 src/gui/gaudit-window.c:1142
+#: src/gui/gaudit-window.c:1130 src/gui/gaudit-window.c:1146
 #, c-format
 msgid "About %s"
 msgstr "Om %s"
 
-#: src/gui/gaudit-window.c:1131 src/gui/gaudit-window.c:1133
-#: src/gui/gaudit-window.c:1148 src/gui/gaudit-window.c:1150
+#: src/gui/gaudit-window.c:1135 src/gui/gaudit-window.c:1137
+#: src/gui/gaudit-window.c:1152 src/gui/gaudit-window.c:1154
 msgid "Menu for this page"
 msgstr "Meny for denne siden"
 
-#: src/gui/gaudit-window.c:1161
+#: src/gui/gaudit-window.c:1165
 msgid "Check again"
 msgstr "Sjekk på nytt"
 
-#: src/gui/gaudit-window.c:1162
+#: src/gui/gaudit-window.c:1166
 msgid "Set the parameters back"
 msgstr "Sett parametrene tilbake"
 
-#: src/gui/gaudit-window.c:1163
+#: src/gui/gaudit-window.c:1167
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1265 src/gui/gaudit-window.c:1312
+#: src/gui/gaudit-window.c:1269 src/gui/gaudit-window.c:1316
 msgid "Parameters"
 msgstr "Parametere"
 
-#: src/gui/gaudit-window.c:1288 src/gui/gaudit-run-page.c:419
+#: src/gui/gaudit-window.c:1292 src/gui/gaudit-run-page.c:419
 #: src/gui/gaudit-run-page.c:454
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1288 src/gui/gaudit-run-page.c:420
+#: src/gui/gaudit-window.c:1292 src/gui/gaudit-run-page.c:420
 msgid "Simplified Report"
 msgstr "Forenklet rapport"
 
-#: src/gui/gaudit-window.c:1478
+#: src/gui/gaudit-window.c:1482
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1479
+#: src/gui/gaudit-window.c:1483
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1490
+#: src/gui/gaudit-window.c:1494
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1539
+#: src/gui/gaudit-window.c:1543
 msgid "No administrator rights in a remote session"
 msgstr "Ingen administratorrettigheter i en fjernøkt"
 
-#: src/gui/gaudit-window.c:1571 src/gui/gaudit-window.c:1573
+#: src/gui/gaudit-window.c:1575 src/gui/gaudit-window.c:1577
 msgid "Running as you. Switch to administrator"
 msgstr "Kjører som deg. Bytt til administrator"
 
-#: src/gui/gaudit-window.c:1578 src/gui/gaudit-window.c:1580
+#: src/gui/gaudit-window.c:1582 src/gui/gaudit-window.c:1584
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1588
+#: src/gui/gaudit-window.c:1592
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -485,21 +485,21 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1594
+#: src/gui/gaudit-window.c:1598
 msgid "Drop Administrator Rights"
 msgstr "Slipp administratorrettigheter"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1641 src/gui/gaudit-window.c:1761
-#: src/gui/gaudit-window.c:1787
+#: src/gui/gaudit-window.c:1645 src/gui/gaudit-window.c:1774
+#: src/gui/gaudit-window.c:1800
 msgid "Audit Center"
 msgstr "Auditsenter"
 
-#: src/gui/gaudit-window.c:1673
+#: src/gui/gaudit-window.c:1677
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1674
+#: src/gui/gaudit-window.c:1678
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -507,36 +507,36 @@ msgstr ""
 "En sjekk kjører fortsatt. Lukker du, stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1675 src/gui/gaudit-task-page.c:402
+#: src/gui/gaudit-window.c:1679 src/gui/gaudit-task-page.c:402
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1676
+#: src/gui/gaudit-window.c:1680
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1771 src/gui/gaudit-task-page.c:856
+#: src/gui/gaudit-window.c:1784 src/gui/gaudit-task-page.c:856
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:1946 src/gui/gaudit-window.c:1964
+#: src/gui/gaudit-window.c:1959 src/gui/gaudit-window.c:1977
 msgid "Not checked: no password was given, or it was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:1947 src/gui/gaudit-window.c:1965
+#: src/gui/gaudit-window.c:1960 src/gui/gaudit-window.c:1978
 msgid "Not checked: the password was not accepted"
 msgstr "Ikke sjekket: passordet ble ikke godtatt"
 
-#: src/gui/gaudit-window.c:1948 src/gui/gaudit-window.c:1966
+#: src/gui/gaudit-window.c:1961 src/gui/gaudit-window.c:1979
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:1949 src/gui/gaudit-window.c:1967
+#: src/gui/gaudit-window.c:1962 src/gui/gaudit-window.c:1980
 #: src/gui/gaudit-run-page.c:233
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:1963
+#: src/gui/gaudit-window.c:1976
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 

@@ -7,6 +7,7 @@ if(FLATPAK_FOUND)
   add_executable(gaudit-flatpak-probe gaudit-flatpak-probe.c
                  ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/common/flatpak-lines.c
                  ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/common/flatpak-perms.c
+                 ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/common/flatpak-auto.c
                  ${PROJECT_SOURCE_DIR}/src/backend/collector.c)
   target_compile_definitions(gaudit-flatpak-probe PRIVATE _GNU_SOURCE)
   target_include_directories(gaudit-flatpak-probe PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/common

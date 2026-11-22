@@ -21,6 +21,10 @@
  *             updates (root without any capability: the folders are
  *             root's own), only as conf-write.h allows: one
  *             (conf (template ...) (action ...) (result ...)) line
+ *   flatpak-auto-daily, -2days, -weekly, -2weeks, flatpak-auto-off
+ *             set up, change or remove gAudit's own timer that updates
+ *             every account's Flatpak apps (fp-auto-system.h; root, as
+ *             with sudo, since systemctl is run): one (conf ...) line
  *   session   keeps the rights for more commands (one per line on stdin:
  *             a command name, or "quit") within the lease of lease.h, and
  *             ends with (helper-end (reason ...)): idle, cap, quit, eof or
@@ -38,6 +42,8 @@
 #include "gaudit-local-session.h"
 #include "manifest-keys.h"
 #include "automatic.h"
+#include "flatpak-auto.h"
+#include "fp-auto-system.h"
 #include "integrity.h"
 #include "lease.h"
 #include "nft.h"
@@ -342,6 +348,20 @@ static void automatic_remove(void *ctx)
            gaudit_conf_result_name(gaudit_automatic_updates_remove(&system_env)));
 }
 
+/* Every account's Flatpak apps updated automatically, or not. */
+static void flatpak_auto(void *ctx)
+{
+    const char *variant = ctx;
+    const char *which = variant + strlen("flatpak-auto-");
+    int off = strcmp(which, "off") == 0;
+    int profile = off ? -1 : gaudit_fp_auto_from_id(which);
+    gaudit_conf_result r = !off && profile < 0 ? GAUDIT_CONF_ERROR
+                                               : gaudit_fp_auto_system_set(&system_env, profile,
+                                                                           "/usr/bin/systemctl");
+    printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_FP_AUTO_TEMPLATE,
+           off ? "remove" : "on", gaudit_conf_result_name(r));
+}
+
 /* --- apt, on request ---------------------------------------------------- */
 
 /* The arguments of a "reinstall" or "add-ppa" command, checked in apt.c
@@ -524,6 +544,13 @@ static const check_def automatic_remove_checks[] = {
     { "automatic-updates-remove", { .to_nobody = 0 }, automatic_remove, 0, 0 },
 };
 
+/* Writing in root's folders, then systemctl: as with sudo. */
+static const check_def fp_auto_daily_checks[] = { { "flatpak-auto-daily", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+static const check_def fp_auto_2days_checks[] = { { "flatpak-auto-2days", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+static const check_def fp_auto_weekly_checks[] = { { "flatpak-auto-weekly", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+static const check_def fp_auto_2weeks_checks[] = { { "flatpak-auto-2weeks", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+static const check_def fp_auto_off_checks[] = { { "flatpak-auto-off", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+
 /* A system tool as root, as with sudo: no sandbox (apt needs the network,
  * every capability and its maintainer scripts). The operations are fixed
  * (apt.c), and an upgrade can take a long time. */
@@ -677,6 +704,11 @@ static const struct {
     { "vendor-verify", vendor_verify_checks, 1 },
     { "vendor-install", vendor_install_checks, 1 },
     { "self-check", self_check_checks, 1 },
+    { "flatpak-auto-daily", fp_auto_daily_checks, 1 },
+    { "flatpak-auto-2days", fp_auto_2days_checks, 1 },
+    { "flatpak-auto-weekly", fp_auto_weekly_checks, 1 },
+    { "flatpak-auto-2weeks", fp_auto_2weeks_checks, 1 },
+    { "flatpak-auto-off", fp_auto_off_checks, 1 },
 };
 
 static int find_command(const char *name)

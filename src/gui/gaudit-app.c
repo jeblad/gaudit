@@ -303,6 +303,10 @@ static void on_elevate(GSimpleAction *action, GVariant *param, gpointer app)
 {
     (void)action;
     (void)param;
+    /* The switch pressed: the toasts pointing to it have done their job. */
+    for (GList *w = gtk_application_get_windows(GTK_APPLICATION(app)); w != NULL; w = w->next)
+        if (GAUDIT_IS_WINDOW(w->data))
+            gaudit_window_admin_toast_withdraw(GAUDIT_WINDOW(w->data), NULL);
     if (gaudit_session_resume() || gaudit_session_elevated())
         return;
     gaudit_session_run("elevate", NULL, on_elevate_done, app);  /* FALSE: already asked for */
@@ -335,7 +339,9 @@ static void on_waiting(const char *command, gboolean waiting, gboolean first, gp
                 ? g_strdup(_("The program's self-check needs administrator rights. Use the switch "
                              "beside the title."))
                 : g_strdup(_("This change needs administrator rights. Use the switch beside the title."));
-            gaudit_window_toast(view, text);
+            gaudit_window_admin_toast(view, command, text);
+        } else if (!waiting) {
+            gaudit_window_admin_toast_withdraw(view, command);  /* what it said is over */
         }
     }
 }

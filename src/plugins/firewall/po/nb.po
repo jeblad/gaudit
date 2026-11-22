@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 14:16+0100\n"
+"POT-Creation-Date: 2026-11-22 23:00+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -51,18 +51,24 @@ msgstr ""
 msgid ""
 "Gufw: a program to see and change ufw's rules without commands. Recommended, "
 "not required."
-msgstr "Gufw: et program for å se og endre reglene til ufw uten kommandoer. Anbefalt, ikke påkrevd."
+msgstr ""
+"Gufw: et program for å se og endre reglene til ufw uten kommandoer. "
+"Anbefalt, ikke påkrevd."
 
 #: src/plugins/firewall/gaudit-firewall.c:120
 msgid ""
 "firewall-config: a program to see and change firewalld's rules without "
 "commands. Recommended, not required."
-msgstr "firewall-config: et program for å se og endre reglene til firewalld uten kommandoer. Anbefalt, ikke påkrevd."
+msgstr ""
+"firewall-config: et program for å se og endre reglene til firewalld uten "
+"kommandoer. Anbefalt, ikke påkrevd."
 
 #: src/plugins/firewall/gaudit-firewall.c:122
 msgid ""
 "install installs the program from your software sources, with what it needs."
-msgstr "install installerer programmet fra programvarekildene dine, med det det trenger."
+msgstr ""
+"install installerer programmet fra programvarekildene dine, med det det "
+"trenger."
 
 #: src/plugins/firewall/gaudit-firewall.c:124
 msgid "-y answers yes on your behalf, so it does not stop to ask."
@@ -72,7 +78,9 @@ msgstr "-y svarer ja på dine vegne, så den ikke stopper for å spørre."
 msgid ""
 "The two --force-conf options: where you have changed a settings file and the "
 "package brings a new one, your version is kept."
-msgstr "De to --force-conf-valgene: der du har endret en innstillingsfil og pakken har med en ny, beholdes din versjon."
+msgstr ""
+"De to --force-conf-valgene: der du har endret en innstillingsfil og pakken "
+"har med en ny, beholdes din versjon."
 
 #: src/plugins/firewall/gaudit-firewall.c:128
 msgid ""
@@ -152,7 +160,10 @@ msgid ""
 "%s shows what may come in, and lets you change it, without commands. The "
 "program goes on checking the firewall as before; it never changes the rules "
 "itself."
-msgstr "%s viser hva som kan slippe inn, og lar deg endre det, uten kommandoer. Programmet fortsetter å sjekke brannmuren som før; det endrer aldri reglene selv."
+msgstr ""
+"%s viser hva som kan slippe inn, og lar deg endre det, uten kommandoer. "
+"Programmet fortsetter å sjekke brannmuren som før; det endrer aldri reglene "
+"selv."
 
 #: src/plugins/firewall/gaudit-firewall.c:279
 msgid "A Program for the Firewall"
@@ -162,7 +173,9 @@ msgstr "Et program for brannmuren"
 msgid ""
 "No program for seeing and changing the firewall's rules is installed, so "
 "they can only be changed with commands."
-msgstr "Det er ikke installert noe program for å se og endre brannmurens regler, så de kan bare endres med kommandoer."
+msgstr ""
+"Det er ikke installert noe program for å se og endre brannmurens regler, så "
+"de kan bare endres med kommandoer."
 
 #: src/plugins/firewall/gaudit-firewall.c:282
 msgid "This is a recommendation: the firewall works as well without it."
@@ -292,7 +305,10 @@ msgid ""
 "No service was found that needs to be let in: ufw turns away every "
 "connection no rule allows. %s shows what may come in, and lets you change "
 "it, without commands; it is recommended, not required."
-msgstr "Fant ingen tjeneste som trenger å slippes inn: ufw avviser alle tilkoblinger som ingen regel tillater. %s viser hva som kan slippe inn, og lar deg endre det, uten kommandoer; det er anbefalt, ikke påkrevd."
+msgstr ""
+"Fant ingen tjeneste som trenger å slippes inn: ufw avviser alle tilkoblinger "
+"som ingen regel tillater. %s viser hva som kan slippe inn, og lar deg endre "
+"det, uten kommandoer; det er anbefalt, ikke påkrevd."
 
 #: src/plugins/firewall/gaudit-firewall.c:471
 msgid ""
@@ -399,53 +415,53 @@ msgstr "Nettverkstjenester"
 msgid "{services} · {own} of them under your account"
 msgstr "{services} · {own} av dem under din konto"
 
-#: src/plugins/firewall/rules/report.scm:185
+#: src/plugins/firewall/rules/report.scm:192
 msgid "The firewall could not be looked at"
 msgstr "Brannmuren kunne ikke undersøkes"
 
-#: src/plugins/firewall/rules/report.scm:186
+#: src/plugins/firewall/rules/report.scm:193
 msgid "The firewall is filtering incoming traffic"
 msgstr "Brannmuren filtrerer innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:187
+#: src/plugins/firewall/rules/report.scm:194
 msgid "The firewall could not be checked fully"
 msgstr "Brannmuren kunne ikke sjekkes helt"
 
-#: src/plugins/firewall/rules/report.scm:188
-#: src/plugins/firewall/rules/report.scm:192
+#: src/plugins/firewall/rules/report.scm:195
+#: src/plugins/firewall/rules/report.scm:199
 msgid "Incoming IPv6 traffic is not filtered"
 msgstr "Innkommende IPv6-trafikk filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:189
+#: src/plugins/firewall/rules/report.scm:196
 msgid "Incoming IPv4 traffic is not filtered"
 msgstr "Innkommende IPv4-trafikk filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:190
+#: src/plugins/firewall/rules/report.scm:197
 msgid "No firewall is filtering incoming traffic"
 msgstr "Ingen brannmur filtrerer innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:194
+#: src/plugins/firewall/rules/report.scm:201
 msgid "{program} is switched on"
 msgstr "{program} er slått på"
 
-#: src/plugins/firewall/rules/report.scm:195
+#: src/plugins/firewall/rules/report.scm:202
 msgid "The firewall's settings could not be read"
 msgstr "Brannmurens innstillinger kunne ikke leses"
 
-#: src/plugins/firewall/rules/report.scm:196
+#: src/plugins/firewall/rules/report.scm:203
 msgid "nftables is set up by hand"
 msgstr "nftables er satt opp for hånd"
 
-#: src/plugins/firewall/rules/report.scm:198
+#: src/plugins/firewall/rules/report.scm:205
 msgid "{program} is installed, but switched off"
 msgstr "{program} er installert, men slått av"
 
-#: src/plugins/firewall/rules/report.scm:200
-#: src/plugins/firewall/rules/report.scm:242
+#: src/plugins/firewall/rules/report.scm:207
+#: src/plugins/firewall/rules/report.scm:260
 msgid "No firewall program found"
 msgstr "Fant ikke noe brannmurprogram"
 
-#: src/plugins/firewall/rules/report.scm:203
+#: src/plugins/firewall/rules/report.scm:210
 msgid ""
 "{n} service listens for connections from the network, and other computers "
 "can reach it"
@@ -459,7 +475,7 @@ msgstr[1] ""
 "{n} tjenester lytter etter tilkoblinger fra nettverket, og andre "
 "datamaskiner kan nå dem"
 
-#: src/plugins/firewall/rules/report.scm:206
+#: src/plugins/firewall/rules/report.scm:213
 msgid ""
 "Nothing listens from the network right now; a firewall also protects against "
 "services started later"
@@ -467,11 +483,11 @@ msgstr ""
 "Ingenting lytter fra nettverket nå; en brannmur beskytter også mot tjenester "
 "som startes senere"
 
-#: src/plugins/firewall/rules/report.scm:209
+#: src/plugins/firewall/rules/report.scm:216
 msgid "Nothing is known about the firewall."
 msgstr "Ingenting er kjent om brannmuren."
 
-#: src/plugins/firewall/rules/report.scm:213
+#: src/plugins/firewall/rules/report.scm:220
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
@@ -479,36 +495,52 @@ msgstr ""
 "En brannmur bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå "
 "denne. Det er ikke nok å ha en installert: den må også være slått på."
 
-#: src/plugins/firewall/rules/report.scm:218
+#: src/plugins/firewall/rules/report.scm:225
 msgid "How it is set up; its rules are checked at the Normal level"
 msgstr "Slik den er satt opp; reglene sjekkes på nivået Vanlig"
 
-#: src/plugins/firewall/rules/report.scm:220
+#: src/plugins/firewall/rules/report.scm:227
 msgid "Whether its rules filter is checked at the Normal level"
 msgstr "Om reglene filtrerer, sjekkes på nivået Vanlig"
 
-#: src/plugins/firewall/rules/report.scm:222
+#: src/plugins/firewall/rules/report.scm:229
 msgid "The older iptables is in use, whose rules the program cannot read yet"
 msgstr ""
 "Den eldre iptables er i bruk, og programmet kan ikke lese reglene dens ennå"
 
-#: src/plugins/firewall/rules/report.scm:224
+#: src/plugins/firewall/rules/report.scm:231
 msgid "There are more firewall chains than the program can judge"
 msgstr "Det finnes flere brannmurkjeder enn programmet kan vurdere"
 
-#: src/plugins/firewall/rules/report.scm:225
+#: src/plugins/firewall/rules/report.scm:232
 msgid "Nothing more is known"
 msgstr "Mer er ikke kjent"
 
-#: src/plugins/firewall/rules/report.scm:226
+#: src/plugins/firewall/rules/report.scm:233
 msgid "Nothing needs attention"
 msgstr "Ingenting trenger oppmerksomhet"
 
-#: src/plugins/firewall/rules/report.scm:228
+#: src/plugins/firewall/rules/report.scm:238
+msgid "No program to see and change the firewall"
+msgstr "Ingen program for å se og endre brannmuren"
+
+#: src/plugins/firewall/rules/report.scm:239
+msgid "Its rules can only be changed with commands"
+msgstr "Reglene kan bare endres med kommandoer"
+
+#: src/plugins/firewall/rules/report.scm:241
+msgid "A program to see and change the firewall is installed"
+msgstr "Et program for å se og endre brannmuren er installert"
+
+#: src/plugins/firewall/rules/report.scm:242
+msgid "{tool}: the rules can be changed without commands"
+msgstr "{tool}: reglene kan endres uten kommandoer"
+
+#: src/plugins/firewall/rules/report.scm:246
 msgid "Incoming Traffic"
 msgstr "Innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:229
+#: src/plugins/firewall/rules/report.scm:247
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
@@ -518,19 +550,19 @@ msgstr ""
 "dem opp. IPv4 og IPv6 er de to veiene andre datamaskiner når denne, og hver "
 "av dem trenger sin egen filtrering."
 
-#: src/plugins/firewall/rules/report.scm:230
+#: src/plugins/firewall/rules/report.scm:248
 msgid "IPv4"
 msgstr "IPv4"
 
-#: src/plugins/firewall/rules/report.scm:231
+#: src/plugins/firewall/rules/report.scm:249
 msgid "IPv6"
 msgstr "IPv6"
 
-#: src/plugins/firewall/rules/report.scm:233
+#: src/plugins/firewall/rules/report.scm:251
 msgid "Firewall Programs"
 msgstr "Brannmurprogrammer"
 
-#: src/plugins/firewall/rules/report.scm:234
+#: src/plugins/firewall/rules/report.scm:252
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
@@ -538,36 +570,36 @@ msgstr ""
 "Programmene som setter opp brannmuren, og om deres egne innstillinger slår "
 "dem på."
 
-#: src/plugins/firewall/rules/report.scm:236
-#: src/plugins/firewall/rules/report.scm:239
+#: src/plugins/firewall/rules/report.scm:254
+#: src/plugins/firewall/rules/report.scm:257
 msgid "No known firewall program"
 msgstr "Ikke noe kjent brannmurprogram"
 
-#: src/plugins/firewall/rules/report.scm:237
+#: src/plugins/firewall/rules/report.scm:255
 msgid "The rules are set up some other way"
 msgstr "Reglene er satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:240
+#: src/plugins/firewall/rules/report.scm:258
 msgid "The rules may be set up some other way"
 msgstr "Reglene kan være satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:243
+#: src/plugins/firewall/rules/report.scm:261
 msgid "Neither ufw nor firewalld is installed"
 msgstr "Verken ufw eller firewalld er installert"
 
-#: src/plugins/firewall/rules/report.scm:253
+#: src/plugins/firewall/rules/report.scm:271
 msgid "A program to see and change the firewall"
 msgstr "Et program for å se og endre brannmuren"
 
-#: src/plugins/firewall/rules/report.scm:254
+#: src/plugins/firewall/rules/report.scm:272
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr "Ingen er installert, så reglene kan bare endres med kommandoer"
 
-#: src/plugins/firewall/rules/report.scm:257
+#: src/plugins/firewall/rules/report.scm:275
 msgid "Network Services"
 msgstr "Nettverkstjenester"
 
-#: src/plugins/firewall/rules/report.scm:258
+#: src/plugins/firewall/rules/report.scm:276
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."
@@ -575,7 +607,7 @@ msgstr ""
 "Programmer som venter på tilkoblinger fra andre datamaskiner. En brannmur "
 "avgjør om de kan nås."
 
-#: src/plugins/firewall/rules/report.scm:261
+#: src/plugins/firewall/rules/report.scm:279
 msgid ""
 "This shows that a firewall is active, not that its rules suit you. Which "
 "ports the rules let in is not checked."
@@ -583,7 +615,7 @@ msgstr ""
 "Dette viser at en brannmur er aktiv, ikke at reglene passer for deg. Hvilke "
 "porter reglene slipper inn, sjekkes ikke."
 
-#: src/plugins/firewall/rules/report.scm:264
+#: src/plugins/firewall/rules/report.scm:282
 msgid ""
 "This system also uses the older iptables, whose rules the program cannot "
 "read yet."
@@ -591,7 +623,7 @@ msgstr ""
 "Systemet bruker også den eldre iptables, og programmet kan ikke lese reglene "
 "dens ennå."
 
-#: src/plugins/firewall/rules/report.scm:267
+#: src/plugins/firewall/rules/report.scm:285
 msgid ""
 "There are more firewall chains than the program can judge, so some were not "
 "looked at."
@@ -599,7 +631,7 @@ msgstr ""
 "Det finnes flere brannmurkjeder enn programmet kan vurdere, så noen ble ikke "
 "undersøkt."
 
-#: src/plugins/firewall/rules/report.scm:270
+#: src/plugins/firewall/rules/report.scm:288
 msgid ""
 "This report shows how the firewall programs are set up, not the rules the "
 "computer is using. Reading the rules needs the administrator password: the "

@@ -43,9 +43,10 @@ char *gaudit_report_title(const GauditReport *report, const char *domain);
 
 /* One of Home's rows. */
 typedef struct {
-    gaudit_verdict verdict;
+    gaudit_verdict verdict;  /* OK for a recommendation */
     char *title;
     char *subtitle;
+    gboolean advice;         /* a recommendation: its own symbol, never worse for the summary */
 } GauditHomeRow;
 
 /* Home's rows, translated in domain and filled in; when the rule gives

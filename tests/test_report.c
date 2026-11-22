@@ -134,8 +134,8 @@ int main(int argc, char *argv[])
         "(note (msg \"x\" (\"k\" 1)))",
         "(script (msg \"x\"))",
         "(note (msg \"x\" (k (msg \"y\" (k (msg \"z\" (k (msg \"w\" (k (msg \"v\"))))))))))",
-        /* Advice is for page 2's rows only: never Home's, never the report's. */
-        "(home (verdict advice) (title (msg \"x\")) (subtitle (msg \"y\")))",
+        /* Advice is never the report's own verdict. */
+        "(report (verdict advice) (title (msg \"x\")) (description (msg \"y\")))",
         "(row (verdict hint) (title (msg \"x\")) (subtitle (msg \"y\")))",
     };
     for (size_t i = 0; i < sizeof bad_lines / sizeof bad_lines[0]; i++) {
@@ -145,6 +145,17 @@ int main(int argc, char *argv[])
             failures++;
             gaudit_report_free(r);
         }
+    }
+    /* A Home row may be a recommendation (John, 2026-11-22): its own
+     * symbol, counted as fine. */
+    r = parse_one(HEAD, "(home (verdict advice) (title (msg \"x\")) (subtitle (msg \"y\")))");
+    CHECK(r != NULL);
+    if (r != NULL) {
+        GPtrArray *home = gaudit_report_home_rows(r, NULL);
+        const GauditHomeRow *h = home->len > 0 ? g_ptr_array_index(home, 0) : NULL;
+        CHECK(home->len == 1 && h != NULL && h->advice && h->verdict == GAUDIT_VERDICT_OK);
+        g_ptr_array_unref(home);
+        gaudit_report_free(r);
     }
     r = parse_one(HEAD, "(row (verdict warning) (title (text \"~/x\")) (subtitle (msg \"y\")) (fix make-private (item 3)))");
     CHECK(r != NULL);

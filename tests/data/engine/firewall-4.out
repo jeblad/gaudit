@@ -1,5 +1,6 @@
 (report (verdict warning) (title (msg "Incoming IPv6 traffic is not filtered")) (description (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))
 (home (verdict warning) (title (msg "Incoming IPv6 traffic is not filtered")) (subtitle (msgn "{n} service listens for connections from the network, and other computers can reach it" "{n} services listen for connections from the network, and other computers can reach them" 2 (n 2))))
+(home (verdict advice) (title (msg "No program to see and change the firewall")) (subtitle (msg "Its rules can only be changed with commands")))
 (section (title (msg "Incoming Traffic")) (description (msg "The rules the computer is using right now, whichever program set them up. IPv4 and IPv6 are the two ways other computers reach this one, and each needs its own filtering.")))
 (row (verdict ok) (title (msg "IPv4")) (subtitle (msg "Incoming connections are turned away unless a rule allows them")))
 (row (verdict warning) (title (msg "IPv6")) (subtitle (msg "Incoming connections are not filtered")) (fix ipv6 (item 0)))

@@ -1,5 +1,6 @@
 (report (verdict ok) (title (msg "{program} is switched on" (program (text "ufw")))) (description (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))
 (home (verdict ok) (title (msg "{program} is switched on" (program (text "ufw")))) (subtitle (msg "How it is set up; its rules are checked at the Normal level")))
+(home (verdict advice) (title (msg "No program to see and change the firewall")) (subtitle (msg "Its rules can only be changed with commands")))
 (section (title (msg "Firewall Programs")) (description (msg "The programs that set up the firewall, and whether their own settings switch them on.")))
 (row (verdict ok) (title (text "ufw")) (subtitle (msg "Switched on at start-up")))
 (row (verdict advice) (title (msg "A program to see and change the firewall")) (subtitle (msg "None is installed, so its rules can only be changed with commands")) (fix gui (item 2)))

@@ -322,7 +322,7 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
         } else if (headed(sx, "home")) {
             static const char *const keys[] = { "verdict", "title", "subtitle", NULL };
             gaudit_verdict v;
-            ok = fields(sx, keys, FALSE, f) && verdict_of(f[0], &v) && msg_field(f[1])
+            ok = fields(sx, keys, FALSE, f) && (verdict_of(f[0], &v) || is_advice(f[0])) && msg_field(f[1])
                  && msg_field(f[2]);
         }
         if (!ok) {
@@ -443,7 +443,11 @@ GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domai
             continue;
         GauditHomeRow *r = g_new0(GauditHomeRow, 1);
         r->verdict = GAUDIT_VERDICT_UNKNOWN;
-        verdict_of(field(e, "verdict"), &r->verdict);
+        r->advice = is_advice(field(e, "verdict"));
+        if (r->advice)
+            r->verdict = GAUDIT_VERDICT_OK;  /* counts as fine */
+        else
+            verdict_of(field(e, "verdict"), &r->verdict);
         r->title = field_text(e, "title", domain);
         r->subtitle = field_text(e, "subtitle", domain);
         g_ptr_array_add(rows, r);

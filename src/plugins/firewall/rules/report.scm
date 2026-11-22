@@ -140,6 +140,13 @@
 
 ;; --- The report ------------------------------------------------------------
 
+;; Names as the programs call themselves: never translated.
+(define (tool-name id)
+  (cond ((equal? id "gufw") "Gufw")
+        ((equal? id "firewall-config") "firewall-config")
+        ((equal? id "plasma-firewall") "KDE Firewall")
+        (else id)))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (end-entry (first-with 'fw-end entries))
@@ -224,6 +231,17 @@
                             (msg (G_ "There are more firewall chains than the program can judge")))
                            ((eq? verdict 'unknown) (msg (G_ "Nothing more is known")))
                            (else (msg (G_ "Nothing needs attention"))))))
+         ;; The firewall in use without a program to see and change it
+         ;; (John, 2026-11-22): on Home too, as a recommendation; with one,
+         ;; a check mark, so the user also sees what is in order.
+         (cond ((and (pair? on-switchable) (null? tools))
+                (list (home 'advice (msg (G_ "No program to see and change the firewall"))
+                            (msg (G_ "Its rules can only be changed with commands")))))
+               ((and (pair? on-switchable) (pair? tools))
+                (list (home 'ok (msg (G_ "A program to see and change the firewall is installed"))
+                            (msg (G_ "{tool}: the rules can be changed without commands")
+                                 (list 'tool (tool-name (field (cdr (car tools)) 'id)))))))
+               (else '()))
          (if fw
              (list (list 'section (list 'title (msg (G_ "Incoming Traffic")))
                          (list 'description (msg (G_ "The rules the computer is using right now, whichever program set them up. IPv4 and IPv6 are the two ways other computers reach this one, and each needs its own filtering."))))

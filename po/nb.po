@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 22:38+0100\n"
+"POT-Creation-Date: 2026-11-22 22:56+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -119,7 +119,7 @@ msgid "Thorough"
 msgstr "Grundig"
 
 #: src/gui/gaudit-window.c:174 src/gui/gaudit-window.c:430
-#: src/gui/gaudit-window.c:710 src/gui/gaudit-window.c:789
+#: src/gui/gaudit-window.c:722 src/gui/gaudit-window.c:801
 msgid "Checking…"
 msgstr "Sjekker …"
 
@@ -267,24 +267,30 @@ msgstr "Rapportnivå"
 msgid "No report at this level"
 msgstr "Ingen rapport på dette nivået"
 
+#: src/gui/gaudit-window.c:662 src/gui/gaudit-window.c:663
+#: src/gui/gaudit-window.c:942 src/gui/gaudit-window.c:944
+#: src/gui/gaudit-report.c:557 src/gui/gaudit-report.c:559
+msgid "Recommendation"
+msgstr "Anbefaling"
+
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:695
+#: src/gui/gaudit-window.c:707
 #, c-format
 msgid "Shown from %s"
 msgstr "Vises fra %s"
 
-#: src/gui/gaudit-window.c:699
+#: src/gui/gaudit-window.c:711
 msgid "Its check runs on the plugin's own page"
 msgstr "Sjekken kjøres på pluginens egen side"
 
-#: src/gui/gaudit-window.c:705 src/gui/gaudit-window.c:755
-#: src/gui/gaudit-window.c:784 src/gui/gaudit-window.c:805
+#: src/gui/gaudit-window.c:717 src/gui/gaudit-window.c:767
+#: src/gui/gaudit-window.c:796 src/gui/gaudit-window.c:817
 msgid "Switch to administrator to run this check"
 msgstr "Bytt til administrator for å kjøre denne sjekken"
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:730
+#: src/gui/gaudit-window.c:742
 #, c-format
 msgid "Checked at %s"
 msgstr "Sjekket kl. %s"
@@ -292,66 +298,66 @@ msgstr "Sjekket kl. %s"
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:739 src/gui/gaudit-window.c:797
+#: src/gui/gaudit-window.c:751 src/gui/gaudit-window.c:809
 #: src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:752 src/gui/gaudit-task-page.c:1262
+#: src/gui/gaudit-window.c:764 src/gui/gaudit-task-page.c:1262
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:753 src/gui/gaudit-task-page.c:1222
+#: src/gui/gaudit-window.c:765 src/gui/gaudit-task-page.c:1222
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
-#: src/gui/gaudit-window.c:756 src/gui/gaudit-window.c:806
+#: src/gui/gaudit-window.c:768 src/gui/gaudit-window.c:818
 msgid "Not run yet"
 msgstr "Ikke kjørt ennå"
 
-#: src/gui/gaudit-window.c:889
+#: src/gui/gaudit-window.c:902
 msgid "checked as Debian"
 msgstr "sjekkes som Debian"
 
-#: src/gui/gaudit-window.c:890
+#: src/gui/gaudit-window.c:903
 msgid "checked as Fedora"
 msgstr "sjekkes som Fedora"
 
-#: src/gui/gaudit-window.c:891
+#: src/gui/gaudit-window.c:904
 msgid "checked as Arch"
 msgstr "sjekkes som Arch"
 
-#: src/gui/gaudit-window.c:892
+#: src/gui/gaudit-window.c:905
 msgid "general checks only"
 msgstr "bare generelle sjekker"
 
-#: src/gui/gaudit-window.c:895
+#: src/gui/gaudit-window.c:908
 msgid "Unknown system"
 msgstr "Ukjent system"
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:898 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:911 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr "%s · %s"
 
-#: src/gui/gaudit-window.c:901
+#: src/gui/gaudit-window.c:914
 msgid "This computer"
 msgstr "Denne maskinen"
 
-#: src/gui/gaudit-window.c:905
+#: src/gui/gaudit-window.c:918
 msgid "Unknown host name"
 msgstr "Ukjent vertsnavn"
 
 #
-#: src/gui/gaudit-window.c:918
+#: src/gui/gaudit-window.c:931
 msgid "The program was started with settings that load other code"
 msgstr "Programmet ble startet med innstillinger som laster inn annen kode"
 
-#: src/gui/gaudit-window.c:920
+#: src/gui/gaudit-window.c:933
 msgid ""
 "They point only to folders the administrator controls. Removed before it "
 "opened."
@@ -360,7 +366,7 @@ msgstr ""
 "åpnet."
 
 #
-#: src/gui/gaudit-window.c:921
+#: src/gui/gaudit-window.c:934
 msgid ""
 "Some point to places others than the administrator can change. Removed "
 "before it opened."
@@ -368,17 +374,12 @@ msgstr ""
 "Noen peker til steder andre enn administratoren kan endre. Fjernet før "
 "programmet åpnet."
 
-#: src/gui/gaudit-window.c:929 src/gui/gaudit-window.c:931
-#: src/gui/gaudit-report.c:553 src/gui/gaudit-report.c:555
-msgid "Recommendation"
-msgstr "Anbefaling"
-
 #
-#: src/gui/gaudit-window.c:945
+#: src/gui/gaudit-window.c:958
 msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
-#: src/gui/gaudit-window.c:947
+#: src/gui/gaudit-window.c:960
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
 "gives no administrator rights, so checks and changes that need the password "
@@ -389,12 +390,12 @@ msgstr ""
 "endringer som trenger passordet, kjøres ikke."
 
 #
-#: src/gui/gaudit-window.c:956
+#: src/gui/gaudit-window.c:969
 msgid "The program's self-check"
 msgstr "Programmets egenkontroll"
 
-#: src/gui/gaudit-window.c:988 src/gui/gaudit-window.c:1061
-#: src/gui/gaudit-window.c:1784 src/gui/gaudit-task-page.c:855
+#: src/gui/gaudit-window.c:1001 src/gui/gaudit-window.c:1074
+#: src/gui/gaudit-window.c:1797 src/gui/gaudit-task-page.c:855
 msgid "Home"
 msgstr "Hjem"
 
@@ -402,82 +403,82 @@ msgstr "Hjem"
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:1006 src/gui/gaudit-window.c:1061
+#: src/gui/gaudit-window.c:1019 src/gui/gaudit-window.c:1074
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
 
-#: src/gui/gaudit-window.c:1045
+#: src/gui/gaudit-window.c:1058
 msgid "The parameters are set back"
 msgstr "Parametrene er satt tilbake"
 
-#: src/gui/gaudit-window.c:1061 src/gui/gaudit-window.c:1128
-#: src/gui/gaudit-window.c:1147 src/gui/gaudit-task-page.c:846
+#: src/gui/gaudit-window.c:1074 src/gui/gaudit-window.c:1141
+#: src/gui/gaudit-window.c:1160 src/gui/gaudit-task-page.c:846
 msgid "Information"
 msgstr "Informasjon"
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1130 src/gui/gaudit-window.c:1146
+#: src/gui/gaudit-window.c:1143 src/gui/gaudit-window.c:1159
 #, c-format
 msgid "About %s"
 msgstr "Om %s"
 
-#: src/gui/gaudit-window.c:1135 src/gui/gaudit-window.c:1137
-#: src/gui/gaudit-window.c:1152 src/gui/gaudit-window.c:1154
+#: src/gui/gaudit-window.c:1148 src/gui/gaudit-window.c:1150
+#: src/gui/gaudit-window.c:1165 src/gui/gaudit-window.c:1167
 msgid "Menu for this page"
 msgstr "Meny for denne siden"
 
-#: src/gui/gaudit-window.c:1165
+#: src/gui/gaudit-window.c:1178
 msgid "Check again"
 msgstr "Sjekk på nytt"
 
-#: src/gui/gaudit-window.c:1166
+#: src/gui/gaudit-window.c:1179
 msgid "Set the parameters back"
 msgstr "Sett parametrene tilbake"
 
-#: src/gui/gaudit-window.c:1167
+#: src/gui/gaudit-window.c:1180
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1269 src/gui/gaudit-window.c:1316
+#: src/gui/gaudit-window.c:1282 src/gui/gaudit-window.c:1329
 msgid "Parameters"
 msgstr "Parametere"
 
-#: src/gui/gaudit-window.c:1292 src/gui/gaudit-run-page.c:419
+#: src/gui/gaudit-window.c:1305 src/gui/gaudit-run-page.c:419
 #: src/gui/gaudit-run-page.c:454
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1292 src/gui/gaudit-run-page.c:420
+#: src/gui/gaudit-window.c:1305 src/gui/gaudit-run-page.c:420
 msgid "Simplified Report"
 msgstr "Forenklet rapport"
 
-#: src/gui/gaudit-window.c:1482
+#: src/gui/gaudit-window.c:1495
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1483
+#: src/gui/gaudit-window.c:1496
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1494
+#: src/gui/gaudit-window.c:1507
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1543
+#: src/gui/gaudit-window.c:1556
 msgid "No administrator rights in a remote session"
 msgstr "Ingen administratorrettigheter i en fjernøkt"
 
-#: src/gui/gaudit-window.c:1575 src/gui/gaudit-window.c:1577
+#: src/gui/gaudit-window.c:1588 src/gui/gaudit-window.c:1590
 msgid "Running as you. Switch to administrator"
 msgstr "Kjører som deg. Bytt til administrator"
 
-#: src/gui/gaudit-window.c:1582 src/gui/gaudit-window.c:1584
+#: src/gui/gaudit-window.c:1595 src/gui/gaudit-window.c:1597
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1592
+#: src/gui/gaudit-window.c:1605
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -486,21 +487,21 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1598
+#: src/gui/gaudit-window.c:1611
 msgid "Drop Administrator Rights"
 msgstr "Slipp administratorrettigheter"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1645 src/gui/gaudit-window.c:1774
-#: src/gui/gaudit-window.c:1800
+#: src/gui/gaudit-window.c:1658 src/gui/gaudit-window.c:1787
+#: src/gui/gaudit-window.c:1813
 msgid "Audit Center"
 msgstr "Auditsenter"
 
-#: src/gui/gaudit-window.c:1677
+#: src/gui/gaudit-window.c:1690
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1678
+#: src/gui/gaudit-window.c:1691
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -508,36 +509,36 @@ msgstr ""
 "En sjekk kjører fortsatt. Lukker du, stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1679 src/gui/gaudit-task-page.c:402
+#: src/gui/gaudit-window.c:1692 src/gui/gaudit-task-page.c:402
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1680
+#: src/gui/gaudit-window.c:1693
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1784 src/gui/gaudit-task-page.c:856
+#: src/gui/gaudit-window.c:1797 src/gui/gaudit-task-page.c:856
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:1959 src/gui/gaudit-window.c:1977
+#: src/gui/gaudit-window.c:1972 src/gui/gaudit-window.c:1990
 msgid "Not checked: no password was given, or it was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:1960 src/gui/gaudit-window.c:1978
+#: src/gui/gaudit-window.c:1973 src/gui/gaudit-window.c:1991
 msgid "Not checked: the password was not accepted"
 msgstr "Ikke sjekket: passordet ble ikke godtatt"
 
-#: src/gui/gaudit-window.c:1961 src/gui/gaudit-window.c:1979
+#: src/gui/gaudit-window.c:1974 src/gui/gaudit-window.c:1992
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:1962 src/gui/gaudit-window.c:1980
+#: src/gui/gaudit-window.c:1975 src/gui/gaudit-window.c:1993
 #: src/gui/gaudit-run-page.c:233
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:1976
+#: src/gui/gaudit-window.c:1989
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
@@ -1054,12 +1055,12 @@ msgstr "Stopp og start på nytt"
 msgid "Wait"
 msgstr "Vent"
 
-#: src/gui/gaudit-report.c:585
+#: src/gui/gaudit-report.c:589
 msgid "Read more"
 msgstr "Les mer"
 
 #
-#: src/gui/gaudit-report.c:589
+#: src/gui/gaudit-report.c:593
 msgid "Read more: on the program's wiki, in your browser"
 msgstr "Les mer: på programmets wiki, i nettleseren"
 
@@ -1209,14 +1210,27 @@ msgid ""
 "It reads only what is on this computer, from snapd, and says who can reach "
 "what. It does not judge how well a snap is made. It changes nothing unless "
 "you ask it to."
-msgstr "En snap kjører i en sandkasse, et gjerde som holder den unna resten av datamaskinen, og når mer bare gjennom interfaces som er koblet til: filene dine, nøklene dine, kameraet, veien helt ut av sandkassen. Noen snaps har ingen sandkasse i det hele tatt. Denne pluginen leser hvilke interfaces hver installert snap har koblet til, om butikken har verifisert hvem som gir den ut, og om den holdes oppdatert.\n\nDen leser bare det som ligger på datamaskinen, fra snapd, og sier hvem som kan nå hva. Den vurderer ikke hvor godt en snap er laget. Den endrer ingenting med mindre du ber om det."
+msgstr ""
+"En snap kjører i en sandkasse, et gjerde som holder den unna resten av "
+"datamaskinen, og når mer bare gjennom interfaces som er koblet til: filene "
+"dine, nøklene dine, kameraet, veien helt ut av sandkassen. Noen snaps har "
+"ingen sandkasse i det hele tatt. Denne pluginen leser hvilke interfaces hver "
+"installert snap har koblet til, om butikken har verifisert hvem som gir den "
+"ut, og om den holdes oppdatert.\n"
+"\n"
+"Den leser bare det som ligger på datamaskinen, fra snapd, og sier hvem som "
+"kan nå hva. Den vurderer ikke hvor godt en snap er laget. Den endrer "
+"ingenting med mindre du ber om det."
 
 #: src/plugins/snap/plugin.c:24
 msgid ""
 "A snap that may read your SSH keys, or leave its sandbox, can do so as you "
 "if it is taken over. Knowing which snaps have that is the first step to "
 "deciding whether they should."
-msgstr "En snap som kan lese SSH-nøklene dine, eller forlate sandkassen, kan gjøre det som deg hvis den blir tatt over. Å vite hvilke snaps som har det, er første steg mot å avgjøre om de skal ha det."
+msgstr ""
+"En snap som kan lese SSH-nøklene dine, eller forlate sandkassen, kan gjøre "
+"det som deg hvis den blir tatt over. Å vite hvilke snaps som har det, er "
+"første steg mot å avgjøre om de skal ha det."
 
 #: src/plugins/snap/plugin.c:28
 msgid ""
@@ -1228,7 +1242,15 @@ msgid ""
 "snap, since someone other than the developer is then one more who can change "
 "what runs, and a recommendation when it has. Each problem leads to what can "
 "be done."
-msgstr "Rapporten viser hver installert snap med det den kan nå. Ingen sandkasse, utviklermodus, et interface ut av sandkassen, en snap installert fra en fil eller holdt igjen fra oppdateringer på ubestemt tid, er en advarsel. Bred tilgang (filene dine, nøkler, X11, kameraer og mikrofoner, nettverkets eller brannmurens innstillinger) er en advarsel når butikken ikke har verifisert hvem som gir ut snapen, siden noen andre enn utvikleren da er én til som kan endre det som kjører, og en anbefaling når den har det. Hvert problem leder til hva som kan gjøres."
+msgstr ""
+"Rapporten viser hver installert snap med det den kan nå. Ingen sandkasse, "
+"utviklermodus, et interface ut av sandkassen, en snap installert fra en fil "
+"eller holdt igjen fra oppdateringer på ubestemt tid, er en advarsel. Bred "
+"tilgang (filene dine, nøkler, X11, kameraer og mikrofoner, nettverkets eller "
+"brannmurens innstillinger) er en advarsel når butikken ikke har verifisert "
+"hvem som gir ut snapen, siden noen andre enn utvikleren da er én til som kan "
+"endre det som kjører, og en anbefaling når den har det. Hvert problem leder "
+"til hva som kan gjøres."
 
 #: src/plugins/snap/plugin.c:42
 msgid "See what each snap may reach"
@@ -1246,7 +1268,9 @@ msgstr "Fildeling"
 msgid ""
 "Finds programs that share files with strangers on the internet, and who can "
 "control them."
-msgstr "Finner programmer som deler filer med fremmede på internett, og hvem som kan styre dem."
+msgstr ""
+"Finner programmer som deler filer med fremmede på internett, og hvem som kan "
+"styre dem."
 
 #: src/plugins/file-sharing/plugin.c:15
 msgid ""
@@ -1262,7 +1286,19 @@ msgid ""
 "computer reachable from the internet. It reads their settings and what runs, "
 "and changes nothing. It never looks at what is downloaded or shared, only "
 "where."
-msgstr "Fildeling handler om deling som står på hele tiden, direkte med andre på internett, fra maskin til maskin, uten en tjeneste imellom: programmer som qBittorrent, Transmission, Deluge og Nicotine+, som deler så lenge de kjører, og ofte starter ved innlogging. Verktøy for én overføring, som Warp eller LocalSend, vises for seg: de deler ingenting når overføringen er ferdig.\n\nFor hvert program sier den om det kjører og starter ved innlogging, om det åpner en port i ruteren selv, hvem som kan styre det fra nettet, og hva det deler. Den finner også tunneler som gjør noe på denne datamaskinen nåbart fra internett. Den leser innstillingene deres og hva som kjører, og endrer ingenting. Den ser aldri på hva som lastes ned eller deles, bare hvor."
+msgstr ""
+"Fildeling handler om deling som står på hele tiden, direkte med andre på "
+"internett, fra maskin til maskin, uten en tjeneste imellom: programmer som "
+"qBittorrent, Transmission, Deluge og Nicotine+, som deler så lenge de "
+"kjører, og ofte starter ved innlogging. Verktøy for én overføring, som Warp "
+"eller LocalSend, vises for seg: de deler ingenting når overføringen er "
+"ferdig.\n"
+"\n"
+"For hvert program sier den om det kjører og starter ved innlogging, om det "
+"åpner en port i ruteren selv, hvem som kan styre det fra nettet, og hva det "
+"deler. Den finner også tunneler som gjør noe på denne datamaskinen nåbart "
+"fra internett. Den leser innstillingene deres og hva som kjører, og endrer "
+"ingenting. Den ser aldri på hva som lastes ned eller deles, bare hvor."
 
 #: src/plugins/file-sharing/plugin.c:25
 msgid ""
@@ -1270,7 +1306,11 @@ msgid ""
 "be controlled from the network without a password can be made to do anything "
 "it can. Knowing which run, and how they are set up, is the first step to "
 "deciding whether that is what you want."
-msgstr "Et program som deler med fremmede, kan nås av dem, og et som kan styres fra nettet uten passord, kan fås til å gjøre alt det kan. Å vite hvilke som kjører, og hvordan de er satt opp, er første steg mot å avgjøre om det er det du vil."
+msgstr ""
+"Et program som deler med fremmede, kan nås av dem, og et som kan styres fra "
+"nettet uten passord, kan fås til å gjøre alt det kan. Å vite hvilke som "
+"kjører, og hvordan de er satt opp, er første steg mot å avgjøre om det er "
+"det du vil."
 
 #: src/plugins/file-sharing/plugin.c:29
 msgid ""
@@ -1280,7 +1320,13 @@ msgid ""
 "password, a port opened in the router by the program, and folders chosen to "
 "share are recommendations. At the thorough level, what is shared is also "
 "searched for files that look like secrets."
-msgstr "Rapporten viser programmene som ble funnet, og hvordan hvert er satt opp. Styring fra nettet uten passord, eller med et som alle kan slå opp, en tunnel til internett og en hemmelighet i det som deles, er advarsler. Styring med passord, en port åpnet i ruteren av programmet og mapper valgt for deling er anbefalinger. På grundig nivå søkes det som deles også etter filer som ser ut som hemmeligheter."
+msgstr ""
+"Rapporten viser programmene som ble funnet, og hvordan hvert er satt opp. "
+"Styring fra nettet uten passord, eller med et som alle kan slå opp, en "
+"tunnel til internett og en hemmelighet i det som deles, er advarsler. "
+"Styring med passord, en port åpnet i ruteren av programmet og mapper valgt "
+"for deling er anbefalinger. På grundig nivå søkes det som deles også etter "
+"filer som ser ut som hemmeligheter."
 
 #: src/plugins/file-sharing/plugin.c:41
 msgid "See which programs share files, and how"

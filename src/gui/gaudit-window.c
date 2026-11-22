@@ -652,6 +652,18 @@ static void clear_more_rows(GauditWindow *self, gsize i)
     g_clear_pointer(&self->more_rows[i], g_ptr_array_unref);
 }
 
+/* A Home row's symbol: its verdict's, or the recommendation's. */
+static GtkWidget *home_row_icon(const GauditHomeRow *h)
+{
+    if (!h->advice)
+        return verdict_icon(h->verdict);
+    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
+    gtk_widget_add_css_class(image, "accent");
+    gtk_widget_set_tooltip_text(image, _("Recommendation"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Recommendation"), -1);
+    return image;
+}
+
 static AdwActionRow *home_row_new(const GauditHomeRow *h)
 {
     AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
@@ -659,7 +671,7 @@ static AdwActionRow *home_row_new(const GauditHomeRow *h)
     adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), h->title);
     adw_action_row_set_subtitle(row, h->subtitle);
-    adw_action_row_add_prefix(row, verdict_icon(h->verdict));
+    adw_action_row_add_prefix(row, home_row_icon(h));
     return row;
 }
 
@@ -715,7 +727,7 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
          * one saying all is well; the time it was checked under the title. */
         GPtrArray *rows = self->results[i].rows;
         const GauditHomeRow *first = g_ptr_array_index(rows, 0);
-        gtk_box_append(GTK_BOX(prefix), verdict_icon(first->verdict));
+        gtk_box_append(GTK_BOX(prefix), home_row_icon(first));
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), first->title);
         adw_action_row_set_subtitle(row, first->subtitle);
         self->more_rows[i] = g_ptr_array_new_with_free_func(g_object_unref);
@@ -839,6 +851,7 @@ static GPtrArray *copy_home_rows(GPtrArray *rows)
         gsize lt = strlen(h->title) + 1, ls = strlen(h->subtitle != NULL ? h->subtitle : "") + 1;
         GauditHomeRow *c = g_malloc(sizeof *c + lt + ls);
         c->verdict = h->verdict;
+        c->advice = h->advice;
         c->title = (char *)(c + 1);
         c->subtitle = c->title + lt;
         memcpy(c->title, h->title, lt);

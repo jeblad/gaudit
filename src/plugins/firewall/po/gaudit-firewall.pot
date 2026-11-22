@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 22:38+0100\n"
+"POT-Creation-Date: 2026-11-22 23:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -348,53 +348,53 @@ msgstr ""
 msgid "{services} · {own} of them under your account"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:185
+#: src/plugins/firewall/rules/report.scm:192
 msgid "The firewall could not be looked at"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:186
+#: src/plugins/firewall/rules/report.scm:193
 msgid "The firewall is filtering incoming traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:187
+#: src/plugins/firewall/rules/report.scm:194
 msgid "The firewall could not be checked fully"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:188
-#: src/plugins/firewall/rules/report.scm:192
+#: src/plugins/firewall/rules/report.scm:195
+#: src/plugins/firewall/rules/report.scm:199
 msgid "Incoming IPv6 traffic is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:189
+#: src/plugins/firewall/rules/report.scm:196
 msgid "Incoming IPv4 traffic is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:190
+#: src/plugins/firewall/rules/report.scm:197
 msgid "No firewall is filtering incoming traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:194
+#: src/plugins/firewall/rules/report.scm:201
 msgid "{program} is switched on"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:195
+#: src/plugins/firewall/rules/report.scm:202
 msgid "The firewall's settings could not be read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:196
+#: src/plugins/firewall/rules/report.scm:203
 msgid "nftables is set up by hand"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:198
+#: src/plugins/firewall/rules/report.scm:205
 msgid "{program} is installed, but switched off"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:200
-#: src/plugins/firewall/rules/report.scm:242
+#: src/plugins/firewall/rules/report.scm:207
+#: src/plugins/firewall/rules/report.scm:260
 msgid "No firewall program found"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:203
+#: src/plugins/firewall/rules/report.scm:210
 msgid ""
 "{n} service listens for connections from the network, and other computers "
 "can reach it"
@@ -404,129 +404,145 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/firewall/rules/report.scm:206
+#: src/plugins/firewall/rules/report.scm:213
 msgid ""
 "Nothing listens from the network right now; a firewall also protects against "
 "services started later"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:209
+#: src/plugins/firewall/rules/report.scm:216
 msgid "Nothing is known about the firewall."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:213
+#: src/plugins/firewall/rules/report.scm:220
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:218
+#: src/plugins/firewall/rules/report.scm:225
 msgid "How it is set up; its rules are checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:220
+#: src/plugins/firewall/rules/report.scm:227
 msgid "Whether its rules filter is checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:222
+#: src/plugins/firewall/rules/report.scm:229
 msgid "The older iptables is in use, whose rules the program cannot read yet"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:224
+#: src/plugins/firewall/rules/report.scm:231
 msgid "There are more firewall chains than the program can judge"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:225
+#: src/plugins/firewall/rules/report.scm:232
 msgid "Nothing more is known"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:226
+#: src/plugins/firewall/rules/report.scm:233
 msgid "Nothing needs attention"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:228
+#: src/plugins/firewall/rules/report.scm:238
+msgid "No program to see and change the firewall"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:239
+msgid "Its rules can only be changed with commands"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:241
+msgid "A program to see and change the firewall is installed"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:242
+msgid "{tool}: the rules can be changed without commands"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:246
 msgid "Incoming Traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:229
+#: src/plugins/firewall/rules/report.scm:247
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
 "needs its own filtering."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:230
+#: src/plugins/firewall/rules/report.scm:248
 msgid "IPv4"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:231
+#: src/plugins/firewall/rules/report.scm:249
 msgid "IPv6"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:233
+#: src/plugins/firewall/rules/report.scm:251
 msgid "Firewall Programs"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:234
+#: src/plugins/firewall/rules/report.scm:252
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:236
-#: src/plugins/firewall/rules/report.scm:239
+#: src/plugins/firewall/rules/report.scm:254
+#: src/plugins/firewall/rules/report.scm:257
 msgid "No known firewall program"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:237
+#: src/plugins/firewall/rules/report.scm:255
 msgid "The rules are set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:240
+#: src/plugins/firewall/rules/report.scm:258
 msgid "The rules may be set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:243
+#: src/plugins/firewall/rules/report.scm:261
 msgid "Neither ufw nor firewalld is installed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:253
+#: src/plugins/firewall/rules/report.scm:271
 msgid "A program to see and change the firewall"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:254
+#: src/plugins/firewall/rules/report.scm:272
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:257
+#: src/plugins/firewall/rules/report.scm:275
 msgid "Network Services"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:258
+#: src/plugins/firewall/rules/report.scm:276
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:261
+#: src/plugins/firewall/rules/report.scm:279
 msgid ""
 "This shows that a firewall is active, not that its rules suit you. Which "
 "ports the rules let in is not checked."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:264
+#: src/plugins/firewall/rules/report.scm:282
 msgid ""
 "This system also uses the older iptables, whose rules the program cannot "
 "read yet."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:267
+#: src/plugins/firewall/rules/report.scm:285
 msgid ""
 "There are more firewall chains than the program can judge, so some were not "
 "looked at."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:270
+#: src/plugins/firewall/rules/report.scm:288
 msgid ""
 "This report shows how the firewall programs are set up, not the rules the "
 "computer is using. Reading the rules needs the administrator password: the "

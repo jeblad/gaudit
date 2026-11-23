@@ -6,7 +6,6 @@
 #include <string.h>
 
 static const char *const probe_ids[GAUDIT_PROBE_COUNT] = {
-    [GAUDIT_PROBE_ANTIVIRUS]            = "status.antivirus",
     [GAUDIT_PROBE_FLATPAK]              = "status.flatpak",
     [GAUDIT_PROBE_SNAP]                 = "status.snap",
 };
@@ -14,17 +13,6 @@ static const char *const probe_ids[GAUDIT_PROBE_COUNT] = {
 const char *gaudit_probe_id(gaudit_probe_kind kind)
 {
     return kind >= 0 && kind < GAUDIT_PROBE_COUNT ? probe_ids[kind] : NULL;
-}
-
-/* Capabilities per category, in distro-neutral terms. */
-static const char *const antivirus_caps[] = { "clamav", NULL };
-
-static gaudit_verdict any_present(const gaudit_pkg_backend *pkg, const char *const *ids)
-{
-    for (const char *const *id = ids; *id != NULL; id++)
-        if (pkg->capability != NULL && gaudit_capability_present(pkg->capability(*id)))
-            return GAUDIT_VERDICT_OK;
-    return GAUDIT_VERDICT_WARNING;
 }
 
 static void flatpak(const gaudit_pkg_backend *pkg, gaudit_probe_result *r)
@@ -115,7 +103,6 @@ void gaudit_probe_init(gaudit_probe_result out[GAUDIT_PROBE_COUNT])
 
 /* Each task fills the kinds it lists. */
 static const unsigned task_kinds[GAUDIT_PROBE_TASK_COUNT] = {
-    BIT(GAUDIT_PROBE_ANTIVIRUS),
     BIT(GAUDIT_PROBE_FLATPAK),
     BIT(GAUDIT_PROBE_SNAP),
 };
@@ -134,12 +121,9 @@ void gaudit_probe_run_task(int task, const gaudit_pkg_backend *pkg,
         return;
     switch (task) {
     case 0:
-        out[GAUDIT_PROBE_ANTIVIRUS].verdict = any_present(pkg, antivirus_caps);
-        break;
-    case 1:
         flatpak(pkg, &out[GAUDIT_PROBE_FLATPAK]);
         break;
-    case 2:
+    case 1:
         snap(pkg, now, &out[GAUDIT_PROBE_SNAP]);
         break;
     default:

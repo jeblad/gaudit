@@ -171,6 +171,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/snap/rules/report.scm
                ${TEST_RULES}/core.snap/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/file-sharing/rules/report.scm
                ${TEST_RULES}/core.file-sharing/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/antivirus/rules/report.scm
+               ${TEST_RULES}/core.antivirus/report.scm COPYONLY)
 add_executable(test-engine ${PROJECT_SOURCE_DIR}/src/engine/main.c ${PROJECT_SOURCE_DIR}/src/engine/confine.c)
 target_compile_definitions(test-engine PRIVATE _GNU_SOURCE ENGINE_RULES_DIR="${TEST_RULES}")
 target_link_libraries(test-engine PRIVATE PkgConfig::GUILE gaudit_sandbox gaudit_config)
@@ -299,6 +301,12 @@ target_include_directories(test_file_sharing PRIVATE ${PROJECT_SOURCE_DIR}/src/b
                            ${PROJECT_SOURCE_DIR}/src/plugins/file-sharing/common)
 target_link_libraries(test_file_sharing PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME file-sharing COMMAND test_file_sharing)
+
+# Antivirus: what is found on a tree, and the lines.
+add_executable(test_antivirus test_antivirus.c)
+target_include_directories(test_antivirus PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
+target_link_libraries(test_antivirus PRIVATE gaudit_probe gaudit_backend gaudit_config)
+add_test(NAME antivirus COMMAND test_antivirus)
 
 # Local or remote session, from logind's records on a tree of the test's own.
 add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)

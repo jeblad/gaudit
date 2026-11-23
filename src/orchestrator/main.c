@@ -42,6 +42,7 @@
 #include "flatpak-mode.h"
 #include "snap-mode.h"
 #include "p2p-mode.h"
+#include "antivirus-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -162,6 +163,9 @@ static const struct {
     { "run flatpak-auto-off",    "flatpak-auto-off\n",    5 * 60 * 1000L },
     /* Snap's: "run snap-disconnect <snap>:<plug>" takes one access away. */
     { "run snap-disconnect",     NULL,                     5 * 60 * 1000L },
+    /* Antivirus's (common/apt-ops.h of Updates). */
+    { "run freshclam-enable",    "freshclam-enable\n",     5 * 60 * 1000L },
+    { "run install-clamtk",      "install-clamtk\n",       50 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -172,13 +176,14 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
        RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
-       RUN_KINDS };
+       RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
 static int is_exec_kind(int kind)
 {
-    return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT;
+    return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT
+           || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK;
 }
 
 /* The runs whose request carries arguments after its words. */
@@ -967,6 +972,8 @@ int main(int argc, char *argv[])
         return gaudit_snap_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "p2p") == 0)
         return gaudit_p2p_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "antivirus") == 0)
+        return gaudit_antivirus_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -988,6 +995,6 @@ int main(int argc, char *argv[])
         return status_refresh();
     }
 #endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

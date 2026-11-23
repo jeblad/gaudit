@@ -95,10 +95,6 @@ int main(void)
         CHECK(!r[k].applicable || r[k].verdict == GAUDIT_VERDICT_OK);
     }
 
-    /* Missing programs. */
-    all_good(); fake.antivirus = 0;
-    CHECK(run(GAUDIT_PROBE_ANTIVIRUS) == GAUDIT_VERDICT_WARNING);
-
     /* Flatpak: counts, and when the row does not apply. */
     all_good(); fake.flatpak.eol_apps = 2; fake.flatpak.eol_unused = 3;
     gaudit_probe_collect(&fake_pkg, NOW, r);
@@ -127,7 +123,6 @@ int main(void)
     static const gaudit_pkg_backend bare_pkg = { .name = "bare", .capability = fake_capability };
     all_good();
     gaudit_probe_collect(&bare_pkg, NOW, r);
-    CHECK(!r[GAUDIT_PROBE_ANTIVIRUS].unsupported && r[GAUDIT_PROBE_ANTIVIRUS].verdict == GAUDIT_VERDICT_OK);
     CHECK(!r[GAUDIT_PROBE_FLATPAK].applicable);
 
     /* Snap. */

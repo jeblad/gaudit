@@ -13,13 +13,11 @@
 extern "C" {
 #endif
 
-/* Also the display order on Home. The update and firewall rows are gone:
- * Updates and Firewall are plugins with collections of their own
- * (src/plugins/updates, src/plugins/firewall), and Home shows their
- * reports. */
+/* Also the display order on Home. The update, firewall and antivirus rows
+ * are gone: Updates, Firewall and Antivirus are plugins with collections
+ * of their own (src/plugins/...), and Home shows their reports. */
 typedef enum {
-    GAUDIT_PROBE_ANTIVIRUS = 0,     /* some known antivirus program is installed */
-    GAUDIT_PROBE_FLATPAK,           /* Flatpak apps on end-of-life runtimes */
+    GAUDIT_PROBE_FLATPAK = 0,       /* Flatpak apps on end-of-life runtimes */
     GAUDIT_PROBE_SNAP,              /* snaps that are not kept up to date or unconfined */
     GAUDIT_PROBE_COUNT
 } gaudit_probe_kind;
@@ -29,7 +27,7 @@ typedef enum {
 
 typedef struct {
     gaudit_probe_kind kind;
-    const char *id;           /* stable key, e.g. "status.antivirus" (static; from the kind) */
+    const char *id;           /* stable key, e.g. "status.flatpak" (static; from the kind) */
     gaudit_verdict verdict;
     int64_t age_seconds;      /* _SNAP, see below */
     unsigned count;           /* _FLATPAK: eol apps */
@@ -64,7 +62,7 @@ void gaudit_probe_init(gaudit_probe_result out[GAUDIT_PROBE_COUNT]);
 /* The probes in independent tasks, so they can run side by side (the
  * orchestrator runs each in its own process) and a slow one does not hold
  * up the rest. A task may fill several kinds. */
-#define GAUDIT_PROBE_TASK_COUNT 3
+#define GAUDIT_PROBE_TASK_COUNT 2
 
 /* The kinds a task fills, as 1 << kind; 0 for an unknown task. */
 unsigned gaudit_probe_task_kinds(int task);
@@ -75,7 +73,7 @@ void gaudit_probe_run_task(int task, const gaudit_pkg_backend *pkg,
                            const gaudit_pkg_backend *expected, int64_t now,
                            gaudit_probe_result out[GAUDIT_PROBE_COUNT]);
 
-/* Stable key for a kind, e.g. "status.antivirus"; NULL for an unknown kind. */
+/* Stable key for a kind, e.g. "status.flatpak"; NULL for an unknown kind. */
 const char *gaudit_probe_id(gaudit_probe_kind kind);
 
 /* One result as a single line S-expression, newline-terminated, for the

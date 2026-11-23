@@ -11,13 +11,17 @@
 
 /* The built-in plugins, each in its own folder under src/plugins/. */
 static const GauditTaskInfo *const tasks[] = {
-    &gaudit_plugin_private_files,  /* first, as on Home */
+    /* The order of the sidebar and of Home's groups alike (John, 2026-11-23).
+     * First: its findings are of immediate use and easy to fix, so the
+     * user sees at once what the program is good for. */
+    &gaudit_plugin_private_files,
     &gaudit_plugin_updates,
     &gaudit_plugin_flatpak,
     &gaudit_plugin_snap,
-    &gaudit_plugin_file_sharing,
     &gaudit_plugin_firewall,
+    &gaudit_plugin_antivirus,
     &gaudit_plugin_shared_folder,
+    &gaudit_plugin_file_sharing,
     &gaudit_plugin_cloud,
 };
 

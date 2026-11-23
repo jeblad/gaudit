@@ -36,6 +36,10 @@ static const char *const gufw_paths[]      = { "/usr/bin/gufw", NULL };
 static const char *const gufw_pkgs[]       = { "gufw", NULL };
 static const char *const fwconfig_paths[]  = { "/usr/bin/firewall-config", NULL };
 static const char *const fwconfig_pkgs[]   = { "firewall-config", NULL };
+/* A program to scan with: ClamTk, in Ubuntu 26.04's archive (6.07,
+ * checked 2026-11-23); ClamUI is a Flatpak only. */
+static const char *const clamtk_paths[]    = { "/usr/bin/clamtk", NULL };
+static const char *const clamtk_pkgs[]     = { "clamtk", NULL };
 /* Shared library: only the package name is used (it is detected by the
  * collector failing to start, not by a path). */
 static const char *const no_paths[]        = { NULL };
@@ -49,6 +53,7 @@ static const gaudit_capability capabilities[] = {
     { "firewalld", firewalld_paths, firewalld_pkgs },
     { "gufw",      gufw_paths,      gufw_pkgs },
     { "firewall-config", fwconfig_paths, fwconfig_pkgs },
+    { "clamtk",    clamtk_paths,    clamtk_pkgs },
     { "libflatpak", no_paths,       libflatpak_pkgs },
     { "libjson-glib", no_paths,     libjson_glib_pkgs },
 };

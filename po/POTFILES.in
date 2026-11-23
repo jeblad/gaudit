@@ -8,6 +8,7 @@ src/plugins/firewall/plugin.c
 src/plugins/flatpak/plugin.c
 src/plugins/snap/plugin.c
 src/plugins/file-sharing/plugin.c
+src/plugins/antivirus/plugin.c
 src/plugins/updates/plugin.c
 src/plugins/private-files/plugin.c
 src/plugins/shared-folder/plugin.c

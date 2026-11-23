@@ -29,8 +29,8 @@ static const struct {
      * Flatpak's "Flatpak apps · updated automatically" first, as Snap's). */
     int probes_after;
 } home_groups[] = {
-    /* First: its findings are of immediate use and easy to fix, so the
-     * user sees at once what gAudit is good for. */
+    /* Their order on Home is the plugins' list's (gaudit-task.c), as in the
+     * sidebar; this table only adds each group's own rows. */
     { N_("Private Files"), "core.private-files", { 0 }, 0 , 0 },
     /* Its report, as one row: the facts are its own collection's. */
     { N_("Updates"), "core.updates", { 0 }, 0 , 0 },
@@ -41,7 +41,8 @@ static const struct {
     /* Its report, with the listening services: the firewall is what turns
      * them into a finding. */
     { N_("Firewall"), "core.firewall", { 0 }, 0 , 0 },
-    { N_("Antivirus"), NULL, { GAUDIT_PROBE_ANTIVIRUS }, 1 , 0 },
+    /* Its report: an antivirus program, its signatures and scans. */
+    { N_("Antivirus"), "core.antivirus", { 0 }, 0 , 0 },
 };
 #define N_HOME_GROUPS (sizeof home_groups / sizeof home_groups[0])
 
@@ -291,12 +292,6 @@ static const char *probe_text(const gaudit_probe_result *r, char **subtitle)
         }
         return _("Snap apps");
 
-    case GAUDIT_PROBE_ANTIVIRUS:
-        *subtitle = g_strdup(r->verdict == GAUDIT_VERDICT_OK
-                             ? _("An antivirus program is installed")
-                             : _("No antivirus program found"));
-        return _("Antivirus program");
-
     case GAUDIT_PROBE_FLATPAK:
         if (r->missing_capability[0] != '\0') {
             *subtitle = g_strdup(_("Software needed to check Flatpak apps is missing"));
@@ -395,18 +390,6 @@ static GtkWidget *row_spinner(void)
     gtk_spinner_start(GTK_SPINNER(spinner));
     return spinner;
 #endif
-}
-
-/* A task by id, as its index in the task list; -1 when this system has
- * none. */
-static int task_by_id(const char *id)
-{
-    gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    for (gsize i = 0; id != NULL && i < n_tasks; i++)
-        if (g_strcmp0(tasks[i].id, id) == 0)
-            return (int)i;
-    return -1;
 }
 
 /* Shows row k as the state is now: a spinner while its answer is on its
@@ -634,17 +617,6 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
     }
     fill_check_row(self, (gsize)task);
     return GTK_WIDGET(group);
-}
-
-/* Whether a core group stands for task i. */
-static gboolean task_has_core_group(gsize i)
-{
-    gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    for (gsize g = 0; g < N_HOME_GROUPS; g++)
-        if (g_strcmp0(home_groups[g].task_id, tasks[i].id) == 0)
-            return TRUE;
-    return FALSE;
 }
 
 /* --- Home: tasks run at the chosen level ----------------------------------- */
@@ -994,20 +966,26 @@ static AdwNavigationPage *build_home(GauditWindow *self)
         gtk_box_append(GTK_BOX(box), GTK_WIDGET(machine));
 
         gtk_box_append(GTK_BOX(box), build_level(self));
-        for (gsize g = 0; g < N_HOME_GROUPS; g++)
-            gtk_box_append(GTK_BOX(box),
-                           build_group(self, _(home_groups[g].title), task_by_id(home_groups[g].task_id),
-                                       home_groups[g].kinds, home_groups[g].n_kinds, home_groups[g].probes_after,
-                                       &self->groups[g]));
     }
 
 
-    /* Every other plugin gets a group of its own. */
+    /* One group per plugin, in the order of the plugins' list, which the
+     * sidebar follows too (John, 2026-11-23: the two must follow each
+     * other). A core group adds its own rows; every other plugin gets a
+     * group of its own. */
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    for (gsize i = 0; i < n_tasks; i++)
-        if (!task_has_core_group(i))
+    for (gsize i = 0; i < n_tasks; i++) {
+        gsize g = 0;
+        while (g < N_HOME_GROUPS && g_strcmp0(home_groups[g].task_id, tasks[i].id) != 0)
+            g++;
+        if (g < N_HOME_GROUPS)
+            gtk_box_append(GTK_BOX(box),
+                           build_group(self, _(home_groups[g].title), (int)i, home_groups[g].kinds,
+                                       home_groups[g].n_kinds, home_groups[g].probes_after, &self->groups[g]));
+        else
             gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL, 0, 0, NULL));
+    }
 
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), box);

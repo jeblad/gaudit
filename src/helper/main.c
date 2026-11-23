@@ -618,6 +618,12 @@ static const check_def service_unlock_checks[] = {
 static const check_def install_gufw_checks[] = {
     { "install-gufw",      { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def freshclam_enable_checks[] = {
+    { "freshclam-enable",  { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
+};
+static const check_def install_clamtk_checks[] = {
+    { "install-clamtk",    { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
 static const check_def install_fwconfig_checks[] = {
     { "install-firewall-config", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -714,6 +720,8 @@ static const struct {
     { "flatpak-auto-2weeks", fp_auto_2weeks_checks, 1 },
     { "flatpak-auto-off", fp_auto_off_checks, 1 },
     { "snap-disconnect", snap_disconnect_checks, 1 },
+    { "freshclam-enable", freshclam_enable_checks, 1 },
+    { "install-clamtk", install_clamtk_checks, 1 },
 };
 
 static int find_command(const char *name)

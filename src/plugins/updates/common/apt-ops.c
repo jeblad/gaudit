@@ -42,6 +42,12 @@ static const char *const tail_gsconnect_udp[] = { "to", "any", "port", "1714:176
  * the package from the archive, as any apt step. */
 static const char *const install_gufw_argv[] = { APT_GET, "install", "gufw", NULL };
 static const char *const install_fwconfig_argv[] = { APT_GET, "install", "firewall-config", NULL };
+/* Antivirus's (core.antivirus, John 2026-11-23): freshclam's service
+ * switched on, and ClamTk, a program to scan with, from the archive. */
+static const char *const freshclam_enable_argv[] = {
+    "/usr/bin/systemctl", "enable", "--now", "clamav-freshclam.service", NULL,
+};
+static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk", NULL };
 /* Shared Folder's (core.shared-folder): MiniDLNA, a system service,
  * locked until it is needed, or unlocked (John, 2026-11-21). */
 static const char *const minidlna_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "minidlna.service", NULL };
@@ -124,6 +130,8 @@ static const gaudit_apt_op ops[] = {
     { "service-unlock",     service_unlock_argv, GAUDIT_APT_ARGS_UNIT, NULL },
     { "install-firewall-config", install_fwconfig_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "snap-disconnect",    snap_disconnect_argv, GAUDIT_APT_ARGS_SNAP_PLUG, NULL },
+    { "freshclam-enable",   freshclam_enable_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-clamtk",     install_clamtk_argv,  GAUDIT_APT_ARGS_NONE, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)

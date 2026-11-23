@@ -51,8 +51,8 @@ int main(void)
     r->info_count = 9;
     r->until_epoch = 1800000000;
     r->service_down = 1;
-    in[GAUDIT_PROBE_ANTIVIRUS].mask = (1u << GAUDIT_PKGSYS_RPM) | (1u << GAUDIT_PKGSYS_NIX);
-    in[GAUDIT_PROBE_ANTIVIRUS].applicable = 0;
+    in[GAUDIT_PROBE_FLATPAK].mask = (1u << GAUDIT_PKGSYS_RPM) | (1u << GAUDIT_PKGSYS_NIX);
+    in[GAUDIT_PROBE_SNAP].applicable = 0;
     in[GAUDIT_PROBE_FLATPAK].unsupported = 1;
     snprintf(in[GAUDIT_PROBE_FLATPAK].missing_capability, sizeof in[0].missing_capability, "libflatpak");
     snprintf(in[GAUDIT_PROBE_SNAP].detail, sizeof in[0].detail, "dpkg/apt");
@@ -97,7 +97,7 @@ int main(void)
     snprintf(extra, sizeof extra, "%s(probe (kind 99))\n", text);
     CHECK(gaudit_probe_parse_all(extra, out) != 0);
 
-#define BASE "(probe (kind 2) (verdict %s) (applicable 1) (unsupported 0) (age %s)" \
+#define BASE "(probe (kind 1) (verdict %s) (applicable 1) (unsupported 0) (age %s)" \
              " (count 0) (extra 0) (info 0) (mask 0) (until 0) (down 0)" \
              " (missing %s) (detail \"\") (text \"\"))"
     char line[2048];
@@ -120,7 +120,7 @@ int main(void)
     gaudit_probe_result lr;
     snprintf(line, sizeof line, BASE "\n", "2", "0", "\"\"");
     CHECK(gaudit_probe_parse_line(line, &lr) == 0);
-    CHECK(lr.kind == 2 && lr.verdict == GAUDIT_VERDICT_WARNING && lr.id != NULL);
+    CHECK(lr.kind == 1 && lr.verdict == GAUDIT_VERDICT_WARNING && lr.id != NULL);
     line[strlen(line) - 1] = '\0';                        /* without the newline too */
     CHECK(gaudit_probe_parse_line(line, &lr) == 0);
     char two[4096];

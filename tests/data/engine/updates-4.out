@@ -1,4 +1,5 @@
 (report (verdict warning) (title (msgn "{n} problem with updates" "{n} problems with updates" 2 (n 2))) (description (msg "Open each one marked with a warning to see what to do about it.")))
+(home (verdict ok) (title (msg "System packages")) (subtitle (msg "Updated automatically, last {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))
 (home (verdict warning) (title (msgn "{n} security update is waiting" "{n} security updates are waiting" 2 (n 2))) (subtitle (msg "Until installed, the problems they fix stay open")))
 (home (verdict warning) (title (msgn "{n} package file was changed or is missing" "{n} package files were changed or are missing" 2 (n 2))) (subtitle (msg "Nothing should change installed files, though it may be harmless")))
 (section (title (msg "Status now")) (description (msg "What is waiting to be installed on this computer.")))

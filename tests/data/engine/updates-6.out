@@ -1,4 +1,5 @@
 (report (verdict warning) (title (msgn "{n} problem with updates" "{n} problems with updates" 1 (n 1))) (description (msg "Open each one marked with a warning to see what to do about it.")))
+(home (verdict ok) (title (msg "System packages")) (subtitle (msg "Updated automatically, last {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))
 (home (verdict warning) (title (msgn "{n} security update is waiting" "{n} security updates are waiting" 2 (n 2))) (subtitle (msg "Until installed, the problems they fix stay open")))
 (section (title (msg "Status now")) (description (msg "What is waiting to be installed on this computer.")))
 (row (verdict warning) (title (msgn "{n} security update is waiting" "{n} security updates are waiting" 2 (n 2))) (subtitle (msg "Until installed, the problems they fix stay open")) (fix install-now (item 13)))

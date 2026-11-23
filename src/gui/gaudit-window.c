@@ -25,20 +25,23 @@ static const struct {
     const char *task_id;  /* NULL: no page of its own yet */
     int kinds[HOME_GROUP_MAX_ROWS];
     int n_kinds;
+    /* Its own rows after the plugin's first, not before (John, 2026-11-22:
+     * Flatpak's "Flatpak apps · updated automatically" first, as Snap's). */
+    int probes_after;
 } home_groups[] = {
     /* First: its findings are of immediate use and easy to fix, so the
      * user sees at once what gAudit is good for. */
-    { N_("Private Files"), "core.private-files", { 0 }, 0 },
+    { N_("Private Files"), "core.private-files", { 0 }, 0 , 0 },
     /* Its report, as one row: the facts are its own collection's. */
-    { N_("Updates"), "core.updates", { 0 }, 0 },
+    { N_("Updates"), "core.updates", { 0 }, 0 , 0 },
     /* Its row for end-of-life apps (which also hides the group without
      * Flatpak), and the plugin's own for what apps may reach. */
-    { N_("Flatpak"), "core.flatpak", { GAUDIT_PROBE_FLATPAK }, 1 },
-    { N_("Snap"), "core.snap", { GAUDIT_PROBE_SNAP }, 1 },
+    { N_("Flatpak"), "core.flatpak", { GAUDIT_PROBE_FLATPAK }, 1, 1 },
+    { N_("Snap"), "core.snap", { GAUDIT_PROBE_SNAP }, 1 , 0 },
     /* Its report, with the listening services: the firewall is what turns
      * them into a finding. */
-    { N_("Firewall"), "core.firewall", { 0 }, 0 },
-    { N_("Antivirus"), NULL, { GAUDIT_PROBE_ANTIVIRUS }, 1 },
+    { N_("Firewall"), "core.firewall", { 0 }, 0 , 0 },
+    { N_("Antivirus"), NULL, { GAUDIT_PROBE_ANTIVIRUS }, 1 , 0 },
 };
 #define N_HOME_GROUPS (sizeof home_groups / sizeof home_groups[0])
 
@@ -330,7 +333,8 @@ static const char *probe_text(const gaudit_probe_result *r, char **subtitle)
             parts[n] = NULL;
             *subtitle = g_strjoinv(" · ", (char **)parts);
         }
-        return _("Flatpak apps");
+        /* "Flatpak apps" is the plugin's row about updates, as Snap's (John, 2026-11-22). */
+        return _("Flatpak runtimes");
 
     case GAUDIT_PROBE_COUNT:
     default:
@@ -561,8 +565,22 @@ static GtkWidget *build_level(GauditWindow *self)
  * group: when nothing of it is shown at the chosen level, a row says so,
  * so no plugin drops out of the list. slot: where to keep the group for
  * hiding it when none of its probes apply (NULL: never hidden). */
+static void add_probe_rows(GauditWindow *self, AdwPreferencesGroup *group, const int *kinds, int n_kinds)
+{
+    for (int j = 0; j < n_kinds; j++) {
+        int k = kinds[j];
+        AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+        /* Subtitles carry data from the system: never interpret markup. */
+        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+        g_signal_connect(row, "activated", G_CALLBACK(on_missing_row_activated), self);
+        set_weak(&self->rows[k], row);
+        adw_preferences_group_add(group, GTK_WIDGET(row));
+        fill_row(self, k);
+    }
+}
+
 static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
-                              const int *kinds, int n_kinds, AdwPreferencesGroup **slot)
+                              const int *kinds, int n_kinds, int probes_after, AdwPreferencesGroup **slot)
 {
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
@@ -586,17 +604,10 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
     }
     if (slot != NULL)
         set_weak(slot, group);
-    for (int j = 0; j < n_kinds; j++) {
-        int k = kinds[j];
-        AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
-        /* Subtitles carry data from the system: never interpret markup. */
-        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-        g_signal_connect(row, "activated", G_CALLBACK(on_missing_row_activated), self);
-        set_weak(&self->rows[k], row);
-        adw_preferences_group_add(group, GTK_WIDGET(row));
-        fill_row(self, k);
-    }
-    if (task < 0 || task >= GAUDIT_WINDOW_MAX_TASKS)
+    gboolean with_task = task >= 0 && task < GAUDIT_WINDOW_MAX_TASKS;
+    if (!(probes_after && with_task))
+        add_probe_rows(self, group, kinds, n_kinds);
+    if (!with_task)
         return GTK_WIDGET(group);
     const GauditTaskInfo *info = &tasks[task];
     /* The plugin's task, at the levels that include it. */
@@ -611,6 +622,9 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
     adw_preferences_group_add(group, GTK_WIDGET(row));
     set_weak(&self->check_rows[task], row);
     set_weak(&self->task_groups[task], group);
+    /* After the plugin's first row; its further rows come after these. */
+    if (probes_after)
+        add_probe_rows(self, group, kinds, n_kinds);
     if (n_kinds == 0) {
         AdwActionRow *empty = ADW_ACTION_ROW(adw_action_row_new());
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(empty), _("No report at this level"));
@@ -983,7 +997,8 @@ static AdwNavigationPage *build_home(GauditWindow *self)
         for (gsize g = 0; g < N_HOME_GROUPS; g++)
             gtk_box_append(GTK_BOX(box),
                            build_group(self, _(home_groups[g].title), task_by_id(home_groups[g].task_id),
-                                       home_groups[g].kinds, home_groups[g].n_kinds, &self->groups[g]));
+                                       home_groups[g].kinds, home_groups[g].n_kinds, home_groups[g].probes_after,
+                                       &self->groups[g]));
     }
 
 
@@ -992,7 +1007,7 @@ static AdwNavigationPage *build_home(GauditWindow *self)
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
     for (gsize i = 0; i < n_tasks; i++)
         if (!task_has_core_group(i))
-            gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL, 0, NULL));
+            gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL, 0, 0, NULL));
 
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), box);

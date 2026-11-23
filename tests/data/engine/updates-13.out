@@ -1,4 +1,5 @@
 (report (verdict warning) (title (msgn "{n} problem with updates" "{n} problems with updates" 1 (n 1))) (description (msg "Open each one marked with a warning to see what to do about it.")))
+(home (verdict ok) (title (msg "System packages")) (subtitle (msg "Updated automatically, last {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))
 (home (verdict warning) (title (msgn "{n} package gets no updates" "{n} packages get no updates" 1 (n 1))) (subtitle (msg "No software source offers them")))
 (section (title (msg "Status now")) (description (msg "What is waiting to be installed on this computer.")))
 (row (verdict ok) (title (msg "No security updates are waiting")) (subtitle (msg "Looked for {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))

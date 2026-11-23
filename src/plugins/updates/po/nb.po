@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-updates\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 09:06+0100\n"
+"POT-Creation-Date: 2026-11-22 23:12+0100\n"
 "PO-Revision-Date: 2026-11-15 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1212,14 +1212,14 @@ msgid "All installed packages come from a software source"
 msgstr "Alle installerte pakker kommer fra en programvarekilde"
 
 #: src/plugins/updates/rules/report.scm:289
-#: src/plugins/updates/rules/report.scm:522
+#: src/plugins/updates/rules/report.scm:541
 msgid "{n} package gets no updates"
 msgid_plural "{n} packages get no updates"
 msgstr[0] "{n} pakke får ingen oppdateringer"
 msgstr[1] "{n} pakker får ingen oppdateringer"
 
 #: src/plugins/updates/rules/report.scm:291
-#: src/plugins/updates/rules/report.scm:524
+#: src/plugins/updates/rules/report.scm:543
 msgid "No software source offers them"
 msgstr "Ingen programvarekilde tilbyr dem"
 
@@ -1408,39 +1408,51 @@ msgid_plural "Packages from {n} other package systems are not checked"
 msgstr[0] "Pakker fra {n} annet pakkesystem sjekkes ikke"
 msgstr[1] "Pakker fra {n} andre pakkesystemer sjekkes ikke"
 
-#: src/plugins/updates/rules/report.scm:529
+#: src/plugins/updates/rules/report.scm:525
+msgid "System packages"
+msgstr "Systempakker"
+
+#: src/plugins/updates/rules/report.scm:527
+msgid "Updated automatically, last {when}"
+msgstr "Oppdateres automatisk, sist {when}"
+
+#: src/plugins/updates/rules/report.scm:528
+msgid "Updated automatically"
+msgstr "Oppdateres automatisk"
+
+#: src/plugins/updates/rules/report.scm:548
 msgid "Nothing needs attention"
 msgstr "Ingenting trenger oppfølging"
 
-#: src/plugins/updates/rules/report.scm:578
+#: src/plugins/updates/rules/report.scm:597
 msgid "Updates are looked for and installed automatically"
 msgstr "Det ses etter oppdateringer, og de installeres automatisk"
 
-#: src/plugins/updates/rules/report.scm:579
+#: src/plugins/updates/rules/report.scm:598
 msgid "Updates are looked for regularly"
 msgstr "Det ses jevnlig etter oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:581
+#: src/plugins/updates/rules/report.scm:600
 msgid "{n} problem with updates"
 msgid_plural "{n} problems with updates"
 msgstr[0] "{n} problem med oppdateringer"
 msgstr[1] "{n} problemer med oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:583
+#: src/plugins/updates/rules/report.scm:602
 msgid "Not everything about updates could be found out"
 msgstr "Ikke alt om oppdateringer kunne finnes ut"
 
-#: src/plugins/updates/rules/report.scm:584
+#: src/plugins/updates/rules/report.scm:603
 msgid "Updates cannot be checked on this system yet"
 msgstr "Oppdateringer kan ikke sjekkes for dette systemet ennå"
 
-#: src/plugins/updates/rules/report.scm:588
+#: src/plugins/updates/rules/report.scm:607
 msgid "Open each one marked with a warning to see what to do about it."
 msgstr ""
 "Åpne hver av dem som er merket med en advarsel, for å se hva du kan gjøre "
 "med det."
 
-#: src/plugins/updates/rules/report.scm:590
+#: src/plugins/updates/rules/report.scm:609
 msgid ""
 "This means no signs of trouble were found, read from how this computer is "
 "set up."
@@ -1448,40 +1460,40 @@ msgstr ""
 "Det betyr at ingen tegn til problemer ble funnet, lest ut fra hvordan "
 "datamaskinen er satt opp."
 
-#: src/plugins/updates/rules/report.scm:591
+#: src/plugins/updates/rules/report.scm:610
 msgid "Some of it could not be read on this computer."
 msgstr "Noe av det kunne ikke leses fra denne datamaskinen."
 
-#: src/plugins/updates/rules/report.scm:594
+#: src/plugins/updates/rules/report.scm:613
 msgid "Updates could not be checked"
 msgstr "Oppdateringer kunne ikke sjekkes"
 
-#: src/plugins/updates/rules/report.scm:595
+#: src/plugins/updates/rules/report.scm:614
 msgid "Nothing is known about how updates reach this computer."
 msgstr ""
 "Ingenting er kjent om hvordan oppdateringer når fram til denne datamaskinen."
 
-#: src/plugins/updates/rules/report.scm:600
+#: src/plugins/updates/rules/report.scm:620
 msgid "Status now"
 msgstr "Status nå"
 
-#: src/plugins/updates/rules/report.scm:601
+#: src/plugins/updates/rules/report.scm:621
 msgid "What is waiting to be installed on this computer."
 msgstr "Det som venter på å bli installert på denne datamaskinen."
 
-#: src/plugins/updates/rules/report.scm:603
+#: src/plugins/updates/rules/report.scm:623
 msgid "Keeps itself up to date"
 msgstr "Holder seg oppdatert selv"
 
-#: src/plugins/updates/rules/report.scm:604
+#: src/plugins/updates/rules/report.scm:624
 msgid "Whether this computer looks for updates and installs them by itself."
 msgstr "Om datamaskinen ser etter oppdateringer og installerer dem selv."
 
-#: src/plugins/updates/rules/report.scm:606
+#: src/plugins/updates/rules/report.scm:626
 msgid "Where updates come from"
 msgstr "Hvor oppdateringene kommer fra"
 
-#: src/plugins/updates/rules/report.scm:607
+#: src/plugins/updates/rules/report.scm:627
 msgid ""
 "Security updates should come straight from the distribution, and every "
 "installed package from a software source."
@@ -1489,11 +1501,11 @@ msgstr ""
 "Sikkerhetsoppdateringer bør komme rett fra distribusjonen, og hver "
 "installerte pakke fra en programvarekilde."
 
-#: src/plugins/updates/rules/report.scm:609
+#: src/plugins/updates/rules/report.scm:629
 msgid "Programs you update yourself"
 msgstr "Programmer du oppdaterer selv"
 
-#: src/plugins/updates/rules/report.scm:610
+#: src/plugins/updates/rules/report.scm:630
 msgid ""
 "Their makers offer them only as a download, or as a copy of a software "
 "source that never changes, so the system never updates them: new versions "
@@ -1503,11 +1515,11 @@ msgstr ""
 "programvarekilde som aldri endres, så systemet oppdaterer dem aldri: nye "
 "versjoner kommer fra den som lager dem."
 
-#: src/plugins/updates/rules/report.scm:612
+#: src/plugins/updates/rules/report.scm:632
 msgid "Package files"
 msgstr "Pakkefiler"
 
-#: src/plugins/updates/rules/report.scm:613
+#: src/plugins/updates/rules/report.scm:633
 msgid ""
 "Every file a package installed, compared with the checksum it came with. "
 "Your own settings in /etc are not counted."

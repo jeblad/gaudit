@@ -182,6 +182,30 @@
         ((equal? id "weekly") (msg (G_ "every week")))
         (else (msg (G_ "about every two weeks")))))
 
+;; Every installation that has apps has something to update it.
+(define (covered? au up)
+  (let* ((user-refs (if up (field up 'user-refs) 0))
+         (system-refs (if up (field up 'system-refs) 0))
+         (tool (field au 'tool))
+         (other (on? au 'other))
+         (any (or other (not (equal? tool "")))))
+    (and (> (+ user-refs system-refs) 0)
+         (or (= user-refs 0) (= (field au 'user) 1) any)
+         (or (= system-refs 0) (= (field au 'system) 1) any))))
+
+;; What updates them, said on Home's check mark, as Snap's row says it.
+(define (updated-by au up)
+  (let ((system-refs (if up (field up 'system-refs) 0)))
+    (cond ((and (> system-refs 0) (= (field au 'system) 1))
+           (msg (G_ "Updated automatically by the program's own timer, {when}")
+                (list 'when (profile-msg (field au 'system-profile)))))
+          ((= (field au 'user) 1)
+           (msg (G_ "Updated automatically by the program's own timer, {when}")
+                (list 'when (profile-msg (field au 'user-profile)))))
+          ((on? au 'other) (msg (G_ "Updated automatically by a timer set up on this computer")))
+          ((equal? (field au 'tool) "discover") (msg (G_ "Updated automatically by Discover, while it runs")))
+          (else (msg (G_ "Updated automatically by GNOME Software, while it runs"))))))
+
 (define (auto-rows au up n)
   (let* ((user-refs (if up (field up 'user-refs) 0))
          (system-refs (if up (field up 'system-refs) 0))
@@ -319,13 +343,13 @@
                    (list 'description (msg (G_ "What each installed app may reach, from its own permissions and the overrides that change them. It says nothing about how well an app is made.")))))
        ;; Home: the reach, and apps no longer offered; end-of-life apps
        ;; have Home's own row.
-       (if (pair? gone)
-           (list (home 'warning
-                       (msgn (N_ "{n} Flatpak app is no longer offered by its source"
-                                 "{n} Flatpak apps are no longer offered by their source")
-                             (length gone) (list 'n (length gone)))
-                       (msgn (N_ "It gets no updates" "They get no updates") (length gone)
-                             (list 'n (length gone)))))
+       ;; Updates first (John, 2026-11-22): the group's top row, as Snap's.
+       ;; A check mark when automatic updating is set up (John, 2026-11-22):
+       ;; every installation with apps has something updating it. Whether
+       ;; something waits is another thing, said by its own row.
+       (if (and au-entry up (covered? (cdr au-entry) up))
+           (list (home 'ok (msg (G_ "Flatpak apps"))
+                       (updated-by (cdr au-entry) up)))
            '())
        (if overdue
            (list (home 'warning
@@ -333,6 +357,14 @@
                              (field up 'pending) (list 'n (field up 'pending)))
                        (msg (G_ "Nothing has been installed or updated for {days} days")
                             (list 'days (field up 'changed-days)))))
+           '())
+       (if (pair? gone)
+           (list (home 'warning
+                       (msgn (N_ "{n} Flatpak app is no longer offered by its source"
+                                 "{n} Flatpak apps are no longer offered by their source")
+                             (length gone) (list 'n (length gone)))
+                       (msgn (N_ "It gets no updates" "They get no updates") (length gone)
+                             (list 'n (length gone)))))
            '())
        (if (pair? stale-used)
            (list (home 'warning

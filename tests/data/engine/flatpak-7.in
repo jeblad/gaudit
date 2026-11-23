@@ -1,0 +1,8 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fp-state (status "ok"))
+  (fp-app (id "org.gnome.Example") (name "Example") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763000000) (offered 1) (flathub 1))
+  (fp-updates (pending 0) (known 1) (system-refs 4) (user-refs 2) (changed-days 1))
+  (fp-auto (user 1) (user-profile "weekly") (system 1) (system-profile "daily") (other 0) (tool ""))
+  (fp-end (apps 1) (eol-apps 0) (eol-unused 0) (eol-pinned 0) (more 0))))

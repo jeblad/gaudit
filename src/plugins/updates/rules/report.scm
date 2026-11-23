@@ -509,7 +509,25 @@
 ;; Home's condensate: one row per problem, each already a summary; the
 ;; packages without a source as one, where the first of them is. Nothing
 ;; for what is right, unless nothing fails: then one row that says so.
-(define (home-rows all sourceless-problems total kept ok-title)
+;; A check mark when automatic updating is set up and switched on (John,
+;; 2026-11-22: more check marks for what is in order, as Flatpak's and
+;; Snap's): updates are looked for and installed by themselves, and the
+;; daily jobs are on. Whether something waits is another thing, said by
+;; its own rows (John, 2026-11-22). The group's top row; with it, no
+;; second row to say nothing fails.
+(define (automatic-home install install-timer last days check-timer)
+  (let ((on (lambda (f) (and (known? f) (not (= (value f) 0))))))
+    (if (and (known? install) (= (value install) 1)
+             (not (and (known? install-timer) (= (value install-timer) 0)))
+             (on days)
+             (not (and (known? check-timer) (= (value check-timer) 0))))
+        (home 'ok (msg (G_ "System packages"))
+              (if (and (known? last) (>= (value last) 0))
+                  (msg (G_ "Updated automatically, last {when}") (list 'when (ago (value last))))
+                  (msg (G_ "Updated automatically"))))
+        #f)))
+
+(define (home-rows all sourceless-problems total kept ok-title auto)
   (define (as-home r) (home (row-verdict r) (row-title r) (row-subtitle r)))
   ;; The updates kept from the release before are not a problem, so not counted.
   (define problems
@@ -525,9 +543,9 @@
         #f))
   (let loop ((rows all) (seen #f) (acc '()))
     (cond ((null? rows)
-           (if (null? acc)
-               (list (home 'ok ok-title (msg (G_ "Nothing needs attention"))))
-               (reverse acc)))
+           (cond (auto (cons auto (reverse acc)))
+                 ((null? acc) (list (home 'ok ok-title (msg (G_ "Nothing needs attention")))))
+                 (else (reverse acc))))
           ((memq (row-verdict (car rows)) '(ok advice)) (loop (cdr rows) seen acc))
           ((and summary (memq (car rows) sourceless-problems))
            (loop (cdr rows) #t (if seen acc (cons summary acc))))
@@ -596,7 +614,8 @@
         (append
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description description)))
-         (home-rows all sourceless-problems total kept ok-title)
+         (home-rows all sourceless-problems total kept ok-title
+                    (automatic-home install install-timer last days check-timer))
          (section (G_ "Status now")
                   (G_ "What is waiting to be installed on this computer.")
                   now)

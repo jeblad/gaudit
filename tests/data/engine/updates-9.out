@@ -1,5 +1,5 @@
 (report (verdict ok) (title (msg "Updates are looked for and installed automatically")) (description (msg "This means no signs of trouble were found, read from how this computer is set up.")))
-(home (verdict ok) (title (msg "Updates are looked for and installed automatically")) (subtitle (msg "Nothing needs attention")))
+(home (verdict ok) (title (msg "System packages")) (subtitle (msg "Updated automatically, last {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))
 (section (title (msg "Status now")) (description (msg "What is waiting to be installed on this computer.")))
 (row (verdict ok) (title (msg "No security updates are waiting")) (subtitle (msg "Looked for {when}" (when (msgn "{n} hour ago" "{n} hours ago" 8 (n 8))))))
 (section (title (msg "Keeps itself up to date")) (description (msg "Whether this computer looks for updates and installs them by itself.")))

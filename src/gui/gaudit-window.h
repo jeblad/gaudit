@@ -43,6 +43,11 @@ void gaudit_window_self_report(GauditWindow *self, const GauditRunResult *result
 /* Its run waits for administrator rights, or no longer does. */
 void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean waiting);
 
+/* A check that needs administrator rights, waiting its turn in the
+ * helper's queue after the check titled behind (translated); NULL: its
+ * turn has come. */
+void gaudit_window_task_queued(GauditWindow *self, gsize task_index, const char *behind);
+
 /* The switch's disc in the accent colour, while any check waits for it. */
 void gaudit_window_set_attention(GauditWindow *self, gboolean on);
 

@@ -58,6 +58,7 @@ struct _GauditWindow {
     GPtrArray *switches;
     GtkLabel *folder_title;      /* weak: the open folder's title, which follows the width */
     gboolean attention;          /* a check waits for administrator rights */
+    guint progress_id;           /* updates the running rows' counters on Home */
 
     AdwOverlaySplitView *split;  /* the sidebar beside the content when wide, over it when narrow */
     AdwNavigationView *side_nav;  /* the sidebar: its root, and a plugin's folder on top */
@@ -86,6 +87,7 @@ struct _GauditWindow {
         char when[16];
         gboolean running;
         gboolean waiting;  /* its run waits for administrator rights (the switch) */
+        char *behind;      /* waits its turn after this check (its title), or NULL */
         const char *note;  /* static, translated: why the last attempt gave nothing */
         GPtrArray *rows;   /* GauditHomeRow: a plugin's condensate of what fails; NULL for a
                               check that gives one result */
@@ -102,6 +104,7 @@ struct _GauditWindow {
     GauditRunResult *self_result;
     char self_when[16];
     gboolean self_running, self_waiting;
+    char *self_behind;      /* waits its turn after this check (its title), or NULL */
     const char *self_note;  /* static, translated: why the last attempt gave nothing */
 };
 
@@ -112,7 +115,6 @@ static void navigate(GauditWindow *self, int index, gboolean show_content);
 /* --- Home ----------------------------------------------------------------- */
 
 static guint home_level(GauditWindow *self);
-static gboolean has_parameters(const GauditTaskInfo *task);
 static void fill_check_row(GauditWindow *self, gsize i);
 static void fill_check_rows(GauditWindow *self);
 static void update_report_label(GauditWindow *self);
@@ -378,6 +380,43 @@ static AdwActionRow *home_row_new(const GauditHomeRow *h)
     return row;
 }
 
+/* A running row's subtitle: how far it has come, for a run that says so
+ * (John, 2026-11-29: a counter that moves shows that something happens;
+ * no estimate of the time left). */
+static void running_subtitle(GauditWindow *self, gsize i)
+{
+    AdwActionRow *row = self->check_rows[i];
+    if (row == NULL)
+        return;
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    const char *command = i < n_tasks ? gaudit_session_running_for(tasks[i].run_command) : NULL;
+    guint64 n = command != NULL ? gaudit_session_progress(command, NULL) : 0;
+    if (n == 0) {
+        adw_action_row_set_subtitle(row, _("Checking…"));
+        return;
+    }
+    g_autofree char *count = g_strdup_printf("%'" G_GUINT64_FORMAT, n);
+    /* Translators: a check under way on Home, e.g. "Checking… 12 345 files
+     * and folders looked at". */
+    g_autofree char *text = g_strdup_printf(_("Checking… %s files and folders looked at"), count);
+    adw_action_row_set_subtitle(row, text);
+}
+
+static gboolean on_progress_tick(gpointer user_data)
+{
+    GauditWindow *self = user_data;
+    gboolean any = FALSE;
+    for (gsize i = 0; i < GAUDIT_WINDOW_MAX_TASKS; i++)
+        if (self->results[i].running && !self->results[i].waiting && self->results[i].behind == NULL) {
+            running_subtitle(self, i);
+            any = TRUE;
+        }
+    if (!any)
+        self->progress_id = 0;
+    return any ? G_SOURCE_CONTINUE : G_SOURCE_REMOVE;
+}
+
 static void fill_check_row_inner(GauditWindow *self, gsize i)
 {
     AdwActionRow *row = self->check_rows[i];
@@ -414,6 +453,17 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
             adw_action_row_set_subtitle(empty, _("Its check runs on the plugin's own page"));
         }
     }
+    if (self->results[i].running && self->results[i].behind != NULL) {
+        /* Its turn in the helper's queue has not come: no spinner yet
+         * (John, 2026-11-29). */
+        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-exclamationmark-symbolic"));
+        /* Translators: a check on Home waiting for another that needs
+         * administrator rights too, e.g. "Waiting for Updates to finish:
+         * checks with administrator rights run one at a time". */
+        g_autofree char *text = g_strdup_printf(_("Waiting for %s to finish: checks with administrator rights run one at a time"), self->results[i].behind);
+        adw_action_row_set_subtitle(row, text);
+        return;
+    }
     if (self->results[i].running && self->results[i].waiting) {
         /* Something must be done: switch to administrator. */
         gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-questionmark-symbolic"));
@@ -422,7 +472,7 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
     }
     if (self->results[i].running) {
         gtk_box_append(GTK_BOX(prefix), row_spinner());
-        adw_action_row_set_subtitle(row, _("Checking…"));
+        running_subtitle(self, i);
         return;
     }
     AdwPreferencesGroup *tg = self->task_groups[i];
@@ -499,6 +549,12 @@ static void fill_self_row(GauditWindow *self)
     gtk_widget_set_visible(chevron, self->self_result != NULL && !self->self_running);
     gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row),
                                      self->self_result != NULL && !self->self_running);
+    if (self->self_running && self->self_behind != NULL) {
+        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-exclamationmark-symbolic"));
+        g_autofree char *text = g_strdup_printf(_("Waiting for %s to finish: checks with administrator rights run one at a time"), self->self_behind);
+        adw_action_row_set_subtitle(row, text);
+        return;
+    }
     if (self->self_running && self->self_waiting) {
         gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-questionmark-symbolic"));
         adw_action_row_set_subtitle(row, _("Switch to administrator to run this check"));
@@ -576,6 +632,7 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
     if (task_index >= GAUDIT_WINDOW_MAX_TASKS)
         return;
     self->results[task_index].have = TRUE;
+    g_clear_pointer(&self->results[task_index].behind, g_free);
     self->results[task_index].running = FALSE;
     self->results[task_index].waiting = FALSE;
     self->results[task_index].note = NULL;
@@ -819,10 +876,8 @@ static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user
         if (g_strcmp0(tag, task->id) == 0)
             from = GAUDIT_INFO_PARAMETERS;
         else if (g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0)
-            /* At a level, or the full one with the parameters (Private Files). */
-            from = gaudit_cache_lines(task, NULL) != NULL && !gaudit_cache_full(task)
-                   ? (has_parameters(task) ? GAUDIT_INFO_SIMPLIFIED : GAUDIT_INFO_PLAIN)
-                   : GAUDIT_INFO_REPORT;
+            /* A report at the level chosen, with the parameters on its page. */
+            from = gaudit_task_has_parameters(task) ? GAUDIT_INFO_REPORT : GAUDIT_INFO_SIMPLIFIED;
         adw_navigation_view_push(self->content, gaudit_plugin_about_page_new(task, from));
         /* Page 0 is none of the folder's entries: nothing marked. */
         if (self->folder_list != NULL)
@@ -1084,22 +1139,13 @@ static void go_home(GauditWindow *self, gboolean show)
         show_content(self);
 }
 
-/* Whether task takes parameters of its own (John, 2026-11-28: Parameters
- * that did nothing but start a collection are gone, since the report level
- * does that; Private Files keeps its folders and limits). */
-static gboolean has_parameters(const GauditTaskInfo *task)
-{
-    return task->n_params > 0 || task->param_folders || task->param_read_limit || task->param_caches;
-}
-
-/* The folder's entries are 0 Parameters, 1 the report, 2 the plugin's own
- * page; without parameters there is no row for 0, so the rest move up. */
+/* The folder's entries are 1 the plugin's page (its parameters, if it
+ * has some, above its report; John, 2026-11-29: no Parameters entry of
+ * their own) and 2 the plugin's own page; 0, once Parameters, is the
+ * report too. Rows count from 0. */
 static int entry_row(GauditWindow *self, int entry)
 {
-    gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    if (self->folder < 0 || (gsize)self->folder >= n_tasks || has_parameters(&tasks[self->folder]))
-        return entry;
+    (void)self;
     return entry - 1;
 }
 
@@ -1123,8 +1169,8 @@ static void open_entry(GauditWindow *self, int entry)
         return;
     const GauditTaskInfo *task = &tasks[self->folder];
     AdwNavigationPage *page = NULL;
-    if (entry == 0 && !has_parameters(task))
-        entry = 1;  /* no Parameters: the report is the first entry */
+    if (entry == 0)
+        entry = 1;  /* the plugin's page */
     if (entry == 2 && task->extra_page != NULL) {
         /* The plugin's own page: an entry of its own, so no back button. */
         page = task->extra_page();
@@ -1136,22 +1182,18 @@ static void open_entry(GauditWindow *self, int entry)
         }
     }
     if (entry == 1) {
-        /* The report at the level chosen (John, 2026-11-28): kept from
-         * before at that level, under way, or collected now. A full report
-         * made with the parameters stays until the level is picked again. */
-        if (gaudit_cache_full(task))
-            page = gaudit_cached_report_page_new(task);
-        if (page == NULL) {
-            g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
-            if (missing == NULL || missing->len == 0)
-                page = gaudit_level_report_page_new(task, home_level(self));
-        }
-        if (page == NULL)
-            entry = 0;  /* to page 1: what is missing, or the parameters */
+        /* The report at the level chosen (John, 2026-11-28), with the
+         * plugin's parameters above it: kept from before at that level and
+         * with those parameters, under way, or collected now. */
+        g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
+        if (missing == NULL || missing->len == 0)
+            page = gaudit_level_report_page_new(task, home_level(self));
     }
     if (page == NULL) {
+        /* What is missing. */
         page = gaudit_task_page_new(task, self->pkg);
-        adw_navigation_page_set_title(page, _("Parameters"));
+        adw_navigation_page_set_title(page, _("Report"));
+        entry = 1;
     }
     title_in_folder(self, page);
     content_set(self, page);
@@ -1198,8 +1240,6 @@ static AdwNavigationPage *folder_page(GauditWindow *self, const GauditTaskInfo *
 {
     GtkListBox *list = GTK_LIST_BOX(gtk_list_box_new());
     gtk_widget_add_css_class(GTK_WIDGET(list), "navigation-sidebar");
-    if (has_parameters(task))
-        gtk_list_box_append(list, sidebar_row("preferences-system-symbolic", _("Parameters"), NULL));
     gtk_list_box_append(list, sidebar_row("gaudit-documents-symbolic", report_label(task), NULL));
     if (task->extra_page != NULL)
         gtk_list_box_append(list, sidebar_row(task->extra_icon, _(task->extra_title), NULL));
@@ -1318,8 +1358,8 @@ static void on_content_popped(AdwNavigationView *nav, AdwNavigationPage *page, g
         select_folder_row(self, 0);
 }
 
-/* Run on Parameters: the report is a page with its own sidebar entry, so
- * the content changes to it (no back button) and the entry is marked. */
+/* Update on the plugin's page: the report made again at the level chosen,
+ * with the parameters as they are now, in the page's place. */
 static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
 {
     (void)action;
@@ -1329,7 +1369,9 @@ static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
     if (self->folder < 0 || (gsize)self->folder >= n_tasks)
         return;
-    AdwNavigationPage *page = gaudit_run_page_new(&tasks[self->folder]);
+    AdwNavigationPage *page = gaudit_level_report_page_fresh(&tasks[self->folder], home_level(self));
+    if (page == NULL)
+        return;
     title_in_folder(self, page);
     content_set(self, page);
     select_folder_row(self, 1);
@@ -1615,14 +1657,20 @@ static void restore_size(GauditWindow *self)
 static void gaudit_window_dispose(GObject *object)
 {
     GauditWindow *win = GAUDIT_WINDOW(object);
+    if (win->progress_id != 0) {
+        g_source_remove(win->progress_id);
+        win->progress_id = 0;
+    }
     set_weak(&win->home_status, NULL);
     set_weak(&win->self_row, NULL);
     g_clear_pointer(&win->self_result, g_free);
+    g_clear_pointer(&win->self_behind, g_free);
     for (int i = 0; i < GAUDIT_WINDOW_MAX_TASKS; i++) {
         set_weak(&win->check_rows[i], NULL);
         set_weak(&win->empty_rows[i], NULL);
         set_weak(&win->chevrons[i], NULL);
         g_clear_pointer(&win->results[i].title, g_free);
+        g_clear_pointer(&win->results[i].behind, g_free);
         g_clear_pointer(&win->results[i].rows, g_ptr_array_unref);
         g_clear_pointer(&win->more_rows[i], g_ptr_array_unref);
         set_weak(&win->task_groups[i], NULL);
@@ -1790,6 +1838,7 @@ void gaudit_window_self_report(GauditWindow *self, const GauditRunResult *result
     self->self_result->lines = NULL;  /* none for this kind; never shared */
     self->self_result->args = NULL;
     self->self_running = self->self_waiting = FALSE;
+    g_clear_pointer(&self->self_behind, g_free);
     self->self_note = NULL;
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *when = g_date_time_format(now, "%H:%M");
@@ -1810,6 +1859,24 @@ void gaudit_window_task_running(GauditWindow *self, gsize task_index)
         return;
     self->results[task_index].running = TRUE;
     self->results[task_index].note = NULL;
+    fill_check_row(self, task_index);
+    if (self->progress_id == 0)
+        self->progress_id = g_timeout_add_seconds(1, on_progress_tick, self);
+}
+
+void gaudit_window_task_queued(GauditWindow *self, gsize task_index, const char *behind)
+{
+    g_return_if_fail(GAUDIT_IS_WINDOW(self));
+    if (task_index == GAUDIT_WINDOW_SELF) {
+        g_free(self->self_behind);
+        self->self_behind = g_strdup(behind);
+        fill_self_row(self);
+        return;
+    }
+    if (task_index >= GAUDIT_WINDOW_MAX_TASKS)
+        return;
+    g_free(self->results[task_index].behind);
+    self->results[task_index].behind = g_strdup(behind);
     fill_check_row(self, task_index);
 }
 
@@ -1841,6 +1908,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
     g_return_if_fail(GAUDIT_IS_WINDOW(self));
     if (task_index == GAUDIT_WINDOW_SELF) {
         self->self_running = self->self_waiting = FALSE;
+        g_clear_pointer(&self->self_behind, g_free);
         self->self_note =
             status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or it was stopped")
             : status == GAUDIT_RUN_DENIED ? _("Not checked: the password was not accepted")
@@ -1854,6 +1922,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
     /* Nothing new: an earlier result stays; otherwise the row says why. */
     self->results[task_index].running = FALSE;
     self->results[task_index].waiting = FALSE;
+    g_clear_pointer(&self->results[task_index].behind, g_free);
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
     gboolean admin = task_index < n_tasks

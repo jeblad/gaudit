@@ -695,6 +695,22 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
         }
     }
     fix_ctx_unref(ctx);
+    /* A plugin with parameters of its own (John, 2026-11-29): the shield,
+     * then Parameters, then Report, which says why when it lists nothing. */
+    GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
+    if (top != NULL) {
+        GtkWidget *parent = gtk_widget_get_parent(top);
+        if (parent != NULL)
+            gtk_box_remove(GTK_BOX(parent), top);
+        GtkWidget *section = gaudit_section_title_new(_("Report"));
+        gtk_widget_set_margin_top(section, 12);
+        if (gtk_widget_get_first_child(box) == NULL)
+            gtk_box_append(GTK_BOX(box),
+                           small_note(_("Nothing to list: nothing was found that the report would show. "
+                                        "What it rests on is said at the top of the page.")));
+        gtk_box_prepend(GTK_BOX(box), section);
+        gtk_box_prepend(GTK_BOX(box), top);
+    }
     if (gtk_widget_get_first_child(box) == NULL) {
         g_object_ref_sink(box);
         g_object_unref(box);

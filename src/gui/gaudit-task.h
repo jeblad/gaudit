@@ -136,6 +136,15 @@ void gaudit_task_set_with_caches(const GauditTaskInfo *task, gboolean on);
  * the task takes them), then the folders. Never NULL. */
 GStrv gaudit_task_run_args(const GauditTaskInfo *task);
 
+/* Whether task takes parameters of its own (Private Files' folders and
+ * limits). */
+gboolean gaudit_task_has_parameters(const GauditTaskInfo *task);
+
+/* The parameters a run of command at a level goes with (John, 2026-11-29:
+ * one collection for Home and the plugin's page): the task's own when
+ * command is its full run and it takes parameters, NULL otherwise. */
+GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command);
+
 /* Adds a folder (and gives back a place taken off before), or takes one
  * off: a folder the user added is forgotten, a place is remembered as
  * removed. */

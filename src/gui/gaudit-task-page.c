@@ -32,6 +32,16 @@ void gaudit_status_page_top(AdwStatusPage *status)
         gtk_widget_set_valign(box, GTK_ALIGN_START);
 }
 
+GtkWidget *gaudit_section_title_new(const char *text)
+{
+    GtkWidget *label = gtk_label_new(text);
+    gtk_label_set_xalign(GTK_LABEL(label), 0.0f);
+    gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_widget_add_css_class(label, "title-2");
+    gtk_accessible_update_property(GTK_ACCESSIBLE(label), GTK_ACCESSIBLE_PROPERTY_LEVEL, 1, -1);
+    return label;
+}
+
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag)
 {
     AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
@@ -755,6 +765,156 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
     return group;
 }
 
+/* --- The parameters on the plugin's page ------------------------------------
+ *
+ * Above the report they make (John, 2026-11-29): edited in place, each
+ * change kept in the plugin's settings at once. Update makes the report
+ * again with them, so it is not the default and stays grey until a
+ * parameter changes; Undo, at the far left, puts back what the report
+ * below was made with. */
+
+typedef struct {
+    const GauditTaskInfo *task;
+    GSettings *settings;      /* NULL when the schema is missing */
+    GtkWidget *groups;        /* weak: the parameters' groups */
+    GtkWidget *undo, *update; /* weak */
+    GStrv folders, removed;   /* what the report below was made with */
+    guint read_limit;
+    gboolean caches;
+} Params;
+
+static void params_free(gpointer p)
+{
+    Params *ps = p;
+    if (ps->settings != NULL) {
+        g_signal_handlers_disconnect_by_data(ps->settings, ps);
+        g_object_unref(ps->settings);
+    }
+    g_strfreev(ps->folders);
+    g_strfreev(ps->removed);
+    g_free(ps);
+}
+
+static void params_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static gboolean params_changed(Params *ps)
+{
+    if (ps->settings == NULL)
+        return FALSE;
+    g_auto(GStrv) folders = g_settings_get_strv(ps->settings, "folders");
+    g_auto(GStrv) removed = g_settings_get_strv(ps->settings, "removed-places");
+    return !g_strv_equal((const char *const *)folders, (const char *const *)ps->folders)
+           || !g_strv_equal((const char *const *)removed, (const char *const *)ps->removed)
+           || g_settings_get_uint(ps->settings, "read-limit") != ps->read_limit
+           || g_settings_get_boolean(ps->settings, "with-caches") != ps->caches;
+}
+
+static void params_buttons(Params *ps)
+{
+    gboolean changed = params_changed(ps);
+    if (ps->undo != NULL)
+        gtk_widget_set_sensitive(ps->undo, changed);
+    if (ps->update != NULL)
+        gtk_widget_set_sensitive(ps->update, changed);
+}
+
+static void on_params_setting(GSettings *settings, const char *key, gpointer user_data)
+{
+    (void)settings;
+    (void)key;
+    params_buttons(user_data);
+}
+
+static void params_fill(Params *ps)
+{
+    if (ps->groups == NULL)
+        return;
+    GtkWidget *child;
+    while ((child = gtk_widget_get_first_child(ps->groups)) != NULL)
+        gtk_box_remove(GTK_BOX(ps->groups), child);
+    if (ps->task->param_folders)
+        gtk_box_append(GTK_BOX(ps->groups), GTK_WIDGET(folders_group(ps->task)));
+    if (ps->task->param_read_limit)
+        gtk_box_append(GTK_BOX(ps->groups), GTK_WIDGET(read_limit_group(ps->task)));
+}
+
+static void on_params_undo(GtkButton *button, gpointer user_data)
+{
+    (void)button;
+    Params *ps = user_data;
+    if (ps->settings == NULL)
+        return;
+    g_settings_set_strv(ps->settings, "folders", (const char *const *)ps->folders);
+    g_settings_set_strv(ps->settings, "removed-places", (const char *const *)ps->removed);
+    g_settings_set_uint(ps->settings, "read-limit", ps->read_limit);
+    g_settings_set_boolean(ps->settings, "with-caches", ps->caches);
+    params_fill(ps);
+    params_buttons(ps);
+}
+
+static void on_params_update(GtkButton *button, gpointer user_data)
+{
+    (void)user_data;
+    /* The window makes the report again at the level chosen. */
+    gtk_widget_activate_action(GTK_WIDGET(button), "win.start", NULL);
+}
+
+GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
+{
+    Params *ps = g_new0(Params, 1);
+    ps->task = task;
+    ps->settings = gaudit_task_settings(task);
+    if (ps->settings != NULL) {
+        ps->folders = g_settings_get_strv(ps->settings, "folders");
+        ps->removed = g_settings_get_strv(ps->settings, "removed-places");
+        ps->read_limit = g_settings_get_uint(ps->settings, "read-limit");
+        ps->caches = g_settings_get_boolean(ps->settings, "with-caches");
+        g_signal_connect(ps->settings, "changed", G_CALLBACK(on_params_setting), ps);
+    }
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
+    g_object_set_data_full(G_OBJECT(box), "gaudit-params", ps, params_free);
+    GtkWidget *groups = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
+    params_weak(&ps->groups, groups);
+    gtk_box_append(GTK_BOX(box), groups);
+    params_fill(ps);
+
+    /* Undo at the far left, Update at the right: neither the default. */
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gtk_button_new_with_mnemonic(_("_Undo"));
+    gtk_widget_set_tooltip_text(undo, _("Put back the parameters the report below was made with"));
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_params_undo), ps);
+    gtk_box_append(GTK_BOX(row), undo);
+    /* Which level the parameters are used at: the full run's. */
+    guint at = GAUDIT_LEVEL_COUNT;
+    for (guint l = 0; l < GAUDIT_LEVEL_COUNT; l++)
+        if (at == GAUDIT_LEVEL_COUNT && g_strcmp0(task->home_commands[l], task->run_command) == 0)
+            at = l;
+    static const char *const level_names[] = { N_("Quick"), N_("Normal"), N_("Thorough") };
+    g_autofree char *used = at < GAUDIT_LEVEL_COUNT
+        /* Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above". */
+        ? g_strdup_printf(_("Used at the %s level and above"), _(level_names[at])) : NULL;
+    GtkWidget *note = gtk_label_new(used);
+    gtk_label_set_wrap(GTK_LABEL(note), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(note), 1.0f);
+    gtk_widget_set_hexpand(note, TRUE);
+    gtk_widget_add_css_class(note, "dim-label");
+    gtk_widget_add_css_class(note, "caption");
+    gtk_box_append(GTK_BOX(row), note);
+    GtkWidget *update = gtk_button_new_with_mnemonic(_("_Update"));
+    gtk_widget_set_tooltip_text(update, _("Make the report again with these parameters"));
+    g_signal_connect(update, "clicked", G_CALLBACK(on_params_update), ps);
+    gtk_box_append(GTK_BOX(row), update);
+    gtk_box_append(GTK_BOX(box), row);
+    params_weak(&ps->undo, undo);
+    params_weak(&ps->update, update);
+    params_buttons(ps);
+    return box;
+}
+
 /* --- Page 0: about the plugin ---------------------------------------------- */
 
 static void add_text(AdwPreferencesGroup *group, const char *text)
@@ -799,12 +959,16 @@ static void add_from(AdwPreferencesPage *page, const GauditTaskInfo *task, Gaudi
     gtk_widget_set_margin_bottom(texts, 12);
     gtk_widget_set_margin_end(texts, 12);
     const char *kind = from == GAUDIT_INFO_SIMPLIFIED
-        ? _("This is the report at the level chosen in the header bar, the same as Home shows. "
-            "It uses none of the parameters; Run on Parameters gives the full report.")
+        ? _("This is the report at the level chosen in the header bar, the same as Home shows.")
         : from == GAUDIT_INFO_REPORT
-        ? _("This is the full report, made with the parameters as they were when it ran.") : NULL;
-    for (int i = 0; i < 2; i++) {
-        const char *t = i == 0 ? kind : (text != NULL ? _(text) : NULL);
+        ? _("This is the report at the level chosen in the header bar, the same as Home shows, "
+            "made with the parameters above it. Each change to them is kept at once; Update "
+            "makes the report again with them, and Undo puts back what it was made with.")
+        : NULL;
+    const char *about_params = from == GAUDIT_INFO_REPORT ? task->about_parameters : NULL;
+    for (int i = 0; i < 3; i++) {
+        const char *t = i == 0 ? kind : i == 1 ? (text != NULL ? _(text) : NULL)
+                                               : (about_params != NULL ? _(about_params) : NULL);
         if (t == NULL)
             continue;
         GtkWidget *label = gtk_label_new(t);

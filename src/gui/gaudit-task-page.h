@@ -17,6 +17,9 @@ void gaudit_status_page_top(AdwStatusPage *status);
 
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag);
 
+/* A section's title, a level above a group's (Parameters, Report). */
+GtkWidget *gaudit_section_title_new(const char *text);
+
 /* A page explaining that software is missing, with the install command.
  * packages: NULL-terminated, from the backend's fixed table. */
 AdwNavigationPage *gaudit_missing_software_page_new(const gaudit_pkg_backend *pkg,
@@ -138,8 +141,8 @@ AdwNavigationPage *gaudit_fix_page_new_conf(const char *title, const char *probl
 typedef enum {
     GAUDIT_INFO_PLAIN,       /* no page of the plugin's to speak of */
     GAUDIT_INFO_PARAMETERS,  /* opened from Parameters */
-    GAUDIT_INFO_SIMPLIFIED,  /* opened from the simplified report Home made */
-    GAUDIT_INFO_REPORT,      /* opened from the (full) report */
+    GAUDIT_INFO_SIMPLIFIED,  /* opened from a report, the plugin taking no parameters */
+    GAUDIT_INFO_REPORT,      /* opened from a report with the plugin's parameters on its page */
     GAUDIT_INFO_HOME,        /* Home's own information page */
 } GauditInfoFrom;
 
@@ -152,6 +155,10 @@ AdwNavigationPage *gaudit_home_info_page_new(void);
 
 /* The plugin's About dialog: name, icon, version, owner, license, source. */
 void gaudit_plugin_about_dialog(const GauditTaskInfo *task, GtkWidget *parent);
+
+/* A plugin's parameters, for the top of its report page (John,
+ * 2026-11-29): edited in place and kept at once, with Undo and Update. */
+GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task);
 
 /* Page 1 for a task: settings, or an explanation if software is missing. */
 AdwNavigationPage *gaudit_task_page_new(const GauditTaskInfo *task,

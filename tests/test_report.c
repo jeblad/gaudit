@@ -25,6 +25,12 @@ GtkWidget *gaudit_verdict_icon_new(gaudit_verdict verdict)
     (void)verdict;
     return NULL;
 }
+GtkWidget *gaudit_section_title_new(const char *text);
+GtkWidget *gaudit_section_title_new(const char *text)
+{
+    (void)text;
+    return NULL;
+}
 
 static GauditReport *parse_file(const char *path)
 {

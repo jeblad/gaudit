@@ -12,15 +12,17 @@ G_BEGIN_DECLS
 
 AdwNavigationPage *gaudit_run_page_new(const GauditTaskInfo *task);
 
-/* The run that made the task's cached collection, again with the same
- * parameters (Home's simplified one stays simplified); without a cache,
- * the full run with the parameters as they are now. For Reload. */
+/* The run that made the task's cached collection, again, with the
+ * parameters as they are now; without a cache, the full run. For Reload. */
 AdwNavigationPage *gaudit_run_page_again(const GauditTaskInfo *task);
 
 /* The task's report at level (John, 2026-11-28: one level for Home and
  * the plugins' pages): from the collection kept for that level, or a new
  * one; NULL when the task has no report at any level. */
 AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guint level);
+
+/* The same, always collected anew: Update, after the parameters changed. */
+AdwNavigationPage *gaudit_level_report_page_fresh(const GauditTaskInfo *task, guint level);
 
 /* Page 2 for the task's run under way (Home's, or a full one), showing its
  * result when it is done; NULL when none runs. */

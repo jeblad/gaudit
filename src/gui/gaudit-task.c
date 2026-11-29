@@ -335,6 +335,19 @@ void gaudit_task_set_with_caches(const GauditTaskInfo *task, gboolean on)
         g_settings_set_boolean(settings, "with-caches", on);
 }
 
+gboolean gaudit_task_has_parameters(const GauditTaskInfo *task)
+{
+    return task != NULL
+           && (task->n_params > 0 || task->param_folders || task->param_read_limit || task->param_caches);
+}
+
+GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command)
+{
+    if (!gaudit_task_has_parameters(task) || command == NULL || g_strcmp0(command, task->run_command) != 0)
+        return NULL;
+    return gaudit_task_run_args(task);
+}
+
 GStrv gaudit_task_run_args(const GauditTaskInfo *task)
 {
     g_autoptr(GStrvBuilder) b = g_strv_builder_new();

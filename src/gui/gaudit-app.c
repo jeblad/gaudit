@@ -85,23 +85,34 @@ static const char app_css[] =
 
 /* --- Home's tasks at the chosen level ---------------------------------------
  *
- * Run one after another, those that need no password first, so a check
- * waiting for administrator rights never holds up the others; within the
- * lease, one password covers all that need it. A cancelled or refused
- * password stops the rest: asking again at once would only annoy. Results
- * themselves, from here or from a task's own page 2, arrive through
- * on_session_result. */
+ * Those that run as the user all start at once (John, 2026-11-29), each in
+ * its orchestrator, so the quick ones answer soon and the user has
+ * something to work with while the heaviest go on. Those that need
+ * administrator rights go one after another, started at the same time as
+ * the others: the helper takes one at a time, the first waits for the
+ * switch, and within the lease one password covers all. A cancelled or
+ * refused password stops the rest of them: asking again at once would
+ * only annoy. Results themselves, from here or from a task's own page,
+ * arrive through on_session_result. */
 
 typedef struct {
     GauditApp *app;
     GauditWindow *view;
     guint level;
     gboolean reuse;  /* a level picked: what is kept for that level is used, not collected again */
-    GArray *order;   /* gsize: the task indexes, those without the password first */
-    guint pos;       /* the next one in order */
-    gsize current;
+    GArray *admins;  /* gsize: the task indexes that need the password, in turn */
+    guint pos;       /* the next of them */
+    gsize current;   /* the one of them under way */
+    gboolean admin_busy;
+    guint pending;   /* runs as the user still under way */
+    gaudit_run_status stopped;  /* why the admins still waiting did not run */
     gboolean again;  /* asked for anew (another level, Reload): start over when done */
 } LevelJob;
+
+typedef struct {
+    LevelJob *job;
+    gsize index;
+} LevelRun;
 
 static LevelJob *level_job;  /* the one under way, if any */
 
@@ -119,17 +130,19 @@ static const char *job_command(const LevelJob *job, gsize index)
     return index < n_tasks ? gaudit_task_home_command(&tasks[index], job->level) : NULL;
 }
 
-/* status: why the tasks still waiting did not run (GAUDIT_RUN_OK when
- * every one did); they lose their spinner with that said. */
-static void level_finish(LevelJob *job, gaudit_run_status status)
+/* Once every run is done: those still waiting lose their spinner, with
+ * why said. */
+static void level_maybe_finish(LevelJob *job)
 {
-    for (guint p = job->pos; p < job->order->len; p++)
-        gaudit_window_task_failed(job->view, g_array_index(job->order, gsize, p), status);
+    if (job->pending > 0 || job->admin_busy)
+        return;
+    for (guint p = job->pos; p < job->admins->len; p++)
+        gaudit_window_task_failed(job->view, g_array_index(job->admins, gsize, p), job->stopped);
     gaudit_window_set_worst(job->view, gaudit_model_summary(job->app->model));
     GauditApp *app = job->app;
     GauditWindow *view = job->view;
     gboolean again = job->again, reuse = job->reuse;
-    g_array_unref(job->order);
+    g_array_unref(job->admins);
     g_free(job);
     level_job = NULL;
     if (again)
@@ -138,45 +151,86 @@ static void level_finish(LevelJob *job, gaudit_run_status status)
     g_object_unref(app);
 }
 
-static void on_level_done(gaudit_run_status status, const GauditRunResult *result,
-                          gpointer user_data)
+/* A result is already in place (on_session_result); only say why nothing
+ * came. */
+static void say_failed(LevelJob *job, gsize index, gaudit_run_status status, const GauditRunResult *result)
+{
+    if (status != GAUDIT_RUN_OK || result == NULL)
+        gaudit_window_task_failed(job->view, index, status == GAUDIT_RUN_OK ? GAUDIT_RUN_FAILED : status);
+}
+
+static void on_user_done(gaudit_run_status status, const GauditRunResult *result, gpointer user_data)
+{
+    LevelRun *r = user_data;
+    LevelJob *job = r->job;
+    say_failed(job, r->index, status, result);
+    g_free(r);
+    job->pending--;
+    level_maybe_finish(job);
+}
+
+static void on_admin_done(gaudit_run_status status, const GauditRunResult *result, gpointer user_data)
 {
     LevelJob *job = user_data;
-    /* A result is already in place (on_session_result); only say why
-     * nothing came. */
-    if (status != GAUDIT_RUN_OK || result == NULL)
-        gaudit_window_task_failed(job->view, job->current,
-                                  status == GAUDIT_RUN_OK ? GAUDIT_RUN_FAILED : status);
+    say_failed(job, job->current, status, result);
+    job->admin_busy = FALSE;
     if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED) {
-        level_finish(job, status);
+        job->stopped = status;  /* the rest stay waiting, said in level_maybe_finish */
+        level_maybe_finish(job);
         return;
     }
     level_next(job);
 }
 
-static void level_next(LevelJob *job)
+/* Starts index's run; FALSE when it is not started (kept from before, or
+ * its plugin already at work), and then it is done here. */
+static gboolean level_start(LevelJob *job, gsize index, GauditRunDoneFn done, gpointer data)
 {
-    if (job->pos >= job->order->len) {
-        level_finish(job, GAUDIT_RUN_OK);
-        return;
-    }
-    job->current = g_array_index(job->order, gsize, job->pos++);
-    gaudit_window_task_running(job->view, job->current);
-    /* A level picked again: its collection kept from before makes the report
-     * again (on_cache_changed puts it on Home), without collecting. */
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    if (job->reuse && job->current < n_tasks
-        && gaudit_cache_select(&tasks[job->current], job_command(job, job->current))) {
-        gaudit_cache_changed(&tasks[job->current]);
-        level_next(job);
-        return;
+    /* A level picked again: its collection kept from before makes the report
+     * again (on_cache_changed puts it on Home), without collecting. */
+    if (job->reuse && index < n_tasks && gaudit_cache_select(&tasks[index], job_command(job, index))) {
+        gaudit_cache_changed(&tasks[index]);
+        return FALSE;
     }
-    if (!gaudit_session_run(job_command(job, job->current), NULL, on_level_done, job)) {
-        /* The same plugin is already at work (e.g. from its page 2). */
-        gaudit_window_task_failed(job->view, job->current, GAUDIT_RUN_OK);
-        level_next(job);
+    /* With the plugin's parameters at the level of its full run (John,
+     * 2026-11-29: one collection for Home and the plugin's page). */
+    g_auto(GStrv) args = index < n_tasks ? gaudit_task_level_args(&tasks[index], job_command(job, index)) : NULL;
+    if (!gaudit_session_run_args(job_command(job, index), (const char *const *)args, NULL, done, data)) {
+        /* The same plugin is already at work (e.g. from its own page). */
+        gaudit_window_task_failed(job->view, index, GAUDIT_RUN_OK);
+        return FALSE;
     }
+    return TRUE;
+}
+
+/* What a check is called on Home, for those waiting behind it. */
+static const char *job_title(gsize index)
+{
+    if (index == GAUDIT_WINDOW_SELF)
+        return _("The program's self-check");
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    return index < n_tasks ? _(tasks[index].title) : "";
+}
+
+/* The next of those that need the password; those after it wait behind it
+ * (John, 2026-11-29: no spinner until their own turn). */
+static void level_next(LevelJob *job)
+{
+    while (job->pos < job->admins->len) {
+        job->current = g_array_index(job->admins, gsize, job->pos++);
+        gaudit_window_task_queued(job->view, job->current, NULL);
+        if (level_start(job, job->current, on_admin_done, job)) {
+            job->admin_busy = TRUE;
+            for (guint p = job->pos; p < job->admins->len; p++)
+                gaudit_window_task_queued(job->view, g_array_index(job->admins, gsize, p),
+                                          job_title(job->current));
+            return;
+        }
+    }
+    level_maybe_finish(job);
 }
 
 /* The checks of the level chosen, when the app opens, on Reload and when a
@@ -191,9 +245,11 @@ static void start_level_job(GauditApp *app, GauditWindow *view, gboolean reuse)
          * finish, so it stops now. */
         level_job->again = TRUE;
         level_job->reuse = reuse;
-        const char *command = job_command(level_job, level_job->current);
-        if (gaudit_session_waiting_for(command))
-            gaudit_session_cancel_for(command);
+        if (level_job->admin_busy) {
+            const char *command = job_command(level_job, level_job->current);
+            if (gaudit_session_waiting_for(command))
+                gaudit_session_cancel_for(command);
+        }
         return;
     }
     guint level = gaudit_window_home_level(view);
@@ -202,24 +258,39 @@ static void start_level_job(GauditApp *app, GauditWindow *view, gboolean reuse)
     job->view = g_object_ref(view);
     job->level = level;
     job->reuse = reuse;
-    job->order = g_array_new(FALSE, FALSE, sizeof(gsize));
+    job->stopped = GAUDIT_RUN_OK;
+    job->admins = g_array_new(FALSE, FALSE, sizeof(gsize));
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    for (int admin = 0; admin <= 1; admin++)
-        for (gsize i = 0; i < n_tasks; i++)
-            if (gaudit_task_home_command(&tasks[i], level) != NULL
-                && gaudit_task_home_needs_admin(&tasks[i], level) == (gboolean)admin)
-                g_array_append_val(job->order, i);
+    g_autoptr(GArray) users = g_array_new(FALSE, FALSE, sizeof(gsize));
+    for (gsize i = 0; i < n_tasks; i++)
+        if (gaudit_task_home_command(&tasks[i], level) != NULL)
+            g_array_append_val(gaudit_task_home_needs_admin(&tasks[i], level) ? job->admins : users, i);
     if (level >= GAUDIT_LEVEL_THOROUGH && !(reuse && app->self_done)) {
         /* gAudit checking itself, last: it needs the password. */
         gsize self_index = GAUDIT_WINDOW_SELF;
-        g_array_append_val(job->order, self_index);
+        g_array_append_val(job->admins, self_index);
     }
     level_job = job;
-    /* Every task waiting its turn has its spinner from the start, and loses
-     * it only when its own run is done. */
-    for (guint p = 0; p < job->order->len; p++)
-        gaudit_window_task_running(view, g_array_index(job->order, gsize, p));
+    /* Every task has its spinner from the start, and loses it only when
+     * its own run is done. */
+    for (guint p = 0; p < users->len; p++)
+        gaudit_window_task_running(view, g_array_index(users, gsize, p));
+    for (guint p = 0; p < job->admins->len; p++)
+        gaudit_window_task_running(view, g_array_index(job->admins, gsize, p));
+    /* Held until every user run has been started, so none finishing at once
+     * ends the job early. */
+    job->pending = 1;
+    for (guint p = 0; p < users->len; p++) {
+        LevelRun *r = g_new0(LevelRun, 1);
+        r->job = job;
+        r->index = g_array_index(users, gsize, p);
+        if (level_start(job, r->index, on_user_done, r))
+            job->pending++;
+        else
+            g_free(r);
+    }
+    job->pending--;
     level_next(job);
 }
 

@@ -133,5 +133,11 @@
          something must be done. The GNOME icon library's
          questionmark-symbolic, Jakub Steiner, CC0, under its own name. -->
     <file preprocess="xml-stripblanks" alias="gaudit-questionmark-symbolic.svg">icons/scalable/actions/gaudit-questionmark-symbolic.svg</file>
+    <!-- A Home row waiting its turn behind another check that needs
+         administrator rights: the question mark's outline with an
+         exclamation mark, drawn after the GNOME icon library's
+         questionmark-symbolic, Jakub Steiner, CC0; changed by John Erling
+         Blad. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-exclamationmark-symbolic.svg">icons/scalable/actions/gaudit-exclamationmark-symbolic.svg</file>
   </gresource>
 </gresources>

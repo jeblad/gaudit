@@ -22,10 +22,67 @@ typedef struct {
     guint waiting_id;       /* hears when its run waits for administrator rights */
 } RunJob;
 
+/* For a plugin with parameters of its own (John, 2026-11-29), the page
+ * is the shield at the top, then two sections a level above the groups:
+ * Parameters, then Report. child is what the Report section shows now;
+ * NULL with busy, a spinner: the report is being made. */
+static void set_child(AdwStatusPage *status, GtkWidget *child, gboolean busy)
+{
+    if (status == NULL)
+        return;
+    GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
+    if (top == NULL) {
+        adw_status_page_set_child(status, child);
+        return;
+    }
+    GtkWidget *parent = gtk_widget_get_parent(top);
+    if (parent != NULL)
+        gtk_box_remove(GTK_BOX(parent), top);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
+    gtk_box_append(GTK_BOX(box), top);
+    GtkWidget *title = gaudit_section_title_new(_("Report"));
+    gtk_widget_set_margin_top(title, 12);
+    gtk_box_append(GTK_BOX(box), title);
+    if (child == NULL && busy) {
+        GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+        gtk_widget_set_halign(row, GTK_ALIGN_CENTER);
+#if ADW_CHECK_VERSION(1, 6, 0)
+        GtkWidget *spinner = adw_spinner_new();
+#else
+        GtkWidget *spinner = gtk_spinner_new();
+        gtk_spinner_start(GTK_SPINNER(spinner));
+#endif
+        gtk_widget_set_size_request(spinner, 32, 32);
+        gtk_box_append(GTK_BOX(row), spinner);
+        GtkWidget *label = gtk_label_new(_("Making the report…"));
+        gtk_widget_add_css_class(label, "dim-label");
+        gtk_box_append(GTK_BOX(row), label);
+        child = row;
+    }
+    if (child != NULL)
+        gtk_box_append(GTK_BOX(box), child);
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_child(ADW_CLAMP(clamp), box);
+    adw_status_page_set_child(status, clamp);
+}
+
+/* A report page of task's: with its parameters on it, when it takes some. */
+static void with_parameters(AdwStatusPage *status, const GauditTaskInfo *task)
+{
+    if (!gaudit_task_has_parameters(task))
+        return;
+    GtkWidget *top = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
+    gtk_box_append(GTK_BOX(top), gaudit_section_title_new(_("Parameters")));
+    gtk_box_append(GTK_BOX(top), gaudit_task_params_new(task));
+    g_object_set_data_full(G_OBJECT(status), "gaudit-top", g_object_ref_sink(top), g_object_unref);
+    set_child(status, NULL, TRUE);
+}
+
 static void show(RunJob *job, const char *icon, const char *title, const char *description)
 {
     if (job->status == NULL)
         return;
+    set_child(job->status, NULL, FALSE);  /* done: no spinner */
     adw_status_page_set_paintable(job->status, NULL);
     adw_status_page_set_icon_name(job->status, icon);
     adw_status_page_set_title(job->status, title);
@@ -208,7 +265,7 @@ static void on_run_done(gaudit_run_status status, const GauditRunResult *result,
         job->tick_id = 0;
     }
     if (job->status != NULL && job->ask != NULL)
-        adw_status_page_set_child(job->status, NULL);
+        set_child(job->status, NULL, TRUE);
     if (status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_COLLECTION) {
         /* The plugin's rule script makes the report from what was collected. */
         if (job->status != NULL) {
@@ -250,7 +307,7 @@ static void on_keep_going(GtkButton *button, gpointer user_data)
     RunJob *job = user_data;
     job->next_ask = g_get_monotonic_time() + ASK_AFTER_US;
     if (job->status != NULL) {
-        adw_status_page_set_child(job->status, NULL);
+        set_child(job->status, NULL, TRUE);
         adw_status_page_set_title(job->status, _(job->task->run_running));  /* searching again */
     }
 }
@@ -298,7 +355,7 @@ static gboolean on_tick(gpointer user_data)
         g_signal_connect(stop, "clicked", G_CALLBACK(on_stop), job);
         gtk_box_append(GTK_BOX(box), stop);
         gtk_box_append(GTK_BOX(box), go);
-        adw_status_page_set_child(job->status, box);
+        set_child(job->status, box, TRUE);
         job->ask = box;
         g_object_add_weak_pointer(G_OBJECT(box), (gpointer *)&job->ask);
     }
@@ -336,7 +393,7 @@ static void on_other_done(gaudit_run_status status, const GauditRunResult *resul
         job_free(job);  /* the page is gone: nobody asked for it any more */
         return;
     }
-    adw_status_page_set_child(job->status, NULL);
+    set_child(job->status, NULL, TRUE);
     start_or_ask(job);
 }
 
@@ -400,7 +457,7 @@ static void start_or_ask(RunJob *job)
         g_signal_connect(wait, "clicked", G_CALLBACK(on_wait_clicked), job);
         gtk_box_append(GTK_BOX(box), wait);
         gtk_box_append(GTK_BOX(box), restart);
-        adw_status_page_set_child(job->status, box);
+        set_child(job->status, box, TRUE);
     }
     gaudit_session_attach(job->command, NULL, on_other_done, job);
 }
@@ -415,10 +472,8 @@ AdwNavigationPage *gaudit_cached_report_page_new(const GauditTaskInfo *task)
     gaudit_status_page_top(status);
     adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _("Writing the report…"));
-    /* A level's collection gives the report; Run on Parameters the full one. */
-    AdwNavigationPage *page = gaudit_page_wrap(GTK_WIDGET(status),
-                                               gaudit_cache_full(task) ? _("Full Report") : _("Report"),
-                                               "report");
+    with_parameters(status, task);
+    AdwNavigationPage *page = gaudit_page_wrap(GTK_WIDGET(status), _("Report"), "report");
     RunJob *job = g_new0(RunJob, 1);
     job->status = status;
     job->task = task;
@@ -449,6 +504,7 @@ static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, c
      * which also left the status page's picture smaller (John, 2026-11-28). */
     adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _(task->run_running));
+    with_parameters(status, task);
     AdwNavigationPage *page = gaudit_page_wrap(GTK_WIDGET(status), _("Report"), "run");
 
     RunJob *job = g_new0(RunJob, 1);
@@ -486,7 +542,17 @@ AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guin
             return page;
     }
     /* Under way (Home's, at this level): follow it; otherwise a new one. */
-    return gaudit_run_page_new_with(task, command, NULL, FALSE);
+    g_auto(GStrv) args = gaudit_task_level_args(task, command);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
+}
+
+AdwNavigationPage *gaudit_level_report_page_fresh(const GauditTaskInfo *task, guint level)
+{
+    const char *command = level_command(task, level);
+    if (command == NULL)
+        return NULL;
+    g_auto(GStrv) args = gaudit_task_level_args(task, command);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
 }
 
 AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task)
@@ -499,11 +565,10 @@ AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task)
 
 AdwNavigationPage *gaudit_run_page_again(const GauditTaskInfo *task)
 {
+    /* The same command again, with the parameters as they are now. */
     const char *command = gaudit_cache_command(task);
-    if (command == NULL || gaudit_cache_full(task))
-        return gaudit_run_page_new_with(task, command != NULL ? command : task->run_command,
-                                        command != NULL ? gaudit_cache_args(task) : NULL,
-                                        command == NULL);
-    /* Home's collection: the same again, simplified. */
-    return gaudit_run_page_new_with(task, command, NULL, FALSE);
+    if (command == NULL)
+        command = task->run_command;
+    g_auto(GStrv) args = gaudit_task_level_args(task, command);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
 }

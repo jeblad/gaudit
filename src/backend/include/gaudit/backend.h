@@ -20,24 +20,6 @@ typedef enum {
     GAUDIT_BACKEND_MISSING_DEPENDENCY,  /* software needed for the check is not installed */
 } gaudit_backend_status;
 
-/* Flatpak status from local data only. */
-typedef struct {
-    unsigned apps;        /* installed apps */
-    unsigned eol_apps;    /* apps that are, or use a runtime that is, end-of-life */
-    unsigned eol_unused;  /* unused end-of-life refs that can be removed */
-    unsigned eol_pinned;  /* end-of-life runtimes no app uses, kept (pinned) */
-} gaudit_flatpak_state;
-
-/* Snap status from snapd's local API. */
-typedef struct {
-    int running;            /* snapd answered */
-    unsigned snaps;
-    unsigned devmode;       /* developer mode: sandbox violations only logged */
-    unsigned classic;       /* classic confinement: no sandbox, by design */
-    unsigned held;          /* held back from refreshes by the user */
-    long long last_refresh; /* seconds since epoch, 0 if unknown */
-    long long refresh_hold; /* refreshes held system-wide until then, 0 if not */
-} gaudit_snap_state;
 
 /* Package systems gAudit can recognise on disk (not necessarily check). */
 typedef enum {
@@ -188,14 +170,6 @@ typedef struct gaudit_pkg_backend {
      * each, sorted into groups. NULL where the backend cannot list them. */
     gaudit_backend_status (*sourceless_packages)(gaudit_sourceless_fn fn, void *ctx);
 
-    /* Flatpak, if in use. UNAVAILABLE: Flatpak is not installed.
-     * NOT_IMPLEMENTED: built without the collector. MISSING_DEPENDENCY:
-     * the library is missing; capability "libflatpak" names the package. */
-    gaudit_backend_status (*flatpak_state)(gaudit_flatpak_state *out);
-
-    /* Snap, if in use; statuses as for flatpak_state. Capability
-     * "libjson-glib" names the package when the library is missing. */
-    gaudit_backend_status (*snap_state)(gaudit_snap_state *out);
 
     /* Where security updates come from: counts of official and mirror
      * origins; the first mirror host is copied to host. NULL when the

@@ -1,15 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* gaudit-orchestrator: runs as the user, started by the GUI for each status
- * refresh. It runs the Home status probes (which start their own
- * collectors) and writes one line per result on stdout as soon as it is
- * known, so the GUI can fill in each row on its own.
- *
- * Each probe task runs in its own child process, side by side: a slow task
- * does not hold up the others, and the probe code needs no thread safety.
- * A child writes all its lines with one write() of at most PIPE_BUF bytes,
- * which the kernel keeps whole, so lines from different children never
- * mix. A child still running at the deadline is killed and its rows stay
- * unknown in the GUI.
+/* gaudit-orchestrator: runs as the user, started by the GUI for each
+ * collection, report, fix and session; one mode per run (Home's own
+ * probes are gone, 2026-11-29: every row on Home comes from a plugin's
+ * report).
  *
  *   gaudit-orchestrator session
  *
@@ -30,7 +23,6 @@
 #include "config.h"
 
 #include "gaudit/backend.h"
-#include "gaudit/probe.h"
 #include "gaudit/run.h"
 #include "gaudit/sourceless.h"
 
@@ -43,6 +35,7 @@
 #include "snap-mode.h"
 #include "p2p-mode.h"
 #include "antivirus-mode.h"
+#include "backup-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -61,34 +54,6 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
-
-/* Below the GUI's own timeout (60 s), so the GUI sees an orderly end. */
-#define DEADLINE_MS 50000
-#define POLL_MS     20
-
-static int run_task(int task, const gaudit_pkg_backend *pkg, const gaudit_pkg_backend *expected,
-                    int64_t now)
-{
-    gaudit_probe_result results[GAUDIT_PROBE_COUNT];
-    gaudit_probe_init(results);
-    gaudit_probe_run_task(task, pkg, expected, now, results);
-
-    char buf[PIPE_BUF];
-    size_t used = 0;
-    unsigned kinds = gaudit_probe_task_kinds(task);
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++) {
-        if (!(kinds & (1u << k)))
-            continue;
-        if (gaudit_probe_format(&results[k], buf + used, sizeof buf - used) != 0)
-            return 1;
-        used += strlen(buf + used);
-    }
-    ssize_t n;
-    do
-        n = write(STDOUT_FILENO, buf, used);
-    while (n < 0 && errno == EINTR);
-    return n == (ssize_t)used ? 0 : 1;
-}
 
 static long elapsed_ms(const struct timespec *start)
 {
@@ -166,6 +131,9 @@ static const struct {
     /* Antivirus's (common/apt-ops.h of Updates). */
     { "run freshclam-enable",    "freshclam-enable\n",     5 * 60 * 1000L },
     { "run install-clamtk",      "install-clamtk\n",       50 * 60 * 1000L },
+    { "run install-clamav-daemon", "install-clamav-daemon\n", 50 * 60 * 1000L },
+    { "run clamd-enable",        "clamd-enable\n",         5 * 60 * 1000L },
+    { "run install-borgbackup",  "install-borgbackup\n",   50 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -176,14 +144,16 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
        RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
-       RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK, RUN_KINDS };
+       RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK,
+       RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
 static int is_exec_kind(int kind)
 {
     return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT
-           || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK;
+           || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK
+           || kind == RUN_INSTALL_CLAMD || kind == RUN_CLAMD_ENABLE || kind == RUN_INSTALL_BORG;
 }
 
 /* The runs whose request carries arguments after its words. */
@@ -873,66 +843,6 @@ static int list_packages(void)
     return fflush(stdout) == 0 ? 0 : 1;
 }
 
-/* --- Home status ------------------------------------------------------------ */
-
-static int status_refresh(void)
-{
-    /* Decided once, before the children start, so they all agree. */
-    const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
-    const gaudit_pkg_backend *expected = gaudit_pkg_backend_expected();
-    int64_t now = (int64_t)time(NULL);
-
-    pid_t self = getpid();
-    pid_t pids[GAUDIT_PROBE_TASK_COUNT];
-    int running = 0, failed = 0;
-    for (int t = 0; t < GAUDIT_PROBE_TASK_COUNT; t++) {
-        pids[t] = fork();
-        if (pids[t] == 0) {
-            /* Die with the orchestrator, so a killed refresh leaves no
-             * task holding the GUI's pipe open. */
-            if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || getppid() != self)
-                _exit(1);
-            _exit(run_task(t, pkg, expected, now));
-        }
-        if (pids[t] < 0)
-            failed = 1;
-        else
-            running++;
-    }
-
-    struct timespec start;
-    clock_gettime(CLOCK_MONOTONIC, &start);
-    while (running > 0) {
-        int status;
-        pid_t pid = waitpid(-1, &status, WNOHANG);
-        if (pid < 0 && errno == EINTR)
-            continue;
-        if (pid < 0)
-            break;
-        if (pid > 0) {
-            running--;
-            if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
-                failed = 1;
-            for (int t = 0; t < GAUDIT_PROBE_TASK_COUNT; t++)
-                if (pids[t] == pid)
-                    pids[t] = -1;
-            continue;
-        }
-        if (elapsed_ms(&start) >= DEADLINE_MS) {
-            for (int t = 0; t < GAUDIT_PROBE_TASK_COUNT; t++)
-                if (pids[t] > 0)
-                    kill(pids[t], SIGKILL);
-            failed = 1;
-            while (running > 0 && (waitpid(-1, NULL, 0) > 0 || errno == EINTR))
-                running--;
-            break;
-        }
-        struct timespec pause = { 0, POLL_MS * 1000000L };
-        nanosleep(&pause, NULL);
-    }
-    return failed ? 1 : 0;
-}
-
 int main(int argc, char *argv[])
 {
     /* Dies with the GUI that started it, however the GUI ends (window
@@ -941,6 +851,19 @@ int main(int argc, char *argv[])
     pid_t parent = getppid();
     if (prctl(PR_SET_PDEATHSIG, SIGTERM) != 0 || getppid() != parent || parent == 1)
         return 1;
+#if GAUDIT_DEVELOPER_BUILD
+    /* Developer builds only: see the pages for missing software, in every
+     * mode (John, 2026-11-23: also the plugins' collections). It comes
+     * first, and is taken away before the mode is looked at. */
+    static const char pretend[] = "--pretend-missing=";
+    if (argc >= 2 && strncmp(argv[1], pretend, sizeof pretend - 1) == 0) {
+        if (gaudit_capability_pretend_missing(argv[1] + sizeof pretend - 1) != 0)
+            return 2;
+        argv[1] = argv[0];
+        argv++;
+        argc--;
+    }
+#endif
     /* The session starts pkexec, which is setuid: no_new_privs, and so a
      * seccomp filter, would keep it from ever becoming root. Every other
      * mode is confined, and what it starts inherits the filter. */
@@ -955,8 +878,6 @@ int main(int argc, char *argv[])
                           && (strcmp(argv[2], "plain") == 0 || strcmp(argv[2], "names") == 0)));
     if (gaudit_sandbox_restrict_net(network) != 0)
         return 1;
-    if (argc == 1)
-        return status_refresh();
     if (argc == 3 && strcmp(argv[1], "report") == 0)
         return gaudit_orchestrator_report(argv[2]);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "fix") == 0)
@@ -974,6 +895,8 @@ int main(int argc, char *argv[])
         return gaudit_p2p_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "antivirus") == 0)
         return gaudit_antivirus_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "backup") == 0)
+        return gaudit_backup_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
@@ -986,15 +909,6 @@ int main(int argc, char *argv[])
         return gaudit_updates_latest(argv[3]);
     if (argc == 5 && strcmp(argv[1], "updates") == 0 && strcmp(argv[2], "download") == 0)
         return gaudit_updates_download(argv[3], argv[4]);
-#if GAUDIT_DEVELOPER_BUILD
-    /* Developer builds only: see the pages for missing software. */
-    static const char pretend[] = "--pretend-missing=";
-    if (argc == 2 && strncmp(argv[1], pretend, sizeof pretend - 1) == 0) {
-        if (gaudit_capability_pretend_missing(argv[1] + sizeof pretend - 1) != 0)
-            return 2;
-        return status_refresh();
-    }
-#endif
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

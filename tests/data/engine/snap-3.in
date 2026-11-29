@@ -1,0 +1,8 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (sn-state (status "ok"))
+  (sn-app (name "calc") (title "Calculator") (type "app") (publisher "Canonical") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))
+  (sn-app (name "paint") (title "Paint") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 1) (base "core22") (inhibit 0))
+  (sn-refresh (known 1) (age 3600) (hold 0))
+  (sn-end (snaps 2) (more 0))))

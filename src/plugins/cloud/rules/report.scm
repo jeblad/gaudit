@@ -226,8 +226,7 @@
                  (loop (cdr fs) (cons sv seen) out)
                  (loop (cdr fs) (cons sv seen) (cons (car fs) out))))))))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+
 
 ;; --- Files outside the encrypted folder ---------------------------------------
 
@@ -400,6 +399,24 @@
         (else 'secret-unclear)))
 
 (define (secret-rows items)
+  (let* ((all (keep (lambda (i) (and (eq? (car i) 'cloud-secret) (secret-verdict i))) items))
+         (count (lambda (fix) (length (keep (lambda (f) (eq? (secret-fix f) fix)) all))))
+         ;; Home says how many of each (John, 2026-11-29), the same words on
+         ;; every row of a kind, said once.
+         (short (lambda (f)
+                  (let ((fix (secret-fix f)))
+                    (cond ((eq? fix 'secret-readable)
+                           (msgn (N_ "{n} secret in a cloud folder the provider can read"
+                                     "{n} secrets in cloud folders the provider can read")
+                                 (count fix) (list 'n (count fix))))
+                          ((eq? fix 'secret-unclear)
+                           (msgn (N_ "{n} secret in a cloud folder where it is unclear who can read it"
+                                     "{n} secrets in cloud folders where it is unclear who can read them")
+                                 (count fix) (list 'n (count fix))))
+                          (else
+                           (msgn (N_ "{n} password file could go on the private disk"
+                                     "{n} password files could go on the private disk")
+                                 (count fix) (list 'n (count fix)))))))))
   (let loop ((ns (numbered items)) (out '()))
     (if (null? ns)
         (reverse out)
@@ -409,9 +426,10 @@
                     (cons (list 'row (list 'verdict (secret-verdict f))
                                 (list 'title (secret-title f))
                                 (list 'subtitle (secret-subtitle f))
-                                (list 'fix (secret-fix f) (list 'item n)))
+                                (list 'fix (secret-fix f) (list 'item n))
+                                (list 'short (short f)))
                           out))
-              (loop (cdr ns) out))))))
+              (loop (cdr ns) out)))))))
 
 (define (names-for items remote)
   (cond ((null? items) #f)
@@ -529,46 +547,7 @@
                                              n (list 'n n)))))
                      (list 'description
                            (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. Best is when it is encrypted before it leaves, so the provider cannot read it, under a law that protects privacy, with a program whose source code is open and that the system keeps up to date.")))))
-         ;; Home: each warning, as a summary of why; recommendations stay
-         ;; off Home.
-         (map (lambda (u)
-                (home 'warning
-                      (msg (G_ "{path} is not mounted") (list 'path (field u 'path)))
-                      (msg (G_ "What is put there now stays on this computer, unencrypted"))))
-              unmounted)
-         (map (lambda (r)
-                (home 'warning (cadr (assq 'title (cdr r)))
-                      (msg (G_ "The provider can read them"))))
-              plain-warned)
-         (if (> (length readable) 0)
-             (list (home 'warning
-                         (msgn (N_ "{n} secret in a cloud folder the provider can read"
-                                   "{n} secrets in cloud folders the provider can read")
-                               (length readable) (list 'n (length readable)))
-                         (msg (G_ "Move them out, or to the private disk"))))
-             '())
-         (if (> (length unclear) 0)
-             (list (home 'warning
-                         (msgn (N_ "{n} secret in a cloud folder where it is unclear who can read it"
-                                   "{n} secrets in cloud folders where it is unclear who can read them")
-                               (length unclear) (list 'n (length unclear)))
-                         (msg (G_ "Find out whether the folder is encrypted before it leaves"))))
-             '())
-         (if (> nw 0)
-             (map (lambda (f)
-                    (home 'warning (title-of f)
-                          (if (eq? (list-ref (client-of (field f 'client)) 5) 'local)
-                              (msg (G_ "The provider can read what is sent there"))
-                              (msg (G_ "Where its login is made, and who keeps it, is not documented")))))
-                  warned)
-             (if (> (+ (length unmounted) (length plain-warned) ns) 0)
-                 '()
-                 (list (home 'ok
-                         (if (= n 0)
-                             (msg (G_ "No cloud services found"))
-                             (msgn (N_ "{n} cloud service found" "{n} cloud services found")
-                                   n (list 'n n)))
-                         (msg (G_ "Nothing needs attention"))))))
+         ;; Home has a row per group (John, 2026-11-29), made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules
          ;; (John, 2026-11-20).
@@ -576,7 +555,9 @@
                      (list 'more "Cloud-Services")))
          (if (> n 0)
              (cons (list 'section (list 'title (msg (G_ "Cloud Services on This Computer")))
-                         (list 'description (msg (G_ "Programs that keep a copy of your files in a cloud service, and what is known about each."))))
+                         (list 'description (msg (G_ "Programs that keep a copy of your files in a cloud service, and what is known about each.")))
+                         (list 'summary (msgn (N_ "{n} cloud service found" "{n} cloud services found")
+                                              n (list 'n n))))
                    (map row-of found))
              '())
 ;; Mounted at each login: each unit, and whether it is in place, and each

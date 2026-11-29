@@ -5,7 +5,9 @@
 
 #include "antivirus.h"
 #include "apt-ops.h"
+#include "av-scan.h"
 #include "gaudit-category.h"
+#include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
@@ -14,11 +16,12 @@
 #include <string.h>
 
 #define P_(s) g_dgettext(GAUDIT_ANTIVIRUS_DOMAIN, s)
+#define PN_(one, many, n) g_dngettext(GAUDIT_ANTIVIRUS_DOMAIN, one, many, n)
 
 gboolean gaudit_antivirus_line(const char *line, gboolean *last)
 {
     *last = gaudit_av_parse_end(line, NULL) == 0;
-    return *last || gaudit_av_parse_clamav(line, NULL) == 0;
+    return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -59,13 +62,20 @@ static gboolean av_step(AvStep *a, const char *op)
     if (strcmp(op, "freshclam-enable") == 0) {
         a->explain[n++] = P_("enable --now switches freshclam's service on now, and at every start. It "
                              "looks for new signatures every hour.");
+    } else if (strcmp(op, "clamd-enable") == 0) {
+        a->explain[n++] = P_("enable --now switches ClamAV's service on now, and at every start.");
+    } else if (strcmp(op, "install-clamav-daemon") == 0) {
+        a->explain[n++] = P_("clamav-daemon: ClamAV's service. Its package switches it on by itself, now and at "
+                             "every start.");
+        a->explain[n++] = P_("install installs it from your software sources, with what it needs.");
+        a->explain[n++] = P_("-y answers yes on your behalf, so it does not stop to ask.");
     } else {
         a->explain[n++] = P_("ClamTk: a program to scan files and folders, and to set up scheduled scans, "
                              "without commands.");
         a->explain[n++] = P_("install installs it from your software sources, with what it needs.");
         a->explain[n++] = P_("-y answers yes on your behalf, so it does not stop to ask.");
     }
-    a->explain[n++] = P_("sudo runs it with administrator rights. From this page, the switch beside the title "
+    a->explain[n++] = P_("sudo runs it with administrator rights. From this page, the switch in the header bar "
                          "asks for the password.");
     a->explain[n] = NULL;
     a->step = (GauditFixStep){ a->shown, (const char *const *)a->run, a->explain, NULL };
@@ -126,10 +136,418 @@ static AdwNavigationPage *scan_page(const gaudit_av_clamav *c)
         NULL, NULL, NULL, NULL);
 }
 
+/* ClamAV's service not running (John, 2026-11-23): a recommendation to
+ * start it, installed first when it is not there. */
+static AdwNavigationPage *daemon_page(const gaudit_av_clamav *c)
+{
+    AvStep st = { 0 };
+    const char *op = c->daemon == 0 ? "install-clamav-daemon" : "clamd-enable";
+    const char *problem = c->daemon == 0 ? P_("ClamAV's service is not installed, so nothing of ClamAV runs all the time.")
+                                         : P_("ClamAV's service is installed, but does not start with the computer.");
+    const char *how =
+        P_("ClamAV's service keeps the virus signatures in memory, so a scan does not have to load them first, and "
+           "programs can ask it to scan: the program's own scan with ClamAV's service, and scanning files as they "
+           "are opened. It holds about 1 GB of memory all the time. Afterwards, the program looks again.");
+    const char *note = P_("This is a recommendation: on a computer with little memory, scans with clamscan on a "
+                          "schedule are a choice too.");
+    if (av_step(&st, op))
+        return gaudit_fix_page_new_steps(P_("Start ClamAV's Service"), problem, how, &st.step, 1, note, recollect,
+                                         NULL, NULL);
+    return gaudit_fix_page_new(P_("Start ClamAV's Service"), problem, how, NULL, note, NULL, NULL, NULL, NULL);
+}
+
+/* --- The program's own scan (John, 2026-11-23) -------------------------------
+ *
+ * ClamTk is no longer kept up and ClamUI is being left by its developer, so
+ * the program sets up the one scan that matters itself, not a front end
+ * for ClamAV: the home folder, by one of two methods (clamscan, the
+ * default, or ClamAV's service), on one of a few profiles, in dropdowns,
+ * how often with Never first; Apply to the right, in the accent colour;
+ * Undo, to the far left, puts back what the page opened with. The timer
+ * is written by the orchestrator as the user, no password; ClamAV's
+ * service, when the method needs it and it does not start, is installed or
+ * switched on first through the helper and the switch. Then the collection
+ * runs again. */
+
+#define CHOICE_NEVER 0
+
+typedef struct {
+    int refs;
+    int open, now;          /* the profile when the page opened, and in place now; -1 none */
+    int open_m, now_m;      /* the method likewise */
+    gboolean open_on, on;   /* whether timers.target wants it, then and now */
+    int daemon;             /* ClamAV's service: 0 not installed, 1 off, 2 starts with the computer */
+    int target, target_m;
+    gboolean undoing, did_apply;
+    char result[16];
+    GtkWidget *box, *last, *undo, *act, *combo, *method, *timer;  /* weak */
+} ScanUi;
+
+static void scan_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void scan_unref(gpointer p)
+{
+    ScanUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->box, &u->last, &u->undo, &u->act, &u->combo, &u->method, &u->timer };
+    for (size_t i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_free(u);
+}
+
+static void scan_say(ScanUi *u, const char *text)
+{
+    if (u->box == NULL || u->last == NULL)
+        return;
+    GtkWidget *l = gtk_label_new(text);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_insert_child_after(GTK_BOX(u->box), l, u->last);
+    g_object_remove_weak_pointer(G_OBJECT(u->last), (gpointer *)&u->last);
+    scan_weak(&u->last, l);
+}
+
+static int scan_chosen(ScanUi *u)
+{
+    guint i = u->combo != NULL ? adw_combo_row_get_selected(ADW_COMBO_ROW(u->combo)) : CHOICE_NEVER;
+    return i == CHOICE_NEVER || i == GTK_INVALID_LIST_POSITION ? -1 : (int)i - 1;
+}
+
+static int method_chosen(ScanUi *u)
+{
+    guint i = u->method != NULL ? adw_combo_row_get_selected(ADW_COMBO_ROW(u->method)) : 0;
+    return i < GAUDIT_AV_METHOD_N ? (int)i : GAUDIT_AV_METHOD_CLAMSCAN;
+}
+
+static gboolean scan_changes(ScanUi *u)
+{
+    int p = scan_chosen(u);
+    /* Also a timer there but switched off: Never removes it, its own
+     * profile switches it on again (John, 2026-11-23). */
+    return u->now != p || (p >= 0 && u->now_m != method_chosen(u)) || (u->now >= 0 && !u->on);
+}
+
+static void scan_buttons(ScanUi *u, gboolean busy)
+{
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, !busy && scan_changes(u));
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, !busy && u->did_apply);
+    if (u->combo != NULL)
+        gtk_widget_set_sensitive(u->combo, !busy);
+    if (u->method != NULL)
+        gtk_widget_set_sensitive(u->method, !busy && scan_chosen(u) >= 0);
+}
+
+static void scan_show_timer(ScanUi *u)
+{
+    if (u->timer == NULL)
+        return;
+    int p = scan_chosen(u);
+    char text[1024];
+    if (p < 0)
+        gtk_label_set_text(GTK_LABEL(u->timer),
+                           u->now >= 0 ? P_("Removed: the program's timer and its service, the files listed above. "
+                                            "The last scan's result stays until you remove it.")
+                                       : P_("Nothing is written: there is no timer of the program's to remove."));
+    else if (gaudit_av_scan_timer_text(p, text, sizeof text) != 0)
+        gtk_label_set_text(GTK_LABEL(u->timer), "");
+    else {
+        g_autofree char *both = g_strconcat(gaudit_av_scan_service_text(method_chosen(u)), "\n", text, NULL);
+        gtk_label_set_text(GTK_LABEL(u->timer), both);
+    }
+}
+
+static void on_scan_choice(GObject *combo, GParamSpec *pspec, gpointer data)
+{
+    (void)combo;
+    (void)pspec;
+    ScanUi *u = data;
+    scan_show_timer(u);
+    scan_buttons(u, FALSE);
+}
+
+static const char *scan_result_text(const char *r)
+{
+    if (strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0)
+        return P_("The timer is in place. The first scan runs at the next time set.");
+    if (strcmp(r, "removed") == 0 || strcmp(r, "not-there") == 0)
+        return P_("The timer is removed.");
+    if (strcmp(r, "foreign") == 0)
+        return P_("A file of the same name is there that the program did not write, so nothing was changed.");
+    return P_("It did not go through.");
+}
+
+static void scan_finish(ScanUi *u)
+{
+    u->did_apply = u->now != u->open || u->on != u->open_on || (u->now >= 0 && u->now_m != u->open_m);
+    recollect(NULL);
+    scan_show_timer(u);
+    scan_buttons(u, FALSE);
+    scan_unref(u);
+}
+
+static gboolean on_scan_line(const char *line, gpointer data)
+{
+    ScanUi *u = data;
+    return u->result[0] == '\0' && sscanf(line, "(av-scan-done (result \"%15[a-z-]\"))", u->result) == 1;
+}
+
+static void on_scan_done(gboolean broken, gpointer data)
+{
+    ScanUi *u = data;
+    const char *r = broken || u->result[0] == '\0' ? "error" : u->result;
+    scan_say(u, scan_result_text(r));
+    gboolean good = strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0 || strcmp(r, "removed") == 0
+                    || strcmp(r, "not-there") == 0;
+    if (good) {
+        u->now = u->target;
+        u->now_m = u->target_m;
+        u->on = u->target >= 0;
+    }
+    if (good && u->undoing) {
+        if (u->combo != NULL)
+            adw_combo_row_set_selected(ADW_COMBO_ROW(u->combo), u->open >= 0 ? (guint)u->open + 1 : CHOICE_NEVER);
+        if (u->method != NULL && u->open >= 0)
+            adw_combo_row_set_selected(ADW_COMBO_ROW(u->method), (guint)u->open_m);
+    }
+    scan_finish(u);
+}
+
+static void scan_write(ScanUi *u)
+{
+    u->result[0] = '\0';
+    const char *off[] = { "antivirus", "scan", "off", NULL };
+    const char *on[] = { "antivirus", "scan", gaudit_av_method_id(u->target_m), gaudit_av_scan_id(u->target), NULL };
+    gaudit_orchestrator_start(u->target < 0 ? off : on, 90, FALSE, on_scan_line, on_scan_done, u);
+}
+
+/* ClamAV's service installed or switched on, through the helper. */
+static void on_daemon_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    ScanUi *u = data;
+    if (status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_EXEC && result->exec.status == 0) {
+        u->daemon = 2;
+        scan_say(u, P_("ClamAV's service is installed and starts with the computer."));
+        scan_write(u);
+        return;
+    }
+    scan_say(u, status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED
+                    ? P_("Nothing was changed, since the administrator password was not given.")
+                    : P_("ClamAV's service could not be set up, so the timer was not written."));
+    scan_finish(u);
+}
+
+static void scan_run(ScanUi *u, gboolean undoing)
+{
+    u->undoing = undoing;
+    u->target = undoing ? u->open : scan_chosen(u);
+    u->target_m = undoing ? u->open_m : method_chosen(u);
+    u->refs++;
+    scan_buttons(u, TRUE);
+    /* The service first, when the method needs it and it does not start;
+     * never taken away again here, since other programs may use it. */
+    if (u->target >= 0 && u->target_m == GAUDIT_AV_METHOD_CLAMD && u->daemon != 2) {
+        if (!gaudit_session_elevated())
+            scan_say(u, P_("Waiting for administrator rights to set up ClamAV's service. Use the switch in the header "
+                           "bar; the program then goes on by itself."));
+        const char *cmd = u->daemon == 0 ? "run install-clamav-daemon" : "run clamd-enable";
+        if (!gaudit_session_run(cmd, NULL, on_daemon_done, u)) {
+            scan_say(u, P_("ClamAV's service could not be set up, so the timer was not written."));
+            scan_finish(u);
+        }
+        return;
+    }
+    scan_write(u);
+}
+
+static void on_scan_act(GtkButton *b, gpointer data)
+{
+    (void)b;
+    scan_run(data, FALSE);
+}
+
+static void on_scan_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    scan_run(data, TRUE);
+}
+
+static AdwNavigationPage *own_page(const gaudit_av_clamav *c)
+{
+    /* Its files there, switched on or not: Never removes them. */
+    int open = c->own == 1 || c->own == 2 ? gaudit_av_scan_from_id(c->own_profile) : -1;
+    int open_m = open >= 0 ? gaudit_av_method_from_id(c->own_method) : GAUDIT_AV_METHOD_CLAMSCAN;
+    if (open_m < 0)
+        open_m = GAUDIT_AV_METHOD_CLAMSCAN;
+    const char *problem =
+        c->own == 1 && open_m == GAUDIT_AV_METHOD_CLAMD && c->daemon != 2
+                      ? P_("The program's timer asks ClamAV's service to scan your home folder, but the service does not "
+                           "start with the computer, so the scan cannot run.")
+        : c->own == 1 ? P_("The program's timer scans your home folder for known harmful files.")
+        : c->own == 2 ? P_("The program's timer is there, but nothing starts it, so your home folder is not scanned.")
+        : c->own == 3 ? P_("A timer of the same name is there that the program did not write. The program leaves it "
+                           "alone, and cannot set up its own beside it.")
+                      : P_("Nothing scans your files on a schedule, so ClamAV finds something only when you ask it to.");
+    const char *how =
+        P_("Choose how, and how often. The program then writes a timer of your own that scans your home folder, at "
+           "the lowest priority, and the computer catches up a scan it missed while it was off. With clamscan, all "
+           "of ClamAV's signatures, about 1 GB, are loaded at each scan and let go afterwards, so the computer can be "
+           "slow while it runs, and nothing runs in between. With ClamAV's service, the service holds the same 1 GB "
+           "all the time, and a scan is quicker and lighter; the program installs or switches on the service when it "
+           "does not start with the computer, which takes the administrator password. This is the minimum scan: the "
+           "program sets up this one, not everything ClamAV can do. It only scans and reports what it finds; it "
+           "moves and removes nothing.");
+    const char *note =
+        P_("A large home folder can take an hour or more. With clamscan, folders mounted from a network or a cloud "
+           "service are not scanned; with ClamAV's service, its own settings decide. Undo and Never change only the "
+           "timer: ClamAV's service stays as it is, since other programs may use it. The result of the last scan is "
+           "kept in ~/.local/state/gaudit/clamav-scan.log, and the report shows it. To scan now, once the timer is in "
+           "place, run the command above.");
+    AdwNavigationPage *page =
+        gaudit_fix_page_new(P_("Scan Your Home Folder"), problem, how,
+                            c->own == 1 || c->own == 2 ? "systemctl --user start " GAUDIT_AV_SCAN_SERVICE : NULL,
+                            note, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL || c->own == 3)
+        return page;
+    ScanUi *u = g_new0(ScanUi, 1);
+    u->refs = 1;
+    u->open = open;
+    u->now = open;
+    u->open_m = open_m;
+    u->now_m = open_m;
+    u->open_on = c->own == 1;
+    u->on = u->open_on;
+    u->daemon = c->daemon;
+    scan_weak(&u->box, box);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-antivirus-scan", u, scan_unref);
+
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(list, "boxed-list");
+    const char *choices[] = { P_("Never"), P_("Every day"), P_("About every two days"), P_("Every week"),
+                              P_("About every two weeks"), NULL };
+    GtkStringList *model = gtk_string_list_new(choices);
+    GtkWidget *combo = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(combo), P_("Scan Your Home Folder"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(combo), P_("How often"));
+    adw_combo_row_set_model(ADW_COMBO_ROW(combo), G_LIST_MODEL(model));
+    g_object_unref(model);
+    /* Off: every week suggested. */
+    adw_combo_row_set_selected(ADW_COMBO_ROW(combo), open >= 0 ? (guint)open + 1 : GAUDIT_AV_SCAN_WEEKLY + 1);
+    gtk_list_box_append(GTK_LIST_BOX(list), combo);
+    scan_weak(&u->combo, combo);
+    /* The method, in gaudit_av_scan_method's order; clamscan the default. */
+    const char *methods[] = { P_("With clamscan"), P_("With ClamAV's service"), NULL };
+    GtkStringList *mmodel = gtk_string_list_new(methods);
+    GtkWidget *method = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(method), P_("Method"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(method),
+                                c->daemon == 2 ? P_("ClamAV's service starts with the computer")
+                                : c->daemon == 1 ? P_("ClamAV's service is installed, but does not start with the computer")
+                                                 : P_("ClamAV's service is not installed"));
+    adw_combo_row_set_model(ADW_COMBO_ROW(method), G_LIST_MODEL(mmodel));
+    g_object_unref(mmodel);
+    adw_combo_row_set_selected(ADW_COMBO_ROW(method), (guint)open_m);
+    gtk_list_box_append(GTK_LIST_BOX(list), method);
+    gtk_box_append(GTK_BOX(box), list);
+    scan_weak(&u->method, method);
+
+    /* What is written where, shown before anything is pressed. */
+    g_autofree char *where_text = g_strconcat(P_("Written, as the program's own files:"),
+                                              "\n~/.config/systemd/user/" GAUDIT_AV_SCAN_SERVICE
+                                              "\n~/.config/systemd/user/" GAUDIT_AV_SCAN_TIMER, NULL);
+    GtkWidget *where = gtk_label_new(where_text);
+    gtk_label_set_wrap(GTK_LABEL(where), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(where), 0.0f);
+    gtk_box_append(GTK_BOX(box), where);
+    GtkWidget *timer = gtk_label_new(NULL);
+    gtk_label_set_selectable(GTK_LABEL(timer), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(timer), 0.0f);
+    gtk_label_set_wrap(GTK_LABEL(timer), TRUE);
+    gtk_widget_add_css_class(timer, "monospace");
+    gtk_widget_add_css_class(timer, "card");
+    gtk_widget_set_margin_top(timer, 6);
+    gtk_box_append(GTK_BOX(box), timer);
+    scan_weak(&u->timer, timer);
+
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
+    gtk_widget_set_halign(act, GTK_ALIGN_END);
+    gtk_widget_set_hexpand(act, TRUE);
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_scan_undo), u);
+    g_signal_connect(act, "clicked", G_CALLBACK(on_scan_act), u);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), act);
+    gtk_box_append(GTK_BOX(box), row);
+    scan_weak(&u->undo, undo);
+    scan_weak(&u->act, act);
+    scan_weak(&u->last, row);
+    g_signal_connect(combo, "notify::selected", G_CALLBACK(on_scan_choice), u);
+    g_signal_connect(method, "notify::selected", G_CALLBACK(on_scan_choice), u);
+    scan_show_timer(u);
+    scan_buttons(u, FALSE);
+    return page;
+}
+
+/* What the last scan found: where to see it, never advice to delete. */
+static AdwNavigationPage *found_page(const gaudit_av_clamav *c)
+{
+    g_autofree char *problem = g_strdup_printf(
+        PN_("In its last scan, ClamAV took %u file in your home folder for a known "
+                                             "harmful file.",
+                    "In its last scan, ClamAV took %u files in your home folder for known harmful files.",
+                    c->infected),
+        c->infected);
+    return gaudit_fix_page_new(
+        P_("Files Found in the Last Scan"), problem,
+        P_("The command shows each file and what ClamAV took it for. Look at what each one is before you do anything: "
+           "a file you know, such as one you made yourself, can be a false alarm. One you do not know, downloaded or "
+           "come by mail, is best not opened. The program moves and removes nothing."),
+        "grep FOUND ~/" GAUDIT_AV_SCAN_LOG,
+        c->own == 1 || c->own == 2
+            ? P_("After you have dealt with them, scan again with systemctl --user start gaudit-clamav-scan.service, "
+                 "and the report follows.")
+            : P_("After you have dealt with them, scan again with clamscan --recursive --infected ~ to see that they "
+                 "are gone."),
+        NULL, NULL, NULL, NULL);
+}
+
+/* One file the last scan found, from its av-found line: what it was taken
+ * for, and to look at it before doing anything. */
+static AdwNavigationPage *file_page(const gaudit_av_found *f)
+{
+    g_autofree char *problem =
+        g_strdup_printf(P_("In its last scan, ClamAV took %s for %s, a known harmful file."), f->path, f->signature);
+    return gaudit_fix_page_new(
+        P_("A File Found in the Last Scan"), problem,
+        P_("Look at what the file is before you do anything: a file you know, such as one you made yourself, can be "
+           "a false alarm, and the signature's name often says what ClamAV took it for. One you do not know, "
+           "downloaded or come by mail, is best not opened. The program moves and removes nothing."),
+        "grep FOUND ~/" GAUDIT_AV_SCAN_LOG,
+        P_("The command shows every file the last scan found. After you have dealt with them, the next scan "
+           "shows whether they are gone."),
+        NULL, NULL, NULL, NULL);
+}
+
 AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
         return NULL;
+    if (strcmp(fix_id, "file") == 0) {
+        gaudit_av_found f;
+        return gaudit_av_parse_found(g_ptr_array_index(lines, item), &f) == 0 ? file_page(&f) : NULL;
+    }
     gaudit_av_clamav c;
     if (gaudit_av_parse_clamav(g_ptr_array_index(lines, item), &c) != 0)
         return NULL;
@@ -143,5 +561,11 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
         return gui_page();
     if (strcmp(fix_id, "scan") == 0 && c.installed)
         return scan_page(&c);
+    if (strcmp(fix_id, "daemon") == 0 && c.installed && c.daemon != 2)
+        return daemon_page(&c);
+    if (strcmp(fix_id, "own") == 0 && c.installed)
+        return own_page(&c);
+    if (strcmp(fix_id, "found") == 0 && c.last == 1 && c.infected > 0)
+        return found_page(&c);
     return NULL;
 }

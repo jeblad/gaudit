@@ -9,6 +9,29 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 
+/* The first vertical box under w that AdwStatusPage centres. */
+static GtkWidget *centred_box(GtkWidget *w, int depth)
+{
+    if (w == NULL || depth > 8)
+        return NULL;
+    if (GTK_IS_BOX(w) && gtk_orientable_get_orientation(GTK_ORIENTABLE(w)) == GTK_ORIENTATION_VERTICAL
+        && gtk_widget_get_valign(w) == GTK_ALIGN_CENTER)
+        return w;
+    for (GtkWidget *c = gtk_widget_get_first_child(w); c != NULL; c = gtk_widget_get_next_sibling(c)) {
+        GtkWidget *found = centred_box(c, depth + 1);
+        if (found != NULL)
+            return found;
+    }
+    return NULL;
+}
+
+void gaudit_status_page_top(AdwStatusPage *status)
+{
+    GtkWidget *box = centred_box(GTK_WIDGET(status), 0);
+    if (box != NULL)
+        gtk_widget_set_valign(box, GTK_ALIGN_START);
+}
+
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag)
 {
     AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
@@ -379,7 +402,7 @@ static void on_conf_answer(AdwAlertDialog *dialog, const char *response, gpointe
         c->refs++;
         if (c->buttons != NULL)
             gtk_widget_set_sensitive(c->buttons, FALSE);
-        conf_say(c, _("Under way. It needs administrator rights: use the switch beside the title if asked."));
+        conf_say(c, _("Under way. It needs administrator rights: use the switch in the header bar if asked."));
         if (!gaudit_session_run(ask->action->command, NULL, on_conf_done, c)) {
             if (c->buttons != NULL)
                 gtk_widget_set_sensitive(c->buttons, TRUE);
@@ -776,8 +799,8 @@ static void add_from(AdwPreferencesPage *page, const GauditTaskInfo *task, Gaudi
     gtk_widget_set_margin_bottom(texts, 12);
     gtk_widget_set_margin_end(texts, 12);
     const char *kind = from == GAUDIT_INFO_SIMPLIFIED
-        ? _("This is the simplified report Home made: it uses none of the parameters, "
-            "so it is the same every time. Run on Parameters gives the full report.")
+        ? _("This is the report at the level chosen in the header bar, the same as Home shows. "
+            "It uses none of the parameters; Run on Parameters gives the full report.")
         : from == GAUDIT_INFO_REPORT
         ? _("This is the full report, made with the parameters as they were when it ran.") : NULL;
     for (int i = 0; i < 2; i++) {
@@ -865,13 +888,14 @@ AdwNavigationPage *gaudit_home_info_page_new(void)
                   "page shows whether the basics are in place, without you having to know where "
                   "to look. A check mark means no signs of trouble were found, not that the "
                   "computer is proven safe."),
-        .about_report = N_("Report Level decides how thorough Home is: Quick is fast and runs "
-                           "every time Home opens; higher levels look further and take longer. "
-                           "The reports here are simplified: they use no parameters, so they are "
-                           "the same every time.\n\n"
+        .about_report = N_("Report Level, in the header bar, decides how thorough the reports are, "
+                           "here and on each check's own page: Quick is fast and runs every time "
+                           "the program opens; higher levels look further and take longer. A level "
+                           "picked again shows what was found at it before, until Reload looks "
+                           "again.\n\n"
                            "The arrow in a group's title leads to that check's report. Checks "
                            "that need administrator rights wait until you switch to administrator "
-                           "with the button at the top of the sidebar; Home never asks for the "
+                           "with the switch in the header bar; Home never asks for the "
                            "password when it opens."),
     };
     AdwNavigationPage *page = gaudit_plugin_about_page_new(&home, GAUDIT_INFO_HOME);
@@ -1097,7 +1121,7 @@ static void on_run_clicked(GtkButton *button, gpointer user_data)
         g_autofree char *command = g_strjoinv(" ", (char **)args + 1);
         if (r->result != NULL) {
             gtk_label_set_text(GTK_LABEL(r->result),
-                _("Under way. It needs administrator rights: use the switch beside the title if asked."));
+                _("Under way. It needs administrator rights: use the switch in the header bar if asked."));
             gtk_widget_set_visible(r->result, TRUE);
         }
         if (!gaudit_session_run(command, NULL, on_session_fix_done, r)) {
@@ -1218,6 +1242,8 @@ static GtkWidget *build_missing(const gaudit_pkg_backend *pkg, GPtrArray *missin
     g_autofree char *command = g_strjoin(" ", pkg->manual_install_command, names, NULL);
 
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+
+    gaudit_status_page_top(status);
     adw_status_page_set_icon_name(status, "system-software-install-symbolic");
     adw_status_page_set_title(status, _("Software is missing"));
     /* Translators: %s is a comma-separated list of package names. */
@@ -1258,6 +1284,7 @@ static GtkWidget *build_missing(const gaudit_pkg_backend *pkg, GPtrArray *missin
 static GtkWidget *build_unsupported(void)
 {
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
     adw_status_page_set_icon_name(status, "dialog-information-symbolic");
     adw_status_page_set_title(status, _("Not available on this system"));
     adw_status_page_set_description(status,

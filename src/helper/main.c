@@ -624,6 +624,15 @@ static const check_def freshclam_enable_checks[] = {
 static const check_def install_clamtk_checks[] = {
     { "install-clamtk",    { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def install_clamd_checks[] = {
+    { "install-clamav-daemon", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_borg_checks[] = {
+    { "install-borgbackup", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def clamd_enable_checks[] = {
+    { "clamd-enable",      { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
+};
 static const check_def install_fwconfig_checks[] = {
     { "install-firewall-config", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -722,6 +731,9 @@ static const struct {
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },
+    { "install-clamav-daemon", install_clamd_checks, 1 },
+    { "clamd-enable", clamd_enable_checks, 1 },
+    { "install-borgbackup", install_borg_checks, 1 },
 };
 
 static int find_command(const char *name)

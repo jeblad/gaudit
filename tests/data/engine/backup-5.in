@@ -1,0 +1,6 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "gaudit") (app "gaudit") (engine "borg") (where "/media/u/disk/gaudit-borg") (drive "") (disk 0) (scheduled 1) (every "daily") (every-days 0) (battery 0) (encrypted 1) (last 1) (last-days 1) (outcome "completed"))
+  (bk-own (state 1) (repo "/media/u/disk/gaudit-borg") (every "daily") (keep "normal") (borg 1) (keyring 1))
+  (bk-end (sets 1) (more 0))))

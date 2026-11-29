@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 02:41+0100\n"
+"POT-Creation-Date: 2026-11-29 07:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,341 +18,769 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:60
+#: src/plugins/antivirus/gaudit-antivirus.c:63
 msgid ""
 "enable --now switches freshclam's service on now, and at every start. It "
 "looks for new signatures every hour."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:63
+#: src/plugins/antivirus/gaudit-antivirus.c:66
+msgid "enable --now switches ClamAV's service on now, and at every start."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:68
+msgid ""
+"clamav-daemon: ClamAV's service. Its package switches it on by itself, now "
+"and at every start."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:70
+#: src/plugins/antivirus/gaudit-antivirus.c:75
+msgid "install installs it from your software sources, with what it needs."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:71
+#: src/plugins/antivirus/gaudit-antivirus.c:76
+msgid "-y answers yes on your behalf, so it does not stop to ask."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:73
 msgid ""
 "ClamTk: a program to scan files and folders, and to set up scheduled scans, "
 "without commands."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:65
-msgid "install installs it from your software sources, with what it needs."
-msgstr ""
-
-#: src/plugins/antivirus/gaudit-antivirus.c:66
-msgid "-y answers yes on your behalf, so it does not stop to ask."
-msgstr ""
-
-#: src/plugins/antivirus/gaudit-antivirus.c:68
+#: src/plugins/antivirus/gaudit-antivirus.c:78
 msgid ""
-"sudo runs it with administrator rights. From this page, the switch beside "
-"the title asks for the password."
+"sudo runs it with administrator rights. From this page, the switch in the "
+"header bar asks for the password."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:77
+#: src/plugins/antivirus/gaudit-antivirus.c:87
 msgid "ClamAV has no virus signatures, so it cannot find anything."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:79
+#: src/plugins/antivirus/gaudit-antivirus.c:89
 msgid ""
 "Nothing keeps ClamAV's virus signatures up to date, so it does not know of "
 "new threats."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:81
+#: src/plugins/antivirus/gaudit-antivirus.c:91
 msgid ""
 "ClamAV's virus signatures have not changed for more than a week, though new "
 "ones come several times a day."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:86
-#: src/plugins/antivirus/gaudit-antivirus.c:92
+#: src/plugins/antivirus/gaudit-antivirus.c:96
+#: src/plugins/antivirus/gaudit-antivirus.c:102
 msgid "Keep the Signatures Up to Date"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:87
+#: src/plugins/antivirus/gaudit-antivirus.c:97
 msgid ""
 "freshclam fetches new signatures. Switched on, its service does it by "
 "itself. Afterwards, the program looks again."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:89
+#: src/plugins/antivirus/gaudit-antivirus.c:99
 msgid "The first fetch can take some minutes; then the signatures are there."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:93
+#: src/plugins/antivirus/gaudit-antivirus.c:103
 msgid ""
 "freshclam is set up, but the signatures do not change. Its status says why, "
 "often that it cannot reach the network or has been refused for asking too "
 "often."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:96
+#: src/plugins/antivirus/gaudit-antivirus.c:106
 msgid "This only shows its status; it changes nothing."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:101
+#: src/plugins/antivirus/gaudit-antivirus.c:111
+#: src/plugins/antivirus/rules/report.scm:298
 msgid "A Program to Scan With"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:102
+#: src/plugins/antivirus/gaudit-antivirus.c:112
 msgid ""
 "No program for scanning files and folders is installed, so they can only be "
 "scanned with commands."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:104
+#: src/plugins/antivirus/gaudit-antivirus.c:114
 msgid ""
 "ClamTk scans files and folders, and sets up scheduled scans, without "
 "commands. ClamUI, a Flatpak, does the same. The program goes on only "
 "checking."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:106
+#: src/plugins/antivirus/gaudit-antivirus.c:116
 msgid "This is a recommendation: ClamAV works as well without it."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:116
+#: src/plugins/antivirus/gaudit-antivirus.c:126
 msgid "A Scheduled Scan"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:117
+#: src/plugins/antivirus/gaudit-antivirus.c:127
 msgid "No scheduled scan was found, so files are scanned only when you ask."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:118
+#: src/plugins/antivirus/gaudit-antivirus.c:128
 msgid ""
 "In ClamTk, Scheduler sets up a scan of your home folder at a time each day."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:119
+#: src/plugins/antivirus/gaudit-antivirus.c:129
 msgid ""
 "In ClamUI, its scheduled scans set up a scan at a time each day or week."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:120
+#: src/plugins/antivirus/gaudit-antivirus.c:130
 msgid ""
 "A program to scan with, such as ClamTk or ClamUI, sets up scheduled scans "
 "without commands."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:123
+#: src/plugins/antivirus/gaudit-antivirus.c:133
 msgid ""
 "A schedule kept in your own crontab, as ClamTk keeps it, cannot be read from "
 "here, so one may be set up all the same."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-antivirus.c:125
+#: src/plugins/antivirus/gaudit-antivirus.c:135
 msgid "This is a recommendation: scanning when you ask is a choice too."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:60
+#: src/plugins/antivirus/gaudit-antivirus.c:145
+msgid ""
+"ClamAV's service is not installed, so nothing of ClamAV runs all the time."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:146
+msgid "ClamAV's service is installed, but does not start with the computer."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:148
+msgid ""
+"ClamAV's service keeps the virus signatures in memory, so a scan does not "
+"have to load them first, and programs can ask it to scan: the program's own "
+"scan with ClamAV's service, and scanning files as they are opened. It holds "
+"about 1 GB of memory all the time. Afterwards, the program looks again."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:151
+msgid ""
+"This is a recommendation: on a computer with little memory, scans with "
+"clamscan on a schedule are a choice too."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:154
+#: src/plugins/antivirus/gaudit-antivirus.c:156
+msgid "Start ClamAV's Service"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:256
+msgid ""
+"Removed: the program's timer and its service, the files listed above. The "
+"last scan's result stays until you remove it."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:258
+msgid "Nothing is written: there is no timer of the program's to remove."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:279
+msgid "The timer is in place. The first scan runs at the next time set."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:281
+msgid "The timer is removed."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:283
+msgid ""
+"A file of the same name is there that the program did not write, so nothing "
+"was changed."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:284
+msgid "It did not go through."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:337
+msgid "ClamAV's service is installed and starts with the computer."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:342
+msgid "Nothing was changed, since the administrator password was not given."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:343
+#: src/plugins/antivirus/gaudit-antivirus.c:362
+msgid "ClamAV's service could not be set up, so the timer was not written."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:358
+msgid ""
+"Waiting for administrator rights to set up ClamAV's service. Use the switch "
+"in the header bar; the program then goes on by itself."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:391
+msgid ""
+"The program's timer asks ClamAV's service to scan your home folder, but the "
+"service does not start with the computer, so the scan cannot run."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:393
+msgid "The program's timer scans your home folder for known harmful files."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:394
+msgid ""
+"The program's timer is there, but nothing starts it, so your home folder is "
+"not scanned."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:395
+msgid ""
+"A timer of the same name is there that the program did not write. The "
+"program leaves it alone, and cannot set up its own beside it."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:397
+msgid ""
+"Nothing scans your files on a schedule, so ClamAV finds something only when "
+"you ask it to."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:399
+msgid ""
+"Choose how, and how often. The program then writes a timer of your own that "
+"scans your home folder, at the lowest priority, and the computer catches up "
+"a scan it missed while it was off. With clamscan, all of ClamAV's "
+"signatures, about 1 GB, are loaded at each scan and let go afterwards, so "
+"the computer can be slow while it runs, and nothing runs in between. With "
+"ClamAV's service, the service holds the same 1 GB all the time, and a scan "
+"is quicker and lighter; the program installs or switches on the service when "
+"it does not start with the computer, which takes the administrator password. "
+"This is the minimum scan: the program sets up this one, not everything "
+"ClamAV can do. It only scans and reports what it finds; it moves and removes "
+"nothing."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:408
+msgid ""
+"A large home folder can take an hour or more. With clamscan, folders mounted "
+"from a network or a cloud service are not scanned; with ClamAV's service, "
+"its own settings decide. Undo and Never change only the timer: ClamAV's "
+"service stays as it is, since other programs may use it. The result of the "
+"last scan is kept in ~/.local/state/gaudit/clamav-scan.log, and the report "
+"shows it. To scan now, once the timer is in place, run the command above."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:414
+#: src/plugins/antivirus/gaudit-antivirus.c:439
+msgid "Scan Your Home Folder"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:435
+msgid "Never"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:435
+msgid "Every day"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:435
+msgid "About every two days"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:435
+msgid "Every week"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:436
+msgid "About every two weeks"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:440
+msgid "How often"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:448
+msgid "With clamscan"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:448
+msgid "With ClamAV's service"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:451
+msgid "Method"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:453
+#: src/plugins/antivirus/rules/report.scm:112
+msgid "ClamAV's service starts with the computer"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:454
+msgid "ClamAV's service is installed, but does not start with the computer"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:455
+msgid "ClamAV's service is not installed"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:464
+msgid "Written, as the program's own files:"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:482
+msgid "Undo"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:483
+msgid "Put Back As It Was"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:485
+msgid "Apply"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:507
+#, c-format
+msgid ""
+"In its last scan, ClamAV took %u file in your home folder for a known "
+"harmful file."
+msgid_plural ""
+"In its last scan, ClamAV took %u files in your home folder for known harmful "
+"files."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:513
+msgid "Files Found in the Last Scan"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:514
+msgid ""
+"The command shows each file and what ClamAV took it for. Look at what each "
+"one is before you do anything: a file you know, such as one you made "
+"yourself, can be a false alarm. One you do not know, downloaded or come by "
+"mail, is best not opened. The program moves and removes nothing."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:519
+msgid ""
+"After you have dealt with them, scan again with systemctl --user start "
+"gaudit-clamav-scan.service, and the report follows."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:521
+msgid ""
+"After you have dealt with them, scan again with clamscan --recursive --"
+"infected ~ to see that they are gone."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:531
+#, c-format
+msgid "In its last scan, ClamAV took %s for %s, a known harmful file."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:533
+msgid "A File Found in the Last Scan"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:534
+msgid ""
+"Look at what the file is before you do anything: a file you know, such as "
+"one you made yourself, can be a false alarm, and the signature's name often "
+"says what ClamAV took it for. One you do not know, downloaded or come by "
+"mail, is best not opened. The program moves and removes nothing."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:538
+msgid ""
+"The command shows every file the last scan found. After you have dealt with "
+"them, the next scan shows whether they are gone."
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:87
+msgid "The program scans your home folder every day"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:88
+msgid "The program scans your home folder about every two days"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:89
+msgid "The program scans your home folder every week"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:90
+msgid "The program scans your home folder about every two weeks"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:94
+msgid "With ClamAV's service, as you"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:95
+msgid "With clamscan, as you"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:103
+msgid "ClamAV's service is not installed, so the scan cannot run"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:104
+msgid ""
+"ClamAV's service does not start with the computer, so the scan cannot run"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:109
+msgid "ClamAV starts with the computer"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:110
+msgid ""
+"Its service keeps the signatures in memory, and files are scanned as they "
+"are opened"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:113
+msgid "It keeps the signatures in memory, and scans what it is asked to"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:116
+#: src/plugins/antivirus/rules/report.scm:209
+msgid "The program's scan needs ClamAV's service"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:119
+#: src/plugins/antivirus/rules/report.scm:122
+msgid "ClamAV's service does not run"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:120
+msgid "It is installed, but does not start with the computer"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:123
+msgid "It is not installed"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:127
+msgid "today"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:128
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/rules/report.scm:136
+msgid "The program's scan is switched off"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:137
+msgid "Its timer is there, but nothing starts it"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:138
+msgid "A scan named as the program's is there"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:139
+msgid "It is not the program's own, so the program leaves it alone"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:142
+msgid "No scan has finished yet"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:142
+msgid "The first one runs at the next time set"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:144
+msgid "The last scan was {when}"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:145
+msgid "The computer may have been off, or the scan stopped"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:147
+msgid "The last scan did not finish"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:148
+msgid "It may have been stopped, or the computer switched off while it ran"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:150
+msgid "A scan is under way"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:150
+msgid "Its result comes when it is done"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:162
+#: src/plugins/antivirus/rules/report.scm:207
+msgid "ClamAV found {n} file in your home folder"
+msgid_plural "ClamAV found {n} files in your home folder"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/rules/report.scm:168
+msgid "Taken for {signature}, {when}"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:174
+msgid "{n} file found in the last scan"
+msgid_plural "{n} files found in the last scan"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/rules/report.scm:176
+msgid "{n} more file found in the last scan"
+msgid_plural "{n} more files found in the last scan"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/rules/report.scm:178
+msgid "They are not listed here; the scan's log names them"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:180
+msgid "The last scan found nothing"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:180
+msgid "Finished {when}"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:182
+msgid "Nothing found so far"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:182
+msgid "The last scan has not finished"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:192
 msgid "The antivirus could not be looked at"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:61
+#: src/plugins/antivirus/rules/report.scm:193
 msgid "Nothing is known about the antivirus."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:68
-#: src/plugins/antivirus/rules/report.scm:96
+#: src/plugins/antivirus/rules/report.scm:203
+#: src/plugins/antivirus/rules/report.scm:230
 msgid "No antivirus program found"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:69
+#: src/plugins/antivirus/rules/report.scm:204
 msgid "ClamAV has no virus signatures"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:70
+#: src/plugins/antivirus/rules/report.scm:205
 msgid "ClamAV's virus signatures are {days} days old"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:71
+#: src/plugins/antivirus/rules/report.scm:206
 msgid "Nothing keeps ClamAV's virus signatures up to date"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:72
+#: src/plugins/antivirus/rules/report.scm:210
 msgid "ClamAV is installed, and its signatures are kept up to date"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:73
-msgid "An antivirus program finds known harmful files"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:75
-msgid "Without new signatures, it does not know of new threats"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:76
-msgid "Nothing needs attention"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:79
+#: src/plugins/antivirus/rules/report.scm:213
 msgid ""
 "An antivirus program finds known harmful files by their signatures, which it "
 "needs to get anew all the time. Having it installed is not enough: the "
 "signatures have to be kept up to date, and it has to scan."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:84
-msgid "A program to scan with is installed"
+#: src/plugins/antivirus/rules/report.scm:217
+msgid "ClamAV's Service"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:86
-#: src/plugins/antivirus/rules/report.scm:87
-msgid "{tool}: files and folders can be scanned without commands"
+#: src/plugins/antivirus/rules/report.scm:218
+msgid ""
+"The part of ClamAV that runs all the time, keeping the signatures in memory."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:89
-msgid "No program to scan with"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:90
-msgid "Files and folders can only be scanned with commands"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:92
-msgid "Antivirus Program"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:93
-msgid "ClamAV, the antivirus program the distributions ship."
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:95
-msgid "ClamAV is installed"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:95
-msgid "clamscan is there to scan with"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:97
-msgid "ClamAV is not installed"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:100
-msgid "Virus Signatures"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:101
-msgid "What ClamAV knows harmful files by. New ones come several times a day."
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:103
-msgid "No virus signatures"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:104
-msgid "ClamAV cannot find anything without them"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:106
-msgid "The signatures are {days} days old"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:107
-msgid "They should change several times a day"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:109
-msgid "The signatures are up to date"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:111
-msgid "Changed today"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:112
-msgid "Changed {n} day ago"
-msgid_plural "Changed {n} days ago"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/antivirus/rules/report.scm:116
-#: src/plugins/antivirus/rules/report.scm:119
-#: src/plugins/antivirus/rules/report.scm:122
-msgid "freshclam keeps them up to date"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:117
-msgid "Its service is switched on, and looks for new ones every hour"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:120
-msgid "A timer runs it now and then"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:123
-msgid "cron runs it now and then"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:125
-msgid "Nothing keeps them up to date"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:126
-msgid "freshclam's service is switched off"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:127
+#: src/plugins/antivirus/rules/report.scm:222
 msgid "Scanning"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:128
+#: src/plugins/antivirus/rules/report.scm:222
 msgid "ClamAV finds something only in what it scans."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:130
+#: src/plugins/antivirus/rules/report.scm:225
+#: src/plugins/antivirus/rules/report.scm:240
 msgid "{n} scheduled scan is set up"
 msgid_plural "{n} scheduled scans are set up"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/antivirus/rules/report.scm:132
+#: src/plugins/antivirus/rules/report.scm:231
+msgid "ClamAV is not installed"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:235
+msgid "Files are scanned as they are opened"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:236
+msgid "clamonacc is switched on"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:243
 msgid "Files are scanned on a schedule"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:134
-#: src/plugins/antivirus/rules/report.scm:138
+#: src/plugins/antivirus/rules/report.scm:244
+msgid "Besides the program's own"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:247
+#: src/plugins/antivirus/rules/report.scm:251
 msgid "No scheduled scan found"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:135
+#: src/plugins/antivirus/rules/report.scm:248
 msgid ""
 "Your own crontab, where ClamTk keeps its schedule, cannot be read from here"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:139
+#: src/plugins/antivirus/rules/report.scm:252
 msgid "Files are scanned only when you ask"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:141
-msgid "Files are scanned as they are opened"
+#: src/plugins/antivirus/rules/report.scm:256
+msgid "Findings"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:142
-msgid "clamonacc is switched on"
+#: src/plugins/antivirus/rules/report.scm:257
+msgid ""
+"What ClamAV took for known harmful files in the last scan of your home "
+"folder."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:145
+#: src/plugins/antivirus/rules/report.scm:259
+msgid "The last scan found nothing · finished {when}"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:266
+msgid "Virus Signatures"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:267
+msgid "What ClamAV knows harmful files by. New ones come several times a day."
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:268
+msgid "Up to date, and kept so by freshclam"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:270
+msgid "No virus signatures"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:271
+msgid "ClamAV cannot find anything without them"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:273
+msgid "The signatures are {days} days old"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:274
+msgid "They should change several times a day"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:276
+msgid "The signatures are up to date"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:278
+msgid "Changed today"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:279
+msgid "Changed {n} day ago"
+msgid_plural "Changed {n} days ago"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/antivirus/rules/report.scm:283
+#: src/plugins/antivirus/rules/report.scm:286
+#: src/plugins/antivirus/rules/report.scm:289
+msgid "freshclam keeps them up to date"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:284
+msgid "Its service is switched on, and looks for new ones every hour"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:287
+msgid "A timer runs it now and then"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:290
+msgid "cron runs it now and then"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:292
+msgid "Nothing keeps them up to date"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:293
+msgid "freshclam's service is switched off"
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:299
+msgid ""
+"A program that scans files and folders, and sets up scheduled scans, without "
+"commands."
+msgstr ""
+
+#: src/plugins/antivirus/rules/report.scm:301
 msgid "ClamTk is installed"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:145
-#: src/plugins/antivirus/rules/report.scm:147
+#: src/plugins/antivirus/rules/report.scm:301
+#: src/plugins/antivirus/rules/report.scm:303
 msgid "A program to scan with, and to set up scheduled scans"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:147
+#: src/plugins/antivirus/rules/report.scm:303
 msgid "ClamUI is installed"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:149
-msgid "A program to scan with"
+#: src/plugins/antivirus/rules/report.scm:305
+msgid "No program to scan with"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:150
+#: src/plugins/antivirus/rules/report.scm:306
 msgid ""
 "None is installed, so files and folders can only be scanned with commands"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:153
+#: src/plugins/antivirus/rules/report.scm:309
 msgid ""
 "This shows that ClamAV is set up, not that the computer is free of harmful "
 "files. A scan that finds nothing means only that nothing it knows of was "

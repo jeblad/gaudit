@@ -21,7 +21,11 @@ typedef struct {
     char when[16];
 } Entry;
 
-static GHashTable *cache;  /* task id -> Entry */
+static GHashTable *cache;       /* task id -> Entry: the latest collection */
+static GHashTable *by_command;  /* "<task id>\n<command>" -> Entry: one per level (John,
+                                   2026-11-28), so picking a level collected before shows
+                                   its report again without collecting; never a full one,
+                                   made with the plugin's parameters */
 
 static void entry_free(gpointer p)
 {
@@ -32,12 +36,25 @@ static void entry_free(gpointer p)
     g_free(e);
 }
 
+static Entry *entry_copy(const Entry *from)
+{
+    Entry *e = g_new0(Entry, 1);
+    e->lines = g_ptr_array_ref(from->lines);
+    e->command = g_strdup(from->command);
+    e->full = from->full;
+    e->args = from->args != NULL ? g_strdupv(from->args) : NULL;
+    g_strlcpy(e->when, from->when, sizeof e->when);
+    return e;
+}
+
 void gaudit_cache_store(const GauditTaskInfo *task, const char *command, GPtrArray *lines,
                         gboolean full, const char *const *args)
 {
     g_return_if_fail(task != NULL && command != NULL && lines != NULL);
-    if (cache == NULL)
+    if (cache == NULL) {
         cache = g_hash_table_new_full(g_str_hash, g_str_equal, NULL, entry_free);
+        by_command = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, entry_free);
+    }
     Entry *e = g_new0(Entry, 1);
     e->lines = g_ptr_array_ref(lines);
     e->command = g_strdup(command);
@@ -46,7 +63,32 @@ void gaudit_cache_store(const GauditTaskInfo *task, const char *command, GPtrArr
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *when = g_date_time_format(now, "%H:%M");
     g_strlcpy(e->when, when != NULL ? when : "", sizeof e->when);
+    if (!full)
+        g_hash_table_replace(by_command, g_strdup_printf("%s\n%s", task->id, command), entry_copy(e));
     g_hash_table_replace(cache, (gpointer)task->id, e);
+}
+
+gboolean gaudit_cache_has(const GauditTaskInfo *task, const char *command)
+{
+    if (by_command == NULL || task == NULL || command == NULL)
+        return FALSE;
+    g_autofree char *key = g_strdup_printf("%s\n%s", task->id, command);
+    return g_hash_table_contains(by_command, key);
+}
+
+gboolean gaudit_cache_select(const GauditTaskInfo *task, const char *command)
+{
+    if (by_command == NULL || task == NULL || command == NULL)
+        return FALSE;
+    g_autofree char *key = g_strdup_printf("%s\n%s", task->id, command);
+    Entry *e = g_hash_table_lookup(by_command, key);
+    if (e == NULL)
+        return FALSE;
+    Entry *now = g_hash_table_lookup(cache, task->id);
+    if (now != NULL && !now->full && now->lines == e->lines && g_strcmp0(now->command, command) == 0)
+        return TRUE;  /* in place already */
+    g_hash_table_replace(cache, (gpointer)task->id, entry_copy(e));
+    return TRUE;
 }
 
 GPtrArray *gaudit_cache_lines(const GauditTaskInfo *task, const char **when)

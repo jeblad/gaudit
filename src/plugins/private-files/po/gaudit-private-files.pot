@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 02:41+0100\n"
+"POT-Creation-Date: 2026-11-29 07:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -189,136 +189,121 @@ msgstr ""
 msgid "{kind} · {mode}"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:181
+#: src/plugins/private-files/rules/report.scm:158
+msgid "{n} secret"
+msgid_plural "{n} secrets"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/private-files/rules/report.scm:186
 msgid "{n} secret can be read by others"
 msgid_plural "{n} secrets can be read by others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/private-files/rules/report.scm:185
-#: src/plugins/private-files/rules/report.scm:242
+#: src/plugins/private-files/rules/report.scm:190
 msgid "{n} secret on a network folder may be readable by others"
 msgid_plural "{n} secrets on network folders may be readable by others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/private-files/rules/report.scm:189
-#: src/plugins/private-files/rules/report.scm:257
+#: src/plugins/private-files/rules/report.scm:194
 msgid "The usual places for secrets are closed"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:191
-#: src/plugins/private-files/rules/report.scm:258
+#: src/plugins/private-files/rules/report.scm:196
 msgid "No secrets found outside the usual places"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:193
-#: src/plugins/private-files/rules/report.scm:259
+#: src/plugins/private-files/rules/report.scm:198
+#: src/plugins/private-files/rules/report.scm:358
 msgid "{n} secret found, only you can read it"
 msgid_plural "{n} secrets found, only you can read them"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/private-files/rules/report.scm:197
-#: src/plugins/private-files/rules/report.scm:251
+#: src/plugins/private-files/rules/report.scm:202
+#: src/plugins/private-files/rules/report.scm:227
 msgid "The search stopped before the end"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:198
-#: src/plugins/private-files/rules/report.scm:248
-#: src/plugins/private-files/rules/report.scm:364
+#: src/plugins/private-files/rules/report.scm:203
+#: src/plugins/private-files/rules/report.scm:222
+#: src/plugins/private-files/rules/report.scm:331
 msgid "Your home folder could not be searched"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:201
+#: src/plugins/private-files/rules/report.scm:206
 msgid ""
 "Only the places where programs usually keep secrets were checked. The "
 "thorough report searches your whole home folder."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:203
+#: src/plugins/private-files/rules/report.scm:208
 msgid ""
 "Secrets only you can read are normal. This means none were found that others "
 "can read, not that every secret was found."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:205
+#: src/plugins/private-files/rules/report.scm:210
 msgid ""
 "Anyone who can use these accounts can copy them. Open each one marked with a "
 "warning to see how to close it."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:207
+#: src/plugins/private-files/rules/report.scm:212
 msgid ""
 "On a network folder the server decides who can read a file, and what this "
 "computer shows may not say so. Check them on the server."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:208
-#: src/plugins/private-files/rules/report.scm:249
-#: src/plugins/private-files/rules/report.scm:252
-#: src/plugins/private-files/rules/report.scm:365
+#: src/plugins/private-files/rules/report.scm:213
+#: src/plugins/private-files/rules/report.scm:223
+#: src/plugins/private-files/rules/report.scm:228
+#: src/plugins/private-files/rules/report.scm:332
 msgid "Nothing is known about the files that were not searched."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:228
-msgid "{n} secret can be read by every account"
-msgid_plural "{n} secrets can be read by every account"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/private-files/rules/report.scm:231
-msgid "Any other account on this computer can copy them"
+#: src/plugins/private-files/rules/report.scm:220
+#: src/plugins/private-files/rules/report.scm:225
+msgid "The Search"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:235
-msgid "{n} secret can be read by members of a group"
-msgid_plural "{n} secrets can be read by members of a group"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/private-files/rules/report.scm:238
-msgid "Accounts in a group with access can copy them"
+#: src/plugins/private-files/rules/report.scm:221
+#: src/plugins/private-files/rules/report.scm:226
+msgid "Whether every place was searched."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:245
-msgid "The server decides who can read them"
-msgstr ""
-
-#: src/plugins/private-files/rules/report.scm:262
-msgid "Nothing needs attention"
-msgstr ""
-
-#: src/plugins/private-files/rules/report.scm:269
+#: src/plugins/private-files/rules/report.scm:236
 msgid "Also searched: {path}"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:270
+#: src/plugins/private-files/rules/report.scm:237
 msgid "Not searched again, it overlaps a folder already searched: {path}"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:271
+#: src/plugins/private-files/rules/report.scm:238
 msgid "Could not be searched: {path}"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:294
+#: src/plugins/private-files/rules/report.scm:261
 msgid ""
 "{path} has more files than the search goes through, so it stopped there."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:297
+#: src/plugins/private-files/rules/report.scm:264
 msgid ""
 "{path} is large: {entries} files and folders, {minutes} min. Take it off the "
 "list if it need not be checked every time."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:309
+#: src/plugins/private-files/rules/report.scm:276
 msgid "{n} cache folder was not checked."
 msgid_plural "{n} cache folders were not checked."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/private-files/rules/report.scm:319
+#: src/plugins/private-files/rules/report.scm:286
 msgid ""
 "{n} finding was checked again at {when}, after a fix; the rest is from the "
 "search."
@@ -328,62 +313,68 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/private-files/rules/report.scm:328
+#: src/plugins/private-files/rules/report.scm:295
 msgid "Files over {size} KiB were recognised by name only."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:341
+#: src/plugins/private-files/rules/report.scm:308
 msgid ""
 "Showing {shown} of the {count} secrets found. Those not shown can only be "
 "read by you."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:344
+#: src/plugins/private-files/rules/report.scm:311
 msgid ""
 "Showing {shown} of the {count} secrets found. Some that others can read are "
 "not shown: fix these first, then check again."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:348
+#: src/plugins/private-files/rules/report.scm:315
 msgid ""
 "Your home folder has more files than the search goes through, so it stopped "
 "before the end."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:371
+#: src/plugins/private-files/rules/report.scm:338
 msgid "Every account can read these"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:372
+#: src/plugins/private-files/rules/report.scm:339
 msgid ""
 "Any other account on this computer can read them, including programs running "
 "as those accounts."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:375
+#: src/plugins/private-files/rules/report.scm:343
 msgid "Members of a group can read these"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:376
+#: src/plugins/private-files/rules/report.scm:344
 msgid ""
 "Accounts in a group that has access to the file, or to a folder on the way, "
 "can read them."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:378
+#: src/plugins/private-files/rules/report.scm:347
 msgid "On network folders, perhaps readable by others"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:379
+#: src/plugins/private-files/rules/report.scm:348
 msgid ""
 "This computer shows them as readable by others, but on a network folder the "
 "server decides."
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:381
+#: src/plugins/private-files/rules/report.scm:351
 msgid "Only you can read these"
 msgstr ""
 
-#: src/plugins/private-files/rules/report.scm:382
+#: src/plugins/private-files/rules/report.scm:352
 msgid "This is how secrets should be kept. Listed so you know where they are."
 msgstr ""
+
+#: src/plugins/private-files/rules/report.scm:355
+msgid "The usual places for secrets are closed · {n} secret found"
+msgid_plural "The usual places for secrets are closed · {n} secrets found"
+msgstr[0] ""
+msgstr[1] ""

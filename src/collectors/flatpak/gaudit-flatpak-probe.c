@@ -1,11 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* gaudit-flatpak-probe: collector for the Flatpak status on Home.
+/* gaudit-flatpak-probe: the Flatpak plugin's collector.
  *
- * Runs as the user, reads only local data (no network). With "apps" it
- * prints the Flatpak plugin's lines (flatpak-lines.h); without, one
- * S-expression on stdout for Home's row:
- *
- *   (flatpak (apps N) (eol-apps N) (eol-unused N) (eol-pinned N))
+ * Runs as the user, reads only local data (no network). "apps" is its one
+ * mode: the Flatpak plugin's lines (flatpak-lines.h), ending with fp-end's
+ * counts:
  *
  *   apps        installed apps, system and user installations
  *   eol-apps    apps that are end-of-life, or whose runtime is
@@ -626,8 +624,7 @@ static int list_apps(GPtrArray *installations, GPtrArray *all_refs, GHashTable *
 
 int main(int argc, char *argv[])
 {
-    int apps_mode = argc == 2 && strcmp(argv[1], "apps") == 0;
-    if (argc > 1 && !apps_mode)
+    if (argc != 2 || strcmp(argv[1], "apps") != 0)
         return 1;
     g_autoptr(GPtrArray) installations = g_ptr_array_new_with_free_func(g_object_unref);
 
@@ -730,7 +727,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (apps_mode) {
+    {
         g_autofree char *user_dir = g_build_filename(g_get_home_dir(), ".local/share/flatpak", NULL);
         unsigned shown = 0;
         int more = 0;
@@ -748,7 +745,4 @@ int main(int argc, char *argv[])
             return 1;
         return fflush(stdout) == 0 ? 0 : 1;
     }
-    printf("(flatpak (apps %u) (eol-apps %u) (eol-unused %u) (eol-pinned %u))\n",
-           apps, eol_apps, eol_unused, eol_pinned);
-    return fflush(stdout) == 0 ? 0 : 1;
 }

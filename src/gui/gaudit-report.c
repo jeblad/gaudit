@@ -199,16 +199,17 @@ static gboolean valid_msg(const Sx *sx, int depth)
     return FALSE;
 }
 
-/* The fields of (head (key value) ...): each key in keys exactly once (an
- * optional one may be missing), nothing else. Fills out[] by key. */
-static gboolean fields(const Sx *sx, const char *const *keys, gboolean last_optional, Sx **out)
+/* The fields of (head (key value) ...): each key in keys exactly once (the
+ * first n_required must be there, the rest may be missing), nothing else.
+ * Fills out[] by key. A field may be a bare (key), a flag. */
+static gboolean fields(const Sx *sx, const char *const *keys, guint n_required, Sx **out)
 {
     guint n = g_strv_length((char **)keys);
     for (guint k = 0; k < n; k++)
         out[k] = NULL;
     for (guint i = 1; i < sx->items->len; i++) {
         const Sx *f = item(sx, i);
-        if (f->kind != SX_LIST || f->items->len < 2 || !is_symbol(item(f, 0), NULL))
+        if (f->kind != SX_LIST || f->items->len < 1 || !is_symbol(item(f, 0), NULL))
             return FALSE;
         guint k = 0;
         while (k < n && strcmp(keys[k], item(f, 0)->text) != 0)
@@ -218,7 +219,7 @@ static gboolean fields(const Sx *sx, const char *const *keys, gboolean last_opti
         out[k] = (Sx *)f;
     }
     for (guint k = 0; k < n; k++)
-        if (out[k] == NULL && !(last_optional && k == n - 1))
+        if (out[k] == NULL && k < n_required)
             return FALSE;
     return TRUE;
 }
@@ -265,6 +266,7 @@ static gboolean msg_field(const Sx *field)
 
 struct _GauditReport {
     gaudit_verdict verdict;
+    gboolean applies;
     Sx *head;
     GPtrArray *elements;  /* Sx*: section, row, note */
 };
@@ -292,19 +294,32 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
         Sx *f[4];
         gboolean ok = FALSE;
         if (i == 0) {
-            static const char *const keys[] = { "verdict", "title", "description", NULL };
-            ok = headed(sx, "report") && fields(sx, keys, FALSE, f) && verdict_of(f[0], &r->verdict)
-                 && msg_field(f[1]) && msg_field(f[2]);
+            /* [(applies 0)]: nothing to report here (Flatpak not
+             * installed), so the plugin has no group on Home. */
+            static const char *const keys[] = { "verdict", "title", "description", "applies", NULL };
+            ok = headed(sx, "report") && fields(sx, keys, 3, f) && verdict_of(f[0], &r->verdict)
+                 && msg_field(f[1]) && msg_field(f[2])
+                 && (f[3] == NULL || (f[3]->items->len == 2 && item(f[3], 1)->kind == SX_INT
+                                      && item(f[3], 1)->num == 0));
+            r->applies = ok && f[3] == NULL;
             if (ok)
                 r->head = sx;
         } else if (headed(sx, "section")) {
-            static const char *const keys[] = { "title", "description", NULL };
-            ok = fields(sx, keys, FALSE, f) && msg_field(f[0]) && msg_field(f[1]);
+            /* (section (title MSG) (description MSG) [(summary MSG)] [(info)]):
+             * summary is Home's subtitle while all in it is fine; info, a
+             * group of facts only, never a row on Home. */
+            static const char *const keys[] = { "title", "description", "summary", "info", NULL };
+            ok = fields(sx, keys, 2, f) && msg_field(f[0]) && msg_field(f[1])
+                 && (f[2] == NULL || msg_field(f[2])) && (f[3] == NULL || f[3]->items->len == 1);
         } else if (headed(sx, "row")) {
-            static const char *const keys[] = { "verdict", "title", "subtitle", "fix", NULL };
+            /* [(short MSG)]: the row as a few words, for its group's row on
+             * Home; without it, the title. */
+            static const char *const keys[] = { "verdict", "title", "subtitle", "fix", "short", NULL };
+            Sx *g[5];
             gaudit_verdict v;
-            ok = fields(sx, keys, TRUE, f) && (verdict_of(f[0], &v) || is_advice(f[0]))
-                 && msg_field(f[1]) && msg_field(f[2]);
+            ok = fields(sx, keys, 3, g) && (verdict_of(g[0], &v) || is_advice(g[0]))
+                 && msg_field(g[1]) && msg_field(g[2]) && (g[4] == NULL || msg_field(g[4]));
+            f[3] = g[3];
             /* (fix ID (item N)) */
             if (ok && f[3] != NULL) {
                 const Sx *at = item(f[3], 2);
@@ -319,11 +334,6 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
                  && (more == NULL
                      || (headed(more, "more") && more->items->len == 2
                          && item(more, 1)->kind == SX_STRING && wiki_page_name(item(more, 1)->text)));
-        } else if (headed(sx, "home")) {
-            static const char *const keys[] = { "verdict", "title", "subtitle", NULL };
-            gaudit_verdict v;
-            ok = fields(sx, keys, FALSE, f) && (verdict_of(f[0], &v) || is_advice(f[0])) && msg_field(f[1])
-                 && msg_field(f[2]);
         }
         if (!ok) {
             sx_free(sx);
@@ -432,28 +442,115 @@ static void home_row_free(gpointer p)
     g_free(r);
 }
 
+/* How bad a row's verdict is, for its group's row: advice above fine (it
+ * is something to say), below everything that is not. */
+static int rank(const Sx *row)
+{
+    const Sx *vf = field(row, "verdict");
+    if (is_advice(vf))
+        return 1;
+    gaudit_verdict v = GAUDIT_VERDICT_UNKNOWN;
+    verdict_of(vf, &v);
+    return v == GAUDIT_VERDICT_OK ? 0 : v == GAUDIT_VERDICT_UNKNOWN ? 2
+         : v == GAUDIT_VERDICT_WARNING ? 3 : 4;
+}
+
+/* The few words of a row: its short, or its title. */
+static char *row_short(const Sx *row, const char *domain)
+{
+    return field(row, "short") != NULL ? field_text(row, "short", domain) : field_text(row, "title", domain);
+}
+
+/* Most short titles a group's row on Home lists before "and N more". */
+#define HOME_SHORTS 3
+
+/* One of Home's rows for the group that starts at elements[first] (John,
+ * 2026-11-29): the group's own title, so a row on Home and the group it
+ * stands for are one to one; its verdict the worst of the group's rows;
+ * its subtitle the short titles of the rows that give that verdict, or,
+ * when all is fine, the group's summary. NULL for a group of facts
+ * (info) or one without rows. */
+static GauditHomeRow *group_home_row(const GauditReport *report, guint first, const char *domain)
+{
+    const Sx *sec = g_ptr_array_index(report->elements, first);
+    if (field(sec, "info") != NULL)
+        return NULL;
+    int worst = -1, n_rows = 0;
+    const Sx *only = NULL;
+    for (guint i = first + 1; i < report->elements->len; i++) {
+        const Sx *e = g_ptr_array_index(report->elements, i);
+        if (!headed(e, "row"))
+            break;
+        worst = MAX(worst, rank(e));
+        only = e;
+        n_rows++;
+    }
+    if (n_rows == 0)
+        return NULL;
+    GauditHomeRow *r = g_new0(GauditHomeRow, 1);
+    r->title = field_text(sec, "title", domain);
+    r->advice = worst == 1;
+    r->verdict = worst <= 1 ? GAUDIT_VERDICT_OK : worst == 2 ? GAUDIT_VERDICT_UNKNOWN
+               : worst == 3 ? GAUDIT_VERDICT_WARNING : GAUDIT_VERDICT_CRITICAL;
+    if (worst == 0) {
+        if (field(sec, "summary") != NULL)
+            r->subtitle = field_text(sec, "summary", domain);
+        else
+            r->subtitle = n_rows == 1 ? row_short(only, domain) : g_strdup("");
+        return r;
+    }
+    GString *sub = g_string_new(NULL);
+    g_autoptr(GPtrArray) said = g_ptr_array_new_with_free_func(g_free);
+    int shown = 0, more = 0;
+    for (guint i = first + 1; i < report->elements->len; i++) {
+        const Sx *e = g_ptr_array_index(report->elements, i);
+        if (!headed(e, "row"))
+            break;
+        if (rank(e) != worst)
+            continue;
+        g_autofree char *t = row_short(e, domain);
+        if (t == NULL || t[0] == '\0')
+            continue;  /* a row of detail: counted, not listed */
+        gboolean again = FALSE;
+        for (guint k = 0; k < said->len && !again; k++)
+            again = strcmp(g_ptr_array_index(said, k), t) == 0;
+        if (again)
+            continue;  /* the same words once */
+        g_ptr_array_add(said, g_strdup(t));
+        if (shown == HOME_SHORTS) {
+            more++;
+            continue;
+        }
+        if (shown++ > 0)
+            /* Translators: between the short titles on a row on Home. */
+            g_string_append(sub, _(" · "));
+        g_string_append(sub, t);
+    }
+    if (more > 0) {
+        /* Translators: after the short titles on a row on Home. */
+        g_autofree char *m = g_strdup_printf(ngettext(" · and %d more",
+                                                          " · and %d more", (gulong)more), more);
+        g_string_append(sub, m);
+    }
+    r->subtitle = g_string_free(sub, FALSE);
+    return r;
+}
+
 GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domain)
 {
     GPtrArray *rows = g_ptr_array_new_with_free_func(home_row_free);
-    if (report == NULL)
-        return rows;
+    if (report == NULL || !report->applies)
+        return rows;  /* none: the plugin has no group on Home */
+    /* One row per group (John, 2026-11-29). */
     for (guint i = 0; i < report->elements->len; i++) {
-        const Sx *e = g_ptr_array_index(report->elements, i);
-        if (!headed(e, "home"))
+        if (!headed(g_ptr_array_index(report->elements, i), "section"))
             continue;
-        GauditHomeRow *r = g_new0(GauditHomeRow, 1);
-        r->verdict = GAUDIT_VERDICT_UNKNOWN;
-        r->advice = is_advice(field(e, "verdict"));
-        if (r->advice)
-            r->verdict = GAUDIT_VERDICT_OK;  /* counts as fine */
-        else
-            verdict_of(field(e, "verdict"), &r->verdict);
-        r->title = field_text(e, "title", domain);
-        r->subtitle = field_text(e, "subtitle", domain);
-        g_ptr_array_add(rows, r);
+        GauditHomeRow *r = group_home_row(report, i, domain);
+        if (r != NULL)
+            g_ptr_array_add(rows, r);
     }
     if (rows->len == 0) {
-        /* A rule that gives none: the report's own verdict and title. */
+        /* A report without groups: its own verdict and title. */
         GauditHomeRow *r = g_new0(GauditHomeRow, 1);
         r->verdict = report->verdict;
         r->title = field_text(report->head, "title", domain);

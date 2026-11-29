@@ -48,6 +48,16 @@ static const char *const freshclam_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "clamav-freshclam.service", NULL,
 };
 static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk", NULL };
+/* ClamAV's service, for the program's own scan with clamdscan: installed
+ * from the archive (its package switches the service on by itself,
+ * checked in Ubuntu 26.04, 2026-11-23), or switched on. */
+static const char *const install_clamd_argv[] = { APT_GET, "install", "clamav-daemon", NULL };
+/* Backup's (core.backup, John 2026-11-23): Borg, and secret-tool, which
+ * keeps the program's backup's passphrase in GNOME Keyring. */
+static const char *const install_borg_argv[] = { APT_GET, "install", "borgbackup", "libsecret-tools", NULL };
+static const char *const clamd_enable_argv[] = {
+    "/usr/bin/systemctl", "enable", "--now", "clamav-daemon.service", NULL,
+};
 /* Shared Folder's (core.shared-folder): MiniDLNA, a system service,
  * locked until it is needed, or unlocked (John, 2026-11-21). */
 static const char *const minidlna_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "minidlna.service", NULL };
@@ -132,6 +142,9 @@ static const gaudit_apt_op ops[] = {
     { "snap-disconnect",    snap_disconnect_argv, GAUDIT_APT_ARGS_SNAP_PLUG, NULL },
     { "freshclam-enable",   freshclam_enable_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-clamtk",     install_clamtk_argv,  GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-clamav-daemon", install_clamd_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "clamd-enable",       clamd_enable_argv,    GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-borgbackup", install_borg_argv,    GAUDIT_APT_ARGS_NONE, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)

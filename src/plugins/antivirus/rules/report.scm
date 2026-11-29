@@ -7,7 +7,9 @@
 ;;   (input (system ...) (level "...")
 ;;          (collection (av-clamav (installed 0|1) (signatures 0|1) (age-days N)
 ;;                                 (updater "service"|"timer"|"cron"|"none") (onaccess 0|1)
-;;                                 (scans N) (crontab 0|1|2) (clamtk 0|1) (clamui 0|1))
+;;                                 (scans N) (crontab 0|1|2) (clamtk 0|1) (clamui 0|1)
+;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
+;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall (John, 2026-11-23): no antivirus program, no
@@ -17,6 +19,20 @@
 ;; check mark (a pat on the back, as under Firewall). Texts are English
 ;; msgids in the plugin's own text domain (G_, and N_ for a singular and
 ;; plural pair).
+;;
+;; The program's own scan (John, 2026-11-23): ClamTk is no longer kept up
+;; and ClamUI is being left, so the program can set up a minimum scan of
+;; the home folder itself. Files found in its last scan are a warning, also
+;; on Home; a scan overdue or not finished is a recommendation; with it on,
+;; Home has a check mark. With no scan of any kind, the recommendation
+;; leads to the program's own scan when no program to scan with is there,
+;; and to that program when one is. The scan's method (John, 2026-11-23):
+;; clamscan, or ClamAV's service (clamd), which then has to start with the
+;; computer, or the scan cannot run: a warning, also on Home. Scanning
+;; opens with a row on whether ClamAV's service starts with the computer,
+;; a recommendation to start it when it does not; with no antivirus
+;; program, that row is the warning that none is installed (John,
+;; 2026-11-23: the group for the program itself said nothing more).
 
 (define (field item key)
   (let ((entry (assq key (cdr item))))
@@ -37,25 +53,141 @@
         ((eq? (car (cdar entries)) head) (car entries))
         (else (first-entry head (cdr entries)))))
 
+(define (entries-of head entries)
+  (cond ((null? entries) '())
+        ((eq? (car (cdar entries)) head) (cons (car entries) (entries-of head (cdr entries))))
+        (else (entries-of head (cdr entries)))))
+
 (define (msg text . args) (cons 'msg (cons text args)))
 (define (msgn forms n . args) (cons 'msgn (append forms (cons n args))))
 
 (define (row verdict title subtitle . more)
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+(define (section title description . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
+  (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+          (keep (lambda (x) x) extra)))
+
+(define (keep pred lst)
+  (cond ((null? lst) '())
+        ((pred (car lst)) (cons (car lst) (keep pred (cdr lst))))
+        (else (keep pred (cdr lst)))))
 
 (define (on? a key) (= (field a key) 1))
 (define (fix id n) (list 'fix id (list 'item n)))
 
 (define max-age 7)  ; days: the daily signatures change several times a day
 
+;; The profiles of av-scan.h: how often, and the days between scans.
+(define (own-days p)
+  (cond ((equal? p "daily") 1) ((equal? p "2days") 2) ((equal? p "weekly") 7) (else 16)))
+
+(define (own-title p)
+  (cond ((equal? p "daily") (msg (G_ "The program scans your home folder every day")))
+        ((equal? p "2days") (msg (G_ "The program scans your home folder about every two days")))
+        ((equal? p "weekly") (msg (G_ "The program scans your home folder every week")))
+        (else (msg (G_ "The program scans your home folder about every two weeks")))))
+
+(define (own-how c)
+  (if (equal? (field c 'own-method) "clamd")
+      (msg (G_ "With ClamAV's service, as you"))
+      (msg (G_ "With clamscan, as you"))))
+
+;; The program's scan asks ClamAV's service, which does not start.
+(define (needs-daemon? c)
+  (and (= (field c 'own) 1) (equal? (field c 'own-method) "clamd") (not (= (field c 'daemon) 2))))
+
+(define (needs-daemon-subtitle c)
+  (if (= (field c 'daemon) 0)
+      (msg (G_ "ClamAV's service is not installed, so the scan cannot run"))
+      (msg (G_ "ClamAV's service does not start with the computer, so the scan cannot run"))))
+
+;; What of ClamAV starts with the computer, first in Scanning.
+(define (startup-row c n)
+  (cond ((and (= (field c 'daemon) 2) (on? c 'onaccess))
+         (row 'ok (msg (G_ "ClamAV starts with the computer"))
+              (msg (G_ "Its service keeps the signatures in memory, and files are scanned as they are opened"))))
+        ((= (field c 'daemon) 2)
+         (row 'ok (msg (G_ "ClamAV's service starts with the computer"))
+              (msg (G_ "It keeps the signatures in memory, and scans what it is asked to"))))
+        ;; Not running, while the program's scan needs it: a warning.
+        ((needs-daemon? c)
+         (row 'warning (msg (G_ "The program's scan needs ClamAV's service")) (needs-daemon-subtitle c) (fix 'daemon n)))
+        ;; Not running: a recommendation to start it (John, 2026-11-23).
+        ((= (field c 'daemon) 1)
+         (row 'advice (msg (G_ "ClamAV's service does not run"))
+              (msg (G_ "It is installed, but does not start with the computer")) (fix 'daemon n)))
+        (else
+         (row 'advice (msg (G_ "ClamAV's service does not run"))
+              (msg (G_ "It is not installed")) (fix 'daemon n)))))
+
+(define (ago n)
+  (if (= n 0)
+      (msg (G_ "today"))
+      (msgn (N_ "{n} day ago" "{n} days ago") n (list 'n n))))
+
+;; The rows for the program's own scan and its last result.
+(define (own-rows c n)
+  (let ((own (field c 'own)) (p (field c 'own-profile)) (last (field c 'last))
+        (days (field c 'last-days)))
+    (append
+     (cond ((= own 1) (list (row 'ok (own-title p) (own-how c) (fix 'own n))))
+           ((= own 2) (list (row 'advice (msg (G_ "The program's scan is switched off"))
+                                 (msg (G_ "Its timer is there, but nothing starts it")) (fix 'own n))))
+           ((= own 3) (list (row 'advice (msg (G_ "A scan named as the program's is there"))
+                                 (msg (G_ "It is not the program's own, so the program leaves it alone")))))
+           (else '()))
+     (cond ((and (= own 1) (= last 0))
+            (list (row 'ok (msg (G_ "No scan has finished yet")) (msg (G_ "The first one runs at the next time set")))))
+           ((and (= own 1) (= last 1) (> days (* 2 (own-days p))))
+            (list (row 'advice (msg (G_ "The last scan was {when}") (list 'when (ago days)))
+                       (msg (G_ "The computer may have been off, or the scan stopped")) (fix 'own n))))
+           ((and (= last 2) (> days 0))
+            (list (row 'advice (msg (G_ "The last scan did not finish"))
+                       (msg (G_ "It may have been stopped, or the computer switched off while it ran")) (fix 'own n))))
+           ((= last 2)
+            (list (row 'ok (msg (G_ "A scan is under way")) (msg (G_ "Its result comes when it is done")))))
+           (else '())))))
+
+;; Findings (John, 2026-11-23): each file the last scan found, those the
+;; collection could not list summed up, or that it found nothing. ce is
+;; the av-clamav entry, found the av-found entries, numbered.
+(define (finding-rows c n found)
+  (let* ((last (field c 'last)) (days (field c 'last-days))
+         (listed (length found)) (infected (field c 'infected))
+         ;; Home says only how many (John, 2026-11-29: few are found, and
+         ;; they are not tidied away from Home); the same words on every
+         ;; row, said once.
+         (count (list 'short (msgn (N_ "ClamAV found {n} file in your home folder"
+                                       "ClamAV found {n} files in your home folder")
+                                   (max infected listed) (list 'n (max infected listed))))))
+    (append
+     (map (lambda (e)
+            (row 'warning (list 'text (field (cdr e) 'path))
+                 (msg (G_ "Taken for {signature}, {when}") (list 'signature (field (cdr e) 'signature))
+                      (list 'when (ago days)))
+                 (fix 'file (car e)) count))
+          found)
+     (cond ((and (= last 1) (> infected listed))
+            (list (row 'warning (if (= listed 0)
+                                    (msgn (N_ "{n} file found in the last scan" "{n} files found in the last scan")
+                                          infected (list 'n infected))
+                                    (msgn (N_ "{n} more file found in the last scan" "{n} more files found in the last scan")
+                                          (- infected listed) (list 'n (- infected listed))))
+                       (msg (G_ "They are not listed here; the scan's log names them")) (fix 'found n) count)))
+           ((and (= last 1) (= infected 0) (= listed 0))
+            (list (row 'ok (msg (G_ "The last scan found nothing")) (msg (G_ "Finished {when}") (list 'when (ago days))))))
+           ((and (= last 2) (= listed 0))
+            (list (row 'ok (msg (G_ "Nothing found so far")) (msg (G_ "The last scan has not finished")))))
+           (else '())))))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (ce (first-entry 'av-clamav entries))
          (c (and ce (cdr ce)))
-         (n (and ce (car ce))))
+         (n (and ce (car ce)))
+         (found-files (entries-of 'av-found entries)))
     (if (not c)
         (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The antivirus could not be looked at")))
                     (list 'description (msg (G_ "Nothing is known about the antivirus.")))))
@@ -64,41 +196,76 @@
                (old (and installed (on? c 'signatures) (> (field c 'age-days) max-age)))
                (no-updater (and installed (equal? (field c 'updater) "none")))
                (tool (or (on? c 'clamtk) (on? c 'clamui)))
-               (verdict (if (or (not installed) none-sig old no-updater) 'warning 'ok))
+               (found (and installed (= (field c 'last) 1) (> (field c 'infected) 0)))
+               (own-on (and installed (= (field c 'own) 1)))
+               (no-daemon (and installed (needs-daemon? c)))
+               (verdict (if (or (not installed) none-sig old no-updater found no-daemon) 'warning 'ok))
                (title (cond ((not installed) (msg (G_ "No antivirus program found")))
                             (none-sig (msg (G_ "ClamAV has no virus signatures")))
                             (old (msg (G_ "ClamAV's virus signatures are {days} days old") (list 'days (field c 'age-days))))
                             (no-updater (msg (G_ "Nothing keeps ClamAV's virus signatures up to date")))
-                            (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date")))))
-               (home-subtitle (cond ((not installed) (msg (G_ "An antivirus program finds known harmful files")))
-                                    ((or none-sig old no-updater)
-                                     (msg (G_ "Without new signatures, it does not know of new threats")))
-                                    (else (msg (G_ "Nothing needs attention"))))))
+                            (found (msgn (N_ "ClamAV found {n} file in your home folder" "ClamAV found {n} files in your home folder")
+                                         (field c 'infected) (list 'n (field c 'infected))))
+                            (no-daemon (msg (G_ "The program's scan needs ClamAV's service")))
+                            (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
                        (list 'description (msg (G_ "An antivirus program finds known harmful files by their signatures, which it needs to get anew all the time. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))))
-           (list (home verdict title home-subtitle))
-           ;; A program to scan with (John, 2026-11-23), as under Firewall:
-           ;; a check mark with one, a recommendation without.
-           (cond ((and installed tool)
-                  (list (home 'ok (msg (G_ "A program to scan with is installed"))
-                              (if (on? c 'clamtk)
-                                  (msg (G_ "{tool}: files and folders can be scanned without commands") (list 'tool "ClamTk"))
-                                  (msg (G_ "{tool}: files and folders can be scanned without commands") (list 'tool "ClamUI"))))))
-                 (installed
-                  (list (home 'advice (msg (G_ "No program to scan with"))
-                              (msg (G_ "Files and folders can only be scanned with commands")))))
-                 (else '()))
-           (list (list 'section (list 'title (msg (G_ "Antivirus Program")))
-                       (list 'description (msg (G_ "ClamAV, the antivirus program the distributions ship.")))))
+           ;; One group per question, each one row on Home (John, 2026-11-29).
+           ;; What of ClamAV starts with the computer, first (John, 2026-11-23).
            (if installed
-               (list (row 'ok (msg (G_ "ClamAV is installed")) (msg (G_ "clamscan is there to scan with"))))
+               (list (section (G_ "ClamAV's Service")
+                              (G_ "The part of ClamAV that runs all the time, keeping the signatures in memory."))
+                     (startup-row c n))
+               '())
+           ;; What scans, as Flatpak's Kept Up to Date (John, 2026-11-23).
+           (list (section (G_ "Scanning") (G_ "ClamAV finds something only in what it scans.")
+                          (cond ((and own-on (not no-daemon)) (list 'summary (own-title (field c 'own-profile))))
+                                ((> (field c 'scans) 0)
+                                 (list 'summary (msgn (N_ "{n} scheduled scan is set up" "{n} scheduled scans are set up")
+                                                      (field c 'scans) (list 'n (field c 'scans)))))
+                                (else #f))))
+           (if installed
+               '()
                (list (row 'warning (msg (G_ "No antivirus program found"))
                           (msg (G_ "ClamAV is not installed")) (fix 'choose n))))
            (if installed
                (append
-                (list (list 'section (list 'title (msg (G_ "Virus Signatures")))
-                            (list 'description (msg (G_ "What ClamAV knows harmful files by. New ones come several times a day.")))))
+                (if (on? c 'onaccess)
+                    (list (row 'ok (msg (G_ "Files are scanned as they are opened"))
+                               (msg (G_ "clamonacc is switched on"))))
+                    '())
+                (own-rows c n)
+                (cond ((> (field c 'scans) 0)
+                       (list (row 'ok (msgn (N_ "{n} scheduled scan is set up" "{n} scheduled scans are set up")
+                                            (field c 'scans) (list 'n (field c 'scans)))
+                                  (if (= (field c 'own) 0)
+                                      (msg (G_ "Files are scanned on a schedule"))
+                                      (msg (G_ "Besides the program's own"))))))
+                      ((not (= (field c 'own) 0)) '())
+                      ((= (field c 'crontab) 2)
+                       (list (row 'advice (msg (G_ "No scheduled scan found"))
+                                  (msg (G_ "Your own crontab, where ClamTk keeps its schedule, cannot be read from here"))
+                                  (fix (if tool 'scan 'own) n))))
+                      (else
+                       (list (row 'advice (msg (G_ "No scheduled scan found"))
+                                  (msg (G_ "Files are scanned only when you ask")) (fix (if tool 'scan 'own) n))))))
+               '())
+           (if (and installed (or (> (field c 'last) 0) (pair? found-files)))
+               (append
+                (list (section (G_ "Findings")
+                               (G_ "What ClamAV took for known harmful files in the last scan of your home folder.")
+                               (cond ((and (= (field c 'last) 1) (= (field c 'infected) 0))
+                                      (list 'summary (msg (G_ "The last scan found nothing · finished {when}")
+                                                          (list 'when (ago (field c 'last-days))))))
+                                     (else #f))))
+                (finding-rows c n found-files))
+               '())
+           (if installed
+               (append
+                (list (section (G_ "Virus Signatures")
+                               (G_ "What ClamAV knows harmful files by. New ones come several times a day.")
+                               (list 'summary (msg (G_ "Up to date, and kept so by freshclam")))))
                 (list (cond (none-sig
                              (row 'warning (msg (G_ "No virus signatures"))
                                   (msg (G_ "ClamAV cannot find anything without them")) (fix 'freshclam n)))
@@ -123,31 +290,20 @@
                                     (msg (G_ "cron runs it now and then"))))
                               (else
                                (row 'warning (msg (G_ "Nothing keeps them up to date"))
-                                    (msg (G_ "freshclam's service is switched off")) (fix 'freshclam n))))))
-                (list (list 'section (list 'title (msg (G_ "Scanning")))
-                            (list 'description (msg (G_ "ClamAV finds something only in what it scans.")))))
-                (list (cond ((> (field c 'scans) 0)
-                             (row 'ok (msgn (N_ "{n} scheduled scan is set up" "{n} scheduled scans are set up")
-                                            (field c 'scans) (list 'n (field c 'scans)))
-                                  (msg (G_ "Files are scanned on a schedule"))))
-                            ((= (field c 'crontab) 2)
-                             (row 'advice (msg (G_ "No scheduled scan found"))
-                                  (msg (G_ "Your own crontab, where ClamTk keeps its schedule, cannot be read from here"))
-                                  (fix 'scan n)))
-                            (else
-                             (row 'advice (msg (G_ "No scheduled scan found"))
-                                  (msg (G_ "Files are scanned only when you ask")) (fix 'scan n)))))
-                (if (on? c 'onaccess)
-                    (list (row 'ok (msg (G_ "Files are scanned as they are opened"))
-                               (msg (G_ "clamonacc is switched on"))))
-                    '())
-                (list (cond ((on? c 'clamtk)
-                             (row 'ok (msg (G_ "ClamTk is installed")) (msg (G_ "A program to scan with, and to set up scheduled scans"))))
-                            ((on? c 'clamui)
-                             (row 'ok (msg (G_ "ClamUI is installed")) (msg (G_ "A program to scan with, and to set up scheduled scans"))))
-                            (else
-                             (row 'advice (msg (G_ "A program to scan with"))
-                                  (msg (G_ "None is installed, so files and folders can only be scanned with commands"))
-                                  (fix 'gui n))))))
+                                    (msg (G_ "freshclam's service is switched off")) (fix 'freshclam n)))))))
+               '())
+           ;; A program to scan with (John, 2026-11-23), as under Firewall: a
+           ;; check mark with one, a recommendation without.
+           (if installed
+               (list (section (G_ "A Program to Scan With")
+                              (G_ "A program that scans files and folders, and sets up scheduled scans, without commands."))
+                     (cond ((on? c 'clamtk)
+                            (row 'ok (msg (G_ "ClamTk is installed")) (msg (G_ "A program to scan with, and to set up scheduled scans"))))
+                           ((on? c 'clamui)
+                            (row 'ok (msg (G_ "ClamUI is installed")) (msg (G_ "A program to scan with, and to set up scheduled scans"))))
+                           (else
+                            (row 'advice (msg (G_ "No program to scan with"))
+                                 (msg (G_ "None is installed, so files and folders can only be scanned with commands"))
+                                 (fix 'gui n)))))
                '())
            (list (list 'note (msg (G_ "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found.")))))))))

@@ -174,13 +174,15 @@ podman run --rm --pull=newer --cap-add=DAC_READ_SEARCH \
         /build/src/helper/gaudit-helper selftest || echo \"exit \$?\"
         echo '== gaudit-probe-dump (root)'
         /build/tools/gaudit-probe-dump || true
-        # Status probes are meant to run without privileges.
+        # The package scan is meant to run without privileges.
         echo '== gaudit-probe-dump (nobody)'
         runuser -u nobody -- /build/tools/gaudit-probe-dump || true
         for c in /build/src/collectors/*/gaudit-*-probe; do
             [ -x \"\$c\" ] || continue
             echo \"== \$c (nobody)\"
-            runuser -u nobody -- \"\$c\" || echo \"exit \$?\"
+            # Flatpak's and Snap's take only \"apps\"; the package collectors none.
+            case \"\$c\" in *flatpak*|*snap*) mode=apps ;; *) mode= ;; esac
+            runuser -u nobody -- \"\$c\" \$mode || echo \"exit \$?\"
         done
         $compare
     " || status=$?

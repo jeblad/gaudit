@@ -6,8 +6,6 @@
 #include "apt-sources.h"
 #include "dpkg.h"
 #include "os-release.h"
-#include "flatpak-runner.h"
-#include "snap-runner.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -293,14 +291,6 @@ static gaudit_backend_status package_details(const char *name, const char *arch,
                                                                     : GAUDIT_BACKEND_ERROR;
 }
 
-#define FLATPAK_TIMEOUT_MS 5000
-
-static gaudit_backend_status flatpak_state(gaudit_flatpak_state *out)
-{
-    return gaudit_flatpak_run_probe("/usr/bin/flatpak", GAUDIT_FLATPAK_PROBE_PATH,
-                                    FLATPAK_TIMEOUT_MS, out);
-}
-
 static gaudit_backend_status security_sources(unsigned *out_official, unsigned *out_mirror,
                                               char *host, size_t host_len)
 {
@@ -311,11 +301,6 @@ static gaudit_backend_status security_sources(unsigned *out_official, unsigned *
 static int detect(void)
 {
     return gaudit_deb_present("/var/lib/dpkg/status", "/usr/bin/dpkg");
-}
-
-static gaudit_backend_status snap_state(gaudit_snap_state *out)
-{
-    return gaudit_snap_run_probe("/usr/bin/snap", GAUDIT_SNAP_PROBE_PATH, FLATPAK_TIMEOUT_MS, out);
 }
 
 static gaudit_backend_status each_package(const char *index,
@@ -346,8 +331,6 @@ static const gaudit_pkg_backend debian_pkg = {
     .each_package = each_package,
     .update_settings = update_settings,
     .sourceless_packages = sourceless_packages,
-    .flatpak_state = flatpak_state,
-    .snap_state = snap_state,
     .security_sources = security_sources,
 };
 

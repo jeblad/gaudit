@@ -10,6 +10,7 @@
  *   (sn-conn (snap "...") (plug "...") (interface "...") (manual 0|1) (write 0|1))
  *                                                                  one per connection, at most 400
  *   (sn-left (name "...") (kind "base"|"content"))                at most 50
+ *   (sn-refresh (known 0|1) (age N) (hold N))                      at most once
  *   (sn-end (snaps N) (more 0|1))                                 last
  *
  * Read from snapd's REST API on /run/snapd.socket (/v2/snaps and
@@ -27,6 +28,9 @@
  *             write (its plug's "write" attribute)
  *   sn-left   a base no installed snap uses, or a content snap whose slots
  *             no snap is connected to
+ *   sn-refresh  snapd's own refreshes (/v2/system-info): known 0 when it
+ *             gave no time; age, seconds since the last; hold, seconds
+ *             until refreshes held system-wide go again, 0 not held
  * Names are snapd's ([a-z0-9-]); title and publisher are shown as plain
  * text. */
 #pragma once
@@ -62,6 +66,12 @@ typedef struct {
 } gaudit_sn_left;
 
 typedef struct {
+    int known;
+    long long age;   /* seconds since the last refresh */
+    long long hold;  /* seconds until a system-wide hold ends, 0 none */
+} gaudit_sn_refresh;
+
+typedef struct {
     unsigned snaps;
     int more;
 } gaudit_sn_end;
@@ -78,5 +88,7 @@ int gaudit_sn_format_conn(const gaudit_sn_conn *c, char *buf, size_t len);
 int gaudit_sn_parse_conn(const char *line, gaudit_sn_conn *out);
 int gaudit_sn_format_left(const gaudit_sn_left *l, char *buf, size_t len);
 int gaudit_sn_parse_left(const char *line, gaudit_sn_left *out);
+int gaudit_sn_format_refresh(const gaudit_sn_refresh *r, char *buf, size_t len);
+int gaudit_sn_parse_refresh(const char *line, gaudit_sn_refresh *out);
 int gaudit_sn_format_end(const gaudit_sn_end *e, char *buf, size_t len);
 int gaudit_sn_parse_end(const char *line, gaudit_sn_end *out);

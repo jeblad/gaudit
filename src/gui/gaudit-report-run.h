@@ -22,6 +22,15 @@ G_BEGIN_DECLS
 void gaudit_cache_store(const GauditTaskInfo *task, const char *command, GPtrArray *lines,
                         gboolean full, const char *const *args);
 
+/* Whether a collection made by command (not a full one) is kept for task,
+ * from earlier at that level. */
+gboolean gaudit_cache_has(const GauditTaskInfo *task, const char *command);
+
+/* Makes the collection kept for command task's latest again (John,
+ * 2026-11-28: picking a level collected before reuses it): TRUE when there
+ * is one, FALSE otherwise, and then nothing changes. */
+gboolean gaudit_cache_select(const GauditTaskInfo *task, const char *command);
+
 /* The parameters a full cached collection was made with (borrowed; NULL
  * for none, or a simplified one), so it can be made again the same way. */
 const char *const *gaudit_cache_args(const GauditTaskInfo *task);

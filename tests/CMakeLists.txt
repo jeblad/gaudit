@@ -5,9 +5,6 @@ add_executable(test_model test_model.c)
 target_link_libraries(test_model PRIVATE gaudit_model)
 add_test(NAME model COMMAND test_model)
 
-add_executable(test_probe test_probe.c)
-target_link_libraries(test_probe PRIVATE gaudit_probe)
-add_test(NAME probe COMMAND test_probe)
 
 add_executable(test_apt_conf test_apt_conf.c)
 target_include_directories(test_apt_conf PRIVATE ${PROJECT_SOURCE_DIR}/src/backend/debian)
@@ -24,12 +21,12 @@ target_compile_definitions(test_dpkg PRIVATE _GNU_SOURCE
 target_link_libraries(test_dpkg PRIVATE gaudit_backend PkgConfig::COMPRESSION)
 add_test(NAME dpkg COMMAND test_dpkg)
 
-add_executable(test_flatpak test_flatpak.c)
-target_include_directories(test_flatpak PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
-target_compile_definitions(test_flatpak PRIVATE _GNU_SOURCE
+add_executable(test_collector test_collector.c)
+target_include_directories(test_collector PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_compile_definitions(test_collector PRIVATE _GNU_SOURCE
   GAUDIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
-target_link_libraries(test_flatpak PRIVATE gaudit_backend)
-add_test(NAME flatpak COMMAND test_flatpak)
+target_link_libraries(test_collector PRIVATE gaudit_backend)
+add_test(NAME collector COMMAND test_collector)
 
 add_executable(test_os_release test_os_release.c)
 target_include_directories(test_os_release PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
@@ -44,12 +41,6 @@ target_compile_definitions(test_package_systems PRIVATE
 target_link_libraries(test_package_systems PRIVATE gaudit_backend)
 add_test(NAME package-systems COMMAND test_package_systems)
 
-add_executable(test_snap test_snap.c)
-target_include_directories(test_snap PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
-target_compile_definitions(test_snap PRIVATE
-  GAUDIT_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
-target_link_libraries(test_snap PRIVATE gaudit_backend)
-add_test(NAME snap COMMAND test_snap)
 
 add_executable(test_fedora test_fedora.c)
 target_include_directories(test_fedora PRIVATE ${PROJECT_SOURCE_DIR}/src/backend/fedora)
@@ -82,7 +73,7 @@ add_test(NAME pacman COMMAND test_pacman)
 
 add_executable(test_probe_io test_probe_io.c)
 target_link_libraries(test_probe_io PRIVATE gaudit_probe)
-add_test(NAME probe-io COMMAND test_probe_io)
+add_test(NAME pipe-io COMMAND test_probe_io)
 
 add_executable(test_secrets_io test_secrets_io.c)
 target_link_libraries(test_secrets_io PRIVATE gaudit_probe)
@@ -173,6 +164,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/file-sharing/rules/report.scm
                ${TEST_RULES}/core.file-sharing/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/antivirus/rules/report.scm
                ${TEST_RULES}/core.antivirus/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/backup/rules/report.scm
+               ${TEST_RULES}/core.backup/report.scm COPYONLY)
 add_executable(test-engine ${PROJECT_SOURCE_DIR}/src/engine/main.c ${PROJECT_SOURCE_DIR}/src/engine/confine.c)
 target_compile_definitions(test-engine PRIVATE _GNU_SOURCE ENGINE_RULES_DIR="${TEST_RULES}")
 target_link_libraries(test-engine PRIVATE PkgConfig::GUILE gaudit_sandbox gaudit_config)
@@ -276,6 +269,12 @@ target_include_directories(test_dconf PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_link_libraries(test_dconf PRIVATE gaudit_backend)
 add_test(NAME dconf COMMAND test_dconf ${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-1)
 
+# The strict JSON reader (Pika Backup's files).
+add_executable(test_json test_json.c)
+target_include_directories(test_json PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_link_libraries(test_json PRIVATE gaudit_backend)
+add_test(NAME json COMMAND test_json)
+
 # Flatpak: what an app may reach, the lines, and the collection.
 add_executable(test_flatpak_plugin test_flatpak_plugin.c
                ${PROJECT_SOURCE_DIR}/src/plugins/flatpak/orchestrator/flatpak-mode.c)
@@ -307,6 +306,12 @@ add_executable(test_antivirus test_antivirus.c)
 target_include_directories(test_antivirus PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
 target_link_libraries(test_antivirus PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME antivirus COMMAND test_antivirus)
+
+# Backup: what Pika Backup and Deja Dup have set up, on a tree of its own.
+add_executable(test_backup test_backup.c)
+target_include_directories(test_backup PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
+target_link_libraries(test_backup PRIVATE gaudit_probe gaudit_backend gaudit_config)
+add_test(NAME backup COMMAND test_backup)
 
 # Local or remote session, from logind's records on a tree of the test's own.
 add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)

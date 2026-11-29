@@ -17,7 +17,8 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
                   "signatures are kept up to date, whether files are scanned on a schedule or as they "
                   "are opened, and whether a program to scan with is installed.\n\n"
                   "It reads how ClamAV is set up, and changes nothing unless you ask it to. It never "
-                  "scans itself: scanning is the antivirus program's own job."),
+                  "scans itself, but it can set up a scan of your home folder that ClamAV runs on a "
+                  "schedule, and shows what the last one found."),
     .why = N_("Signatures that are not kept up to date leave new threats unknown, and an antivirus "
               "program that never scans finds nothing. A green result means no signs were found, not "
               "that the computer is clean."),
@@ -25,9 +26,9 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
     .about_report = N_("The report says whether ClamAV is installed, how old its signatures are, what keeps "
                        "them up to date, which scans are set up, and whether a program to scan with is "
                        "there. No antivirus program, no signatures, signatures older than a week, or nothing "
-                       "to keep them up to date are warnings; no scheduled scan and no program to scan with "
-                       "are recommendations."),
-    .icon = "gaudit-packages-symbolic",
+                       "to keep them up to date are warnings, and so are files found in the last scan the "
+                       "program set up; no scheduled scan and no program to scan with are recommendations."),
+    .icon = "gaudit-bug-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

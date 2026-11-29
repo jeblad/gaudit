@@ -606,7 +606,7 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
                     "stopped, and nothing can start it, until it is unlocked here. Nothing else is "
                     "changed, and the folders are left as they are.");
     const char *note =
-        system ? P_("It is the system's service, so the switch beside the title asks for the "
+        system ? P_("It is the system's service, so the switch in the header bar asks for the "
                     "administrator password.")
                : P_("The program runs systemctl --user for this service only, as you, with no "
                     "password, and stops it if it was started some other way. Run by hand, its "

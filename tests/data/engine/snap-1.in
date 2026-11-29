@@ -16,4 +16,5 @@
   (sn-conn (snap "dockerish") (plug "docker-support") (interface "docker-support") (manual 1) (write 0))
   (sn-left (name "core18") (kind "base"))
   (sn-left (name "gnome-3-28-1804") (kind "content"))
+  (sn-refresh (known 1) (age 864000) (hold 172800))
   (sn-end (snaps 9) (more 0))))

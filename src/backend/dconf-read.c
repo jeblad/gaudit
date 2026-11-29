@@ -232,3 +232,23 @@ gaudit_dconf_status gaudit_dconf_bool(const char *path, const char *key, int *ou
     free(file);
     return st;
 }
+
+gaudit_dconf_status gaudit_dconf_int32(const char *path, const char *key, int *out)
+{
+    unsigned char *file = NULL;
+    const unsigned char *v = NULL;
+    size_t n = 0;
+    char type[8];
+    gaudit_dconf_status st = find(path, key, &file, &v, &n, type, sizeof type);
+    if (st == GAUDIT_DCONF_FOUND) {
+        if (strcmp(type, "i") != 0 || n != 4) {
+            st = GAUDIT_DCONF_BAD;
+        } else {
+            /* Little-endian, as the whole file is (checked by find). */
+            uint32_t u = (uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | (uint32_t)v[3] << 24;
+            *out = (int)(int32_t)u;
+        }
+    }
+    free(file);
+    return st;
+}

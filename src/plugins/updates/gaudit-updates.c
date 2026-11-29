@@ -157,8 +157,8 @@ static gsize apt_explain(const char *op, const char **out)
         out[n++] = P_("apt-daily.timer looks for updates every day; apt-daily-upgrade.timer "
                       "installs them, as set up.");
     }
-    out[n++] = P_("sudo runs it with administrator rights. From this page, the switch beside the "
-                  "title asks for the password.");
+    out[n++] = P_("sudo runs it with administrator rights. From this page, the switch in the header "
+                  "bar asks for the password.");
     if (strcmp(op, "apt-update") != 0)
         out[n++] = P_("It cannot be undone from here: what it changes is up to the tool and the "
                       "packages, and not all of it can be known beforehand.");
@@ -550,8 +550,8 @@ static void on_installed(gaudit_run_status status, const GauditRunResult *result
 
 static void install_now(VendorUi *ui, gboolean anyway)
 {
-    say(ui->status, P_("Installing… It needs administrator rights: use the switch beside the "
-                       "title if asked."));
+    say(ui->status, P_("Installing… It needs administrator rights: use the switch in the header "
+                       "bar if asked."));
     g_autofree char *command = g_strdup_printf("run vendor-install %s%s", ui->id,
                                                anyway ? " anyway" : "");
     if (!gaudit_session_run(command, NULL, on_installed, ui_ref(ui))) {
@@ -619,7 +619,7 @@ static void on_downloaded(gboolean broken, gpointer user_data)
         && gaudit_vendor_verify_args_ok(ui->id, ui->version, r->dl.path)) {
         ui->download = g_strdup(r->dl.path);
         say(ui->status, P_("Downloaded. Checking the signature… It needs administrator rights: "
-                           "use the switch beside the title if asked."));
+                           "use the switch in the header bar if asked."));
         g_autofree char *command = g_strdup_printf("run vendor-verify %s %s %s", ui->id,
                                                    ui->version, r->dl.path);
         if (!gaudit_session_run(command, NULL, on_verified, ui_ref(ui))) {

@@ -4,7 +4,9 @@
 #endif
 #include "antivirus.h"
 
+#include "av-scan.h"
 #include "collector.h"
+#include "probe-quote.h"
 
 #include <dirent.h>
 #include <fcntl.h>
@@ -95,6 +97,8 @@ static unsigned timer_scans(const char *dir)
     if (glob(pattern, GLOB_NOSORT, NULL, &g) == 0) {
         for (size_t i = 0; i < g.gl_pathc; i++) {
             const char *base = strrchr(g.gl_pathv[i], '/');
+            if (strcmp(base + 1, GAUDIT_AV_SCAN_TIMER) == 0)
+                continue;  /* the program's own: counted apart */
             char service[1400];
             size_t l = strlen(base + 1);
             snprintf(service, sizeof service, "%s/%.*s.service", dir, (int)(l - 6), base + 1);
@@ -117,6 +121,20 @@ static unsigned timer_scans(const char *dir)
     }
     globfree(&g);
     return n;
+}
+
+/* id in the comma-separated list. */
+static int listed(const char *list, const char *id)
+{
+    size_t n = strlen(id);
+    for (const char *p = list; p != NULL && *p != '\0';) {
+        const char *end = strchr(p, ',');
+        size_t len = end != NULL ? (size_t)(end - p) : strlen(p);
+        if (len == n && strncmp(p, id, n) == 0)
+            return 1;
+        p = end != NULL ? end + 1 : p + len;
+    }
+    return 0;
 }
 
 int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out)
@@ -198,6 +216,19 @@ int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out)
     char user_app[1200];
     snprintf(user_app, sizeof user_app, "%s/.local/share/flatpak/app/io.github.linx_systems.ClamUI", w->home);
     out->clamui = exists(path) || exists(user_app);
+    if (listed(w->pretend, "clamtk"))
+        out->clamtk = 0;
+    if (listed(w->pretend, "clamui"))
+        out->clamui = 0;
+    out->own = gaudit_av_scan_own(userdir, out->own_profile, sizeof out->own_profile, out->own_method,
+                                  sizeof out->own_method);
+    char unit[1200];
+    snprintf(path, sizeof path, "%s/usr/sbin/clamd", root);
+    snprintf(unit, sizeof unit, "%s/usr/lib/systemd/system/clamav-daemon.service", root);
+    out->daemon = !exists(path) || !exists(unit) ? 0
+                : wanted(sysdir, "clamav-daemon.service") || wanted(sysdir, "clamav-daemon.socket") ? 2
+                                                                                                    : 1;
+    out->last = gaudit_av_scan_last(w->home, w->now, &out->last_days, &out->infected);
     return 0;
 }
 
@@ -233,7 +264,12 @@ static int ok(const gaudit_av_clamav *c)
     return (c->installed == 0 || c->installed == 1) && (c->signatures == 0 || c->signatures == 1)
         && known_updater(c->updater) && (c->onaccess == 0 || c->onaccess == 1) && c->crontab >= 0
         && c->crontab <= 2 && (c->clamtk == 0 || c->clamtk == 1) && (c->clamui == 0 || c->clamui == 1)
-        && c->age_days <= 100000 && c->scans <= 1000;
+        && c->age_days <= 100000 && c->scans <= 1000 && c->own >= 0 && c->own <= 3
+        && (c->own_profile[0] == '\0' || gaudit_av_scan_from_id(c->own_profile) >= 0)
+        && (c->own == 1 || c->own == 2) == (c->own_profile[0] != '\0') && c->last >= 0 && c->last <= 2
+        && c->last_days <= 100000 && c->infected <= 1000000 && c->daemon >= 0 && c->daemon <= 2
+        && (c->own_method[0] == '\0' || gaudit_av_method_from_id(c->own_method) >= 0)
+        && (c->own_method[0] != '\0') == (c->own_profile[0] != '\0');
 }
 
 int gaudit_av_format_clamav(const gaudit_av_clamav *c, char *buf, size_t len)
@@ -242,16 +278,18 @@ int gaudit_av_format_clamav(const gaudit_av_clamav *c, char *buf, size_t len)
         return -1;
     return done(snprintf(buf, len,
                          "(av-clamav (installed %d) (signatures %d) (age-days %u) (updater \"%s\") (onaccess %d)"
-                         " (scans %u) (crontab %d) (clamtk %d) (clamui %d))\n",
+                         " (scans %u) (crontab %d) (clamtk %d) (clamui %d) (own %d) (own-profile \"%s\")"
+                         " (last %d) (last-days %u) (infected %u) (own-method \"%s\") (daemon %d))\n",
                          c->installed, c->signatures, c->age_days, c->updater, c->onaccess, c->scans,
-                         c->crontab, c->clamtk, c->clamui), len);
+                         c->crontab, c->clamtk, c->clamui, c->own, c->own_profile, c->last, c->last_days,
+                         c->infected, c->own_method, c->daemon), len);
 }
 
 int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
 {
     char copy[MAX_LINE];
     gaudit_av_clamav c = { 0 };
-    long long v[8];
+    long long v[13];
     const gaudit_sexpr_field f[] = {
         { .key = "installed", .value = &v[0], .max = 1 },
         { .key = "signatures", .value = &v[1], .max = 1 },
@@ -262,6 +300,13 @@ int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
         { .key = "crontab", .value = &v[5], .max = 2 },
         { .key = "clamtk", .value = &v[6], .max = 1 },
         { .key = "clamui", .value = &v[7], .max = 1 },
+        { .key = "own", .value = &v[8], .max = 3 },
+        { .key = "own-profile", .text = c.own_profile, .text_len = sizeof c.own_profile },
+        { .key = "last", .value = &v[9], .max = 2 },
+        { .key = "last-days", .value = &v[10], .max = 100000 },
+        { .key = "infected", .value = &v[11], .max = 1000000 },
+        { .key = "own-method", .text = c.own_method, .text_len = sizeof c.own_method },
+        { .key = "daemon", .value = &v[12], .max = 2 },
     };
     if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "av-clamav", f, sizeof f / sizeof f[0]) != 0)
         return -1;
@@ -273,10 +318,48 @@ int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
     c.crontab = (int)v[5];
     c.clamtk = (int)v[6];
     c.clamui = (int)v[7];
+    c.own = (int)v[8];
+    c.last = (int)v[9];
+    c.last_days = (unsigned)v[10];
+    c.infected = (unsigned)v[11];
+    c.daemon = (int)v[12];
     if (!ok(&c))
         return -1;
     if (out != NULL)
         *out = c;
+    return 0;
+}
+
+static int found_ok(const gaudit_av_found *f)
+{
+    if (strncmp(f->path, "~/", 2) != 0 || f->path[2] == '\0' || !gaudit_av_plain_signature(f->signature))
+        return 0;
+    for (const unsigned char *c = (const unsigned char *)f->path; *c != '\0'; c++)
+        if (*c < 0x20 || *c == 0x7f)
+            return 0;
+    return 1;
+}
+
+int gaudit_av_format_found(const gaudit_av_found *f, char *buf, size_t len)
+{
+    char path[sizeof f->path * 2 + 3];
+    if (!found_ok(f) || gaudit_probe_quote(path, sizeof path, f->path) != 0)
+        return -1;
+    return done(snprintf(buf, len, "(av-found (path %s) (signature \"%s\"))\n", path, f->signature), len);
+}
+
+int gaudit_av_parse_found(const char *line, gaudit_av_found *out)
+{
+    char copy[MAX_LINE];
+    gaudit_av_found f = { 0 };
+    const gaudit_sexpr_field fields[] = {
+        { .key = "path", .text = f.path, .text_len = sizeof f.path },
+        { .key = "signature", .text = f.signature, .text_len = sizeof f.signature },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "av-found", fields, 2) != 0 || !found_ok(&f))
+        return -1;
+    if (out != NULL)
+        *out = f;
     return 0;
 }
 

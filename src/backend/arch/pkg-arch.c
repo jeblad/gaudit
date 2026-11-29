@@ -5,16 +5,13 @@
 #include "config.h"
 #include "gaudit/backend.h"
 
-#include "flatpak-runner.h"
 #include "pacman-files.h"
 #include "pacman-runner.h"
-#include "snap-runner.h"
 
 #include <stddef.h>
 #include <string.h>
 
 #define COUNT_OF(a) (sizeof(a) / sizeof((a)[0]))
-#define COLLECTOR_TIMEOUT_MS 5000
 #define PACMAN_TIMEOUT_MS    20000
 
 static const char *const clamav_paths[]    = { "/usr/bin/clamscan", NULL };
@@ -82,18 +79,6 @@ static gaudit_backend_status package_state(unsigned *out_obsolete, unsigned *out
     return status;
 }
 
-static gaudit_backend_status flatpak_state(gaudit_flatpak_state *out)
-{
-    return gaudit_flatpak_run_probe("/usr/bin/flatpak", GAUDIT_FLATPAK_PROBE_PATH,
-                                    COLLECTOR_TIMEOUT_MS, out);
-}
-
-static gaudit_backend_status snap_state(gaudit_snap_state *out)
-{
-    return gaudit_snap_run_probe("/usr/bin/snap", GAUDIT_SNAP_PROBE_PATH,
-                                 COLLECTOR_TIMEOUT_MS, out);
-}
-
 static gaudit_backend_status sourceless_packages(gaudit_sourceless_fn fn, void *ctx)
 {
     return gaudit_pacman_run_list("/usr/bin/pacman", GAUDIT_PACMAN_PROBE_PATH, PACMAN_TIMEOUT_MS,
@@ -114,8 +99,6 @@ static const gaudit_pkg_backend arch_pkg = {
     .last_index_update = last_index_update,
     .package_state = package_state,
     .sourceless_packages = sourceless_packages,
-    .flatpak_state = flatpak_state,
-    .snap_state = snap_state,
 };
 
 const gaudit_pkg_backend *gaudit_pkg_backend_arch(void)

@@ -1,0 +1,275 @@
+;; SPDX-License-Identifier: GPL-3.0-only
+;; Backup: the report on the collection ("gaudit-orchestrator backup quick").
+;;
+;; Evaluated by gaudit-engine in (ice-9 sandbox): pure bindings only, no I/O.
+;; The input is data, never code:
+;;
+;;   (input (system ...) (level "...")
+;;          (collection (bk-set (tool "pika"|"dejadup") (app "...") (engine "...") (where "...") (drive "...")
+;;                              (disk 0|1|2) (scheduled 0|1|2) (every "...") (every-days N) (battery 0|1|2)
+;;                              (encrypted 0|1|2) (last 0|1) (last-days N) (outcome "..."))
+;;                      (bk-tool (id "...") (how "flatpak"|"package"))
+;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
+;;                      (bk-end (sets N) (more 0|1))))
+;;
+;; After Antivirus (John, 2026-11-23): the front ends (Deja Dup, Pika
+;; Backup) are administration; the backup is what their backends made, so
+;; the report reads the effect, per backup set up now: where it goes, when
+;; it last succeeded, how the newest run ended. The computer needs at
+;; least one backup that is up to date: none at all, or none up to date, is
+;; a warning, also on Home, and so is a backup on the same disk as the home
+;; folder, or a scheduled one whose last run failed or that is overdue. A
+;; backup run by hand is a fact, not a warning, while another is up to date
+;; (Deja Dup at upgrades, Pika every night). Texts are English msgids in
+;; the plugin's own text domain (G_, and N_ for a singular and plural pair).
+
+(define (field item key)
+  (let ((entry (assq key (cdr item))))
+    (and entry (cadr entry))))
+
+(define (section-of input key)
+  (let ((entry (assq key (cdr input))))
+    (if entry (cdr entry) '())))
+
+(define (numbered items)
+  (let loop ((items items) (n 0) (acc '()))
+    (if (null? items)
+        (reverse acc)
+        (loop (cdr items) (+ n 1) (cons (cons n (car items)) acc)))))
+
+(define (entries-of head entries)
+  (cond ((null? entries) '())
+        ((eq? (car (cdar entries)) head) (cons (car entries) (entries-of head (cdr entries))))
+        (else (entries-of head (cdr entries)))))
+
+(define (first-entry head entries)
+  (let ((all (entries-of head entries)))
+    (if (null? all) #f (car all))))
+
+(define (msg text . args) (cons 'msg (cons text args)))
+(define (msgn forms n . args) (cons 'msgn (append forms (cons n args))))
+
+(define (row verdict title subtitle . more)
+  (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
+
+(define (section title description . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
+  (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+          (keep-true extra)))
+
+(define (keep-true lst)
+  (cond ((null? lst) '()) ((car lst) (cons (car lst) (keep-true (cdr lst)))) (else (keep-true (cdr lst)))))
+
+;; A row with its few words for its group's row on Home.
+(define (with-short r m) (append r (list (list 'short m))))
+
+(define (fix id n) (list 'fix id (list 'item n)))
+
+(define (tool-name id)
+  (cond ((equal? id "pika") "Pika Backup")
+        ((equal? id "dejadup") "Déjà Dup")
+        ((equal? id "vorta") "Vorta")
+        ((equal? id "backintime") "Back In Time")
+        (else id)))
+
+(define (ago n)
+  (if (= n 0)
+      (msg (G_ "today"))
+      (msgn (N_ "{n} day ago" "{n} days ago") n (list 'n n))))
+
+(define (every-msg s)
+  (let ((e (field s 'every)))
+    (cond ((equal? e "hourly") (msg (G_ "every hour")))
+          ((equal? e "daily") (msg (G_ "every day")))
+          ((equal? e "weekly") (msg (G_ "every week")))
+          ((equal? e "monthly") (msg (G_ "every month")))
+          ((equal? e "days")
+           (msgn (N_ "every day" "every {n} days") (field s 'every-days) (list 'n (field s 'every-days))))
+          (else (msg (G_ "on a schedule"))))))
+
+;; Days a scheduled backup may be old before it is overdue: twice its
+;; interval and a day, for a computer that was off.
+(define (allowed s)
+  (let ((e (field s 'every)))
+    (cond ((equal? e "hourly") 2)
+          ((equal? e "daily") 3)
+          ((equal? e "weekly") 15)
+          ((equal? e "monthly") 62)
+          ((equal? e "days") (+ 1 (* 2 (field s 'every-days))))
+          (else 3))))
+
+(define by-hand-days 7)  ; a backup run by hand counts as up to date this long
+
+(define (scheduled? s) (= (field s 'scheduled) 1))
+(define (made? s) (= (field s 'last) 1))
+(define (same-disk? s) (= (field s 'disk) 1))
+(define (failed? s) (and (scheduled? s) (equal? (field s 'outcome) "failed")))
+(define (overdue? s) (and (scheduled? s) (or (not (made? s)) (> (field s 'last-days) (allowed s)))))
+(define (problem? s) (or (same-disk? s) (failed? s) (overdue? s)))
+
+(define (current? s)
+  (and (made? s) (not (same-disk? s)) (not (failed? s))
+       (if (scheduled? s)
+           (<= (field s 'last-days) (allowed s))
+           (<= (field s 'last-days) by-hand-days))))
+
+(define (own? s) (equal? (field s 'tool) "gaudit"))
+
+(define (set-title s)
+  (let ((tool (tool-name (field s 'tool))) (where (field s 'where)) (drive (field s 'drive)))
+    (cond ((own? s) (msg (G_ "The program's own backup to {where}") (list 'where where)))
+          ((not (equal? where "")) (msg (G_ "{tool} to {where}") (list 'tool tool) (list 'where where)))
+          ((not (equal? drive "")) (msg (G_ "{tool} to the disk {drive}") (list 'tool tool) (list 'where drive)
+                                        (list 'drive drive)))
+          (else (msg (G_ "{tool}") (list 'tool tool))))))
+
+(define (last-msg s)
+  (if (made? s)
+      (msg (G_ "last {when}") (list 'when (ago (field s 'last-days))))
+      (msg (G_ "none made yet"))))
+
+;; own-item: the bk-own entry's position, which the program's own backup's rows lead to.
+(define (set-row own-item e)
+  (let* ((s (cdr e)) (n (car e))
+         (fix (lambda (id n) (if (and (own? s) own-item) (list 'fix 'own (list 'item own-item)) (list 'fix id (list 'item n))))))
+    (cond ((same-disk? s)
+           (with-short
+            (row 'warning (set-title s)
+                 (msg (G_ "On the same disk as your files, so it does not survive that disk failing")) (fix 'set n))
+            (msg (G_ "{set} is on the same disk as your files") (list 'set (set-title s)))))
+          ((failed? s)
+           (with-short
+            (row 'warning (set-title s)
+                 (msg (G_ "Its last run failed · {last}") (list 'last (last-msg s))) (fix 'set n))
+            (msg (G_ "{set}: its last run failed") (list 'set (set-title s)))))
+          ((and (scheduled? s) (not (made? s)))
+           (with-short
+            (row 'warning (set-title s)
+                 (msg (G_ "Runs {every}, but no backup has been made yet") (list 'every (every-msg s))) (fix 'set n))
+            (msg (G_ "{set}: none made yet") (list 'set (set-title s)))))
+          ((overdue? s)
+           (with-short
+            (row 'warning (set-title s)
+                 (msg (G_ "Runs {every}, but the last backup was {when}") (list 'every (every-msg s))
+                      (list 'when (ago (field s 'last-days))))
+                 (fix 'set n))
+            (msg (G_ "{set} is overdue") (list 'set (set-title s)))))
+          ((scheduled? s)
+           (apply row 'ok (set-title s) (msg (G_ "Runs {every} · {last}") (list 'every (every-msg s)) (list 'last (last-msg s)))
+                  (if (own? s) (list (fix 'own n)) '())))
+          ((own? s)
+           (row 'advice (set-title s) (msg (G_ "Switched off · {last}") (list 'last (last-msg s))) (fix 'own n)))
+          (else
+           (row 'ok (set-title s) (msg (G_ "Run by hand · {last}") (list 'last (last-msg s))))))))
+
+;; The most recent of those up to date, for Home's check mark.
+(define (newest sets)
+  (let loop ((sets sets) (best #f))
+    (cond ((null? sets) best)
+          ((and (current? (cdar sets))
+                (or (not best) (< (field (cdar sets) 'last-days) (field best 'last-days))))
+           (loop (cdr sets) (cdar sets)))
+          (else (loop (cdr sets) best)))))
+
+(define (count pred items)
+  (let loop ((items items) (n 0))
+    (if (null? items) n (loop (cdr items) (if (pred (cdar items)) (+ n 1) n)))))
+
+(define (oldest-days sets)
+  (let loop ((sets sets) (best #f))
+    (cond ((null? sets) best)
+          ((made? (cdar sets))
+           (let ((d (field (cdar sets) 'last-days)))
+             (loop (cdr sets) (if (or (not best) (< d best)) d best))))
+          (else (loop (cdr sets) best)))))
+
+(define (report input)
+  (let* ((entries (numbered (section-of input 'collection)))
+         (sets (entries-of 'bk-set entries))
+         (tools (entries-of 'bk-tool entries))
+         (end (first-entry 'bk-end entries))
+         (own-e (first-entry 'bk-own entries))
+         (own-state (if own-e (field (cdr own-e) 'state) 0))
+         (own-item (and own-e (not (= own-state 3)) (car own-e)))
+         (more (and end (= (field (cdr end) 'more) 1)))
+         (best (newest sets))
+         (n-end (if end (car end) 0))
+         (none (null? sets))
+         (any-current (and best #t))
+         (n-same (count same-disk? sets))
+         (n-failed (count failed? sets))
+         (n-overdue (count (lambda (s) (and (overdue? s) (not (same-disk? s)) (not (failed? s)))) sets))
+         (verdict (if (or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0)) 'warning 'ok))
+         (title (cond (none (msg (G_ "No backup found")))
+                      ((> n-same 0) (msg (G_ "A backup is on the same disk as your files")))
+                      ((> n-failed 0) (msg (G_ "A backup's last run failed")))
+                      ((not any-current) (msg (G_ "No backup is up to date")))
+                      ((> n-overdue 0) (msg (G_ "A backup is overdue")))
+                      (else (msg (G_ "Your files are backed up"))))))
+    (append
+     (list (list 'report (list 'verdict verdict) (list 'title title)
+                 (list 'description (msg (G_ "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))))
+     ;; One group per question, each one row on Home (John, 2026-11-29).
+     ;; What is backed up, first, as Antivirus's Scanning.
+     (list (section (G_ "Backups") (G_ "Each backup set up now, where it goes, and when it was last made.")
+                    (and best
+                         (list 'summary
+                               (if (own? best)
+                                   (msg (G_ "Your files are backed up · by the program's own backup, {when}")
+                                        (list 'when (ago (field best 'last-days))))
+                                   (msg (G_ "Your files are backed up · by {tool}, {when}")
+                                        (list 'tool (tool-name (field best 'tool)))
+                                        (list 'when (ago (field best 'last-days)))))))))
+     (if none
+         (list (row 'warning (msg (G_ "No backup found"))
+                    (msg (G_ "Nothing the program knows of copies your files elsewhere"))
+                    (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end))))
+         '())
+     ;; None up to date, and nothing more particular says why.
+     (if (and (not none) (not any-current) (= n-same 0) (= n-failed 0) (= n-overdue 0))
+         (list (row 'warning (msg (G_ "No backup is up to date"))
+                    (let ((d (oldest-days sets)))
+                      (if d
+                          (msg (G_ "The newest was made {when}") (list 'when (ago d)))
+                          (msg (G_ "None has been made yet"))))
+                    (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end))))
+         '())
+     (map (lambda (e) (set-row own-item e)) sets)
+     (if more
+         (list (row 'unknown (msg (G_ "More backups are set up than are shown"))
+                    (msg (G_ "The program shows at most 16, and leaves out those it could not read"))))
+         '())
+     ;; Backups are to wait for mains power (John, 2026-11-23).
+     (let ((battery (entries-of-battery sets)))
+       (if (null? battery)
+           '()
+           (cons (section (G_ "Waiting for Mains Power")
+                          (G_ "A backup that runs on battery can drain it, and stop half done when it runs out."))
+                 (map (lambda (e)
+                        (row 'advice (msg (G_ "{tool} also runs on battery") (list 'tool (tool-name (field (cdr e) 'tool))))
+                             (msg (G_ "A backup can wait until the computer is plugged in")) (fix 'battery (car e))))
+                      battery))))
+     ;; The front ends; with only the program's own backup, no group with nothing in it.
+     (cond ((and (null? tools) (pair? sets)) '())
+           ((null? tools)
+            (list (section (G_ "Programs for Backups") (G_ "The programs that set backups up and run them."))
+                  (row 'advice (msg (G_ "A program for backups"))
+                       (msg (G_ "None the program knows of is installed")) (fix 'program n-end))))
+           (else
+            (cons (section (G_ "Programs for Backups") (G_ "The programs that set backups up and run them.")
+                           (list 'summary
+                                 (msgn (N_ "{n} program for backups is installed" "{n} programs for backups are installed")
+                                       (length tools) (list 'n (length tools)))))
+                  (map (lambda (e)
+                         (row 'ok (msg (G_ "{tool} is installed") (list 'tool (tool-name (field (cdr e) 'id))))
+                              (if (equal? (field (cdr e) 'how) "flatpak")
+                                  (msg (G_ "As a Flatpak"))
+                                  (msg (G_ "From your software sources")))))
+                       tools))))
+     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))
+
+;; The sets that run on battery, for their advice rows.
+(define (entries-of-battery sets)
+  (cond ((null? sets) '())
+        ((= (field (cdar sets) 'battery) 1) (cons (car sets) (entries-of-battery (cdr sets))))
+        (else (entries-of-battery (cdr sets)))))

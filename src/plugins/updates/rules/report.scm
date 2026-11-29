@@ -87,12 +87,18 @@
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle))
           (if fix (list (list 'fix (car fix) (list 'item (item-of (cdr fix))))) '())))
 
-(define (section title description rows)
+(define (section title description rows . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
   (let ((rows (keep (lambda (r) r) rows)))
     (if (null? rows)
         '()
-        (cons (list 'section (list 'title (msg title)) (list 'description (msg description)))
+        (cons (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+                      (keep (lambda (x) x) extra))
               rows))))
+
+;; A row with its few words for its group's row on Home; an empty one
+;; keeps a row of detail off Home's list.
+(define (with-short r m) (and r (append r (list (list 'short m)))))
 
 (define (ago seconds)
   (let ((days (quotient seconds day)))
@@ -423,7 +429,8 @@
   (let ((summary (first-item entries 'integrity))
         (files (keep (lambda (e) (eq? (car (cdr e)) 'integrity-file)) entries)))
     (define (fix) (cons 'reinstall summary))
-    (define (file-row e)
+    (define (file-row e) (with-short (file-row* e) (list 'text "")))
+    (define (file-row* e)
       (let ((kind (ifield e 'kind)))
         (row (if (= kind 2) 'unknown 'warning)
              (list 'text (ifield e 'path))
@@ -500,56 +507,34 @@
 ;; --- The whole --------------------------------------------------------------
 
 (define (row-verdict r) (cadr (cadr r)))
-(define (row-title r) (cadr (caddr r)))
-(define (row-subtitle r) (cadr (cadddr r)))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+;; Home's row for each group is made by the program from the group (John,
+;; 2026-11-29); these are what it says while all in a group is fine.
+(define (waiting-summary pending security index)
+  (let ((when (and (known? index) (ago (value index)))))
+    (cond ((not (known? pending)) #f)
+          ((= (value pending) 0)
+           (list 'summary (if when
+                              (msg (G_ "Nothing is waiting · looked for {when}") (list 'when when))
+                              (msg (G_ "Nothing is waiting")))))
+          ((and (known? security) (= (value security) 0))
+           (list 'summary (msgn (N_ "{n} update is waiting, not for security"
+                                    "{n} updates are waiting, none for security")
+                                (value pending) (list 'n (value pending)))))
+          (else #f))))
 
-;; Home's condensate: one row per problem, each already a summary; the
-;; packages without a source as one, where the first of them is. Nothing
-;; for what is right, unless nothing fails: then one row that says so.
-;; A check mark when automatic updating is set up and switched on (John,
-;; 2026-11-22: more check marks for what is in order, as Flatpak's and
-;; Snap's): updates are looked for and installed by themselves, and the
-;; daily jobs are on. Whether something waits is another thing, said by
-;; its own rows (John, 2026-11-22). The group's top row; with it, no
-;; second row to say nothing fails.
-(define (automatic-home install install-timer last days check-timer)
+;; Updated automatically: looked for and installed by themselves, and the
+;; daily jobs on (John, 2026-11-22: a check mark for what is in order).
+(define (automatic-summary install install-timer last days check-timer)
   (let ((on (lambda (f) (and (known? f) (not (= (value f) 0))))))
-    (if (and (known? install) (= (value install) 1)
-             (not (and (known? install-timer) (= (value install-timer) 0)))
-             (on days)
-             (not (and (known? check-timer) (= (value check-timer) 0))))
-        (home 'ok (msg (G_ "System packages"))
-              (if (and (known? last) (>= (value last) 0))
-                  (msg (G_ "Updated automatically, last {when}") (list 'when (ago (value last))))
-                  (msg (G_ "Updated automatically"))))
-        #f)))
-
-(define (home-rows all sourceless-problems total kept ok-title auto)
-  (define (as-home r) (home (row-verdict r) (row-title r) (row-subtitle r)))
-  ;; The updates kept from the release before are not a problem, so not counted.
-  (define problems
-    (if (known? total)
-        (- (value total) (if (known? kept) (value kept) 0))
-        0))
-  (define summary
-    (if (known? total)
-        (home 'warning
-              (msgn (N_ "{n} package gets no updates" "{n} packages get no updates")
-                    problems (list 'n problems))
-              (msg (G_ "No software source offers them")))
-        #f))
-  (let loop ((rows all) (seen #f) (acc '()))
-    (cond ((null? rows)
-           (cond (auto (cons auto (reverse acc)))
-                 ((null? acc) (list (home 'ok ok-title (msg (G_ "Nothing needs attention")))))
-                 (else (reverse acc))))
-          ((memq (row-verdict (car rows)) '(ok advice)) (loop (cdr rows) seen acc))
-          ((and summary (memq (car rows) sourceless-problems))
-           (loop (cdr rows) #t (if seen acc (cons summary acc))))
-          (else (loop (cdr rows) seen (cons (as-home (car rows)) acc))))))
+    (and (known? install) (= (value install) 1)
+         (not (and (known? install-timer) (= (value install-timer) 0)))
+         (on days)
+         (not (and (known? check-timer) (= (value check-timer) 0)))
+         (list 'summary
+               (if (and (known? last) (>= (value last) 0))
+                   (msg (G_ "Updated automatically, last {when}") (list 'when (ago (value last))))
+                   (msg (G_ "Updated automatically")))))))
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
@@ -588,8 +573,6 @@
                             files-head (cdr systems) vendors)))
          (warnings (keep (lambda (r) (eq? (row-verdict r) 'warning)) all))
          (unknowns (keep (lambda (r) (eq? (row-verdict r) 'unknown)) all))
-         (sourceless-problems
-          (keep (lambda (r) (and r (eq? (row-verdict r) 'warning))) sourceless))
          (verdict (cond ((pair? warnings) 'warning) ((pair? unknowns) 'unknown)
                         ((null? all) 'unknown) (else 'ok)))
          (ok-title (if (and (known? install) (= (value install) 1))
@@ -614,21 +597,27 @@
         (append
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description description)))
-         (home-rows all sourceless-problems total kept ok-title
-                    (automatic-home install install-timer last days check-timer))
-         (section (G_ "Status now")
+         ;; One group per question, each title able to stand alone as its
+         ;; row on Home (John, 2026-11-29).
+         (section (G_ "Package Systems")
+                  (G_ "Packages another package system manages are invisible to every other check here.")
+                  systems)
+         (section (G_ "Updates Waiting")
                   (G_ "What is waiting to be installed on this computer.")
-                  now)
-         (section (G_ "Keeps itself up to date")
+                  now (waiting-summary pending security index))
+         (section (G_ "Automatic Updates")
                   (G_ "Whether this computer looks for updates and installs them by itself.")
-                  setup)
-         (section (G_ "Where updates come from")
-                  (G_ "Security updates should come straight from the distribution, and every installed package from a software source.")
-                  (append source sourceless systems))
-         (section (G_ "Programs you update yourself")
+                  setup (automatic-summary install install-timer last days check-timer))
+         (section (G_ "Software Sources")
+                  (G_ "Security updates should come straight from the distribution, and every source set up should be read.")
+                  source)
+         (section (G_ "Packages Without Updates")
+                  (G_ "Every installed package should come from a software source, so it gets updates.")
+                  sourceless)
+         (section (G_ "Programs You Update Yourself")
                   (G_ "Their makers offer them only as a download, or as a copy of a software source that never changes, so the system never updates them: new versions come from the maker.")
                   vendors)
-         (section (G_ "Package files")
+         (section (G_ "Package Files")
                   (G_ "Every file a package installed, compared with the checksum it came with. Your own settings in /etc are not counted.")
                   files)
          (integrity-notes entries)))))

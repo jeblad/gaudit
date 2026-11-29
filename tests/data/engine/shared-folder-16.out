@@ -1,5 +1,4 @@
 (report (verdict ok) (title (msg "There is one folder for sharing")) (description (msg "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))
-(home (verdict ok) (title (msg "{folder} is the folder for sharing" (folder "~/Public"))) (subtitle (msg "Nothing needs attention")))
 (section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
 (row (verdict ok) (title (text "~/Public")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
 (section (title (msg "Remote Desktop")) (description (msg "Lets another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you.")))

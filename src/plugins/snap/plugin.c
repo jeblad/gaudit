@@ -33,7 +33,7 @@ const GauditTaskInfo gaudit_plugin_snap = {
                        "publishes the snap, since someone other than the developer is then one "
                        "more who can change what runs, and a recommendation when it has. Each "
                        "problem leads to what can be done."),
-    .icon = "gaudit-packages-symbolic",
+    .icon = "gaudit-snap-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

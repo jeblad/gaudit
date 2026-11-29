@@ -17,88 +17,25 @@
 #include "gaudit-window.h"
 #include "gaudit/backend.h"
 #include "gaudit/model.h"
-#include "gaudit/probe.h"
 
 struct _GauditApp {
     AdwApplication parent_instance;
     gaudit_model *model;
+    gboolean self_done;  /* gAudit has checked itself in this session */
 };
 
 G_DEFINE_FINAL_TYPE(GauditApp, gaudit_app, ADW_TYPE_APPLICATION)
 
-/* --- Status refresh through the orchestrator ------------------------------
+/* --- Home's summary ----------------------------------------------------------
  *
- * The probes run in gaudit-orchestrator, a separate process started for
- * each refresh, so the GUI never blocks and never runs check code itself.
- * It writes one line per result as soon as that result is known, and each
- * Home row is filled in as its line arrives.
- *
- * Every line is parsed strictly. A line that breaks the protocol (bad
- * format, a kind repeated, too much output) means none of it can be
- * trusted: every row becomes unknown, also those already shown. A row
- * whose answer never came (timeout, a task that failed) becomes unknown on
- * its own. Never a guess. */
-
-#define ORCHESTRATOR_TIMEOUT_S 60
-
-typedef struct {
-    GauditApp *app;
-    GauditWindow *view;
-    gaudit_probe_result results[GAUDIT_PROBE_COUNT];
-    gboolean seen[GAUDIT_PROBE_COUNT];
-} RefreshJob;
-
-static gboolean on_status_line(const char *line, gpointer user_data)
-{
-    RefreshJob *job = user_data;
-    gaudit_probe_result r;
-    if (gaudit_probe_parse_line(line, &r) != 0 || job->seen[r.kind])
-        return FALSE;  /* malformed, or a kind repeated */
-    job->seen[r.kind] = TRUE;
-    job->results[r.kind] = r;
-    gaudit_window_show_probe(job->view, &r);
-    return TRUE;
-}
-
-static void on_status_done(gboolean broken, gpointer user_data)
-{
-    RefreshJob *job = user_data;
-    gaudit_probe_result defaults[GAUDIT_PROBE_COUNT];
-    gaudit_probe_init(defaults);
-    if (broken)
-        g_warning("gaudit: the status check broke the protocol; showing every row as unknown");
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++) {
-        if (broken || !job->seen[k]) {
-            job->results[k] = defaults[k];
-            gaudit_window_show_probe(job->view, &job->results[k]);
-        }
-        const gaudit_probe_result *r = &job->results[k];
-        if (r->applicable && gaudit_model_add_finding(job->app->model, r->id, r->verdict) != GAUDIT_OK)
-            g_warning("gaudit: could not record finding %s", r->id);
-    }
-    gaudit_window_finish_status(job->view, gaudit_model_summary(job->app->model));
-    g_object_unref(job->view);
-    g_object_unref(job->app);
-    g_free(job);
-}
+ * Every row on Home comes from a plugin's report (John, 2026-11-29: the
+ * probes moved into their plugins), so the summary is the model's, made
+ * up from the reports as they come in. */
 
 static void refresh_status(GauditApp *self, GauditWindow *view)
 {
-    RefreshJob *job = g_new0(RefreshJob, 1);
-    job->app = g_object_ref(self);
-    job->view = g_object_ref(view);
     gaudit_window_begin_status(view);
-    const char *const *args = NULL;
-#if GAUDIT_DEVELOPER_BUILD
-    g_autofree char *pretend = NULL;
-    const char *dev_args[2] = { NULL, NULL };
-    if (gaudit_capability_pretended()[0] != '\0') {
-        pretend = g_strconcat("--pretend-missing=", gaudit_capability_pretended(), NULL);
-        dev_args[0] = pretend;
-        args = dev_args;
-    }
-#endif
-    gaudit_orchestrator_start(args, ORCHESTRATOR_TIMEOUT_S, FALSE, on_status_line, on_status_done, job);
+    gaudit_window_finish_status(view, gaudit_model_summary(self->model));
 }
 
 /* Sidebar icons sit on a filled circle. It is grey, like the row
@@ -132,6 +69,18 @@ static const char app_css[] =
     "button.suggested-action:disabled {\n"
     "  background-color: alpha(currentColor, 0.1);\n"
     "  color: inherit;\n"
+    "}\n"
+    /* A group gets a faint background while the pointer is over it, so it
+     * is clear what belongs to it, and on Home which group the chevron
+     * leads into (John, 2026-11-28). The shadow's spread draws it a little
+     * outside the group without moving anything. */
+    "preferencesgroup {\n"
+    "  border-radius: 12px;\n"
+    "  transition: background-color 150ms, box-shadow 150ms;\n"
+    "}\n"
+    "preferencesgroup:hover {\n"
+    "  background-color: alpha(currentColor, 0.04);\n"
+    "  box-shadow: 0 0 0 6px alpha(currentColor, 0.04);\n"
     "}\n";
 
 /* --- Home's tasks at the chosen level ---------------------------------------
@@ -147,6 +96,7 @@ typedef struct {
     GauditApp *app;
     GauditWindow *view;
     guint level;
+    gboolean reuse;  /* a level picked: what is kept for that level is used, not collected again */
     GArray *order;   /* gsize: the task indexes, those without the password first */
     guint pos;       /* the next one in order */
     gsize current;
@@ -156,7 +106,7 @@ typedef struct {
 static LevelJob *level_job;  /* the one under way, if any */
 
 static void level_next(LevelJob *job);
-static void start_level_job(GauditApp *app, GauditWindow *view);
+static void start_level_job(GauditApp *app, GauditWindow *view, gboolean reuse);
 
 /* The command for an entry of the queue: a task's at the job's level, or
  * gAudit checking itself (GAUDIT_WINDOW_SELF). */
@@ -178,12 +128,12 @@ static void level_finish(LevelJob *job, gaudit_run_status status)
     gaudit_window_set_worst(job->view, gaudit_model_summary(job->app->model));
     GauditApp *app = job->app;
     GauditWindow *view = job->view;
-    gboolean again = job->again;
+    gboolean again = job->again, reuse = job->reuse;
     g_array_unref(job->order);
     g_free(job);
     level_job = NULL;
     if (again)
-        start_level_job(app, view);
+        start_level_job(app, view, reuse);
     g_object_unref(view);
     g_object_unref(app);
 }
@@ -212,6 +162,16 @@ static void level_next(LevelJob *job)
     }
     job->current = g_array_index(job->order, gsize, job->pos++);
     gaudit_window_task_running(job->view, job->current);
+    /* A level picked again: its collection kept from before makes the report
+     * again (on_cache_changed puts it on Home), without collecting. */
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    if (job->reuse && job->current < n_tasks
+        && gaudit_cache_select(&tasks[job->current], job_command(job, job->current))) {
+        gaudit_cache_changed(&tasks[job->current]);
+        level_next(job);
+        return;
+    }
     if (!gaudit_session_run(job_command(job, job->current), NULL, on_level_done, job)) {
         /* The same plugin is already at work (e.g. from its page 2). */
         gaudit_window_task_failed(job->view, job->current, GAUDIT_RUN_OK);
@@ -219,16 +179,18 @@ static void level_next(LevelJob *job)
     }
 }
 
-/* The checks of the level chosen on Home, when the app opens, on Reload
- * and when a level is picked. Those that need administrator rights wait
- * for the switch (the password is never asked for otherwise). */
-static void start_level_job(GauditApp *app, GauditWindow *view)
+/* The checks of the level chosen, when the app opens, on Reload and when a
+ * level is picked (reuse: what is kept for that level is used; John,
+ * 2026-11-28). Those that need administrator rights wait for the switch
+ * (the password is never asked for otherwise). */
+static void start_level_job(GauditApp *app, GauditWindow *view, gboolean reuse)
 {
     if (level_job != NULL) {
         /* Asked for anew while one is under way: that one finishes first,
          * then this starts; one that waits for the password would never
          * finish, so it stops now. */
         level_job->again = TRUE;
+        level_job->reuse = reuse;
         const char *command = job_command(level_job, level_job->current);
         if (gaudit_session_waiting_for(command))
             gaudit_session_cancel_for(command);
@@ -239,6 +201,7 @@ static void start_level_job(GauditApp *app, GauditWindow *view)
     job->app = g_object_ref(app);
     job->view = g_object_ref(view);
     job->level = level;
+    job->reuse = reuse;
     job->order = g_array_new(FALSE, FALSE, sizeof(gsize));
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
@@ -247,7 +210,7 @@ static void start_level_job(GauditApp *app, GauditWindow *view)
             if (gaudit_task_home_command(&tasks[i], level) != NULL
                 && gaudit_task_home_needs_admin(&tasks[i], level) == (gboolean)admin)
                 g_array_append_val(job->order, i);
-    if (level >= GAUDIT_LEVEL_THOROUGH) {
+    if (level >= GAUDIT_LEVEL_THOROUGH && !(reuse && app->self_done)) {
         /* gAudit checking itself, last: it needs the password. */
         gsize self_index = GAUDIT_WINDOW_SELF;
         g_array_append_val(job->order, self_index);
@@ -273,7 +236,7 @@ static void on_reload_home(GSimpleAction *action, GVariant *param, gpointer app)
     if (!GAUDIT_IS_WINDOW(win))
         return;
     refresh_status(GAUDIT_APP(app), GAUDIT_WINDOW(win));
-    start_level_job(GAUDIT_APP(app), GAUDIT_WINDOW(win));
+    start_level_job(GAUDIT_APP(app), GAUDIT_WINDOW(win), FALSE);
 }
 
 static void on_run_level(GSimpleAction *action, GVariant *param, gpointer app)
@@ -282,7 +245,7 @@ static void on_run_level(GSimpleAction *action, GVariant *param, gpointer app)
     (void)param;
     GtkWindow *win = gtk_application_get_active_window(GTK_APPLICATION(app));
     if (GAUDIT_IS_WINDOW(win))
-        start_level_job(GAUDIT_APP(app), GAUDIT_WINDOW(win));
+        start_level_job(GAUDIT_APP(app), GAUDIT_WINDOW(win), TRUE);
 }
 
 /* The switch in the header bar, the only thing that asks for the password.
@@ -333,12 +296,12 @@ static void on_waiting(const char *command, gboolean waiting, gboolean first, gp
         if (waiting && first) {
             /* Translators: %s is a plugin, e.g. "Updates". */
             g_autofree char *text = task != NULL
-                ? g_strdup_printf(_("%s needs administrator rights. Use the switch beside the title."),
+                ? g_strdup_printf(_("%s needs administrator rights. Use the switch in the header bar."),
                                   _(task->title))
                 : is_self
                 ? g_strdup(_("The program's self-check needs administrator rights. Use the switch "
-                             "beside the title."))
-                : g_strdup(_("This change needs administrator rights. Use the switch beside the title."));
+                             "in the header bar."))
+                : g_strdup(_("This change needs administrator rights. Use the switch in the header bar."));
             gaudit_window_admin_toast(view, command, text);
         } else if (!waiting) {
             gaudit_window_admin_toast_withdraw(view, command);  /* what it said is over */
@@ -522,6 +485,7 @@ static void on_session_result(const char *command, const GauditRunResult *result
          * gAudit has been changed makes the summary worse. */
         if (g_strcmp0(command, GAUDIT_SELF_COMMAND) != 0)
             return;
+        self->self_done = TRUE;
         /* A developer build has nothing to compare its files with: that
          * does not apply, so it is not counted. */
         if (!gaudit_self_not_applicable(result)
@@ -630,7 +594,7 @@ static void gaudit_app_activate(GApplication *app)
     if (win == NULL) {
         GauditWindow *view = gaudit_window_new(GTK_APPLICATION(app));
         refresh_status(self, view);
-        start_level_job(self, view);  /* the password only ever from the switch */
+        start_level_job(self, view, FALSE);  /* the password only ever from the switch */
         win = GTK_WINDOW(view);
     }
     gtk_window_present(win);

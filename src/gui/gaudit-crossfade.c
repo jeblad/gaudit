@@ -45,16 +45,19 @@ static void snapshot(GdkPaintable *paintable, GdkSnapshot *snapshot, double widt
     draw(self->to, snapshot, width, height, NULL, 0, self->progress);
 }
 
+/* No size of its own: drawn at the size the widget gives icons, as the
+ * plain icon it fades into is, so the shield keeps its size (a bug before:
+ * the icon's pixel size made the shield smaller on Home at start-up). */
 static int intrinsic_width(GdkPaintable *paintable)
 {
-    GauditCrossfade *self = GAUDIT_CROSSFADE(paintable);
-    return self->to != NULL ? gdk_paintable_get_intrinsic_width(self->to) : 0;
+    (void)paintable;
+    return 0;
 }
 
 static int intrinsic_height(GdkPaintable *paintable)
 {
-    GauditCrossfade *self = GAUDIT_CROSSFADE(paintable);
-    return self->to != NULL ? gdk_paintable_get_intrinsic_height(self->to) : 0;
+    (void)paintable;
+    return 0;
 }
 
 static void paintable_iface_init(GdkPaintableInterface *iface)

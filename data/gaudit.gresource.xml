@@ -6,8 +6,44 @@
      name, so the look follows the user's theme; these are the fallback. -->
 <gresources>
   <gresource prefix="/io/github/jeblad/gaudit/icons/scalable/actions">
-    <!-- From the GNOME icon library, Jakub Steiner, CC0. -->
+    <!-- From the GNOME icon library, Jakub Steiner, CC0; its line thinned
+         from 2 to 1.5 px to match the other sidebar icons, by John Erling Blad
+        . -->
     <file preprocess="xml-stripblanks" alias="gaudit-fire-symbolic.svg">icons/scalable/actions/gaudit-fire-symbolic.svg</file>
+    <!-- Backup's sidebar icon: backups-app-symbolic from the Yaru icon theme,
+         (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no theme replaces
+         it (identical with Yaru's file, checked 2026-11-23), its frame made
+         heavier inward, 1 to about 1.5 px, the figure inside unchanged, by John
+         Erling Blad. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-backup-symbolic.svg">icons/scalable/actions/gaudit-backup-symbolic.svg</file>
+    <!-- Cloud Services' sidebar icon, under its own name so no theme replaces
+         it: drawn again for gAudit after the shape of weather-cloudy-symbolic,
+         with 1.5 px lines like the bug and the fire, by John Erling Blad (that icon's source and license to be
+         confirmed). -->
+    <file preprocess="xml-stripblanks" alias="gaudit-cloud-service-symbolic.svg">icons/scalable/actions/gaudit-cloud-service-symbolic.svg</file>
+    <!-- Flatpak's sidebar icon: package-flatpak-symbolic under its own name,
+         so no theme replaces it. Source and license to be confirmed. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-flatpak-symbolic.svg">icons/scalable/actions/gaudit-flatpak-symbolic.svg</file>
+    <!-- Antivirus' sidebar icon: bug-symbolic from the GNOME icon library,
+         Jakub Steiner, CC0 (its own metadata), under its own name, its line
+         thinned from 2 to 1.5 px to match the other sidebar icons, by John
+         Erling Blad. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-bug-symbolic.svg">icons/scalable/actions/gaudit-bug-symbolic.svg</file>
+    <!-- File Sharing's sidebar icon: manage-symbolic from the GNOME icon
+         library, Jakub Steiner, CC0 (its own metadata), under its own name,
+         its line thinned from 2 to 1.5 px to match the other sidebar icons, by
+         John Erling Blad. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-fileshare-symbolic.svg">icons/scalable/actions/gaudit-fileshare-symbolic.svg</file>
+    <!-- Snap's sidebar icon: package-snap-symbolic from the Yaru icon theme,
+         (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no theme replaces
+         it; it marks Snap, the product it belongs to. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-snap-symbolic.svg">icons/scalable/actions/gaudit-snap-symbolic.svg</file>
+    <!-- Shared Folder's sidebar icon: folder-publicshare-symbolic from the Yaru
+         icon theme, (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no
+         theme replaces it; drawn again with 1.5 px lines like the other
+         sidebar icons, its rings and bands where Yaru has them, by John Erling
+         Blad. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-publicshare-symbolic.svg">icons/scalable/actions/gaudit-publicshare-symbolic.svg</file>
     <!-- Exported with the Icon Library app; source and license to be confirmed. -->
     <file preprocess="xml-stripblanks" alias="emblem-ok-symbolic.svg">icons/scalable/actions/emblem-ok-symbolic.svg</file>
     <!-- From adwaita-icon-theme, the GNOME Project, used under LGPL-3.0
@@ -24,13 +60,22 @@
     <!-- Mirrored for right-to-left, under both names GTK has looked for. -->
     <file preprocess="xml-stripblanks" alias="go-next-rtl-symbolic.svg">icons/scalable/actions/go-next-rtl-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="go-next-symbolic-rtl.svg">icons/scalable/actions/go-next-rtl-symbolic.svg</file>
+    <!-- The back arrow, for the folder's own back button: go-next mirrored
+         (adwaita-icon-theme, LGPL-3.0), under both names GTK looks for. -->
+    <file preprocess="xml-stripblanks" alias="go-previous-symbolic.svg">icons/scalable/actions/go-previous-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="go-previous-rtl-symbolic.svg">icons/scalable/actions/go-previous-rtl-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="go-previous-symbolic-rtl.svg">icons/scalable/actions/go-previous-rtl-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="open-menu-symbolic.svg">icons/scalable/actions/open-menu-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="preferences-system-symbolic.svg">icons/scalable/actions/preferences-system-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="system-software-install-symbolic.svg">icons/scalable/actions/system-software-install-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="folder-symbolic.svg">icons/scalable/actions/folder-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="folder-publicshare-symbolic.svg">icons/scalable/actions/folder-publicshare-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="folder-remote-symbolic.svg">icons/scalable/actions/folder-remote-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="list-add-symbolic.svg">icons/scalable/actions/list-add-symbolic.svg</file>
+    <!-- Drawn for gAudit, GPL-3.0-only: the button that shows or hides the
+         sidebar, a frame with the sidebar's line at the start, mirrored for
+         right-to-left, where the sidebar is on the right. -->
+    <file preprocess="xml-stripblanks" alias="sidebar-show-symbolic.svg">icons/scalable/actions/sidebar-show-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="sidebar-show-rtl-symbolic.svg">icons/scalable/actions/sidebar-show-rtl-symbolic.svg</file>
     <!-- Drawn for gAudit, GPL-3.0-only: a link that opens in the browser.
          Mirrored for right-to-left, under both names GTK has looked for. -->
     <file preprocess="xml-stripblanks" alias="gaudit-external-link-symbolic.svg">icons/scalable/actions/gaudit-external-link-symbolic.svg</file>

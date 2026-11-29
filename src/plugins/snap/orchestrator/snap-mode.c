@@ -55,7 +55,7 @@ int gaudit_snap_collect(const char *snap_bin, const char *probe, FILE *out)
     /* Every line one of the collector's kinds, within its limits, the end
      * last and once. */
     int ended = 0, bad = 0;
-    unsigned apps = 0, conns = 0, left = 0;
+    unsigned apps = 0, conns = 0, left = 0, refresh = 0;
     for (char *line = buf, *next; line != NULL && *line != '\0' && !bad; line = next) {
         next = strchr(line, '\n');
         if (next != NULL)
@@ -66,6 +66,8 @@ int gaudit_snap_collect(const char *snap_bin, const char *probe, FILE *out)
             conns++;
         else if (!ended && gaudit_sn_parse_left(line, NULL) == 0 && left < GAUDIT_SN_LEFT_MAX)
             left++;
+        else if (!ended && gaudit_sn_parse_refresh(line, NULL) == 0 && refresh++ == 0)
+            ;
         else if (!ended && gaudit_sn_parse_end(line, NULL) == 0)
             ended = 1;
         else

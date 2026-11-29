@@ -16,33 +16,24 @@
 #include "gaudit-report-run.h"
 #include "gaudit-report.h"
 
-/* Home's groups: each core plugin's report, its rows in this order. The
- * chevron in a group's title leads to the task named by task_id, when this
- * system has it. Titles are N_()-marked. */
-#define HOME_GROUP_MAX_ROWS 8
+/* Home's groups: each core plugin's report, under a title of Home's own.
+ * The chevron in a group's title leads to the task named by task_id, when
+ * this system has it. Titles are N_()-marked. Every row comes from the
+ * plugin's report, one per group of it (John, 2026-11-29). */
 static const struct {
     const char *title;
-    const char *task_id;  /* NULL: no page of its own yet */
-    int kinds[HOME_GROUP_MAX_ROWS];
-    int n_kinds;
-    /* Its own rows after the plugin's first, not before (John, 2026-11-22:
-     * Flatpak's "Flatpak apps · updated automatically" first, as Snap's). */
-    int probes_after;
+    const char *task_id;
 } home_groups[] = {
     /* Their order on Home is the plugins' list's (gaudit-task.c), as in the
-     * sidebar; this table only adds each group's own rows. */
-    { N_("Private Files"), "core.private-files", { 0 }, 0 , 0 },
-    /* Its report, as one row: the facts are its own collection's. */
-    { N_("Updates"), "core.updates", { 0 }, 0 , 0 },
-    /* Its row for end-of-life apps (which also hides the group without
-     * Flatpak), and the plugin's own for what apps may reach. */
-    { N_("Flatpak"), "core.flatpak", { GAUDIT_PROBE_FLATPAK }, 1, 1 },
-    { N_("Snap"), "core.snap", { GAUDIT_PROBE_SNAP }, 1 , 0 },
-    /* Its report, with the listening services: the firewall is what turns
-     * them into a finding. */
-    { N_("Firewall"), "core.firewall", { 0 }, 0 , 0 },
-    /* Its report: an antivirus program, its signatures and scans. */
-    { N_("Antivirus"), "core.antivirus", { 0 }, 0 , 0 },
+     * sidebar; this table only gives each group its title on Home. */
+    { N_("Private Files"), "core.private-files" },
+    { N_("Updates"), "core.updates" },
+    /* Without Flatpak or Snap their reports do not apply, and the group goes. */
+    { N_("Flatpak"), "core.flatpak" },
+    { N_("Snap"), "core.snap" },
+    { N_("Firewall"), "core.firewall" },
+    { N_("Antivirus"), "core.antivirus" },
+    { N_("Backup"), "core.backup" },
 };
 #define N_HOME_GROUPS (sizeof home_groups / sizeof home_groups[0])
 
@@ -59,17 +50,16 @@ struct _GauditWindow {
      * command: they stay until the user closes them, the switch is
      * pressed, or the run no longer waits (John, 2026-11-22). */
     GHashTable *admin_toasts;
-    /* The user/administrator switch, stuck at the top left beside whatever
-     * is the title: in the sidebar's root and each folder, and in the
-     * content's pages while the window is narrow (collapsed), so it is
-     * always in view. GtkBox each, holding "gaudit-as-user" (a button) and
+    /* The user/administrator switch, in the content's header bar on every
+     * page, left of Reload (John, 2026-11-28; before, beside the sidebar's
+     * title). GtkBox each, holding "gaudit-as-user" (a button) and
      * "gaudit-elevated" (a menu button); "gaudit-collapsed-only" on the
      * content's. Weak: a page's goes with it. */
     GPtrArray *switches;
     GtkLabel *folder_title;      /* weak: the open folder's title, which follows the width */
     gboolean attention;          /* a check waits for administrator rights */
 
-    AdwNavigationSplitView *split;
+    AdwOverlaySplitView *split;  /* the sidebar beside the content when wide, over it when narrow */
     AdwNavigationView *side_nav;  /* the sidebar: its root, and a plugin's folder on top */
     GtkListBox *sidebar;          /* the root's list: Home and the plugins */
     GtkListBox *folder_list;      /* weak: the open folder's list */
@@ -79,15 +69,12 @@ struct _GauditWindow {
     AdwNavigationView *content;
 
     const gaudit_pkg_backend *pkg;
-    gboolean have_status;  /* every row has its answer */
-    gaudit_probe_result probes[GAUDIT_PROBE_COUNT];
-    gboolean received[GAUDIT_PROBE_COUNT];
+    gboolean have_status;  /* the summary may be shown */
     gaudit_verdict worst;
 
     /* Widgets on the Home page while it exists (weak pointers), so rows
      * can be filled in one by one as their answers arrive. */
     AdwStatusPage *home_status;
-    AdwActionRow *rows[GAUDIT_PROBE_COUNT];
     AdwPreferencesGroup *groups[N_HOME_GROUPS];  /* weak */
 
     /* Results of tasks run from Home (by task index), kept for the
@@ -125,6 +112,7 @@ static void navigate(GauditWindow *self, int index, gboolean show_content);
 /* --- Home ----------------------------------------------------------------- */
 
 static guint home_level(GauditWindow *self);
+static gboolean has_parameters(const GauditTaskInfo *task);
 static void fill_check_row(GauditWindow *self, gsize i);
 static void fill_check_rows(GauditWindow *self);
 static void update_report_label(GauditWindow *self);
@@ -161,20 +149,28 @@ static gboolean strict_passed(GauditWindow *self)
 /* The shields have gAudit's own names, so no icon theme can replace them:
  * their shapes carry the meaning, not only their colour (Yaru, for one,
  * draws every level as the same shield in different colours). */
+/* The fade is over: the shield it ended on, as a plain icon, unless another
+ * status has come since (its own fade then ends the same way). */
+static gboolean after_fade(gpointer data)
+{
+    AdwStatusPage *status = data;
+    const char *icon = g_object_get_data(G_OBJECT(status), "gaudit-shield");
+    GdkPaintable *now = adw_status_page_get_paintable(status);
+    if (icon != NULL && now != NULL && GAUDIT_IS_CROSSFADE(now))
+        adw_status_page_set_icon_name(status, icon);
+    return G_SOURCE_REMOVE;
+}
+
 static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean strict,
                         gaudit_verdict worst)
 {
     const char *icon, *title, *description;
 
     if (!have_status) {
-        /* The orchestrator is still working. */
-#if ADW_CHECK_VERSION(1, 6, 0)
-        g_autoptr(AdwSpinnerPaintable) spinner = adw_spinner_paintable_new(GTK_WIDGET(status));
-        adw_status_page_set_paintable(status, GDK_PAINTABLE(spinner));
-        icon = NULL;
-#else
-        icon = "content-loading-symbolic";
-#endif
+        /* The orchestrator is still working: the question-mark shield, never
+         * a spinner in its place, which left Home's shield smaller after it
+         * (John, 2026-11-28). */
+        icon = "gaudit-status-unknown-symbolic";
         title = _("Checking…");
         description = _("Looking at the status of this computer.");
     } else {
@@ -213,6 +209,8 @@ static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean st
         g_autoptr(GdkPaintable) fade = gaudit_crossfade_new(GTK_WIDGET(status), shown, icon,
                                                             128, 700);
         adw_status_page_set_paintable(status, fade);
+        /* Once faded, the plain icon again, as everywhere else. */
+        g_timeout_add_full(G_PRIORITY_DEFAULT, 750, after_fade, g_object_ref(status), g_object_unref);
     } else if (icon != NULL) {
         adw_status_page_set_icon_name(status, icon);
     }
@@ -227,146 +225,6 @@ static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean st
 static GtkWidget *verdict_icon(gaudit_verdict verdict)
 {
     return gaudit_verdict_icon_new(verdict);
-}
-
-/* Title and subtitle for a probe result. The subtitle is newly allocated. */
-static const char *probe_title(const gaudit_probe_result *r);
-
-static const char *probe_text(const gaudit_probe_result *r, char **subtitle)
-{
-    if (r->unsupported) {
-        *subtitle = g_strdup(_("Not supported on this system yet"));
-        return probe_title(r);
-    }
-    switch (r->kind) {
-    case GAUDIT_PROBE_SNAP:
-        if (r->missing_capability[0] != '\0') {
-            *subtitle = g_strdup(_("Software needed to check snaps is missing"));
-        } else if (r->service_down) {
-            *subtitle = g_strdup(_("The snap service is not running, so snaps are not updated"));
-        } else if (r->verdict == GAUDIT_VERDICT_UNKNOWN) {
-            *subtitle = g_strdup(_("Could not check the snaps"));
-        } else {
-            const char *parts[6];
-            int n = 0;
-            g_autofree char *hold = NULL, *age = NULL, *held = NULL, *devmode = NULL, *classic = NULL;
-            if (r->until_epoch > 0) {
-                g_autoptr(GDateTime) until = g_date_time_new_from_unix_local(r->until_epoch);
-                g_autofree char *date = until != NULL ? g_date_time_format(until, "%x") : g_strdup("?");
-                /* Translators: %s is a date. */
-                hold = g_strdup_printf(_("Automatic updates are paused until %s"), date);
-                parts[n++] = hold;
-            }
-            if (r->age_seconds > GAUDIT_PROBE_SNAP_MAX_AGE) {
-                gint64 days = r->age_seconds / (24 * 60 * 60);
-                age = g_strdup_printf(ngettext("Last updated %d day ago", "Last updated %d days ago",
-                                               (unsigned long)days),
-                                      (int)MIN(days, G_MAXINT));
-                parts[n++] = age;
-            }
-            if (r->extra_count > 0) {
-                held = g_strdup_printf(ngettext("%u snap is held back from updates",
-                                                "%u snaps are held back from updates",
-                                                r->extra_count),
-                                       r->extra_count);
-                parts[n++] = held;
-            }
-            if (r->count > 0) {
-                devmode = g_strdup_printf(ngettext("%u snap runs in developer mode, without a working sandbox",
-                                                   "%u snaps run in developer mode, without a working sandbox",
-                                                   r->count),
-                                          r->count);
-                parts[n++] = devmode;
-            }
-            if (n == 0)
-                parts[n++] = _("Snaps are updated automatically");
-            if (r->info_count > 0) {
-                classic = g_strdup_printf(ngettext("%u snap runs without a sandbox by design (classic)",
-                                                   "%u snaps run without a sandbox by design (classic)",
-                                                   r->info_count),
-                                          r->info_count);
-                parts[n++] = classic;
-            }
-            parts[n] = NULL;
-            *subtitle = g_strjoinv(" · ", (char **)parts);
-        }
-        return _("Snap apps");
-
-    case GAUDIT_PROBE_FLATPAK:
-        if (r->missing_capability[0] != '\0') {
-            *subtitle = g_strdup(_("Software needed to check Flatpak apps is missing"));
-        } else if (r->verdict == GAUDIT_VERDICT_UNKNOWN) {
-            *subtitle = g_strdup(_("Could not check the Flatpak apps"));
-        } else if (r->count == 0 && r->extra_count == 0 && r->info_count == 0) {
-            *subtitle = g_strdup(_("No apps use runtimes without security updates"));
-        } else {
-            /* Apps on end-of-life runtimes are fixed by their developers;
-             * unused runtimes can be removed by the user. */
-            g_autofree char *apps = r->count == 0 ? NULL
-                : g_strdup_printf(ngettext("%u app uses a runtime without security updates",
-                                           "%u apps use runtimes without security updates",
-                                           r->count),
-                                  r->count);
-            g_autofree char *unused = r->extra_count == 0 ? NULL
-                : g_strdup_printf(ngettext("%u unused outdated runtime can be removed",
-                                           "%u unused outdated runtimes can be removed",
-                                           r->extra_count),
-                                  r->extra_count);
-            g_autofree char *kept = r->info_count == 0 ? NULL
-                : g_strdup_printf(ngettext("%u outdated runtime is kept but not used by any app",
-                                           "%u outdated runtimes are kept but not used by any app",
-                                           r->info_count),
-                                  r->info_count);
-            const char *parts[4];
-            int n = 0;
-            if (apps != NULL)
-                parts[n++] = apps;
-            if (unused != NULL)
-                parts[n++] = unused;
-            if (kept != NULL)
-                parts[n++] = kept;
-            parts[n] = NULL;
-            *subtitle = g_strjoinv(" · ", (char **)parts);
-        }
-        /* "Flatpak apps" is the plugin's row about updates, as Snap's (John, 2026-11-22). */
-        return _("Flatpak runtimes");
-
-    case GAUDIT_PROBE_COUNT:
-    default:
-        break;
-    }
-    *subtitle = NULL;
-    return r->id;
-}
-
-static const char *probe_title(const gaudit_probe_result *r)
-{
-    g_autofree char *ignored = NULL;
-    gaudit_probe_result copy = *r;
-    copy.unsupported = 0;
-    copy.verdict = GAUDIT_VERDICT_UNKNOWN;
-    copy.missing_capability[0] = '\0';
-    return probe_text(&copy, &ignored);
-}
-
-static void on_missing_row_activated(AdwActionRow *row, gpointer user_data)
-{
-    GauditWindow *self = GAUDIT_WINDOW(user_data);
-    const GauditCategory *category = g_object_get_data(G_OBJECT(row), "gaudit-category");
-    if (category != NULL) {
-        /* Nothing in the category is installed: choose one. */
-        adw_navigation_view_push(self->content, gaudit_category_page_new(category, self->pkg));
-        return;
-    }
-    const char *capability = g_object_get_data(G_OBJECT(row), "gaudit-capability");
-    if (capability == NULL)
-        return;  /* nothing missing (or still checking) */
-    const gaudit_capability *cap = self->pkg->capability ? self->pkg->capability(capability) : NULL;
-    if (cap == NULL)
-        return;
-    adw_navigation_view_push(self->content,
-        gaudit_missing_software_page_new(self->pkg, adw_preferences_row_get_title(ADW_PREFERENCES_ROW(row)),
-                                         cap->packages));
 }
 
 /* *slot = obj as a weak pointer, letting go of what it pointed to before
@@ -392,92 +250,6 @@ static GtkWidget *row_spinner(void)
 #endif
 }
 
-/* Shows row k as the state is now: a spinner while its answer is on its
- * way, then the result; hidden when the check does not apply here. */
-static void fill_row_inner(GauditWindow *self, int k)
-{
-    AdwActionRow *row = self->rows[k];
-    if (row == NULL)
-        return;
-    const gaudit_probe_result *probe = &self->probes[k];
-
-    GtkWidget *old = g_object_get_data(G_OBJECT(row), "gaudit-prefix");
-    if (old != NULL)
-        adw_action_row_remove(row, old);
-    old = g_object_get_data(G_OBJECT(row), "gaudit-suffix");
-    if (old != NULL)
-        adw_action_row_remove(row, old);
-    g_object_set_data(G_OBJECT(row), "gaudit-suffix", NULL);
-    g_object_set_data(G_OBJECT(row), "gaudit-capability", NULL);
-    g_object_set_data(G_OBJECT(row), "gaudit-category", NULL);
-    gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), FALSE);
-
-    if (!self->received[k]) {
-        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), probe_title(probe));
-        adw_action_row_set_subtitle(row, _("Checking…"));
-        GtkWidget *spinner = row_spinner();
-        adw_action_row_add_prefix(row, spinner);
-        g_object_set_data(G_OBJECT(row), "gaudit-prefix", spinner);
-        gtk_widget_set_visible(GTK_WIDGET(row), TRUE);
-        return;
-    }
-    if (!probe->applicable) {
-        g_object_set_data(G_OBJECT(row), "gaudit-prefix", NULL);
-        gtk_widget_set_visible(GTK_WIDGET(row), FALSE);
-        return;
-    }
-
-    g_autofree char *subtitle = NULL;
-    const char *title = probe_text(probe, &subtitle);
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
-    adw_action_row_set_subtitle(row, subtitle);
-    GtkWidget *icon = verdict_icon(probe->verdict);
-    adw_action_row_add_prefix(row, icon);
-    g_object_set_data(G_OBJECT(row), "gaudit-prefix", icon);
-
-    /* A category with nothing installed (no firewall, no antivirus): the
-     * row leads to choosing one. */
-    const GauditCategory *category = gaudit_category_for_probe(probe->id);
-    if (category != NULL && probe->verdict == GAUDIT_VERDICT_WARNING) {
-        GtkWidget *next = gtk_image_new_from_icon_name("go-next-symbolic");
-        adw_action_row_add_suffix(row, next);
-        g_object_set_data(G_OBJECT(row), "gaudit-suffix", next);
-        gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
-        g_object_set_data(G_OBJECT(row), "gaudit-category", (gpointer)category);
-        gtk_widget_set_visible(GTK_WIDGET(row), TRUE);
-        return;
-    }
-
-    const gaudit_capability *missing = probe->missing_capability[0] == '\0' || self->pkg->capability == NULL
-        ? NULL : self->pkg->capability(probe->missing_capability);
-    /* Only lead on when the backend knows which packages to install. */
-    if (missing != NULL && missing->packages != NULL && missing->packages[0] != NULL) {
-        GtkWidget *next = gtk_image_new_from_icon_name("go-next-symbolic");
-        adw_action_row_add_suffix(row, next);
-        g_object_set_data(G_OBJECT(row), "gaudit-suffix", next);
-        gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
-        g_object_set_data(G_OBJECT(row), "gaudit-capability", (gpointer)probe->missing_capability);
-    }
-    gtk_widget_set_visible(GTK_WIDGET(row), TRUE);
-}
-
-/* A group is shown while any of its rows is: one whose checks do not apply
- * here (e.g. Snap without snapd) goes once all of them have said so. */
-static void fill_row(GauditWindow *self, int k)
-{
-    fill_row_inner(self, k);
-    for (gsize g = 0; g < N_HOME_GROUPS; g++) {
-        gboolean has_k = FALSE, any = FALSE;
-        for (int j = 0; j < home_groups[g].n_kinds; j++) {
-            int kind = home_groups[g].kinds[j];
-            has_k |= kind == k;
-            any |= self->rows[kind] != NULL && gtk_widget_get_visible(GTK_WIDGET(self->rows[kind]));
-        }
-        if (has_k && self->groups[g] != NULL)
-            gtk_widget_set_visible(GTK_WIDGET(self->groups[g]), any);
-    }
-}
-
 /* --- Home: report level and groups ------------------------------------------ */
 
 static void open_plugin(GauditWindow *self, gsize i, int entry);
@@ -490,22 +262,6 @@ static void on_group_chevron_clicked(GtkButton *button, gpointer user_data)
     int index = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(button), "gaudit-index"));
     if (index > 0)
         open_plugin(GAUDIT_WINDOW(user_data), (gsize)index - 1, 1);
-}
-
-static void on_level_selected(GObject *row, GParamSpec *pspec, gpointer user_data)
-{
-    (void)pspec;
-    GauditWindow *self = GAUDIT_WINDOW(user_data);
-    guint i = adw_combo_row_get_selected(ADW_COMBO_ROW(row));
-    if (i >= N_HOME_LEVELS || i == home_level(self))
-        return;
-    if (self->settings != NULL)
-        g_settings_set_string(self->settings, "home-level", home_levels[i]);
-    fill_check_rows(self);
-    gaudit_window_set_worst(self, self->worst);
-    /* Picking a level is an explicit act: now its reports are collected,
-     * and the password is asked for if they need it. */
-    gtk_widget_activate_action(GTK_WIDGET(row), "app.run-level", NULL);
 }
 
 /* The level Home runs at; "quick" when unset, unknown or not in the schema. */
@@ -524,46 +280,12 @@ static guint home_level(GauditWindow *self)
     return 0;
 }
 
-/* Right below "This computer", always shown: the level is a setting the
- * user's account can change, so Home shows which one it runs at. */
-static GtkWidget *build_level(GauditWindow *self)
-{
-    AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
-    GtkStringList *names = gtk_string_list_new(NULL);
-    for (gsize i = 0; i < N_HOME_LEVELS; i++)
-        gtk_string_list_append(names, _(home_level_names[i]));
-    AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Report Level"));
-    adw_combo_row_set_model(row, G_LIST_MODEL(names));
-    g_object_unref(names);
-    adw_combo_row_set_selected(row, home_level(self));
-    g_signal_connect(row, "notify::selected", G_CALLBACK(on_level_selected), self);
-    adw_preferences_group_add(group, GTK_WIDGET(row));
-    return GTK_WIDGET(group);
-}
-
-/* A group: a plugin's report on Home. Its probe rows (kinds, may be none),
- * then the plugin's task row; the title's chevron leads to the plugin
- * (task index, -1 for none). A plugin with no probe rows always keeps its
- * group: when nothing of it is shown at the chosen level, a row says so,
- * so no plugin drops out of the list. slot: where to keep the group for
- * hiding it when none of its probes apply (NULL: never hidden). */
-static void add_probe_rows(GauditWindow *self, AdwPreferencesGroup *group, const int *kinds, int n_kinds)
-{
-    for (int j = 0; j < n_kinds; j++) {
-        int k = kinds[j];
-        AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
-        /* Subtitles carry data from the system: never interpret markup. */
-        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-        g_signal_connect(row, "activated", G_CALLBACK(on_missing_row_activated), self);
-        set_weak(&self->rows[k], row);
-        adw_preferences_group_add(group, GTK_WIDGET(row));
-        fill_row(self, k);
-    }
-}
-
-static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
-                              const int *kinds, int n_kinds, int probes_after, AdwPreferencesGroup **slot)
+/* A group: a plugin's report on Home, its rows one per group of the
+ * report; the title's chevron leads to the plugin (task index, -1 for
+ * none). When nothing of it is shown at the chosen level, a row says so,
+ * so no plugin drops out of the list; when its report does not apply here,
+ * the group goes. slot: where to keep the group. */
+static GtkWidget *build_group(GauditWindow *self, const char *title, int task, AdwPreferencesGroup **slot)
 {
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
@@ -588,8 +310,6 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
     if (slot != NULL)
         set_weak(slot, group);
     gboolean with_task = task >= 0 && task < GAUDIT_WINDOW_MAX_TASKS;
-    if (!(probes_after && with_task))
-        add_probe_rows(self, group, kinds, n_kinds);
     if (!with_task)
         return GTK_WIDGET(group);
     const GauditTaskInfo *info = &tasks[task];
@@ -605,10 +325,7 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task,
     adw_preferences_group_add(group, GTK_WIDGET(row));
     set_weak(&self->check_rows[task], row);
     set_weak(&self->task_groups[task], group);
-    /* After the plugin's first row; its further rows come after these. */
-    if (probes_after)
-        add_probe_rows(self, group, kinds, n_kinds);
-    if (n_kinds == 0) {
+    {
         AdwActionRow *empty = ADW_ACTION_ROW(adw_action_row_new());
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(empty), _("No report at this level"));
         adw_action_row_add_prefix(empty, gtk_image_new_from_icon_name(info->icon));
@@ -708,6 +425,11 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
         adw_action_row_set_subtitle(row, _("Checking…"));
         return;
     }
+    AdwPreferencesGroup *tg = self->task_groups[i];
+    gboolean applies = !(self->results[i].have && self->results[i].rows != NULL
+                         && self->results[i].rows->len == 0);
+    if (tg != NULL)
+        gtk_widget_set_visible(GTK_WIDGET(tg), applies);
     if (self->results[i].have && self->results[i].rows != NULL && self->results[i].rows->len > 0) {
         /* A plugin's condensate: one row per problem, each a summary, or
          * one saying all is well; the time it was checked under the title. */
@@ -873,6 +595,7 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
 static AdwNavigationPage *build_home(GauditWindow *self)
 {
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
     set_summary(status, self->have_status, strict_passed(self), self->worst);
 
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
@@ -964,8 +687,6 @@ static AdwNavigationPage *build_home(GauditWindow *self)
         set_weak(&self->self_row, self_row);
         fill_self_row(self);
         gtk_box_append(GTK_BOX(box), GTK_WIDGET(machine));
-
-        gtk_box_append(GTK_BOX(box), build_level(self));
     }
 
 
@@ -981,10 +702,9 @@ static AdwNavigationPage *build_home(GauditWindow *self)
             g++;
         if (g < N_HOME_GROUPS)
             gtk_box_append(GTK_BOX(box),
-                           build_group(self, _(home_groups[g].title), (int)i, home_groups[g].kinds,
-                                       home_groups[g].n_kinds, home_groups[g].probes_after, &self->groups[g]));
+                           build_group(self, _(home_groups[g].title), (int)i, &self->groups[g]));
         else
-            gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL, 0, 0, NULL));
+            gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL));
     }
 
     GtkWidget *clamp = adw_clamp_new();
@@ -1099,8 +819,10 @@ static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user
         if (g_strcmp0(tag, task->id) == 0)
             from = GAUDIT_INFO_PARAMETERS;
         else if (g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0)
+            /* At a level, or the full one with the parameters (Private Files). */
             from = gaudit_cache_lines(task, NULL) != NULL && !gaudit_cache_full(task)
-                   ? GAUDIT_INFO_SIMPLIFIED : GAUDIT_INFO_REPORT;
+                   ? (has_parameters(task) ? GAUDIT_INFO_SIMPLIFIED : GAUDIT_INFO_PLAIN)
+                   : GAUDIT_INFO_REPORT;
         adw_navigation_view_push(self->content, gaudit_plugin_about_page_new(task, from));
         /* Page 0 is none of the folder's entries: nothing marked. */
         if (self->folder_list != NULL)
@@ -1111,6 +833,121 @@ static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user
 static GtkWidget *switch_new(GauditWindow *self, gboolean collapsed_only);
 static GtkWidget *titled(GtkWidget *switch_box, const char *text, GtkLabel **label_out);
 static void update_folder_title(GauditWindow *self);
+static void select_folder_row(GauditWindow *self, int entry);
+
+/* --- The report level, in the content's header bar (John, 2026-11-28) -------
+ *
+ * One level for Home and every plugin's report, between Reload and the
+ * context menu on every page, greyed where there is nothing to collect (a
+ * fix page, information, Parameters), so the level is always in view: it
+ * is a setting the account can change. Picking one is an explicit act:
+ * Home's reports at that level, and the report shown, are collected, or
+ * made again from what was kept for that level before. Every dropdown
+ * follows the setting. */
+
+static void on_level_dropdown(GObject *dropdown, GParamSpec *pspec, gpointer user_data);
+
+static void on_level_setting(GSettings *settings, const char *key, gpointer dropdown)
+{
+    (void)key;
+    g_autofree char *level = g_settings_get_string(settings, "home-level");
+    for (guint i = 0; i < N_HOME_LEVELS; i++)
+        if (g_strcmp0(level, home_levels[i]) == 0
+            && gtk_drop_down_get_selected(GTK_DROP_DOWN(dropdown)) != i) {
+            g_signal_handlers_block_matched(dropdown, G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
+                                            (gpointer)on_level_dropdown, NULL);
+            gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), i);
+            g_signal_handlers_unblock_matched(dropdown, G_SIGNAL_MATCH_FUNC, 0, 0, NULL,
+                                              (gpointer)on_level_dropdown, NULL);
+        }
+}
+
+static void on_level_dropdown(GObject *dropdown, GParamSpec *pspec, gpointer user_data)
+{
+    (void)pspec;
+    GauditWindow *self = GAUDIT_WINDOW(user_data);
+    guint level = gtk_drop_down_get_selected(GTK_DROP_DOWN(dropdown));
+    if (level >= N_HOME_LEVELS || level == home_level(self) || self->settings == NULL)
+        return;
+    g_settings_set_string(self->settings, "home-level", home_levels[level]);
+    fill_check_rows(self);
+    gaudit_window_set_worst(self, self->worst);
+    /* On a plugin's report: its report at the new level, kept or collected. */
+    AdwNavigationPage *shown = adw_navigation_view_get_visible_page(self->content);
+    const char *tag = shown != NULL ? adw_navigation_page_get_tag(shown) : NULL;
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    if (self->folder >= 0 && (gsize)self->folder < n_tasks
+        && (g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0)) {
+        AdwNavigationPage *page = gaudit_level_report_page_new(&tasks[self->folder], level);
+        if (page != NULL) {
+            title_in_folder(self, page);
+            content_set(self, page);
+            select_folder_row(self, 1);
+        }
+    }
+    /* Home's reports at that level too, those kept for it reused. */
+    gtk_widget_activate_action(GTK_WIDGET(dropdown), "app.run-level", NULL);
+}
+
+static GtkWidget *level_dropdown(GauditWindow *self, gboolean sensitive)
+{
+    GtkStringList *names = gtk_string_list_new(NULL);
+    for (gsize i = 0; i < N_HOME_LEVELS; i++)
+        gtk_string_list_append(names, _(home_level_names[i]));
+    GtkWidget *dropdown = gtk_drop_down_new(G_LIST_MODEL(names), NULL);
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(dropdown), home_level(self));
+    gtk_widget_set_sensitive(dropdown, sensitive);
+    gtk_widget_set_valign(dropdown, GTK_ALIGN_CENTER);
+    const char *tip = sensitive ? _("Report Level: how thorough the reports are")
+                                : _("Report Level: this page has no report");
+    gtk_widget_set_tooltip_text(dropdown, tip);
+    gtk_accessible_update_property(GTK_ACCESSIBLE(dropdown), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                   _("Report Level"), -1);
+    g_signal_connect(dropdown, "notify::selected", G_CALLBACK(on_level_dropdown), self);
+    if (self->settings != NULL)
+        g_signal_connect_object(self->settings, "changed::home-level", G_CALLBACK(on_level_setting),
+                                dropdown, 0);
+    return dropdown;
+}
+
+/* The button that shows or hides the sidebar (John, 2026-11-28): two of
+ * them, at the outer edge of the sidebar's header while it shows and of
+ * the content's while it is hidden, so it seems to stay where it is. */
+static GtkWidget *sidebar_toggle(GauditWindow *self)
+{
+    GtkWidget *toggle = gtk_toggle_button_new();
+    gtk_button_set_icon_name(GTK_BUTTON(toggle), "sidebar-show-symbolic");
+    gtk_widget_set_tooltip_text(toggle, _("Show or Hide the Sidebar"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(toggle), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                   _("Show or Hide the Sidebar"), -1);
+    /* Bound to the split view; one made before it (the sidebar's root, built
+     * first) is bound once it exists. */
+    if (self->split != NULL)
+        g_object_bind_property(self->split, "show-sidebar", toggle, "active",
+                               G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+    return toggle;
+}
+
+/* The content's title: the page's own, with "Audit Center" before it while
+ * the sidebar, whose title it is, is hidden (John, 2026-11-28): "Audit
+ * Center – Snap › Report". */
+static void on_content_title(GtkLabel *label)
+{
+    AdwNavigationPage *page = g_object_get_data(G_OBJECT(label), "gaudit-page");
+    GauditWindow *self = g_object_get_data(G_OBJECT(label), "gaudit-window");
+    const char *title = page != NULL ? adw_navigation_page_get_title(page) : "";
+    if (title == NULL)
+        title = "";
+    if (self != NULL && self->split != NULL && !adw_overlay_split_view_get_show_sidebar(self->split)) {
+        /* Translators: the content's title while the sidebar is hidden,
+         * "<the window's title> – <the page's title>", with an en dash. */
+        g_autofree char *full = g_strdup_printf(_("%s – %s"), _("Audit Center"), title);
+        gtk_label_set_text(label, full);
+    } else {
+        gtk_label_set_text(label, title);
+    }
+}
 
 static void decorate(GauditWindow *self, AdwNavigationPage *page)
 {
@@ -1118,11 +955,21 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
     if (header == NULL || g_object_get_data(G_OBJECT(page), "gaudit-decorated") != NULL)
         return;
     g_object_set_data(G_OBJECT(page), "gaudit-decorated", GINT_TO_POINTER(1));
-    /* The page's title with the switch to its left, shown while the window
-     * is narrow and the sidebar, with its own, is out of view. */
+    /* The page's title; the switch is at the end, left of Reload. */
     GtkLabel *title = NULL;
-    adw_header_bar_set_title_widget(header, titled(switch_new(self, TRUE), "", &title));
-    g_object_bind_property(page, "title", title, "label", G_BINDING_SYNC_CREATE);
+    adw_header_bar_set_title_widget(header, titled(NULL, "", &title));
+    /* At the start, only while the sidebar is hidden: the sidebar's own
+     * header has its twin while it shows, so the button seems to stay put. */
+    GtkWidget *toggle = sidebar_toggle(self);
+    g_object_bind_property(self->split, "show-sidebar", toggle, "visible",
+                           G_BINDING_INVERT_BOOLEAN | G_BINDING_SYNC_CREATE);
+    adw_header_bar_pack_start(header, toggle);
+    g_object_set_data(G_OBJECT(title), "gaudit-page", page);
+    g_object_set_data(G_OBJECT(title), "gaudit-window", self);
+    g_signal_connect_object(page, "notify::title", G_CALLBACK(on_content_title), title, G_CONNECT_SWAPPED);
+    g_signal_connect_object(self->split, "notify::show-sidebar", G_CALLBACK(on_content_title), title,
+                            G_CONNECT_SWAPPED);
+    on_content_title(title);
     const char *tag = adw_navigation_page_get_tag(page);
     gboolean home = g_strcmp0(tag, "home") == 0;
     gboolean in_plugin = !home && self->folder >= 0;
@@ -1161,6 +1008,9 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
         g_object_unref(menu);
         adw_header_bar_pack_end(header, button);
     }
+    gboolean collecting = home || g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0;
+    /* Between the menu (outermost) and Reload. */
+    adw_header_bar_pack_end(header, level_dropdown(self, collecting));
     gsize n_tasks;
     const GauditTaskInfo *all = gaudit_tasks_get(&n_tasks);
     gboolean params = in_plugin && (gsize)self->folder < n_tasks
@@ -1178,6 +1028,10 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
         g_signal_connect(reload, "clicked", G_CALLBACK(on_reload_clicked), self);
         adw_header_bar_pack_end(header, reload);
     }
+    /* The user/administrator switch, on every page, left of Reload (John,
+     * 2026-11-28): in the content's header bar, where the page that needs
+     * the rights is, not in the sidebar's. */
+    adw_header_bar_pack_end(header, switch_new(self, FALSE));
 }
 
 /* Pages pushed inside a plugin (a run, a fix) get the plugin in their title. */
@@ -1202,9 +1056,12 @@ static void content_set(GauditWindow *self, AdwNavigationPage *page)
     self->syncing = FALSE;
 }
 
+/* An entry picked: in a narrow window the sidebar, lying over the content,
+ * steps aside; in a wide one it stays as the user left it. */
 static void show_content(GauditWindow *self)
 {
-    adw_navigation_split_view_set_show_content(self->split, TRUE);
+    if (adw_overlay_split_view_get_collapsed(self->split))
+        adw_overlay_split_view_set_show_sidebar(self->split, FALSE);
 }
 
 static void select_root(GauditWindow *self, int index)
@@ -1227,9 +1084,29 @@ static void go_home(GauditWindow *self, gboolean show)
         show_content(self);
 }
 
-static void select_folder_row(GauditWindow *self, int index)
+/* Whether task takes parameters of its own (John, 2026-11-28: Parameters
+ * that did nothing but start a collection are gone, since the report level
+ * does that; Private Files keeps its folders and limits). */
+static gboolean has_parameters(const GauditTaskInfo *task)
 {
-    GtkListBoxRow *row = self->folder_list != NULL
+    return task->n_params > 0 || task->param_folders || task->param_read_limit || task->param_caches;
+}
+
+/* The folder's entries are 0 Parameters, 1 the report, 2 the plugin's own
+ * page; without parameters there is no row for 0, so the rest move up. */
+static int entry_row(GauditWindow *self, int entry)
+{
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    if (self->folder < 0 || (gsize)self->folder >= n_tasks || has_parameters(&tasks[self->folder]))
+        return entry;
+    return entry - 1;
+}
+
+static void select_folder_row(GauditWindow *self, int entry)
+{
+    int index = entry_row(self, entry);
+    GtkListBoxRow *row = self->folder_list != NULL && index >= 0
         ? gtk_list_box_get_row_at_index(self->folder_list, index) : NULL;
     if (row != NULL && gtk_list_box_get_selected_row(self->folder_list) != row)
         gtk_list_box_select_row(self->folder_list, row);
@@ -1246,6 +1123,8 @@ static void open_entry(GauditWindow *self, int entry)
         return;
     const GauditTaskInfo *task = &tasks[self->folder];
     AdwNavigationPage *page = NULL;
+    if (entry == 0 && !has_parameters(task))
+        entry = 1;  /* no Parameters: the report is the first entry */
     if (entry == 2 && task->extra_page != NULL) {
         /* The plugin's own page: an entry of its own, so no back button. */
         page = task->extra_page();
@@ -1257,18 +1136,18 @@ static void open_entry(GauditWindow *self, int entry)
         }
     }
     if (entry == 1) {
-        page = gaudit_cached_report_page_new(task);
-        /* Nothing cached yet, but its run is under way (e.g. Home's at
-         * start-up): follow that one, rather than start another. */
-        if (page == NULL)
-            page = gaudit_run_page_follow(task);
-        if (page == NULL && task->n_params == 0) {
+        /* The report at the level chosen (John, 2026-11-28): kept from
+         * before at that level, under way, or collected now. A full report
+         * made with the parameters stays until the level is picked again. */
+        if (gaudit_cache_full(task))
+            page = gaudit_cached_report_page_new(task);
+        if (page == NULL) {
             g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
-            if (missing != NULL && missing->len == 0)
-                page = gaudit_run_page_new(task);
+            if (missing == NULL || missing->len == 0)
+                page = gaudit_level_report_page_new(task, home_level(self));
         }
         if (page == NULL)
-            entry = 0;  /* to page 1, to run it from there */
+            entry = 0;  /* to page 1: what is missing, or the parameters */
     }
     if (page == NULL) {
         page = gaudit_task_page_new(task, self->pkg);
@@ -1283,19 +1162,19 @@ static void open_entry(GauditWindow *self, int entry)
 static void on_folder_row_activated(GtkListBox *box, GtkListBoxRow *row, gpointer user_data)
 {
     (void)box;
-    open_entry(GAUDIT_WINDOW(user_data), gtk_list_box_row_get_index(row));
+    GauditWindow *self = GAUDIT_WINDOW(user_data);
+    int index = gtk_list_box_row_get_index(row);
+    open_entry(self, index + (index - entry_row(self, index)));
 }
 
 static GtkWidget *sidebar_row(const char *icon, const char *title, const char *subtitle);
 static GtkWidget *primary_menu_button(void);
 
-/* What the folder's report entry holds: the report after Run on
- * Parameters, the simplified one Home made, or (nothing cached) a run of
- * the report. */
+/* The folder's report entry: the report at the level chosen. */
 static const char *report_label(const GauditTaskInfo *task)
 {
-    return gaudit_cache_lines(task, NULL) == NULL || gaudit_cache_full(task)
-           ? _("Report") : _("Simplified Report");
+    (void)task;
+    return _("Report");
 }
 
 /* The open folder's report entry follows the cache. */
@@ -1304,7 +1183,7 @@ static void update_report_label(GauditWindow *self)
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
     GtkListBoxRow *row = self->folder_list != NULL
-        ? gtk_list_box_get_row_at_index(self->folder_list, 1) : NULL;
+        ? gtk_list_box_get_row_at_index(self->folder_list, entry_row(self, 1)) : NULL;
     if (row == NULL || self->folder < 0 || (gsize)self->folder >= n_tasks)
         return;
     GtkLabel *label = g_object_get_data(G_OBJECT(row), "gaudit-title");
@@ -1319,7 +1198,8 @@ static AdwNavigationPage *folder_page(GauditWindow *self, const GauditTaskInfo *
 {
     GtkListBox *list = GTK_LIST_BOX(gtk_list_box_new());
     gtk_widget_add_css_class(GTK_WIDGET(list), "navigation-sidebar");
-    gtk_list_box_append(list, sidebar_row("preferences-system-symbolic", _("Parameters"), NULL));
+    if (has_parameters(task))
+        gtk_list_box_append(list, sidebar_row("preferences-system-symbolic", _("Parameters"), NULL));
     gtk_list_box_append(list, sidebar_row("gaudit-documents-symbolic", report_label(task), NULL));
     if (task->extra_page != NULL)
         gtk_list_box_append(list, sidebar_row(task->extra_icon, _(task->extra_title), NULL));
@@ -1330,11 +1210,20 @@ static AdwNavigationPage *folder_page(GauditWindow *self, const GauditTaskInfo *
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), GTK_WIDGET(list));
     AdwHeaderBar *header = ADW_HEADER_BAR(adw_header_bar_new());
-    /* The switch and a title, also beside the back button: "Audit Center"
-     * while the content shows beside it (its title names the plugin), the
-     * plugin's name when the window is narrow and the folder shows alone. */
+    /* A title beside the back button: "Audit Center" while the content
+     * shows beside it (its title names the plugin), the plugin's name when
+     * the window is narrow and the folder shows alone. */
     GtkLabel *folder_title = NULL;
-    adw_header_bar_set_title_widget(header, titled(switch_new(self, FALSE), "", &folder_title));
+    adw_header_bar_set_title_widget(header, titled(NULL, "", &folder_title));
+    /* The sidebar's button at the edge, as in the root, then the back
+     * button, our own, since libadwaita's would come first. */
+    adw_header_bar_set_show_back_button(header, FALSE);
+    adw_header_bar_pack_start(header, sidebar_toggle(self));
+    GtkWidget *back = gtk_button_new_from_icon_name("go-previous-symbolic");
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(back), "navigation.pop");
+    gtk_widget_set_tooltip_text(back, _("Back"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(back), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Back"), -1);
+    adw_header_bar_pack_start(header, back);
     set_weak(&self->folder_title, folder_title);
     g_object_set_data_full(G_OBJECT(folder_title), "gaudit-plugin", g_strdup(_(task->title)), g_free);
     update_folder_title(self);
@@ -1364,7 +1253,7 @@ static void open_plugin(GauditWindow *self, gsize i, int entry)
         self->folder = (int)i;
     }
     select_root(self, (int)i + 1);
-    if (entry < 0 && adw_navigation_split_view_get_collapsed(self->split)) {
+    if (entry < 0 && adw_overlay_split_view_get_collapsed(self->split)) {
         if (self->folder_list != NULL)
             gtk_list_box_unselect_all(self->folder_list);
         return;
@@ -1380,8 +1269,8 @@ static void navigate(GauditWindow *self, int index, gboolean show)
     g_return_if_fail(index >= 0 && (gsize)index <= n_tasks);
     if (index == 0)
         go_home(self, show);
-    else
-        open_plugin(self, (gsize)index - 1, -1);
+    else  /* its report, or its setup page when there is none (John, 2026-11-28) */
+        open_plugin(self, (gsize)index - 1, 1);
 }
 
 static void on_sidebar_row_activated(GtkListBox *box, GtkListBoxRow *row, gpointer user_data)
@@ -1549,7 +1438,7 @@ static void switch_update(GauditWindow *self, GtkWidget *box)
         gtk_widget_set_tooltip_text(as_user, _("No administrator rights in a remote session"));
     }
     /* The content's own only while the sidebar is out of view. */
-    gboolean collapsed = self->split != NULL && adw_navigation_split_view_get_collapsed(self->split);
+    gboolean collapsed = self->split != NULL && adw_overlay_split_view_get_collapsed(self->split);
     gtk_widget_set_visible(box, g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL
                                 || collapsed);
     /* A disc in the accent colour behind it while a check waits for the
@@ -1626,12 +1515,13 @@ static void switches_update(GauditWindow *self)
         switch_update(self, g_ptr_array_index(self->switches, i));
 }
 
-/* A header's title with the switch to its left. label_out (may be NULL)
- * gets the label, for a title that changes. */
+/* A header's title, with switch_box to its left when not NULL. label_out
+ * (may be NULL) gets the label, for a title that changes. */
 static GtkWidget *titled(GtkWidget *switch_box, const char *text, GtkLabel **label_out)
 {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    gtk_box_append(GTK_BOX(box), switch_box);
+    if (switch_box != NULL)
+        gtk_box_append(GTK_BOX(box), switch_box);
     GtkWidget *label = gtk_label_new(text);
     gtk_widget_add_css_class(label, "title");
     gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
@@ -1646,7 +1536,7 @@ static void update_folder_title(GauditWindow *self)
 {
     if (self->folder_title == NULL)
         return;
-    gboolean collapsed = self->split != NULL && adw_navigation_split_view_get_collapsed(self->split);
+    gboolean collapsed = self->split != NULL && adw_overlay_split_view_get_collapsed(self->split);
     const char *plugin = g_object_get_data(G_OBJECT(self->folder_title), "gaudit-plugin");
     gtk_label_set_text(self->folder_title, collapsed && plugin != NULL ? plugin : _("Audit Center"));
 }
@@ -1656,6 +1546,10 @@ static void on_collapsed(GObject *split, GParamSpec *pspec, gpointer user_data)
     (void)split;
     (void)pspec;
     GauditWindow *self = GAUDIT_WINDOW(user_data);
+    /* Each width its default (John, 2026-11-28): the sidebar shown when the
+     * window is wide, hidden when narrow; the button in the header bar
+     * shows or hides it from there. */
+    adw_overlay_split_view_set_show_sidebar(self->split, !adw_overlay_split_view_get_collapsed(self->split));
     switches_update(self);
     update_folder_title(self);
 }
@@ -1733,8 +1627,6 @@ static void gaudit_window_dispose(GObject *object)
         g_clear_pointer(&win->more_rows[i], g_ptr_array_unref);
         set_weak(&win->task_groups[i], NULL);
     }
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++)
-        set_weak(&win->rows[k], NULL);
     for (gsize g = 0; g < N_HOME_GROUPS; g++)
         set_weak(&win->groups[g], NULL);
     set_weak(&win->folder_list, NULL);
@@ -1760,13 +1652,6 @@ static void gaudit_window_dispose(GObject *object)
 static void gaudit_window_class_init(GauditWindowClass *klass)
 {
     G_OBJECT_CLASS(klass)->dispose = gaudit_window_dispose;
-    /* Every probe in exactly one group, or its row would never be shown. */
-    int seen[GAUDIT_PROBE_COUNT] = { 0 };
-    for (gsize g = 0; g < N_HOME_GROUPS; g++)
-        for (int j = 0; j < home_groups[g].n_kinds; j++)
-            seen[home_groups[g].kinds[j]]++;
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++)
-        g_warn_if_fail(seen[k] == 1);
 }
 
 static void gaudit_window_init(GauditWindow *self)
@@ -1774,7 +1659,6 @@ static void gaudit_window_init(GauditWindow *self)
     self->pkg = gaudit_pkg_backend_default();
     self->have_status = FALSE;
     self->worst = GAUDIT_VERDICT_UNKNOWN;
-    gaudit_probe_init(self->probes);
 
     /* Translators: Title of the main window and its sidebar. */
     gtk_window_set_title(GTK_WINDOW(self), _("Audit Center"));
@@ -1799,11 +1683,12 @@ static void gaudit_window_init(GauditWindow *self)
                                    GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), GTK_WIDGET(self->sidebar));
 
-    /* Sidebar header: the user/administrator switch, then "Audit Center",
-     * and the primary menu at the end. */
+    /* Sidebar header: "Audit Center", and the primary menu at the end; the
+     * switch is in the content's header bar (John, 2026-11-28). */
     AdwHeaderBar *sidebar_header = ADW_HEADER_BAR(adw_header_bar_new());
-    adw_header_bar_set_title_widget(sidebar_header,
-                                    titled(switch_new(self, FALSE), _("Audit Center"), NULL));
+    adw_header_bar_set_title_widget(sidebar_header, titled(NULL, _("Audit Center"), NULL));
+    GtkWidget *root_toggle = sidebar_toggle(self);  /* bound below, once the split view exists */
+    adw_header_bar_pack_start(sidebar_header, root_toggle);
     adw_header_bar_pack_end(sidebar_header, primary_menu_button());
 
     AdwToolbarView *sidebar_view = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
@@ -1831,19 +1716,27 @@ static void gaudit_window_init(GauditWindow *self)
     };
     g_action_map_add_action_entries(G_ACTION_MAP(self), entries, G_N_ELEMENTS(entries), self);
 
-    self->split = ADW_NAVIGATION_SPLIT_VIEW(adw_navigation_split_view_new());
-    adw_navigation_split_view_set_sidebar(self->split,
-        adw_navigation_page_new(GTK_WIDGET(self->side_nav), GAUDIT_APP_NAME));
-    adw_navigation_split_view_set_content(self->split,
-        adw_navigation_page_new(GTK_WIDGET(self->content), GAUDIT_APP_NAME));
+    /* The sidebar beside the content when the window is wide, over it when
+     * narrow, and hidden or shown with the button in the content's header
+     * bar (John, 2026-11-28; before, a navigation split view, which showed
+     * the sidebar or the content, never both, when narrow). */
+    self->split = ADW_OVERLAY_SPLIT_VIEW(adw_overlay_split_view_new());
+    adw_overlay_split_view_set_sidebar(self->split, GTK_WIDGET(self->side_nav));
+    adw_overlay_split_view_set_content(self->split, GTK_WIDGET(self->content));
+    adw_overlay_split_view_set_show_sidebar(self->split, TRUE);
     g_signal_connect(self->split, "notify::collapsed", G_CALLBACK(on_collapsed), self);
+    /* The root's button was made before the split view: bound now (it was
+     * unbound, so it could not hide the sidebar at the top level; a bug,
+     * John 2026-11-28). */
+    g_object_bind_property(self->split, "show-sidebar", root_toggle, "active",
+                           G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
 
     GtkWidget *toasts = adw_toast_overlay_new();
     adw_toast_overlay_set_child(ADW_TOAST_OVERLAY(toasts), GTK_WIDGET(self->split));
     adw_application_window_set_content(ADW_APPLICATION_WINDOW(self), toasts);
 
-    /* Narrow windows: the sidebar takes the whole window, and content is
-     * shown on its own when selected. */
+    /* Narrow windows: the sidebar is hidden, and lies over the content when
+     * shown. */
     AdwBreakpoint *narrow = adw_breakpoint_new(adw_breakpoint_condition_parse("max-width: 500sp"));
     adw_breakpoint_add_setters(narrow, G_OBJECT(self->split), "collapsed", TRUE, NULL);
     adw_application_window_add_breakpoint(ADW_APPLICATION_WINDOW(self), narrow);
@@ -1867,22 +1760,9 @@ GauditWindow *gaudit_window_new(GtkApplication *app)
 void gaudit_window_begin_status(GauditWindow *self)
 {
     g_return_if_fail(GAUDIT_IS_WINDOW(self));
-    gaudit_probe_init(self->probes);
-    memset(self->received, 0, sizeof self->received);
     self->have_status = FALSE;
     if (self->home_status != NULL)
         set_summary(self->home_status, FALSE, FALSE, GAUDIT_VERDICT_UNKNOWN);
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++)
-        fill_row(self, k);
-}
-
-void gaudit_window_show_probe(GauditWindow *self, const gaudit_probe_result *result)
-{
-    g_return_if_fail(GAUDIT_IS_WINDOW(self));
-    g_return_if_fail(result != NULL && result->kind >= 0 && result->kind < GAUDIT_PROBE_COUNT);
-    self->probes[result->kind] = *result;
-    self->received[result->kind] = TRUE;
-    fill_row(self, result->kind);
 }
 
 void gaudit_window_finish_status(GauditWindow *self, gaudit_verdict worst)

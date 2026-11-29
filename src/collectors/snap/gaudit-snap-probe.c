@@ -1,23 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* gaudit-snap-probe: collector for the Snap status on Home.
+/* gaudit-snap-probe: the Snap plugin's collector.
  *
  * Asks snapd's REST API on /run/snapd.socket (readable without privileges,
- * local only) and prints one S-expression on stdout:
- *
- *   (snap (running N) (snaps N) (devmode N) (classic N) (held N)
- *         (last-refresh EPOCH) (refresh-hold EPOCH))
- *
- *   running        1 if snapd answered, else 0 (then the rest is 0)
- *   snaps          installed snaps
- *   devmode        snaps in developer mode: sandbox violations only logged
- *   classic        snaps with classic confinement: no sandbox, by design
- *   held           snaps the user has held back from refreshes
- *   last-refresh   time of the last automatic refresh, 0 if unknown
- *   refresh-hold   automatic refreshes held system-wide until then, 0 if not
- *
- * With "apps" it prints the Snap plugin's lines instead (snap-lines.h):
+ * local only). "apps" is its one mode: the Snap plugin's lines (snap-lines.h):
  * each snap, its connections whose interface the plugin speaks of
- * (snap-ifaces.h), and what no installed snap uses; or only
+ * (snap-ifaces.h), what no installed snap uses, and snapd's own refreshes
+ * (/v2/system-info); or only
  * (sn-state (status "not-running")) when snapd does not answer.
  *
  * This is the only part of gAudit linked against json-glib; exit status
@@ -273,6 +261,19 @@ static int apps_mode(void)
             n_left++;
         }
     }
+    /* snapd's own refreshes: when the last was, and a system-wide hold. */
+    g_autofree char *info_body = http_get("/v2/system-info");
+    g_autoptr(JsonParser) info_parser = json_parser_new();
+    JsonNode *info = info_body != NULL ? result_of(info_parser, info_body) : NULL;
+    if (info != NULL && JSON_NODE_HOLDS_OBJECT(info)) {
+        JsonObject *refresh = obj_of(json_node_get_object(info), "refresh");
+        gint64 last = epoch_of(refresh, "last"), hold = epoch_of(refresh, "hold");
+        gaudit_sn_refresh r = { .known = last > 0 && last <= now,
+                                .age = last > 0 && last <= now ? now - last : 0,
+                                .hold = hold > now ? MIN(hold - now, 10LL * 366 * 86400) : 0 };
+        if (gaudit_sn_format_refresh(&r, buf, sizeof buf) == 0)
+            fputs(buf, stdout);
+    }
     gaudit_sn_end e = { .snaps = total, .more = more };
     if (gaudit_sn_format_end(&e, buf, sizeof buf) != 0 || fputs(buf, stdout) < 0)
         return 1;
@@ -281,56 +282,7 @@ static int apps_mode(void)
 
 int main(int argc, char *argv[])
 {
-    if (argc == 2 && strcmp(argv[1], "apps") == 0)
-        return apps_mode();
-    if (argc > 1)
+    if (argc != 2 || strcmp(argv[1], "apps") != 0)
         return 1;
-    g_autofree char *info_body = http_get("/v2/system-info");
-    if (info_body == NULL) {
-        /* No answer: snapd is not running (or not reachable). */
-        printf("(snap (running 0) (snaps 0) (devmode 0) (classic 0) (held 0)"
-               " (last-refresh 0) (refresh-hold 0))\n");
-        return fflush(stdout) == 0 ? 0 : 1;
-    }
-
-    g_autoptr(JsonParser) info_parser = json_parser_new();
-    JsonNode *info = result_of(info_parser, info_body);
-    if (info == NULL || !JSON_NODE_HOLDS_OBJECT(info))
-        return 1;
-    JsonObject *info_obj = json_node_get_object(info);
-    JsonObject *refresh = json_object_has_member(info_obj, "refresh")
-        ? json_object_get_object_member(info_obj, "refresh") : NULL;
-    gint64 last_refresh = epoch_of(refresh, "last");
-    gint64 refresh_hold = epoch_of(refresh, "hold");
-
-    g_autofree char *snaps_body = http_get("/v2/snaps");
-    g_autoptr(JsonParser) snaps_parser = json_parser_new();
-    JsonNode *snaps = result_of(snaps_parser, snaps_body);
-    if (snaps == NULL || !JSON_NODE_HOLDS_ARRAY(snaps))
-        return 1;
-
-    unsigned n_snaps = 0, devmode = 0, classic = 0, held = 0;
-    JsonArray *list = json_node_get_array(snaps);
-    for (guint i = 0; i < json_array_get_length(list); i++) {
-        JsonNode *node = json_array_get_element(list, i);
-        if (!JSON_NODE_HOLDS_OBJECT(node))
-            continue;
-        JsonObject *snap = json_node_get_object(node);  /* top-level fields only */
-        n_snaps++;
-        const char *confinement = json_object_has_member(snap, "confinement")
-            ? json_object_get_string_member(snap, "confinement") : NULL;
-        gboolean is_devmode = json_object_has_member(snap, "devmode")
-            && json_object_get_boolean_member(snap, "devmode");
-        if (is_devmode || g_strcmp0(confinement, "devmode") == 0)
-            devmode++;
-        else if (g_strcmp0(confinement, "classic") == 0)
-            classic++;
-        if (json_object_has_member(snap, "hold"))
-            held++;
-    }
-
-    printf("(snap (running 1) (snaps %u) (devmode %u) (classic %u) (held %u)"
-           " (last-refresh %" G_GINT64_FORMAT ") (refresh-hold %" G_GINT64_FORMAT "))\n",
-           n_snaps, devmode, classic, held, last_refresh, refresh_hold);
-    return fflush(stdout) == 0 ? 0 : 1;
+    return apps_mode();
 }

@@ -53,8 +53,9 @@
 (define (row verdict title subtitle . more)
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+(define (section title description . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine.
+  (append (list 'section (list 'title (msg title)) (list 'description (msg description))) extra))
 
 (define (on? a key) (= (field a key) 1))
 
@@ -140,7 +141,11 @@
                     ((and (active? c) (on? c 'forward)) 'forward)
                     (else #f))))
     (apply row verdict (list 'text (client-name (field c 'id))) (join-msgs (facts c))
-           (if fix (list (list 'fix fix (list 'item n))) '()))))
+           (append (if fix (list (list 'fix fix (list 'item n))) '())
+                   (if (warned? c)
+                       (list (list 'short (msg (G_ "{client} can be controlled by others")
+                                               (list 'client (list 'text (client-name (field c 'id)))))))
+                       '())))))
 
 (define (share-row entry)
   (let ((n (car entry)) (s (cdr entry)))
@@ -173,11 +178,14 @@
              (msg (G_ "Running now, it makes something on this computer reachable from the internet")))
          (list 'fix 'tunnel (list 'item n)))))
 
-(define (secret-row entry)
+(define (secret-row entry total)
   (let ((n (car entry)) (s (cdr entry)))
     (row 'warning (list 'text (field s 'path))
          (msg (G_ "Looks like a secret, in what {client} shares") (list 'client (client-name (field s 'client))))
-         (list 'fix 'secret (list 'item n)))))
+         (list 'fix 'secret (list 'item n))
+         ;; Home says how many (John, 2026-11-29), said once.
+         (list 'short (msgn (N_ "{n} secret lies in what is shared" "{n} secrets lie in what is shared")
+                            total (list 'n total))))))
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
@@ -197,37 +205,12 @@
                                     ((null? clients) (msg (G_ "No file sharing programs found")))
                                     (else (msg (G_ "No file sharing program can be controlled by others")))))
                  (list 'description (msg (G_ "Programs that share files straight with others on the internet for as long as they run, and what makes something on this computer reachable from there.")))))
-     ;; Home: what fails, summed up; one row when nothing does.
-     (if (= problems 0)
-         (list (home 'ok (if (null? clients)
-                             (msg (G_ "No file sharing programs found"))
-                             (msg (G_ "No file sharing program can be controlled by others")))
-                     (msg (G_ "Nothing needs attention"))))
-         (append
-          (if (pair? warned)
-              (list (home 'warning
-                          (msgn (N_ "{n} file sharing program can be controlled by others"
-                                    "{n} file sharing programs can be controlled by others")
-                                (length warned) (list 'n (length warned)))
-                          (msg (G_ "Without a password, or with one everyone can look up"))))
-              '())
-          (if (pair? tunnels)
-              (list (home 'warning
-                          (msgn (N_ "{n} tunnel reaches this computer from the internet"
-                                    "{n} tunnels reach this computer from the internet")
-                                (length tunnels) (list 'n (length tunnels)))
-                          (msg (G_ "Something here can be reached past the router"))))
-              '())
-          (if (pair? secrets)
-              (list (home 'warning
-                          (msgn (N_ "{n} secret lies in what is shared" "{n} secrets lie in what is shared")
-                                (length secrets) (list 'n (length secrets)))
-                          (msg (G_ "Strangers on the internet may fetch it"))))
-              '())))
+     ;; Home has a row per group (John, 2026-11-29), made from the groups below.
      (list (list 'note (msg (G_ "The program looks for programs it knows, where they keep their settings. One it does not know, or one set up in an unusual way, is not found."))))
      (if (pair? clients)
-         (cons (list 'section (list 'title (msg (G_ "Programs That Share")))
-                     (list 'description (msg (G_ "They share with strangers on the internet for as long as they run, and many start at login."))))
+         (cons (section (G_ "Programs That Share")
+                        (G_ "They share with strangers on the internet for as long as they run, and many start at login.")
+                        (list 'summary (msg (G_ "No file sharing program can be controlled by others"))))
                (map client-row clients))
          '())
      (if (pair? shares)
@@ -238,7 +221,7 @@
      (if (pair? secrets)
          (cons (list 'section (list 'title (msg (G_ "Secrets in What Is Shared")))
                      (list 'description (msg (G_ "Files that look like keys or stored logins, in a folder a program shares."))))
-               (map secret-row secrets))
+               (map (lambda (e) (secret-row e (length secrets))) secrets))
          '())
      (if (pair? tunnels)
          (cons (list 'section (list 'title (msg (G_ "Tunnels")))
@@ -246,7 +229,8 @@
                (map tunnel-row tunnels))
          '())
      (if (pair? adhocs)
-         (cons (list 'section (list 'title (msg (G_ "For Single Transfers")))
-                     (list 'description (msg (G_ "Tools that send a file now and then. Once a transfer is done, they share nothing, unless they keep running."))))
+         (cons (section (G_ "For Single Transfers")
+                        (G_ "Tools that send a file now and then. Once a transfer is done, they share nothing, unless they keep running.")
+                        (list 'summary (msg (G_ "Once a transfer is done, they share nothing"))))
                (map adhoc-row adhocs))
          '()))))

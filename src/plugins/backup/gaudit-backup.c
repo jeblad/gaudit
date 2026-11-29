@@ -1,0 +1,667 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+#include "config.h"
+
+#include "gaudit-backup.h"
+
+#include "backup.h"
+#include "bk-own.h"
+#include "apt-ops.h"
+#include "gaudit-orchestrator.h"
+#include "gaudit-session.h"
+#include "gaudit-task.h"
+#include "gaudit-task-page.h"
+
+#include <string.h>
+
+#define P_(s) g_dgettext(GAUDIT_BACKUP_DOMAIN, s)
+
+gboolean gaudit_backup_line(const char *line, gboolean *last)
+{
+    *last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
+    return *last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
+           || gaudit_bk_parse_own(line, NULL) == 0;
+}
+
+static const char *tool_name(const char *id)
+{
+    return strcmp(id, "pika") == 0 ? "Pika Backup" : strcmp(id, "dejadup") == 0 ? "Déjà Dup" : id;
+}
+
+/* No program for backups, or no backup: the programs, never one chosen for
+ * the user. */
+static AdwNavigationPage *program_page(gboolean none_set_up)
+{
+    return gaudit_fix_page_new(
+        P_("A Program for Backups"),
+        none_set_up ? P_("Nothing the program knows of copies your files elsewhere, so what is lost or broken on this "
+                         "computer cannot be brought back.")
+                    : P_("No program for backups is installed."),
+        P_("Pika Backup makes its copies with Borg: after the first, a backup takes little time, so it can run every "
+           "day, or every hour. Déjà Dup, often there already on GNOME, makes them with duplicity or restic. Both "
+           "set up a schedule, keep older copies, and can encrypt them. Put the copies on another disk than your "
+           "files: one in the computer, one you plug in, or another computer."),
+        "flatpak install flathub org.gnome.World.PikaBackup",
+        P_("The command installs Pika Backup from Flathub. Déjà Dup is org.gnome.DejaDup there, or the package "
+           "deja-dup in your software sources."),
+        NULL, NULL, NULL, NULL);
+}
+
+static AdwNavigationPage *set_page(const gaudit_bk_set *s)
+{
+    const char *tool = tool_name(s->tool);
+    g_autofree char *where = s->where[0] != '\0' ? g_strdup(s->where)
+                           : s->drive[0] != '\0' ? g_strdup(s->drive)
+                                                 : g_strdup(P_("a place not known"));
+    if (s->disk == 1) {
+        g_autofree char *problem = g_strdup_printf(
+            P_("%s backs up to %s, which is on the same disk as your files."), tool, where);
+        return gaudit_fix_page_new(
+            P_("A Backup on the Same Disk"), problem,
+            P_("When that disk fails, the files and their copies are lost together. Choose another disk in the "
+               "program: one in the computer, one you plug in, or another computer. A folder on another partition "
+               "of the same disk does not count."),
+            NULL, P_("The program tells disks apart by the devices beneath them; a ZFS pool counts as one disk."),
+            NULL, NULL, NULL, NULL);
+    }
+    if (strcmp(s->outcome, "failed") == 0) {
+        g_autofree char *problem = g_strdup_printf(P_("The last time %s ran its backup to %s, it failed."), tool, where);
+        return gaudit_fix_page_new(
+            P_("A Backup That Failed"), problem,
+            P_("Open the program: it says why, often that the disk was not there, was full, or that the password "
+               "was not given. Until a run goes through, the newest copy grows older."),
+            NULL, NULL, NULL, NULL, NULL, NULL);
+    }
+    g_autofree char *problem =
+        s->last ? g_strdup_printf(P_("%s is set to back up to %s on a schedule, but the last backup was %u days ago."),
+                                  tool, where, s->last_days)
+                : g_strdup_printf(P_("%s is set to back up to %s on a schedule, but no backup has been made yet."),
+                                  tool, where);
+    return gaudit_fix_page_new(
+        P_("A Backup That Is Overdue"), problem,
+        P_("Open the program and see whether its schedule is on, and whether the disk the copies go to is there. "
+           "A schedule runs only while the computer is on and you are logged in."),
+        NULL, NULL, NULL, NULL, NULL, NULL);
+}
+
+static AdwNavigationPage *battery_page(const gaudit_bk_set *s)
+{
+    g_autofree char *problem = g_strdup_printf(P_("%s also makes its backups while the computer runs on battery."),
+                                               tool_name(s->tool));
+    return gaudit_fix_page_new(
+        P_("A Backup on Battery"), problem,
+        P_("A backup reads every file that changed, which drains the battery. In the program's schedule, the backup "
+           "can be set to wait until the computer is plugged in, and then catch up."),
+        NULL, P_("This is a recommendation: keep it as it is if it is so on purpose."), NULL, NULL, NULL, NULL);
+}
+
+/* --- The program's own backup (John, 2026-11-23) -----------------------------
+ *
+ * For a user who does not choose a front end: the home folder with Borg, to
+ * a target the user chooses, how often and how many to keep in dropdowns,
+ * Never first; Apply to the right, in the accent colour; Undo, to the far
+ * left, puts back what the page opened with. A target on the home folder's
+ * disk is allowed, since it is sometimes the only way while work goes on,
+ * but with a warning under it and a confirmation on Apply. Written by the
+ * orchestrator as the user, no password; Borg and secret-tool installed
+ * first through the helper. Then the collection runs again. */
+
+static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    (void)status;
+    (void)result;
+    (void)data;
+}
+
+static void recollect(gpointer data)
+{
+    (void)data;
+    const GauditTaskInfo *task = gaudit_task_by_id("core.backup");
+    if (task != NULL)
+        gaudit_session_run(gaudit_task_home_command(task, GAUDIT_LEVEL_QUICK), NULL, on_recollected, NULL);
+}
+
+#define CHOICE_NEVER 0
+
+typedef struct {
+    int refs;
+    int open_every, open_keep, now_every, now_keep;   /* -1 none */
+    char open_target[256], now_target[256];          /* the target, the repository's folder */
+    char target[256];                                /* chosen on the page */
+    int target_disk;
+    int target_every, target_keep;
+    char target_dir[256];
+    gboolean undoing, did_apply;
+    char result[16];
+    GPtrArray *paths;                                /* the rows' targets, in their order */
+    GtkWidget *box, *last, *undo, *act, *every, *keep, *list, *warn, *timer, *first;  /* weak */
+} OwnUi;
+
+static void own_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void own_unref(gpointer p)
+{
+    OwnUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->box, &u->last, &u->undo, &u->act, &u->every, &u->keep,
+                           &u->list, &u->warn, &u->timer, &u->first };
+    for (size_t i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_ptr_array_unref(u->paths);
+    g_free(u);
+}
+
+static void own_say(OwnUi *u, const char *text)
+{
+    if (u->box == NULL || u->last == NULL)
+        return;
+    GtkWidget *l = gtk_label_new(text);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_insert_child_after(GTK_BOX(u->box), l, u->last);
+    g_object_remove_weak_pointer(G_OBJECT(u->last), (gpointer *)&u->last);
+    own_weak(&u->last, l);
+}
+
+static int every_chosen(OwnUi *u)
+{
+    guint i = u->every != NULL ? adw_combo_row_get_selected(ADW_COMBO_ROW(u->every)) : CHOICE_NEVER;
+    return i == CHOICE_NEVER || i == GTK_INVALID_LIST_POSITION ? -1 : (int)i - 1;
+}
+
+static int keep_chosen(OwnUi *u)
+{
+    guint i = u->keep != NULL ? adw_combo_row_get_selected(ADW_COMBO_ROW(u->keep)) : GAUDIT_BK_KEEP_NORMAL;
+    return i < GAUDIT_BK_KEEP_N ? (int)i : GAUDIT_BK_KEEP_NORMAL;
+}
+
+static gboolean own_changes(OwnUi *u)
+{
+    int e = every_chosen(u);
+    if (e < 0)
+        return u->now_every >= 0;
+    return u->target[0] != '\0'
+           && (e != u->now_every || keep_chosen(u) != u->now_keep || strcmp(u->target, u->now_target) != 0);
+}
+
+static void own_buttons(OwnUi *u, gboolean busy)
+{
+    if (u->act != NULL)
+        gtk_widget_set_sensitive(u->act, !busy && own_changes(u));
+    /* Back only to what can be put back: the same repository, or none. */
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, !busy && u->did_apply
+                                              && (u->open_every < 0 || strcmp(u->open_target, u->now_target) == 0));
+    if (u->every != NULL)
+        gtk_widget_set_sensitive(u->every, !busy);
+    if (u->keep != NULL)
+        gtk_widget_set_sensitive(u->keep, !busy && every_chosen(u) >= 0);
+    if (u->list != NULL)
+        gtk_widget_set_sensitive(u->list, !busy && every_chosen(u) >= 0);
+}
+
+static void own_show(OwnUi *u)
+{
+    if (u->warn != NULL)
+        gtk_widget_set_visible(u->warn, every_chosen(u) >= 0 && u->target[0] != '\0' && u->target_disk == 1);
+    if (u->timer == NULL)
+        return;
+    int e = every_chosen(u);
+    if (e < 0) {
+        gtk_label_set_text(GTK_LABEL(u->timer),
+                           u->now_every >= 0
+                               ? P_("Removed: the program's timer and its service. The repository with your backups, "
+                                    "and its passphrase in your keyring, are kept.")
+                               : P_("Nothing is written: there is no backup of the program's to remove."));
+        return;
+    }
+    if (u->target[0] == '\0') {
+        gtk_label_set_text(GTK_LABEL(u->timer), P_("Choose where the backups are to go."));
+        return;
+    }
+    char repo[300], service[4096], timer[1024];
+    static const char zero[] = "00000000000000000000000000000000";
+    if (snprintf(repo, sizeof repo, "%s/" GAUDIT_BK_OWN_REPO, u->target) >= (int)sizeof repo
+        || gaudit_bk_own_service_text(repo, zero, keep_chosen(u), service, sizeof service) != 0
+        || gaudit_bk_own_timer_text(e, timer, sizeof timer) != 0) {
+        gtk_label_set_text(GTK_LABEL(u->timer), "");
+        return;
+    }
+    /* The token is made when it is set up; shown as such. */
+    g_autoptr(GString) text = g_string_new(service);
+    g_string_replace(text, zero, P_("<made when set up>"), 0);
+    g_string_append_c(text, '\n');
+    g_string_append(text, timer);
+    gtk_label_set_text(GTK_LABEL(u->timer), text->str);
+}
+
+static void own_refresh(OwnUi *u)
+{
+    own_show(u);
+    own_buttons(u, FALSE);
+}
+
+static void on_own_choice(GObject *o, GParamSpec *pspec, gpointer data)
+{
+    (void)o;
+    (void)pspec;
+    own_refresh(data);
+}
+
+static void on_target_toggled(GtkCheckButton *b, gpointer data)
+{
+    OwnUi *u = data;
+    if (!gtk_check_button_get_active(b))
+        return;
+    const char *path = g_object_get_data(G_OBJECT(b), "gaudit-path");
+    snprintf(u->target, sizeof u->target, "%s", path != NULL ? path : "");
+    u->target_disk = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "gaudit-disk"));
+    own_refresh(u);
+}
+
+/* A row for a target, selected when it is the one in place or just chosen. */
+static void add_target(OwnUi *u, const gaudit_bk_target *t, gboolean select)
+{
+    if (u->list == NULL)
+        return;
+    for (guint i = 0; i < u->paths->len; i++)
+        if (strcmp(g_ptr_array_index(u->paths, i), t->path) == 0)
+            return;
+    g_ptr_array_add(u->paths, g_strdup(t->path));
+    GtkWidget *row = adw_action_row_new();
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), t->name);
+    g_autofree char *free_text = t->free_mb >= 10240 ? g_strdup_printf(P_("%llu GB free"), t->free_mb / 1024)
+                                                     : g_strdup_printf(P_("%llu MB free"), t->free_mb);
+    g_autofree char *sub = g_strdup_printf("%s · %s%s%s", t->path, free_text,
+                                           t->disk == 1 ? " · " : "",
+                                           t->disk == 1 ? P_("on the same disk as your files") : "");
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
+    GtkWidget *check = gtk_check_button_new();
+    gtk_widget_set_valign(check, GTK_ALIGN_CENTER);
+    if (u->first != NULL)
+        gtk_check_button_set_group(GTK_CHECK_BUTTON(check), GTK_CHECK_BUTTON(u->first));
+    else
+        own_weak(&u->first, check);
+    g_object_set_data_full(G_OBJECT(check), "gaudit-path", g_strdup(t->path), g_free);
+    g_object_set_data(G_OBJECT(check), "gaudit-disk", GINT_TO_POINTER(t->disk));
+    gtk_widget_set_sensitive(row, t->writable);
+    adw_action_row_add_prefix(ADW_ACTION_ROW(row), check);
+    adw_action_row_set_activatable_widget(ADW_ACTION_ROW(row), check);
+    g_signal_connect(check, "toggled", G_CALLBACK(on_target_toggled), u);
+    gtk_list_box_append(GTK_LIST_BOX(u->list), row);
+    if (select && t->writable)
+        gtk_check_button_set_active(GTK_CHECK_BUTTON(check), TRUE);
+}
+
+typedef struct {
+    OwnUi *u;
+    gboolean chosen;   /* a folder chosen in the file dialog: selected */
+} TargetRun;
+
+static gboolean on_target_line(const char *line, gpointer data)
+{
+    TargetRun *r = data;
+    gaudit_bk_target t;
+    if (gaudit_bk_parse_target(line, &t) == 0)
+        add_target(r->u, &t, r->chosen || strcmp(t.path, r->u->now_target) == 0);
+    return TRUE;
+}
+
+static void on_targets_done(gboolean broken, gpointer data)
+{
+    (void)broken;
+    TargetRun *r = data;
+    /* The target in place, kept on the list even when it is not mounted now. */
+    if (!r->chosen && r->u->now_target[0] != '\0') {
+        gaudit_bk_target t = { .disk = 2, .writable = 1 };
+        snprintf(t.path, sizeof t.path, "%s", r->u->now_target);
+        snprintf(t.name, sizeof t.name, "%s", strrchr(r->u->now_target, '/') + 1);
+        add_target(r->u, &t, TRUE);
+    }
+    own_refresh(r->u);
+    own_unref(r->u);
+    g_free(r);
+}
+
+static void look_for_targets(OwnUi *u, const char *folder)
+{
+    TargetRun *r = g_new0(TargetRun, 1);
+    r->u = u;
+    r->chosen = folder != NULL;
+    u->refs++;
+    const char *list[] = { "backup", "targets", NULL };
+    const char *check[] = { "backup", "check", folder, NULL };
+    gaudit_orchestrator_start(folder != NULL ? check : list, 30, FALSE, on_target_line, on_targets_done, r);
+}
+
+static void on_folder_chosen(GObject *source, GAsyncResult *res, gpointer data)
+{
+    OwnUi *u = data;
+    g_autoptr(GFile) file = gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG(source), res, NULL);
+    g_autofree char *path = file != NULL ? g_file_get_path(file) : NULL;
+    if (path != NULL && !gaudit_bk_plain_path(path))
+        own_say(u, P_("That folder's name has characters the timer cannot carry (\" \\ % $ `). Choose another."));
+    else if (path != NULL)
+        look_for_targets(u, path);
+    own_unref(u);
+}
+
+static void on_choose_folder(GtkButton *b, gpointer data)
+{
+    OwnUi *u = data;
+    GtkFileDialog *dialog = gtk_file_dialog_new();
+    gtk_file_dialog_set_title(dialog, P_("Choose Where the Backups Go"));
+    GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(b));
+    u->refs++;
+    gtk_file_dialog_select_folder(dialog, GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL, NULL, on_folder_chosen, u);
+    g_object_unref(dialog);
+}
+
+static const char *own_result_text(const char *r)
+{
+    if (strcmp(r, "made") == 0)
+        return P_("The repository is made, its passphrase kept in your keyring, and the timer is in place. The first "
+                  "backup runs at the next time set.");
+    if (strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0)
+        return P_("The timer is in place.");
+    if (strcmp(r, "removed") == 0 || strcmp(r, "not-there") == 0)
+        return P_("The timer is removed. The repository and its passphrase are kept.");
+    if (strcmp(r, "foreign") == 0)
+        return P_("A file of the same name is there that the program did not write, so nothing was changed.");
+    if (strcmp(r, "exists") == 0)
+        return P_("A folder named gaudit-borg is there already, and the program does not know it, so nothing was "
+                  "changed: it never writes over what may be someone's backups.");
+    if (strcmp(r, "no-keyring") == 0)
+        return P_("The passphrase could not be kept in your keyring, so nothing was set up. Is the keyring unlocked?");
+    if (strcmp(r, "init-failed") == 0)
+        return P_("Borg could not make the repository there. The passphrase is in your keyring, but nothing else "
+                  "was set up.");
+    if (strcmp(r, "no-borg") == 0)
+        return P_("Borg or secret-tool is not installed.");
+    if (strcmp(r, "bad-target") == 0)
+        return P_("The program cannot write to that folder.");
+    return P_("It did not go through.");
+}
+
+static gboolean on_own_line(const char *line, gpointer data)
+{
+    OwnUi *u = data;
+    return u->result[0] == '\0' && sscanf(line, "(bk-own-done (result \"%15[a-z-]\"))", u->result) == 1;
+}
+
+static void on_own_done(gboolean broken, gpointer data)
+{
+    OwnUi *u = data;
+    const char *r = broken || u->result[0] == '\0' ? "error" : u->result;
+    own_say(u, own_result_text(r));
+    gboolean good = strcmp(r, "made") == 0 || strcmp(r, "written") == 0 || strcmp(r, "unchanged") == 0
+                    || strcmp(r, "removed") == 0 || strcmp(r, "not-there") == 0;
+    if (good) {
+        u->now_every = u->target_every;
+        u->now_keep = u->target_keep;
+        snprintf(u->now_target, sizeof u->now_target, "%s", u->target_every >= 0 ? u->target_dir : "");
+    }
+    u->did_apply = u->now_every != u->open_every || u->now_keep != u->open_keep
+                   || strcmp(u->now_target, u->open_target) != 0;
+    if (good && u->undoing) {
+        if (u->every != NULL)
+            adw_combo_row_set_selected(ADW_COMBO_ROW(u->every),
+                                       u->open_every >= 0 ? (guint)u->open_every + 1 : CHOICE_NEVER);
+        if (u->keep != NULL && u->open_keep >= 0)
+            adw_combo_row_set_selected(ADW_COMBO_ROW(u->keep), (guint)u->open_keep);
+    }
+    recollect(NULL);
+    own_refresh(u);
+    own_unref(u);
+}
+
+static void own_run(OwnUi *u)
+{
+    u->result[0] = '\0';
+    u->refs++;
+    own_buttons(u, TRUE);
+    const char *off[] = { "backup", "own", "off", NULL };
+    const char *on[] = { "backup", "own", gaudit_bk_every_id(u->target_every), gaudit_bk_keep_id(u->target_keep),
+                         u->target_dir, NULL };
+    gaudit_orchestrator_start(u->target_every < 0 ? off : on, 120, FALSE, on_own_line, on_own_done, u);
+}
+
+static void on_same_disk_answer(AdwAlertDialog *dialog, const char *response, gpointer data)
+{
+    (void)dialog;
+    OwnUi *u = data;
+    if (g_strcmp0(response, "apply") == 0)
+        own_run(u);
+    own_unref(u);
+}
+
+static void own_start(OwnUi *u, gboolean undoing, GtkWidget *from)
+{
+    u->undoing = undoing;
+    u->target_every = undoing ? u->open_every : every_chosen(u);
+    u->target_keep = undoing ? u->open_keep : keep_chosen(u);
+    snprintf(u->target_dir, sizeof u->target_dir, "%s", undoing ? u->open_target : u->target);
+    /* The same disk is allowed, but never without a deliberate second click. */
+    if (!undoing && u->target_every >= 0 && u->target_disk == 1) {
+        AdwDialog *dialog = adw_alert_dialog_new(
+            P_("Back Up to the Same Disk?"),
+            P_("The backups would be on the same disk as your files. They help when a file is deleted or "
+               "overwritten by mistake, but they are lost with the disk: when it fails, when the computer is stolen "
+               "or lost, and when the disk is wiped, by a reinstall, a new partitioning or another disk cloned onto "
+               "it, which is just when a backup is needed."));
+        adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "apply",
+                                       P_("Back Up to the Same Disk"), NULL);
+        adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "apply", ADW_RESPONSE_DESTRUCTIVE);
+        adw_alert_dialog_set_default_response(ADW_ALERT_DIALOG(dialog), "cancel");
+        adw_alert_dialog_set_close_response(ADW_ALERT_DIALOG(dialog), "cancel");
+        u->refs++;
+        g_signal_connect(dialog, "response", G_CALLBACK(on_same_disk_answer), u);
+        adw_dialog_present(dialog, from);
+        return;
+    }
+    own_run(u);
+}
+
+static void on_own_act(GtkButton *b, gpointer data)
+{
+    own_start(data, FALSE, GTK_WIDGET(b));
+}
+
+static void on_own_undo(GtkButton *b, gpointer data)
+{
+    own_start(data, TRUE, GTK_WIDGET(b));
+}
+
+static GtkWidget *mono_label(void)
+{
+    GtkWidget *l = gtk_label_new(NULL);
+    gtk_label_set_selectable(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_widget_add_css_class(l, "monospace");
+    gtk_widget_add_css_class(l, "card");
+    gtk_widget_set_margin_top(l, 6);
+    return l;
+}
+
+static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
+{
+    const char *title = P_("Back Up Your Home Folder");
+    if (!o->borg || !o->keyring) {
+        const gaudit_apt_op *op = gaudit_apt_op_find("install-borgbackup");
+        static char shown[256];
+        static char *run[] = { "session", "run", "install-borgbackup", NULL };
+        static const char *explain[5];
+        explain[0] = P_("borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, which keeps the "
+                        "passphrase in your keyring.");
+        explain[1] = P_("install installs them from your software sources, with what they need.");
+        explain[2] = P_("-y answers yes on your behalf, so it does not stop to ask.");
+        explain[3] = P_("sudo runs it with administrator rights. From this page, the switch in the header bar asks "
+                        "for the password.");
+        explain[4] = NULL;
+        if (op != NULL && gaudit_apt_op_shown(op, NULL, 0, shown, sizeof shown) == 0) {
+            GauditFixStep step = { shown, (const char *const *)run, explain, NULL };
+            return gaudit_fix_page_new_steps(
+                title, P_("Borg, and the tool that keeps its passphrase in your keyring, are not installed."),
+                P_("The program's own backup makes its copies with Borg. Once they are installed, open this page "
+                   "again to choose where the backups go and how often."),
+                &step, 1, NULL, recollect, NULL, NULL);
+        }
+        return gaudit_fix_page_new(title, P_("Borg is not installed."), NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    }
+    int open_every = o->state == 1 ? gaudit_bk_every_from_id(o->every) : -1;
+    const char *problem =
+        o->state == 1 ? P_("The program's timer backs up your home folder with Borg.")
+        : o->state == 2 ? P_("The program's timer is there, but nothing starts it, so nothing is backed up.")
+        : o->state == 3 ? P_("A timer of the same name is there that the program did not write. The program leaves it "
+                             "alone, and cannot set up its own beside it.")
+                        : P_("Nothing the program knows of backs up your files. It can set up a minimum backup of your "
+                             "home folder with Borg itself.");
+    const char *how =
+        P_("Choose where the backups go, how often, and how many to keep. The program then makes a Borg repository "
+           "there, encrypted with a passphrase it makes and keeps in your keyring, and writes a timer of your own. "
+           "The home folder is backed up without caches, the Trash, installed Flatpak apps, containers and virtual "
+           "machines, and nothing on another disk, such as a cloud or network folder; a run waits until the "
+           "computer is plugged in, and is skipped while the disk is not there.");
+    const char *note =
+        P_("Without the passphrase and the repository's key nothing can be restored, so keep a copy of both "
+           "elsewhere: secret-tool lookup gaudit-borg <token> shows the passphrase (the token is in the service "
+           "file, and in Passwords and Keys), and borg key export <repository> the key. Never and Undo remove only "
+           "the timer: the program never deletes backups.");
+    AdwNavigationPage *page = gaudit_fix_page_new(
+        title, problem, how, o->state == 1 || o->state == 2 ? "systemctl --user start " GAUDIT_BK_OWN_SERVICE : NULL,
+        note, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL || o->state == 3)
+        return page;
+    OwnUi *u = g_new0(OwnUi, 1);
+    u->refs = 1;
+    u->paths = g_ptr_array_new_with_free_func(g_free);
+    u->open_every = u->now_every = open_every;
+    u->open_keep = u->now_keep = open_every >= 0 ? gaudit_bk_keep_from_id(o->keep) : -1;
+    if (open_every >= 0) {
+        /* The target is the repository's folder without its own name. */
+        snprintf(u->open_target, sizeof u->open_target, "%s", o->repo);
+        char *slash = strrchr(u->open_target, '/');
+        if (slash != NULL && strcmp(slash + 1, GAUDIT_BK_OWN_REPO) == 0)
+            *slash = '\0';
+        snprintf(u->now_target, sizeof u->now_target, "%s", u->open_target);
+    }
+    own_weak(&u->box, box);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-backup-own", u, own_unref);
+
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(list, "boxed-list");
+    const char *everies[] = { P_("Never"), P_("Every hour"), P_("Every day"), P_("Every week"), NULL };
+    GtkStringList *m = gtk_string_list_new(everies);
+    GtkWidget *every = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(every), P_("Back Up"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(every), P_("How often"));
+    adw_combo_row_set_model(ADW_COMBO_ROW(every), G_LIST_MODEL(m));
+    g_object_unref(m);
+    /* Off: every day suggested. */
+    adw_combo_row_set_selected(ADW_COMBO_ROW(every), open_every >= 0 ? (guint)open_every + 1 : GAUDIT_BK_EVERY_DAY + 1);
+    gtk_list_box_append(GTK_LIST_BOX(list), every);
+    own_weak(&u->every, every);
+    const char *keeps[] = { P_("Few"), P_("Normal"), P_("Many"), NULL };
+    m = gtk_string_list_new(keeps);
+    GtkWidget *keep = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(keep), P_("Keep"));
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(keep),
+                                P_("Few: 7 daily, 4 weekly, 3 monthly. Normal: also 24 hourly, and 12 monthly. Many: "
+                                   "48 hourly, 14 daily, 8 weekly, 24 monthly, 5 yearly."));
+    adw_combo_row_set_model(ADW_COMBO_ROW(keep), G_LIST_MODEL(m));
+    g_object_unref(m);
+    adw_combo_row_set_selected(ADW_COMBO_ROW(keep), u->open_keep >= 0 ? (guint)u->open_keep : GAUDIT_BK_KEEP_NORMAL);
+    gtk_list_box_append(GTK_LIST_BOX(list), keep);
+    own_weak(&u->keep, keep);
+    gtk_box_append(GTK_BOX(box), list);
+
+    /* Where: the disks mounted now, and any folder. */
+    GtkWidget *where_title = gtk_label_new(P_("Where the backups go"));
+    gtk_label_set_xalign(GTK_LABEL(where_title), 0.0f);
+    gtk_widget_add_css_class(where_title, "heading");
+    gtk_widget_set_margin_top(where_title, 12);
+    gtk_box_append(GTK_BOX(box), where_title);
+    GtkWidget *targets = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(targets), GTK_SELECTION_NONE);
+    gtk_widget_add_css_class(targets, "boxed-list");
+    gtk_box_append(GTK_BOX(box), targets);
+    own_weak(&u->list, targets);
+    GtkWidget *choose = gtk_button_new_with_mnemonic(P_("_Choose a Folder…"));
+    gtk_widget_set_halign(choose, GTK_ALIGN_START);
+    g_signal_connect(choose, "clicked", G_CALLBACK(on_choose_folder), u);
+    gtk_box_append(GTK_BOX(box), choose);
+    GtkWidget *warn = gtk_label_new(
+        P_("This is on the same disk as your files. The backups help when a file is deleted or overwritten by "
+           "mistake, but they are lost with the disk: when it fails, when the computer is stolen or lost, and when "
+           "the disk is wiped by a reinstall, a new partitioning or another disk cloned onto it."));
+    gtk_label_set_wrap(GTK_LABEL(warn), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(warn), 0.0f);
+    gtk_widget_add_css_class(warn, "warning");
+    gtk_widget_set_visible(warn, FALSE);
+    gtk_box_append(GTK_BOX(box), warn);
+    own_weak(&u->warn, warn);
+
+    g_autofree char *written_text = g_strdup_printf(
+        P_("Written, as the program's own files: %s and %s; the repository, in a folder named %s where the "
+           "backups go."),
+        "~/.config/systemd/user/" GAUDIT_BK_OWN_SERVICE, "~/.config/systemd/user/" GAUDIT_BK_OWN_TIMER,
+        GAUDIT_BK_OWN_REPO);
+    GtkWidget *written = gtk_label_new(written_text);
+    gtk_label_set_wrap(GTK_LABEL(written), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(written), 0.0f);
+    gtk_widget_set_margin_top(written, 12);
+    gtk_box_append(GTK_BOX(box), written);
+    GtkWidget *timer = mono_label();
+    gtk_box_append(GTK_BOX(box), timer);
+    own_weak(&u->timer, timer);
+
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
+    gtk_widget_set_halign(act, GTK_ALIGN_END);
+    gtk_widget_set_hexpand(act, TRUE);
+    g_signal_connect(undo, "clicked", G_CALLBACK(on_own_undo), u);
+    g_signal_connect(act, "clicked", G_CALLBACK(on_own_act), u);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), act);
+    gtk_box_append(GTK_BOX(box), row);
+    own_weak(&u->undo, undo);
+    own_weak(&u->act, act);
+    own_weak(&u->last, row);
+    g_signal_connect(every, "notify::selected", G_CALLBACK(on_own_choice), u);
+    g_signal_connect(keep, "notify::selected", G_CALLBACK(on_own_choice), u);
+    own_refresh(u);
+    look_for_targets(u, NULL);
+    return page;
+}
+
+AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item)
+{
+    if (fix_id == NULL || lines == NULL || item >= lines->len)
+        return NULL;
+    if (strcmp(fix_id, "own") == 0) {
+        gaudit_bk_own_line o;
+        return gaudit_bk_parse_own(g_ptr_array_index(lines, item), &o) == 0 ? own_page(&o) : NULL;
+    }
+    if (strcmp(fix_id, "none") == 0 || strcmp(fix_id, "program") == 0)
+        return program_page(strcmp(fix_id, "none") == 0);
+    gaudit_bk_set s;
+    if (gaudit_bk_parse_set(g_ptr_array_index(lines, item), &s) != 0)
+        return NULL;
+    if (strcmp(fix_id, "set") == 0)
+        return set_page(&s);
+    if (strcmp(fix_id, "battery") == 0 && s.battery == 1)
+        return battery_page(&s);
+    return NULL;
+}

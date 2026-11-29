@@ -84,7 +84,7 @@ int main(void)
     /* The generic backend has no package checks, but does know Flatpak. */
     const gaudit_pkg_backend *g = gaudit_pkg_backend_generic();
     CHECK(g->package_state == NULL && g->automatic_updates == NULL && g->last_index_update == NULL);
-    CHECK(g->flatpak_state != NULL && g->capability != NULL && g->capability("ufw") != NULL);
+    CHECK(g->capability != NULL && g->capability("ufw") != NULL);
 
     if (failures)
         fprintf(stderr, "%d check(s) failed\n", failures);

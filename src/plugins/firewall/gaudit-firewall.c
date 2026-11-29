@@ -134,8 +134,8 @@ static gboolean fw_step(FwStep *a, const char *op, const char *net)
         a->explain[n++] = P_("enable --now switches firewalld on now, and at every start. Its "
                              "default zone decides what may come in.");
     }
-    a->explain[n++] = P_("sudo runs it with administrator rights. From this page, the switch beside "
-                         "the title asks for the password.");
+    a->explain[n++] = P_("sudo runs it with administrator rights. From this page, the switch in the header "
+                         "bar asks for the password.");
     a->explain[n] = NULL;
     a->step = (GauditFixStep){ a->shown, (const char *const *)a->run, a->explain, NULL };
     return TRUE;

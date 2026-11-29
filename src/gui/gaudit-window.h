@@ -7,7 +7,6 @@
 #include "gaudit-session.h"
 
 #include "gaudit/model.h"
-#include "gaudit/probe.h"
 #include "gaudit/run.h"
 
 G_BEGIN_DECLS
@@ -20,12 +19,9 @@ GauditWindow *gaudit_window_new(GtkApplication *app);
 /* The user/administrator switch before the title follows the helper. */
 void gaudit_window_set_elevated(GauditWindow *self, gboolean elevated);
 
-/* Status for Home: probe results plus the overall verdict from the model. */
-/* Status on Home, row by row: begin shows every row as being checked,
- * show_probe fills in one row as its answer arrives, finish sets the
- * summary once every row has its answer. */
+/* The summary on Home: begin shows it as being found out, finish gives
+ * the overall verdict from the model. */
 void gaudit_window_begin_status(GauditWindow *self);
-void gaudit_window_show_probe(GauditWindow *self, const gaudit_probe_result *result);
 void gaudit_window_finish_status(GauditWindow *self, gaudit_verdict worst);
 
 /* Home's tasks above Quick (home_level), run by the controller when the

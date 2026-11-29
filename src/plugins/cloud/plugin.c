@@ -46,7 +46,7 @@ const GauditTaskInfo gaudit_plugin_cloud = {
                        "and so is one where that is unclear. A file that is encrypted with its own "
                        "password, such as a KeePass database, is a recommendation to move it to "
                        "the private disk."),
-    .icon = "folder-remote-symbolic",
+    .icon = "gaudit-cloud-service-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

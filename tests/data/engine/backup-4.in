@@ -1,0 +1,6 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "dejadup") (app "package") (engine "restic") (where "") (drive "Transcend") (disk 0) (scheduled 1) (every "days") (every-days 7) (battery 2) (encrypted 2) (last 1) (last-days 20) (outcome ""))
+  (bk-tool (id "dejadup") (how "package"))
+  (bk-end (sets 1) (more 0))))

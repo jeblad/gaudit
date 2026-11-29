@@ -1,7 +1,4 @@
 (report (verdict warning) (title (msgn "{n} folder is shared on the local network" "{n} folders are shared on the local network" 3 (n 3))) (description (msg "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))
-(home (verdict warning) (title (msgn "{n} shared folder can be opened without a password" "{n} shared folders can be opened without a password" 1 (n 1))) (subtitle (msg "Anyone on the local network can open them")))
-(home (verdict warning) (title (msg "Samba accepts SMB1, an old version of its protocol")) (subtitle (msg "Newer computers do not need it")))
-(home (verdict warning) (title (msgn "{n} folder is shared on the local network" "{n} folders are shared on the local network" 3 (n 3))) (subtitle (msg "Check that the sharing is meant")))
 (section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
 (row (verdict ok) (title (text "~/Public")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
 (section (title (msg "Shared on the Local Network")) (description (msg "Others on the same network can read what is in these folders, at home or on a café's Wi-Fi.")))

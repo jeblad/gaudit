@@ -63,8 +63,14 @@
 (define (row verdict title subtitle . more)
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+(define (section title description . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine; (info),
+  ;; a group of facts only, with no row on Home; or #f.
+  (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+          (keep (lambda (x) x) extra)))
+
+;; A row with its few words for its group's row on Home.
+(define (with-short r m) (append r (list (list 'short m))))
 
 (define (fix id n) (list 'fix id (list 'item n)))
 
@@ -89,32 +95,42 @@
            ;; it again in their own row.
            (if rules-known
                (row 'ok (program-name p) (msg (G_ "Switched on at start-up, for IPv4 only")))
-               (row 'warning (program-name p) (msg (G_ "Switched on at start-up, but its own setting leaves IPv6 out"))
-                    (fix 'ipv6 n))))
+               (with-short
+                (row 'warning (program-name p) (msg (G_ "Switched on at start-up, but its own setting leaves IPv6 out"))
+                     (fix 'ipv6 n))
+                (msg (G_ "{program} leaves IPv6 out") (list 'program (program-name p))))))
+          ((and (= on 1) (switchable? p))
+           (row 'ok (program-name p) (msg (G_ "Switched on at start-up"))))
+          ;; By hand, only its rules tell whether it filters.
+          ((and (= on 1) rules-known)
+           (row 'ok (program-name p) (msg (G_ "Its rules are loaded at start-up, from /etc/nftables.conf"))))
           ((= on 1)
-           (row 'ok (program-name p)
-                (if (switchable? p)
-                    (msg (G_ "Switched on at start-up"))
-                    (msg (G_ "Its rules are loaded at start-up, from /etc/nftables.conf")))))
+           (with-short
+            (row 'unknown (program-name p)
+                 (msg (G_ "Its rules are loaded at start-up, from /etc/nftables.conf; whether they filter is checked at the Normal level")))
+            (msg (G_ "Whether its rules filter is checked at the Normal level"))))
           ((= on 2)
-           (row 'unknown (program-name p) (msg (G_ "Its settings could not be read"))))
+           (with-short (row 'unknown (program-name p) (msg (G_ "Its settings could not be read")))
+                       (msg (G_ "The settings of {program} could not be read") (list 'program (program-name p)))))
           (rules-known
            (row 'ok (program-name p) (msg (G_ "Installed, switched off"))))
           (else
-           (row 'warning (program-name p) (msg (G_ "Installed, but switched off"))
-                (fix 'enable n))))))
+           (with-short (row 'warning (program-name p) (msg (G_ "Installed, but switched off")) (fix 'enable n))
+                       (msg (G_ "{program} is switched off") (list 'program (program-name p))))))))
 
 ;; --- The rules -------------------------------------------------------------
 
-(define (family-row label covered used enable hidden)
+(define (family-row label covered used enable hidden short)
   (cond (covered
          (row 'ok label (msg (G_ "Incoming connections are turned away unless a rule allows them"))))
         ((not used)
          (row 'ok label (msg (G_ "This computer has no IPv6 address besides loopback, so nothing reaches it this way"))))
         (hidden
-         (row 'unknown label (msg (G_ "Not filtered by the rules the program can read"))))
+         (with-short (row 'unknown label (msg (G_ "Not filtered by the rules the program can read")))
+                     (msg (G_ "Not all the rules could be read"))))
         (else
-         (apply row 'warning label (msg (G_ "Incoming connections are not filtered")) enable))))
+         (with-short (apply row 'warning label (msg (G_ "Incoming connections are not filtered")) enable)
+                     short))))
 
 (define (listening-text l)
   (cond ((not l) (msg (G_ "Which services listen could not be found out")))
@@ -172,7 +188,6 @@
          (v4 (and fw (= (field fw 'ipv4) 1)))
          (v6 (and fw (= (field fw 'ipv6) 1)))
          (hidden (and fw (or (> (field fw 'legacy) 0) (> (field fw 'unread) 0))))
-         (n-listening (if (and l (= (field l 'status) 0)) (field l 'services) 0))
          ;; The IPv6 fix: ufw's own setting, when that is what is off.
          (ipv6-fix (if (and ufw (= (field (cdr ufw) 'ipv6) 0) (= (field (cdr ufw) 'on) 1))
                        (list (fix 'ipv6 (car ufw)))
@@ -204,13 +219,7 @@
                 ((not (null? switchable))
                  (msg (G_ "{program} is installed, but switched off")
                       (list 'program (program-name (cdr (car switchable))))))
-                (else (msg (G_ "No firewall program found")))))
-         (exposed
-          (if (> n-listening 0)
-              (msgn (N_ "{n} service listens for connections from the network, and other computers can reach it"
-                        "{n} services listen for connections from the network, and other computers can reach them")
-                    n-listening (list 'n n-listening))
-              (msg (G_ "Nothing listens from the network right now; a firewall also protects against services started later")))))
+                (else (msg (G_ "No firewall program found"))))))
     (if (not end)
         (list (list 'report (list 'verdict 'unknown) (list 'title title)
                     (list 'description (msg (G_ "Nothing is known about the firewall.")))))
@@ -218,38 +227,24 @@
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description
                            (msg (G_ "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))))
-         ;; Home: one row, what fails, or that it is fine.
-         (list (home verdict title
-                     (cond ((eq? verdict 'warning) exposed)
-                           ((and (not fw) (eq? verdict 'ok))
-                            (msg (G_ "How it is set up; its rules are checked at the Normal level")))
-                           ((and (not fw) (eq? verdict 'unknown) (not (null? on)) (null? unreadable))
-                            (msg (G_ "Whether its rules filter is checked at the Normal level")))
-                           ((and fw hidden (> (field fw 'legacy) 0))
-                            (msg (G_ "The older iptables is in use, whose rules the program cannot read yet")))
-                           ((and fw hidden)
-                            (msg (G_ "There are more firewall chains than the program can judge")))
-                           ((eq? verdict 'unknown) (msg (G_ "Nothing more is known")))
-                           (else (msg (G_ "Nothing needs attention"))))))
-         ;; The firewall in use without a program to see and change it
-         ;; (John, 2026-11-22): on Home too, as a recommendation; with one,
-         ;; a check mark, so the user also sees what is in order.
-         (cond ((and (pair? on-switchable) (null? tools))
-                (list (home 'advice (msg (G_ "No program to see and change the firewall"))
-                            (msg (G_ "Its rules can only be changed with commands")))))
-               ((and (pair? on-switchable) (pair? tools))
-                (list (home 'ok (msg (G_ "A program to see and change the firewall is installed"))
-                            (msg (G_ "{tool}: the rules can be changed without commands")
-                                 (list 'tool (tool-name (field (cdr (car tools)) 'id)))))))
-               (else '()))
+         ;; One group per question, each one row on Home (John, 2026-11-29).
          (if fw
-             (list (list 'section (list 'title (msg (G_ "Incoming Traffic")))
-                         (list 'description (msg (G_ "The rules the computer is using right now, whichever program set them up. IPv4 and IPv6 are the two ways other computers reach this one, and each needs its own filtering."))))
-                   (family-row (msg (G_ "IPv4")) v4 #t (if v6 '() enable) hidden)
-                   (family-row (msg (G_ "IPv6")) v6 used (if v4 ipv6-fix enable) hidden))
+             (list (section (G_ "Incoming Traffic")
+                            (G_ "The rules the computer is using right now, whichever program set them up. IPv4 and IPv6 are the two ways other computers reach this one, and each needs its own filtering.")
+                            (list 'summary (msg (G_ "Turned away unless a rule allows them"))))
+                   (family-row (msg (G_ "IPv4")) v4 #t (if v6 '() enable) hidden
+                               (msg (G_ "IPv4 is not filtered")))
+                   (family-row (msg (G_ "IPv6")) v6 used (if v4 ipv6-fix enable) hidden
+                               (msg (G_ "IPv6 is not filtered"))))
              '())
-         (list (list 'section (list 'title (msg (G_ "Firewall Programs")))
-                     (list 'description (msg (G_ "The programs that set up the firewall, and whether their own settings switch them on.")))))
+         (list (section (G_ "Firewall Programs")
+                        (G_ "The programs that set up the firewall, and whether their own settings switch them on.")
+                        (cond ((null? on-switchable) #f)
+                              (fw (list 'summary (msg (G_ "{program} is switched on")
+                                                      (list 'program (program-name (cdr (car on-switchable)))))))
+                              (else (list 'summary
+                                          (msg (G_ "{program} is switched on · its rules are checked at the Normal level")
+                                               (list 'program (program-name (cdr (car on-switchable))))))))))
          (cond ((and (null? programs) (eq? verdict 'ok))
                 (list (row 'ok (msg (G_ "No known firewall program"))
                            (msg (G_ "The rules are set up some other way")))))
@@ -265,15 +260,24 @@
              '()
              (map (lambda (e) (program-row e (and fw #t) used)) programs))
          ;; A graphical program to see and change the rules (John,
-         ;; 2026-11-21): a recommendation, never on Home and never worse
-         ;; for the verdict, while ufw or firewalld is there and none is.
-         (if (and (pair? switchable) (null? tools) end-entry)
-             (list (row 'advice (msg (G_ "A program to see and change the firewall"))
-                        (msg (G_ "None is installed, so its rules can only be changed with commands"))
-                        (fix 'gui (car end-entry))))
+         ;; 2026-11-21/22): a recommendation while ufw or firewalld is there
+         ;; and none is, a check mark when one is, so the user also sees what
+         ;; is in order.
+         (if (pair? switchable)
+             (list (section (G_ "A Program for the Firewall")
+                            (G_ "A program that shows what may come in, and changes it without commands."))
+                   (if (null? tools)
+                       (apply row 'advice (msg (G_ "No program to see and change the firewall"))
+                              (msg (G_ "None is installed, so its rules can only be changed with commands"))
+                              (if end-entry (list (fix 'gui (car end-entry))) '()))
+                       (row 'ok (msg (G_ "A program to see and change the firewall is installed"))
+                            (msg (G_ "{tool}: the rules can be changed without commands")
+                                 (list 'tool (tool-name (field (cdr (car tools)) 'id)))))))
              '())
-         (list (list 'section (list 'title (msg (G_ "Network Services")))
-                     (list 'description (msg (G_ "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")))))
+         ;; Facts only: a firewall decides whether they can be reached.
+         (list (section (G_ "Network Services")
+                        (G_ "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")
+                        (list 'info)))
          (list (listening-row l))
          (if (eq? verdict 'ok)
              (list (list 'note (msg (G_ "This shows that a firewall is active, not that its rules suit you. Which ports the rules let in is not checked."))))

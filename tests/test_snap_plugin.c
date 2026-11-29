@@ -78,6 +78,14 @@ int main(void)
     CHECK(gaudit_sn_format_conn(&c, buf, sizeof buf) == 0 && gaudit_sn_parse_conn(buf, &d) == 0 && d.write == 1
           && strcmp(d.plug, "dot-config") == 0);
     CHECK(gaudit_sn_parse_conn("(sn-conn (snap \"a\") (plug \"b c\") (interface \"home\") (manual 0) (write 0))", NULL) == -1);
+    /* snapd's own refreshes: round trip, and nothing beyond ten years. */
+    gaudit_sn_refresh rf = { .known = 1, .age = 3600, .hold = 0 }, rf2;
+    CHECK(gaudit_sn_format_refresh(&rf, buf, sizeof buf) == 0 && gaudit_sn_parse_refresh(buf, &rf2) == 0
+          && rf2.known == 1 && rf2.age == 3600 && rf2.hold == 0);
+    rf.hold = 20LL * 366 * 86400;
+    CHECK(gaudit_sn_format_refresh(&rf, buf, sizeof buf) == -1);
+    CHECK(gaudit_sn_parse_refresh("(sn-refresh (known 2) (age 1) (hold 0))", NULL) == -1);
+    CHECK(gaudit_sn_parse_refresh("(sn-refresh (known 1) (age -1) (hold 0))", NULL) == -1);
     gaudit_sn_left l = { .name = "core18", .kind = "base" }, l2;
     CHECK(gaudit_sn_format_left(&l, buf, sizeof buf) == 0 && gaudit_sn_parse_left(buf, &l2) == 0);
     snprintf(l.kind, sizeof l.kind, "theme");

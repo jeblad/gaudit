@@ -7,12 +7,11 @@ add_library(gaudit_backend STATIC
   package-systems.c
   listening.c
   collector.c
-  flatpak-runner.c
-  snap-runner.c
   xdg-public-names.c
   public-share.c
   file-sharing.c
   dconf-read.c
+  json-read.c
   cloud-folders.c
   debian/pkg-debian.c
   debian/apt-conf.c

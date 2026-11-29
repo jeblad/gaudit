@@ -1,0 +1,239 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Backup: what is found on a tree of the test's own, in the forms Pika
+ * Backup and Deja Dup leave as Flatpaks (taken from a real install,
+ * 2026-11-23), the times they write, and the collection's lines. */
+#define _GNU_SOURCE
+#include "backup.h"
+#include "bk-own.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+static int failures;
+
+#define CHECK(expr)                                                     \
+    do {                                                                \
+        if (!(expr)) {                                                  \
+            fprintf(stderr, "%s:%d: CHECK failed: %s\n",                \
+                    __FILE__, __LINE__, #expr);                         \
+            failures++;                                                 \
+        }                                                               \
+    } while (0)
+
+static char base[1100];
+
+static void put(const char *rel, const char *text)
+{
+    char path[2048];
+    snprintf(path, sizeof path, "%s/%s", base, rel);
+    for (char *p = path + strlen(base) + 1; (p = strchr(p, '/')) != NULL; p++) {
+        *p = '\0';
+        mkdir(path, 0755);
+        *p = '/';
+    }
+    FILE *f = fopen(path, "w");
+    if (f != NULL) {
+        fputs(text, f);
+        fclose(f);
+    }
+}
+
+static const gaudit_bk_set *by_tool(const gaudit_bk_set *s, unsigned n, const char *tool)
+{
+    for (unsigned i = 0; i < n; i++)
+        if (strcmp(s[i].tool, tool) == 0)
+            return &s[i];
+    return NULL;
+}
+
+int main(void)
+{
+    char cwd[1024];
+    snprintf(base, sizeof base, "%s/gaudit-bk-XXXXXX", getcwd(cwd, sizeof cwd) != NULL ? cwd : ".");
+    if (mkdtemp(base) == NULL)
+        return 1;
+    char home[1200];
+    snprintf(home, sizeof home, "%s/home", base);
+    mkdir(home, 0755);
+
+    /* Times as the programs write them. */
+    CHECK(gaudit_bk_time("2026-11-23T04:01:31.4+01:00") == gaudit_bk_time("2026-11-23T03:01:31Z"));
+    CHECK(gaudit_bk_time("2026-10-19T10:29:51.601339+02") == gaudit_bk_time("2026-10-19T08:29:51Z"));
+    CHECK(gaudit_bk_time("2026-11-23T03:01:31Z") > 0);
+    CHECK(gaudit_bk_time("2026-11-23 03:01:31Z") == -1 && gaudit_bk_time("") == -1
+          && gaudit_bk_time("2026-11-23T03:01:31+1") == -1 && gaudit_bk_time("2026-13-01T00:00:00Z") == -1);
+    long long now = gaudit_bk_time("2026-11-23T05:00:00Z");
+
+    /* Nothing installed: no backups, no programs. */
+    gaudit_bk_where w = { .root = base, .home = home, .now = now };
+    gaudit_bk_set sets[GAUDIT_BK_SETS_MAX];
+    gaudit_bk_tool tools[8];
+    unsigned n = 9, nt = 9;
+    int more = 9;
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 0 && !more);
+
+    /* Pika Backup as a Flatpak: one backup set up, history for it and for
+     * one no longer set up (left out); the repository on the same tree, so
+     * on the same disk as the home folder. */
+    put("home/.local/share/flatpak/app/org.gnome.World.PikaBackup/x", "");
+    put("media/u/backup/pika/x", "");
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",
+        "[{\"config_version\":2,\"id\":\"cab4\",\"repo_id\":\"b163\",\"repo\":{\"type\":\"Local\",\"path\":\"pika\","
+        "\"mount_path\":\"/media/u/backup\",\"uri\":\"file:///media/u/backup/pika\",\"removable\":false},"
+        "\"encrypted\":true,\"schedule\":{\"enabled\":true,\"settings\":{\"run_on_battery\":false},"
+        "\"frequency\":{\"Daily\":{\"preferred_time\":\"04:00:00\"}}}},"
+        " {\"config_version\":2,\"id\":\"rem1\",\"repo\":{\"type\":\"Remote\",\"uri\":\"ssh://u:secret@host.example:22/~/repo\"},"
+        "\"encrypted\":false,\"schedule\":{\"enabled\":false,\"settings\":{\"run_on_battery\":true},\"frequency\":\"Hourly\"}}]");
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/history.json",
+        "{\"cab4\":{\"config_version\":2,\"run\":["
+        "{\"end\":\"2026-11-23T04:01:31.4+01:00\",\"outcome\":\"Completed\"},"
+        "{\"end\":\"2026-11-22T06:38:03+01:00\",\"outcome\":{\"Completed\":{\"stats\":{}}}}]},"
+        " \"a184\":{\"config_version\":2,\"run\":[{\"end\":\"2026-10-21T16:53:17+02:00\",\"outcome\":{\"Failed\":{}}}]},"
+        " \"rem1\":{\"config_version\":2,\"run\":[{\"end\":\"2026-11-20T10:00:00Z\",\"outcome\":{\"Aborted\":\"User\"}},"
+        "{\"end\":\"2026-11-10T10:00:00Z\",\"outcome\":\"Completed\"}]}}");
+    /* Deja Dup as a Flatpak, run by hand to a local folder. */
+    put("home/.local/share/flatpak/app/org.gnome.DejaDup/x", "");
+    put("home/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile",
+        "[org/gnome/deja-dup]\nbackend='local'\ntool='duplicity'\nperiodic=false\nperiodic-period=7\n"
+        "last-backup='2026-10-19T10:29:51.601339+02'\n\n[org/gnome/deja-dup/drive]\nname='Transcend'\n\n"
+        "[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n");
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 3 && nt == 2 && !more);
+    const gaudit_bk_set *p = by_tool(sets, n, "pika");
+    CHECK(p != NULL && strcmp(p->where, "/media/u/backup/pika") == 0 && p->disk == 1 && p->scheduled == 1
+          && strcmp(p->every, "daily") == 0 && p->battery == 0 && p->encrypted == 1 && p->last == 1
+          && p->last_days == 0 && strcmp(p->outcome, "completed") == 0 && strcmp(p->app, "flatpak") == 0);
+    /* The remote one: no credentials shown, the newest run aborted, the last success before it. */
+    const gaudit_bk_set *r = p != NULL ? p + 1 : NULL;
+    CHECK(r != NULL && strcmp(r->tool, "pika") == 0 && strcmp(r->where, "ssh://host.example:22/~/repo") == 0
+          && r->disk == 0 && r->scheduled == 0 && strcmp(r->every, "hourly") == 0 && r->battery == 1
+          && strcmp(r->outcome, "aborted") == 0 && r->last == 1 && r->last_days == 12);
+    const gaudit_bk_set *d = by_tool(sets, n, "dejadup");
+    CHECK(d != NULL && strcmp(d->where, "/media/u/backup/deja") == 0 && strcmp(d->engine, "duplicity") == 0
+          && d->scheduled == 0 && d->last == 1 && d->last_days == 34 && d->outcome[0] == '\0');
+    /* The folder not there: which disk it is on is not known. */
+    CHECK(d != NULL && d->disk == 2);
+
+    /* The front end removed: what it set up is not counted. */
+    char app[2048];
+    snprintf(app, sizeof app, "rm -rf -- '%s/home/.local/share/flatpak/app/org.gnome.DejaDup'", base);
+    CHECK(system(app) == 0);
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 2 && nt == 1
+          && by_tool(sets, n, "dejadup") == NULL);
+    /* A backup.json that is not JSON: nothing from it. */
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json", "[{\"id\": \"x\",}]");
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 1);
+
+    /* The developer switch: Pika taken as not installed. */
+    w.pretend = "ufw,pika";
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 0);
+    w.pretend = NULL;
+
+    /* The program's own backup: its texts, written, recognised, read. */
+    const char *token = "0123456789abcdef0123456789abcdef";
+    char repo[1300];
+    snprintf(repo, sizeof repo, "/media/u/My Disk/gaudit-borg");  /* within the tree, as Pika's mount_path */
+    CHECK(gaudit_bk_plain_path(repo) && !gaudit_bk_plain_path("/a/b%c") && !gaudit_bk_plain_path("/a/../b")
+          && !gaudit_bk_plain_path("relative") && !gaudit_bk_plain_path("/a/\"b\""));
+    CHECK(gaudit_bk_plain_token(token) && !gaudit_bk_plain_token("0123") && !gaudit_bk_plain_token("0123456789ABCDEF0123456789abcdef"));
+    char text[4096];
+    CHECK(gaudit_bk_own_service_text(repo, token, GAUDIT_BK_KEEP_NORMAL, text, sizeof text) == 0
+          && strstr(text, "Environment=\"BORG_REPO=") != NULL && strstr(text, "{now:%%Y-") != NULL
+          && strstr(text, "--keep-hourly 24") != NULL && strstr(text, "ConditionACPower=true") != NULL);
+    CHECK(gaudit_bk_own_service_text("/a/b%c", token, 0, text, sizeof text) == -1);
+    char result[16];
+    gaudit_bk_own o;
+    char units[1300];
+    snprintf(units, sizeof units, "%s/.config/systemd/user", home);
+    CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 0);
+    CHECK(gaudit_bk_own_files(home, repo, token, GAUDIT_BK_EVERY_DAY, GAUDIT_BK_KEEP_MANY, result, sizeof result) == 0
+          && strcmp(result, "written") == 0);
+    CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 2 && strcmp(o.repo, repo) == 0
+          && strcmp(o.token, token) == 0 && o.every == GAUDIT_BK_EVERY_DAY && o.keep == GAUDIT_BK_KEEP_MANY);
+    CHECK(gaudit_bk_own_files(home, repo, token, GAUDIT_BK_EVERY_DAY, GAUDIT_BK_KEEP_MANY, result, sizeof result) == 0
+          && strcmp(result, "unchanged") == 0);
+    CHECK(gaudit_bk_own_files(home, repo, token, GAUDIT_BK_EVERY_HOUR, GAUDIT_BK_KEEP_FEW, result, sizeof result) == 0
+          && strcmp(result, "written") == 0);
+    char wants[1500];
+    snprintf(wants, sizeof wants, "%s/timers.target.wants", units);
+    mkdir(wants, 0755);
+    snprintf(wants, sizeof wants, "%s/timers.target.wants/" GAUDIT_BK_OWN_TIMER, units);
+    CHECK(symlink("../" GAUDIT_BK_OWN_TIMER, wants) == 0);
+    CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 1 && o.every == GAUDIT_BK_EVERY_HOUR);
+    /* Its last backup and outcome, as Borg and the log leave them. */
+    put("media/u/My Disk/gaudit-borg/config", "[repository]\n");
+    char sec[2048];
+    snprintf(sec, sizeof sec, "home/.config/borg/security/aa11/location");
+    put(sec, repo);
+    put("home/.config/borg/security/aa11/manifest-timestamp", "2026-11-22T03:01:27.422800");
+    put("home/.config/borg/security/bb22/location", "/media/u/old/elsewhere");
+    put("home/.config/borg/security/bb22/manifest-timestamp", "2026-11-23T04:00:00.000000");
+    CHECK(gaudit_bk_own_last(home, repo) == gaudit_bk_time("2026-11-22T03:01:27Z"));
+    char outcome[12];
+    gaudit_bk_own_outcome(home, outcome, sizeof outcome);
+    CHECK(outcome[0] == '\0');
+    put("home/" GAUDIT_BK_OWN_LOG, "terminating with success status, rc 0\nterminating with warning status, rc 1\n"
+                                   "terminating with success status, rc 0\n");
+    gaudit_bk_own_outcome(home, outcome, sizeof outcome);
+    CHECK(strcmp(outcome, "completed") == 0);
+    put("home/" GAUDIT_BK_OWN_LOG, "Passphrase ... is incorrect.\nterminating with error status, rc 2\n");
+    gaudit_bk_own_outcome(home, outcome, sizeof outcome);
+    CHECK(strcmp(outcome, "failed") == 0);
+    put("home/" GAUDIT_BK_OWN_LOG, "terminating with success status, rc 0\n");  /* under way */
+    gaudit_bk_own_outcome(home, outcome, sizeof outcome);
+    CHECK(outcome[0] == '\0');
+    /* In the collection: a backup like any other, and its line for the page. */
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0);
+    const gaudit_bk_set *g = by_tool(sets, n, "gaudit");
+    CHECK(g != NULL && g->scheduled == 1 && strcmp(g->every, "hourly") == 0 && g->battery == 0 && g->last == 1
+          && g->last_days == 1 && g->disk == 1);
+    gaudit_bk_own_line ol, ol2;
+    gaudit_bk_own_state(&w, &ol);
+    CHECK(ol.state == 1 && strcmp(ol.repo, repo) == 0 && strcmp(ol.every, "hourly") == 0 && strcmp(ol.keep, "few") == 0);
+    char obuf[1600];
+    CHECK(gaudit_bk_format_own(&ol, obuf, sizeof obuf) == 0 && gaudit_bk_parse_own(obuf, &ol2) == 0
+          && strcmp(ol2.repo, repo) == 0 && ol2.state == 1);
+    CHECK(gaudit_bk_parse_own("(bk-own (state 0) (repo \"/x\") (every \"\") (keep \"\") (borg 1) (keyring 1))", NULL) == -1);
+    /* Changed by hand: no longer the program's, left alone. */
+    snprintf(sec, sizeof sec, "home/.config/systemd/user/" GAUDIT_BK_OWN_SERVICE);
+    put(sec, "[Service]\nExecStart=/bin/true\n");
+    CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 3 && o.repo[0] == '\0');
+    CHECK(gaudit_bk_own_files(home, NULL, NULL, -1, -1, result, sizeof result) == 1 && strcmp(result, "foreign") == 0);
+    CHECK(gaudit_bk_own_service_text(repo, token, GAUDIT_BK_KEEP_FEW, text, sizeof text) == 0);
+    put(sec, text);
+    CHECK(gaudit_bk_own_files(home, NULL, NULL, -1, -1, result, sizeof result) == 0 && strcmp(result, "removed") == 0);
+    CHECK(gaudit_bk_own_files(home, NULL, NULL, -1, -1, result, sizeof result) == 0 && strcmp(result, "not-there") == 0);
+    gaudit_bk_target tg;
+    CHECK(gaudit_bk_parse_target("(bk-target (path \"/media/u/My Disk\") (name \"My Disk\") (free-mb 12000) (disk 0) (writable 1))", &tg) == 0
+          && tg.free_mb == 12000 && strcmp(tg.name, "My Disk") == 0);
+    CHECK(gaudit_bk_parse_target("(bk-target (path \"/a%b\") (name \"x\") (free-mb 1) (disk 0) (writable 1))", NULL) == -1);
+
+    /* The lines. */
+    char buf[1600];
+    gaudit_bk_set s2;
+    gaudit_bk_set s = { .tool = "pika", .app = "flatpak", .engine = "borg", .where = "/media/u/a \"b\"",
+                        .disk = 0, .scheduled = 1, .every = "daily", .battery = 0, .encrypted = 1, .last = 1,
+                        .last_days = 3, .outcome = "completed" };
+    CHECK(gaudit_bk_format_set(&s, buf, sizeof buf) == 0 && gaudit_bk_parse_set(buf, &s2) == 0
+          && strcmp(s2.where, s.where) == 0 && s2.last_days == 3 && strcmp(s2.every, "daily") == 0);
+    snprintf(s.engine, sizeof s.engine, "tar");
+    CHECK(gaudit_bk_format_set(&s, buf, sizeof buf) == -1);
+    gaudit_bk_tool t = { .id = "vorta", .how = "package" }, t2;
+    CHECK(gaudit_bk_format_tool(&t, buf, sizeof buf) == 0 && gaudit_bk_parse_tool(buf, &t2) == 0
+          && strcmp(t2.id, "vorta") == 0);
+    CHECK(gaudit_bk_parse_tool("(bk-tool (id \"rsync\") (how \"package\"))", NULL) == -1);
+    unsigned sets_n;
+    CHECK(gaudit_bk_format_end(2, 1, buf, sizeof buf) == 0 && gaudit_bk_parse_end(buf, &sets_n, &more) == 0
+          && sets_n == 2 && more == 1);
+
+    char cmd[1200];
+    snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", base);
+    if (system(cmd) != 0)
+        failures++;
+    if (failures)
+        fprintf(stderr, "%d check(s) failed\n", failures);
+    return failures ? 1 : 0;
+}

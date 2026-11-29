@@ -44,11 +44,18 @@ for n in 1 2 3 4 5 6 7; do
         echo "flatpak-$n: report differs:" >&2; diff "$data/flatpak-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2 3; do
+for n in 1 2 3 4 5 6 7; do
     if ! "$engine" report core.antivirus < "$data/antivirus-$n.in" > out.$$ 2>/dev/null; then
         echo "antivirus-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/antivirus-$n.out"; then
         echo "antivirus-$n: report differs:" >&2; diff "$data/antivirus-$n.out" out.$$ >&2; status=1
+    fi
+done
+for n in 1 2 3 4 5 6; do
+    if ! "$engine" report core.backup < "$data/backup-$n.in" > out.$$ 2>/dev/null; then
+        echo "backup-$n: no report" >&2; status=1
+    elif ! cmp -s out.$$ "$data/backup-$n.out"; then
+        echo "backup-$n: report differs:" >&2; diff "$data/backup-$n.out" out.$$ >&2; status=1
     fi
 done
 for n in 1 2; do
@@ -58,7 +65,7 @@ for n in 1 2; do
         echo "file-sharing-$n: report differs:" >&2; diff "$data/file-sharing-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2; do
+for n in 1 2 3; do
     if ! "$engine" report core.snap < "$data/snap-$n.in" > out.$$ 2>/dev/null; then
         echo "snap-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/snap-$n.out"; then

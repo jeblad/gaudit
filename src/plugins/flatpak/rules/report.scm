@@ -64,8 +64,10 @@
 (define (row verdict title subtitle . more)
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
+(define (section title description . extra)
+  ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
+  (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+          (keep (lambda (x) x) extra)))
 
 (define (on? a key) (= (field a key) 1))
 ;; home and host: 0 none, 1 to read, 2 to read and change (John, 2026-11-22).
@@ -311,14 +313,23 @@
          (gone (keep (lambda (e) (gone? (cdr e))) apps)))
     (cond
      ((equal? status "none")
+      ;; Nothing to say: no group on Home either.
       (list (list 'report (list 'verdict 'ok) (list 'title (msg (G_ "Flatpak is not installed")))
-                  (list 'description (msg (G_ "There are no Flatpak apps on this computer."))))))
+                  (list 'description (msg (G_ "There are no Flatpak apps on this computer.")))
+                  (list 'applies 0))))
      ((not (equal? status "ok"))
-      (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The Flatpak apps could not be looked at")))
-                  (list 'description
-                        (if (equal? status "missing-library")
-                            (msg (G_ "The library the program reads Flatpak with, libflatpak0, is not installed."))
-                            (msg (G_ "Nothing is known about the Flatpak apps.")))))))
+      (append
+       (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The Flatpak apps could not be looked at")))
+                   (list 'description
+                         (if (equal? status "missing-library")
+                             (msg (G_ "The library the program reads Flatpak with, libflatpak0, is not installed."))
+                             (msg (G_ "Nothing is known about the Flatpak apps."))))))
+       (if (equal? status "missing-library")
+           (list (section (G_ "Checking Flatpak") (G_ "What the program needs to look at the Flatpak apps."))
+                 (row 'unknown (msg (G_ "Software needed to check Flatpak apps is missing"))
+                      (msg (G_ "libflatpak0, the library the program reads Flatpak with"))
+                      (list 'fix 'library (list 'item 0))))
+           '())))
      (else
       (append
        (list (list 'report
@@ -341,101 +352,72 @@
                                              (length stale-used) (list 'n (length stale-used))))
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
                    (list 'description (msg (G_ "What each installed app may reach, from its own permissions and the overrides that change them. It says nothing about how well an app is made.")))))
-       ;; Home: the reach, and apps no longer offered; end-of-life apps
-       ;; have Home's own row.
-       ;; Updates first (John, 2026-11-22): the group's top row, as Snap's.
-       ;; A check mark when automatic updating is set up (John, 2026-11-22):
-       ;; every installation with apps has something updating it. Whether
-       ;; something waits is another thing, said by its own row.
-       (if (and au-entry up (covered? (cdr au-entry) up))
-           (list (home 'ok (msg (G_ "Flatpak apps"))
-                       (updated-by (cdr au-entry) up)))
-           '())
-       (if overdue
-           (list (home 'warning
-                       (msgn (N_ "{n} Flatpak update is waiting" "{n} Flatpak updates are waiting")
-                             (field up 'pending) (list 'n (field up 'pending)))
-                       (msg (G_ "Nothing has been installed or updated for {days} days")
-                            (list 'days (field up 'changed-days)))))
-           '())
-       (if (pair? gone)
-           (list (home 'warning
-                       (msgn (N_ "{n} Flatpak app is no longer offered by its source"
-                                 "{n} Flatpak apps are no longer offered by their source")
-                             (length gone) (list 'n (length gone)))
-                       (msgn (N_ "It gets no updates" "They get no updates") (length gone)
-                             (list 'n (length gone)))))
-           '())
-       (if (pair? stale-used)
-           (list (home 'warning
-                       (msgn (N_ "{n} Flatpak runtime gets no updates"
-                                 "{n} Flatpak runtimes get no updates")
-                             (length stale-used) (list 'n (length stale-used)))
-                       (msgn (N_ "The source it was installed from no longer offers it"
-                                 "The sources they were installed from no longer offer them")
-                             (length stale-used) (list 'n (length stale-used)))))
-           '())
-       ;; One row per kind of reach, each app counted once, in the heaviest
-       ;; it has (John, 2026-11-22: eighteen apps in one row said too little).
-       (let* ((escapes (keep (lambda (e) (or (on? (cdr e) 'escape) (on? (cdr e) 'bus))) serious))
-              (writers (keep (lambda (e) (and (not (on? (cdr e) 'escape)) (not (on? (cdr e) 'bus))
-                                              (writes-wide? (cdr e))))
-                             serious))
-              (others (keep (lambda (e) (and (not (on? (cdr e) 'escape)) (not (on? (cdr e) 'bus))
-                                             (not (writes-wide? (cdr e)))))
-                            serious))
-              (n-of (lambda (l) (length l))))
-         (if (null? serious)
-             (list (home 'ok (msg (G_ "No Flatpak app reaches far beyond its sandbox"))
-                         (msg (G_ "Nothing needs attention"))))
-             (append
-              (if (pair? escapes)
-                  (list (home 'warning
-                              (msgn (N_ "{n} Flatpak app may leave its sandbox"
-                                        "{n} Flatpak apps may leave their sandbox")
-                                    (n-of escapes) (list 'n (n-of escapes)))
-                              (msg (G_ "Or use the whole session or system bus"))))
-                  '())
-              (if (pair? writers)
-                  (list (home 'warning
-                              (msgn (N_ "{n} Flatpak app may change files in your whole home folder or beyond"
-                                        "{n} Flatpak apps may change files in your whole home folder or beyond")
-                                    (n-of writers) (list 'n (n-of writers)))
-                              (msgn (N_ "Flathub has not verified who publishes it"
-                                        "Flathub has not verified who publishes them")
-                                    (n-of writers) (list 'n (n-of writers)))))
-                  '())
-              (if (pair? others)
-                  (list (home 'warning
-                              (msgn (N_ "{n} Flatpak app has wide access"
-                                        "{n} Flatpak apps have wide access")
-                                    (n-of others) (list 'n (n-of others)))
-                              (msgn (N_ "To read your files, see keys typed elsewhere, or use every device · Flathub has not verified who publishes it"
-                                        "To read your files, see keys typed elsewhere, or use every device · Flathub has not verified who publishes them")
-                                    (n-of others) (list 'n (n-of others)))))
-                  '()))))
+       ;; One group per question, each one row on Home (John, 2026-11-29:
+       ;; rows summed over several groups were hard to make sense of). Each
+       ;; app in one group only, the heaviest it has; its row says all of it.
        (if (or up au-entry)
            (append
-            (list (list 'section (list 'title (msg (G_ "Kept Up to Date")))
-                        (list 'description (msg (G_ "What updates the Flatpak apps, and what was waiting the last time Flatpak looked for updates.")))))
+            (list (section (G_ "Kept Up to Date")
+                           (G_ "What updates the Flatpak apps, and what was waiting the last time Flatpak looked for updates.")
+                           (and au-entry up (covered? (cdr au-entry) up)
+                                (list 'summary (updated-by (cdr au-entry) up)))))
             (if up (list (waiting-row up (if au-entry (list (list 'fix 'auto (list 'item (car au-entry)))) '()))) '())
             (if au-entry (auto-rows (cdr au-entry) up (car au-entry)) '()))
            '())
-       (list (list 'section (list 'title (msg (G_ "Apps")))
-                   (list 'description (msg (G_ "Each app, and what it may reach beyond its sandbox.")))))
-       (if (null? apps)
-           (list (row 'ok (msg (G_ "No apps are installed")) (msg (G_ "Only runtimes, if anything"))))
-           (map app-row apps))
-       (if (pair? stale)
-           (append
-            (list (list 'section (list 'title (msg (G_ "Not Updated")))
-                        (list 'description (msg (G_ "Runtimes and their extensions, what apps run on, that the source they were installed from no longer offers. Flatpak updates each from where it came, so these stay as they are.")))))
-            (map stale-row stale))
-           '())
+       (let* ((leaves (keep (lambda (e) (or (on? (cdr e) 'escape) (on? (cdr e) 'bus))) apps))
+              (rest1 (keep (lambda (e) (not (memq e leaves))) apps))
+              (no-updates (keep (lambda (e) (or (on? (cdr e) 'eol) (gone? (cdr e)))) rest1))
+              (rest2 (keep (lambda (e) (not (memq e no-updates))) rest1))
+              (wide (keep (lambda (e) (wide? (cdr e))) rest2))
+              (within (keep (lambda (e) (not (memq e wide))) rest2))
+              (group (lambda (title description entries . extra)
+                       (if (null? entries)
+                           '()
+                           (cons (apply section title description extra) (map app-row entries))))))
+         (append
+          (if (null? apps)
+              (list (section (G_ "Apps") (G_ "Each app, and what it may reach beyond its sandbox."))
+                    (row 'ok (msg (G_ "No apps are installed")) (msg (G_ "Only runtimes, if anything"))))
+              '())
+          (group (G_ "Apps That May Leave the Sandbox")
+                 (G_ "A way out of the sandbox, or the whole session or system bus: such an app can do much of what you can.")
+                 leaves)
+          (group (G_ "Apps Without Updates")
+                 (G_ "Apps on a runtime that no longer gets security updates, or no longer offered by their source.")
+                 no-updates)
+          (group (G_ "Apps With Wide Access")
+                 (G_ "Your whole home folder or the computer, X11 without Wayland, or every device. A warning when Flathub has not verified who publishes the app.")
+                 wide)
+          (group (G_ "Apps Within Their Sandbox")
+                 (G_ "Apps that ask for nothing far beyond their sandbox.")
+                 within
+                 (list 'summary (msgn (N_ "{n} app stays within its sandbox"
+                                          "{n} apps stay within their sandbox")
+                                      (length within) (list 'n (length within)))))))
+       (let ((eol-unused (if end (field end 'eol-unused) 0))
+             (eol-pinned (if end (field end 'eol-pinned) 0)))
+         (if (or (pair? stale) (> eol-unused 0) (> eol-pinned 0))
+             (append
+              (list (section (G_ "Runtimes Without Updates")
+                             (G_ "Runtimes and their extensions, what apps run on, that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
+              (map stale-row stale)
+              (if (> eol-unused 0)
+                  (list (row 'warning (msgn (N_ "{n} unused outdated runtime can be removed"
+                                                "{n} unused outdated runtimes can be removed")
+                                            eol-unused (list 'n eol-unused))
+                             (msg (G_ "At its end of life, and no app uses it · flatpak uninstall --unused removes it"))))
+                  '())
+              (if (> eol-pinned 0)
+                  (list (row 'warning (msgn (N_ "{n} outdated runtime is kept but not used by any app"
+                                                "{n} outdated runtimes are kept but not used by any app")
+                                            eol-pinned (list 'n eol-pinned))
+                             (msg (G_ "At its end of life, and pinned, so flatpak uninstall --unused keeps it"))))
+                  '()))
+             '()))
        (if (pair? left)
            (append
-            (list (list 'section (list 'title (msg (G_ "Left Behind")))
-                        (list 'description (msg (G_ "Not apps you use, but parts that came along when an app was installed, built or tried out, and that no installed app needs now. Flatpak's own cleanup does not always remove them.")))))
+            (list (section (G_ "Left Behind")
+                           (G_ "Not apps you use, but parts that came along when an app was installed, built or tried out, and that no installed app needs now. Flatpak's own cleanup does not always remove them.")))
             (map left-row left))
            '())
        (if (and end (= (field end 'more) 1))

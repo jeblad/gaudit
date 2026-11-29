@@ -431,8 +431,6 @@
            (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name login-name))
                         (with login-what not-locked-text) (lock-fix ll)))))))
 
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
 
 ;; --- Secrets in folders for sharing (John, 2026-11-19) ------------------------
 ;;
@@ -484,14 +482,22 @@
         ((equal? by "samba-user") (msg (G_ "shared on the local network from the file manager (Samba)")))
         (else (msg (G_ "Samba shares it on the local network")))))
 
-(define (secret-row entry)
+(define (secret-row entry n-shared n-kept)
   (let* ((n (car entry)) (f (cdr entry)) (shared (not (equal? (field f 'by) ""))))
     (row (if shared 'warning 'advice) (list 'text (field f 'path))
          (msg (G_ "{kind} · {why}") (list 'kind (secret-kind (field f 'reason)))
               (list 'why (if shared
                              (shared-by (field f 'by))
                              (msg (G_ "in a folder for sharing, which nothing shares now")))))
-         (list 'fix (if shared 'secret-shared 'secret-public) (list 'item n)))))
+         (list 'fix (if shared 'secret-shared 'secret-public) (list 'item n))
+         ;; Home says how many, the same words on every row, said once.
+         (list 'short (if shared
+                          (msgn (N_ "{n} secret is in a folder shared on the local network"
+                                    "{n} secrets are in folders shared on the local network")
+                                n-shared (list 'n n-shared))
+                          (msgn (N_ "{n} secret is in a folder for sharing"
+                                    "{n} secrets are in folders for sharing")
+                                n-kept (list 'n n-kept)))))))
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
@@ -501,8 +507,6 @@
          (others (keep (lambda (e) (= (field (cdr e) 'standard) 0)) folders))
          (service-entries (keep (lambda (e) (eq? (car (cdr e)) 'shared-service)) entries))
          (services (map cdr service-entries))
-         ;; GNOME Sharing has a Home row of its own, below.
-         (n-guest (length (keep (lambda (s) (and (samba? s) (= (field s 'guest) 1))) services)))
          (samba-entry (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-samba)) entries)))
                         (if (null? e) #f (car e))))
          (smb1 (and samba-entry (= (field (cdr samba-entry) 'smb1) 1)))
@@ -575,81 +579,8 @@
                                  (else (msg (G_ "There is one folder for sharing")))))
                      (list 'description
                            (msg (G_ "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))))
-         ;; Home: what is shared, which people often do not know; the
-         ;; duplicates are recommendations and stay off Home.
-         (if (> n-shared-secrets 0)
-             (list (home 'warning
-                         (msgn (N_ "{n} secret is in a folder shared on the local network"
-                                   "{n} secrets are in folders shared on the local network")
-                               n-shared-secrets (list 'n n-shared-secrets))
-                         (msg (G_ "Move them into a folder of your own"))))
-             '())
-         (if (> n-guest 0)
-             (list (home 'warning
-                         (msgn (N_ "{n} shared folder can be opened without a password"
-                                   "{n} shared folders can be opened without a password")
-                               n-guest (list 'n n-guest))
-                         (msg (G_ "Anyone on the local network can open them"))))
-             '())
-         (if remote-desktop-on
-             (list (home 'warning (msg (G_ "Another computer can see this desktop"))
-                         (msg (G_ "Remote Desktop is switched on"))))
-             '())
-         (if remote-login-on
-             (list (home 'warning (msg (G_ "Others can log in from the network"))
-                         (msg (G_ "Remote Login is switched on"))))
-             '())
-         (if (pair? servers-on)
-             (list (home 'warning
-                         (msgn (N_ "{n} other server shares files" "{n} other servers share files")
-                               (length servers-on) (list 'n (length servers-on)))
-                         (msg (G_ "They start with the computer; how they are set up is not checked"))))
-             '())
-         (if (pair? ftp-open)
-             (list (home 'warning
-                         (msgn (N_ "{n} FTP server lets people in openly" "{n} FTP servers let people in openly")
-                               (length ftp-open) (list 'n (length ftp-open)))
-                         (msg (G_ "Without a password, or with passwords sent unencrypted"))))
-             '())
-         (if nfs-on
-             (list (home 'warning
-                         (msgn (N_ "The NFS server shares {n} folder openly" "The NFS server shares {n} folders openly")
-                               (length nfs-open) (list 'n (length nfs-open)))
-                         (msg (G_ "It takes each computer's own word for who a user is, or lets more in"))))
-             '())
-         (if media-on
-             (let ((n-out (length (keep (lambda (s) (and (member (field s 'kind) '("rygel" "minidlna"))
-                                                         (= (field s 'outside) 1)))
-                                        services))))
-               (list (home 'warning (msg (G_ "Media sharing has no password"))
-                           (if (> n-out 0)
-                               (msgn (N_ "It shares {n} folder outside the folder for sharing, open to anyone on the local network"
-                                         "It shares {n} folders outside the folder for sharing, open to anyone on the local network")
-                                     n-out (list 'n n-out))
-                               (msg (G_ "Anyone on the local network can see and play what it shares"))))))
-             '())
-         (if gnome-open
-             (list (home 'warning (msg (G_ "GNOME Sharing needs no password"))
-                         (msgn (N_ "Switched on for {n} network: anyone on it can open the folder for sharing"
-                                   "Switched on for {n} networks: anyone on them can open the folder for sharing")
-                               (field gnome 'networks) (list 'n (field gnome 'networks)))))
-             '())
-         (if smb1
-             (list (home 'warning (msg (G_ "Samba accepts SMB1, an old version of its protocol"))
-                         (msg (G_ "Newer computers do not need it"))))
-             '())
-         (if (> n-services 0)
-             (list (home 'warning
-                         (msgn (N_ "{n} folder is shared on the local network"
-                                   "{n} folders are shared on the local network")
-                               n-services (list 'n n-services))
-                         (msg (G_ "Check that the sharing is meant"))))
-             (list (home (if (= (field config 'state) 3) 'unknown 'ok)
-                         (if (= (field config 'state) 1)
-                             (msg (G_ "{folder} is the folder for sharing")
-                                  (list 'folder (field config 'standard)))
-                             (msg (G_ "No folder is shared")))
-                         (msg (G_ "Nothing needs attention")))))
+         ;; Home has a row per group (John, 2026-11-29), made from the
+         ;; groups below.
          (list (list 'section (list 'title (msg (G_ "The Folder for Sharing")))
                      (list 'description (msg (G_ "The one your desktop uses for what you share with others on the local network.")))))
          (list (config-row config))
@@ -751,7 +682,8 @@
                        (list (row 'ok (msg (G_ "No secrets found in the folders for sharing"))
                                   (msgn (N_ "{n} folder searched" "{n} folders searched")
                                         (field scan 'folders) (list 'n (field scan 'folders)))))
-                       (map secret-row secrets)))
+                       (map (lambda (e) (secret-row e n-shared-secrets (- (length secrets) n-shared-secrets)))
+                            secrets)))
              '())
          (if (and scan (> (field scan 'skipped) 0))
              (list (list 'note (msgn (N_ "{n} folder was not searched: it is on another disk or a network folder, or a link, and looking in it may fetch it over the network."

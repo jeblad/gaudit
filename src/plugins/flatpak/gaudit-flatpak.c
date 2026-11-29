@@ -428,8 +428,8 @@ static void run_system(AutoUi *u)
     /* It waits for the switch, without a time limit: say so, or it looks
      * stuck (John, 2026-11-22). */
     if (!gaudit_session_elevated())
-        auto_say(u, P_("For all users: waiting for administrator rights. Use the switch beside the "
-                       "title; the program then goes on by itself."));
+        auto_say(u, P_("For all users: waiting for administrator rights. Use the switch in the header "
+                       "bar; the program then goes on by itself."));
     int p = part_target(u, TRUE);
     g_autofree char *cmd = g_strdup_printf("run flatpak-auto-%s", p < 0 ? "off" : gaudit_fp_auto_id(p));
     if (!gaudit_session_run(cmd, NULL, on_system_done, u)) {
@@ -528,8 +528,8 @@ static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
         g_string_append_c(note, ' ');
     }
     if (system_part)
-        g_string_append(note, P_("Apps installed for all users need a timer of the system's, so the switch beside the "
-                                 "title asks for the administrator password."));
+        g_string_append(note, P_("Apps installed for all users need a timer of the system's, so the switch in the header "
+                                 "bar asks for the administrator password."));
     else
         g_string_append(note, P_("For you only: the timer is yours, written as you, with no password."));
     AdwNavigationPage *page = gaudit_fix_page_new(P_("Update Flatpak Apps Automatically"), problem, how,
@@ -617,6 +617,16 @@ AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines,
         return NULL;
     if (strcmp(fix_id, "auto") == 0)
         return auto_page(lines, item);
+    if (strcmp(fix_id, "library") == 0) {
+        /* The library the collector needs, from the backend's own table. */
+        const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+        const gaudit_capability *cap = pkg != NULL && pkg->capability != NULL ? pkg->capability("libflatpak")
+                                                                             : NULL;
+        if (cap == NULL || cap->packages == NULL || cap->packages[0] == NULL)
+            return NULL;
+        return gaudit_missing_software_page_new(pkg, P_("Software needed to check Flatpak apps is missing"),
+                                                cap->packages);
+    }
     if (strcmp(fix_id, "stale") == 0) {
         gaudit_fp_stale st;
         return gaudit_fp_parse_stale(g_ptr_array_index(lines, item), &st) == 0 ? stale_page(&st) : NULL;

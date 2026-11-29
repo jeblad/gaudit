@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "gaudit-orchestrator.h"
+#include "gaudit/backend.h"
 
 #define MAX_OUTPUT (64 * 1024)
 #define MAX_LINE   2048  /* the longest: a package without a source, with its details */
@@ -127,6 +128,15 @@ GauditOrchestrator *gaudit_orchestrator_start_limit(const char *const *args, gui
 
     g_autoptr(GPtrArray) argv = g_ptr_array_new();
     g_ptr_array_add(argv, (gpointer)GAUDIT_ORCHESTRATOR_PATH);
+#if GAUDIT_DEVELOPER_BUILD
+    /* Developer builds only: the capabilities pretended missing reach every
+     * mode, the plugins' collections too (John, 2026-11-23). */
+    g_autofree char *pretend = gaudit_capability_pretended()[0] != '\0'
+                                   ? g_strconcat("--pretend-missing=", gaudit_capability_pretended(), NULL)
+                                   : NULL;
+    if (pretend != NULL)
+        g_ptr_array_add(argv, pretend);
+#endif
     for (const char *const *a = args; a != NULL && *a != NULL; a++)
         g_ptr_array_add(argv, (gpointer)*a);
     g_ptr_array_add(argv, NULL);

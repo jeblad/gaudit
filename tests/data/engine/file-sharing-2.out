@@ -1,3 +1,2 @@
 (report (verdict ok) (title (msg "No file sharing programs found")) (description (msg "Programs that share files straight with others on the internet for as long as they run, and what makes something on this computer reachable from there.")))
-(home (verdict ok) (title (msg "No file sharing programs found")) (subtitle (msg "Nothing needs attention")))
 (note (msg "The program looks for programs it knows, where they keep their settings. One it does not know, or one set up in an unusual way, is not found."))

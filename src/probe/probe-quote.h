@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Probe library internal. */
+/* The pipe protocols' quoting, shared by the orchestrator, the helper and the plugins. */
 #pragma once
 
 #include <stddef.h>

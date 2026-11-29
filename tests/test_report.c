@@ -146,17 +146,11 @@ int main(int argc, char *argv[])
             gaudit_report_free(r);
         }
     }
-    /* A Home row may be a recommendation (John, 2026-11-22): its own
-     * symbol, counted as fine. */
+    /* Home's rows come from the groups only (John, 2026-11-29): a rule
+     * giving its own is refused. */
     r = parse_one(HEAD, "(home (verdict advice) (title (msg \"x\")) (subtitle (msg \"y\")))");
-    CHECK(r != NULL);
-    if (r != NULL) {
-        GPtrArray *home = gaudit_report_home_rows(r, NULL);
-        const GauditHomeRow *h = home->len > 0 ? g_ptr_array_index(home, 0) : NULL;
-        CHECK(home->len == 1 && h != NULL && h->advice && h->verdict == GAUDIT_VERDICT_OK);
-        g_ptr_array_unref(home);
-        gaudit_report_free(r);
-    }
+    CHECK(r == NULL);
+    gaudit_report_free(r);
     r = parse_one(HEAD, "(row (verdict warning) (title (text \"~/x\")) (subtitle (msg \"y\")) (fix make-private (item 3)))");
     CHECK(r != NULL);
     gaudit_report_free(r);
@@ -164,6 +158,50 @@ int main(int argc, char *argv[])
     r = parse_one(HEAD, "(row (verdict advice) (title (msg \"x\")) (subtitle (msg \"y\")) (fix automatic-on (item 4)))");
     CHECK(r != NULL);
     gaudit_report_free(r);
+
+    /* Home's rows from the groups (John, 2026-11-29): one per group, its
+     * title, the worst verdict, the short titles of the rows that give it
+     * (an empty short not listed), the summary when all is fine, and none
+     * for a group of facts. */
+    {
+        const char *lines[] = {
+            HEAD,
+            "(section (title (text \"A\")) (description (text \"\")))",
+            "(row (verdict ok) (title (text \"fine\")) (subtitle (text \"\")))",
+            "(row (verdict warning) (title (text \"one\")) (subtitle (text \"\")))",
+            "(row (verdict warning) (title (text \"two long\")) (subtitle (text \"\")) (short (text \"two\")))",
+            "(row (verdict warning) (title (text \"detail\")) (subtitle (text \"\")) (short (text \"\")))",
+            "(row (verdict warning) (title (text \"one\")) (subtitle (text \"again\")))",
+            "(row (verdict advice) (title (text \"adv\")) (subtitle (text \"\")))",
+            "(section (title (text \"B\")) (description (text \"\")) (summary (text \"all good\")))",
+            "(row (verdict ok) (title (text \"x\")) (subtitle (text \"\")))",
+            "(row (verdict ok) (title (text \"y\")) (subtitle (text \"\")))",
+            "(section (title (text \"C\")) (description (text \"\")))",
+            "(row (verdict advice) (title (text \"maybe\")) (subtitle (text \"\")))",
+            "(section (title (text \"D\")) (description (text \"\")) (info))",
+            "(row (verdict warning) (title (text \"fact\")) (subtitle (text \"\")))",
+            "(section (title (text \"E\")) (description (text \"\")))",
+            "(row (verdict ok) (title (text \"alone\")) (subtitle (text \"\")))",
+        };
+        r = gaudit_report_parse(lines, G_N_ELEMENTS(lines));
+        CHECK(r != NULL);
+        if (r != NULL) {
+            GPtrArray *home = gaudit_report_home_rows(r, NULL);
+            CHECK(home->len == 4);
+            if (home->len == 4) {
+                const GauditHomeRow *a = g_ptr_array_index(home, 0), *b = g_ptr_array_index(home, 1),
+                                    *c = g_ptr_array_index(home, 2), *e = g_ptr_array_index(home, 3);
+                CHECK(strcmp(a->title, "A") == 0 && a->verdict == GAUDIT_VERDICT_WARNING && !a->advice
+                      && strcmp(a->subtitle, "one · two") == 0);
+                CHECK(strcmp(b->title, "B") == 0 && b->verdict == GAUDIT_VERDICT_OK
+                      && strcmp(b->subtitle, "all good") == 0);
+                CHECK(strcmp(c->title, "C") == 0 && c->advice && strcmp(c->subtitle, "maybe") == 0);
+                CHECK(strcmp(e->title, "E") == 0 && strcmp(e->subtitle, "alone") == 0);
+            }
+            g_ptr_array_unref(home);
+            gaudit_report_free(r);
+        }
+    }
 
     if (failures == 0)
         puts("report: all checks passed");

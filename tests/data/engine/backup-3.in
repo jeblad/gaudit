@@ -1,0 +1,6 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "pika") (app "flatpak") (engine "borg") (where "~/backup") (drive "") (disk 1) (scheduled 1) (every "hourly") (every-days 0) (battery 1) (encrypted 1) (last 1) (last-days 0) (outcome "failed"))
+  (bk-tool (id "pika") (how "flatpak"))
+  (bk-end (sets 1) (more 0))))

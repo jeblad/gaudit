@@ -24,7 +24,7 @@ gboolean gaudit_snap_line(const char *line, gboolean *last)
         return TRUE;
     }
     return *last || gaudit_sn_parse_app(line, NULL) == 0 || gaudit_sn_parse_conn(line, NULL) == 0
-           || gaudit_sn_parse_left(line, NULL) == 0;
+           || gaudit_sn_parse_left(line, NULL) == 0 || gaudit_sn_parse_refresh(line, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -170,7 +170,7 @@ static AdwNavigationPage *reach_page(const gaudit_sn_app *a, GPtrArray *lines)
         P_("What the Snap May Reach"), problem,
         P_("Each command takes one of these away. Some snaps stop doing what you need without "
            "what they asked for: try the snap afterwards, and if it no longer works for you, "
-           "connect it again. The switch beside the title asks for the administrator password."),
+           "connect it again. The switch in the header bar asks for the administrator password."),
         s, steps->len, note, recollect, NULL, NULL);
     return page;
 }
@@ -214,7 +214,8 @@ static AdwNavigationPage *local_page(const gaudit_sn_app *a)
 
 static AdwNavigationPage *held_page(const gaudit_sn_app *a)
 {
-    g_autofree char *problem = g_strdup_printf(P_("%s is held from updates without end."), a->title);
+    g_autofree char *problem = a->held == 2 ? g_strdup_printf(P_("%s is held from updates without end."), a->title)
+                                            : g_strdup_printf(P_("%s is held from updates for now."), a->title);
     g_autofree char *cmd = g_strdup_printf("sudo snap refresh --unhold %s", a->name);
     return gaudit_fix_page_new(
         P_("Held From Updates"), problem,
@@ -241,6 +242,16 @@ AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, gu
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
         return NULL;
+    if (strcmp(fix_id, "library") == 0) {
+        /* The library the collector needs, from the backend's own table. */
+        const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+        const gaudit_capability *cap = pkg != NULL && pkg->capability != NULL ? pkg->capability("libjson-glib")
+                                                                             : NULL;
+        if (cap == NULL || cap->packages == NULL || cap->packages[0] == NULL)
+            return NULL;
+        return gaudit_missing_software_page_new(pkg, P_("Software needed to check snaps is missing"),
+                                                cap->packages);
+    }
     if (strcmp(fix_id, "left") == 0) {
         gaudit_sn_left l;
         return gaudit_sn_parse_left(g_ptr_array_index(lines, item), &l) == 0 ? left_page(&l) : NULL;
@@ -254,7 +265,7 @@ AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, gu
         return classic_page(&a);
     if (strcmp(fix_id, "local") == 0 && a.local)
         return local_page(&a);
-    if (strcmp(fix_id, "held") == 0 && a.held == 2)
+    if (strcmp(fix_id, "held") == 0 && a.held > 0)
         return held_page(&a);
     return NULL;
 }

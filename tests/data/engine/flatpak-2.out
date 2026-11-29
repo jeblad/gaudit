@@ -1,1 +1,1 @@
-(report (verdict ok) (title (msg "Flatpak is not installed")) (description (msg "There are no Flatpak apps on this computer.")))
+(report (verdict ok) (title (msg "Flatpak is not installed")) (description (msg "There are no Flatpak apps on this computer.")) (applies 0))

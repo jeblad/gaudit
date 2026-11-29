@@ -32,7 +32,7 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
                        "recommendation when it has. A program "
                        "downloaded from its vendor, and whether Flathub has verified who publishes "
                        "it, are said as facts. Each problem leads to what can be done."),
-    .icon = "gaudit-packages-symbolic",
+    .icon = "gaudit-flatpak-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

@@ -203,6 +203,33 @@ int gaudit_sn_parse_left(const char *line, gaudit_sn_left *out)
     return 0;
 }
 
+/* At most ten years either way: beyond that the clock is not to be trusted. */
+#define SN_SPAN (10LL * 366 * 86400)
+
+int gaudit_sn_format_refresh(const gaudit_sn_refresh *r, char *buf, size_t len)
+{
+    if (r->age < 0 || r->age > SN_SPAN || r->hold < 0 || r->hold > SN_SPAN)
+        return -1;
+    return done(snprintf(buf, len, "(sn-refresh (known %d) (age %lld) (hold %lld))\n", r->known ? 1 : 0,
+                         r->age, r->hold), len);
+}
+
+int gaudit_sn_parse_refresh(const char *line, gaudit_sn_refresh *out)
+{
+    char copy[MAX_LINE];
+    long long v[3];
+    const gaudit_sexpr_field f[] = {
+        { .key = "known", .value = &v[0], .max = 1 },
+        { .key = "age", .value = &v[1], .max = SN_SPAN },
+        { .key = "hold", .value = &v[2], .max = SN_SPAN },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "sn-refresh", f, N(f)) != 0)
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_sn_refresh){ .known = (int)v[0], .age = v[1], .hold = v[2] };
+    return 0;
+}
+
 int gaudit_sn_format_end(const gaudit_sn_end *e, char *buf, size_t len)
 {
     return done(snprintf(buf, len, "(sn-end (snaps %u) (more %d))\n", e->snaps, e->more ? 1 : 0), len);

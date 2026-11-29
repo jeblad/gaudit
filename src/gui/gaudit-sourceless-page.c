@@ -235,12 +235,9 @@ AdwNavigationPage *gaudit_sourceless_page_new_group(int group)
 static AdwNavigationPage *page_new(int only)
 {
     AdwStatusPage *loading = ADW_STATUS_PAGE(adw_status_page_new());
-#if ADW_CHECK_VERSION(1, 6, 0)
-    g_autoptr(AdwSpinnerPaintable) spinner = adw_spinner_paintable_new(GTK_WIDGET(loading));
-    adw_status_page_set_paintable(loading, GDK_PAINTABLE(spinner));
-#else
-    adw_status_page_set_icon_name(loading, "content-loading-symbolic");
-#endif
+    gaudit_status_page_top(loading);
+    /* Not known yet: the question-mark shield (John, 2026-11-28). */
+    adw_status_page_set_icon_name(loading, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(loading, _("Looking at the packages…"));
 
     AdwPreferencesPage *page = ADW_PREFERENCES_PAGE(adw_preferences_page_new());

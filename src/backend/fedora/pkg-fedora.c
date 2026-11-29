@@ -7,14 +7,11 @@
 
 #include "dnf-files.h"
 #include "dnf-runner.h"
-#include "flatpak-runner.h"
-#include "snap-runner.h"
 
 #include <stddef.h>
 #include <string.h>
 
 #define COUNT_OF(a) (sizeof(a) / sizeof((a)[0]))
-#define COLLECTOR_TIMEOUT_MS 5000
 #define DNF_TIMEOUT_MS       20000  /* loading repository metadata takes a while */
 
 static const char *const clamav_paths[]    = { "/usr/bin/clamscan", NULL };
@@ -91,18 +88,6 @@ static gaudit_backend_status sourceless_packages(gaudit_sourceless_fn fn, void *
     return gaudit_dnf_run_list("/usr/bin/dnf5", GAUDIT_DNF_PROBE_PATH, DNF_TIMEOUT_MS, fn, ctx);
 }
 
-static gaudit_backend_status flatpak_state(gaudit_flatpak_state *out)
-{
-    return gaudit_flatpak_run_probe("/usr/bin/flatpak", GAUDIT_FLATPAK_PROBE_PATH,
-                                    COLLECTOR_TIMEOUT_MS, out);
-}
-
-static gaudit_backend_status snap_state(gaudit_snap_state *out)
-{
-    return gaudit_snap_run_probe("/usr/bin/snap", GAUDIT_SNAP_PROBE_PATH,
-                                 COLLECTOR_TIMEOUT_MS, out);
-}
-
 static const gaudit_pkg_backend fedora_pkg = {
     .name = "fedora",
     .package_system = "rpm/dnf",
@@ -118,8 +103,6 @@ static const gaudit_pkg_backend fedora_pkg = {
     .automatic_updates = automatic_updates,
     .package_state = package_state,
     .sourceless_packages = sourceless_packages,
-    .flatpak_state = flatpak_state,
-    .snap_state = snap_state,
 };
 
 const gaudit_pkg_backend *gaudit_pkg_backend_fedora(void)

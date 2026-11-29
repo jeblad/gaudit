@@ -5,11 +5,10 @@
  * markup, and nothing in it ever becomes part of a command (a fix names a
  * collection item, and the plugin builds the fix from the cached data).
  *
- *   (report (verdict V) (title MSG) (description MSG))   first, once
- *   (section (title MSG) (description MSG))
- *   (row (verdict V) (title MSG) (subtitle MSG) [(fix ID (item N))])
+ *   (report (verdict V) (title MSG) (description MSG) [(applies 0)])   first, once
+ *   (section (title MSG) (description MSG) [(summary MSG)] [(info)])
+ *   (row (verdict V) (title MSG) (subtitle MSG) [(fix ID (item N))] [(short MSG)])
  *   (note MSG)
- *   (home (verdict V) (title MSG) (subtitle MSG))   Home's rows, not on page 2
  *
  *   V    ok | warning | critical | unknown; a row may also be advice (a
  *        recommendation: counts as fine, never on Home)
@@ -18,9 +17,12 @@
  *
  * Texts carry {key} placeholders, never printf formats.
  *
- * The home elements are Home's condensate of what fails: one row per
- * problem, each a summary ("37 security updates are waiting"), and one
- * row saying all is well when nothing fails. Page 2 shows everything. */
+ * Home has one row per group (John, 2026-11-29), made here, never by the
+ * rule: the group's title, the worst verdict in it, and as subtitle the
+ * short titles of the rows giving that verdict (a row's short, or its
+ * title; an empty short keeps a row of detail off the list), or the
+ * group's summary while all in it is fine. A group marked info holds
+ * facts only and has no row on Home. */
 #pragma once
 
 #include <adwaita.h>
@@ -49,8 +51,9 @@ typedef struct {
     gboolean advice;         /* a recommendation: its own symbol, never worse for the summary */
 } GauditHomeRow;
 
-/* Home's rows, translated in domain and filled in; when the rule gives
- * none, one from the report's verdict and title. Never NULL. */
+/* Home's rows, translated in domain and filled in; for a report without
+ * groups, one from its verdict and title. Never NULL; empty when
+ * the report does not apply here, so the plugin has no group on Home. */
 GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domain);
 
 /* The page for a fix a row names, or NULL when the plugin has none for it.

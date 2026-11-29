@@ -149,13 +149,18 @@
                                  (list 'item n))))
         head)))
 
-;; A section for the findings pred keeps, or nothing.
-(define (section areas entries pred title description)
-  (let ((mine (keep (lambda (e) (pred (cdr e))) entries)))
+;; A section for the findings pred keeps, or nothing. Home has a row per
+;; group (John, 2026-11-29): each row's short says how many, the same
+;; words on every row, said once; summary is what Home says while all in
+;; it is fine, or #f.
+(define (section areas entries pred title description summary)
+  (let* ((mine (keep (lambda (e) (pred (cdr e))) entries))
+         (short (list 'short (msgn (N_ "{n} secret" "{n} secrets") (length mine) (list 'n (length mine))))))
     (if (null? mine)
         '()
-        (cons (list 'section (list 'title (msg title)) (list 'description (msg description)))
-              (map (lambda (e) (row areas e)) mine)))))
+        (cons (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+                      (if summary (list (list 'summary summary)) '()))
+              (map (lambda (e) (append (row areas e) (list short))) mine)))))
 
 (define (count-of pred entries)
   (length (keep (lambda (e) (pred (cdr e))) entries)))
@@ -208,58 +213,20 @@
                 (else (msg (G_ "Nothing is known about the files that were not searched."))))))
     (list 'report (list 'verdict v) (list 'title title) (list 'description description))))
 
-;; Home's condensate: one row per kind of problem, each a summary, split
-;; by who can read; nothing for what is right, unless nothing fails: then
-;; one row that says so. Page 2 lists every finding.
-(define (home verdict title subtitle)
-  (list 'home (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)))
-
-(define (home-rows summary quick findings far)
-  (let* ((far-of (lambda (reach)
-                   (count-of (lambda (i) (and (far i) (= (field i 'reach) reach))) findings)))
-         (others (- (field summary 'others) (far-of 3)))
-         (groups (- (field summary 'groups) (far-of 2)))
-         (far-n (count-of far findings))
-         (count (field summary 'count))
-         (rows
-          (append
-           (if (> others 0)
-               (list (home 'warning
-                           (msgn (N_ "{n} secret can be read by every account"
-                                     "{n} secrets can be read by every account")
-                                 others (list 'n others))
-                           (msg (G_ "Any other account on this computer can copy them"))))
-               '())
-           (if (> groups 0)
-               (list (home 'warning
-                           (msgn (N_ "{n} secret can be read by members of a group"
-                                     "{n} secrets can be read by members of a group")
-                                 groups (list 'n groups))
-                           (msg (G_ "Accounts in a group with access can copy them"))))
-               '())
-           (if (> far-n 0)
-               (list (home 'unknown
-                           (msgn (N_ "{n} secret on a network folder may be readable by others"
-                                     "{n} secrets on network folders may be readable by others")
-                                 far-n (list 'n far-n))
-                           (msg (G_ "The server decides who can read them"))))
-               '())
-           (cond ((not (= (field summary 'status) 0))
-                  (list (home 'unknown (msg (G_ "Your home folder could not be searched"))
-                              (msg (G_ "Nothing is known about the files that were not searched.")))))
-                 ((= (field summary 'truncated) 1)
-                  (list (home 'unknown (msg (G_ "The search stopped before the end"))
-                              (msg (G_ "Nothing is known about the files that were not searched.")))))
-                 (else '())))))
-    (if (pair? rows)
-        rows
-        (list (home 'ok
-                    (cond (quick (msg (G_ "The usual places for secrets are closed")))
-                          ((= count 0) (msg (G_ "No secrets found outside the usual places")))
-                          (else (msgn (N_ "{n} secret found, only you can read it"
-                                          "{n} secrets found, only you can read them")
-                                      count (list 'n count))))
-                    (msg (G_ "Nothing needs attention")))))))
+;; The search itself, when it did not go through: a group of its own, so
+;; Home says it (John, 2026-11-29).
+(define (search-rows summary)
+  (cond ((not (= (field summary 'status) 0))
+         (list (list 'section (list 'title (msg (G_ "The Search")))
+                     (list 'description (msg (G_ "Whether every place was searched."))))
+               (list 'row (list 'verdict 'unknown) (list 'title (msg (G_ "Your home folder could not be searched")))
+                     (list 'subtitle (msg (G_ "Nothing is known about the files that were not searched."))))))
+        ((= (field summary 'truncated) 1)
+         (list (list 'section (list 'title (msg (G_ "The Search")))
+                     (list 'description (msg (G_ "Whether every place was searched."))))
+               (list 'row (list 'verdict 'unknown) (list 'title (msg (G_ "The search stopped before the end")))
+                     (list 'subtitle (msg (G_ "Nothing is known about the files that were not searched."))))))
+        (else '())))
 
 (define (area-notes areas)
   (map (lambda (a)
@@ -365,21 +332,32 @@
                     (list 'description (msg (G_ "Nothing is known about the files that were not searched.")))))
         (append
          (list (head summary (quick? input) far-problems))
-         (home-rows summary (quick? input) findings far)
+         (search-rows summary)
          (section searched findings
                   (lambda (i) (and (= (field i 'reach) 3) (not (far i))))
                   (G_ "Every account can read these")
-                  (G_ "Any other account on this computer can read them, including programs running as those accounts."))
+                  (G_ "Any other account on this computer can read them, including programs running as those accounts.")
+                  #f)
          (section searched findings
                   (lambda (i) (and (= (field i 'reach) 2) (not (far i))))
                   (G_ "Members of a group can read these")
-                  (G_ "Accounts in a group that has access to the file, or to a folder on the way, can read them."))
+                  (G_ "Accounts in a group that has access to the file, or to a folder on the way, can read them.")
+                  #f)
          (section searched findings far
                   (G_ "On network folders, perhaps readable by others")
-                  (G_ "This computer shows them as readable by others, but on a network folder the server decides."))
+                  (G_ "This computer shows them as readable by others, but on a network folder the server decides.")
+                  #f)
          (section searched findings (lambda (i) (< (field i 'reach) 2))
                   (G_ "Only you can read these")
-                  (G_ "This is how secrets should be kept. Listed so you know where they are."))
+                  (G_ "This is how secrets should be kept. Listed so you know where they are.")
+                  (let ((n (count-of (lambda (i) (< (field i 'reach) 2)) findings)))
+                    (if (quick? input)
+                        (msgn (N_ "The usual places for secrets are closed · {n} secret found"
+                                  "The usual places for secrets are closed · {n} secrets found")
+                              n (list 'n n))
+                        (msgn (N_ "{n} secret found, only you can read it"
+                                  "{n} secrets found, only you can read them")
+                              n (list 'n n)))))
          (area-notes areas)
          (stats-notes searched stats)
          (read-limit-notes entries)

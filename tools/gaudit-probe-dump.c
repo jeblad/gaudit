@@ -1,16 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Developer tool (dev builds only): runs the Home status probes against this
- * machine and lists the packages counted as having no source, so the
- * results can be compared with apt. Read-only; needs no privileges. */
-#include "gaudit/probe.h"
+/* Developer tool (dev builds only): says which backend checks this machine,
+ * which package systems are on it, and lists the packages counted as
+ * having no source, so the results can be compared with apt. Read-only;
+ * needs no privileges. */
+#include "gaudit/backend.h"
 
 #include "dpkg.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-
-static const char *const verdict_names[] = { "ok", "unknown", "warning", "critical" };
 
 static void print_obsolete(const char *name, const char *arch, const char *version,
                            gaudit_deb_group group, const char *offered, void *ctx)
@@ -30,16 +29,8 @@ int main(void)
     printf("System:  %s (%s) [%s]\nBackend: %s\n", host[0] ? host : "?", name[0] ? name : "unknown",
            full, gaudit_pkg_backend_default()->name);
 
-    gaudit_probe_result r[GAUDIT_PROBE_COUNT];
     const gaudit_pkg_backend *expected = gaudit_pkg_backend_expected();
     printf("Expected backend: %s\n", expected ? expected->name : "(none)");
-    gaudit_probe_collect_ex(gaudit_pkg_backend_default(), expected, (int64_t)time(NULL), r);
-
-    printf("Probes:\n");
-    for (int k = 0; k < GAUDIT_PROBE_COUNT; k++)
-        printf("  %-26s %-8s count=%u/%u/%u age=%.1fd%s%s\n", r[k].id, verdict_names[r[k].verdict],
-               r[k].count, r[k].extra_count, r[k].info_count, (double)r[k].age_seconds / 86400.0,
-               r[k].applicable ? "" : " not-applicable", r[k].unsupported ? " unsupported" : "");
 
     unsigned present = gaudit_package_systems_present_here();
     printf("Package systems present:");

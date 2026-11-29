@@ -10,6 +10,11 @@
 G_BEGIN_DECLS
 
 /* Wrap content in a navigation page with its own header bar. */
+/* The status page filled from the top, the shield fixed there, never
+ * centred (John, 2026-11-28): AdwStatusPage centres its content, with no
+ * setting for it, so its box is set to start at the top. */
+void gaudit_status_page_top(AdwStatusPage *status);
+
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag);
 
 /* A page explaining that software is missing, with the install command.

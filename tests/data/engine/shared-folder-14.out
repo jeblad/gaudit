@@ -1,6 +1,4 @@
 (report (verdict warning) (title (msg "There is one folder for sharing")) (description (msg "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))
-(home (verdict warning) (title (msgn "{n} other server shares files" "{n} other servers share files" 1 (n 1))) (subtitle (msg "They start with the computer; how they are set up is not checked")))
-(home (verdict ok) (title (msg "{folder} is the folder for sharing" (folder "~/Public"))) (subtitle (msg "Nothing needs attention")))
 (section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
 (row (verdict ok) (title (text "~/Public")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
 (section (title (msg "Other Servers")) (description (msg "Servers that share files with other computers. The program checks only that they are there and start, not how they are set up.")))

@@ -1,5 +1,5 @@
 (input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
  (level "quick")
  (collection
-  (av-clamav (installed 1) (signatures 1) (age-days 0) (updater "service") (onaccess 0) (scans 1) (crontab 2) (clamtk 1) (clamui 0))
+  (av-clamav (installed 1) (signatures 1) (age-days 0) (updater "service") (onaccess 0) (scans 1) (crontab 2) (clamtk 1) (clamui 0) (own 0) (own-profile "") (last 0) (last-days 0) (infected 0) (own-method "") (daemon 2))
   (av-end (programs 1))))

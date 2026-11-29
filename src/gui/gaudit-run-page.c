@@ -68,7 +68,7 @@ static void on_waiting(const char *command, gboolean waiting, gboolean first, gp
     }
     adw_status_page_set_title(job->status, _("Waiting for administrator rights"));
     adw_status_page_set_description(job->status,
-        _("Use the switch beside the title to give the password. The check goes on "
+        _("Use the switch in the header bar to give the password. The check goes on "
           "from there."));
 }
 
@@ -412,12 +412,12 @@ AdwNavigationPage *gaudit_cached_report_page_new(const GauditTaskInfo *task)
     if (lines == NULL || (command = gaudit_cache_command(task)) == NULL)
         return NULL;
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
-    adw_status_page_set_icon_name(status, "content-loading-symbolic");
+    gaudit_status_page_top(status);
+    adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _("Writing the report…"));
-    /* Home's collections give simplified reports; Run on Parameters the report. */
+    /* A level's collection gives the report; Run on Parameters the full one. */
     AdwNavigationPage *page = gaudit_page_wrap(GTK_WIDGET(status),
-                                               gaudit_cache_full(task) ? _("Report")
-                                                                       : _("Simplified Report"),
+                                               gaudit_cache_full(task) ? _("Full Report") : _("Report"),
                                                "report");
     RunJob *job = g_new0(RunJob, 1);
     job->status = status;
@@ -444,12 +444,10 @@ static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, c
                                                    const char *const *args, gboolean fresh)
 {
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
-#if ADW_CHECK_VERSION(1, 6, 0)
-    g_autoptr(AdwSpinnerPaintable) spinner = adw_spinner_paintable_new(GTK_WIDGET(status));
-    adw_status_page_set_paintable(status, GDK_PAINTABLE(spinner));
-#else
-    adw_status_page_set_icon_name(status, "content-loading-symbolic");
-#endif
+    gaudit_status_page_top(status);
+    /* Not known yet: the question-mark shield, never a spinner in its place,
+     * which also left the status page's picture smaller (John, 2026-11-28). */
+    adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _(task->run_running));
     AdwNavigationPage *page = gaudit_page_wrap(GTK_WIDGET(status), _("Report"), "run");
 
@@ -462,6 +460,33 @@ static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, c
     g_object_add_weak_pointer(G_OBJECT(status), (gpointer *)&job->status);
     start_or_ask(job);
     return page;
+}
+
+/* The command task's report at level comes from: its own at that level or
+ * the nearest below, else its lowest, so every plugin has a report. */
+static const char *level_command(const GauditTaskInfo *task, guint level)
+{
+    const char *command = gaudit_task_home_command(task, level);
+    if (command == NULL) {
+        guint from = gaudit_task_home_from(task);
+        command = from < GAUDIT_LEVEL_COUNT ? gaudit_task_home_command(task, from) : NULL;
+    }
+    return command;
+}
+
+AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guint level)
+{
+    const char *command = level_command(task, level);
+    if (command == NULL)
+        return NULL;
+    /* Collected before at this level: its report, without collecting again. */
+    if (gaudit_cache_select(task, command)) {
+        AdwNavigationPage *page = gaudit_cached_report_page_new(task);
+        if (page != NULL)
+            return page;
+    }
+    /* Under way (Home's, at this level): follow it; otherwise a new one. */
+    return gaudit_run_page_new_with(task, command, NULL, FALSE);
 }
 
 AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task)

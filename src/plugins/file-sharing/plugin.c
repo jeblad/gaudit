@@ -32,7 +32,7 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
                        "port opened in the router by the program, and folders chosen to share are "
                        "recommendations. At the thorough level, what is shared is also searched for files "
                        "that look like secrets."),
-    .icon = "gaudit-packages-symbolic",
+    .icon = "gaudit-fileshare-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

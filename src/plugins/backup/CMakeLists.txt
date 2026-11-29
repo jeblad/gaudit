@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Backup (core.backup), after Antivirus:
+#   common/        what is found and the collection's lines, plain C
+#   orchestrator/  the "backup" mode, as the user
+#   rules/         the report, in Guile (run by gaudit-engine)
+target_sources(gaudit_probe PRIVATE common/backup.c common/bk-own.c)
+target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common
+                                        PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c)
+target_include_directories(gaudit-orchestrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/orchestrator)
+target_sources(gaudit PRIVATE plugin.c gaudit-backup.c)
+target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Its own text domain: the report and the fix pages.
+gaudit_plugin_domain(gaudit-backup ${CMAKE_CURRENT_SOURCE_DIR}/po)
+
+set(GAUDIT_PLUGIN_ID core.backup)
+configure_file(rules/report.scm ${GAUDIT_BUILD_RULES_DIR}/${GAUDIT_PLUGIN_ID}/report.scm COPYONLY)
+install(FILES rules/report.scm DESTINATION ${GAUDIT_INSTALL_RULES_DIR}/${GAUDIT_PLUGIN_ID})

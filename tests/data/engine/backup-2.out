@@ -1,0 +1,6 @@
+(report (verdict warning) (title (msg "No backup found")) (description (msg "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))
+(section (title (msg "Backups")) (description (msg "Each backup set up now, where it goes, and when it was last made.")))
+(row (verdict warning) (title (msg "No backup found")) (subtitle (msg "Nothing the program knows of copies your files elsewhere")) (fix none (item 0)))
+(section (title (msg "Programs for Backups")) (description (msg "The programs that set backups up and run them.")))
+(row (verdict advice) (title (msg "A program for backups")) (subtitle (msg "None the program knows of is installed")) (fix program (item 0)))
+(note (msg "Only backups set up with Pika Backup, Déjà Dup or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then."))

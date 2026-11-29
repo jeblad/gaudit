@@ -89,6 +89,36 @@ typedef struct {
     const char *failed;
 } GauditFixStep;
 
+/* One choice in a Set Up section: a product or a graphical program for
+ * it, what speaks for and against it (plain text), and its steps, each
+ * with a title (none: nothing to do, e.g. no graphical program). */
+typedef struct {
+    const char *title;
+    const char *about;
+    const GauditFixStep *steps;
+    const char *const *step_titles;
+    gsize n_steps;
+} GauditSetupOption;
+
+/* A product, with the graphical programs there are for it, the last
+ * usually "No graphical program" (John, 2026-11-29). */
+typedef struct {
+    GauditSetupOption product;
+    const GauditSetupOption *frontends;
+    gsize n_frontends;
+    guint frontend_selected;
+} GauditSetupChoice;
+
+/* The Set Up section of a plugin's page (John, 2026-11-29): intro, the
+ * product in a dropdown (greyed when there is one), what speaks for and
+ * against it, its steps; then the graphical program the same way; then
+ * Check Again, which makes the report again. The steps are numbered
+ * through. choices and what they point to must live as long as the
+ * widget: owner is freed with it. */
+GtkWidget *gaudit_setup_new(const char *intro, const GauditSetupChoice *choices, gsize n_choices,
+                            guint selected, gpointer owner, GDestroyNotify owner_free);
+
+
 /* A fix page with one or more steps, each with its own field and buttons:
  * never one compound command. on_fixed (may be NULL) is called after any
  * step that ran and succeeded. */

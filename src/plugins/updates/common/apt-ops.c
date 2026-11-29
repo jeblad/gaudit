@@ -48,6 +48,11 @@ static const char *const freshclam_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "clamav-freshclam.service", NULL,
 };
 static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk", NULL };
+/* Set up from a plugin's page when what is essential is missing (John,
+ * 2026-11-29): ClamAV with freshclam, and a firewall, from the archive. */
+static const char *const install_clamav_argv[] = { APT_GET, "install", "clamav", "clamav-freshclam", NULL };
+static const char *const install_ufw_argv[] = { APT_GET, "install", "ufw", NULL };
+static const char *const install_firewalld_argv[] = { APT_GET, "install", "firewalld", NULL };
 /* ClamAV's service, for the program's own scan with clamdscan: installed
  * from the archive (its package switches the service on by itself,
  * checked in Ubuntu 26.04, 2026-11-23), or switched on. */
@@ -145,6 +150,9 @@ static const gaudit_apt_op ops[] = {
     { "install-clamav-daemon", install_clamd_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "clamd-enable",       clamd_enable_argv,    GAUDIT_APT_ARGS_NONE, NULL },
     { "install-borgbackup", install_borg_argv,    GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-clamav",     install_clamav_argv,  GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-ufw",        install_ufw_argv,     GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-firewalld",  install_firewalld_argv, GAUDIT_APT_ARGS_NONE, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)

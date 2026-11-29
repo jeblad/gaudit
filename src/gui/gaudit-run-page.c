@@ -241,10 +241,24 @@ static void on_report(GauditReport *report, gpointer user_data)
     ReportJob *rj = user_data;
     RunJob *job = rj->job;
     if (job->status != NULL && report != NULL) {
+        /* Something essential missing: Set Up under the shield, which is
+         * then the question mark, since the user has something to do. */
+        GtkWidget *setup = job->task->setup != NULL ? job->task->setup(rj->lines) : NULL;
+        if (setup != NULL) {
+            GtkWidget *section = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+            gtk_box_append(GTK_BOX(section), gaudit_section_title_new(_("Set Up")));
+            gtk_box_append(GTK_BOX(section), setup);
+            g_object_set_data_full(G_OBJECT(job->status), "gaudit-setup", g_object_ref_sink(section),
+                                   g_object_unref);
+        } else {
+            g_object_set_data(G_OBJECT(job->status), "gaudit-setup", NULL);
+        }
         FixData *d = g_new0(FixData, 1);
         d->task = job->task;
         d->lines = g_ptr_array_ref(rj->lines);
         gaudit_report_show(job->status, report, job->task->text_domain, fix_page, d, fix_data_free);
+        if (setup != NULL)
+            adw_status_page_set_icon_name(job->status, "gaudit-status-unknown-symbolic");
         follow(job->status, job->task);
     } else if (report == NULL) {
         show(job, "dialog-warning-symbolic", _("The report could not be made"),

@@ -66,6 +66,11 @@ typedef struct {
     const char *extra_title;
     const char *extra_icon;
     AdwNavigationPage *(*extra_page)(void);
+    /* When something essential is missing (no antivirus, firewall or
+     * backup; John, 2026-11-29): the Set Up section under the shield on the
+     * plugin's page, made from the cached collection; NULL when nothing is
+     * missing, or for a plugin without one. */
+    GtkWidget *(*setup)(GPtrArray *lines);
     const char *run_waiting;  /* page 2 while the password is asked for, N_()-marked */
     const char *run_running;  /* page 2 while the check runs, N_()-marked */
 } GauditTaskInfo;

@@ -40,6 +40,7 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
     .collection_line = gaudit_antivirus_line,
     .text_domain = GAUDIT_ANTIVIRUS_DOMAIN,
     .fix_page = gaudit_antivirus_fix_page,
+    .setup = gaudit_antivirus_setup,
     .run_waiting = N_("Looking at the antivirus…"),
     .run_running = N_("Looking at the antivirus…"),
 };

@@ -145,7 +145,8 @@ int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out)
     memset(out, 0, sizeof *out);
     char path[1200];
     snprintf(path, sizeof path, "%s/usr/bin/clamscan", root);
-    out->installed = exists(path);
+    /* Developer builds: --pretend-missing=clamav shows the page's Set Up. */
+    out->installed = exists(path) && !listed(w->pretend, "clamav");
     /* The newest of the daily signatures, in any of their forms. */
     static const char *const daily[] = { "daily.cvd", "daily.cld", "daily.inc" };
     long long newest = 0;

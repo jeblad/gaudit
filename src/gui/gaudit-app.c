@@ -81,6 +81,11 @@ static const char app_css[] =
     "preferencesgroup:hover {\n"
     "  background-color: alpha(currentColor, 0.04);\n"
     "  box-shadow: 0 0 0 6px alpha(currentColor, 0.04);\n"
+    "}\n"
+    /* Not on a choice in Set Up (John, 2026-11-29): nothing to tell apart. */
+    "preferencesgroup.gaudit-no-hover:hover {\n"
+    "  background-color: transparent;\n"
+    "  box-shadow: none;\n"
     "}\n";
 
 /* --- Home's tasks at the chosen level ---------------------------------------

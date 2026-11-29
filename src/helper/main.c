@@ -627,6 +627,15 @@ static const check_def install_clamtk_checks[] = {
 static const check_def install_clamd_checks[] = {
     { "install-clamav-daemon", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def install_clamav_checks[] = {
+    { "install-clamav",    { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_ufw_checks[] = {
+    { "install-ufw",       { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_firewalld_checks[] = {
+    { "install-firewalld", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
 static const check_def install_borg_checks[] = {
     { "install-borgbackup", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -734,6 +743,9 @@ static const struct {
     { "install-clamav-daemon", install_clamd_checks, 1 },
     { "clamd-enable", clamd_enable_checks, 1 },
     { "install-borgbackup", install_borg_checks, 1 },
+    { "install-clamav", install_clamav_checks, 1 },
+    { "install-ufw", install_ufw_checks, 1 },
+    { "install-firewalld", install_firewalld_checks, 1 },
 };
 
 static int find_command(const char *name)

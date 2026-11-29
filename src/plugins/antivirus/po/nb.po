@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:03+0100\n"
+"POT-Creation-Date: 2026-11-29 09:11+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -499,6 +499,75 @@ msgstr ""
 "Kommandoen viser alle filene siste skanning fant. Når du har tatt deg av "
 "dem, viser neste skanning om de er borte."
 
+#: src/plugins/antivirus/gaudit-antivirus.c:614
+msgid ""
+"clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
+"switched on by its package, now and at every start."
+msgstr ""
+"clamav: skanneren; clamav-freshclam: det som henter nye virussignaturer, "
+"slått på av pakken, nå og ved hver start."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:621
+msgid "Install ClamAV"
+msgstr "Installer ClamAV"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:627
+msgid "Install ClamUI"
+msgstr "Installer ClamUI"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:630
+msgid ""
+"Scans files and folders, and sets up scheduled scans, as a Flatpak from "
+"Flathub, which keeps it up to date. It is being written anew, and is "
+"developed actively."
+msgstr ""
+"Skanner filer og mapper, og setter opp planlagte skanninger, som en Flatpak "
+"fra Flathub, som holder det oppdatert. Det skrives på nytt, og utvikles "
+"aktivt."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:637
+msgid "Install ClamTk"
+msgstr "Installer ClamTk"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:640
+msgid "Scans files and folders, and sets up a scan at a time each day, from the software sources, so the system keeps it up to date. It has not been maintained for years."
+msgstr "Skanner filer og mapper, og setter opp en skanning på et fast tidspunkt hver dag, fra programvarekildene, så systemet holder det oppdatert. Det har ikke vært vedlikeholdt på flere år."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:645
+msgid "No graphical program"
+msgstr "Uten grafisk program"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:646
+msgid ""
+"ClamAV is used with commands. The program can set up its own scan of your "
+"home folder on a schedule, offered in the report once ClamAV is installed."
+msgstr ""
+"ClamAV brukes med kommandoer. Programmet kan sette opp sin egen skanning av "
+"hjemmemappen din etter en plan, som rapporten tilbyr når ClamAV er "
+"installert."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:651
+msgid ""
+"An open-source virus scanner that the distributions ship, so the system "
+"keeps it up to date. It finds known malware by its signatures, which "
+"freshclam fetches several times a day, also malware for other systems in "
+"files you pass on. It finds only what it knows: nothing is a guarantee. "
+"Scanning loads the signatures, about 1 GB of memory, while it runs."
+msgstr ""
+"En virusskanner med åpen kildekode som distribusjonene leverer, så systemet "
+"holder den oppdatert. Den finner kjent skadevare ut fra signaturene, som "
+"freshclam henter flere ganger om dagen, også skadevare for andre systemer i "
+"filer du sender videre. Den finner bare det den kjenner: ingenting er en "
+"garanti. Skanningen laster signaturene, omtrent 1 GB minne, mens den kjører."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:658
+msgid ""
+"No antivirus program was found. ClamAV can be set up here, and a graphical "
+"program for it, if you want one."
+msgstr ""
+"Ingen antivirusprogram ble funnet. ClamAV kan settes opp her, og et grafisk "
+"program for det, om du vil ha et."
+
 #: src/plugins/antivirus/rules/report.scm:87
 msgid "The program scans your home folder every day"
 msgstr "Programmet skanner hjemmemappen din hver dag"
@@ -891,6 +960,9 @@ msgstr ""
 "filer. En skanning som ikke finner noe, betyr bare at ingenting den kjenner "
 "til ble funnet."
 
+#~ msgid "A program to scan with (optional)"
+#~ msgstr "Et program å skanne med (valgfritt)"
+
 #~ msgid "An antivirus program finds known harmful files"
 #~ msgstr "Et antivirusprogram finner kjente skadelige filer"
 
@@ -911,9 +983,6 @@ msgstr ""
 
 #~ msgid "Files and folders can only be scanned with commands"
 #~ msgstr "Filer og mapper kan bare skannes med kommandoer"
-
-#~ msgid "A program to scan with"
-#~ msgstr "Et program å skanne med"
 
 #~ msgid "ClamAV took them for known harmful files, {when}"
 #~ msgstr "ClamAV tok dem for kjente skadelige filer, {when}"

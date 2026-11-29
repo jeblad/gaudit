@@ -32,6 +32,192 @@ void gaudit_status_page_top(AdwStatusPage *status)
         gtk_widget_set_valign(box, GTK_ALIGN_START);
 }
 
+typedef struct {
+    const GauditSetupChoice *choices;
+    gsize n;
+    guint product, frontend;
+    AdwComboRow *front_row;  /* weak */
+    GtkWidget *front_group;  /* weak */
+    GtkWidget *about;        /* weak */
+    GtkWidget *front_about;  /* weak */
+    GtkWidget *steps;        /* weak */
+    GtkWidget *front_steps;  /* weak */
+} Setup;
+
+static void setup_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+static void setup_free(gpointer p)
+{
+    Setup *s = p;
+    GtkWidget **slots[] = { &s->front_group, &s->about, &s->front_about, &s->steps, &s->front_steps };
+    for (gsize k = 0; k < G_N_ELEMENTS(slots); k++)
+        if (*slots[k] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*slots[k]), (gpointer *)slots[k]);
+    if (s->front_row != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(s->front_row), (gpointer *)&s->front_row);
+    g_free(s);
+}
+
+static GtkWidget *wrapped_label(const char *text);
+
+/* An option's steps into box, numbered from first of total. */
+static void setup_steps(GtkWidget *box, const GauditSetupOption *o, gsize first, gsize total)
+{
+    GtkWidget *child;
+    while ((child = gtk_widget_get_first_child(box)) != NULL)
+        gtk_box_remove(GTK_BOX(box), child);
+    for (gsize k = 0; o != NULL && k < o->n_steps; k++) {
+        GtkWidget *step = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+        /* Translators: "Step 1 of 2: Install ClamAV". */
+        g_autofree char *heading = g_strdup_printf(_("Step %u of %u: %s"), (unsigned)(first + k + 1),
+                                                   (unsigned)total,
+                                                   o->step_titles != NULL ? o->step_titles[k] : "");
+        GtkWidget *h = wrapped_label(heading);
+        gtk_widget_add_css_class(h, "heading");
+        gtk_box_append(GTK_BOX(step), h);
+        gtk_box_append(GTK_BOX(step), gaudit_command_field_new_step(o->steps[k].command, o->steps[k].run_args,
+                                                                   o->steps[k].failed));
+        for (const char *const *e = o->steps[k].explain; e != NULL && *e != NULL; e++) {
+            g_autofree char *line = g_strdup_printf("• %s", *e);
+            GtkWidget *l = wrapped_label(line);
+            gtk_widget_add_css_class(l, "caption");
+            gtk_box_append(GTK_BOX(step), l);
+        }
+        gtk_box_append(GTK_BOX(box), step);
+    }
+    gtk_widget_set_visible(box, o != NULL && o->n_steps > 0);
+}
+
+/* What is chosen now: texts and steps. */
+static void setup_show(Setup *s)
+{
+    if (s->product >= s->n || s->about == NULL || s->steps == NULL)
+        return;
+    const GauditSetupChoice *c = &s->choices[s->product];
+    const GauditSetupOption *f = s->frontend < c->n_frontends ? &c->frontends[s->frontend] : NULL;
+    gsize total = c->product.n_steps + (f != NULL ? f->n_steps : 0);
+    gtk_label_set_text(GTK_LABEL(s->about), c->product.about != NULL ? c->product.about : "");
+    setup_steps(s->steps, &c->product, 0, total);
+    if (s->front_group != NULL)
+        gtk_widget_set_visible(s->front_group, c->n_frontends > 0);
+    if (s->front_about != NULL) {
+        gtk_label_set_text(GTK_LABEL(s->front_about), f != NULL && f->about != NULL ? f->about : "");
+        gtk_widget_set_visible(s->front_about, f != NULL);
+    }
+    if (s->front_steps != NULL)
+        setup_steps(s->front_steps, f, c->product.n_steps, total);
+}
+
+static void on_setup_product(GObject *row, GParamSpec *pspec, gpointer user_data)
+{
+    (void)pspec;
+    Setup *s = user_data;
+    s->product = adw_combo_row_get_selected(ADW_COMBO_ROW(row));
+    /* The graphical programs are the new product's. */
+    if (s->front_row != NULL && s->product < s->n) {
+        const GauditSetupChoice *c = &s->choices[s->product];
+        GtkStringList *names = gtk_string_list_new(NULL);
+        for (gsize i = 0; i < c->n_frontends; i++)
+            gtk_string_list_append(names, c->frontends[i].title);
+        s->frontend = c->frontend_selected < c->n_frontends ? c->frontend_selected : 0;
+        adw_combo_row_set_model(s->front_row, G_LIST_MODEL(names));
+        g_object_unref(names);
+        adw_combo_row_set_selected(s->front_row, s->frontend);
+    }
+    setup_show(s);
+}
+
+static void on_setup_frontend(GObject *row, GParamSpec *pspec, gpointer user_data)
+{
+    (void)pspec;
+    Setup *s = user_data;
+    s->frontend = adw_combo_row_get_selected(ADW_COMBO_ROW(row));
+    setup_show(s);
+}
+
+static void on_setup_check(GtkButton *button, gpointer user_data)
+{
+    (void)user_data;
+    /* The window makes the report again: what is missing may be in place. */
+    gtk_widget_activate_action(GTK_WIDGET(button), "win.start", NULL);
+}
+
+static AdwComboRow *setup_row(const char *title)
+{
+    AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+    return row;
+}
+
+GtkWidget *gaudit_setup_new(const char *intro, const GauditSetupChoice *choices, gsize n_choices,
+                            guint selected, gpointer owner, GDestroyNotify owner_free)
+{
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    if (owner_free != NULL)
+        g_object_set_data_full(G_OBJECT(box), "gaudit-setup-owner", owner, owner_free);
+    Setup *s = g_new0(Setup, 1);
+    s->choices = choices;
+    s->n = n_choices;
+    s->product = selected < n_choices ? selected : 0;
+    g_object_set_data_full(G_OBJECT(box), "gaudit-setup", s, setup_free);
+    if (intro != NULL)
+        gtk_box_append(GTK_BOX(box), wrapped_label(intro));
+
+    /* The product. Choices, not groups to tell apart: no hover. */
+    AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    gtk_widget_add_css_class(GTK_WIDGET(group), "gaudit-no-hover");
+    GtkStringList *names = gtk_string_list_new(NULL);
+    for (gsize i = 0; i < n_choices; i++)
+        gtk_string_list_append(names, choices[i].product.title);
+    AdwComboRow *row = setup_row(_("Program"));
+    adw_combo_row_set_model(row, G_LIST_MODEL(names));
+    g_object_unref(names);
+    adw_combo_row_set_selected(row, s->product);
+    gtk_widget_set_sensitive(GTK_WIDGET(row), n_choices > 1);
+    adw_preferences_group_add(group, GTK_WIDGET(row));
+    gtk_box_append(GTK_BOX(box), GTK_WIDGET(group));
+    GtkWidget *about = wrapped_label("");
+    gtk_widget_add_css_class(about, "dim-label");
+    setup_weak(&s->about, about);
+    gtk_box_append(GTK_BOX(box), about);
+    GtkWidget *steps = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    setup_weak(&s->steps, steps);
+    gtk_box_append(GTK_BOX(box), steps);
+
+    /* Its graphical program, or none. */
+    AdwPreferencesGroup *front = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    gtk_widget_add_css_class(GTK_WIDGET(front), "gaudit-no-hover");
+    AdwComboRow *front_row = setup_row(_("Graphical Program"));
+    s->front_row = front_row;
+    g_object_add_weak_pointer(G_OBJECT(front_row), (gpointer *)&s->front_row);
+    adw_preferences_group_add(front, GTK_WIDGET(front_row));
+    setup_weak(&s->front_group, GTK_WIDGET(front));
+    gtk_box_append(GTK_BOX(box), GTK_WIDGET(front));
+    GtkWidget *front_about = wrapped_label("");
+    gtk_widget_add_css_class(front_about, "dim-label");
+    setup_weak(&s->front_about, front_about);
+    gtk_box_append(GTK_BOX(box), front_about);
+    GtkWidget *front_steps = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    setup_weak(&s->front_steps, front_steps);
+    gtk_box_append(GTK_BOX(box), front_steps);
+
+    /* The sequence's last button: the default. */
+    GtkWidget *check = gaudit_action_button_new(_("Check Again"), FALSE, TRUE);
+    gtk_widget_set_halign(check, GTK_ALIGN_END);
+    gtk_widget_set_tooltip_text(check, _("Look again once the steps are done"));
+    g_signal_connect(check, "clicked", G_CALLBACK(on_setup_check), NULL);
+    gtk_box_append(GTK_BOX(box), check);
+
+    on_setup_product(G_OBJECT(row), NULL, s);
+    g_signal_connect(row, "notify::selected", G_CALLBACK(on_setup_product), s);
+    g_signal_connect(front_row, "notify::selected", G_CALLBACK(on_setup_frontend), s);
+    return box;
+}
+
 GtkWidget *gaudit_section_title_new(const char *text)
 {
     GtkWidget *label = gtk_label_new(text);

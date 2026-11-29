@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 08:12+0100\n"
+"POT-Creation-Date: 2026-11-29 09:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -408,6 +408,63 @@ msgstr ""
 msgid ""
 "The command shows every file the last scan found. After you have dealt with "
 "them, the next scan shows whether they are gone."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:614
+msgid ""
+"clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
+"switched on by its package, now and at every start."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:621
+msgid "Install ClamAV"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:627
+msgid "Install ClamUI"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:630
+msgid ""
+"Scans files and folders, and sets up scheduled scans, as a Flatpak from "
+"Flathub, which keeps it up to date. It is being written anew, and is "
+"developed actively."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:637
+msgid "Install ClamTk"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:640
+msgid ""
+"Scans files and folders, and sets up a scan at a time each day, from the "
+"software sources, so the system keeps it up to date. It has not been "
+"maintained for years."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:645
+msgid "No graphical program"
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:646
+msgid ""
+"ClamAV is used with commands. The program can set up its own scan of your "
+"home folder on a schedule, offered in the report once ClamAV is installed."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:651
+msgid ""
+"An open-source virus scanner that the distributions ship, so the system "
+"keeps it up to date. It finds known malware by its signatures, which "
+"freshclam fetches several times a day, also malware for other systems in "
+"files you pass on. It finds only what it knows: nothing is a guarantee. "
+"Scanning loads the signatures, about 1 GB of memory, while it runs."
+msgstr ""
+
+#: src/plugins/antivirus/gaudit-antivirus.c:658
+msgid ""
+"No antivirus program was found. ClamAV can be set up here, and a graphical "
+"program for it, if you want one."
 msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:87

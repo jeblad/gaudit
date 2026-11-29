@@ -134,6 +134,10 @@ static const struct {
     { "run install-clamav-daemon", "install-clamav-daemon\n", 50 * 60 * 1000L },
     { "run clamd-enable",        "clamd-enable\n",         5 * 60 * 1000L },
     { "run install-borgbackup",  "install-borgbackup\n",   50 * 60 * 1000L },
+    /* Set up from a plugin's page when something essential is missing. */
+    { "run install-clamav",      "install-clamav\n",       50 * 60 * 1000L },
+    { "run install-ufw",         "install-ufw\n",          50 * 60 * 1000L },
+    { "run install-firewalld",   "install-firewalld\n",    50 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -145,7 +149,8 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
        RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
        RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK,
-       RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_KINDS };
+       RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_INSTALL_CLAMAV, RUN_INSTALL_UFW,
+       RUN_INSTALL_FIREWALLD, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
@@ -153,7 +158,8 @@ static int is_exec_kind(int kind)
 {
     return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT
            || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK
-           || kind == RUN_INSTALL_CLAMD || kind == RUN_CLAMD_ENABLE || kind == RUN_INSTALL_BORG;
+           || kind == RUN_INSTALL_CLAMD || kind == RUN_CLAMD_ENABLE || kind == RUN_INSTALL_BORG
+           || kind == RUN_INSTALL_CLAMAV || kind == RUN_INSTALL_UFW || kind == RUN_INSTALL_FIREWALLD;
 }
 
 /* The runs whose request carries arguments after its words. */

@@ -44,10 +44,9 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     .collection_line = gaudit_firewall_line,
     .text_domain = GAUDIT_FIREWALL_DOMAIN,
     .fix_page = gaudit_firewall_fix_page,
-    /* Letting in, from the local network, what the user has reason to use. */
-    .extra_title = N_("Set Up the Firewall"),
-    .extra_icon = "list-add-symbolic",
-    .extra_page = gaudit_firewall_setup_page,
+    /* No firewall: Set Up on its page (John, 2026-11-29; the services to let
+     * in are rows of its report, each with its page). */
+    .setup = gaudit_firewall_setup,
     .run_waiting = N_("Reading the firewall rules needs the administrator password."),
     .run_running = N_("Checking the firewall…"),
 };

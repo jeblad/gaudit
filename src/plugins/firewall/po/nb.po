@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 06:55+0100\n"
+"POT-Creation-Date: 2026-11-29 09:14+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -166,7 +166,7 @@ msgstr ""
 "selv."
 
 #: src/plugins/firewall/gaudit-firewall.c:279
-#: src/plugins/firewall/rules/report.scm:267
+#: src/plugins/firewall/rules/report.scm:276
 msgid "A Program for the Firewall"
 msgstr "Et program for brannmuren"
 
@@ -212,132 +212,113 @@ msgstr ""
 "ufw bruker de samme reglene for IPv6 som for IPv4, så det du tillater, er "
 "tillatt begge veier."
 
-#: src/plugins/firewall/gaudit-firewall.c:347
-msgid "Firewall (firewall-config)"
-msgstr "Brannmur (firewall-config)"
+#: src/plugins/firewall/gaudit-firewall.c:349
+msgid "This lets the service in from the local network only. For this computer to be reached from beyond it, the router, and any firewall in front of it, has to be set up too; the program does not touch those."
+msgstr "Dette slipper tjenesten inn bare fra lokalnettet. Skal datamaskinen kunne nås utenfra, må også ruteren og eventuelle brannmurer foran den settes opp; dem rører ikke programmet."
 
-#: src/plugins/firewall/gaudit-firewall.c:348
-msgid "Firewall in System Settings (plasma-firewall)"
-msgstr "Brannmur i Systeminnstillinger (plasma-firewall)"
+#: src/plugins/firewall/gaudit-firewall.c:367
+msgid "Let SSH In"
+msgstr "Slipp inn SSH"
 
-#: src/plugins/firewall/gaudit-firewall.c:364
-msgid ""
-"This lets services in from the local network only. For this computer to be "
-"reached from beyond it, the router, and any firewall in front of it, has to "
-"be set up too; the program does not touch those."
-msgstr ""
-"Dette slipper tjenester inn bare fra lokalnettet. Skal datamaskinen kunne "
-"nås utenfra, må også ruteren og eventuelle brannmurer foran den settes opp; "
-"dem rører ikke programmet."
+#: src/plugins/firewall/gaudit-firewall.c:368
+msgid "Let KDE Connect In"
+msgstr "Slipp inn KDE Connect"
 
-#: src/plugins/firewall/gaudit-firewall.c:372
-msgid "Set Up the Firewall"
-msgstr "Sett opp brannmuren"
+#: src/plugins/firewall/gaudit-firewall.c:369
+msgid "Let GSConnect In"
+msgstr "Slipp inn GSConnect"
 
-#: src/plugins/firewall/gaudit-firewall.c:375
-msgid "Nothing is known about the firewall yet."
-msgstr "Ingenting er kjent om brannmuren ennå."
+#: src/plugins/firewall/gaudit-firewall.c:370
+msgid "Let Syncthing In"
+msgstr "Slipp inn Syncthing"
 
-#: src/plugins/firewall/gaudit-firewall.c:376
-msgid ""
-"Open the report first: it looks at how the firewall is set up, and this page "
-"builds on what it finds."
-msgstr ""
-"Åpne rapporten først: den ser på hvordan brannmuren er satt opp, og denne "
-"siden bygger på det den finner."
-
-#: src/plugins/firewall/gaudit-firewall.c:389
-#, c-format
-msgid "A program for setting up the firewall is installed: %s."
-msgstr "Et program for å sette opp brannmuren er installert: %s."
-
-#: src/plugins/firewall/gaudit-firewall.c:394
-msgid ""
-"Set the firewall up there. Two programs setting up the same firewall get in "
-"each other's way, so this page leaves it to that one."
-msgstr ""
-"Sett opp brannmuren der. To programmer som setter opp samme brannmur, kommer "
-"i veien for hverandre, så denne siden overlater det til det programmet."
-
-#: src/plugins/firewall/gaudit-firewall.c:402
-msgid "This page sets up ufw, which is not installed."
-msgstr "Denne siden setter opp ufw, som ikke er installert."
-
-#: src/plugins/firewall/gaudit-firewall.c:403
-msgid ""
-"The report shows which firewall this computer has, and leads to choosing one "
-"when there is none."
-msgstr ""
-"Rapporten viser hvilken brannmur datamaskinen har, og leder til å velge en "
-"når den ikke har noen."
-
-#: src/plugins/firewall/gaudit-firewall.c:410
+#: src/plugins/firewall/gaudit-firewall.c:388
 msgid "This computer is on no network with a way out right now."
 msgstr "Datamaskinen er ikke koblet til noe nett med vei ut akkurat nå."
 
-#: src/plugins/firewall/gaudit-firewall.c:411
-msgid ""
-"Services are let in from the local network this computer is on. Connect to "
-"it, then open the report again so this page knows the network."
-msgstr ""
-"Tjenester slippes inn fra lokalnettet datamaskinen er på. Koble til det, og "
-"åpne så rapporten igjen, slik at denne siden kjenner nettet."
+#: src/plugins/firewall/gaudit-firewall.c:389
+msgid "Services are let in from the local network this computer is on. Connect to it, then check again so the program knows the network."
+msgstr "Tjenester slippes inn fra lokalnettet datamaskinen er på. Koble til det, og sjekk så på nytt, slik at programmet kjenner nettet."
 
-#: src/plugins/firewall/gaudit-firewall.c:439
-#: src/plugins/firewall/gaudit-firewall.c:464
-msgid "Nothing was found that needs to be let in."
-msgstr "Fant ikke noe som trenger å slippes inn."
+#: src/plugins/firewall/gaudit-firewall.c:416
+msgid "It waits for connections from your other devices. ufw turns them away unless a rule lets them in."
+msgstr "Den venter på tilkoblinger fra de andre enhetene dine. ufw avviser dem med mindre en regel slipper dem inn."
 
-#: src/plugins/firewall/gaudit-firewall.c:440
-msgid ""
-"ufw turns away every connection no rule allows. The program offers to let in "
-"only services it has reason to believe you use, installed and switched on: "
-"SSH, KDE Connect, GSConnect and Syncthing. None of them is here."
-msgstr ""
-"ufw avviser alle tilkoblinger som ingen regel tillater. Programmet tilbyr "
-"bare å slippe inn tjenester det har grunn til å tro at du bruker, installert "
-"og slått på: SSH, KDE Connect, GSConnect og Syncthing. Ingen av dem finnes "
-"her."
+#: src/plugins/firewall/gaudit-firewall.c:418
+msgid "If you use it from another device on the local network, let it in from there. Afterwards, the program checks the firewall again."
+msgstr "Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. Etterpå sjekker programmet brannmuren igjen."
 
-#. Translators: %s is a program, e.g. "Gufw".
-#: src/plugins/firewall/gaudit-firewall.c:459
-#, c-format
-msgid ""
-"No service was found that needs to be let in: ufw turns away every "
-"connection no rule allows. %s shows what may come in, and lets you change "
-"it, without commands; it is recommended, not required."
-msgstr ""
-"Fant ingen tjeneste som trenger å slippes inn: ufw avviser alle tilkoblinger "
-"som ingen regel tillater. %s viser hva som kan slippe inn, og lar deg endre "
-"det, uten kommandoer; det er anbefalt, ikke påkrevd."
+#: src/plugins/firewall/gaudit-firewall.c:420
+msgid "If you use it from another device on the local network, let it in from there. ufw is switched off: the rule can be added first, and ufw switched on from the report."
+msgstr "Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. ufw er slått av: regelen kan legges til først, og ufw slås på fra rapporten."
 
-#: src/plugins/firewall/gaudit-firewall.c:471
-msgid ""
-"ufw turns away every connection no rule allows. These programs on this "
-"computer wait for connections from your other devices, so each can be let in "
-"from the local network, if you use it."
-msgstr ""
-"ufw avviser alle tilkoblinger som ingen regel tillater. Disse programmene på "
-"datamaskinen venter på tilkoblinger fra de andre enhetene dine, så hvert av "
-"dem kan slippes inn fra lokalnettet, hvis du bruker det."
+#: src/plugins/firewall/gaudit-firewall.c:479
+msgid "ufw: the firewall, from your software sources."
+msgstr "ufw: brannmuren, fra programvarekildene dine."
 
-#: src/plugins/firewall/gaudit-firewall.c:475
-msgid ""
-"Run the steps for the ones you use, and skip the others. Nothing is "
-"required, and nothing runs until you press a step's run button."
-msgstr ""
-"Kjør trinnene for dem du bruker, og hopp over de andre. Ingenting er "
-"påkrevd, og ingenting kjøres før du trykker på kjør-knappen i et trinn."
+#: src/plugins/firewall/gaudit-firewall.c:480
+msgid "firewalld: the firewall, from your software sources."
+msgstr "firewalld: brannmuren, fra programvarekildene dine."
 
-#: src/plugins/firewall/gaudit-firewall.c:477
-msgid ""
-"Run the steps for the ones you use, and skip the others. ufw is switched "
-"off; the rules can be added first, and it is switched on from the report. "
-"Nothing runs until you press a step's run button."
-msgstr ""
-"Kjør trinnene for dem du bruker, og hopp over de andre. ufw er slått av; "
-"reglene kan legges til først, og den slås på fra rapporten. Ingenting kjøres "
-"før du trykker på kjør-knappen i et trinn."
+#: src/plugins/firewall/gaudit-firewall.c:485
+msgid "Install ufw"
+msgstr "Installer ufw"
+
+#: src/plugins/firewall/gaudit-firewall.c:485
+msgid "Install firewalld"
+msgstr "Installer firewalld"
+
+#: src/plugins/firewall/gaudit-firewall.c:491
+msgid "Let SSH in from the local network"
+msgstr "Slipp inn SSH fra lokalnettet"
+
+#: src/plugins/firewall/gaudit-firewall.c:501
+msgid "Switch ufw on"
+msgstr "Slå på ufw"
+
+#: src/plugins/firewall/gaudit-firewall.c:501
+msgid "Switch firewalld on"
+msgstr "Slå på firewalld"
+
+#: src/plugins/firewall/gaudit-firewall.c:512
+msgid "Install Gufw"
+msgstr "Installer Gufw"
+
+#: src/plugins/firewall/gaudit-firewall.c:512
+msgid "Install firewall-config"
+msgstr "Installer firewall-config"
+
+#: src/plugins/firewall/gaudit-firewall.c:515
+msgid "Shows what may come in, and lets you change ufw's rules without commands."
+msgstr "Viser hva som kan komme inn, og lar deg endre ufws regler uten kommandoer."
+
+#: src/plugins/firewall/gaudit-firewall.c:516
+msgid "Shows firewalld's zones and what each lets in, and lets you change them without commands."
+msgstr "Viser firewallds soner og hva hver slipper inn, og lar deg endre dem uten kommandoer."
+
+#: src/plugins/firewall/gaudit-firewall.c:521
+msgid "No graphical program"
+msgstr "Uten grafisk program"
+
+#: src/plugins/firewall/gaudit-firewall.c:522
+msgid "ufw is set up with commands, such as sudo ufw allow. The report offers to let in, from the local network, the services found here."
+msgstr "ufw settes opp med kommandoer, som sudo ufw allow. Rapporten tilbyr å slippe inn, fra lokalnettet, tjenestene som finnes her."
+
+#: src/plugins/firewall/gaudit-firewall.c:524
+msgid "firewalld is set up with commands, such as firewall-cmd."
+msgstr "firewalld settes opp med kommandoer, som firewall-cmd."
+
+#: src/plugins/firewall/gaudit-firewall.c:528
+msgid "Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, Debian and Arch. Once switched on, it turns away connections from other computers unless a rule lets them in. Graphical program: Gufw."
+msgstr "Uncomplicated Firewall: enkel å sette opp, og det vanlige valget på Ubuntu, Debian og Arch. Når den er slått på, avviser den tilkoblinger fra andre datamaskiner med mindre en regel slipper dem inn. Grafisk program: Gufw."
+
+#: src/plugins/firewall/gaudit-firewall.c:531
+msgid "The usual firewall on Fedora and openSUSE. It sorts networks into zones, such as home and public, each letting in its own services. More to take in than ufw. Graphical program: firewall-config."
+msgstr "Den vanlige brannmuren på Fedora og openSUSE. Den deler nett inn i soner, som hjemme og offentlig, som hver slipper inn sine egne tjenester. Mer å sette seg inn i enn ufw. Grafisk program: firewall-config."
+
+#: src/plugins/firewall/gaudit-firewall.c:578
+msgid "No firewall was found, so nothing decides which connections from other computers may reach this one. Choose one, and a graphical program for it if you want one."
+msgstr "Ingen brannmur ble funnet, så ingenting bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå denne. Velg en, og et grafisk program for den om du vil ha et."
 
 #: src/plugins/firewall/rules/report.scm:83
 msgid "nftables, set up by hand"
@@ -364,8 +345,12 @@ msgid "Its rules are loaded at start-up, from /etc/nftables.conf"
 msgstr "Reglene lastes ved oppstart, fra /etc/nftables.conf"
 
 #: src/plugins/firewall/rules/report.scm:110
-msgid "Its rules are loaded at start-up, from /etc/nftables.conf; whether they filter is checked at the Normal level"
-msgstr "Reglene lastes ved oppstart, fra /etc/nftables.conf; om de filtrerer, sjekkes på nivået Vanlig"
+msgid ""
+"Its rules are loaded at start-up, from /etc/nftables.conf; whether they "
+"filter is checked at the Normal level"
+msgstr ""
+"Reglene lastes ved oppstart, fra /etc/nftables.conf; om de filtrerer, "
+"sjekkes på nivået Vanlig"
 
 #: src/plugins/firewall/rules/report.scm:111
 msgid "Whether its rules filter is checked at the Normal level"
@@ -440,58 +425,58 @@ msgstr "Nettverkstjenester"
 msgid "{services} · {own} of them under your account"
 msgstr "{services} · {own} av dem under din konto"
 
-#: src/plugins/firewall/rules/report.scm:207
+#: src/plugins/firewall/rules/report.scm:216
 msgid "The firewall could not be looked at"
 msgstr "Brannmuren kunne ikke undersøkes"
 
-#: src/plugins/firewall/rules/report.scm:208
+#: src/plugins/firewall/rules/report.scm:217
 msgid "The firewall is filtering incoming traffic"
 msgstr "Brannmuren filtrerer innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:209
+#: src/plugins/firewall/rules/report.scm:218
 msgid "The firewall could not be checked fully"
 msgstr "Brannmuren kunne ikke sjekkes helt"
 
-#: src/plugins/firewall/rules/report.scm:210
-#: src/plugins/firewall/rules/report.scm:214
+#: src/plugins/firewall/rules/report.scm:219
+#: src/plugins/firewall/rules/report.scm:223
 msgid "Incoming IPv6 traffic is not filtered"
 msgstr "Innkommende IPv6-trafikk filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:211
+#: src/plugins/firewall/rules/report.scm:220
 msgid "Incoming IPv4 traffic is not filtered"
 msgstr "Innkommende IPv4-trafikk filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:212
+#: src/plugins/firewall/rules/report.scm:221
 msgid "No firewall is filtering incoming traffic"
 msgstr "Ingen brannmur filtrerer innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:216
-#: src/plugins/firewall/rules/report.scm:243
+#: src/plugins/firewall/rules/report.scm:225
+#: src/plugins/firewall/rules/report.scm:252
 msgid "{program} is switched on"
 msgstr "{program} er slått på"
 
-#: src/plugins/firewall/rules/report.scm:217
+#: src/plugins/firewall/rules/report.scm:226
 msgid "The firewall's settings could not be read"
 msgstr "Brannmurens innstillinger kunne ikke leses"
 
-#: src/plugins/firewall/rules/report.scm:218
+#: src/plugins/firewall/rules/report.scm:227
 msgid "nftables is set up by hand"
 msgstr "nftables er satt opp for hånd"
 
-#: src/plugins/firewall/rules/report.scm:220
+#: src/plugins/firewall/rules/report.scm:229
 msgid "{program} is installed, but switched off"
 msgstr "{program} er installert, men slått av"
 
-#: src/plugins/firewall/rules/report.scm:222
-#: src/plugins/firewall/rules/report.scm:255
+#: src/plugins/firewall/rules/report.scm:231
+#: src/plugins/firewall/rules/report.scm:264
 msgid "No firewall program found"
 msgstr "Fant ikke noe brannmurprogram"
 
-#: src/plugins/firewall/rules/report.scm:225
+#: src/plugins/firewall/rules/report.scm:234
 msgid "Nothing is known about the firewall."
 msgstr "Ingenting er kjent om brannmuren."
 
-#: src/plugins/firewall/rules/report.scm:229
+#: src/plugins/firewall/rules/report.scm:238
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
@@ -499,11 +484,11 @@ msgstr ""
 "En brannmur bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå "
 "denne. Det er ikke nok å ha en installert: den må også være slått på."
 
-#: src/plugins/firewall/rules/report.scm:232
+#: src/plugins/firewall/rules/report.scm:241
 msgid "Incoming Traffic"
 msgstr "Innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:233
+#: src/plugins/firewall/rules/report.scm:242
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
@@ -513,31 +498,31 @@ msgstr ""
 "dem opp. IPv4 og IPv6 er de to veiene andre datamaskiner når denne, og hver "
 "av dem trenger sin egen filtrering."
 
-#: src/plugins/firewall/rules/report.scm:234
+#: src/plugins/firewall/rules/report.scm:243
 msgid "Turned away unless a rule allows them"
 msgstr "Avvises med mindre en regel tillater dem"
 
-#: src/plugins/firewall/rules/report.scm:235
+#: src/plugins/firewall/rules/report.scm:244
 msgid "IPv4"
 msgstr "IPv4"
 
-#: src/plugins/firewall/rules/report.scm:236
+#: src/plugins/firewall/rules/report.scm:245
 msgid "IPv4 is not filtered"
 msgstr "IPv4 filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:237
+#: src/plugins/firewall/rules/report.scm:246
 msgid "IPv6"
 msgstr "IPv6"
 
-#: src/plugins/firewall/rules/report.scm:238
+#: src/plugins/firewall/rules/report.scm:247
 msgid "IPv6 is not filtered"
 msgstr "IPv6 filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:240
+#: src/plugins/firewall/rules/report.scm:249
 msgid "Firewall Programs"
 msgstr "Brannmurprogrammer"
 
-#: src/plugins/firewall/rules/report.scm:241
+#: src/plugins/firewall/rules/report.scm:250
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
@@ -545,52 +530,65 @@ msgstr ""
 "Programmene som setter opp brannmuren, og om deres egne innstillinger slår "
 "dem på."
 
-#: src/plugins/firewall/rules/report.scm:246
+#: src/plugins/firewall/rules/report.scm:255
 msgid "{program} is switched on · its rules are checked at the Normal level"
 msgstr "{program} er slått på · reglene sjekkes på nivået Vanlig"
 
-#: src/plugins/firewall/rules/report.scm:249
-#: src/plugins/firewall/rules/report.scm:252
+#: src/plugins/firewall/rules/report.scm:258
+#: src/plugins/firewall/rules/report.scm:261
 msgid "No known firewall program"
 msgstr "Ikke noe kjent brannmurprogram"
 
-#: src/plugins/firewall/rules/report.scm:250
+#: src/plugins/firewall/rules/report.scm:259
 msgid "The rules are set up some other way"
 msgstr "Reglene er satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:253
+#: src/plugins/firewall/rules/report.scm:262
 msgid "The rules may be set up some other way"
 msgstr "Reglene kan være satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:256
+#: src/plugins/firewall/rules/report.scm:265
 msgid "Neither ufw nor firewalld is installed"
 msgstr "Verken ufw eller firewalld er installert"
 
-#: src/plugins/firewall/rules/report.scm:268
+#: src/plugins/firewall/rules/report.scm:277
 msgid "A program that shows what may come in, and changes it without commands."
-msgstr "Et program som viser hva som kan komme inn, og endrer det uten kommandoer."
+msgstr ""
+"Et program som viser hva som kan komme inn, og endrer det uten kommandoer."
 
-#: src/plugins/firewall/rules/report.scm:270
+#: src/plugins/firewall/rules/report.scm:279
 msgid "No program to see and change the firewall"
 msgstr "Ingen program for å se og endre brannmuren"
 
-#: src/plugins/firewall/rules/report.scm:271
+#: src/plugins/firewall/rules/report.scm:280
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr "Ingen er installert, så reglene kan bare endres med kommandoer"
 
-#: src/plugins/firewall/rules/report.scm:273
+#: src/plugins/firewall/rules/report.scm:282
 msgid "A program to see and change the firewall is installed"
 msgstr "Et program for å se og endre brannmuren er installert"
 
-#: src/plugins/firewall/rules/report.scm:274
+#: src/plugins/firewall/rules/report.scm:283
 msgid "{tool}: the rules can be changed without commands"
 msgstr "{tool}: reglene kan endres uten kommandoer"
 
-#: src/plugins/firewall/rules/report.scm:278
+#: src/plugins/firewall/rules/report.scm:290
+msgid "Services to Let In"
+msgstr "Tjenester å slippe inn"
+
+#: src/plugins/firewall/rules/report.scm:291
+msgid "Installed and switched on here, and used from other computers on the local network. ufw turns them away unless a rule lets them in; each page lets one in from the local network only."
+msgstr "Installert og slått på her, og brukt fra andre datamaskiner på lokalnettet. ufw avviser dem med mindre en regel slipper dem inn; hver side slipper én inn, bare fra lokalnettet."
+
+#: src/plugins/firewall/rules/report.scm:295
+msgid "Can be let in from the local network"
+msgstr "Kan slippes inn fra lokalnettet"
+
+#: src/plugins/firewall/rules/report.scm:300
 msgid "Network Services"
 msgstr "Nettverkstjenester"
 
-#: src/plugins/firewall/rules/report.scm:279
+#: src/plugins/firewall/rules/report.scm:301
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."
@@ -598,7 +596,7 @@ msgstr ""
 "Programmer som venter på tilkoblinger fra andre datamaskiner. En brannmur "
 "avgjør om de kan nås."
 
-#: src/plugins/firewall/rules/report.scm:283
+#: src/plugins/firewall/rules/report.scm:305
 msgid ""
 "This shows that a firewall is active, not that its rules suit you. Which "
 "ports the rules let in is not checked."
@@ -606,7 +604,7 @@ msgstr ""
 "Dette viser at en brannmur er aktiv, ikke at reglene passer for deg. Hvilke "
 "porter reglene slipper inn, sjekkes ikke."
 
-#: src/plugins/firewall/rules/report.scm:286
+#: src/plugins/firewall/rules/report.scm:308
 msgid ""
 "This system also uses the older iptables, whose rules the program cannot "
 "read yet."
@@ -614,7 +612,7 @@ msgstr ""
 "Systemet bruker også den eldre iptables, og programmet kan ikke lese reglene "
 "dens ennå."
 
-#: src/plugins/firewall/rules/report.scm:289
+#: src/plugins/firewall/rules/report.scm:311
 msgid ""
 "There are more firewall chains than the program can judge, so some were not "
 "looked at."
@@ -622,7 +620,7 @@ msgstr ""
 "Det finnes flere brannmurkjeder enn programmet kan vurdere, så noen ble ikke "
 "undersøkt."
 
-#: src/plugins/firewall/rules/report.scm:292
+#: src/plugins/firewall/rules/report.scm:314
 msgid ""
 "This report shows how the firewall programs are set up, not the rules the "
 "computer is using. Reading the rules needs the administrator password: the "
@@ -631,6 +629,83 @@ msgstr ""
 "Denne rapporten viser hvordan brannmurprogrammene er satt opp, ikke reglene "
 "datamaskinen bruker. For å lese reglene trengs administratorpassordet: den "
 "fullstendige rapporten gjør det, og det gjør også Hjem på nivået Vanlig."
+
+#~ msgid "Firewall in System Settings (plasma-firewall)"
+#~ msgstr "Brannmur i Systeminnstillinger (plasma-firewall)"
+
+#~ msgid "Set Up the Firewall"
+#~ msgstr "Sett opp brannmuren"
+
+#~ msgid "Nothing is known about the firewall yet."
+#~ msgstr "Ingenting er kjent om brannmuren ennå."
+
+#~ msgid ""
+#~ "Open the report first: it looks at how the firewall is set up, and this "
+#~ "page builds on what it finds."
+#~ msgstr ""
+#~ "Åpne rapporten først: den ser på hvordan brannmuren er satt opp, og denne "
+#~ "siden bygger på det den finner."
+
+#, c-format
+#~ msgid "A program for setting up the firewall is installed: %s."
+#~ msgstr "Et program for å sette opp brannmuren er installert: %s."
+
+#~ msgid ""
+#~ "Set the firewall up there. Two programs setting up the same firewall get "
+#~ "in each other's way, so this page leaves it to that one."
+#~ msgstr ""
+#~ "Sett opp brannmuren der. To programmer som setter opp samme brannmur, "
+#~ "kommer i veien for hverandre, så denne siden overlater det til det "
+#~ "programmet."
+
+#~ msgid "This page sets up ufw, which is not installed."
+#~ msgstr "Denne siden setter opp ufw, som ikke er installert."
+
+#~ msgid ""
+#~ "The report shows which firewall this computer has, and leads to choosing "
+#~ "one when there is none."
+#~ msgstr ""
+#~ "Rapporten viser hvilken brannmur datamaskinen har, og leder til å velge "
+#~ "en når den ikke har noen."
+
+#~ msgid "Nothing was found that needs to be let in."
+#~ msgstr "Fant ikke noe som trenger å slippes inn."
+
+#~ msgid ""
+#~ "ufw turns away every connection no rule allows. The program offers to let "
+#~ "in only services it has reason to believe you use, installed and switched "
+#~ "on: SSH, KDE Connect, GSConnect and Syncthing. None of them is here."
+#~ msgstr ""
+#~ "ufw avviser alle tilkoblinger som ingen regel tillater. Programmet tilbyr "
+#~ "bare å slippe inn tjenester det har grunn til å tro at du bruker, "
+#~ "installert og slått på: SSH, KDE Connect, GSConnect og Syncthing. Ingen "
+#~ "av dem finnes her."
+
+#, c-format
+#~ msgid ""
+#~ "No service was found that needs to be let in: ufw turns away every "
+#~ "connection no rule allows. %s shows what may come in, and lets you change "
+#~ "it, without commands; it is recommended, not required."
+#~ msgstr ""
+#~ "Fant ingen tjeneste som trenger å slippes inn: ufw avviser alle "
+#~ "tilkoblinger som ingen regel tillater. %s viser hva som kan slippe inn, "
+#~ "og lar deg endre det, uten kommandoer; det er anbefalt, ikke påkrevd."
+
+#~ msgid ""
+#~ "ufw turns away every connection no rule allows. These programs on this "
+#~ "computer wait for connections from your other devices, so each can be let "
+#~ "in from the local network, if you use it."
+#~ msgstr ""
+#~ "ufw avviser alle tilkoblinger som ingen regel tillater. Disse programmene "
+#~ "på datamaskinen venter på tilkoblinger fra de andre enhetene dine, så "
+#~ "hvert av dem kan slippes inn fra lokalnettet, hvis du bruker det."
+
+#~ msgid ""
+#~ "Run the steps for the ones you use, and skip the others. Nothing is "
+#~ "required, and nothing runs until you press a step's run button."
+#~ msgstr ""
+#~ "Kjør trinnene for dem du bruker, og hopp over de andre. Ingenting er "
+#~ "påkrevd, og ingenting kjøres før du trykker på kjør-knappen i et trinn."
 
 #~ msgid ""
 #~ "{n} service listens for connections from the network, and other computers "

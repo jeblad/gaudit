@@ -156,6 +156,14 @@
 
 ;; --- The report ------------------------------------------------------------
 
+;; The services the collection knows, as their makers call them.
+(define (service-name id)
+  (cond ((equal? id "ssh") "SSH")
+        ((equal? id "kdeconnect") "KDE Connect")
+        ((equal? id "gsconnect") "GSConnect")
+        ((equal? id "syncthing") "Syncthing")
+        (else id)))
+
 ;; Names as the programs call themselves: never translated.
 (define (tool-name id)
   (cond ((equal? id "gufw") "Gufw")
@@ -170,6 +178,7 @@
          (programs (keep (lambda (e) (eq? (car (cdr e)) 'fw-program)) entries))
          (switchable (keep (lambda (e) (switchable? (cdr e))) programs))
          (tools (keep (lambda (e) (eq? (car (cdr e)) 'fw-tool)) entries))
+         (services (keep (lambda (e) (eq? (car (cdr e)) 'fw-service)) entries))
          (l-entry (first-with 'fw-listening entries))
          (l (and l-entry (cdr l-entry)))
          (fw-entry (first-with 'firewall entries))
@@ -273,6 +282,19 @@
                        (row 'ok (msg (G_ "A program to see and change the firewall is installed"))
                             (msg (G_ "{tool}: the rules can be changed without commands")
                                  (list 'tool (tool-name (field (cdr (car tools)) 'id)))))))
+             '())
+         ;; Services there is reason to believe the user lets in (John,
+         ;; 2026-11-29: moved here from the Set Up page in the sidebar): facts,
+         ;; each leading to its page, which lets it in from the local network.
+         (if (and ufw (= (field (cdr ufw) 'installed) 1) (pair? services))
+             (cons (section (G_ "Services to Let In")
+                            (G_ "Installed and switched on here, and used from other computers on the local network. ufw turns them away unless a rule lets them in; each page lets one in from the local network only.")
+                            (list 'info))
+                   (map (lambda (e)
+                          (row 'ok (list 'text (service-name (field (cdr e) 'id)))
+                               (msg (G_ "Can be let in from the local network"))
+                               (fix 'service (car e))))
+                        services))
              '())
          ;; Facts only: a firewall decides whether they can be reached.
          (list (section (G_ "Network Services")

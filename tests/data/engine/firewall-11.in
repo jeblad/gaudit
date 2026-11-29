@@ -1,0 +1,11 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fw-program (id "ufw") (installed 1) (on 1) (ipv6 1))
+  (fw-tool (id "gufw"))
+  (fw-service (id "ssh"))
+  (fw-service (id "syncthing"))
+  (fw-lan (net "192.168.1.0/24"))
+  (fw-listening (status 0) (services 2) (own 1) (ssh 1))
+  (fw-end (programs 1) (ipv6-used 0))
+ ))

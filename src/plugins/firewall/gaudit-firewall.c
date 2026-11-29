@@ -306,6 +306,8 @@ static AdwNavigationPage *ipv6_page(void)
         NULL, NULL, NULL, NULL);
 }
 
+static AdwNavigationPage *service_page(const char *id, GPtrArray *lines);
+
 AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
@@ -314,6 +316,11 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
     if (strcmp(fix_id, "gui") == 0) {
         gaudit_fw_end e;
         return gaudit_fw_parse_end(line, &e) == 0 ? gui_page(lines) : NULL;
+    }
+    if (strcmp(fix_id, "service") == 0) {
+        char value[GAUDIT_LAN_NET_MAX];
+        const char *head = gaudit_fw_parse_item(line, value, sizeof value);
+        return head != NULL && strcmp(head, "fw-service") == 0 ? service_page(value, lines) : NULL;
     }
     if (strcmp(fix_id, "choose") == 0) {
         gaudit_fw_end e;
@@ -332,22 +339,16 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
     return NULL;
 }
 
-/* --- Set Up the Firewall (John, 2026-11-21) ---------------------------------
+/* --- A service let in from the local network (John, 2026-11-29) --------------
  *
- * A shallow setup aimed at a safe computer: ufw turns away what no rule
- * lets in, and the page offers to let in only the services there is
- * reason to believe the user needs, each from the local networks only.
- * With a graphical firewall program installed, the setting is left to it.
- * Nothing runs until the user presses Run on a step. */
+ * Each service the collection found, a row of the report's, leads here:
+ * its steps let it in from each local network this computer is on, never
+ * from anywhere. Nothing runs until the user presses a step's run button. */
 
-static const char *tool_title(int t)
-{
-    switch (t) {
-    case 0: return "Gufw";
-    case 1: return P_("Firewall (firewall-config)");
-    default: return P_("Firewall in System Settings (plasma-firewall)");
-    }
-}
+#define OUTSIDE_NOTE \
+    P_("This lets the service in from the local network only. For this computer to be reached from " \
+       "beyond it, the router, and any firewall in front of it, has to be set up too; the program " \
+       "does not touch those.")
 
 /* The operations that let service s in. */
 static gsize service_ops(int s, const char **ops)
@@ -360,124 +361,222 @@ static gsize service_ops(int s, const char **ops)
     }
 }
 
-#define OUTSIDE_NOTE \
-    P_("This lets services in from the local network only. For this computer to be reached from " \
-       "beyond it, the router, and any firewall in front of it, has to be set up too; the program " \
-       "does not touch those.")
-
-AdwNavigationPage *gaudit_firewall_setup_page(void)
+static const char *service_title(int s)
 {
-    const GauditTaskInfo *task = gaudit_task_by_id("core.firewall");
-    GPtrArray *lines = task != NULL ? gaudit_cache_lines(task, NULL) : NULL;
-    const char *title = P_("Set Up the Firewall");
-    if (lines == NULL)
-        return gaudit_fix_page_new(
-            title, P_("Nothing is known about the firewall yet."),
-            P_("Open the report first: it looks at how the firewall is set up, and this page "
-               "builds on what it finds."),
-            NULL, NULL, NULL, NULL, NULL, NULL);
+    switch (s) {
+    case 0: return P_("Let SSH In");
+    case 1: return P_("Let KDE Connect In");
+    case 2: return P_("Let GSConnect In");
+    default: return P_("Let Syncthing In");
+    }
+}
 
+static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
+{
+    int sv = -1;
+    for (int k = 0; k < GAUDIT_FW_SERVICE_COUNT; k++)
+        if (strcmp(id, gaudit_fw_service_name(k)) == 0)
+            sv = k;
+    if (sv < 0)
+        return NULL;
     Found f;
     found_read(lines, &f);
-    GString *tools = g_string_new(NULL);
-    for (int t = 0; t < GAUDIT_FW_TOOL_COUNT; t++)
-        if (f.tool[t])
-            g_string_append_printf(tools, "%s%s", tools->len > 0 ? ", " : "", tool_title(t));
-    if (tools->len > 0) {
-        /* Translators: %s names one or more programs, e.g. "Gufw". */
-        g_autofree char *problem = g_strdup_printf(
-            P_("A program for setting up the firewall is installed: %s."), tools->str);
-        g_string_free(tools, TRUE);
-        g_ptr_array_unref(f.nets);
-        return gaudit_fix_page_new(
-            title, problem,
-            P_("Set the firewall up there. Two programs setting up the same firewall get in each "
-               "other's way, so this page leaves it to that one."),
-            NULL, OUTSIDE_NOTE, NULL, NULL, NULL, NULL);
-    }
-    g_string_free(tools, TRUE);
-    if (!f.have_ufw) {
-        g_ptr_array_unref(f.nets);
-        return gaudit_fix_page_new(
-            title, P_("This page sets up ufw, which is not installed."),
-            P_("The report shows which firewall this computer has, and leads to choosing one when "
-               "there is none."),
-            NULL, NULL, NULL, NULL, NULL, NULL);
-    }
+    const char *title = service_title(sv);
     if (f.nets->len == 0) {
         g_ptr_array_unref(f.nets);
         return gaudit_fix_page_new(
             title, P_("This computer is on no network with a way out right now."),
             P_("Services are let in from the local network this computer is on. Connect to it, "
-               "then open the report again so this page knows the network."),
+               "then check again so the program knows the network."),
             NULL, OUTSIDE_NOTE, NULL, NULL, NULL, NULL);
     }
-
+    const char *ops[2];
+    gsize n_ops = service_ops(sv, ops);
     GArray *steps = g_array_new(FALSE, TRUE, sizeof(FwStep));
-    for (int sv = 0; sv < GAUDIT_FW_SERVICE_COUNT; sv++) {
-        if (!f.service[sv])
-            continue;
-        const char *ops[2];
-        gsize n_ops = service_ops(sv, ops);
-        for (guint i = 0; i < f.nets->len; i++)
-            for (gsize o = 0; o < n_ops; o++) {
-                FwStep st = { 0 };
-                if (fw_step(&st, ops[o], g_ptr_array_index(f.nets, i)))
-                    g_array_append_val(steps, st);
-            }
-    }
+    for (guint i = 0; i < f.nets->len; i++)
+        for (gsize o = 0; o < n_ops; o++) {
+            FwStep st = { 0 };
+            if (fw_step(&st, ops[o], g_ptr_array_index(f.nets, i)))
+                g_array_append_val(steps, st);
+        }
     g_ptr_array_unref(f.nets);
-    /* Last, a program to see and change the rules: none is installed, or
-     * this page would have left the setting to it. */
-    guint n_services = steps->len;
-    FwStep gui = { 0 };
-    if (gui_step(&f, &gui))
-        g_array_append_val(steps, gui);
-    if (steps->len == 0) {
-        g_array_unref(steps);
-        return gaudit_fix_page_new(
-            title, P_("Nothing was found that needs to be let in."),
-            P_("ufw turns away every connection no rule allows. The program offers to let in only "
-               "services it has reason to believe you use, installed and switched on: SSH, KDE "
-               "Connect, GSConnect and Syncthing. None of them is here."),
-            NULL, OUTSIDE_NOTE, NULL, NULL, NULL, NULL);
-    }
     /* The steps point into the array's elements; the page copies them. */
-    g_autofree GauditFixStep *s = g_new0(GauditFixStep, steps->len);
+    g_autofree GauditFixStep *st = g_new0(GauditFixStep, steps->len);
     for (guint i = 0; i < steps->len; i++) {
-        FwStep *st = &g_array_index(steps, FwStep, i);
-        st->step.command = st->shown;
-        st->step.run_args = (const char *const *)st->run;
-        st->step.explain = st->explain;
-        if (st->run[3] != NULL)
-            st->run[3] = st->net;
-        s[i] = st->step;
-    }
-    if (n_services == 0) {
-        g_autofree char *how = g_strdup_printf(
-            /* Translators: %s is a program, e.g. "Gufw". */
-            P_("No service was found that needs to be let in: ufw turns away every connection no "
-               "rule allows. %s shows what may come in, and lets you change it, without commands; "
-               "it is recommended, not required."),
-            gui_name(&f));
-        AdwNavigationPage *page = gaudit_fix_page_new_steps(
-            title, P_("Nothing was found that needs to be let in."), how, s, steps->len,
-            OUTSIDE_NOTE, recollect, NULL, NULL);
-        g_array_unref(steps);
-        return page;
+        FwStep *a = &g_array_index(steps, FwStep, i);
+        a->step.command = a->shown;
+        a->step.run_args = (const char *const *)a->run;
+        a->step.explain = a->explain;
+        if (a->run[3] != NULL)
+            a->run[3] = a->net;
+        st[i] = a->step;
     }
     AdwNavigationPage *page = gaudit_fix_page_new_steps(
         title,
-        P_("ufw turns away every connection no rule allows. These programs on this computer wait "
-           "for connections from your other devices, so each can be let in from the local "
-           "network, if you use it."),
-        f.ufw_on
-            ? P_("Run the steps for the ones you use, and skip the others. Nothing is required, "
-                 "and nothing runs until you press a step's run button.")
-            : P_("Run the steps for the ones you use, and skip the others. ufw is switched off; "
-                 "the rules can be added first, and it is switched on from the report. Nothing "
-                 "runs until you press a step's run button."),
-        s, steps->len, OUTSIDE_NOTE, recollect, NULL, NULL);
+        P_("It waits for connections from your other devices. ufw turns them away unless a rule "
+           "lets them in."),
+        f.ufw_on ? P_("If you use it from another device on the local network, let it in from "
+                      "there. Afterwards, the program checks the firewall again.")
+                 : P_("If you use it from another device on the local network, let it in from "
+                      "there. ufw is switched off: the rule can be added first, and ufw switched "
+                      "on from the report."),
+        st, steps->len, OUTSIDE_NOTE, recollect, NULL, NULL);
     g_array_unref(steps);
     return page;
+}
+
+/* --- Set Up, when there is no firewall (John, 2026-11-29) ----------------------
+ *
+ * ufw or firewalld, the distribution's usual first; each installed, then
+ * switched on (with SSH let in from the local network first, for ufw,
+ * when something listens for it); then its graphical program, or none. On
+ * Debian and Ubuntu each step runs through the helper; elsewhere the
+ * backend's own command is to copy. */
+
+typedef struct {
+    FwStep steps[2][GAUDIT_LAN_MAX + 2];
+    FwStep gui[2];
+    GauditFixStep fix[2][GAUDIT_LAN_MAX + 2];
+    GauditFixStep gui_fix[2];
+    char manual[2][3][256];  /* install, switch on, graphical program */
+    const char *titles[2][GAUDIT_LAN_MAX + 2];
+    const char *gui_titles[2][1];
+    GauditSetupOption fronts[2][2];
+    GauditSetupChoice choices[2];
+} FwSetup;
+
+static gboolean fw_ready(FwStep *a)
+{
+    a->step.command = a->shown;
+    a->step.run_args = (const char *const *)a->run;
+    a->step.explain = a->explain;
+    if (a->run[3] != NULL)
+        a->run[3] = a->net;
+    return TRUE;
+}
+
+/* A command to copy only: the backend's install command for capability. */
+static gboolean manual_step(char *buf, gsize len, GauditFixStep *step, const char *capability)
+{
+    const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+    const gaudit_capability *cap = pkg != NULL && pkg->capability != NULL ? pkg->capability(capability) : NULL;
+    if (cap == NULL || cap->packages == NULL || cap->packages[0] == NULL || pkg->manual_install_command == NULL)
+        return FALSE;
+    g_autofree char *names = g_strjoinv(" ", (char **)cap->packages);
+    g_snprintf(buf, len, "%s %s", pkg->manual_install_command, names);
+    *step = (GauditFixStep){ buf, NULL, NULL, NULL };
+    return TRUE;
+}
+
+/* The choice for program k (0 ufw, 1 firewalld) into c; FALSE when the
+ * backend knows no way to install it. */
+static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian)
+{
+    gboolean ufw = k == 0;
+    gsize n = 0;
+    if (debian && fw_step(&a->steps[k][n], ufw ? "install-ufw" : "install-firewalld", NULL)) {
+        fw_ready(&a->steps[k][n]);
+        a->steps[k][n].explain[0] = ufw ? P_("ufw: the firewall, from your software sources.")
+                                        : P_("firewalld: the firewall, from your software sources.");
+        a->fix[k][n] = a->steps[k][n].step;
+    } else if (!manual_step(a->manual[k][0], sizeof a->manual[k][0], &a->fix[k][n], ufw ? "ufw" : "firewalld")) {
+        return FALSE;
+    }
+    a->titles[k][n++] = ufw ? P_("Install ufw") : P_("Install firewalld");
+    /* SSH from the local network first, so switching on does not shut it out. */
+    for (guint i = 0; ufw && debian && f->ssh_listens && i < f->nets->len && n < GAUDIT_LAN_MAX + 1; i++)
+        if (fw_step(&a->steps[k][n], "ufw-allow-ssh", g_ptr_array_index(f->nets, i))) {
+            fw_ready(&a->steps[k][n]);
+            a->fix[k][n] = a->steps[k][n].step;
+            a->titles[k][n++] = P_("Let SSH in from the local network");
+        }
+    if (debian && fw_step(&a->steps[k][n], ufw ? "ufw-enable" : "firewalld-enable", NULL)) {
+        fw_ready(&a->steps[k][n]);
+        a->fix[k][n] = a->steps[k][n].step;
+    } else {
+        g_snprintf(a->manual[k][1], sizeof a->manual[k][1], "%s",
+                   ufw ? "sudo ufw enable" : "sudo systemctl enable --now firewalld.service");
+        a->fix[k][n] = (GauditFixStep){ a->manual[k][1], NULL, NULL, NULL };
+    }
+    a->titles[k][n++] = ufw ? P_("Switch ufw on") : P_("Switch firewalld on");
+    /* Its graphical program, or none. */
+    gsize nf = 0;
+    gboolean gui = debian ? fw_step(&a->gui[k], ufw ? "install-gufw" : "install-firewall-config", NULL)
+                          : manual_step(a->manual[k][2], sizeof a->manual[k][2], &a->gui_fix[k],
+                                        ufw ? "gufw" : "firewall-config");
+    if (gui) {
+        if (debian) {
+            fw_ready(&a->gui[k]);
+            a->gui_fix[k] = a->gui[k].step;
+        }
+        a->gui_titles[k][0] = ufw ? P_("Install Gufw") : P_("Install firewall-config");
+        a->fronts[k][nf++] = (GauditSetupOption){
+            ufw ? "Gufw" : "firewall-config",
+            ufw ? P_("Shows what may come in, and lets you change ufw's rules without commands.")
+                : P_("Shows firewalld's zones and what each lets in, and lets you change them "
+                     "without commands."),
+            &a->gui_fix[k], a->gui_titles[k], 1 };
+    }
+    a->fronts[k][nf++] = (GauditSetupOption){
+        P_("No graphical program"),
+        ufw ? P_("ufw is set up with commands, such as sudo ufw allow. The report offers to let in, "
+                 "from the local network, the services found here.")
+            : P_("firewalld is set up with commands, such as firewall-cmd."),
+        NULL, NULL, 0 };
+    a->choices[k] = (GauditSetupChoice){
+        { ufw ? "ufw" : "firewalld",
+          ufw ? P_("Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, Debian "
+                   "and Arch. Once switched on, it turns away connections from other computers "
+                   "unless a rule lets them in. Graphical program: Gufw.")
+              : P_("The usual firewall on Fedora and openSUSE. It sorts networks into zones, such as "
+                   "home and public, each letting in its own services. More to take in than ufw. "
+                   "Graphical program: firewall-config."),
+          a->fix[k], a->titles[k], n },
+        a->fronts[k], nf, 0 };
+    return TRUE;
+}
+
+GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
+{
+    /* Missing: neither ufw nor firewalld, and no rules by hand switched on. */
+    gboolean have = FALSE;
+    for (guint i = 0; lines != NULL && i < lines->len; i++) {
+        gaudit_fw_program p;
+        if (gaudit_fw_parse_program(g_ptr_array_index(lines, i), &p) == 0
+            && ((p.id != GAUDIT_FW_NFTABLES && p.installed) || (p.id == GAUDIT_FW_NFTABLES && p.on == 1)))
+            have = TRUE;
+    }
+    gaudit_fw_end e;
+    gboolean ended = FALSE;
+    for (guint i = 0; lines != NULL && i < lines->len && !ended; i++)
+        ended = gaudit_fw_parse_end(g_ptr_array_index(lines, i), &e) == 0;
+    if (have || !ended)
+        return NULL;
+    const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+    gboolean debian = pkg != NULL && g_strcmp0(pkg->name, "debian") == 0;
+    Found f;
+    found_read(lines, &f);
+    FwSetup *a = g_new0(FwSetup, 1);
+    /* The distribution's usual one first. */
+    gboolean firewalld_first = FALSE;
+    for (const char *const *r = pkg != NULL ? pkg->recommended : NULL; r != NULL && *r != NULL; r++)
+        if (strcmp(*r, "firewalld") == 0)
+            firewalld_first = TRUE;
+    GauditSetupChoice choices[2];
+    gsize n = 0;
+    int order[2] = { firewalld_first ? 1 : 0, firewalld_first ? 0 : 1 };
+    for (int k = 0; k < 2; k++)
+        if (fw_choice(a, order[k], &f, debian))
+            choices[n++] = a->choices[order[k]];
+    g_ptr_array_unref(f.nets);
+    if (n == 0) {
+        g_free(a);
+        return NULL;
+    }
+    for (gsize k = 0; k < n; k++)
+        a->choices[k] = choices[k];
+    return gaudit_setup_new(P_("No firewall was found, so nothing decides which connections from "
+                               "other computers may reach this one. Choose one, and a graphical "
+                               "program for it if you want one."),
+                            a->choices, n, 0, a, g_free);
 }

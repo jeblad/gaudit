@@ -18,8 +18,7 @@ gboolean gaudit_firewall_line(const char *line, gboolean *last);
  * "choose" (item: the end line) for choosing a firewall. */
 AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
-/* Set Up the Firewall, the plugin's own entry in its folder: from the
- * latest collection, the services to let in from the local network. */
-AdwNavigationPage *gaudit_firewall_setup_page(void);
+/* The Set Up section when there is no firewall; NULL otherwise. */
+GtkWidget *gaudit_firewall_setup(GPtrArray *lines);
 
 G_END_DECLS

@@ -469,12 +469,15 @@ static gboolean manual_step(char *buf, gsize len, GauditFixStep *step, const cha
 }
 
 /* The choice for program k (0 ufw, 1 firewalld) into c; FALSE when the
- * backend knows no way to install it. */
-static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian)
+ * backend knows no way to install it. installed: it is there already, so
+ * its step is left out; tool: its graphical program is. */
+static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian, gboolean installed, gboolean tool)
 {
     gboolean ufw = k == 0;
     gsize n = 0;
-    if (debian && fw_step(&a->steps[k][n], ufw ? "install-ufw" : "install-firewalld", NULL)) {
+    if (installed) {
+        /* Nothing to install. */
+    } else if (debian && fw_step(&a->steps[k][n], ufw ? "install-ufw" : "install-firewalld", NULL)) {
         fw_ready(&a->steps[k][n]);
         a->steps[k][n].explain[0] = ufw ? P_("ufw: the firewall, from your software sources.")
                                         : P_("firewalld: the firewall, from your software sources.");
@@ -482,7 +485,8 @@ static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian)
     } else if (!manual_step(a->manual[k][0], sizeof a->manual[k][0], &a->fix[k][n], ufw ? "ufw" : "firewalld")) {
         return FALSE;
     }
-    a->titles[k][n++] = ufw ? P_("Install ufw") : P_("Install firewalld");
+    if (!installed)
+        a->titles[k][n++] = ufw ? P_("Install ufw") : P_("Install firewalld");
     /* SSH from the local network first, so switching on does not shut it out. */
     for (guint i = 0; ufw && debian && f->ssh_listens && i < f->nets->len && n < GAUDIT_LAN_MAX + 1; i++)
         if (fw_step(&a->steps[k][n], "ufw-allow-ssh", g_ptr_array_index(f->nets, i))) {
@@ -501,51 +505,58 @@ static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian)
     a->titles[k][n++] = ufw ? P_("Switch ufw on") : P_("Switch firewalld on");
     /* Its graphical program, or none. */
     gsize nf = 0;
-    gboolean gui = debian ? fw_step(&a->gui[k], ufw ? "install-gufw" : "install-firewall-config", NULL)
-                          : manual_step(a->manual[k][2], sizeof a->manual[k][2], &a->gui_fix[k],
-                                        ufw ? "gufw" : "firewall-config");
+    gboolean gui = tool || (debian ? fw_step(&a->gui[k], ufw ? "install-gufw" : "install-firewall-config", NULL)
+                                   : manual_step(a->manual[k][2], sizeof a->manual[k][2], &a->gui_fix[k],
+                                                 ufw ? "gufw" : "firewall-config"));
     if (gui) {
-        if (debian) {
+        if (debian && !tool) {
             fw_ready(&a->gui[k]);
             a->gui_fix[k] = a->gui[k].step;
         }
         a->gui_titles[k][0] = ufw ? P_("Install Gufw") : P_("Install firewall-config");
         a->fronts[k][nf++] = (GauditSetupOption){
-            ufw ? "Gufw" : "firewall-config",
-            ufw ? P_("Shows what may come in, and lets you change ufw's rules without commands.")
-                : P_("Shows firewalld's zones and what each lets in, and lets you change them "
-                     "without commands."),
-            &a->gui_fix[k], a->gui_titles[k], 1 };
+            .title = ufw ? "Gufw" : "firewall-config",
+            .about = ufw ? P_("Shows what may come in, and lets you change ufw's rules without commands.")
+                         : P_("Shows firewalld's zones and what each lets in, and lets you change them "
+                              "without commands."),
+            .steps = tool ? NULL : &a->gui_fix[k], .step_titles = tool ? NULL : a->gui_titles[k],
+            .n_steps = tool ? 0 : 1 };
     }
     a->fronts[k][nf++] = (GauditSetupOption){
-        P_("No graphical program"),
-        ufw ? P_("ufw is set up with commands, such as sudo ufw allow. The report offers to let in, "
-                 "from the local network, the services found here.")
-            : P_("firewalld is set up with commands, such as firewall-cmd."),
-        NULL, NULL, 0 };
+        .title = P_("No graphical program"),
+        .about = ufw ? P_("ufw is set up with commands, such as sudo ufw allow. The report offers to let in, "
+                          "from the local network, the services found here.")
+                     : P_("firewalld is set up with commands, such as firewall-cmd.") };
     a->choices[k] = (GauditSetupChoice){
-        { ufw ? "ufw" : "firewalld",
-          ufw ? P_("Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, Debian "
-                   "and Arch. Once switched on, it turns away connections from other computers "
-                   "unless a rule lets them in. Graphical program: Gufw.")
-              : P_("The usual firewall on Fedora and openSUSE. It sorts networks into zones, such as "
-                   "home and public, each letting in its own services. More to take in than ufw. "
-                   "Graphical program: firewall-config."),
-          a->fix[k], a->titles[k], n },
+        { .title = ufw ? "ufw" : "firewalld",
+          .about = ufw ? P_("Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, Debian "
+                            "and Arch. Once switched on, it turns away connections from other computers "
+                            "unless a rule lets them in. Graphical program: Gufw.")
+                       : P_("The usual firewall on Fedora and openSUSE. It sorts networks into zones, such as "
+                            "home and public, each letting in its own services. More to take in than ufw. "
+                            "Graphical program: firewall-config."),
+          .steps = a->fix[k], .step_titles = a->titles[k], .n_steps = n },
         a->fronts[k], nf, 0 };
     return TRUE;
 }
 
+const char *const gaudit_firewall_setup_fixes[] = { "choose", "enable", "gui", NULL };
+
 GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
 {
-    /* Missing: neither ufw nor firewalld, and no rules by hand switched on. */
-    gboolean have = FALSE;
+    /* Set up and working (John, 2026-11-29): a firewall switched on, ufw,
+     * firewalld or rules by hand. Until then, what is left. */
+    gboolean working = FALSE, installed[2] = { FALSE, FALSE };
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
         gaudit_fw_program p;
-        if (gaudit_fw_parse_program(g_ptr_array_index(lines, i), &p) == 0
-            && ((p.id != GAUDIT_FW_NFTABLES && p.installed) || (p.id == GAUDIT_FW_NFTABLES && p.on == 1)))
-            have = TRUE;
+        if (gaudit_fw_parse_program(g_ptr_array_index(lines, i), &p) != 0)
+            continue;
+        if (p.installed && p.on != 0)  /* on, or its settings unread: not known to be off */
+            working = TRUE;
+        if (p.id != GAUDIT_FW_NFTABLES)
+            installed[p.id == GAUDIT_FW_UFW ? 0 : 1] = p.installed;
     }
+    gboolean have = working;
     gaudit_fw_end e;
     gboolean ended = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len && !ended; i++)
@@ -565,8 +576,15 @@ GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
     GauditSetupChoice choices[2];
     gsize n = 0;
     int order[2] = { firewalld_first ? 1 : 0, firewalld_first ? 0 : 1 };
+    /* One installed already: it first, so it is the one chosen. */
+    if (installed[order[1]] && !installed[order[0]]) {
+        int t = order[0];
+        order[0] = order[1];
+        order[1] = t;
+    }
+    gboolean tools[2] = { f.tool[0], f.tool[1] };  /* Gufw, firewall-config */
     for (int k = 0; k < 2; k++)
-        if (fw_choice(a, order[k], &f, debian))
+        if (fw_choice(a, order[k], &f, debian, installed[order[k]], tools[order[k]]))
             choices[n++] = a->choices[order[k]];
     g_ptr_array_unref(f.nets);
     if (n == 0) {
@@ -575,8 +593,12 @@ GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
     }
     for (gsize k = 0; k < n; k++)
         a->choices[k] = choices[k];
-    return gaudit_setup_new(P_("No firewall was found, so nothing decides which connections from "
-                               "other computers may reach this one. Choose one, and a graphical "
-                               "program for it if you want one."),
+    return gaudit_setup_new(installed[0] || installed[1]
+                                ? P_("A firewall is installed, but switched off, so nothing decides which "
+                                     "connections from other computers may reach this one. The steps below "
+                                     "are what is left.")
+                                : P_("No firewall was found, so nothing decides which connections from "
+                                     "other computers may reach this one. Choose one, and a graphical "
+                                     "program for it if you want one."),
                             a->choices, n, 0, a, g_free);
 }

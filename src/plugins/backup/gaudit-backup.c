@@ -665,3 +665,258 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return battery_page(&s);
     return NULL;
 }
+
+/* --- Set Up, until a backup is up to date (John, 2026-11-29) ----------------
+ *
+ * The choice is the system that makes the copies, since that is mostly
+ * given (an existing backup is made with one, and moving backups is
+ * painful): Borg, restic or duplicity; then the graphical program for it,
+ * or none. What is there already is chosen, and its install step left
+ * out; installing the system and its graphical program as one package is
+ * fine. Shown until a backup is up to date, with what is left: set one up
+ * in the program, or make one, or the program's own with Borg. On Debian
+ * and Ubuntu each step runs through the helper; a Flatpak, and other
+ * systems, have their command to copy. */
+
+typedef struct {
+    char shown[256];
+    char *run[4];
+    const char *explain[4];
+} BkStep;
+
+#define BK_STEPS 8
+
+typedef struct {
+    BkStep steps[BK_STEPS];
+    GauditFixStep fix[BK_STEPS];
+    const char *titles[BK_STEPS][1];
+    GauditSetupOption fronts[3][3];
+    GauditSetupChoice choices[3];
+    gsize used;
+    gaudit_bk_own_line own;
+} BkSetup;
+
+/* Step k as op of the shared table (debian), else its packages to copy. */
+static GauditFixStep *bk_step(BkSetup *a, const char *op, const char *packages, const char *what,
+                              gboolean debian, const char *title)
+{
+    if (a->used >= BK_STEPS)
+        return NULL;
+    gsize k = a->used;
+    BkStep *b = &a->steps[k];
+    const gaudit_apt_op *o = debian ? gaudit_apt_op_find(op) : NULL;
+    if (o != NULL && gaudit_apt_op_shown(o, NULL, 0, b->shown, sizeof b->shown) == 0) {
+        b->run[0] = (char *)"session";
+        b->run[1] = (char *)"run";
+        b->run[2] = (char *)o->name;
+        b->run[3] = NULL;
+        b->explain[0] = what;
+        b->explain[1] = P_("install installs it from your software sources, with what it needs; -y answers yes "
+                           "on your behalf.");
+        b->explain[2] = P_("sudo runs it with administrator rights. From this page, the switch in the header bar "
+                           "asks for the password.");
+        b->explain[3] = NULL;
+        a->fix[k] = (GauditFixStep){ b->shown, (const char *const *)b->run, b->explain, NULL };
+    } else {
+        const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+        if (pkg == NULL || pkg->manual_install_command == NULL)
+            return NULL;
+        g_snprintf(b->shown, sizeof b->shown, "%s %s", pkg->manual_install_command, packages);
+        b->explain[0] = what;
+        b->explain[1] = NULL;
+        a->fix[k] = (GauditFixStep){ b->shown, NULL, b->explain, NULL };
+    }
+    a->titles[k][0] = title;
+    a->used++;
+    return &a->fix[k];
+}
+
+/* A Flatpak from Flathub: its command to copy. */
+static GauditFixStep *bk_flatpak(BkSetup *a, const char *id, const char *title)
+{
+    if (a->used >= BK_STEPS)
+        return NULL;
+    gsize k = a->used;
+    g_snprintf(a->steps[k].shown, sizeof a->steps[k].shown, "flatpak install flathub %s", id);
+    a->fix[k] = (GauditFixStep){ a->steps[k].shown, NULL, NULL, NULL };
+    a->titles[k][0] = title;
+    a->used++;
+    return &a->fix[k];
+}
+
+static GauditSetupOption bk_option(BkSetup *a, const char *title, const char *about, GauditFixStep *step,
+                                   const char *then)
+{
+    gsize k = step != NULL ? (gsize)(step - a->fix) : 0;
+    return (GauditSetupOption){ .title = title, .about = about, .steps = step,
+                                .step_titles = step != NULL ? a->titles[k] : NULL,
+                                .n_steps = step != NULL ? 1 : 0, .then = then };
+}
+
+static AdwNavigationPage *open_own(gpointer data)
+{
+    return own_page(&((BkSetup *)data)->own);
+}
+
+/* Up to date, as the report has it: made, not on the same disk, its last
+ * run not failed, and recent for how often it runs (by hand: a week). */
+static gboolean bk_current(const gaudit_bk_set *s)
+{
+    if (!s->last || s->disk == 1 || strcmp(s->outcome, "failed") == 0)
+        return FALSE;
+    if (!s->scheduled)
+        return s->last_days <= 7;
+    unsigned allowed = strcmp(s->every, "hourly") == 0 ? 2 : strcmp(s->every, "weekly") == 0 ? 15
+                     : strcmp(s->every, "monthly") == 0 ? 62
+                     : strcmp(s->every, "days") == 0 ? 1 + 2 * s->every_days : 3;
+    return s->last_days <= allowed;
+}
+
+const char *const gaudit_backup_setup_fixes[] = { "none", "program", NULL };
+
+GtkWidget *gaudit_backup_setup(GPtrArray *lines)
+{
+    gboolean ended = FALSE, current = FALSE, pika = FALSE, vorta = FALSE, dejadup = FALSE;
+    gboolean set_borg = FALSE, set_restic = FALSE, set_duplicity = FALSE;
+    gaudit_bk_own_line own = { 0 };
+    for (guint i = 0; lines != NULL && i < lines->len; i++) {
+        const char *line = g_ptr_array_index(lines, i);
+        gaudit_bk_set st;
+        gaudit_bk_tool t;
+        if (gaudit_bk_parse_set(line, &st) == 0) {
+            current |= bk_current(&st);
+            set_borg |= strcmp(st.engine, "borg") == 0;
+            set_restic |= strcmp(st.engine, "restic") == 0;
+            set_duplicity |= strcmp(st.engine, "duplicity") == 0;
+        } else if (gaudit_bk_parse_tool(line, &t) == 0) {
+            pika |= strcmp(t.id, "pika") == 0;
+            vorta |= strcmp(t.id, "vorta") == 0;
+            dejadup |= strcmp(t.id, "dejadup") == 0;
+        } else if (gaudit_bk_parse_own(line, &own) == 0) {
+            /* kept */
+        } else if (gaudit_bk_parse_end(line, NULL, NULL) == 0) {
+            ended = TRUE;
+        }
+    }
+    if (!ended || current)
+        return NULL;
+    const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+    gboolean debian = pkg != NULL && g_strcmp0(pkg->name, "debian") == 0;
+    BkSetup *a = g_new0(BkSetup, 1);
+    a->own = own;
+    gboolean borg_there = own.borg || pika || vorta;
+
+    /* Borg. */
+    GauditFixStep *borg_step = borg_there ? NULL : bk_step(a, "install-borgbackup", "borgbackup libsecret-tools",
+        P_("borgbackup: Borg, which makes the copies. libsecret-tools: what the program's own backup keeps "
+           "its passphrase in your keyring with."), debian, P_("Install Borg"));
+    GauditFixStep *pika_step = pika ? NULL : bk_flatpak(a, "org.gnome.World.PikaBackup", P_("Install Pika Backup"));
+    GauditFixStep *vorta_step = vorta ? NULL : bk_step(a, "install-vorta", "vorta",
+        P_("vorta: a graphical program for Borg."), debian, P_("Install Vorta"));
+    gsize nb = 0, borg_pick = 0;
+    a->fronts[0][nb++] = bk_option(a, "Pika Backup",
+        P_("A simple program for Borg, made for GNOME: backups on a schedule, to a disk or a server, and "
+           "files brought back from them. A Flatpak from Flathub, which keeps it up to date."), pika_step,
+        set_borg ? P_("Make a backup in Pika Backup, and see that it finishes")
+                 : P_("Set up a backup in Pika Backup, on a schedule"));
+    if (vorta || vorta_step != NULL) {
+        if (vorta && !pika)
+            borg_pick = nb;
+        a->fronts[0][nb++] = bk_option(a, "Vorta",
+            P_("A program for Borg with more settings, made with Qt, from your software sources, so the "
+               "system keeps it up to date."), vorta_step,
+            set_borg ? P_("Make a backup in Vorta, and see that it finishes")
+                     : P_("Set up a backup in Vorta, on a schedule"));
+    }
+    if (own.borg && !pika && !vorta)
+        borg_pick = nb;
+    GauditSetupOption none = bk_option(a, P_("No graphical program"),
+        P_("Borg is used with commands. The program can set up its own backup of your home folder with it."),
+        NULL, own.borg ? NULL : P_("Set up the program's own backup, from here once Borg is installed"));
+    if (own.borg) {
+        none.open_label = P_("Set Up the Program's Own Backup");
+        none.open = open_own;
+        none.open_data = a;
+    }
+    a->fronts[0][nb++] = none;
+    a->choices[0] = (GauditSetupChoice){
+        { .title = "Borg",
+          .about = P_("Makes copies that take little room: what has not changed since the last one is stored "
+                      "only once, and the copies can be encrypted. Fast, so it can run often, even every hour. "
+                      "It is what Pika Backup and Vorta use, and what the program's own backup uses."),
+          .steps = borg_step, .step_titles = borg_step != NULL ? a->titles[borg_step - a->fix] : NULL,
+          .n_steps = borg_step != NULL ? 1 : 0 },
+        a->fronts[0], nb, (guint)borg_pick };
+
+    /* restic, with Déjà Dup or alone. */
+    GauditFixStep *deja = dejadup ? NULL : bk_step(a, "install-deja-dup", "deja-dup",
+        P_("deja-dup: Déjà Dup, and restic, which it makes the copies with."), debian, P_("Install Déjà Dup"));
+    GauditFixStep *restic = bk_step(a, "install-restic", "restic",
+        P_("restic: the backup program alone."), debian, P_("Install restic"));
+    a->fronts[1][0] = bk_option(a, "Déjà Dup",
+        P_("GNOME's backup program, often installed with Ubuntu: simple to set up, to a disk, a server or "
+           "a cloud service, and files brought back from Files. It brings restic with it."), deja,
+        set_restic ? P_("Make a backup in Déjà Dup, and see that it finishes")
+                   : P_("Set up a backup in Déjà Dup, on a schedule"));
+    a->fronts[1][1] = bk_option(a, P_("No graphical program"),
+        P_("restic is used with commands; the program does not set it up itself."), restic, NULL);
+    a->choices[1] = (GauditSetupChoice){
+        { .title = "restic",
+          .about = P_("Makes encrypted copies that take little room, much as Borg does, and can store them with "
+                      "many cloud services as well as on a disk or a server. What Déjà Dup uses now.") },
+        a->fronts[1], 2, 0 };
+
+    /* duplicity, with Déjà Dup or alone. */
+    GauditFixStep *deja_dup = bk_step(a, dejadup ? "install-duplicity" : "install-deja-dup-duplicity",
+        dejadup ? "duplicity" : "deja-dup duplicity",
+        P_("deja-dup and duplicity: Déjà Dup, and duplicity for it to use."), debian,
+        dejadup ? P_("Install duplicity") : P_("Install Déjà Dup and duplicity"));
+    GauditFixStep *dup = bk_step(a, "install-duplicity", "duplicity",
+        P_("duplicity: the backup program alone."), debian, P_("Install duplicity"));
+    a->fronts[2][0] = bk_option(a, "Déjà Dup",
+        P_("GNOME's backup program, which used duplicity before restic and can still use it."), deja_dup,
+        set_duplicity ? P_("Make a backup in Déjà Dup, and see that it finishes")
+                      : P_("Set up a backup in Déjà Dup, on a schedule"));
+    a->fronts[2][1] = bk_option(a, P_("No graphical program"),
+        P_("duplicity is used with commands; the program does not set it up itself."), dup, NULL);
+    a->choices[2] = (GauditSetupChoice){
+        { .title = "duplicity",
+          .about = P_("The older system Déjà Dup used, still behind many backups; moving those to another "
+                      "system is painful. What it stores is simple, ordinary archive files, easy to copy "
+                      "elsewhere and to understand without the program. It is slow: a backup can take many "
+                      "times longer than with Borg.") },
+        a->fronts[2], 2, 0 };
+
+    /* What is there decides: a backup's own system, then the programs. */
+    guint pick = set_borg || borg_there ? 0 : set_restic ? 1 : set_duplicity ? 2 : dejadup ? 1 : 0;
+    gboolean anything = borg_there || dejadup || set_borg || set_restic || set_duplicity;
+    return gaudit_setup_new(anything
+                                ? P_("No backup is up to date. The steps below are what is left for one to be "
+                                     "made, again and again.")
+                                : P_("No program for backups was found, so nothing copies your files anywhere "
+                                     "else. Choose the system that makes the copies, and a graphical program for "
+                                     "it if you want one."),
+                            a->choices, 3, pick, a, g_free);
+}
+
+/* Back Up Now (John, 2026-11-29): when the program's own backup is set up
+ * and no graphical program for backups is there, it can be started at once. */
+GtkWidget *gaudit_backup_actions(GPtrArray *lines)
+{
+    gboolean tool = FALSE;
+    gaudit_bk_own_line own = { 0 };
+    for (guint i = 0; lines != NULL && i < lines->len; i++) {
+        const char *line = g_ptr_array_index(lines, i);
+        gaudit_bk_tool t;
+        if (gaudit_bk_parse_tool(line, &t) == 0)
+            tool = TRUE;
+        else
+            (void)gaudit_bk_parse_own(line, &own);
+    }
+    if (tool || (own.state != 1 && own.state != 2))
+        return NULL;
+    static const char *const args[] = { "backup", "now", NULL };
+    return gaudit_run_now_button_new(P_("Back Up Now"), args,
+                                     P_("The backup has started. It goes on by itself; check again later to see "
+                                        "it done."));
+}

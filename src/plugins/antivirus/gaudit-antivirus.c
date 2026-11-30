@@ -570,19 +570,26 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
     return NULL;
 }
 
-/* --- Set Up, when no antivirus program is installed (John, 2026-11-29) ------
+/* --- Set Up, until it is set up and works (John, 2026-11-29) ----------------
  *
- * ClamAV is the one the distributions ship, so the only choice; then a
- * program to scan with, optional. On Debian and Ubuntu each step runs
- * through the helper; elsewhere its command is to copy. */
+ * Set up and working: ClamAV installed, its signatures kept up to date,
+ * and a scan on a schedule. Until then Set Up shows what is left: ClamAV
+ * installed and freshclam switched on, then a graphical program to set up
+ * a scheduled scan in, ClamUI first (kept up; ClamTk has not been for
+ * years), or none, and then the program's own scan. What is installed is
+ * chosen already, and its step left out. On Debian and Ubuntu each step
+ * runs through the helper; elsewhere, and for a Flatpak, its command is to
+ * copy. */
 
 typedef struct {
-    AvStep steps[2];
-    GauditFixStep fix[3];
-    char shown[3][256];
-    const char *titles[3][2];
+    AvStep steps[3];
+    GauditFixStep fix[4];
+    char shown[4][256];
+    const char *titles[4][1];
+    gsize n_product;
     GauditSetupOption fronts[3];
     GauditSetupChoice choice;
+    gaudit_av_clamav c;
 } AvSetup;
 
 /* A step to copy only: the backend's own install command for capability. */
@@ -598,64 +605,132 @@ static gboolean copy_step(AvSetup *a, int k, const char *capability)
     return TRUE;
 }
 
+static AdwNavigationPage *open_own(gpointer data)
+{
+    return own_page(&((AvSetup *)data)->c);
+}
+
+/* Set up and working. */
+static gboolean av_working(const gaudit_av_clamav *c)
+{
+    return c->installed && strcmp(c->updater, "none") != 0 && (c->own == 1 || c->scans > 0);
+}
+
+const char *const gaudit_antivirus_setup_fixes[] = { "choose", "freshclam", "gui", "scan", "own", NULL };
+
 GtkWidget *gaudit_antivirus_setup(GPtrArray *lines)
 {
     gaudit_av_clamav c;
     gboolean found = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len && !found; i++)
         found = gaudit_av_parse_clamav(g_ptr_array_index(lines, i), &c) == 0;
-    if (!found || c.installed)
+    if (!found || av_working(&c))
         return NULL;
     const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
     gboolean debian = pkg != NULL && g_strcmp0(pkg->name, "debian") == 0;
     AvSetup *a = g_new0(AvSetup, 1);
-    /* ClamAV itself. */
-    if (debian && av_step(&a->steps[0], "install-clamav")) {
-        a->steps[0].explain[0] = P_("clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
-                                    "switched on by its package, now and at every start.");
-        a->fix[0] = a->steps[0].step;
-    } else if (!copy_step(a, 0, "clamav")) {
-        g_free(a);
-        return NULL;
+    a->c = c;
+    gsize n = 0;
+    /* ClamAV itself, and its signatures kept up to date. */
+    if (!c.installed) {
+        if (debian && av_step(&a->steps[0], "install-clamav")) {
+            a->steps[0].explain[0] = P_("clamav: the scanner; clamav-freshclam: what fetches new virus "
+                                        "signatures, switched on by its package, now and at every start.");
+            a->fix[n] = a->steps[0].step;
+        } else if (!copy_step(a, (int)n, "clamav")) {
+            g_free(a);
+            return NULL;
+        }
+        a->titles[n++][0] = P_("Install ClamAV");
+    } else if (strcmp(c.updater, "none") == 0) {
+        if (debian && av_step(&a->steps[0], "freshclam-enable"))
+            a->fix[n] = a->steps[0].step;
+        else {
+            g_snprintf(a->shown[n], sizeof a->shown[n], "sudo systemctl enable --now clamav-freshclam.service");
+            a->fix[n] = (GauditFixStep){ a->shown[n], NULL, NULL, NULL };
+        }
+        a->titles[n++][0] = P_("Keep the signatures up to date");
     }
-    a->titles[0][0] = P_("Install ClamAV");
-    /* The graphical programs (John, 2026-11-29): ClamUI first, the one kept
-     * up; ClamTk has not been maintained for years; or none. */
-    gsize nf = 0;
-    g_snprintf(a->shown[2], sizeof a->shown[2], "flatpak install flathub io.github.linx_systems.ClamUI");
-    a->fix[2] = (GauditFixStep){ a->shown[2], NULL, NULL, NULL };
-    a->titles[2][0] = P_("Install ClamUI");
+    a->n_product = n;
+    gboolean scheduled = c.own == 1 || c.scans > 0;
+    /* The graphical programs, ClamUI first, or none. */
+    gsize nf = 0, pick = 0;
+    gsize k = n;
+    GauditFixStep *clamui = NULL;
+    if (!c.clamui) {
+        g_snprintf(a->shown[k], sizeof a->shown[k], "flatpak install flathub io.github.linx_systems.ClamUI");
+        a->fix[k] = (GauditFixStep){ a->shown[k], NULL, NULL, NULL };
+        a->titles[k][0] = P_("Install ClamUI");
+        clamui = &a->fix[k++];
+    }
     a->fronts[nf++] = (GauditSetupOption){
-        "ClamUI",
-        P_("Scans files and folders, and sets up scheduled scans, as a Flatpak from Flathub, which "
-           "keeps it up to date. It is being written anew, and is developed actively."),
-        &a->fix[2], a->titles[2], 1 };
-    gboolean clamtk = debian ? av_step(&a->steps[1], "install-clamtk") : copy_step(a, 1, "clamtk");
-    if (clamtk) {
+        .title = "ClamUI",
+        .about = P_("Scans files and folders, and sets up scheduled scans, as a Flatpak from Flathub, which "
+                    "keeps it up to date. It is being written anew, and is developed actively."),
+        .steps = clamui, .step_titles = clamui != NULL ? a->titles[clamui - a->fix] : NULL,
+        .n_steps = clamui != NULL ? 1 : 0,
+        .then = scheduled ? NULL : P_("Set up a scheduled scan in ClamUI") };
+    GauditFixStep *clamtk = NULL;
+    gboolean have_clamtk = c.clamtk;
+    if (!c.clamtk && (debian ? av_step(&a->steps[1], "install-clamtk") : copy_step(a, (int)k, "clamtk"))) {
         if (debian)
-            a->fix[1] = a->steps[1].step;
-        a->titles[1][0] = P_("Install ClamTk");
-        a->fronts[nf++] = (GauditSetupOption){
-            "ClamTk",
-            P_("Scans files and folders, and sets up a scan at a time each day, from the software "
-               "sources, so the system keeps it up to date. It has not been maintained for years."),
-            &a->fix[1], a->titles[1], 1 };
+            a->fix[k] = a->steps[1].step;
+        a->titles[k][0] = P_("Install ClamTk");
+        clamtk = &a->fix[k++];
+        have_clamtk = TRUE;
     }
+    if (have_clamtk) {
+        if (c.clamtk)
+            pick = nf;
+        a->fronts[nf++] = (GauditSetupOption){
+            .title = "ClamTk",
+            .about = P_("Scans files and folders, and sets up a scan at a time each day, from the software "
+                        "sources, so the system keeps it up to date. It has not been maintained for years."),
+            .steps = clamtk, .step_titles = clamtk != NULL ? a->titles[clamtk - a->fix] : NULL,
+            .n_steps = clamtk != NULL ? 1 : 0,
+            .then = scheduled ? NULL : P_("Set up a scheduled scan in ClamTk's Scheduler") };
+    }
+    if (c.clamui)
+        pick = 0;
+    else if (!c.clamtk && c.own != 0)
+        pick = nf;  /* the program's own scan is there */
     a->fronts[nf++] = (GauditSetupOption){
-        P_("No graphical program"),
-        P_("ClamAV is used with commands. The program can set up its own scan of your home folder "
-           "on a schedule, offered in the report once ClamAV is installed."),
-        NULL, NULL, 0 };
+        .title = P_("No graphical program"),
+        .about = P_("ClamAV is used with commands. The program can scan your home folder itself, on a "
+                    "schedule, with nothing else installed."),
+        .open_label = scheduled || !c.installed ? NULL : P_("Set Up the Program's Own Scan"),
+        .open = scheduled || !c.installed ? NULL : open_own, .open_data = a,
+        .then = !c.installed ? P_("Set up the program's own scan, from here once ClamAV is installed")
+                             : NULL };
     a->choice = (GauditSetupChoice){
-        { "ClamAV",
-          P_("An open-source virus scanner that the distributions ship, so the system keeps it up to "
-             "date. It finds known malware by its signatures, which freshclam fetches several times a "
-             "day, also malware for other systems in files you pass on. It finds only what it knows: "
-             "nothing is a guarantee. Scanning loads the signatures, about 1 GB of memory, while it "
-             "runs."),
-          a->fix, a->titles[0], 1 },
-        a->fronts, nf, 0 };
-    return gaudit_setup_new(P_("No antivirus program was found. ClamAV can be set up here, and a "
-                               "graphical program for it, if you want one."),
+        { .title = "ClamAV",
+          .about = P_("An open-source virus scanner that the distributions ship, so the system keeps it up to "
+                      "date. It finds known malware by its signatures, which freshclam fetches several times a "
+                      "day, also malware for other systems in files you pass on. It finds only what it knows: "
+                      "nothing is a guarantee. Scanning loads the signatures, about 1 GB of memory, while it "
+                      "runs."),
+          .steps = n > 0 ? a->fix : NULL, .step_titles = n > 0 ? a->titles[0] : NULL, .n_steps = n },
+        a->fronts, nf, (guint)pick };
+    return gaudit_setup_new(c.installed
+                                ? P_("ClamAV is installed, but not yet set up to work by itself. The steps below "
+                                     "are what is left.")
+                                : P_("No antivirus program was found. ClamAV can be set up here, and a graphical "
+                                     "program for it, if you want one."),
                             &a->choice, 1, 0, a, g_free);
+}
+
+/* Scan Now (John, 2026-11-29): when the program's own scan is set up and no
+ * graphical program is there to scan with, it can be started at once. */
+GtkWidget *gaudit_antivirus_actions(GPtrArray *lines)
+{
+    gaudit_av_clamav c;
+    gboolean found = FALSE;
+    for (guint i = 0; lines != NULL && i < lines->len && !found; i++)
+        found = gaudit_av_parse_clamav(g_ptr_array_index(lines, i), &c) == 0;
+    if (!found || !c.installed || (c.own != 1 && c.own != 2) || c.clamui || c.clamtk)
+        return NULL;
+    static const char *const args[] = { "antivirus", "scan-now", NULL };
+    return gaudit_run_now_button_new(P_("Scan Now"), args,
+                                     P_("The scan has started. It goes on by itself; check again later to see "
+                                        "what it found."));
 }

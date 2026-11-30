@@ -234,8 +234,10 @@ static int user_systemctl(const char *home, unsigned uid, const char *verb, int 
     argv[n++] = (char *)"/usr/bin/systemctl";
     argv[n++] = (char *)"--user";
     argv[n++] = (char *)verb;
-    if (now)
+    if (now == 1)
         argv[n++] = (char *)"--now";
+    else if (now == 2)
+        argv[n++] = (char *)"--no-block";  /* started, not waited for */
     if (unit != NULL)
         argv[n++] = (char *)unit;
     argv[n] = NULL;
@@ -315,6 +317,18 @@ int gaudit_backup_mode(int argc, char *argv[])
         pretend = gaudit_capability_pretended();
 #endif
         return gaudit_backup_collect("", pw->pw_dir, (long long)time(NULL), pretend, stdout);
+    }
+    /* Back Up Now (John, 2026-11-29): the program's own backup started at
+     * once, only while it is the program's own. */
+    if (argc == 3 && strcmp(argv[2], "now") == 0) {
+        char dir[1300];
+        snprintf(dir, sizeof dir, "%s/.config/systemd/user", pw->pw_dir);
+        gaudit_bk_own have;
+        gaudit_bk_own_find(dir, &have);
+        const char *result = have.state != 1 && have.state != 2 ? "none"
+            : user_systemctl(pw->pw_dir, (unsigned)getuid(), "start", 2, GAUDIT_BK_OWN_SERVICE) == 0 ? "started"
+                                                                                                    : "failed";
+        return done(stdout, result);
     }
     if (argc == 3 && strcmp(argv[2], "targets") == 0)
         return targets(pw->pw_dir, pw->pw_name, stdout);

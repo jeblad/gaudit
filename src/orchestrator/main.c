@@ -49,6 +49,7 @@
 #include <limits.h>
 #include <signal.h>
 #include <stdio.h>
+#include <pwd.h>
 #include <string.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
@@ -138,6 +139,11 @@ static const struct {
     { "run install-clamav",      "install-clamav\n",       50 * 60 * 1000L },
     { "run install-ufw",         "install-ufw\n",          50 * 60 * 1000L },
     { "run install-firewalld",   "install-firewalld\n",    50 * 60 * 1000L },
+    { "run install-vorta", "install-vorta\n", 50 * 60 * 1000L },
+    { "run install-deja-dup", "install-deja-dup\n", 50 * 60 * 1000L },
+    { "run install-restic", "install-restic\n", 50 * 60 * 1000L },
+    { "run install-duplicity", "install-duplicity\n", 50 * 60 * 1000L },
+    { "run install-deja-dup-duplicity", "install-deja-dup-duplicity\n", 50 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -150,7 +156,7 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
        RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK,
        RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_INSTALL_CLAMAV, RUN_INSTALL_UFW,
-       RUN_INSTALL_FIREWALLD, RUN_KINDS };
+       RUN_INSTALL_FIREWALLD, RUN_INSTALL_VORTA, RUN_INSTALL_DEJA_DUP, RUN_INSTALL_RESTIC, RUN_INSTALL_DUPLICITY, RUN_INSTALL_DEJA_DUP_DUPLICITY, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
@@ -159,7 +165,7 @@ static int is_exec_kind(int kind)
     return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT
            || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK
            || kind == RUN_INSTALL_CLAMD || kind == RUN_CLAMD_ENABLE || kind == RUN_INSTALL_BORG
-           || kind == RUN_INSTALL_CLAMAV || kind == RUN_INSTALL_UFW || kind == RUN_INSTALL_FIREWALLD;
+           || (kind >= RUN_INSTALL_CLAMAV && kind <= RUN_INSTALL_DEJA_DUP_DUPLICITY);
 }
 
 /* The runs whose request carries arguments after its words. */
@@ -875,6 +881,14 @@ int main(int argc, char *argv[])
      * mode is confined, and what it starts inherits the filter. */
     if (argc == 2 && strcmp(argv[1], "session") == 0)
         return run_session();
+    /* The user's crontab, where ClamTk keeps its schedule: crontab -l is
+     * setgid, which no_new_privs would undo, so it is read now, before the
+     * confinement, and only it runs unconfined (John, 2026-11-30). */
+    if (argc == 3 && strcmp(argv[1], "antivirus") == 0 && strcmp(argv[2], "quick") == 0) {
+        struct passwd *pw = getpwuid(getuid());
+        if (pw != NULL && pw->pw_dir != NULL)
+            gaudit_antivirus_read_crontab(pw->pw_dir);
+    }
     /* The network only where a click asked the service or a vendor
      * (John, 2026-11-16 and 2026-11-19). */
     int network = argc >= 3

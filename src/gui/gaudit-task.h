@@ -71,6 +71,13 @@ typedef struct {
      * plugin's page, made from the cached collection; NULL when nothing is
      * missing, or for a plugin without one. */
     GtkWidget *(*setup)(GPtrArray *lines);
+    /* The fixes Set Up does while it shows (NULL-terminated): the report's
+     * rows that name them lose their chevron then, so the same thing is not
+     * offered twice (John, 2026-11-29). */
+    const char *const *setup_fixes;
+    /* What can be started at once, under the shield (Scan Now, Back Up Now),
+     * made from the cached collection; NULL for none. */
+    GtkWidget *(*actions)(GPtrArray *lines);
     const char *run_waiting;  /* page 2 while the password is asked for, N_()-marked */
     const char *run_running;  /* page 2 while the check runs, N_()-marked */
 } GauditTaskInfo;

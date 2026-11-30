@@ -11,5 +11,10 @@ G_BEGIN_DECLS
 
 gboolean gaudit_backup_line(const char *line, gboolean *last);
 AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item);
+/* The Set Up section until a backup is up to date; NULL then. */
+GtkWidget *gaudit_backup_setup(GPtrArray *lines);
+extern const char *const gaudit_backup_setup_fixes[];
+/* Back Up Now, under the shield, when the program's own backup is set up. */
+GtkWidget *gaudit_backup_actions(GPtrArray *lines);
 
 G_END_DECLS

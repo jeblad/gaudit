@@ -53,6 +53,15 @@ static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk",
 static const char *const install_clamav_argv[] = { APT_GET, "install", "clamav", "clamav-freshclam", NULL };
 static const char *const install_ufw_argv[] = { APT_GET, "install", "ufw", NULL };
 static const char *const install_firewalld_argv[] = { APT_GET, "install", "firewalld", NULL };
+/* Backup's Set Up (John, 2026-11-29): Vorta, a graphical program for Borg;
+ * Déjà Dup, which brings restic with it; restic alone; duplicity, alone or
+ * with Déjà Dup (which only suggests it now). Checked in Ubuntu 26.10's
+ * archive, 2026-11-29: Pika Backup is a Flatpak only. */
+static const char *const install_vorta_argv[] = { APT_GET, "install", "vorta", NULL };
+static const char *const install_deja_dup_argv[] = { APT_GET, "install", "deja-dup", NULL };
+static const char *const install_restic_argv[] = { APT_GET, "install", "restic", NULL };
+static const char *const install_duplicity_argv[] = { APT_GET, "install", "duplicity", NULL };
+static const char *const install_deja_dup_duplicity_argv[] = { APT_GET, "install", "deja-dup", "duplicity", NULL };
 /* ClamAV's service, for the program's own scan with clamdscan: installed
  * from the archive (its package switches the service on by itself,
  * checked in Ubuntu 26.04, 2026-11-23), or switched on. */
@@ -153,6 +162,11 @@ static const gaudit_apt_op ops[] = {
     { "install-clamav",     install_clamav_argv,  GAUDIT_APT_ARGS_NONE, NULL },
     { "install-ufw",        install_ufw_argv,     GAUDIT_APT_ARGS_NONE, NULL },
     { "install-firewalld",  install_firewalld_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-vorta", install_vorta_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-deja-dup", install_deja_dup_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-restic", install_restic_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-duplicity", install_duplicity_argv, GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-deja-dup-duplicity", install_deja_dup_duplicity_argv, GAUDIT_APT_ARGS_NONE, NULL },
 };
 
 const gaudit_apt_op *gaudit_apt_op_find(const char *name)

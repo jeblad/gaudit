@@ -64,6 +64,10 @@ typedef struct {
     const char *pretend;
 } gaudit_av_where;
 
+/* How many lines of a crontab's text scan (clamscan, clamdscan, ClamTk,
+ * ClamUI), comments left out. */
+unsigned gaudit_av_cron_scans(const char *text);
+
 int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out);
 
 int gaudit_av_format_clamav(const gaudit_av_clamav *c, char *buf, size_t len);

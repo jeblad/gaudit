@@ -659,6 +659,11 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                 adw_action_row_add_prefix(row, gaudit_verdict_icon_new(v));
             }
             const Sx *fix = field(e, "fix");
+            /* What Set Up above does already: the row says it, without a
+             * second way to the same (John, 2026-11-29). */
+            const char *const *covered = g_object_get_data(G_OBJECT(status), "gaudit-setup-fixes");
+            if (fix != NULL && covered != NULL && g_strv_contains(covered, item(fix, 1)->text))
+                fix = NULL;
             if (fix != NULL && fix_fn != NULL) {
                 g_object_set_data_full(G_OBJECT(row), "gaudit-fix", g_strdup(item(fix, 1)->text), g_free);
                 g_object_set_data(G_OBJECT(row), "gaudit-item",
@@ -700,15 +705,9 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
      * then Report, which says why when it lists nothing. */
     GtkWidget *setup = g_object_get_data(G_OBJECT(status), "gaudit-setup");
     GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
-    if (setup != NULL) {
-        /* While it is to be set up, the report would only say again what
-         * Set Up says (John, 2026-11-29): left out until it is in place. */
-        GtkWidget *child;
-        while ((child = gtk_widget_get_first_child(box)) != NULL)
-            gtk_box_remove(GTK_BOX(box), child);
-    }
-    if (setup != NULL || top != NULL) {
-        GtkWidget *section = setup != NULL ? NULL : gaudit_section_title_new(_("Report"));
+    GtkWidget *actions = g_object_get_data(G_OBJECT(status), "gaudit-actions");
+    if (setup != NULL || top != NULL || actions != NULL) {
+        GtkWidget *section = gaudit_section_title_new(_("Report"));
         if (section != NULL) {
             gtk_widget_set_margin_top(section, 12);
             if (gtk_widget_get_first_child(box) == NULL)
@@ -717,7 +716,7 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                                             "What it rests on is said at the top of the page.")));
             gtk_box_prepend(GTK_BOX(box), section);
         }
-        GtkWidget *parts[] = { top, setup };  /* prepended: Set Up ends first */
+        GtkWidget *parts[] = { top, setup, actions };  /* prepended: what starts at once ends first */
         for (gsize k = 0; k < G_N_ELEMENTS(parts); k++) {
             if (parts[k] == NULL)
                 continue;

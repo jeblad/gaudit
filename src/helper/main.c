@@ -636,6 +636,21 @@ static const check_def install_ufw_checks[] = {
 static const check_def install_firewalld_checks[] = {
     { "install-firewalld", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def install_vorta_checks[] = {
+    { "install-vorta", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_deja_dup_checks[] = {
+    { "install-deja-dup", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_restic_checks[] = {
+    { "install-restic", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_duplicity_checks[] = {
+    { "install-duplicity", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
+static const check_def install_deja_dup_duplicity_checks[] = {
+    { "install-deja-dup-duplicity", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
 static const check_def install_borg_checks[] = {
     { "install-borgbackup", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -746,6 +761,11 @@ static const struct {
     { "install-clamav", install_clamav_checks, 1 },
     { "install-ufw", install_ufw_checks, 1 },
     { "install-firewalld", install_firewalld_checks, 1 },
+    { "install-vorta", install_vorta_checks, 1 },
+    { "install-deja-dup", install_deja_dup_checks, 1 },
+    { "install-restic", install_restic_checks, 1 },
+    { "install-duplicity", install_duplicity_checks, 1 },
+    { "install-deja-dup-duplicity", install_deja_dup_duplicity_checks, 1 },
 };
 
 static int find_command(const char *name)

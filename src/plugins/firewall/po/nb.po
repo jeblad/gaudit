@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:14+0100\n"
+"POT-Creation-Date: 2026-11-30 15:59+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -213,8 +213,14 @@ msgstr ""
 "tillatt begge veier."
 
 #: src/plugins/firewall/gaudit-firewall.c:349
-msgid "This lets the service in from the local network only. For this computer to be reached from beyond it, the router, and any firewall in front of it, has to be set up too; the program does not touch those."
-msgstr "Dette slipper tjenesten inn bare fra lokalnettet. Skal datamaskinen kunne nås utenfra, må også ruteren og eventuelle brannmurer foran den settes opp; dem rører ikke programmet."
+msgid ""
+"This lets the service in from the local network only. For this computer to "
+"be reached from beyond it, the router, and any firewall in front of it, has "
+"to be set up too; the program does not touch those."
+msgstr ""
+"Dette slipper tjenesten inn bare fra lokalnettet. Skal datamaskinen kunne "
+"nås utenfra, må også ruteren og eventuelle brannmurer foran den settes opp; "
+"dem rører ikke programmet."
 
 #: src/plugins/firewall/gaudit-firewall.c:367
 msgid "Let SSH In"
@@ -237,88 +243,137 @@ msgid "This computer is on no network with a way out right now."
 msgstr "Datamaskinen er ikke koblet til noe nett med vei ut akkurat nå."
 
 #: src/plugins/firewall/gaudit-firewall.c:389
-msgid "Services are let in from the local network this computer is on. Connect to it, then check again so the program knows the network."
-msgstr "Tjenester slippes inn fra lokalnettet datamaskinen er på. Koble til det, og sjekk så på nytt, slik at programmet kjenner nettet."
+msgid ""
+"Services are let in from the local network this computer is on. Connect to "
+"it, then check again so the program knows the network."
+msgstr ""
+"Tjenester slippes inn fra lokalnettet datamaskinen er på. Koble til det, og "
+"sjekk så på nytt, slik at programmet kjenner nettet."
 
 #: src/plugins/firewall/gaudit-firewall.c:416
-msgid "It waits for connections from your other devices. ufw turns them away unless a rule lets them in."
-msgstr "Den venter på tilkoblinger fra de andre enhetene dine. ufw avviser dem med mindre en regel slipper dem inn."
+msgid ""
+"It waits for connections from your other devices. ufw turns them away unless "
+"a rule lets them in."
+msgstr ""
+"Den venter på tilkoblinger fra de andre enhetene dine. ufw avviser dem med "
+"mindre en regel slipper dem inn."
 
 #: src/plugins/firewall/gaudit-firewall.c:418
-msgid "If you use it from another device on the local network, let it in from there. Afterwards, the program checks the firewall again."
-msgstr "Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. Etterpå sjekker programmet brannmuren igjen."
+msgid ""
+"If you use it from another device on the local network, let it in from "
+"there. Afterwards, the program checks the firewall again."
+msgstr ""
+"Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. "
+"Etterpå sjekker programmet brannmuren igjen."
 
 #: src/plugins/firewall/gaudit-firewall.c:420
-msgid "If you use it from another device on the local network, let it in from there. ufw is switched off: the rule can be added first, and ufw switched on from the report."
-msgstr "Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. ufw er slått av: regelen kan legges til først, og ufw slås på fra rapporten."
+msgid ""
+"If you use it from another device on the local network, let it in from "
+"there. ufw is switched off: the rule can be added first, and ufw switched on "
+"from the report."
+msgstr ""
+"Bruker du den fra en annen enhet på lokalnettet, slipp den inn derfra. ufw "
+"er slått av: regelen kan legges til først, og ufw slås på fra rapporten."
 
-#: src/plugins/firewall/gaudit-firewall.c:479
+#: src/plugins/firewall/gaudit-firewall.c:482
 msgid "ufw: the firewall, from your software sources."
 msgstr "ufw: brannmuren, fra programvarekildene dine."
 
-#: src/plugins/firewall/gaudit-firewall.c:480
+#: src/plugins/firewall/gaudit-firewall.c:483
 msgid "firewalld: the firewall, from your software sources."
 msgstr "firewalld: brannmuren, fra programvarekildene dine."
 
-#: src/plugins/firewall/gaudit-firewall.c:485
+#: src/plugins/firewall/gaudit-firewall.c:489
 msgid "Install ufw"
 msgstr "Installer ufw"
 
-#: src/plugins/firewall/gaudit-firewall.c:485
+#: src/plugins/firewall/gaudit-firewall.c:489
 msgid "Install firewalld"
 msgstr "Installer firewalld"
 
-#: src/plugins/firewall/gaudit-firewall.c:491
+#: src/plugins/firewall/gaudit-firewall.c:495
 msgid "Let SSH in from the local network"
 msgstr "Slipp inn SSH fra lokalnettet"
 
-#: src/plugins/firewall/gaudit-firewall.c:501
+#: src/plugins/firewall/gaudit-firewall.c:505
 msgid "Switch ufw on"
 msgstr "Slå på ufw"
 
-#: src/plugins/firewall/gaudit-firewall.c:501
+#: src/plugins/firewall/gaudit-firewall.c:505
 msgid "Switch firewalld on"
 msgstr "Slå på firewalld"
 
-#: src/plugins/firewall/gaudit-firewall.c:512
+#: src/plugins/firewall/gaudit-firewall.c:516
 msgid "Install Gufw"
 msgstr "Installer Gufw"
 
-#: src/plugins/firewall/gaudit-firewall.c:512
+#: src/plugins/firewall/gaudit-firewall.c:516
 msgid "Install firewall-config"
 msgstr "Installer firewall-config"
 
-#: src/plugins/firewall/gaudit-firewall.c:515
-msgid "Shows what may come in, and lets you change ufw's rules without commands."
-msgstr "Viser hva som kan komme inn, og lar deg endre ufws regler uten kommandoer."
+#: src/plugins/firewall/gaudit-firewall.c:519
+msgid ""
+"Shows what may come in, and lets you change ufw's rules without commands."
+msgstr ""
+"Viser hva som kan komme inn, og lar deg endre ufws regler uten kommandoer."
 
-#: src/plugins/firewall/gaudit-firewall.c:516
-msgid "Shows firewalld's zones and what each lets in, and lets you change them without commands."
-msgstr "Viser firewallds soner og hva hver slipper inn, og lar deg endre dem uten kommandoer."
+#: src/plugins/firewall/gaudit-firewall.c:520
+msgid ""
+"Shows firewalld's zones and what each lets in, and lets you change them "
+"without commands."
+msgstr ""
+"Viser firewallds soner og hva hver slipper inn, og lar deg endre dem uten "
+"kommandoer."
 
-#: src/plugins/firewall/gaudit-firewall.c:521
+#: src/plugins/firewall/gaudit-firewall.c:526
 msgid "No graphical program"
 msgstr "Uten grafisk program"
 
-#: src/plugins/firewall/gaudit-firewall.c:522
-msgid "ufw is set up with commands, such as sudo ufw allow. The report offers to let in, from the local network, the services found here."
-msgstr "ufw settes opp med kommandoer, som sudo ufw allow. Rapporten tilbyr å slippe inn, fra lokalnettet, tjenestene som finnes her."
+#: src/plugins/firewall/gaudit-firewall.c:527
+msgid ""
+"ufw is set up with commands, such as sudo ufw allow. The report offers to "
+"let in, from the local network, the services found here."
+msgstr ""
+"ufw settes opp med kommandoer, som sudo ufw allow. Rapporten tilbyr å slippe "
+"inn, fra lokalnettet, tjenestene som finnes her."
 
-#: src/plugins/firewall/gaudit-firewall.c:524
+#: src/plugins/firewall/gaudit-firewall.c:529
 msgid "firewalld is set up with commands, such as firewall-cmd."
 msgstr "firewalld settes opp med kommandoer, som firewall-cmd."
 
-#: src/plugins/firewall/gaudit-firewall.c:528
-msgid "Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, Debian and Arch. Once switched on, it turns away connections from other computers unless a rule lets them in. Graphical program: Gufw."
-msgstr "Uncomplicated Firewall: enkel å sette opp, og det vanlige valget på Ubuntu, Debian og Arch. Når den er slått på, avviser den tilkoblinger fra andre datamaskiner med mindre en regel slipper dem inn. Grafisk program: Gufw."
+#: src/plugins/firewall/gaudit-firewall.c:532
+msgid ""
+"Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, "
+"Debian and Arch. Once switched on, it turns away connections from other "
+"computers unless a rule lets them in. Graphical program: Gufw."
+msgstr ""
+"Uncomplicated Firewall: enkel å sette opp, og det vanlige valget på Ubuntu, "
+"Debian og Arch. Når den er slått på, avviser den tilkoblinger fra andre "
+"datamaskiner med mindre en regel slipper dem inn. Grafisk program: Gufw."
 
-#: src/plugins/firewall/gaudit-firewall.c:531
-msgid "The usual firewall on Fedora and openSUSE. It sorts networks into zones, such as home and public, each letting in its own services. More to take in than ufw. Graphical program: firewall-config."
-msgstr "Den vanlige brannmuren på Fedora og openSUSE. Den deler nett inn i soner, som hjemme og offentlig, som hver slipper inn sine egne tjenester. Mer å sette seg inn i enn ufw. Grafisk program: firewall-config."
+#: src/plugins/firewall/gaudit-firewall.c:535
+msgid ""
+"The usual firewall on Fedora and openSUSE. It sorts networks into zones, "
+"such as home and public, each letting in its own services. More to take in "
+"than ufw. Graphical program: firewall-config."
+msgstr ""
+"Den vanlige brannmuren på Fedora og openSUSE. Den deler nett inn i soner, "
+"som hjemme og offentlig, som hver slipper inn sine egne tjenester. Mer å "
+"sette seg inn i enn ufw. Grafisk program: firewall-config."
 
-#: src/plugins/firewall/gaudit-firewall.c:578
-msgid "No firewall was found, so nothing decides which connections from other computers may reach this one. Choose one, and a graphical program for it if you want one."
-msgstr "Ingen brannmur ble funnet, så ingenting bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå denne. Velg en, og et grafisk program for den om du vil ha et."
+#: src/plugins/firewall/gaudit-firewall.c:597
+msgid "A firewall is installed, but switched off, so nothing decides which connections from other computers may reach this one. The steps below are what is left."
+msgstr "En brannmur er installert, men slått av, så ingenting bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå denne. Stegene under er det som gjenstår."
+
+#: src/plugins/firewall/gaudit-firewall.c:600
+msgid ""
+"No firewall was found, so nothing decides which connections from other "
+"computers may reach this one. Choose one, and a graphical program for it if "
+"you want one."
+msgstr ""
+"Ingen brannmur ble funnet, så ingenting bestemmer hvilke tilkoblinger fra "
+"andre datamaskiner som kan nå denne. Velg en, og et grafisk program for den "
+"om du vil ha et."
 
 #: src/plugins/firewall/rules/report.scm:83
 msgid "nftables, set up by hand"
@@ -577,8 +632,14 @@ msgid "Services to Let In"
 msgstr "Tjenester å slippe inn"
 
 #: src/plugins/firewall/rules/report.scm:291
-msgid "Installed and switched on here, and used from other computers on the local network. ufw turns them away unless a rule lets them in; each page lets one in from the local network only."
-msgstr "Installert og slått på her, og brukt fra andre datamaskiner på lokalnettet. ufw avviser dem med mindre en regel slipper dem inn; hver side slipper én inn, bare fra lokalnettet."
+msgid ""
+"Installed and switched on here, and used from other computers on the local "
+"network. ufw turns them away unless a rule lets them in; each page lets one "
+"in from the local network only."
+msgstr ""
+"Installert og slått på her, og brukt fra andre datamaskiner på lokalnettet. "
+"ufw avviser dem med mindre en regel slipper dem inn; hver side slipper én "
+"inn, bare fra lokalnettet."
 
 #: src/plugins/firewall/rules/report.scm:295
 msgid "Can be let in from the local network"

@@ -17,6 +17,13 @@ void gaudit_status_page_top(AdwStatusPage *status);
 
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag);
 
+/* A button that starts the program's own job at once (Scan Now, Back Up
+ * Now; John, 2026-11-29), for when no graphical program does it: it runs
+ * the orchestrator with args (NULL-terminated, copied), which answers with
+ * a line holding (result "started"|"none"|"failed"), and says how it went
+ * in a toast; started says what comes next. */
+GtkWidget *gaudit_run_now_button_new(const char *label, const char *const *args, const char *started);
+
 /* A section's title, a level above a group's (Parameters, Report). */
 GtkWidget *gaudit_section_title_new(const char *text);
 
@@ -98,6 +105,13 @@ typedef struct {
     const GauditFixStep *steps;
     const char *const *step_titles;
     gsize n_steps;
+    /* After the steps: what is left to do in the program itself, plain
+     * text (e.g. "Set up a scan in ClamUI"), and a button that opens a
+     * page of the program's own (e.g. its own scan), each may be NULL. */
+    const char *then;
+    const char *open_label;
+    AdwNavigationPage *(*open)(gpointer data);
+    gpointer open_data;
 } GauditSetupOption;
 
 /* A product, with the graphical programs there are for it, the last

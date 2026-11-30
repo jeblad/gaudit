@@ -47,6 +47,7 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     /* No firewall: Set Up on its page (John, 2026-11-29; the services to let
      * in are rows of its report, each with its page). */
     .setup = gaudit_firewall_setup,
+    .setup_fixes = gaudit_firewall_setup_fixes,
     .run_waiting = N_("Reading the firewall rules needs the administrator password."),
     .run_running = N_("Checking the firewall…"),
 };

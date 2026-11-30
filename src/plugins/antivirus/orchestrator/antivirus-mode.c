@@ -23,6 +23,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <pwd.h>
 #include <signal.h>
 #include <string.h>
@@ -31,6 +32,74 @@
 #include <time.h>
 #include <unistd.h>
 
+#define CRONTAB_MAX (64 * 1024)
+#define CRONTAB_TIMEOUT_MS 5000
+
+static char crontab_text[CRONTAB_MAX + 1];
+static int crontab_state = -1;  /* -1 not read, 0 none (or crontab said no), 1 read */
+
+void gaudit_antivirus_read_crontab(const char *home)
+{
+    if (home == NULL || home[0] != '/' || access("/usr/bin/crontab", X_OK) != 0)
+        return;
+    int fd[2];
+    if (pipe2(fd, O_CLOEXEC) != 0)
+        return;
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(fd[0]);
+        close(fd[1]);
+        return;
+    }
+    if (pid == 0) {
+        char env_home[1100];
+        snprintf(env_home, sizeof env_home, "HOME=%s", home);
+        char *const env[] = { env_home, (char *)"LC_ALL=C", NULL };
+        char *const argv[] = { (char *)"/usr/bin/crontab", (char *)"-l", NULL };
+        int null = open("/dev/null", O_RDWR | O_CLOEXEC);
+        if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || null < 0 || dup2(null, STDIN_FILENO) < 0
+            || dup2(fd[1], STDOUT_FILENO) < 0 || dup2(null, STDERR_FILENO) < 0 || chdir("/") != 0)
+            _exit(126);
+        execve(argv[0], argv, env);
+        _exit(127);
+    }
+    close(fd[1]);
+    size_t used = 0;
+    int too_much = 0;
+    struct pollfd p = { .fd = fd[0], .events = POLLIN };
+    for (;;) {
+        int r = poll(&p, 1, CRONTAB_TIMEOUT_MS);
+        if (r <= 0) {
+            too_much = 1;  /* timed out: nothing trusted */
+            break;
+        }
+        ssize_t n = read(fd[0], crontab_text + used, CRONTAB_MAX - used);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            break;
+        used += (size_t)n;
+        if (used >= CRONTAB_MAX) {
+            too_much = 1;
+            break;
+        }
+    }
+    close(fd[0]);
+    if (too_much)
+        kill(pid, SIGKILL);
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+        ;
+    crontab_text[used] = '\0';
+    if (too_much || !WIFEXITED(status))
+        return;
+    /* 0: its text; 1 with nothing written: no crontab ("no crontab for ..."). */
+    if (WEXITSTATUS(status) == 0)
+        crontab_state = 1;
+    else if (WEXITSTATUS(status) == 1 && used == 0)
+        crontab_state = 0;
+}
+
 int gaudit_antivirus_collect(const char *root, const char *home, const char *user, long long now,
                              const char *pretend, FILE *out)
 {
@@ -38,6 +107,13 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     gaudit_av_clamav c;
     if (gaudit_av_find(&w, &c) != 0)
         return 1;
+    /* The crontab's folder closed to the user: crontab -l, read before the
+     * orchestrator confined itself, says what the file would. */
+    if (c.crontab == 2 && root[0] == '\0' && crontab_state >= 0) {
+        c.crontab = crontab_state;
+        if (crontab_state == 1)
+            c.scans += gaudit_av_cron_scans(crontab_text);
+    }
     char buf[1024];
     if (gaudit_av_format_clamav(&c, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
@@ -71,8 +147,10 @@ static int user_systemctl(const char *systemctl, const char *home, unsigned uid,
         argv[n++] = (char *)systemctl;
         argv[n++] = (char *)"--user";
         argv[n++] = (char *)verb;
-        if (now)
+        if (now == 1)
             argv[n++] = (char *)"--now";
+        else if (now == 2)
+            argv[n++] = (char *)"--no-block";  /* started, not waited for */
         if (unit != NULL)
             argv[n++] = (char *)unit;
         argv[n] = NULL;
@@ -113,6 +191,18 @@ int gaudit_antivirus_mode(int argc, char *argv[])
     struct passwd *pw = getpwuid(getuid());
     if (pw == NULL || pw->pw_dir == NULL || pw->pw_dir[0] != '/')
         return 2;
+    /* Scan Now (John, 2026-11-29): the program's own scan started at once,
+     * only while it is the program's own; its result comes in its log. */
+    if (argc == 3 && strcmp(argv[2], "scan-now") == 0) {
+        char dir[1100], profile[16], method[16];
+        snprintf(dir, sizeof dir, "%s/.config/systemd/user", pw->pw_dir);
+        int own = gaudit_av_scan_own(dir, profile, sizeof profile, method, sizeof method);
+        const char *result = own != 1 && own != 2 ? "none"
+            : user_systemctl("/usr/bin/systemctl", pw->pw_dir, (unsigned)getuid(), "start", 2,
+                             GAUDIT_AV_SCAN_SERVICE) == 0 ? "started" : "failed";
+        printf("(av-scan-now (result \"%s\"))\n", result);
+        return fflush(stdout) == 0 ? 0 : 1;
+    }
     if (argc == 4 && strcmp(argv[2], "scan") == 0 && strcmp(argv[3], "off") == 0)
         return gaudit_antivirus_scan_user(pw->pw_dir, (unsigned)getuid(), -1, -1, "/usr/bin/systemctl", stdout);
     if (argc == 5 && strcmp(argv[2], "scan") == 0) {

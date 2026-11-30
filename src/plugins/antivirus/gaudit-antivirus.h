@@ -11,7 +11,11 @@ G_BEGIN_DECLS
 
 gboolean gaudit_antivirus_line(const char *line, gboolean *last);
 AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *lines, guint item);
-/* The Set Up section when no antivirus program is installed; NULL otherwise. */
+/* The Set Up section until ClamAV is set up and works; NULL then. */
 GtkWidget *gaudit_antivirus_setup(GPtrArray *lines);
+/* The fixes Set Up does while it shows. */
+extern const char *const gaudit_antivirus_setup_fixes[];
+/* Scan Now, under the shield, when the program's own scan is set up. */
+GtkWidget *gaudit_antivirus_actions(GPtrArray *lines);
 
 G_END_DECLS

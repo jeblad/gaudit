@@ -250,9 +250,17 @@ static void on_report(GauditReport *report, gpointer user_data)
             gtk_box_append(GTK_BOX(section), setup);
             g_object_set_data_full(G_OBJECT(job->status), "gaudit-setup", g_object_ref_sink(section),
                                    g_object_unref);
+            g_object_set_data(G_OBJECT(job->status), "gaudit-setup-fixes", (gpointer)job->task->setup_fixes);
         } else {
             g_object_set_data(G_OBJECT(job->status), "gaudit-setup", NULL);
+            g_object_set_data(G_OBJECT(job->status), "gaudit-setup-fixes", NULL);
         }
+        GtkWidget *actions = job->task->actions != NULL ? job->task->actions(rj->lines) : NULL;
+        if (actions != NULL)
+            g_object_set_data_full(G_OBJECT(job->status), "gaudit-actions", g_object_ref_sink(actions),
+                                   g_object_unref);
+        else
+            g_object_set_data(G_OBJECT(job->status), "gaudit-actions", NULL);
         FixData *d = g_new0(FixData, 1);
         d->task = job->task;
         d->lines = g_ptr_array_ref(rj->lines);

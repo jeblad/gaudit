@@ -64,6 +64,24 @@ static void setup_free(gpointer p)
 
 static GtkWidget *wrapped_label(const char *text);
 
+/* A page of the program's own, from a Set Up step (its own scan, its own
+ * backup), pushed on top of the plugin's page. */
+static void on_setup_open(GtkButton *button, gpointer user_data)
+{
+    (void)user_data;
+    AdwNavigationPage *(*open)(gpointer) = g_object_get_data(G_OBJECT(button), "gaudit-open");
+    GtkWidget *nav = gtk_widget_get_ancestor(GTK_WIDGET(button), ADW_TYPE_NAVIGATION_VIEW);
+    AdwNavigationPage *page = open != NULL ? open(g_object_get_data(G_OBJECT(button), "gaudit-open-data")) : NULL;
+    if (page != NULL && nav != NULL)
+        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+}
+
+/* How many steps an option shows: its own, and one for what is left. */
+static gsize option_steps(const GauditSetupOption *o)
+{
+    return o == NULL ? 0 : o->n_steps + (o->then != NULL || (o->open != NULL && o->open_label != NULL) ? 1 : 0);
+}
+
 /* An option's steps into box, numbered from first of total. */
 static void setup_steps(GtkWidget *box, const GauditSetupOption *o, gsize first, gsize total)
 {
@@ -89,7 +107,26 @@ static void setup_steps(GtkWidget *box, const GauditSetupOption *o, gsize first,
         }
         gtk_box_append(GTK_BOX(box), step);
     }
-    gtk_widget_set_visible(box, o != NULL && o->n_steps > 0);
+    /* What is left: a step in the program itself, or a page of our own. */
+    gboolean more = o != NULL && (o->then != NULL || (o->open != NULL && o->open_label != NULL));
+    if (more) {
+        GtkWidget *step = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+        g_autofree char *heading = g_strdup_printf(_("Step %u of %u: %s"), (unsigned)(first + o->n_steps + 1),
+                                                   (unsigned)total, o->then != NULL ? o->then : o->open_label);
+        GtkWidget *h = wrapped_label(heading);
+        gtk_widget_add_css_class(h, "heading");
+        gtk_box_append(GTK_BOX(step), h);
+        if (o->open != NULL && o->open_label != NULL) {
+            GtkWidget *button = gaudit_action_button_new(o->open_label, TRUE, FALSE);
+            gtk_widget_set_halign(button, GTK_ALIGN_START);
+            g_object_set_data(G_OBJECT(button), "gaudit-open", (gpointer)o->open);
+            g_object_set_data(G_OBJECT(button), "gaudit-open-data", o->open_data);
+            g_signal_connect(button, "clicked", G_CALLBACK(on_setup_open), NULL);
+            gtk_box_append(GTK_BOX(step), button);
+        }
+        gtk_box_append(GTK_BOX(box), step);
+    }
+    gtk_widget_set_visible(box, o != NULL && (o->n_steps > 0 || more));
 }
 
 /* What is chosen now: texts and steps. */
@@ -99,7 +136,7 @@ static void setup_show(Setup *s)
         return;
     const GauditSetupChoice *c = &s->choices[s->product];
     const GauditSetupOption *f = s->frontend < c->n_frontends ? &c->frontends[s->frontend] : NULL;
-    gsize total = c->product.n_steps + (f != NULL ? f->n_steps : 0);
+    gsize total = option_steps(&c->product) + option_steps(f);
     gtk_label_set_text(GTK_LABEL(s->about), c->product.about != NULL ? c->product.about : "");
     setup_steps(s->steps, &c->product, 0, total);
     if (s->front_group != NULL)
@@ -109,7 +146,7 @@ static void setup_show(Setup *s)
         gtk_widget_set_visible(s->front_about, f != NULL);
     }
     if (s->front_steps != NULL)
-        setup_steps(s->front_steps, f, c->product.n_steps, total);
+        setup_steps(s->front_steps, f, option_steps(&c->product), total);
 }
 
 static void on_setup_product(GObject *row, GParamSpec *pspec, gpointer user_data)
@@ -216,6 +253,73 @@ GtkWidget *gaudit_setup_new(const char *intro, const GauditSetupChoice *choices,
     g_signal_connect(row, "notify::selected", G_CALLBACK(on_setup_product), s);
     g_signal_connect(front_row, "notify::selected", G_CALLBACK(on_setup_frontend), s);
     return box;
+}
+
+static void show_toast(GtkWidget *widget, const char *text);
+
+typedef struct {
+    GtkWidget *button;  /* weak */
+    char *started;
+    char result[16];
+} RunNow;
+
+static void run_now_free(RunNow *r)
+{
+    if (r->button != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(r->button), (gpointer *)&r->button);
+    g_free(r->started);
+    g_free(r);
+}
+
+static gboolean on_run_now_line(const char *line, gpointer data)
+{
+    RunNow *r = data;
+    const char *k = strstr(line, "(result \"");
+    if (k != NULL) {
+        k += strlen("(result \"");
+        size_t n = strcspn(k, "\"");
+        if (n < sizeof r->result) {
+            memcpy(r->result, k, n);
+            r->result[n] = '\0';
+        }
+    }
+    return TRUE;
+}
+
+static void on_run_now_done(gboolean broken, gpointer data)
+{
+    RunNow *r = data;
+    if (r->button != NULL) {
+        gtk_widget_set_sensitive(r->button, TRUE);
+        const char *text = !broken && strcmp(r->result, "started") == 0 ? r->started
+                         : !broken && strcmp(r->result, "none") == 0
+                             ? _("The program's own job is not set up, so nothing was started")
+                             : _("It could not be started");
+        show_toast(r->button, text);
+    }
+    run_now_free(r);
+}
+
+static void on_run_now(GtkButton *button, gpointer user_data)
+{
+    (void)user_data;
+    const char *const *args = g_object_get_data(G_OBJECT(button), "gaudit-args");
+    RunNow *r = g_new0(RunNow, 1);
+    r->button = GTK_WIDGET(button);
+    g_object_add_weak_pointer(G_OBJECT(button), (gpointer *)&r->button);
+    r->started = g_strdup(g_object_get_data(G_OBJECT(button), "gaudit-started"));
+    gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
+    gaudit_orchestrator_start(args, 60, FALSE, on_run_now_line, on_run_now_done, r);
+}
+
+GtkWidget *gaudit_run_now_button_new(const char *label, const char *const *args, const char *started)
+{
+    GtkWidget *button = gaudit_action_button_new(label, FALSE, FALSE);
+    gtk_widget_set_halign(button, GTK_ALIGN_CENTER);
+    g_object_set_data_full(G_OBJECT(button), "gaudit-args", g_strdupv((char **)args), (GDestroyNotify)g_strfreev);
+    g_object_set_data_full(G_OBJECT(button), "gaudit-started", g_strdup(started), g_free);
+    g_signal_connect(button, "clicked", G_CALLBACK(on_run_now), NULL);
+    return button;
 }
 
 GtkWidget *gaudit_section_title_new(const char *text)

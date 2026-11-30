@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 09:11+0100\n"
+"POT-Creation-Date: 2026-11-30 15:59+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -499,7 +499,7 @@ msgstr ""
 "Kommandoen viser alle filene siste skanning fant. Når du har tatt deg av "
 "dem, viser neste skanning om de er borte."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:614
+#: src/plugins/antivirus/gaudit-antivirus.c:637
 msgid ""
 "clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
 "switched on by its package, now and at every start."
@@ -507,15 +507,19 @@ msgstr ""
 "clamav: skanneren; clamav-freshclam: det som henter nye virussignaturer, "
 "slått på av pakken, nå og ved hver start."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:621
+#: src/plugins/antivirus/gaudit-antivirus.c:644
 msgid "Install ClamAV"
 msgstr "Installer ClamAV"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:627
+#: src/plugins/antivirus/gaudit-antivirus.c:652
+msgid "Keep the signatures up to date"
+msgstr "Hold signaturene oppdatert"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:663
 msgid "Install ClamUI"
 msgstr "Installer ClamUI"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:630
+#: src/plugins/antivirus/gaudit-antivirus.c:668
 msgid ""
 "Scans files and folders, and sets up scheduled scans, as a Flatpak from "
 "Flathub, which keeps it up to date. It is being written anew, and is "
@@ -525,28 +529,49 @@ msgstr ""
 "fra Flathub, som holder det oppdatert. Det skrives på nytt, og utvikles "
 "aktivt."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:637
+#: src/plugins/antivirus/gaudit-antivirus.c:672
+msgid "Set up a scheduled scan in ClamUI"
+msgstr "Sett opp en planlagt skanning i ClamUI"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:678
 msgid "Install ClamTk"
 msgstr "Installer ClamTk"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:640
-msgid "Scans files and folders, and sets up a scan at a time each day, from the software sources, so the system keeps it up to date. It has not been maintained for years."
-msgstr "Skanner filer og mapper, og setter opp en skanning på et fast tidspunkt hver dag, fra programvarekildene, så systemet holder det oppdatert. Det har ikke vært vedlikeholdt på flere år."
+#: src/plugins/antivirus/gaudit-antivirus.c:687
+msgid ""
+"Scans files and folders, and sets up a scan at a time each day, from the "
+"software sources, so the system keeps it up to date. It has not been "
+"maintained for years."
+msgstr ""
+"Skanner filer og mapper, og setter opp en skanning på et fast tidspunkt hver "
+"dag, fra programvarekildene, så systemet holder det oppdatert. Det har ikke "
+"vært vedlikeholdt på flere år."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:645
+#: src/plugins/antivirus/gaudit-antivirus.c:691
+msgid "Set up a scheduled scan in ClamTk's Scheduler"
+msgstr "Sett opp en planlagt skanning i ClamTks planlegger"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:698
 msgid "No graphical program"
 msgstr "Uten grafisk program"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:646
+#: src/plugins/antivirus/gaudit-antivirus.c:699
 msgid ""
-"ClamAV is used with commands. The program can set up its own scan of your "
-"home folder on a schedule, offered in the report once ClamAV is installed."
+"ClamAV is used with commands. The program can scan your home folder itself, "
+"on a schedule, with nothing else installed."
 msgstr ""
-"ClamAV brukes med kommandoer. Programmet kan sette opp sin egen skanning av "
-"hjemmemappen din etter en plan, som rapporten tilbyr når ClamAV er "
-"installert."
+"ClamAV brukes med kommandoer. Programmet kan selv skanne hjemmemappen din "
+"etter en plan, uten at noe annet installeres."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:651
+#: src/plugins/antivirus/gaudit-antivirus.c:701
+msgid "Set Up the Program's Own Scan"
+msgstr "Sett opp programmets egen skanning"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:703
+msgid "Set up the program's own scan, from here once ClamAV is installed"
+msgstr "Sett opp programmets egen skanning, herfra når ClamAV er installert"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:707
 msgid ""
 "An open-source virus scanner that the distributions ship, so the system "
 "keeps it up to date. It finds known malware by its signatures, which "
@@ -560,13 +585,29 @@ msgstr ""
 "filer du sender videre. Den finner bare det den kjenner: ingenting er en "
 "garanti. Skanningen laster signaturene, omtrent 1 GB minne, mens den kjører."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:658
+#: src/plugins/antivirus/gaudit-antivirus.c:715
+msgid ""
+"ClamAV is installed, but not yet set up to work by itself. The steps below "
+"are what is left."
+msgstr ""
+"ClamAV er installert, men ennå ikke satt opp til å virke av seg selv. "
+"Stegene under er det som gjenstår."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:717
 msgid ""
 "No antivirus program was found. ClamAV can be set up here, and a graphical "
 "program for it, if you want one."
 msgstr ""
 "Ingen antivirusprogram ble funnet. ClamAV kan settes opp her, og et grafisk "
 "program for det, om du vil ha et."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:733
+msgid "Scan Now"
+msgstr "Skann nå"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:734
+msgid "The scan has started. It goes on by itself; check again later to see what it found."
+msgstr "Skanningen har startet. Den fortsetter av seg selv; sjekk igjen senere for å se hva den fant."
 
 #: src/plugins/antivirus/rules/report.scm:87
 msgid "The program scans your home folder every day"

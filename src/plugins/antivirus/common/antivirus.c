@@ -67,6 +67,13 @@ static int scans(const char *text)
             || strstr(text, "ClamUI") != NULL);
 }
 
+static unsigned cron_scans(const char *text);
+
+unsigned gaudit_av_cron_scans(const char *text)
+{
+    return cron_scans(text);
+}
+
 /* Lines of a cron file that scan, comments left out. */
 static unsigned cron_scans(const char *text)
 {

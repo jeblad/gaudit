@@ -18,7 +18,8 @@ gboolean gaudit_firewall_line(const char *line, gboolean *last);
  * "choose" (item: the end line) for choosing a firewall. */
 AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
-/* The Set Up section when there is no firewall; NULL otherwise. */
+/* The Set Up section until a firewall is switched on; NULL then. */
 GtkWidget *gaudit_firewall_setup(GPtrArray *lines);
+extern const char *const gaudit_firewall_setup_fixes[];
 
 G_END_DECLS

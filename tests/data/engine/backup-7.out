@@ -1,0 +1,6 @@
+(report (verdict unknown) (title (msg "The backups could not be read")) (description (msg "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))
+(section (title (msg "Backups")) (description (msg "Each backup set up now, where it goes, and when it was last made.")))
+(row (verdict unknown) (title (msg "Backups made with {tool} cannot be read yet" (tool "Vorta"))) (subtitle (msg "The program sees that it is installed, but not yet what it has set up, so whether your files are backed up is not known")))
+(section (title (msg "Programs for Backups")) (description (msg "The programs that set backups up and run them.")) (summary (msgn "{n} program for backups is installed" "{n} programs for backups are installed" 1 (n 1))))
+(row (verdict ok) (title (msg "{tool} is installed" (tool "Vorta"))) (subtitle (msg "From your software sources")))
+(note (msg "Only backups set up with Pika Backup, Déjà Dup or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then."))

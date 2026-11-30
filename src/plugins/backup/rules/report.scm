@@ -65,6 +65,11 @@
 
 (define (fix id n) (list 'fix id (list 'item n)))
 
+(define (keep pred lst)
+  (cond ((null? lst) '())
+        ((pred (car lst)) (cons (car lst) (keep pred (cdr lst))))
+        (else (keep pred (cdr lst)))))
+
 (define (tool-name id)
   (cond ((equal? id "pika") "Pika Backup")
         ((equal? id "dejadup") "Déjà Dup")
@@ -195,12 +200,29 @@
          (best (newest sets))
          (n-end (if end (car end) 0))
          (none (null? sets))
+         ;; Programs whose backups the program cannot read yet (John,
+         ;; 2026-11-30): with nothing else found, not known, never "none".
+         (unread (keep (lambda (e) (member (field (cdr e) 'id) '("vorta" "backintime"))) tools))
+         (unknown-none (and none (pair? unread)))
+         ;; The program's own backup switched on with Borg gone, and beside
+         ;; another program's (John, 2026-11-30).
+         (own-on (and own-e (= own-state 1)))
+         (own-no-borg (and own-on (= (field (cdr own-e) 'borg) 0)))
+         ;; Another program's backup that runs by itself: an extra one taken
+         ;; by hand, for safety, is fine (John, 2026-11-30); two running on
+         ;; their own is what is doubtful.
+         (others (keep (lambda (e) (and (not (own? (cdr e))) (scheduled? (cdr e)))) sets))
          (any-current (and best #t))
          (n-same (count same-disk? sets))
          (n-failed (count failed? sets))
          (n-overdue (count (lambda (s) (and (overdue? s) (not (same-disk? s)) (not (failed? s)))) sets))
-         (verdict (if (or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0)) 'warning 'ok))
-         (title (cond (none (msg (G_ "No backup found")))
+         (verdict (cond (unknown-none 'unknown)
+                        ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0) own-no-borg)
+                         'warning)
+                        (else 'ok)))
+         (title (cond (unknown-none (msg (G_ "The backups could not be read")))
+                      (none (msg (G_ "No backup found")))
+                      (own-no-borg (msg (G_ "The program's own backup cannot run")))
                       ((> n-same 0) (msg (G_ "A backup is on the same disk as your files")))
                       ((> n-failed 0) (msg (G_ "A backup's last run failed")))
                       ((not any-current) (msg (G_ "No backup is up to date")))
@@ -220,10 +242,27 @@
                                    (msg (G_ "Your files are backed up · by {tool}, {when}")
                                         (list 'tool (tool-name (field best 'tool)))
                                         (list 'when (ago (field best 'last-days)))))))))
-     (if none
-         (list (row 'warning (msg (G_ "No backup found"))
-                    (msg (G_ "Nothing the program knows of copies your files elsewhere"))
-                    (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end))))
+     (cond (unknown-none
+            (map (lambda (e)
+                   (row 'unknown (msg (G_ "Backups made with {tool} cannot be read yet")
+                                      (list 'tool (tool-name (field (cdr e) 'id))))
+                        (msg (G_ "The program sees that it is installed, but not yet what it has set up, so whether your files are backed up is not known"))))
+                 unread))
+           (none
+            (list (row 'warning (msg (G_ "No backup found"))
+                       (msg (G_ "Nothing the program knows of copies your files elsewhere"))
+                       (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end)))))
+           (else '()))
+     (if own-no-borg
+         (list (row 'warning (msg (G_ "The program's own backup cannot run"))
+                    (msg (G_ "Borg is not installed, but its schedule is still there"))
+                    (list 'fix 'own (list 'item (car own-e)))))
+         '())
+     (if (and own-on (pair? others))
+         (list (row 'advice (msg (G_ "Two programs back up your files by themselves"))
+                    (msg (G_ "The program's own backup, and {tool}'s, both on a schedule: one is enough, and the program's own can be switched off. An extra backup taken by hand is fine")
+                         (list 'tool (tool-name (field (cdr (car others)) 'tool))))
+                    (list 'fix 'own (list 'item (car own-e)))))
          '())
      ;; None up to date, and nothing more particular says why.
      (if (and (not none) (not any-current) (= n-same 0) (= n-failed 0) (= n-overdue 0))

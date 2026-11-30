@@ -1,0 +1,6 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-tool (id "vorta") (how "native"))
+  (bk-own (state 0) (repo "") (every "") (keep "") (borg 1) (keyring 1))
+  (bk-end (sets 0) (more 0))))

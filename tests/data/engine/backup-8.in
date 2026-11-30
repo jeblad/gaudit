@@ -1,0 +1,8 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "gaudit") (app "gaudit") (engine "borg") (where "/media/u/disk/gaudit-borg") (drive "") (disk 0) (scheduled 1) (every "daily") (every-days 0) (battery 0) (encrypted 1) (last 1) (last-days 1) (outcome "completed"))
+  (bk-set (tool "pika") (app "flatpak") (engine "borg") (where "/media/u/backup/pika") (drive "") (disk 0) (scheduled 1) (every "daily") (every-days 0) (battery 0) (encrypted 1) (last 1) (last-days 0) (outcome "completed"))
+  (bk-tool (id "pika") (how "flatpak"))
+  (bk-own (state 1) (repo "/media/u/disk/gaudit-borg") (every "daily") (keep "normal") (borg 0) (keyring 1))
+  (bk-end (sets 2) (more 0))))

@@ -493,7 +493,9 @@ static GtkWidget *mono_label(void)
 static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
 {
     const char *title = P_("Back Up Your Home Folder");
-    if (!o->borg || !o->keyring) {
+    /* Borg first, unless its schedule is there already: then the page as it
+     * is, so it can be switched off (John, 2026-11-30: Borg removed). */
+    if ((!o->borg || !o->keyring) && o->state != 1 && o->state != 2) {
         const gaudit_apt_op *op = gaudit_apt_op_find("install-borgbackup");
         static char shown[256];
         static char *run[] = { "session", "run", "install-borgbackup", NULL };
@@ -776,7 +778,8 @@ const char *const gaudit_backup_setup_fixes[] = { "none", "program", NULL };
 
 GtkWidget *gaudit_backup_setup(GPtrArray *lines)
 {
-    gboolean ended = FALSE, current = FALSE, pika = FALSE, vorta = FALSE, dejadup = FALSE;
+    gboolean ended = FALSE, current = FALSE, pika = FALSE, vorta = FALSE, dejadup = FALSE, backintime = FALSE;
+    gboolean any_set = FALSE;
     gboolean set_borg = FALSE, set_restic = FALSE, set_duplicity = FALSE;
     gaudit_bk_own_line own = { 0 };
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
@@ -784,6 +787,7 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
         gaudit_bk_set st;
         gaudit_bk_tool t;
         if (gaudit_bk_parse_set(line, &st) == 0) {
+            any_set = TRUE;
             current |= bk_current(&st);
             set_borg |= strcmp(st.engine, "borg") == 0;
             set_restic |= strcmp(st.engine, "restic") == 0;
@@ -792,13 +796,17 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
             pika |= strcmp(t.id, "pika") == 0;
             vorta |= strcmp(t.id, "vorta") == 0;
             dejadup |= strcmp(t.id, "dejadup") == 0;
+            backintime |= strcmp(t.id, "backintime") == 0;
         } else if (gaudit_bk_parse_own(line, &own) == 0) {
             /* kept */
         } else if (gaudit_bk_parse_end(line, NULL, NULL) == 0) {
             ended = TRUE;
         }
     }
-    if (!ended || current)
+    /* Vorta's and Back In Time's backups are not read yet (John,
+     * 2026-11-30): with one of them there and nothing else found, whether a
+     * backup is missing is not known, so nothing is offered. */
+    if (!ended || current || (!any_set && (vorta || backintime)))
         return NULL;
     const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
     gboolean debian = pkg != NULL && g_strcmp0(pkg->name, "debian") == 0;

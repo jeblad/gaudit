@@ -10,6 +10,7 @@
 #include "dconf-read.h"
 #include "json-read.h"
 #include "probe-quote.h"
+#include "vorta-lines.h"
 
 #include <fcntl.h>
 #include <glob.h>
@@ -672,7 +673,7 @@ static int one_of(const char *s, const char *const *words)
     return 0;
 }
 
-static const char *const tools_ok[] = { "pika", "dejadup", "gaudit", NULL };
+static const char *const tools_ok[] = { "pika", "dejadup", "vorta", "gaudit", NULL };
 static const char *const apps_ok[] = { "flatpak", "package", "gaudit", NULL };
 static const char *const front_apps_ok[] = { "flatpak", "package", NULL };
 static const char *const engines_ok[] = { "borg", "duplicity", "restic", "", NULL };
@@ -860,4 +861,61 @@ int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more)
     if (more != NULL)
         *more = (int)v[1];
     return 0;
+}
+
+/* --- Vorta's profiles (John, 2026-11-30) ---------------------------------------- */
+
+int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const char *home, long long now,
+                             gaudit_bk_set *s)
+{
+    memset(s, 0, sizeof *s);
+    snprintf(s->tool, sizeof s->tool, "vorta");
+    snprintf(s->app, sizeof s->app, "%s", strcmp(v->app, "flatpak") == 0 ? "flatpak" : "package");
+    snprintf(s->engine, sizeof s->engine, "borg");
+    s->disk = 2;
+    if (v->repo[0] == '/') {
+        if (show_path(home, v->repo, s->where, sizeof s->where) == 0) {
+            char real[1200];
+            snprintf(real, sizeof real, "%s%s", root, v->repo);
+            s->disk = gaudit_bk_same_disk(root, home, real);
+        }
+    } else {
+        /* ssh://user@host/path, or Borg's own user@host:path: shown without the user. */
+        if (show_uri(v->repo, s->where, sizeof s->where) != 0) {
+            const char *at = strchr(v->repo, '@');
+            const char *rest = at != NULL ? at + 1 : v->repo;
+            snprintf(s->where, sizeof s->where, "%s", plain(rest) ? rest : "");
+        }
+        s->disk = 0;  /* another computer */
+    }
+    s->encrypted = v->encryption[0] == '\0' ? 2 : strcmp(v->encryption, "none") == 0 ? 0 : 1;
+    /* Vorta's schedule: off, at an interval, or at a fixed time each day. */
+    s->scheduled = v->mode[0] == '\0' || strcmp(v->mode, "off") == 0 ? 0 : 1;
+    if (strcmp(v->mode, "fixed") == 0) {
+        snprintf(s->every, sizeof s->every, "daily");
+    } else if (strcmp(v->mode, "interval") == 0) {
+        unsigned n = v->count > 0 ? v->count : 1;
+        unsigned hours = strcmp(v->unit, "minutes") == 0 ? 1
+                       : strcmp(v->unit, "hours") == 0 ? n
+                       : strcmp(v->unit, "days") == 0 ? n * 24
+                       : strcmp(v->unit, "weeks") == 0 ? n * 24 * 7 : 0;
+        if (hours == 0)
+            s->every[0] = '\0';
+        else if (hours < 24)
+            snprintf(s->every, sizeof s->every, "hourly");
+        else if (hours == 24)
+            snprintf(s->every, sizeof s->every, "daily");
+        else if (hours == 24 * 7)
+            snprintf(s->every, sizeof s->every, "weekly");
+        else {
+            snprintf(s->every, sizeof s->every, "days");
+            s->every_days = (hours + 23) / 24 <= 1000 ? (hours + 23) / 24 : 1000;
+        }
+    }
+    s->battery = 2;  /* Vorta keeps no such setting */
+    s->last = v->last > 0;
+    s->last_days = v->last > 0 && now > v->last ? (unsigned)((now - v->last) / 86400) : 0;
+    snprintf(s->outcome, sizeof s->outcome, "%s",
+             v->rc < 0 ? "" : v->rc == 0 || v->rc == 1 ? "completed" : "failed");
+    return set_ok(s) ? 0 : -1;
 }

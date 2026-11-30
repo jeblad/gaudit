@@ -24,7 +24,8 @@ gboolean gaudit_backup_line(const char *line, gboolean *last)
 
 static const char *tool_name(const char *id)
 {
-    return strcmp(id, "pika") == 0 ? "Pika Backup" : strcmp(id, "dejadup") == 0 ? "Déjà Dup" : id;
+    return strcmp(id, "pika") == 0 ? "Pika Backup" : strcmp(id, "dejadup") == 0 ? "Déjà Dup"
+         : strcmp(id, "vorta") == 0 ? "Vorta" : strcmp(id, "backintime") == 0 ? "Back In Time" : id;
 }
 
 /* No program for backups, or no backup: the programs, never one chosen for

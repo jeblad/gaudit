@@ -45,6 +45,8 @@
 
 #include <stddef.h>
 
+#include "vorta-lines.h"
+
 #define GAUDIT_BK_SETS_MAX 16
 
 typedef struct {
@@ -85,6 +87,11 @@ int gaudit_bk_find(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max, 
  * mountinfo (a ZFS pool by name, a block device by the disk it is a
  * partition of, through device-mapper to what lies beneath). */
 int gaudit_bk_same_disk(const char *root, const char *home, const char *path);
+
+/* A Vorta profile, as the Vorta collector read it, as a backup like any
+ * other (John, 2026-11-30); -1 when it does not make a valid one. */
+int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const char *home, long long now,
+                             gaudit_bk_set *s);
 
 /* "2026-11-23T04:01:31.4+01:00", "...Z", "...+02" or no zone (local
  * time): seconds since 1970, or -1. */

@@ -313,6 +313,15 @@ target_include_directories(test_backup PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins
 target_link_libraries(test_backup PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME backup COMMAND test_backup)
 
+# The Vorta collector against a settings.db made in Vorta's shape.
+pkg_check_modules(TEST_SQLITE IMPORTED_TARGET sqlite3)
+if(TEST_SQLITE_FOUND AND TARGET gaudit-vorta-probe)
+  add_executable(test_vorta test_vorta.c)
+  target_include_directories(test_vorta PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
+  target_link_libraries(test_vorta PRIVATE gaudit_probe gaudit_backend gaudit_config PkgConfig::TEST_SQLITE)
+  add_test(NAME vorta COMMAND test_vorta $<TARGET_FILE:gaudit-vorta-probe>)
+endif()
+
 # Local or remote session, from logind's records on a tree of the test's own.
 add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-local-session.c)
 target_include_directories(test_local_session PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)

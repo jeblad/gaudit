@@ -25,6 +25,7 @@
 
 #include "backup.h"
 #include "bk-own.h"
+#include "collector.h"
 #include "probe-quote.h"
 #include "gaudit/backend.h"
 
@@ -60,6 +61,47 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         } else {
             more = 1;  /* not sent as it is: counted as not shown */
         }
+    /* Vorta's profiles, from its own database through the Vorta collector
+     * (John, 2026-11-30): backups like any other. When it cannot be read,
+     * none are sent, and the report says Vorta's backups are not known. */
+    int vorta = 0;
+    for (unsigned i = 0; i < nt; i++)
+        vorta |= strcmp(tools[i].id, "vorta") == 0;
+#ifdef GAUDIT_VORTA_PROBE_PATH
+    if (vorta && root[0] == '\0') {
+        static char text[64 * 1024];
+        if (gaudit_collector_run(GAUDIT_VORTA_PROBE_PATH, 10000, text, sizeof text) == GAUDIT_BACKEND_OK) {
+            static gaudit_bk_set got[GAUDIT_BK_VORTA_MAX];
+            unsigned ng = 0, ended = 0;
+            int bad = 0;
+            for (char *line = text, *next; line != NULL && *line != '\0' && !bad; line = next) {
+                next = strchr(line, '\n');
+                if (next != NULL)
+                    *next++ = '\0';
+                gaudit_bk_vorta v;
+                unsigned profiles;
+                if (!ended && gaudit_bk_parse_vorta(line, &v) == 0 && ng < GAUDIT_BK_VORTA_MAX) {
+                    if (gaudit_bk_set_from_vorta(&v, root, home, now, &got[ng]) == 0)
+                        ng++;
+                } else if (!ended && gaudit_bk_parse_vorta_end(line, &profiles) == 0) {
+                    ended = 1;
+                } else {
+                    bad = 1;
+                }
+            }
+            for (unsigned i = 0; ended && !bad && i < ng; i++)
+                if (sent >= GAUDIT_BK_SETS_MAX)
+                    more = 1;  /* at most as many as the end line may count */
+                else if (gaudit_bk_format_set(&got[i], buf, sizeof buf) == 0) {
+                    if (fputs(buf, out) < 0)
+                        return 1;
+                    sent++;
+                }
+        }
+    }
+#else
+    (void)vorta;
+#endif
     for (unsigned i = 0; i < nt; i++)
         if (gaudit_bk_format_tool(&tools[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;

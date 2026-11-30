@@ -202,6 +202,8 @@
          (none (null? sets))
          ;; Programs whose backups the program cannot read yet (John,
          ;; 2026-11-30): with nothing else found, not known, never "none".
+         ;; Back In Time's backups are not read yet; Vorta's are, through its
+         ;; collector, and count as unread only when that gave nothing.
          (unread (keep (lambda (e) (member (field (cdr e) 'id) '("vorta" "backintime"))) tools))
          (unknown-none (and none (pair? unread)))
          ;; The program's own backup switched on with Borg gone, and beside
@@ -305,7 +307,7 @@
                                   (msg (G_ "As a Flatpak"))
                                   (msg (G_ "From your software sources")))))
                        tools))))
-     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))
+     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))
 
 ;; The sets that run on battery, for their advice rows.
 (define (entries-of-battery sets)

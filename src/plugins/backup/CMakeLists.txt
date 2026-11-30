@@ -3,7 +3,7 @@
 #   common/        what is found and the collection's lines, plain C
 #   orchestrator/  the "backup" mode, as the user
 #   rules/         the report, in Guile (run by gaudit-engine)
-target_sources(gaudit_probe PRIVATE common/backup.c common/bk-own.c common/vorta-lines.c)
+target_sources(gaudit_probe PRIVATE common/backup.c common/bk-own.c common/vorta-lines.c common/extstore.c)
 target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c)

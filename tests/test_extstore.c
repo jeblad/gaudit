@@ -1,0 +1,198 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The secondary copy on external disks: the setup file, the rotation and
+ * the device unit's name (extstore.h). */
+#define _POSIX_C_SOURCE 200809L
+#include "extstore.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static int failures;
+
+#define CHECK(cond)                                                           \
+    do {                                                                      \
+        if (!(cond)) {                                                        \
+            fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__, #cond); \
+            failures++;                                                       \
+        }                                                                     \
+    } while (0)
+
+#define RECIPIENT "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
+
+static const char good[] =
+    "gaudit-extstore 1\n"
+    "period week\n"
+    "keep 0\n"
+    "recipient " RECIPIENT "\n"
+    "repo /srv/backup/gaudit-borg\n"
+    "folder /home/someone/Documents\n"
+    "folder /home/someone/Pictures\n"
+    "disk 9F32-795D EXTSTORE_1\n"
+    "disk 1A2B-3C4D EXTSTORE_2\n";
+
+static int parses(const char *text)
+{
+    gaudit_xs_config cfg;
+    unsigned bad;
+    return gaudit_xs_parse(text, strlen(text), &cfg, &bad) == 0;
+}
+
+/* The good text with one line replaced (1-based), or removed when with is NULL. */
+static char *with_line(unsigned no, const char *with)
+{
+    static char out[4096];
+    out[0] = '\0';
+    const char *p = good;
+    unsigned at = 1;
+    while (*p) {
+        const char *nl = strchr(p, '\n');
+        if (at == no) {
+            if (with) {
+                strcat(out, with);
+                strcat(out, "\n");
+            }
+        } else {
+            strncat(out, p, (size_t)(nl - p + 1));
+        }
+        p = nl + 1;
+        at++;
+    }
+    return out;
+}
+
+static void test_parse(void)
+{
+    CHECK(strlen(RECIPIENT) == GAUDIT_XS_RECIPIENT_LEN);
+    gaudit_xs_config cfg;
+    unsigned bad = 99;
+    CHECK(gaudit_xs_parse(good, strlen(good), &cfg, &bad) == 0);
+    CHECK(bad == 0);
+    CHECK(cfg.period == GAUDIT_XS_WEEK);
+    CHECK(cfg.keep == 0);
+    CHECK(strcmp(cfg.repo, "/srv/backup/gaudit-borg") == 0);
+    CHECK(cfg.n_folders == 2);
+    CHECK(cfg.n_disks == 2);
+    CHECK(strcmp(cfg.disks[0].uuid, "9F32-795D") == 0);
+    CHECK(strcmp(cfg.disks[1].name, "EXTSTORE_2") == 0);
+    CHECK(gaudit_xs_find(&cfg, "1A2B-3C4D") == 1);
+    CHECK(gaudit_xs_find(&cfg, "FFFF-FFFF") == -1);
+
+    /* Round trip: written as read. */
+    char buf[4096];
+    int n = gaudit_xs_format(&cfg, buf, sizeof buf);
+    CHECK(n == (int)strlen(good));
+    CHECK(n > 0 && memcmp(buf, good, (size_t)n) == 0);
+    CHECK(gaudit_xs_format(&cfg, buf, 40) == -1);
+
+    /* A name with a space inside, a day period, a limit on copies. */
+    CHECK(parses("gaudit-extstore 1\nperiod day\nkeep 3\nrecipient " RECIPIENT
+                 "\nrepo /r\ndisk ABCD-EF01 MY STICK\n"));
+
+    /* Refused, and which line. */
+    CHECK(gaudit_xs_parse(good, strlen(good) - 1, &cfg, &bad) == -1 && bad == 0);
+    CHECK(!parses(with_line(1, "gaudit-extstore 2")));
+    CHECK(!parses(with_line(1, NULL)));
+    CHECK(!parses(with_line(2, "period month")));
+    CHECK(!parses(with_line(3, "keep 01")));
+    CHECK(!parses(with_line(3, "keep 1001")));
+    CHECK(!parses(with_line(3, "keep -1")));
+    CHECK(!parses(with_line(4, "recipient age1short")));
+    CHECK(!parses(with_line(4, "recipient " "AGE1QL3Z7HJY54PW3HYWW5AYYFG7ZQGVC7W3J2ELW8ZMRJ2KG5SFN9AQMCAC8P")));
+    CHECK(!parses(with_line(5, "repo relative/path")));
+    CHECK(!parses(with_line(5, "repo /srv/../etc")));
+    CHECK(!parses(with_line(5, "repo /srv//backup")));
+    CHECK(!parses(with_line(5, "repo /srv/backup/")));
+    CHECK(!parses(with_line(6, "# a comment")));
+    CHECK(!parses(with_line(6, "")));
+    CHECK(!parses(with_line(6, "folder /home/someone/Pictures")));   /* twice */
+    CHECK(!parses(with_line(9, "disk 9F32-795D EXTSTORE_3")));       /* uuid twice */
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXTSTORE_1")));       /* name twice */
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXTSTORE_123")));     /* 12 characters */
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4D  LEADING")));
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXT\xc3\x85")));      /* not ASCII */
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4G EXTSTORE_2")));       /* not hex */
+    CHECK(!parses(with_line(9, "disk -1A2B EXTSTORE_2")));
+    CHECK(!parses(with_line(9, "disk 1A2B-3C4D")));
+    CHECK(!parses(with_line(9, "folder /home/someone/Music")));      /* after a disk */
+    CHECK(!parses("gaudit-extstore 1\nperiod day\nkeep 0\nrecipient " RECIPIENT "\nrepo /r\n"));
+
+    const char *eighth = with_line(5, "repo /r\nfolder /home/x");
+    CHECK(gaudit_xs_parse(eighth, strlen(eighth), &cfg, &bad) == 0);
+    const char *dup = with_line(9, "disk 9F32-795D OTHER");
+    CHECK(gaudit_xs_parse(dup, strlen(dup), &cfg, &bad) == -1 && bad == 9);
+}
+
+/* Days since the epoch for a local date, through mktime at noon. */
+static long day_of(int y, int m, int d)
+{
+    struct tm tm = { .tm_year = y - 1900, .tm_mon = m - 1, .tm_mday = d, .tm_hour = 12, .tm_isdst = -1 };
+    return gaudit_xs_local_day(mktime(&tm));
+}
+
+static void test_rotation(void)
+{
+    setenv("TZ", "Europe/Oslo", 1);
+    tzset();
+
+    CHECK(day_of(1970, 1, 1) == 0);
+    CHECK(day_of(1970, 1, 5) == 4);
+    /* A day begins at local midnight, not UTC's: 00:30 in Oslo is the
+     * day before in UTC. */
+    struct tm tm = { .tm_year = 2026 - 1900, .tm_mon = 10, .tm_mday = 30, .tm_min = 30, .tm_isdst = -1 };
+    CHECK(gaudit_xs_local_day(mktime(&tm)) == day_of(2026, 11, 30));
+
+    /* Weeks begin on Monday. */
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_WEEK, 4) == 0);     /* Mon 1970-01-05 */
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_WEEK, 10) == 0);    /* Sun 1970-01-11 */
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_WEEK, 11) == 1);
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_WEEK, 3) == -1);    /* Sun 1970-01-04 */
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_DAY, 20000) == 20000);
+
+    gaudit_xs_config cfg;
+    unsigned bad;
+    CHECK(gaudit_xs_parse(good, strlen(good), &cfg, &bad) == 0);
+
+    /* 2026 has a week 53: by week numbers the weeks of 2026-12-28 and
+     * 2027-01-04 are both odd, so one disk would get them both. Counted
+     * from the epoch they follow each other. */
+    long w53 = gaudit_xs_period_of(GAUDIT_XS_WEEK, day_of(2026, 12, 28));
+    long w1 = gaudit_xs_period_of(GAUDIT_XS_WEEK, day_of(2027, 1, 4));
+    CHECK(w1 == w53 + 1);
+    CHECK(gaudit_xs_owner(&cfg, w53) != gaudit_xs_owner(&cfg, w1));
+    /* The whole of a week belongs to one disk. */
+    CHECK(gaudit_xs_period_of(GAUDIT_XS_WEEK, day_of(2027, 1, 10)) == w1);
+
+    CHECK(gaudit_xs_owner(&cfg, 0) == 0);
+    CHECK(gaudit_xs_owner(&cfg, 1) == 1);
+    CHECK(gaudit_xs_owner(&cfg, 2) == 0);
+    CHECK(gaudit_xs_owner(&cfg, -1) == 1);
+    cfg.n_disks = 3;
+    CHECK(gaudit_xs_owner(&cfg, -1) == 2);
+    CHECK(gaudit_xs_owner(&cfg, 7) == 1);
+}
+
+static void test_device_unit(void)
+{
+    char buf[128];
+    int n = gaudit_xs_device_unit("9F32-795D", buf, sizeof buf);
+    CHECK(n > 0 && strcmp(buf, "dev-disk-by\\x2duuid-9F32\\x2d795D.device") == 0);
+    n = gaudit_xs_device_unit("d757941f-0dd3-46f6-9013-5c7c5eddbcb4", buf, sizeof buf);
+    CHECK(n > 0 && strcmp(buf, "dev-disk-by\\x2duuid-d757941f\\x2d0dd3\\x2d46f6\\x2d9013"
+                               "\\x2d5c7c5eddbcb4.device") == 0);
+    CHECK(gaudit_xs_device_unit("9F32-795D", buf, 20) == -1);
+    CHECK(gaudit_xs_device_unit("../x", buf, sizeof buf) == -1);
+}
+
+int main(void)
+{
+    test_parse();
+    test_rotation();
+    test_device_unit();
+    if (failures) {
+        fprintf(stderr, "%d failure(s)\n", failures);
+        return 1;
+    }
+    return 0;
+}

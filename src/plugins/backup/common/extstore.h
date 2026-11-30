@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* A secondary copy on external disks, in rotation (John, 2026-11-30; see
+ * AGENTS.md). The primary backup is the nightly one to an internal disk;
+ * this writes an extra copy to one of a few external disks or USB sticks,
+ * each period belonging to one of them in turn. This part is plain C, no
+ * GLib: the setup file, which disk owns a period, and the name of a disk's
+ * device unit. Writing the copy and the companion program come later.
+ *
+ * The setup file, ~/.config/gaudit/extstore.conf, is the program's own
+ * strict text format, one item per line, in this order:
+ *
+ *   gaudit-extstore 1
+ *   period day|week
+ *   keep N                 copies kept on each disk, 0 as many as fit
+ *   recipient age1...      the age public key the copies are encrypted to
+ *   repo /absolute/path    the Borg repository the copy is exported from
+ *   folder /absolute/path  zero or more: only these, else the whole archive
+ *   disk UUID NAME         one or more, in the order of the rotation
+ *
+ * Nothing else is accepted: not a comment, not a blank line, not a key
+ * twice, not a line out of order. It lies in the user's own area, so
+ * anything on the account can change it; the worst that does is send the
+ * copy to another disk of the user's, or to another key, which the page
+ * shows. */
+#pragma once
+
+#include <stddef.h>
+#include <time.h>
+
+#define GAUDIT_XS_DISKS_MAX 8
+#define GAUDIT_XS_FOLDERS_MAX 16
+#define GAUDIT_XS_UUID_MAX 36       /* a filesystem UUID, as udev gives it */
+#define GAUDIT_XS_NAME_MAX 11       /* a FAT or exFAT label */
+#define GAUDIT_XS_PATH_MAX 1024
+#define GAUDIT_XS_RECIPIENT_LEN 62  /* "age1" and 58 bech32 characters */
+#define GAUDIT_XS_KEEP_MAX 1000
+
+typedef enum {
+    GAUDIT_XS_DAY,
+    GAUDIT_XS_WEEK,
+} gaudit_xs_period_kind;
+
+typedef struct {
+    char uuid[GAUDIT_XS_UUID_MAX + 1];
+    char name[GAUDIT_XS_NAME_MAX + 1];
+} gaudit_xs_disk;
+
+typedef struct {
+    gaudit_xs_period_kind period;
+    unsigned keep;
+    char recipient[GAUDIT_XS_RECIPIENT_LEN + 1];
+    char repo[GAUDIT_XS_PATH_MAX];
+    size_t n_folders;
+    char folders[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
+    size_t n_disks;
+    gaudit_xs_disk disks[GAUDIT_XS_DISKS_MAX];
+} gaudit_xs_config;
+
+/* Each part checked on its own. */
+int gaudit_xs_uuid_ok(const char *s);
+int gaudit_xs_name_ok(const char *s);
+int gaudit_xs_recipient_ok(const char *s);
+int gaudit_xs_path_ok(const char *s);
+
+/* Read the setup file's text (len bytes, need not end in a NUL). Returns 0
+ * and fills cfg, or -1 with the 1-based line that was refused in *bad_line
+ * (0 when the text as a whole was: too long, not ended, no disk). */
+int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigned *bad_line);
+
+/* Write cfg in the same format. Returns the length, or -1 when it does not
+ * fit or cfg would not be read back (it is checked as parse checks it). */
+int gaudit_xs_format(const gaudit_xs_config *cfg, char *buf, size_t size);
+
+/* The local calendar date of t as days since 1970-01-01, so a day begins
+ * at local midnight. */
+long gaudit_xs_local_day(time_t t);
+
+/* The number of the period a local day falls in, counted from the epoch,
+ * never from week numbers (a year with week 53 would give one disk two
+ * periods in a row). Weeks begin on Monday: 1970-01-05 is day 4. */
+long gaudit_xs_period_of(gaudit_xs_period_kind kind, long day);
+
+/* Which disk (0-based) owns a period: each in turn. */
+size_t gaudit_xs_owner(const gaudit_xs_config *cfg, long period);
+
+/* The disk with this UUID, or -1. */
+int gaudit_xs_find(const gaudit_xs_config *cfg, const char *uuid);
+
+/* The device unit systemd makes for /dev/disk/by-uuid/<uuid>, escaped as
+ * systemd-escape --path does ("9F32-795D" gives
+ * "dev-disk-by\x2duuid-9F32\x2d795D.device"). Returns its length, or -1. */
+int gaudit_xs_device_unit(const char *uuid, char *buf, size_t size);

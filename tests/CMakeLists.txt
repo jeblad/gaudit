@@ -313,6 +313,11 @@ target_include_directories(test_backup PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins
 target_link_libraries(test_backup PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME backup COMMAND test_backup)
 
+add_executable(test_extstore test_extstore.c)
+target_include_directories(test_extstore PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
+target_link_libraries(test_extstore PRIVATE gaudit_probe gaudit_backend gaudit_config)
+add_test(NAME extstore COMMAND test_extstore)
+
 # The Vorta collector against a settings.db made in Vorta's shape.
 pkg_check_modules(TEST_SQLITE IMPORTED_TARGET sqlite3)
 if(TEST_SQLITE_FOUND AND TARGET gaudit-vorta-probe)

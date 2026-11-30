@@ -112,7 +112,7 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     if (c.crontab == 2 && root[0] == '\0' && crontab_state >= 0) {
         c.crontab = crontab_state;
         if (crontab_state == 1)
-            c.scans += gaudit_av_cron_scans(crontab_text);
+            c.scans += gaudit_av_cron_scans(crontab_text, &c.broken);
     }
     char buf[1024];
     if (gaudit_av_format_clamav(&c, buf, sizeof buf) != 0 || fputs(buf, out) < 0)

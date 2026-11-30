@@ -77,6 +77,12 @@ int main(void)
     /* ClamAV, its signatures ten days old, freshclam's service, a user timer
      * that scans, a cron line that scans and one commented out, ClamUI. */
     put("usr/bin/clamscan", "");
+    put("usr/bin/clamdscan", "");
+    char bin[2048];
+    snprintf(bin, sizeof bin, "%s/usr/bin/clamscan", base);
+    chmod(bin, 0755);
+    snprintf(bin, sizeof bin, "%s/usr/bin/clamdscan", base);
+    chmod(bin, 0755);
     put("var/lib/clamav/daily.cld", "x");
     char sig[2048];
     snprintf(sig, sizeof sig, "%s/var/lib/clamav/daily.cld", base);
@@ -91,7 +97,27 @@ int main(void)
     put("var/lib/flatpak/app/io.github.linx_systems.ClamUI/x", "");
     CHECK(gaudit_av_find(&w, &c) == 0);
     CHECK(c.installed && c.signatures && c.age_days == 10 && strcmp(c.updater, "service") == 0);
-    CHECK(c.scans == 2 && c.clamui && !c.clamtk && !c.onaccess);
+    CHECK(c.scans == 2 && c.broken == 0 && c.clamui && !c.clamtk && !c.onaccess);
+    /* A schedule left behind (John, 2026-11-30): ClamUI's timer after ClamUI
+     * went; and clamdscan gone, so its cron line cannot run either. */
+    put("home/.config/systemd/user/ui.service", "[Service]\nExecStart=/usr/bin/flatpak run io.github.linx_systems.ClamUI --scan\n");
+    put("home/.config/systemd/user/ui.timer", "[Timer]\nOnCalendar=weekly\n");
+    link_at("../ui.timer", "home/.config/systemd/user/timers.target.wants/ui.timer");
+    CHECK(gaudit_av_find(&w, &c) == 0 && c.scans == 3 && c.broken == 0);  /* ClamUI is there */
+    snprintf(bin, sizeof bin, "%s/var/lib/flatpak/app/io.github.linx_systems.ClamUI/x", base);
+    unlink(bin);
+    snprintf(bin, sizeof bin, "%s/var/lib/flatpak/app/io.github.linx_systems.ClamUI", base);
+    rmdir(bin);
+    snprintf(bin, sizeof bin, "%s/usr/bin/clamdscan", base);
+    unlink(bin);
+    CHECK(gaudit_av_find(&w, &c) == 0 && c.scans == 1 && c.broken == 2 && !c.clamui);
+    /* Back as it was for what follows. */
+    put("usr/bin/clamdscan", "");
+    chmod(bin, 0755);
+    put("var/lib/flatpak/app/io.github.linx_systems.ClamUI/x", "");
+    snprintf(bin, sizeof bin, "%s/home/.config/systemd/user/timers.target.wants/ui.timer", base);
+    unlink(bin);
+    CHECK(gaudit_av_find(&w, &c) == 0 && c.scans == 2 && c.broken == 0);
     /* The crontab folder there but closed: not readable. */
     put("var/spool/cron/crontabs/.keep", "");
     char spool[2048];
@@ -184,7 +210,11 @@ int main(void)
     /* The lines. */
     gaudit_av_clamav c2;
     CHECK(gaudit_av_format_clamav(&c, buf, sizeof buf) == 0 && gaudit_av_parse_clamav(buf, &c2) == 0
-          && c2.age_days == 10 && strcmp(c2.updater, "service") == 0 && c2.scans == 2);
+          && c2.age_days == 10 && strcmp(c2.updater, "service") == 0 && c2.scans == 2 && c2.broken == 0);
+    c.broken = 4;
+    CHECK(gaudit_av_format_clamav(&c, buf, sizeof buf) == 0 && gaudit_av_parse_clamav(buf, &c2) == 0
+          && c2.broken == 4);
+    c.broken = 0;
     c.own = 1;
     snprintf(c.own_profile, sizeof c.own_profile, "weekly");
     c.infected = 3;

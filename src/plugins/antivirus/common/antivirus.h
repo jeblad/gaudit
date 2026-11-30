@@ -51,6 +51,9 @@ typedef struct {
     unsigned last_days, infected;
     char own_method[12];
     int daemon;
+    /* Scheduled scans whose program is no longer installed (John,
+     * 2026-11-30): left behind, they never run; not counted in scans. */
+    unsigned broken;
 } gaudit_av_clamav;
 
 typedef struct {
@@ -65,8 +68,10 @@ typedef struct {
 } gaudit_av_where;
 
 /* How many lines of a crontab's text scan (clamscan, clamdscan, ClamTk,
- * ClamUI), comments left out. */
-unsigned gaudit_av_cron_scans(const char *text);
+ * ClamUI) with a program still installed, comments left out; those whose
+ * programs are all gone are added to *broken (may be NULL). After
+ * gaudit_av_find, which says where the programs are looked for. */
+unsigned gaudit_av_cron_scans(const char *text, unsigned *broken);
 
 int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out);
 

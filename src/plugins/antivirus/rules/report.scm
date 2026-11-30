@@ -227,8 +227,16 @@
                                 (else #f))))
            (if installed
                '()
-               (list (row 'warning (msg (G_ "No antivirus program found"))
-                          (msg (G_ "ClamAV is not installed")) (fix 'choose n))))
+               (append
+                (list (row 'warning (msg (G_ "No antivirus program found"))
+                           (msg (G_ "ClamAV is not installed")) (fix 'choose n)))
+                ;; Its own scan left after ClamAV went (John, 2026-11-30): it fails
+                ;; each time it starts.
+                (if (= (field c 'own) 1)
+                    (list (row 'warning (msg (G_ "The program's own scan cannot run"))
+                               (msg (G_ "ClamAV is not installed, but its schedule is still there"))
+                               (fix 'own n)))
+                    '())))
            (if installed
                (append
                 (if (on? c 'onaccess)
@@ -236,12 +244,26 @@
                                (msg (G_ "clamonacc is switched on"))))
                     '())
                 (own-rows c n)
+                ;; Schedules left behind (John, 2026-11-30): what they start is gone.
+                (let ((broken (or (field c 'broken) 0)))
+                  (if (> broken 0)
+                      (list (row 'advice (msgn (N_ "{n} scheduled scan cannot run" "{n} scheduled scans cannot run")
+                                               broken (list 'n broken))
+                                 (msg (G_ "What it starts is no longer installed: left behind when a program was removed. Remove it in that program, or from your crontab or timers"))))
+                      '()))
                 (cond ((> (field c 'scans) 0)
-                       (list (row 'ok (msgn (N_ "{n} scheduled scan is set up" "{n} scheduled scans are set up")
-                                            (field c 'scans) (list 'n (field c 'scans)))
-                                  (if (= (field c 'own) 0)
-                                      (msg (G_ "Files are scanned on a schedule"))
-                                      (msg (G_ "Besides the program's own"))))))
+                       (append
+                        (list (row 'ok (msgn (N_ "{n} scheduled scan is set up" "{n} scheduled scans are set up")
+                                             (field c 'scans) (list 'n (field c 'scans)))
+                                   (if (= (field c 'own) 0)
+                                       (msg (G_ "Files are scanned on a schedule"))
+                                       (msg (G_ "Besides the program's own")))))
+                        ;; Two schedules scanning the same (John, 2026-11-30): one is enough.
+                        (if (= (field c 'own) 1)
+                            (list (row 'advice (msg (G_ "Two schedules scan your files"))
+                                       (msg (G_ "The program's own scan, and another program's: one is enough, and the program's own can be switched off"))
+                                       (fix 'own n)))
+                            '())))
                       ((not (= (field c 'own) 0)) '())
                       ((= (field c 'crontab) 2)
                        (list (row 'advice (msg (G_ "No scheduled scan found"))

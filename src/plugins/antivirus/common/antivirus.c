@@ -58,20 +58,58 @@ static char *read_text(const char *path)
     return t;
 }
 
-/* A command in text that scans: clamscan, clamdscan, ClamTk's or ClamUI's. */
+/* Where the programs a scan may start are looked for, and the scans that
+ * start one no longer installed (John, 2026-11-30): set by gaudit_av_find
+ * for the collection under way. */
+static const char *scan_root = "";
+static const char *scan_home = "";
+static unsigned scan_broken;
+
+static int present(const char *rel)
+{
+    char path[1200];
+    snprintf(path, sizeof path, "%s%s", scan_root, rel);
+    return access(path, X_OK) == 0;
+}
+
+static int clamui_present(void)
+{
+    char path[1200];
+    snprintf(path, sizeof path, "%s/var/lib/flatpak/app/io.github.linx_systems.ClamUI", scan_root);
+    if (access(path, F_OK) == 0)
+        return 1;
+    snprintf(path, sizeof path, "%s/.local/share/flatpak/app/io.github.linx_systems.ClamUI", scan_home);
+    return access(path, F_OK) == 0 || present("/usr/bin/clamui");
+}
+
+/* A command in text that scans: clamscan, clamdscan, ClamTk's or ClamUI's.
+ * 1 when one of the programs it names is installed; a scan whose programs
+ * are all gone is counted apart, in scan_broken, and gives 0. */
 static int scans(const char *text)
 {
-    return text != NULL
-        && (strstr(text, "clamscan") != NULL || strstr(text, "clamdscan") != NULL
-            || strstr(text, "clamtk") != NULL || strstr(text, "clamui") != NULL
-            || strstr(text, "ClamUI") != NULL);
+    if (text == NULL)
+        return 0;
+    int scan = strstr(text, "clamscan") != NULL, dscan = strstr(text, "clamdscan") != NULL;
+    int tk = strstr(text, "clamtk") != NULL;
+    int ui = strstr(text, "clamui") != NULL || strstr(text, "ClamUI") != NULL;
+    if (!scan && !dscan && !tk && !ui)
+        return 0;
+    if ((scan && present("/usr/bin/clamscan")) || (dscan && present("/usr/bin/clamdscan"))
+        || (tk && present("/usr/bin/clamtk")) || (ui && clamui_present()))
+        return 1;
+    scan_broken++;
+    return 0;
 }
 
 static unsigned cron_scans(const char *text);
 
-unsigned gaudit_av_cron_scans(const char *text)
+unsigned gaudit_av_cron_scans(const char *text, unsigned *broken)
 {
-    return cron_scans(text);
+    unsigned before = scan_broken;
+    unsigned n = cron_scans(text);
+    if (broken != NULL)
+        *broken += scan_broken - before;
+    return n;
 }
 
 /* Lines of a cron file that scan, comments left out. */
@@ -150,6 +188,9 @@ int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out)
         return -1;
     const char *root = w->root != NULL ? w->root : "";
     memset(out, 0, sizeof *out);
+    scan_root = root;
+    scan_home = w->home;
+    scan_broken = 0;
     char path[1200];
     snprintf(path, sizeof path, "%s/usr/bin/clamscan", root);
     /* Developer builds: --pretend-missing=clamav shows the page's Set Up. */
@@ -237,6 +278,7 @@ int gaudit_av_find(const gaudit_av_where *w, gaudit_av_clamav *out)
                 : wanted(sysdir, "clamav-daemon.service") || wanted(sysdir, "clamav-daemon.socket") ? 2
                                                                                                     : 1;
     out->last = gaudit_av_scan_last(w->home, w->now, &out->last_days, &out->infected);
+    out->broken = scan_broken;
     return 0;
 }
 
@@ -287,17 +329,17 @@ int gaudit_av_format_clamav(const gaudit_av_clamav *c, char *buf, size_t len)
     return done(snprintf(buf, len,
                          "(av-clamav (installed %d) (signatures %d) (age-days %u) (updater \"%s\") (onaccess %d)"
                          " (scans %u) (crontab %d) (clamtk %d) (clamui %d) (own %d) (own-profile \"%s\")"
-                         " (last %d) (last-days %u) (infected %u) (own-method \"%s\") (daemon %d))\n",
+                         " (last %d) (last-days %u) (infected %u) (own-method \"%s\") (daemon %d) (broken %u))\n",
                          c->installed, c->signatures, c->age_days, c->updater, c->onaccess, c->scans,
                          c->crontab, c->clamtk, c->clamui, c->own, c->own_profile, c->last, c->last_days,
-                         c->infected, c->own_method, c->daemon), len);
+                         c->infected, c->own_method, c->daemon, c->broken), len);
 }
 
 int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
 {
     char copy[MAX_LINE];
     gaudit_av_clamav c = { 0 };
-    long long v[13];
+    long long v[14];
     const gaudit_sexpr_field f[] = {
         { .key = "installed", .value = &v[0], .max = 1 },
         { .key = "signatures", .value = &v[1], .max = 1 },
@@ -315,6 +357,7 @@ int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
         { .key = "infected", .value = &v[11], .max = 1000000 },
         { .key = "own-method", .text = c.own_method, .text_len = sizeof c.own_method },
         { .key = "daemon", .value = &v[12], .max = 2 },
+        { .key = "broken", .value = &v[13], .max = 1000 },
     };
     if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "av-clamav", f, sizeof f / sizeof f[0]) != 0)
         return -1;
@@ -331,6 +374,7 @@ int gaudit_av_parse_clamav(const char *line, gaudit_av_clamav *out)
     c.last_days = (unsigned)v[10];
     c.infected = (unsigned)v[11];
     c.daemon = (int)v[12];
+    c.broken = (unsigned)v[13];
     if (!ok(&c))
         return -1;
     if (out != NULL)

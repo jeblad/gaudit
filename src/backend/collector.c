@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define MAX_FIELDS 16
+#define MAX_FIELDS 24  /* av-clamav has 17 */
 
 /* --- Parser --------------------------------------------------------------- */
 

@@ -44,7 +44,7 @@ for n in 1 2 3 4 5 6 7; do
         echo "flatpak-$n: report differs:" >&2; diff "$data/flatpak-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2 3 4 5 6 7; do
+for n in 1 2 3 4 5 6 7 8 9; do
     if ! "$engine" report core.antivirus < "$data/antivirus-$n.in" > out.$$ 2>/dev/null; then
         echo "antivirus-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/antivirus-$n.out"; then

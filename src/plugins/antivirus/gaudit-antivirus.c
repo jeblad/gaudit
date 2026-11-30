@@ -563,7 +563,8 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
         return scan_page(&c);
     if (strcmp(fix_id, "daemon") == 0 && c.installed && c.daemon != 2)
         return daemon_page(&c);
-    if (strcmp(fix_id, "own") == 0 && c.installed)
+    /* Also with ClamAV gone: its schedule left, to be switched off. */
+    if (strcmp(fix_id, "own") == 0 && (c.installed || c.own == 1))
         return own_page(&c);
     if (strcmp(fix_id, "found") == 0 && c.last == 1 && c.infected > 0)
         return found_page(&c);

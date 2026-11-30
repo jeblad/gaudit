@@ -630,6 +630,9 @@ static const check_def install_clamd_checks[] = {
 static const check_def install_clamav_checks[] = {
     { "install-clamav",    { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def ufw_unit_enable_checks[] = {
+    { "ufw-unit-enable",   { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
+};
 static const check_def install_ufw_checks[] = {
     { "install-ufw",       { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
@@ -760,6 +763,7 @@ static const struct {
     { "install-borgbackup", install_borg_checks, 1 },
     { "install-clamav", install_clamav_checks, 1 },
     { "install-ufw", install_ufw_checks, 1 },
+    { "ufw-unit-enable", ufw_unit_enable_checks, 1 },
     { "install-firewalld", install_firewalld_checks, 1 },
     { "install-vorta", install_vorta_checks, 1 },
     { "install-deja-dup", install_deja_dup_checks, 1 },

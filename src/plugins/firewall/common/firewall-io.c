@@ -65,10 +65,10 @@ static int done(int n, size_t len)
 int gaudit_fw_format_program(const gaudit_fw_program *p, char *buf, size_t len)
 {
     const char *name = gaudit_fw_program_name(p->id);
-    if (name == NULL || p->on < 0 || p->on > 2 || p->ipv6 < 0 || p->ipv6 > 2)
+    if (name == NULL || p->on < 0 || p->on > 2 || p->ipv6 < 0 || p->ipv6 > 2 || p->unit < 0 || p->unit > 2)
         return -1;
-    return done(snprintf(buf, len, "(fw-program (id \"%s\") (installed %d) (on %d) (ipv6 %d))\n",
-                         name, p->installed ? 1 : 0, p->on, p->ipv6), len);
+    return done(snprintf(buf, len, "(fw-program (id \"%s\") (installed %d) (on %d) (ipv6 %d) (unit %d))\n",
+                         name, p->installed ? 1 : 0, p->on, p->ipv6, p->unit), len);
 }
 
 int gaudit_fw_format_listening(const gaudit_fw_listening *l, char *buf, size_t len)
@@ -103,20 +103,21 @@ static int one_line(const char *line, char *copy)
 int gaudit_fw_parse_program(const char *line, gaudit_fw_program *out)
 {
     char copy[MAX_LINE], id[16];
-    long long installed, on, ipv6;
+    long long installed, on, ipv6, unit;
     const gaudit_sexpr_field f[] = {
         { .key = "id",        .text = id, .text_len = sizeof id },
         { .key = "installed", .value = &installed, .max = 1 },
         { .key = "on",        .value = &on,        .max = 2 },
         { .key = "ipv6",      .value = &ipv6,      .max = 2 },
+        { .key = "unit",      .value = &unit,      .max = 2 },
     };
-    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fw-program", f, 4) != 0)
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "fw-program", f, 5) != 0)
         return -1;
     int which = gaudit_fw_program_find(id);
     if (which < 0)
         return -1;
     *out = (gaudit_fw_program){ .id = which, .installed = (int)installed, .on = (int)on,
-                                .ipv6 = (int)ipv6 };
+                                .ipv6 = (int)ipv6, .unit = (int)unit };
     return 0;
 }
 

@@ -85,12 +85,29 @@
 (define (switchable? p)
   (not (equal? (field p 'id) "nftables")))
 
+;; ufw on in its own setting while its service does not start (John,
+;; 2026-11-30): nothing loads its rules then.
+(define (unit-off? p)
+  (and (equal? (field p 'id) "ufw") (= (field p 'on) 1) (eqv? (field p 'unit) 0)))
+
+;; The program a graphical tool sets up; #f for one that sets up either.
+(define (tool-program id)
+  (cond ((equal? id "gufw") "ufw")
+        ((equal? id "firewall-config") "firewalld")
+        (else #f)))
+
 ;; A program's row. Once the rules are read, they are the answer, and a
 ;; program switched off is only how it is set up; before that, a program
 ;; switched off is the finding.
 (define (program-row entry rules-known used)
   (let* ((n (car entry)) (p (cdr entry)) (on (field p 'on)))
-    (cond ((and (= on 1) (= (field p 'ipv6) 0) used)
+    (cond ((unit-off? p)
+           (with-short
+            (row 'warning (program-name p)
+                 (msg (G_ "Switched on in its own setting, but its service does not start, so nothing loads its rules"))
+                 (fix 'enable n))
+            (msg (G_ "{program} does not start with the computer") (list 'program (program-name p)))))
+          ((and (= on 1) (= (field p 'ipv6) 0) used)
            ;; ufw's own setting leaves IPv6 out; the rules, when read, say
            ;; it again in their own row.
            (if rules-known
@@ -184,7 +201,10 @@
          (fw-entry (first-with 'firewall entries))
          (fw (and fw-entry (cdr fw-entry)))
          (used (and end (= (field end 'ipv6-used) 1)))
-         (on (keep (lambda (e) (= (field (cdr e) 'on) 1)) programs))
+         (on (keep (lambda (e) (and (= (field (cdr e) 'on) 1) (not (unit-off? (cdr e))))) programs))
+         ;; More than one switched on (John, 2026-11-30): they write over each
+         ;; other's rules.
+         (two (and (pair? on) (pair? (cdr on))))
          (on-switchable (keep (lambda (e) (switchable? (cdr e))) on))
          (unreadable (keep (lambda (e) (= (field (cdr e) 'on) 2)) programs))
          (ufw (let ((u (keep (lambda (e) (equal? (field (cdr e) 'id) "ufw")) programs)))
@@ -203,6 +223,7 @@
                        '()))
          (verdict
           (cond ((not end) 'unknown)
+                (two 'warning)
                 (fw (cond ((and v4 (or v6 (not used))) 'ok)
                           (hidden 'unknown)
                           (else 'warning)))
@@ -214,6 +235,7 @@
                 (else 'warning)))
          (title
           (cond ((not end) (msg (G_ "The firewall could not be looked at")))
+                (two (msg (G_ "Two firewalls are switched on")))
                 (fw (cond ((eq? verdict 'ok) (msg (G_ "The firewall is filtering incoming traffic")))
                           ((eq? verdict 'unknown) (msg (G_ "The firewall could not be checked fully")))
                           ((and v4 (not v6)) (msg (G_ "Incoming IPv6 traffic is not filtered")))
@@ -225,6 +247,8 @@
                  (msg (G_ "{program} is switched on") (list 'program (program-name (cdr (car on-switchable))))))
                 ((not (null? unreadable)) (msg (G_ "The firewall's settings could not be read")))
                 ((not (null? on)) (msg (G_ "nftables is set up by hand")))
+                ((and ufw (unit-off? (cdr ufw)))
+                 (msg (G_ "{program} does not start with the computer") (list 'program (program-name (cdr ufw)))))
                 ((not (null? switchable))
                  (msg (G_ "{program} is installed, but switched off")
                       (list 'program (program-name (cdr (car switchable))))))
@@ -268,21 +292,45 @@
          (if (null? programs)
              '()
              (map (lambda (e) (program-row e (and fw #t) used)) programs))
+         (if two
+             (list (with-short
+                    (apply row 'warning (msg (G_ "Two firewalls are switched on"))
+                           (msg (G_ "{a} and {b} write over each other's rules, and which hold after a restart depends on which starts last; keep one")
+                                (list 'a (program-name (cdr (car on)))) (list 'b (program-name (cdr (cadr on)))))
+                           (if end-entry (list (fix 'two (car end-entry))) '()))
+                    (msg (G_ "Two firewalls are switched on"))))
+             '())
          ;; A graphical program to see and change the rules (John,
          ;; 2026-11-21/22): a recommendation while ufw or firewalld is there
          ;; and none is, a check mark when one is, so the user also sees what
          ;; is in order.
-         (if (pair? switchable)
-             (list (section (G_ "A Program for the Firewall")
-                            (G_ "A program that shows what may come in, and changes it without commands."))
-                   (if (null? tools)
-                       (apply row 'advice (msg (G_ "No program to see and change the firewall"))
-                              (msg (G_ "None is installed, so its rules can only be changed with commands"))
-                              (if end-entry (list (fix 'gui (car end-entry))) '()))
-                       (row 'ok (msg (G_ "A program to see and change the firewall is installed"))
-                            (msg (G_ "{tool}: the rules can be changed without commands")
-                                 (list 'tool (tool-name (field (cdr (car tools)) 'id)))))))
-             '())
+         ;; A tool counts only for the firewall it sets up (John, 2026-11-30):
+         ;; one for the other is left from before.
+         (let* ((have (lambda (name) (pair? (keep (lambda (e) (and (equal? (field (cdr e) 'id) name)
+                                                                     (= (field (cdr e) 'installed) 1)))
+                                                  programs))))
+                (fits (lambda (e) (let ((prog (tool-program (field (cdr e) 'id))))
+                                    (or (not prog) (have prog)))))
+                (fitting (keep fits tools))
+                (left (keep (lambda (e) (not (fits e))) tools)))
+           (if (pair? switchable)
+               (append
+                (list (section (G_ "A Program for the Firewall")
+                               (G_ "A program that shows what may come in, and changes it without commands."))
+                      (if (null? fitting)
+                          (apply row 'advice (msg (G_ "No program to see and change the firewall"))
+                                 (msg (G_ "None is installed, so its rules can only be changed with commands"))
+                                 (if end-entry (list (fix 'gui (car end-entry))) '()))
+                          (row 'ok (msg (G_ "A program to see and change the firewall is installed"))
+                               (msg (G_ "{tool}: the rules can be changed without commands")
+                                    (list 'tool (tool-name (field (cdr (car fitting)) 'id)))))))
+                (map (lambda (e)
+                       (row 'advice (msg (G_ "{tool} is installed, but {program} is not")
+                                         (list 'tool (tool-name (field (cdr e) 'id)))
+                                         (list 'program (list 'text (tool-program (field (cdr e) 'id)))))
+                            (msg (G_ "It sets up that firewall only, so it is most likely left from before, and can be removed"))))
+                     left))
+               '()))
          ;; Services there is reason to believe the user lets in (John,
          ;; 2026-11-29: moved here from the Set Up page in the sidebar): facts,
          ;; each leading to its page, which lets it in from the local network.

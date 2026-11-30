@@ -138,6 +138,7 @@ static const struct {
     /* Set up from a plugin's page when something essential is missing. */
     { "run install-clamav",      "install-clamav\n",       50 * 60 * 1000L },
     { "run install-ufw",         "install-ufw\n",          50 * 60 * 1000L },
+    { "run ufw-unit-enable",     "ufw-unit-enable\n",      5 * 60 * 1000L },
     { "run install-firewalld",   "install-firewalld\n",    50 * 60 * 1000L },
     { "run install-vorta", "install-vorta\n", 50 * 60 * 1000L },
     { "run install-deja-dup", "install-deja-dup\n", 50 * 60 * 1000L },
@@ -156,6 +157,7 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
        RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK,
        RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_INSTALL_CLAMAV, RUN_INSTALL_UFW,
+       RUN_UFW_UNIT_ENABLE,
        RUN_INSTALL_FIREWALLD, RUN_INSTALL_VORTA, RUN_INSTALL_DEJA_DUP, RUN_INSTALL_RESTIC, RUN_INSTALL_DUPLICITY, RUN_INSTALL_DEJA_DUP_DUPLICITY, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:18+0100\n"
+"POT-Creation-Date: 2026-11-30 16:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,39 +75,92 @@ msgstr ""
 
 #: src/plugins/firewall/gaudit-firewall.c:128
 msgid ""
+"enable --now starts ufw's service now, and at every start, so its rules are "
+"loaded again. ufw's own setting says on already."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:130
+msgid ""
+"If it says the unit is masked, run sudo systemctl unmask ufw.service first."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:132
+msgid ""
 "enable switches ufw on now, and at every start. From then on, incoming "
 "connections are turned away unless a rule allows them."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:130
+#: src/plugins/firewall/gaudit-firewall.c:134
 msgid ""
 "--force goes on without asking. ufw would otherwise ask whether a remote "
 "session, such as SSH, may be cut, and nothing could answer it from here."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:134
+#: src/plugins/firewall/gaudit-firewall.c:138
 msgid ""
 "enable --now switches firewalld on now, and at every start. Its default zone "
 "decides what may come in."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:137
+#: src/plugins/firewall/gaudit-firewall.c:141
 msgid ""
 "sudo runs it with administrator rights. From this page, the switch in the "
 "header bar asks for the password."
 msgstr ""
 
+#: src/plugins/firewall/gaudit-firewall.c:199
+#: src/plugins/firewall/gaudit-firewall.c:208
+msgid "Start ufw With the Computer"
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:200
+#: src/plugins/firewall/gaudit-firewall.c:209
+msgid ""
+"ufw is switched on in its own setting, but its service does not start, so "
+"nothing loads its rules."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:202
+msgid "Switch its service on, and check again here."
+msgstr ""
+
 #: src/plugins/firewall/gaudit-firewall.c:211
+msgid ""
+"Someone or something switched its service off. Switch it on again; "
+"afterwards, the program checks the firewall again."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:234
+msgid "Two Firewalls"
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:235
+msgid ""
+"More than one firewall is switched on. They write over each other's rules, "
+"and which hold after a restart depends on which starts last."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:237
+msgid ""
+"Keep the one you use, and switch the other off with its own command, below: "
+"one of them, not both. Afterwards, check again here."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:239
+msgid "The program does not choose for you."
+msgstr ""
+
+#: src/plugins/firewall/gaudit-firewall.c:268
 #, c-format
 msgid ""
 "%s is installed, but switched off, so nothing filters incoming connections."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:213
+#: src/plugins/firewall/gaudit-firewall.c:270
 msgid "Switch On the Firewall"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:214
+#: src/plugins/firewall/gaudit-firewall.c:271
 msgid ""
 "Something listens for SSH on this computer. If you use it from another one "
 "on the local network, let SSH in from there first, or you will be shut out; "
@@ -115,19 +168,19 @@ msgid ""
 "may be cut. Afterwards, the program checks the firewall again."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:218
+#: src/plugins/firewall/gaudit-firewall.c:275
 msgid ""
 "Switch it on. It starts now, and again at each start-up. Afterwards, the "
 "program checks the firewall again."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:221
+#: src/plugins/firewall/gaudit-firewall.c:278
 msgid ""
 "Switching the firewall off again is the program's own command, such as sudo "
 "ufw disable; it cannot be undone from here."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:276
+#: src/plugins/firewall/gaudit-firewall.c:333
 #, c-format
 msgid ""
 "%s shows what may come in, and lets you change it, without commands. The "
@@ -135,179 +188,179 @@ msgid ""
 "itself."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:279
-#: src/plugins/firewall/rules/report.scm:276
+#: src/plugins/firewall/gaudit-firewall.c:336
+#: src/plugins/firewall/rules/report.scm:318
 msgid "A Program for the Firewall"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:280
+#: src/plugins/firewall/gaudit-firewall.c:337
 msgid ""
 "No program for seeing and changing the firewall's rules is installed, so "
 "they can only be changed with commands."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:282
+#: src/plugins/firewall/gaudit-firewall.c:339
 msgid "This is a recommendation: the firewall works as well without it."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:299
+#: src/plugins/firewall/gaudit-firewall.c:356
 msgid "Filter IPv6 Too"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:300
+#: src/plugins/firewall/gaudit-firewall.c:357
 msgid ""
 "ufw filters incoming IPv4 connections, but its own setting leaves IPv6 out, "
 "and this computer can be reached over IPv6."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:302
+#: src/plugins/firewall/gaudit-firewall.c:359
 msgid ""
 "Open /etc/default/ufw as administrator and change the line IPV6=no to "
 "IPV6=yes. Then have ufw read its settings again with this command, and check "
 "again here."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:305
+#: src/plugins/firewall/gaudit-firewall.c:362
 msgid ""
 "ufw's rules for IPv6 are the same as for IPv4, so what you allow is allowed "
 "both ways."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:349
+#: src/plugins/firewall/gaudit-firewall.c:410
 msgid ""
 "This lets the service in from the local network only. For this computer to "
 "be reached from beyond it, the router, and any firewall in front of it, has "
 "to be set up too; the program does not touch those."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:367
+#: src/plugins/firewall/gaudit-firewall.c:428
 msgid "Let SSH In"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:368
+#: src/plugins/firewall/gaudit-firewall.c:429
 msgid "Let KDE Connect In"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:369
+#: src/plugins/firewall/gaudit-firewall.c:430
 msgid "Let GSConnect In"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:370
+#: src/plugins/firewall/gaudit-firewall.c:431
 msgid "Let Syncthing In"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:388
+#: src/plugins/firewall/gaudit-firewall.c:449
 msgid "This computer is on no network with a way out right now."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:389
+#: src/plugins/firewall/gaudit-firewall.c:450
 msgid ""
 "Services are let in from the local network this computer is on. Connect to "
 "it, then check again so the program knows the network."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:416
+#: src/plugins/firewall/gaudit-firewall.c:477
 msgid ""
 "It waits for connections from your other devices. ufw turns them away unless "
 "a rule lets them in."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:418
+#: src/plugins/firewall/gaudit-firewall.c:479
 msgid ""
 "If you use it from another device on the local network, let it in from "
 "there. Afterwards, the program checks the firewall again."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:420
+#: src/plugins/firewall/gaudit-firewall.c:481
 msgid ""
 "If you use it from another device on the local network, let it in from "
 "there. ufw is switched off: the rule can be added first, and ufw switched on "
 "from the report."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:482
+#: src/plugins/firewall/gaudit-firewall.c:543
 msgid "ufw: the firewall, from your software sources."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:483
+#: src/plugins/firewall/gaudit-firewall.c:544
 msgid "firewalld: the firewall, from your software sources."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:489
+#: src/plugins/firewall/gaudit-firewall.c:550
 msgid "Install ufw"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:489
+#: src/plugins/firewall/gaudit-firewall.c:550
 msgid "Install firewalld"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:495
+#: src/plugins/firewall/gaudit-firewall.c:556
 msgid "Let SSH in from the local network"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:505
+#: src/plugins/firewall/gaudit-firewall.c:567
 msgid "Switch ufw on"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:505
+#: src/plugins/firewall/gaudit-firewall.c:567
 msgid "Switch firewalld on"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:516
+#: src/plugins/firewall/gaudit-firewall.c:578
 msgid "Install Gufw"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:516
+#: src/plugins/firewall/gaudit-firewall.c:578
 msgid "Install firewall-config"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:519
+#: src/plugins/firewall/gaudit-firewall.c:581
 msgid ""
 "Shows what may come in, and lets you change ufw's rules without commands."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:520
+#: src/plugins/firewall/gaudit-firewall.c:582
 msgid ""
 "Shows firewalld's zones and what each lets in, and lets you change them "
 "without commands."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:526
+#: src/plugins/firewall/gaudit-firewall.c:588
 msgid "No graphical program"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:527
+#: src/plugins/firewall/gaudit-firewall.c:589
 msgid ""
 "ufw is set up with commands, such as sudo ufw allow. The report offers to "
 "let in, from the local network, the services found here."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:529
+#: src/plugins/firewall/gaudit-firewall.c:591
 msgid "firewalld is set up with commands, such as firewall-cmd."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:532
+#: src/plugins/firewall/gaudit-firewall.c:594
 msgid ""
 "Uncomplicated Firewall: simple to set up, and the usual choice on Ubuntu, "
 "Debian and Arch. Once switched on, it turns away connections from other "
 "computers unless a rule lets them in. Graphical program: Gufw."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:535
+#: src/plugins/firewall/gaudit-firewall.c:597
 msgid ""
 "The usual firewall on Fedora and openSUSE. It sorts networks into zones, "
 "such as home and public, each letting in its own services. More to take in "
 "than ufw. Graphical program: firewall-config."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:597
+#: src/plugins/firewall/gaudit-firewall.c:661
 msgid ""
 "A firewall is installed, but switched off, so nothing decides which "
 "connections from other computers may reach this one. The steps below are "
 "what is left."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-firewall.c:600
+#: src/plugins/firewall/gaudit-firewall.c:664
 msgid ""
 "No firewall was found, so nothing decides which connections from other "
 "computers may reach this one. Choose one, and a graphical program for it if "
@@ -318,286 +371,319 @@ msgstr ""
 msgid "nftables, set up by hand"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:97
+#: src/plugins/firewall/rules/report.scm:107
+msgid ""
+"Switched on in its own setting, but its service does not start, so nothing "
+"loads its rules"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:109
+#: src/plugins/firewall/rules/report.scm:251
+msgid "{program} does not start with the computer"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:114
 msgid "Switched on at start-up, for IPv4 only"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:99
+#: src/plugins/firewall/rules/report.scm:116
 msgid "Switched on at start-up, but its own setting leaves IPv6 out"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:101
+#: src/plugins/firewall/rules/report.scm:118
 msgid "{program} leaves IPv6 out"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:103
+#: src/plugins/firewall/rules/report.scm:120
 msgid "Switched on at start-up"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:106
+#: src/plugins/firewall/rules/report.scm:123
 msgid "Its rules are loaded at start-up, from /etc/nftables.conf"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:110
+#: src/plugins/firewall/rules/report.scm:127
 msgid ""
 "Its rules are loaded at start-up, from /etc/nftables.conf; whether they "
 "filter is checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:111
+#: src/plugins/firewall/rules/report.scm:128
 msgid "Whether its rules filter is checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:113
+#: src/plugins/firewall/rules/report.scm:130
 msgid "Its settings could not be read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:114
+#: src/plugins/firewall/rules/report.scm:131
 msgid "The settings of {program} could not be read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:116
+#: src/plugins/firewall/rules/report.scm:133
 msgid "Installed, switched off"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:118
+#: src/plugins/firewall/rules/report.scm:135
 msgid "Installed, but switched off"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:119
+#: src/plugins/firewall/rules/report.scm:136
 msgid "{program} is switched off"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:125
+#: src/plugins/firewall/rules/report.scm:142
 msgid "Incoming connections are turned away unless a rule allows them"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:127
+#: src/plugins/firewall/rules/report.scm:144
 msgid ""
 "This computer has no IPv6 address besides loopback, so nothing reaches it "
 "this way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:129
+#: src/plugins/firewall/rules/report.scm:146
 msgid "Not filtered by the rules the program can read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:130
+#: src/plugins/firewall/rules/report.scm:147
 msgid "Not all the rules could be read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:132
+#: src/plugins/firewall/rules/report.scm:149
 msgid "Incoming connections are not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:136
-#: src/plugins/firewall/rules/report.scm:137
+#: src/plugins/firewall/rules/report.scm:153
+#: src/plugins/firewall/rules/report.scm:154
 msgid "Which services listen could not be found out"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:139
+#: src/plugins/firewall/rules/report.scm:156
 msgid "Nothing listens for connections from the network right now"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:141
+#: src/plugins/firewall/rules/report.scm:158
 msgid "{n} service listens for connections from the network"
 msgid_plural "{n} services listen for connections from the network"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/firewall/rules/report.scm:148
-#: src/plugins/firewall/rules/report.scm:150
-#: src/plugins/firewall/rules/report.scm:152
+#: src/plugins/firewall/rules/report.scm:165
+#: src/plugins/firewall/rules/report.scm:167
+#: src/plugins/firewall/rules/report.scm:169
 msgid "Network services"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:153
+#: src/plugins/firewall/rules/report.scm:170
 msgid "{services} · {own} of them under your account"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:216
+#: src/plugins/firewall/rules/report.scm:237
 msgid "The firewall could not be looked at"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:217
+#: src/plugins/firewall/rules/report.scm:238
+#: src/plugins/firewall/rules/report.scm:297
+#: src/plugins/firewall/rules/report.scm:301
+msgid "Two firewalls are switched on"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:239
 msgid "The firewall is filtering incoming traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:218
+#: src/plugins/firewall/rules/report.scm:240
 msgid "The firewall could not be checked fully"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:219
-#: src/plugins/firewall/rules/report.scm:223
+#: src/plugins/firewall/rules/report.scm:241
+#: src/plugins/firewall/rules/report.scm:245
 msgid "Incoming IPv6 traffic is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:220
+#: src/plugins/firewall/rules/report.scm:242
 msgid "Incoming IPv4 traffic is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:221
+#: src/plugins/firewall/rules/report.scm:243
 msgid "No firewall is filtering incoming traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:225
-#: src/plugins/firewall/rules/report.scm:252
+#: src/plugins/firewall/rules/report.scm:247
+#: src/plugins/firewall/rules/report.scm:276
 msgid "{program} is switched on"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:226
+#: src/plugins/firewall/rules/report.scm:248
 msgid "The firewall's settings could not be read"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:227
+#: src/plugins/firewall/rules/report.scm:249
 msgid "nftables is set up by hand"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:229
+#: src/plugins/firewall/rules/report.scm:253
 msgid "{program} is installed, but switched off"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:231
-#: src/plugins/firewall/rules/report.scm:264
+#: src/plugins/firewall/rules/report.scm:255
+#: src/plugins/firewall/rules/report.scm:288
 msgid "No firewall program found"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:234
+#: src/plugins/firewall/rules/report.scm:258
 msgid "Nothing is known about the firewall."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:238
+#: src/plugins/firewall/rules/report.scm:262
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:241
+#: src/plugins/firewall/rules/report.scm:265
 msgid "Incoming Traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:242
+#: src/plugins/firewall/rules/report.scm:266
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
 "needs its own filtering."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:243
+#: src/plugins/firewall/rules/report.scm:267
 msgid "Turned away unless a rule allows them"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:244
+#: src/plugins/firewall/rules/report.scm:268
 msgid "IPv4"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:245
+#: src/plugins/firewall/rules/report.scm:269
 msgid "IPv4 is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:246
+#: src/plugins/firewall/rules/report.scm:270
 msgid "IPv6"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:247
+#: src/plugins/firewall/rules/report.scm:271
 msgid "IPv6 is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:249
+#: src/plugins/firewall/rules/report.scm:273
 msgid "Firewall Programs"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:250
+#: src/plugins/firewall/rules/report.scm:274
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:255
+#: src/plugins/firewall/rules/report.scm:279
 msgid "{program} is switched on · its rules are checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:258
-#: src/plugins/firewall/rules/report.scm:261
+#: src/plugins/firewall/rules/report.scm:282
+#: src/plugins/firewall/rules/report.scm:285
 msgid "No known firewall program"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:259
+#: src/plugins/firewall/rules/report.scm:283
 msgid "The rules are set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:262
+#: src/plugins/firewall/rules/report.scm:286
 msgid "The rules may be set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:265
+#: src/plugins/firewall/rules/report.scm:289
 msgid "Neither ufw nor firewalld is installed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:277
+#: src/plugins/firewall/rules/report.scm:298
+msgid ""
+"{a} and {b} write over each other's rules, and which hold after a restart "
+"depends on which starts last; keep one"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:319
 msgid "A program that shows what may come in, and changes it without commands."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:279
+#: src/plugins/firewall/rules/report.scm:321
 msgid "No program to see and change the firewall"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:280
+#: src/plugins/firewall/rules/report.scm:322
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:282
+#: src/plugins/firewall/rules/report.scm:324
 msgid "A program to see and change the firewall is installed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:283
+#: src/plugins/firewall/rules/report.scm:325
 msgid "{tool}: the rules can be changed without commands"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:290
+#: src/plugins/firewall/rules/report.scm:328
+msgid "{tool} is installed, but {program} is not"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:331
+msgid ""
+"It sets up that firewall only, so it is most likely left from before, and "
+"can be removed"
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:338
 msgid "Services to Let In"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:291
+#: src/plugins/firewall/rules/report.scm:339
 msgid ""
 "Installed and switched on here, and used from other computers on the local "
 "network. ufw turns them away unless a rule lets them in; each page lets one "
 "in from the local network only."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:295
+#: src/plugins/firewall/rules/report.scm:343
 msgid "Can be let in from the local network"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:300
+#: src/plugins/firewall/rules/report.scm:348
 msgid "Network Services"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:301
+#: src/plugins/firewall/rules/report.scm:349
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:305
+#: src/plugins/firewall/rules/report.scm:353
 msgid ""
 "This shows that a firewall is active, not that its rules suit you. Which "
 "ports the rules let in is not checked."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:308
+#: src/plugins/firewall/rules/report.scm:356
 msgid ""
 "This system also uses the older iptables, whose rules the program cannot "
 "read yet."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:311
+#: src/plugins/firewall/rules/report.scm:359
 msgid ""
 "There are more firewall chains than the program can judge, so some were not "
 "looked at."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:314
+#: src/plugins/firewall/rules/report.scm:362
 msgid ""
 "This report shows how the firewall programs are set up, not the rules the "
 "computer is using. Reading the rules needs the administrator password: the "

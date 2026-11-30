@@ -3,7 +3,7 @@
  * ("gaudit-orchestrator firewall quick"), parsed strictly on the receiving
  * side:
  *
- *   (fw-program (id "ufw"|"firewalld"|"nftables") (installed 0|1) (on S) (ipv6 S))
+ *   (fw-program (id "ufw"|"firewalld"|"nftables") (installed 0|1) (on S) (ipv6 S) (unit 0|1|2))
  *                                                        one per program, in table order
  *   (fw-tool (id "gufw"|"firewall-config"|"plasma-firewall"))   one per tool installed
  *   (fw-service (id "ssh"|"kdeconnect"|"gsconnect"|"syncthing"))   one per service found
@@ -57,6 +57,10 @@ typedef struct {
     int installed;
     int on;          /* 0, 1, 2 */
     int ipv6;        /* 0, 1, 2 */
+    /* ufw's service starts with the computer (John, 2026-11-30): 1 wanted
+     * by a target and not masked, 0 not, 2 not ufw. ufw's own setting can
+     * say on while its service is off, and then nothing loads its rules. */
+    int unit;
 } gaudit_fw_program;
 
 typedef struct {

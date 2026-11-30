@@ -52,6 +52,11 @@ static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk",
  * 2026-11-29): ClamAV with freshclam, and a firewall, from the archive. */
 static const char *const install_clamav_argv[] = { APT_GET, "install", "clamav", "clamav-freshclam", NULL };
 static const char *const install_ufw_argv[] = { APT_GET, "install", "ufw", NULL };
+/* ufw's service started with the computer again (John, 2026-11-30): its own
+ * setting on, its service switched off, so nothing loads its rules. */
+static const char *const ufw_unit_enable_argv[] = {
+    "/usr/bin/systemctl", "enable", "--now", "ufw.service", NULL,
+};
 static const char *const install_firewalld_argv[] = { APT_GET, "install", "firewalld", NULL };
 /* Backup's Set Up (John, 2026-11-29): Vorta, a graphical program for Borg;
  * Déjà Dup, which brings restic with it; restic alone; duplicity, alone or
@@ -161,6 +166,7 @@ static const gaudit_apt_op ops[] = {
     { "install-borgbackup", install_borg_argv,    GAUDIT_APT_ARGS_NONE, NULL },
     { "install-clamav",     install_clamav_argv,  GAUDIT_APT_ARGS_NONE, NULL },
     { "install-ufw",        install_ufw_argv,     GAUDIT_APT_ARGS_NONE, NULL },
+    { "ufw-unit-enable",    ufw_unit_enable_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-firewalld",  install_firewalld_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-vorta", install_vorta_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-deja-dup", install_deja_dup_argv, GAUDIT_APT_ARGS_NONE, NULL },

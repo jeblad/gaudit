@@ -70,13 +70,16 @@ int main(void)
     char buf[512];
 
     /* The line format. */
-    gaudit_fw_program p = { .id = GAUDIT_FW_UFW, .installed = 1, .on = 1, .ipv6 = 0 }, pb;
+    gaudit_fw_program p = { .id = GAUDIT_FW_UFW, .installed = 1, .on = 1, .ipv6 = 0, .unit = 1 }, pb;
     CHECK(gaudit_fw_format_program(&p, buf, sizeof buf) == 0);
-    CHECK(strcmp(buf, "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0))\n") == 0);
+    CHECK(strcmp(buf, "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0) (unit 1))\n") == 0);
+    CHECK(gaudit_fw_parse_program(buf, &pb) == 0 && pb.unit == 1);
     CHECK(gaudit_fw_parse_program(buf, &pb) == 0 && memcmp(&p, &pb, sizeof p) == 0);
     CHECK(gaudit_fw_parse_program("(fw-program (id \"iptables\") (installed 1) (on 1) (ipv6 2))", &pb) == -1);
     CHECK(gaudit_fw_parse_program("(fw-program (id \"ufw\") (installed 1) (on 3) (ipv6 2))", &pb) == -1);
     CHECK(gaudit_fw_parse_program("(fw-program (id \"ufw\") (installed 1) (on 1))", &pb) == -1);
+    CHECK(gaudit_fw_parse_program("(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0))", &pb) == -1);
+    CHECK(gaudit_fw_parse_program("(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0) (unit 3))", &pb) == -1);
     p.id = 7;
     CHECK(gaudit_fw_format_program(&p, buf, sizeof buf) == -1);
 
@@ -105,21 +108,35 @@ int main(void)
         "   0: 00000000:0016 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1\n"
         "   1: 0100007F:0277 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 2\n");
     put("/etc/systemd/system/sysinit.target.wants/nftables.service", "");
+    put("/etc/systemd/system/multi-user.target.wants/ufw.service", "");
 
     char lines[8][512];
     int installed[GAUDIT_FW_PROGRAM_COUNT] = { 1, 0, 1 };
     int n = collect(installed, lines, 8);
     CHECK(n == 4);
     if (n == 4) {
-        CHECK(strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0))") == 0);
-        CHECK(strcmp(lines[1], "(fw-program (id \"nftables\") (installed 1) (on 1) (ipv6 2))") == 0);
+        CHECK(strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0) (unit 1))") == 0);
+        CHECK(strcmp(lines[1], "(fw-program (id \"nftables\") (installed 1) (on 1) (ipv6 2) (unit 2))") == 0);
         CHECK(strcmp(lines[2], "(fw-listening (status 0) (services 1) (own 0) (ssh 1))") == 0);
         CHECK(strcmp(lines[3], "(fw-end (programs 2) (ipv6-used 1))") == 0);
     }
 
+    /* ufw's service switched off, then masked (John, 2026-11-30): its own
+     * setting still says on, but nothing starts it. */
+    char path[512];
+    snprintf(path, sizeof path, "%s/etc/systemd/system/multi-user.target.wants/ufw.service", root);
+    unlink(path);
+    n = collect(installed, lines, 8);
+    CHECK(n == 4 && strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0) (unit 0))") == 0);
+    put("/etc/systemd/system/multi-user.target.wants/ufw.service", "");
+    snprintf(path, sizeof path, "%s/etc/systemd/system/ufw.service", root);
+    CHECK(symlink("/dev/null", path) == 0);
+    n = collect(installed, lines, 8);
+    CHECK(n == 4 && strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 1) (ipv6 0) (unit 0))") == 0);
+    unlink(path);
+
     /* ufw's settings gone, nft there but its service not enabled, and IPv6
      * on loopback only: nftables is left out, ufw cannot be read. */
-    char path[512];
     snprintf(path, sizeof path, "%s/etc/ufw/ufw.conf", root);
     unlink(path);
     snprintf(path, sizeof path, "%s/etc/systemd/system/sysinit.target.wants/nftables.service", root);
@@ -128,7 +145,7 @@ int main(void)
     n = collect(installed, lines, 8);
     CHECK(n == 3);
     if (n == 3) {
-        CHECK(strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 2) (ipv6 0))") == 0);
+        CHECK(strcmp(lines[0], "(fw-program (id \"ufw\") (installed 1) (on 2) (ipv6 0) (unit 1))") == 0);
         CHECK(strcmp(lines[2], "(fw-end (programs 1) (ipv6-used 0))") == 0);
     }
 
@@ -140,7 +157,7 @@ int main(void)
     n = collect(only_firewalld, lines, 8);
     CHECK(n == 3);
     if (n == 3) {
-        CHECK(strcmp(lines[0], "(fw-program (id \"firewalld\") (installed 1) (on 1) (ipv6 2))") == 0);
+        CHECK(strcmp(lines[0], "(fw-program (id \"firewalld\") (installed 1) (on 1) (ipv6 2) (unit 2))") == 0);
         CHECK(strcmp(lines[1], "(fw-listening (status 1) (services 0) (own 0) (ssh 0))") == 0);
     }
 

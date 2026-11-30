@@ -65,7 +65,28 @@ static int yes_no(const char *root, const char *path, const char *key)
 
 /* A unit enabled for start-up: its link in a target's wants folder in
  * /etc, where systemctl enable puts it. */
+/* unit masked: its file in /etc/systemd/system a link to /dev/null. */
+static int unit_masked(const char *root, const char *unit)
+{
+    char p[512], rel[256], target[64];
+    snprintf(rel, sizeof rel, "/etc/systemd/system/%s", unit);
+    under(root, rel, p, sizeof p);
+    ssize_t n = readlink(p, target, sizeof target - 1);
+    if (n < 0)
+        return 0;
+    target[n] = '\0';
+    return strcmp(target, "/dev/null") == 0;
+}
+
+static int unit_wanted(const char *root, const char *unit);
+
+/* Started with the computer: wanted by a target, and not masked. */
 static int unit_enabled(const char *root, const char *unit)
+{
+    return unit_wanted(root, unit) && !unit_masked(root, unit);
+}
+
+static int unit_wanted(const char *root, const char *unit)
 {
     static const char *const targets[] = { "multi-user.target", "sysinit.target",
                                            "basic.target", "network-pre.target" };
@@ -158,13 +179,15 @@ int gaudit_firewall_collect(const char *root, const int *installed, uid_t uid, F
     unsigned programs = 0;
     int ufw_ipv6 = 0;
     for (int id = 0; id < GAUDIT_FW_PROGRAM_COUNT; id++) {
-        gaudit_fw_program p = { .id = id, .ipv6 = 2 };
+        gaudit_fw_program p = { .id = id, .ipv6 = 2, .unit = 2 };
         p.installed = installed != NULL ? installed[id] : exists(root, program_files[id]);
         switch (id) {
         case GAUDIT_FW_UFW:
             p.on = p.installed ? yes_no(root, "/etc/ufw/ufw.conf", "ENABLED") : 0;
-            if (p.installed)
+            if (p.installed) {
                 p.ipv6 = yes_no(root, "/etc/default/ufw", "IPV6");
+                p.unit = unit_enabled(root, "ufw.service");
+            }
             ufw_ipv6 = p.ipv6 == 1;
             break;
         case GAUDIT_FW_FIREWALLD:

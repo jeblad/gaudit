@@ -124,6 +124,10 @@ static gboolean fw_step(FwStep *a, const char *op, const char *net)
         a->explain[n++] = P_("-y answers yes on your behalf, so it does not stop to ask.");
         a->explain[n++] = P_("The two --force-conf options: where you have changed a settings file "
                              "and the package brings a new one, your version is kept.");
+    } else if (strcmp(op, "ufw-unit-enable") == 0) {
+        a->explain[n++] = P_("enable --now starts ufw's service now, and at every start, so its rules are "
+                             "loaded again. ufw's own setting says on already.");
+        a->explain[n++] = P_("If it says the unit is masked, run sudo systemctl unmask ufw.service first.");
     } else if (strcmp(op, "ufw-enable") == 0) {
         a->explain[n++] = P_("enable switches ufw on now, and at every start. From then on, "
                              "incoming connections are turned away unless a rule allows them.");
@@ -149,6 +153,7 @@ typedef struct {
     gboolean tool[GAUDIT_FW_TOOL_COUNT];
     gboolean ssh_listens;
     gboolean have_ufw, ufw_on, have_firewalld;
+    gboolean ufw_unit_off;  /* on in its setting, its service not started */
 } Found;
 
 static void found_read(GPtrArray *lines, Found *f)
@@ -175,7 +180,8 @@ static void found_read(GPtrArray *lines, Found *f)
             f->ssh_listens = l.status == 0 && l.ssh;
         } else if (gaudit_fw_parse_program(line, &p) == 0 && p.id == GAUDIT_FW_UFW && p.installed) {
             f->have_ufw = TRUE;
-            f->ufw_on = p.on == 1;
+            f->ufw_unit_off = p.on == 1 && p.unit == 0;
+            f->ufw_on = p.on == 1 && !f->ufw_unit_off;
         } else if (gaudit_fw_parse_program(line, &p) == 0 && p.id == GAUDIT_FW_FIREWALLD && p.installed) {
             f->have_firewalld = TRUE;
         }
@@ -184,8 +190,59 @@ static void found_read(GPtrArray *lines, Found *f)
 
 /* --- Switching a program on ------------------------------------------------- */
 
+/* ufw's own setting on, its service not started (John, 2026-11-30). */
+static AdwNavigationPage *unit_page(void)
+{
+    FwStep st = { 0 };
+    if (!fw_step(&st, "ufw-unit-enable", NULL))
+        return gaudit_fix_page_new(
+            P_("Start ufw With the Computer"),
+            P_("ufw is switched on in its own setting, but its service does not start, so nothing loads "
+               "its rules."),
+            P_("Switch its service on, and check again here."), "sudo systemctl enable --now ufw.service",
+            NULL, NULL, NULL, NULL, NULL);
+    st.step.command = st.shown;
+    st.step.run_args = (const char *const *)st.run;
+    st.step.explain = st.explain;
+    return gaudit_fix_page_new_steps(
+        P_("Start ufw With the Computer"),
+        P_("ufw is switched on in its own setting, but its service does not start, so nothing loads its "
+           "rules."),
+        P_("Someone or something switched its service off. Switch it on again; afterwards, the program "
+           "checks the firewall again."),
+        &st.step, 1, NULL, recollect, NULL, NULL);
+}
+
+/* Two firewalls switched on at once (John, 2026-11-30): one is switched off,
+ * with its own command; the program does not choose. */
+static AdwNavigationPage *two_page(GPtrArray *lines)
+{
+    GauditFixStep steps[GAUDIT_FW_PROGRAM_COUNT];
+    gsize n = 0;
+    for (guint i = 0; lines != NULL && i < lines->len && n < GAUDIT_FW_PROGRAM_COUNT; i++) {
+        gaudit_fw_program p;
+        if (gaudit_fw_parse_program(g_ptr_array_index(lines, i), &p) != 0 || p.on != 1
+            || (p.id == GAUDIT_FW_UFW && p.unit == 0))
+            continue;
+        /* Fixed texts, to copy: switching one off is the user's choice. */
+        const char *command = p.id == GAUDIT_FW_UFW ? "sudo ufw disable"
+                            : p.id == GAUDIT_FW_FIREWALLD ? "sudo systemctl disable --now firewalld.service"
+                                                          : "sudo systemctl disable --now nftables.service";
+        steps[n++] = (GauditFixStep){ command, NULL, NULL, NULL };
+    }
+    return gaudit_fix_page_new_steps(
+        P_("Two Firewalls"),
+        P_("More than one firewall is switched on. They write over each other's rules, and which hold after a "
+           "restart depends on which starts last."),
+        P_("Keep the one you use, and switch the other off with its own command, below: one of them, not "
+           "both. Afterwards, check again here."),
+        steps, n, P_("The program does not choose for you."), NULL, NULL, NULL);
+}
+
 static AdwNavigationPage *enable_page(const gaudit_fw_program *p, GPtrArray *lines)
 {
+    if (p->id == GAUDIT_FW_UFW && p->on == 1 && p->unit == 0)
+        return unit_page();
     Found f;
     found_read(lines, &f);
     /* SSH let in from each local network first, when something listens
@@ -317,6 +374,10 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
         gaudit_fw_end e;
         return gaudit_fw_parse_end(line, &e) == 0 ? gui_page(lines) : NULL;
     }
+    if (strcmp(fix_id, "two") == 0) {
+        gaudit_fw_end e;
+        return gaudit_fw_parse_end(line, &e) == 0 ? two_page(lines) : NULL;
+    }
     if (strcmp(fix_id, "service") == 0) {
         char value[GAUDIT_LAN_NET_MAX];
         const char *head = gaudit_fw_parse_item(line, value, sizeof value);
@@ -332,7 +393,7 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
     gaudit_fw_program p;
     if (gaudit_fw_parse_program(line, &p) != 0 || !p.installed)
         return NULL;
-    if (strcmp(fix_id, "enable") == 0 && p.on == 0)
+    if (strcmp(fix_id, "enable") == 0 && (p.on == 0 || (p.id == GAUDIT_FW_UFW && p.on == 1 && p.unit == 0)))
         return enable_page(&p, lines);
     if (strcmp(fix_id, "ipv6") == 0 && p.id == GAUDIT_FW_UFW && p.ipv6 == 0)
         return ipv6_page();
@@ -494,7 +555,8 @@ static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian, gb
             a->fix[k][n] = a->steps[k][n].step;
             a->titles[k][n++] = P_("Let SSH in from the local network");
         }
-    if (debian && fw_step(&a->steps[k][n], ufw ? "ufw-enable" : "firewalld-enable", NULL)) {
+    if (debian && fw_step(&a->steps[k][n], ufw && f->ufw_unit_off ? "ufw-unit-enable"
+                                           : ufw ? "ufw-enable" : "firewalld-enable", NULL)) {
         fw_ready(&a->steps[k][n]);
         a->fix[k][n] = a->steps[k][n].step;
     } else {
@@ -551,7 +613,9 @@ GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
         gaudit_fw_program p;
         if (gaudit_fw_parse_program(g_ptr_array_index(lines, i), &p) != 0)
             continue;
-        if (p.installed && p.on != 0)  /* on, or its settings unread: not known to be off */
+        /* on, or its settings unread (not known to be off); ufw only when its
+         * service starts too */
+        if (p.installed && p.on != 0 && !(p.id == GAUDIT_FW_UFW && p.on == 1 && p.unit == 0))
             working = TRUE;
         if (p.id != GAUDIT_FW_NFTABLES)
             installed[p.id == GAUDIT_FW_UFW ? 0 : 1] = p.installed;

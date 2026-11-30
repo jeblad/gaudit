@@ -1,0 +1,9 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fw-program (id "ufw") (installed 1) (on 1) (ipv6 1) (unit 1))
+  (fw-program (id "firewalld") (installed 1) (on 1) (ipv6 2) (unit 2))
+  (fw-tool (id "gufw"))
+  (fw-listening (status 0) (services 1) (own 0) (ssh 0))
+  (fw-end (programs 2) (ipv6-used 0))
+ ))

@@ -868,6 +868,9 @@ static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item)
         : own_writable
         ? P_("The program can leave them out of its own backup: it adds them to what that backup leaves out, once "
              "you have confirmed.")
+        : strcmp(s.tool, "vorta") == 0
+        ? P_("In Vorta: open this backup's profile, and add each folder below to what it leaves out. The program "
+             "does not change Vorta's settings: they are in its own database.")
         : P_("Leave the folders below out of the backup in the program that makes it.");
     g_autofree char *text = g_strdup_printf("%s\n\n%s", how, folders->str);
     g_string_free(folders, TRUE);

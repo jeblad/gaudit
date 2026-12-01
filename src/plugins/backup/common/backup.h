@@ -94,6 +94,14 @@ typedef struct {
  * collection finds them; none inside another. Their number, at most max. */
 unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max);
 
+/* The cloud folders (w->cloud_dirs) a backup takes in, into s: under one
+ * of inc, not under one of exc, not matched by one of pat (fnmatch against
+ * the path from home, the folder's own name, and the path without its
+ * leading '/', as Borg matches fm: and sh:); with skip_mounts, not on
+ * another filesystem than home. */
+void gaudit_bk_cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
+                           char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts);
+
 /* (bk-cloud (set N) (path "~/…")): set N, counted from 0 in the order the
  * sets were sent, takes in that cloud folder. */
 int gaudit_bk_format_cloud(unsigned set, const char *path, char *buf, size_t len);

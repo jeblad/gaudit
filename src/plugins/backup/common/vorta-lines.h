@@ -5,7 +5,13 @@
  *   (vorta-profile (app "native"|"flatpak") (name "...") (repo "...")
  *                  (encryption "...") (mode "...") (count N) (unit "...")
  *                  (last N) (ran 0|1) (rc N))               one per profile, at most 16
+ *   (vorta-source (profile N) (path "..."))      after its profile: a folder it backs up,
+ *                                                each text at most 255 bytes
+ *   (vorta-exclude (profile N) (pattern "..."))  after its profile: what it leaves out,
+ *                                                as Borg reads it (pp:, fm:, sh:, re:, or none)
  *   (vorta-end (profiles N))                                last
+ * N in the two above: the profile's position among those sent, from 0
+ * (John, 2026-12-01: to see the cloud folders a profile takes in).
  *
  * Read from settings.db (SQLite; Vorta's store in borgbase/vorta, schema 23,
  * read on 2026-11-30): backupprofilemodel (name, repo, schedule_mode,
@@ -37,5 +43,11 @@ typedef struct {
 
 int gaudit_bk_format_vorta(const gaudit_bk_vorta *v, char *buf, size_t len);
 int gaudit_bk_parse_vorta(const char *line, gaudit_bk_vorta *out);
+#define GAUDIT_BK_VORTA_PATHS_MAX 64   /* sources and excludes, each, per profile */
+
+/* exclude: 0 a source (path), 1 an exclusion (pattern). */
+int gaudit_bk_format_vorta_path(int exclude, unsigned profile, const char *text, char *buf, size_t len);
+int gaudit_bk_parse_vorta_path(const char *line, int *exclude, unsigned *profile, char *text, size_t len);
+
 int gaudit_bk_format_vorta_end(unsigned profiles, char *buf, size_t len);
 int gaudit_bk_parse_vorta_end(const char *line, unsigned *profiles);

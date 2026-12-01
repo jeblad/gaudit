@@ -76,6 +76,40 @@ int gaudit_bk_parse_vorta(const char *line, gaudit_bk_vorta *out)
     return 0;
 }
 
+int gaudit_bk_format_vorta_path(int exclude, unsigned profile, const char *text, char *buf, size_t len)
+{
+    char q[1100];
+    /* At most 255 bytes: what the shared parser takes in a text field. */
+    if (profile >= GAUDIT_BK_VORTA_MAX || text == NULL || text[0] == '\0' || strlen(text) >= 256
+        || gaudit_probe_quote(q, sizeof q, text) != 0)
+        return -1;
+    return done(snprintf(buf, len, exclude ? "(vorta-exclude (profile %u) (pattern %s))\n"
+                                           : "(vorta-source (profile %u) (path %s))\n",
+                         profile, q), len);
+}
+
+int gaudit_bk_parse_vorta_path(const char *line, int *exclude, unsigned *profile, char *text, size_t len)
+{
+    char copy[MAX_LINE], t[256] = "";
+    long long n;
+    int ex = strncmp(line, "(vorta-exclude ", 15) == 0;
+    const gaudit_sexpr_field f[] = {
+        { .key = "profile", .value = &n, .max = GAUDIT_BK_VORTA_MAX - 1 },
+        { .key = ex ? "pattern" : "path", .text = t, .text_len = sizeof t },
+    };
+    if (one_line(line, copy) != 0
+        || gaudit_sexpr_parse(copy, ex ? "vorta-exclude" : "vorta-source", f, 2) != 0 || t[0] == '\0'
+        || (!ex && t[0] != '/'))
+        return -1;
+    if (exclude != NULL)
+        *exclude = ex;
+    if (profile != NULL)
+        *profile = (unsigned)n;
+    if (text != NULL && snprintf(text, len, "%s", t) >= (int)len)
+        return -1;
+    return 0;
+}
+
 int gaudit_bk_format_vorta_end(unsigned profiles, char *buf, size_t len)
 {
     return done(snprintf(buf, len, "(vorta-end (profiles %u))\n", profiles), len);

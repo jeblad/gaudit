@@ -82,29 +82,63 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         static char text[64 * 1024];
         if (gaudit_collector_run(GAUDIT_VORTA_PROBE_PATH, 10000, text, sizeof text) == GAUDIT_BACKEND_OK) {
             static gaudit_bk_set got[GAUDIT_BK_VORTA_MAX];
-            unsigned ng = 0, ended = 0;
+            unsigned ng = 0, ended = 0, np = 0;
             int bad = 0;
+            /* Each profile's sources and exclusions (John, 2026-12-01), by
+             * its position among those sent; its set, or -1. */
+            static char src[GAUDIT_BK_VORTA_MAX][16][512], exc[GAUDIT_BK_VORTA_MAX][32][512];
+            static char pat[GAUDIT_BK_VORTA_MAX][32][256];
+            unsigned ns[GAUDIT_BK_VORTA_MAX] = { 0 }, nx[GAUDIT_BK_VORTA_MAX] = { 0 }, npt[GAUDIT_BK_VORTA_MAX] = { 0 };
+            int set_of[GAUDIT_BK_VORTA_MAX];
             for (char *line = text, *next; line != NULL && *line != '\0' && !bad; line = next) {
                 next = strchr(line, '\n');
                 if (next != NULL)
                     *next++ = '\0';
                 gaudit_bk_vorta v;
-                unsigned profiles;
-                if (!ended && gaudit_bk_parse_vorta(line, &v) == 0 && ng < GAUDIT_BK_VORTA_MAX) {
-                    if (gaudit_bk_set_from_vorta(&v, root, home, now, &got[ng]) == 0)
-                        ng++;
+                unsigned profiles, pi;
+                int ex;
+                char t[512];
+                if (!ended && gaudit_bk_parse_vorta(line, &v) == 0 && np < GAUDIT_BK_VORTA_MAX) {
+                    set_of[np] = -1;
+                    if (ng < GAUDIT_BK_VORTA_MAX && gaudit_bk_set_from_vorta(&v, root, home, now, &got[ng]) == 0)
+                        set_of[np] = (int)ng++;
+                    np++;
+                } else if (!ended && gaudit_bk_parse_vorta_path(line, &ex, &pi, t, sizeof t) == 0 && pi + 1 == np) {
+                    /* As Borg reads it: pp: and pf: a path; fm:, sh: and none a
+                     * pattern against the path without its leading '/'; re:
+                     * not followed here. */
+                    if (!ex) {
+                        if (ns[pi] < 16)
+                            snprintf(src[pi][ns[pi]++], 512, "%s", t);
+                    } else if (strncmp(t, "pp:", 3) == 0 || strncmp(t, "pf:", 3) == 0) {
+                        if (nx[pi] < 32 && t[3] == '/')
+                            snprintf(exc[pi][nx[pi]++], 512, "%s", t + 3);
+                    } else if (strncmp(t, "re:", 3) != 0) {
+                        const char *pt = strncmp(t, "fm:", 3) == 0 || strncmp(t, "sh:", 3) == 0 ? t + 3 : t;
+                        while (*pt == '/')
+                            pt++;
+                        if (npt[pi] < 32 && *pt && strlen(pt) < 256)
+                            snprintf(pat[pi][npt[pi]++], 256, "%.255s", pt);
+                    }
                 } else if (!ended && gaudit_bk_parse_vorta_end(line, &profiles) == 0) {
                     ended = 1;
                 } else {
                     bad = 1;
                 }
             }
+            for (unsigned i = 0; ended && !bad && i < np; i++)
+                if (set_of[i] >= 0)
+                    gaudit_bk_cloud_cover(&w, &got[set_of[i]], src[i], ns[i], exc[i], nx[i], pat[i], npt[i], 0);
             for (unsigned i = 0; ended && !bad && i < ng; i++)
                 if (sent >= GAUDIT_BK_SETS_MAX)
                     more = 1;  /* at most as many as the end line may count */
                 else if (gaudit_bk_format_set(&got[i], buf, sizeof buf) == 0) {
                     if (fputs(buf, out) < 0)
                         return 1;
+                    for (unsigned k = 0; k < got[i].n_cloud; k++)
+                        if (gaudit_bk_format_cloud(sent, got[i].cloud[k], buf, sizeof buf) == 0
+                            && fputs(buf, out) < 0)
+                            return 1;
                     sent++;
                 }
         }

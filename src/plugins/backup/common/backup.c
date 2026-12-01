@@ -278,8 +278,6 @@ static const char *tag_of(const gaudit_json *j, int v)
     return gaudit_json_count(j, v) == 1 ? gaudit_json_key_at(j, v, 0) : NULL;
 }
 
-static void cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
-                        char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts);
 
 static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
                  unsigned *n, int *more)
@@ -372,7 +370,7 @@ static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gau
             else if (fm != NULL && np < 16 && snprintf(pat[np], sizeof pat[0], "%s", fm) < (int)sizeof pat[0])
                 np++;
         }
-        cloud_cover(w, s, inc, ni, exc, ne, pat, np, 0);
+        gaudit_bk_cloud_cover(w, s, inc, ni, exc, ne, pat, np, 0);
         /* The runs, newest first: the newest one's outcome, the newest success. */
         int runs = gaudit_json_get(hist, gaudit_json_get(hist, gaudit_json_root(hist), id), "run");
         for (size_t r = 0; r < gaudit_json_count(hist, runs); r++) {
@@ -446,8 +444,8 @@ static int under(const char *path, const char *b)
  * under one it leaves out, not matched by one of its patterns (against
  * the path from home, and the folder's own name); with skip_mounts, not
  * on another filesystem than home (borg --one-file-system). */
-static void cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
-                        char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts)
+void gaudit_bk_cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
+                           char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts)
 {
     struct stat hs;
     int have_home = skip_mounts && stat(w->home, &hs) == 0;
@@ -460,8 +458,11 @@ static void cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][5
             out = under(d, exc[k]);
         const char *rel = d + strlen(w->home) + (d[strlen(w->home)] == '/' ? 1 : 0);
         const char *base = strrchr(d, '/') ? strrchr(d, '/') + 1 : d;
+        char under_it[520];
+        snprintf(under_it, sizeof under_it, "%s/x", d + 1);
         for (unsigned k = 0; k < n_pat && !out; k++)
-            out = fnmatch(pat[k], rel, 0) == 0 || fnmatch(pat[k], base, 0) == 0;
+            out = fnmatch(pat[k], rel, 0) == 0 || fnmatch(pat[k], base, 0) == 0 || fnmatch(pat[k], d + 1, 0) == 0
+                  || fnmatch(pat[k], under_it, 0) == 0;
         if (in && !out && have_home) {
             struct stat ds;
             out = stat(d, &ds) != 0 || ds.st_dev != hs.st_dev;
@@ -637,7 +638,7 @@ static void deja_set(const deja_settings *d, const char *app, const gaudit_bk_wh
         static char inc[8][512], exc[16][512];
         unsigned ni = gv_paths(d->include, w->home, inc, 8);
         unsigned ne = gv_paths(d->exclude, w->home, exc, 16);
-        cloud_cover(w, s, inc, ni, exc, ne, NULL, 0, 0);
+        gaudit_bk_cloud_cover(w, s, inc, ni, exc, ne, NULL, 0, 0);
     }
     long long t = gaudit_bk_time(d->last);
     if (t > 0) {
@@ -746,7 +747,7 @@ static void own_set(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
         line = end ? end + 1 : line + ll;
     }
     free(xtext);
-    cloud_cover(w, s, inc, 1, exc, ne, NULL, 0, 1);
+    gaudit_bk_cloud_cover(w, s, inc, 1, exc, ne, NULL, 0, 1);
     (*n)++;
 }
 

@@ -158,6 +158,25 @@ int main(void)
     CHECK(gaudit_bk_parse_cloud("(bk-cloud (set 16) (path \"~/C\"))", NULL, NULL, 0) == -1);
     CHECK(gaudit_bk_parse_cloud("(bk-cloud (set 1) (path \"C\"))", NULL, NULL, 0) == -1);
     CHECK(gaudit_bk_format_cloud(1, "~/a\"b", line, sizeof line) == -1);
+    /* Borg's patterns, as Vorta's are read: fm: against the path without
+     * its leading '/', matching the folder or what is under it. */
+    {
+        gaudit_bk_set vs = { 0 };
+        char vinc[1][512], vexc[1][512], vpat[2][256];
+        snprintf(vinc[0], sizeof vinc[0], "%.500s", home);
+        snprintf(vpat[0], sizeof vpat[0], "*/Dropbox");
+        gaudit_bk_cloud_cover(&w, &vs, vinc, 1, vexc, 0, vpat, 1, 0);
+        CHECK(vs.n_cloud == 1 && strcmp(vs.cloud[0], "~/Cloud") == 0);
+        memset(&vs, 0, sizeof vs);
+        snprintf(vpat[0], sizeof vpat[0], "%.240s/Cloud/*", home + 1);
+        snprintf(vpat[1], sizeof vpat[1], "*/Dropbox");
+        gaudit_bk_cloud_cover(&w, &vs, vinc, 1, vexc, 0, vpat, 2, 0);
+        CHECK(vs.n_cloud == 0);
+        memset(&vs, 0, sizeof vs);
+        snprintf(vexc[0], sizeof vexc[0], "%.500s/Cloud", home);
+        gaudit_bk_cloud_cover(&w, &vs, vinc, 1, vexc, 1, NULL, 0, 0);
+        CHECK(vs.n_cloud == 1 && strcmp(vs.cloud[0], "~/Dropbox") == 0);
+    }
     w.cloud_dirs = NULL;
     w.n_cloud_dirs = 0;
     put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",

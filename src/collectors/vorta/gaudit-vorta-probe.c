@@ -78,6 +78,52 @@ static const char query[] =
     " FROM backupprofilemodel p LEFT JOIN repomodel r ON p.repo_id = r.id ORDER BY p.id LIMIT 16";
 
 /* The profiles in one database; -1 when it cannot be read. */
+/* A profile's folders and what it leaves out, as lines after its own
+ * (John, 2026-12-01). An older schema without these tables gives none,
+ * never a failure: what is not known stays out. */
+static void put_paths(sqlite3 *db, long long id, unsigned index)
+{
+    static const char *const q[] = {
+        "SELECT dir FROM sourcedirmodel WHERE profile_id = ?",
+        "SELECT name FROM exclusionmodel WHERE profile_id = ? AND enabled = 1 AND source = 'custom'",
+        "SELECT exclude_patterns FROM backupprofilemodel WHERE id = ?",
+    };
+    unsigned put[2] = { 0, 0 };
+    for (size_t k = 0; k < sizeof q / sizeof q[0]; k++) {
+        sqlite3_stmt *st = NULL;
+        if (sqlite3_prepare_v2(db, q[k], -1, &st, NULL) != SQLITE_OK) {
+            sqlite3_finalize(st);
+            continue;
+        }
+        sqlite3_bind_int64(st, 1, id);
+        int ex = k > 0;
+        while (sqlite3_step(st) == SQLITE_ROW) {
+            const unsigned char *t = sqlite3_column_text(st, 0);
+            if (t == NULL)
+                continue;
+            /* The old field: patterns a line, '#' a comment. */
+            const char *p = (const char *)t;
+            while (*p) {
+                size_t n = k == 2 ? strcspn(p, "\n") : strlen(p);
+                char one[512];
+                if (n > 0 && n < sizeof one && put[ex] < GAUDIT_BK_VORTA_PATHS_MAX && (k != 2 || p[0] != '#')) {
+                    memcpy(one, p, n);
+                    one[n] = '\0';
+                    char buf[1200];
+                    if (gaudit_bk_format_vorta_path(ex, index, one, buf, sizeof buf) == 0) {
+                        fputs(buf, stdout);
+                        put[ex]++;
+                    }
+                }
+                p += n;
+                if (*p == '\n')
+                    p++;
+            }
+        }
+        sqlite3_finalize(st);
+    }
+}
+
 static int read_db(const char *path, const char *app, unsigned *count)
 {
     char uri[2048];
@@ -115,6 +161,7 @@ static int read_db(const char *path, const char *app, unsigned *count)
         char buf[1200];
         if (gaudit_bk_format_vorta(&v, buf, sizeof buf) == 0) {
             fputs(buf, stdout);
+            put_paths(db, sqlite3_column_int64(st, 0), *count);
             (*count)++;
         }
     }

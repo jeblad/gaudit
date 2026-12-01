@@ -115,6 +115,49 @@ int main(int argc, char *argv[])
     CHECK(gaudit_bk_parse_vorta("(vorta-profile (app \"native\") (name \"x\") (repo \"\") (encryption \"\") (mode \"\")"
                                 " (count 0) (unit \"\") (last 0) (ran 0) (rc 2))", NULL) == -1);
 
+    /* Its sources and what it leaves out (John, 2026-12-01), after its
+     * profile line: the custom exclusions switched on, and the old field's
+     * patterns, a line each, '#' a comment. */
+    {
+        char sql2[8192];
+        snprintf(sql2, sizeof sql2,
+                 "ALTER TABLE backupprofilemodel ADD COLUMN exclude_patterns TEXT;"
+                 "UPDATE backupprofilemodel SET exclude_patterns = '# old\n*.iso\nfm:*/Dropbox' WHERE id = 1;"
+                 "CREATE TABLE sourcedirmodel (id INTEGER PRIMARY KEY, dir VARCHAR, profile_id INTEGER);"
+                 "CREATE TABLE exclusionmodel (id INTEGER PRIMARY KEY, profile_id INTEGER, name VARCHAR,"
+                 " enabled INTEGER, source VARCHAR);"
+                 "INSERT INTO sourcedirmodel VALUES (1, '%s', 1);"
+                 "INSERT INTO exclusionmodel VALUES (1, 1, 'pp:%s/Cloud', 1, 'custom');"
+                 "INSERT INTO exclusionmodel VALUES (2, 1, 'pp:%s/Off', 0, 'custom');"
+                 "INSERT INTO exclusionmodel VALUES (3, 1, 'Caches', 1, 'preset');",
+                 home, home, home);
+        sqlite3 *db2 = NULL;
+        CHECK(sqlite3_open(db_path, &db2) == SQLITE_OK && sqlite3_exec(db2, sql2, NULL, NULL, NULL) == SQLITE_OK);
+        sqlite3_close(db2);
+        char got[8][1200] = { { 0 } };
+        int m = 0;
+        p = popen(cmd, "r");
+        while (p != NULL && m < 8 && fgets(got[m], sizeof got[m], p) != NULL)
+            m++;
+        CHECK(p != NULL && pclose(p) == 0 && m == 7);
+        int ex = 9;
+        unsigned prof = 9;
+        char t[512];
+        CHECK(gaudit_bk_parse_vorta(got[0], NULL) == 0);
+        CHECK(gaudit_bk_parse_vorta_path(got[1], &ex, &prof, t, sizeof t) == 0 && ex == 0 && prof == 0
+              && strcmp(t, home) == 0);
+        char want[1200];
+        snprintf(want, sizeof want, "pp:%s/Cloud", home);
+        CHECK(gaudit_bk_parse_vorta_path(got[2], &ex, &prof, t, sizeof t) == 0 && ex == 1 && strcmp(t, want) == 0);
+        CHECK(gaudit_bk_parse_vorta_path(got[3], &ex, &prof, t, sizeof t) == 0 && ex == 1 && strcmp(t, "*.iso") == 0);
+        CHECK(gaudit_bk_parse_vorta_path(got[4], &ex, &prof, t, sizeof t) == 0 && strcmp(t, "fm:*/Dropbox") == 0);
+        CHECK(gaudit_bk_parse_vorta(got[5], NULL) == 0 && gaudit_bk_parse_vorta_end(got[6], &profiles) == 0
+              && profiles == 2);
+        /* Off the format: a source not absolute, a profile out of range. */
+        CHECK(gaudit_bk_parse_vorta_path("(vorta-source (profile 0) (path \"rel\"))", NULL, NULL, NULL, 0) == -1);
+        CHECK(gaudit_bk_parse_vorta_path("(vorta-source (profile 16) (path \"/x\"))", NULL, NULL, NULL, 0) == -1);
+    }
+
     /* No database: no profiles, and still a good answer. */
     unlink(db_path);
     p = popen(cmd, "r");

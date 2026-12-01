@@ -310,3 +310,48 @@ int gaudit_xs_device_unit(const char *uuid, char *buf, size_t size)
     memcpy(buf + at, ".device", 8);
     return (int)(at + 7);
 }
+
+int gaudit_xs_unit_name(const char *uuid, char *buf, size_t size)
+{
+    if (!gaudit_xs_uuid_ok(uuid))
+        return -1;
+    int n = snprintf(buf, size, "gaudit-extstore-%s.service", uuid);
+    return n < 0 || (size_t)n >= size ? -1 : n;
+}
+
+static int exe_ok(const char *exe)
+{
+    if (!gaudit_xs_path_ok(exe))
+        return 0;
+    return strpbrk(exe, " \t\"'%$\\`;") == NULL;
+}
+
+int gaudit_xs_unit_text(const char *uuid, const char *exe, char *buf, size_t size)
+{
+    char dev[128];
+    if (gaudit_xs_device_unit(uuid, dev, sizeof dev) < 0 || !exe_ok(exe))
+        return -1;
+    int n = snprintf(buf, size,
+                     "# Written by gAudit: a copy to this disk is offered when it is put in.\n"
+                     "[Unit]\n"
+                     "Description=gAudit: offer a copy to the disk %s\n"
+                     "BindsTo=%s\n"
+                     "After=%s\n"
+                     "\n"
+                     "[Service]\n"
+                     "Type=oneshot\n"
+                     "ExecStart=%s inserted %s\n"
+                     "\n"
+                     "[Install]\n"
+                     "WantedBy=%s\n",
+                     uuid, dev, dev, exe, uuid, dev);
+    return n < 0 || (size_t)n >= size ? -1 : n;
+}
+
+int gaudit_xs_config_path(const char *home, char *buf, size_t size)
+{
+    if (!gaudit_xs_path_ok(home))
+        return -1;
+    int n = snprintf(buf, size, "%s/.config/gaudit/extstore.conf", home);
+    return n < 0 || (size_t)n >= size ? -1 : n;
+}

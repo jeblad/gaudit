@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@GAUDIT_APP_ID@.Extstore
+Exec=@GAUDIT_EXTSTORE_PATH@ --gapplication-service

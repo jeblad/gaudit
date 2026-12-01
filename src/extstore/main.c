@@ -1,0 +1,407 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* gaudit-extstore: the companion that offers a copy to an external disk
+ * when one of the user's registered disks is put in (John, 2026-11-30;
+ * see AGENTS.md, "A secondary copy on external disks").
+ *
+ *   gaudit-extstore inserted <UUID>
+ *       started by the user unit bound to that disk's device unit: waits
+ *       for udisks to mount it, sends one notification and exits, so
+ *       nothing runs while the question waits.
+ *   gaudit-extstore --gapplication-service
+ *       started by GNOME over D-Bus when the notification or one of its
+ *       buttons is clicked: the actions show, later and write.
+ *
+ * A click on the notification itself opens a small window with the choice,
+ * Write the Copy the default; the buttons in the opened notification are a
+ * shortcut. Tried on GNOME Shell 51: the notification shows collapsed, its
+ * buttons only once opened, and goes soon after the user is back.
+ *
+ * Writing the copy is the next step; for now Write the Copy says so. */
+#define _GNU_SOURCE
+#include "config.h"
+
+#include <adwaita.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <glib/gi18n.h>
+#include <limits.h>
+#include <locale.h>
+#include <pwd.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "extstore.h"
+#include "gaudit-environ.h"
+
+#define EXTSTORE_ID GAUDIT_APP_ID ".Extstore"
+#define MOUNT_WAIT_SECONDS 30
+#define CONFIG_MAX (64 * 1024)
+#define MOUNTINFO_MAX (1024 * 1024)
+
+/* --- The setup file ------------------------------------------------------- */
+
+/* The home folder from the password database, never $HOME. */
+static const char *home_dir(void)
+{
+    const struct passwd *pw = getpwuid(getuid());
+    return pw && pw->pw_dir ? pw->pw_dir : NULL;
+}
+
+/* Reads the user's setup file: a regular file of the user's own, opened
+ * without following a link. 0 when read and valid. */
+static int load_config(gaudit_xs_config *cfg)
+{
+    const char *home = home_dir();
+    char path[PATH_MAX];
+    if (!home || gaudit_xs_config_path(home, path, sizeof path) < 0)
+        return -1;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    struct stat st;
+    if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != getuid() ||
+        st.st_size > CONFIG_MAX) {
+        close(fd);
+        return -1;
+    }
+    char *text = malloc(CONFIG_MAX + 1);
+    size_t len = 0;
+    ssize_t n;
+    while (text && len <= CONFIG_MAX &&
+           (n = read(fd, text + len, CONFIG_MAX + 1 - len)) > 0)
+        len += (size_t)n;
+    close(fd);
+    unsigned bad;
+    int rc = (text && len <= CONFIG_MAX) ? gaudit_xs_parse(text, len, cfg, &bad) : -1;
+    if (rc != 0 && text)
+        fprintf(stderr, "gaudit-extstore: %s is not valid (line %u)\n", path, bad);
+    free(text);
+    return rc;
+}
+
+/* --- Where the disk is mounted --------------------------------------------- */
+
+/* Reads a file in /proc to its end: such files say 0 for their size. */
+static char *read_proc(const char *path, size_t max)
+{
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0)
+        return NULL;
+    size_t cap = 64 * 1024, len = 0;
+    char *buf = malloc(cap + 1);
+    ssize_t n;
+    while (buf) {
+        if (len == cap) {
+            if (cap >= max) {
+                free(buf);
+                buf = NULL;
+                break;
+            }
+            cap *= 2;
+            char *more = realloc(buf, cap + 1);
+            if (!more) {
+                free(buf);
+                buf = NULL;
+                break;
+            }
+            buf = more;
+        }
+        n = read(fd, buf + len, cap - len);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            break;
+        len += (size_t)n;
+    }
+    close(fd);
+    if (buf)
+        buf[len] = '\0';
+    return buf;
+}
+
+/* Undoes the octal escapes mountinfo uses (\040 for a space) in place. */
+static void unescape_octal(char *s)
+{
+    char *w = s;
+    for (char *r = s; *r; r++) {
+        if (r[0] == '\\' && r[1] >= '0' && r[1] <= '3' && r[2] >= '0' && r[2] <= '7' &&
+            r[3] >= '0' && r[3] <= '7') {
+            *w++ = (char)(((r[1] - '0') << 6) | ((r[2] - '0') << 3) | (r[3] - '0'));
+            r += 3;
+        } else {
+            *w++ = *r;
+        }
+    }
+    *w = '\0';
+}
+
+/* Where the filesystem with this UUID is mounted now, by the device its
+ * /dev/disk/by-uuid link leads to, never by a label. 0 when found. */
+static int mounted_at(const char *uuid, char *out, size_t size)
+{
+    char link[128], dev[PATH_MAX];
+    snprintf(link, sizeof link, "/dev/disk/by-uuid/%s", uuid);
+    if (!realpath(link, dev))
+        return -1;
+    char *info = read_proc("/proc/self/mountinfo", MOUNTINFO_MAX);
+    if (!info)
+        return -1;
+    int found = -1;
+    char *save = NULL;
+    for (char *line = strtok_r(info, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        /* id parent major:minor root mountpoint options [optional...] - fstype source super */
+        char *sep = strstr(line, " - ");
+        if (!sep)
+            continue;
+        *sep = '\0';
+        char *after = sep + 3;
+        char *fields[6] = { 0 };
+        char *fs = NULL;
+        int i = 0;
+        for (char *f = strtok_r(line, " ", &fs); f && i < 6; f = strtok_r(NULL, " ", &fs))
+            fields[i++] = f;
+        char *as = NULL;
+        char *fstype = strtok_r(after, " ", &as);
+        char *source = fstype ? strtok_r(NULL, " ", &as) : NULL;
+        if (i < 5 || !source)
+            continue;
+        unescape_octal(source);
+        if (strcmp(source, dev) != 0)
+            continue;
+        unescape_octal(fields[4]);
+        if (strlen(fields[4]) >= size)
+            continue;
+        memcpy(out, fields[4], strlen(fields[4]) + 1);
+        found = 0;
+        break;
+    }
+    free(info);
+    return found;
+}
+
+/* --- What is said ------------------------------------------------------------ */
+
+typedef struct {
+    gaudit_xs_config cfg;
+    int index;           /* the disk put in */
+    size_t owner;        /* the disk that owns the period now */
+    char mount[PATH_MAX];
+    int mounted;
+} Insert;
+
+static int insert_load(const char *uuid, Insert *in)
+{
+    memset(in, 0, sizeof *in);
+    if (!gaudit_xs_uuid_ok(uuid) || load_config(&in->cfg) != 0)
+        return -1;
+    in->index = gaudit_xs_find(&in->cfg, uuid);
+    if (in->index < 0)
+        return -1;
+    long day = gaudit_xs_local_day(time(NULL));
+    in->owner = gaudit_xs_owner(&in->cfg, gaudit_xs_period_of(in->cfg.period, day));
+    in->mounted = mounted_at(uuid, in->mount, sizeof in->mount) == 0;
+    return 0;
+}
+
+static char *insert_title(const Insert *in)
+{
+    /* TRANSLATORS: %s is the name the user gave the disk, e.g. EXTSTORE_1. */
+    return g_strdup_printf(_("%s is in"), in->cfg.disks[in->index].name);
+}
+
+static char *insert_body(const Insert *in)
+{
+    int week = in->cfg.period == GAUDIT_XS_WEEK;
+    if ((size_t)in->index == in->owner)
+        return g_strdup(week ? _("This week’s copy belongs on it. Write it now?")
+                             : _("Today’s copy belongs on it. Write it now?"));
+    const char *other = in->cfg.disks[in->owner].name;
+    /* TRANSLATORS: %s is the name of the disk whose turn it is. */
+    return g_strdup_printf(week ? _("This week’s copy belongs on %s. Write it to this one all the same?")
+                                : _("Today’s copy belongs on %s. Write it to this one all the same?"),
+                           other);
+}
+
+static char *notification_id(const char *uuid)
+{
+    return g_strconcat("extstore-", uuid, NULL);
+}
+
+/* --- gaudit-extstore inserted <UUID> --------------------------------------- */
+
+static int run_inserted(const char *uuid)
+{
+    Insert in;
+    if (insert_load(uuid, &in) != 0)
+        return 0;   /* not one of the user's disks, or no setup: nothing to offer */
+    for (int i = 0; !in.mounted && i < MOUNT_WAIT_SECONDS; i++) {
+        sleep(1);
+        in.mounted = mounted_at(uuid, in.mount, sizeof in.mount) == 0;
+    }
+    if (!in.mounted) {
+        fprintf(stderr, "gaudit-extstore: %s was not mounted within %d s\n", uuid,
+                MOUNT_WAIT_SECONDS);
+        return 0;
+    }
+
+    g_autoptr(GApplication) app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
+    g_autoptr(GError) error = NULL;
+    if (!g_application_register(app, NULL, &error)) {
+        fprintf(stderr, "gaudit-extstore: %s\n", error->message);
+        return 1;
+    }
+    g_autofree char *title = insert_title(&in);
+    g_autofree char *body = insert_body(&in);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, body);
+    /* No icon of its own: GNOME shows the app's, from its desktop file. */
+    g_notification_set_default_action_and_target(n, "app.show", "s", uuid);
+    g_notification_add_button_with_target(n, _("Not Now"), "app.later", "s", uuid);
+    g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
+    g_autofree char *id = notification_id(uuid);
+    g_application_send_notification(app, id, n);
+    g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
+    return 0;
+}
+
+/* --- Started over D-Bus ------------------------------------------------------ */
+
+static void close_window(GApplication *app, const char *uuid)
+{
+    GList *windows = gtk_application_get_windows(GTK_APPLICATION(app));
+    for (GList *l = windows; l; l = l->next) {
+        const char *for_uuid = g_object_get_data(l->data, "extstore-uuid");
+        if (for_uuid && strcmp(for_uuid, uuid) == 0) {
+            gtk_window_destroy(l->data);
+            return;
+        }
+    }
+}
+
+static void on_later(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    g_autofree char *id = notification_id(uuid);
+    g_application_withdraw_notification(app, id);
+    close_window(app, uuid);
+}
+
+static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    g_autofree char *id = notification_id(uuid);
+    g_application_withdraw_notification(app, id);
+    close_window(app, uuid);
+    /* Writing is the next step: say so rather than pretend. */
+    g_autoptr(GNotification) n = g_notification_new(_("The copy was not written"));
+    g_notification_set_body(n, _("This version of the program cannot write the copy yet."));
+    g_application_send_notification(app, id, n);
+}
+
+static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    Insert in;
+    if (insert_load(uuid, &in) != 0)
+        return;
+    close_window(app, uuid);
+
+    g_autofree char *title = insert_title(&in);
+    g_autofree char *body = insert_body(&in);
+    g_autofree char *where = in.mounted
+        /* TRANSLATORS: %s is where the disk is mounted, e.g. /run/media/me/EXTSTORE_1. */
+        ? g_strdup_printf(_("Mounted at %s."), in.mount)
+        : g_strdup(_("It is not mounted now."));
+    g_autofree char *text = g_strdup_printf("%s\n\n%s", body, where);
+
+    GtkWidget *page = adw_status_page_new();
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
+    /* A status page's description is markup: the mount point comes from
+     * the system, so it is escaped and shown as plain text. */
+    g_autofree char *escaped = g_markup_escape_text(text, -1);
+    adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
+
+    GtkWidget *later = gtk_button_new_with_mnemonic(_("_Not Now"));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(later), "app.later");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(later), "s", uuid);
+    GtkWidget *write = gtk_button_new_with_mnemonic(_("_Write the Copy"));
+    gtk_widget_add_css_class(write, "suggested-action");
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(write), "app.write");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(write), "s", uuid);
+    gtk_widget_set_sensitive(write, in.mounted);
+
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
+    gtk_box_append(GTK_BOX(buttons), later);
+    gtk_box_append(GTK_BOX(buttons), write);
+    adw_status_page_set_child(ADW_STATUS_PAGE(page), buttons);
+
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+
+    GtkWidget *window = adw_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_title(GTK_WINDOW(window), title);
+    gtk_window_set_default_size(GTK_WINDOW(window), 440, 400);
+    adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
+    g_object_set_data_full(G_OBJECT(window), "extstore-uuid", g_strdup(uuid), g_free);
+    if (in.mounted)
+        gtk_window_set_default_widget(GTK_WINDOW(window), write);
+    /* Opened by the user's click on the notification, so it may come forward. */
+    gtk_window_present(GTK_WINDOW(window));
+}
+
+/* Started from the app grid: say what this is and where it is set up. */
+static void on_activate(GApplication *app, G_GNUC_UNUSED gpointer unused)
+{
+    GtkWidget *page = adw_status_page_new();
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_title(ADW_STATUS_PAGE(page), _("Copies to External Disks"));
+    adw_status_page_set_description(ADW_STATUS_PAGE(page),
+        _("When one of your external disks is put in, the program offers to write a copy to it. "
+          "The disks are set up in gAudit, under Backup."));
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+    GtkWidget *window = adw_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_default_size(GTK_WINDOW(window), 440, 360);
+    adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
+    gtk_window_present(GTK_WINDOW(window));
+}
+
+int main(int argc, char *argv[])
+{
+    /* As the GUI: no code from the caller's environment. */
+    gaudit_environ_clean(argv);
+    setlocale(LC_ALL, "");
+    bindtextdomain(GETTEXT_PACKAGE, GAUDIT_LOCALEDIR);
+    bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8");
+    textdomain(GETTEXT_PACKAGE);
+
+    if (argc == 3 && strcmp(argv[1], "inserted") == 0)
+        return run_inserted(argv[2]);
+
+    g_set_application_name(_("Copies to External Disks"));
+    g_autoptr(AdwApplication) app = adw_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
+    /* gAudit's own icons, compiled in, as in the GUI: under gAudit's
+     * resource path, not one made from this app's id. */
+    g_application_set_resource_base_path(G_APPLICATION(app), "/io/github/jeblad/gaudit");
+    const GActionEntry entries[] = {
+        { "show", on_show, "s", NULL, NULL, { 0 } },
+        { "later", on_later, "s", NULL, NULL, { 0 } },
+        { "write", on_write, "s", NULL, NULL, { 0 } },
+    };
+    g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
+    g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    g_application_set_inactivity_timeout(G_APPLICATION(app), 10000);
+    return g_application_run(G_APPLICATION(app), argc, argv);
+}

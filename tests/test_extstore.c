@@ -185,11 +185,32 @@ static void test_device_unit(void)
     CHECK(gaudit_xs_device_unit("../x", buf, sizeof buf) == -1);
 }
 
+static void test_unit(void)
+{
+    char buf[1024];
+    CHECK(gaudit_xs_unit_name("9F32-795D", buf, sizeof buf) > 0 &&
+          strcmp(buf, "gaudit-extstore-9F32-795D.service") == 0);
+    CHECK(gaudit_xs_unit_name("9F32 795D", buf, sizeof buf) == -1);
+    int n = gaudit_xs_unit_text("9F32-795D", "/usr/libexec/gaudit/gaudit-extstore", buf, sizeof buf);
+    CHECK(n > 0);
+    CHECK(strstr(buf, "\nBindsTo=dev-disk-by\\x2duuid-9F32\\x2d795D.device\n") != NULL);
+    CHECK(strstr(buf, "\nWantedBy=dev-disk-by\\x2duuid-9F32\\x2d795D.device\n") != NULL);
+    CHECK(strstr(buf, "\nExecStart=/usr/libexec/gaudit/gaudit-extstore inserted 9F32-795D\n") != NULL);
+    CHECK(gaudit_xs_unit_text("9F32-795D", "/opt/my tools/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_unit_text("9F32-795D", "/opt/%h/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_unit_text("9F32-795D", "relative/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_unit_text("9F32-795D", "/usr/x", buf, 40) == -1);
+    CHECK(gaudit_xs_config_path("/home/someone", buf, sizeof buf) > 0 &&
+          strcmp(buf, "/home/someone/.config/gaudit/extstore.conf") == 0);
+    CHECK(gaudit_xs_config_path("home", buf, sizeof buf) == -1);
+}
+
 int main(void)
 {
     test_parse();
     test_rotation();
     test_device_unit();
+    test_unit();
     if (failures) {
         fprintf(stderr, "%d failure(s)\n", failures);
         return 1;

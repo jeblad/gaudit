@@ -90,3 +90,16 @@ int gaudit_xs_find(const gaudit_xs_config *cfg, const char *uuid);
  * systemd-escape --path does ("9F32-795D" gives
  * "dev-disk-by\x2duuid-9F32\x2d795D.device"). Returns its length, or -1. */
 int gaudit_xs_device_unit(const char *uuid, char *buf, size_t size);
+
+/* The user unit that starts the companion when a registered disk is put
+ * in, named gaudit-extstore-<uuid>.service and kept in
+ * ~/.config/systemd/user: bound to the disk's device unit, so it starts
+ * each time the disk appears, never by its mount point, which follows the
+ * label. exe is the companion's absolute path, plain (no space, quote,
+ * '%', '$' or backslash, which a unit file would read otherwise). The same
+ * text is shown on the page and written. Returns its length, or -1. */
+int gaudit_xs_unit_name(const char *uuid, char *buf, size_t size);
+int gaudit_xs_unit_text(const char *uuid, const char *exe, char *buf, size_t size);
+
+/* Where the setup file lies under a home folder; -1 when it does not fit. */
+int gaudit_xs_config_path(const char *home, char *buf, size_t size);

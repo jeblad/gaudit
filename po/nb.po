@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 15:58+0100\n"
+"POT-Creation-Date: 2026-11-30 20:16+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2635,6 +2635,72 @@ msgstr "Ser på pakkene …"
 msgid "Packages Without a Source"
 msgstr "Pakker uten kilde"
 
+#: src/extstore/main.c:213
+#, c-format
+msgid "%s is in"
+msgstr "%s er satt inn"
+
+#: src/extstore/main.c:220
+msgid "This week’s copy belongs on it. Write it now?"
+msgstr "Denne ukas kopi hører hjemme på den. Skrive den nå?"
+
+#: src/extstore/main.c:221
+msgid "Today’s copy belongs on it. Write it now?"
+msgstr "Dagens kopi hører hjemme på den. Skrive den nå?"
+
+#: src/extstore/main.c:224
+#, c-format
+msgid "This week’s copy belongs on %s. Write it to this one all the same?"
+msgstr "Denne ukas kopi hører hjemme på %s. Skrive den til denne likevel?"
+
+#: src/extstore/main.c:225
+#, c-format
+msgid "Today’s copy belongs on %s. Write it to this one all the same?"
+msgstr "Dagens kopi hører hjemme på %s. Skrive den til denne likevel?"
+
+#: src/extstore/main.c:264
+msgid "Not Now"
+msgstr "Ikke nå"
+
+#: src/extstore/main.c:265
+msgid "Write the Copy"
+msgstr "Skriv kopien"
+
+#: src/extstore/main.c:305
+msgid "The copy was not written"
+msgstr "Kopien ble ikke skrevet"
+
+#
+#: src/extstore/main.c:306
+msgid "This version of the program cannot write the copy yet."
+msgstr "Denne versjonen av programmet kan ikke skrive kopien ennå."
+
+#: src/extstore/main.c:322
+#, c-format
+msgid "Mounted at %s."
+msgstr "Montert på %s."
+
+#: src/extstore/main.c:323
+msgid "It is not mounted now."
+msgstr "Den er ikke montert nå."
+
+#: src/extstore/main.c:334
+msgid "_Not Now"
+msgstr "_Ikke nå"
+
+#: src/extstore/main.c:337
+msgid "_Write the Copy"
+msgstr "_Skriv kopien"
+
+#: src/extstore/main.c:369 src/extstore/main.c:394
+#: data/gaudit-extstore.desktop.in:3
+msgid "Copies to External Disks"
+msgstr "Kopier til eksterne disker"
+
+#: src/extstore/main.c:371
+msgid "When one of your external disks is put in, the program offers to write a copy to it. The disks are set up in gAudit, under Backup."
+msgstr "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
+
 #. Translators: Application name. Do not translate.
 #: data/gaudit.desktop.in:4
 msgid "gAudit"
@@ -2647,6 +2713,10 @@ msgstr "Sikkerhetssjekk"
 #: data/gaudit.desktop.in:7
 msgid "security;audit;antivirus;firewall;updates;"
 msgstr "sikkerhet;revisjon;antivirus;brannmur;oppdateringer;security;audit;firewall;updates;"
+
+#: data/gaudit-extstore.desktop.in:4
+msgid "Offers a copy to an external disk when it is put in"
+msgstr "Tilbyr en kopi til en ekstern disk når den settes inn"
 
 #: data/gaudit.policy.in:8
 msgid "Run privileged security checks"

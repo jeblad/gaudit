@@ -391,3 +391,47 @@ int gaudit_xs_config_path(const char *home, char *buf, size_t size)
     int n = snprintf(buf, size, "%s/.config/gaudit/extstore.conf", home);
     return n < 0 || (size_t)n >= size ? -1 : n;
 }
+
+int gaudit_xs_secret_key_ok(const char *s)
+{
+    static const char bech32[] = "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L";
+    if (strlen(s) != GAUDIT_XS_SECRET_KEY_LEN || strncmp(s, "AGE-SECRET-KEY-1", 16) != 0)
+        return 0;
+    for (const char *p = s + 16; *p; p++)
+        if (!strchr(bech32, *p))
+            return 0;
+    return 1;
+}
+
+int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_LEN + 1],
+                           char secret[GAUDIT_XS_SECRET_KEY_LEN + 1])
+{
+    int have_public = 0, have_secret = 0;
+    const char *p = text;
+    while (*p) {
+        const char *nl = strchr(p, '\n');
+        size_t n = nl ? (size_t)(nl - p) : strlen(p);
+        char line[256];
+        if (n >= sizeof line)
+            return -1;
+        memcpy(line, p, n);
+        line[n] = '\0';
+        p += n + (nl ? 1 : 0);
+        if (strncmp(line, "# created: ", 11) == 0)
+            continue;
+        if (strncmp(line, "# public key: ", 14) == 0) {
+            if (have_public || !gaudit_xs_recipient_ok(line + 14))
+                return -1;
+            memcpy(recipient, line + 14, GAUDIT_XS_RECIPIENT_LEN + 1);
+            have_public = 1;
+        } else if (strncmp(line, "AGE-SECRET-KEY-1", 16) == 0) {
+            if (have_secret || !gaudit_xs_secret_key_ok(line))
+                return -1;
+            memcpy(secret, line, GAUDIT_XS_SECRET_KEY_LEN + 1);
+            have_secret = 1;
+        } else if (line[0] != '\0') {
+            return -1;
+        }
+    }
+    return have_public && have_secret ? 0 : -1;
+}

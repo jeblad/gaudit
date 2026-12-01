@@ -6,7 +6,7 @@
 target_sources(gaudit_probe PRIVATE common/backup.c common/bk-own.c common/vorta-lines.c common/extstore.c)
 target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
-target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c)
+target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c orchestrator/extstore-mode.c)
 target_include_directories(gaudit-orchestrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/orchestrator)
 target_sources(gaudit PRIVATE plugin.c gaudit-backup.c)
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

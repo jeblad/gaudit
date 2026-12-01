@@ -36,6 +36,7 @@
 #include "p2p-mode.h"
 #include "antivirus-mode.h"
 #include "backup-mode.h"
+#include "extstore-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -919,6 +920,8 @@ int main(int argc, char *argv[])
         return gaudit_antivirus_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "backup") == 0)
         return gaudit_backup_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "extstore") == 0)
+        return gaudit_extstore_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */

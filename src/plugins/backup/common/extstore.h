@@ -111,3 +111,13 @@ int gaudit_xs_unit_text(const char *uuid, const char *exe, char *buf, size_t siz
 
 /* Where the setup file lies under a home folder; -1 when it does not fit. */
 int gaudit_xs_config_path(const char *home, char *buf, size_t size);
+
+/* An age private key as age-keygen writes it: "AGE-SECRET-KEY-1" and 58
+ * upper-case bech32 characters. */
+#define GAUDIT_XS_SECRET_KEY_LEN 74
+int gaudit_xs_secret_key_ok(const char *s);
+
+/* Reads age-keygen's output ("# created: …", "# public key: age1…",
+ * "AGE-SECRET-KEY-1…"), each line strictly. 0 and both keys, or -1. */
+int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_LEN + 1],
+                           char secret[GAUDIT_XS_SECRET_KEY_LEN + 1]);

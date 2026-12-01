@@ -425,35 +425,39 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     g_autofree char *body = NULL;
     /* What kind of copy it is: the backup by when it was made, not the
      * archive's name, which says the user nothing. */
-    g_autofree char *made = made_text(r->made);
+    /* Short parts with a middle dot between: GNOME shows the title and one
+     * line of the text. */
+    GPtrArray *parts = g_ptr_array_new_with_free_func(g_free);
+    /* Which backup, only when it is not today's: the user knows the day. */
+    if (r->made > 0) {
+        g_autoptr(GDateTime) when = g_date_time_new_from_unix_local(r->made);
+        g_autoptr(GDateTime) now = g_date_time_new_now_local();
+        if (g_date_time_get_year(when) != g_date_time_get_year(now) ||
+            g_date_time_get_day_of_year(when) != g_date_time_get_day_of_year(now)) {
+            /* TRANSLATORS: a date in strftime's form, as "28 Nov". */
+            g_autofree char *day = g_date_time_format(when, _("%-d %b"));
+            /* TRANSLATORS: %s is the day the backup was made, as "28 Nov". */
+            g_ptr_array_add(parts, g_strdup_printf(_("From %s"), day));
+        }
+    }
     if (r->ok && r->already) {
         /* TRANSLATORS: %s is the name the user gave the disk. */
         title = g_strdup_printf(_("%s has the newest copy already"), w->name);
-        body = made
-            /* TRANSLATORS: %s is when the backup was made, as "30 Nov at 14:42". */
-            ? g_strdup_printf(_("The backup from %s is on it. Nothing was written."), made)
-            : g_strdup(_("The newest backup is on it. Nothing was written."));
+        g_ptr_array_add(parts, g_strdup(_("nothing written")));
     } else if (r->ok) {
-        g_autofree char *size = g_format_size(r->bytes);
         title = g_strdup_printf(_("The copy is written to %s"), w->name);
-        body = made
-            /* TRANSLATORS: the first %s is when the backup was made, the second its size. */
-            ? g_strdup_printf(_("The backup from %s, %s, encrypted."), made, size)
-            /* TRANSLATORS: %s is the copy's size on the disk. */
-            : g_strdup_printf(_("The newest backup, %s, encrypted."), size);
     } else {
         title = g_strdup_printf(_("The copy to %s failed"), w->name);
-        body = g_strdup(r->message ? r->message : "");
+        g_ptr_array_set_size(parts, 0);
+        g_ptr_array_add(parts, g_strdup(r->message ? r->message : ""));
     }
-    if (r->removed > 0) {
-        g_autofree char *more = g_strdup_printf(
-            ngettext("The oldest copy on it was removed to make room.",
-                        "The %u oldest copies on it were removed to make room.", r->removed),
-            r->removed);
-        char *both = g_strconcat(body, " ", more, NULL);
-        g_free(body);
-        body = both;
-    }
+    if (r->removed > 0)
+        /* TRANSLATORS: older copies removed from the disk to make room. */
+        g_ptr_array_add(parts, g_strdup_printf(ngettext("%u older removed", "%u older removed", r->removed),
+                                               r->removed));
+    g_ptr_array_add(parts, NULL);
+    body = g_strjoinv(" · ", (char **)parts->pdata);
+    g_ptr_array_unref(parts);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     if (r->ok)

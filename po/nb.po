@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 05:17+0100\n"
+"POT-Creation-Date: 2026-12-01 06:23+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2699,7 +2699,7 @@ msgstr "Denne uka tilhører %s."
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/extstore/main.c:318 src/extstore/main.c:460
+#: src/extstore/main.c:318 src/extstore/main.c:465
 msgid "Eject"
 msgstr "Løs ut"
 
@@ -2729,95 +2729,90 @@ msgstr "%s kunne ikke løses ut"
 msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
-#: src/extstore/main.c:431
+#: src/extstore/main.c:438
+#, c-format
+msgid "%-d %b"
+msgstr "%-d. %b"
+
+#: src/extstore/main.c:440
+#, c-format
+msgid "From %s"
+msgstr "Fra %s"
+
+#: src/extstore/main.c:445
 #, c-format
 msgid "%s has the newest copy already"
 msgstr "%s har den nyeste kopien allerede"
 
-#: src/extstore/main.c:434
-#, c-format
-msgid "The backup from %s is on it. Nothing was written."
-msgstr "Sikkerhetskopien fra %s ligger der. Ingenting ble skrevet."
+#: src/extstore/main.c:446
+msgid "nothing written"
+msgstr "ingenting skrevet"
 
-#: src/extstore/main.c:435
-msgid "The newest backup is on it. Nothing was written."
-msgstr "Den nyeste sikkerhetskopien ligger der. Ingenting ble skrevet."
-
-#: src/extstore/main.c:438
+#: src/extstore/main.c:448
 #, c-format
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/extstore/main.c:441
-#, c-format
-msgid "The backup from %s, %s, encrypted."
-msgstr "Sikkerhetskopien fra %s, %s, kryptert."
-
-#: src/extstore/main.c:443
-#, c-format
-msgid "The newest backup, %s, encrypted."
-msgstr "Den nyeste sikkerhetskopien, %s, kryptert."
-
-#: src/extstore/main.c:445
+#: src/extstore/main.c:451
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
 
-#: src/extstore/main.c:450
+#: src/extstore/main.c:457
 #, c-format
-msgid "The oldest copy on it was removed to make room."
-msgid_plural "The %u oldest copies on it were removed to make room."
-msgstr[0] "Den eldste kopien på den ble fjernet for å gi plass."
-msgstr[1] "De %u eldste kopiene på den ble fjernet for å gi plass."
+msgid "%u older removed"
+msgid_plural "%u older removed"
+msgstr[0] "%u eldre fjernet"
+msgstr[1] "%u eldre fjernet"
 
-#: src/extstore/main.c:481
+#: src/extstore/main.c:486
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#: src/extstore/main.c:482
+#: src/extstore/main.c:487
 msgid "The disk is not mounted."
 msgstr "Disken er ikke montert."
 
-#: src/extstore/main.c:488
+#: src/extstore/main.c:493
 #, c-format
 msgid "Writing the copy to %s"
 msgstr "Skriver kopien til %s"
 
-#: src/extstore/main.c:490
+#: src/extstore/main.c:495
 msgid "Do not take it out until the program says it is done."
 msgstr "Ikke ta den ut før programmet sier at den er ferdig."
 
-#: src/extstore/main.c:523
+#: src/extstore/main.c:528
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/extstore/main.c:524
+#: src/extstore/main.c:529
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/extstore/main.c:535
+#: src/extstore/main.c:540
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/extstore/main.c:541
+#: src/extstore/main.c:546
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/extstore/main.c:546
+#: src/extstore/main.c:551
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/extstore/main.c:546
+#: src/extstore/main.c:551
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/extstore/main.c:580 src/extstore/main.c:605
+#: src/extstore/main.c:585 src/extstore/main.c:610
 #: data/gaudit-extstore.desktop.in:3
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/extstore/main.c:582
+#: src/extstore/main.c:587
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -2973,8 +2968,12 @@ msgstr ""
 "kopi i stedet."
 
 #: src/extstore/write.c:880
-msgid "The disk is full, and no older copy is left to remove but the last. Make room on the disk, then put it in again and continue the copy."
-msgstr "Disken er full, og ingen eldre kopi er igjen å fjerne utenom den siste. Gjør plass på disken, sett den inn igjen og fortsett kopien."
+msgid ""
+"The disk is full, and no older copy is left to remove but the last. Make "
+"room on the disk, then put it in again and continue the copy."
+msgstr ""
+"Disken er full, og ingen eldre kopi er igjen å fjerne utenom den siste. Gjør "
+"plass på disken, sett den inn igjen og fortsett kopien."
 
 #: src/extstore/write.c:889 src/extstore/write.c:917
 #, c-format
@@ -3016,6 +3015,27 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#, c-format
+#~ msgid "The backup from %s is on it. Nothing was written."
+#~ msgstr "Sikkerhetskopien fra %s ligger der. Ingenting ble skrevet."
+
+#~ msgid "The newest backup is on it. Nothing was written."
+#~ msgstr "Den nyeste sikkerhetskopien ligger der. Ingenting ble skrevet."
+
+#, c-format
+#~ msgid "The backup from %s, %s, encrypted."
+#~ msgstr "Sikkerhetskopien fra %s, %s, kryptert."
+
+#, c-format
+#~ msgid "The newest backup, %s, encrypted."
+#~ msgstr "Den nyeste sikkerhetskopien, %s, kryptert."
+
+#, c-format
+#~ msgid "The oldest copy on it was removed to make room."
+#~ msgid_plural "The %u oldest copies on it were removed to make room."
+#~ msgstr[0] "Den eldste kopien på den ble fjernet for å gi plass."
+#~ msgstr[1] "De %u eldste kopiene på den ble fjernet for å gi plass."
 
 #~ msgid ""
 #~ "Not the passphrase of the backup: a copy here is a plain tar archive "

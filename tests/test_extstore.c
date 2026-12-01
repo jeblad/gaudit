@@ -218,8 +218,27 @@ static void test_unit(void)
     CHECK(gaudit_xs_config_path("home", buf, sizeof buf) == -1);
 }
 
+static void test_keygen(void)
+{
+    char rec[GAUDIT_XS_RECIPIENT_LEN + 1], sec[GAUDIT_XS_SECRET_KEY_LEN + 1];
+    const char *secret = "AGE-SECRET-KEY-1QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ";
+    char text[512];
+    snprintf(text, sizeof text, "# created: 2026-12-01T06:18:44+01:00\n# public key: %s\n%s\n", RECIPIENT, secret);
+    CHECK(strlen(secret) == GAUDIT_XS_SECRET_KEY_LEN);
+    CHECK(gaudit_xs_keygen_parse(text, rec, sec) == 0);
+    CHECK(strcmp(rec, RECIPIENT) == 0 && strcmp(sec, secret) == 0);
+    snprintf(text, sizeof text, "# public key: %s\n", RECIPIENT);
+    CHECK(gaudit_xs_keygen_parse(text, rec, sec) == -1);                 /* no secret */
+    snprintf(text, sizeof text, "# public key: %s\n%s\nmore\n", RECIPIENT, secret);
+    CHECK(gaudit_xs_keygen_parse(text, rec, sec) == -1);                 /* a line not known */
+    snprintf(text, sizeof text, "# public key: %s\n%sq\n", RECIPIENT, secret);
+    CHECK(gaudit_xs_keygen_parse(text, rec, sec) == -1);                 /* too long */
+    CHECK(!gaudit_xs_secret_key_ok("AGE-SECRET-KEY-1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"));
+}
+
 int main(void)
 {
+    test_keygen();
     test_parse();
     test_rotation();
     test_device_unit();

@@ -75,6 +75,18 @@ int gaudit_xs_path_ok(const char *s)
     return 1;
 }
 
+/* The keyring token: lower-case hex, so Borg's shell-like split of
+ * BORG_PASSCOMMAND leaves it whole. */
+int gaudit_xs_secret_ok(const char *s)
+{
+    if (strlen(s) != GAUDIT_XS_SECRET_LEN)
+        return 0;
+    for (const char *p = s; *p; p++)
+        if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f')))
+            return 0;
+    return 1;
+}
+
 /* Copies the rest of a line after its keyword into out, checked for size. */
 static int take(const char *line, const char *key, char *out, size_t size)
 {
@@ -112,7 +124,7 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
     if (len == 0 || len > TEXT_MAX || text[len - 1] != '\n' || memchr(text, '\0', len))
         return -1;
 
-    enum { HEADER, PERIOD, KEEP, RECIPIENT, REPO, REST } want = HEADER;
+    enum { HEADER, PERIOD, KEEP, RECIPIENT, REPO, SECRET, REST } want = HEADER;
     char line[GAUDIT_XS_PATH_MAX + 16];
     unsigned no = 0;
     const char *p = text, *end = text + len;
@@ -157,6 +169,12 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
         case REPO:
             if (!take(line, "repo", cfg->repo, sizeof cfg->repo) || !gaudit_xs_path_ok(cfg->repo))
                 return -1;
+            want = SECRET;
+            break;
+        case SECRET:
+            if (!take(line, "secret", cfg->secret, sizeof cfg->secret) ||
+                !gaudit_xs_secret_ok(cfg->secret))
+                return -1;
             want = REST;
             break;
         case REST:
@@ -197,12 +215,14 @@ int gaudit_xs_format(const gaudit_xs_config *cfg, char *buf, size_t size)
 {
     if (cfg->n_disks == 0 || cfg->n_disks > GAUDIT_XS_DISKS_MAX ||
         cfg->n_folders > GAUDIT_XS_FOLDERS_MAX || cfg->keep > GAUDIT_XS_KEEP_MAX ||
-        !gaudit_xs_recipient_ok(cfg->recipient) || !gaudit_xs_path_ok(cfg->repo))
+        !gaudit_xs_recipient_ok(cfg->recipient) || !gaudit_xs_path_ok(cfg->repo) ||
+        !gaudit_xs_secret_ok(cfg->secret))
         return -1;
     size_t at = 0;
-    int w = snprintf(buf, size, "gaudit-extstore 1\nperiod %s\nkeep %u\nrecipient %s\nrepo %s\n",
+    int w = snprintf(buf, size,
+                     "gaudit-extstore 1\nperiod %s\nkeep %u\nrecipient %s\nrepo %s\nsecret %s\n",
                      cfg->period == GAUDIT_XS_WEEK ? "week" : "day", cfg->keep, cfg->recipient,
-                     cfg->repo);
+                     cfg->repo, cfg->secret);
     if (w < 0 || (size_t)w >= size)
         return -1;
     at = (size_t)w;

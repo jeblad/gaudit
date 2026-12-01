@@ -27,6 +27,7 @@ static const char good[] =
     "keep 0\n"
     "recipient " RECIPIENT "\n"
     "repo /srv/backup/gaudit-borg\n"
+    "secret 0123456789abcdef0123456789abcdef\n"
     "folder /home/someone/Documents\n"
     "folder /home/someone/Pictures\n"
     "disk 9F32-795D EXTSTORE_1\n"
@@ -88,7 +89,7 @@ static void test_parse(void)
 
     /* A name with a space inside, a day period, a limit on copies. */
     CHECK(parses("gaudit-extstore 1\nperiod day\nkeep 3\nrecipient " RECIPIENT
-                 "\nrepo /r\ndisk ABCD-EF01 MY STICK\n"));
+                 "\nrepo /r\nsecret 0123456789abcdef0123456789abcdef\ndisk ABCD-EF01 MY STICK\n"));
 
     /* Refused, and which line. */
     CHECK(gaudit_xs_parse(good, strlen(good) - 1, &cfg, &bad) == -1 && bad == 0);
@@ -104,24 +105,28 @@ static void test_parse(void)
     CHECK(!parses(with_line(5, "repo /srv/../etc")));
     CHECK(!parses(with_line(5, "repo /srv//backup")));
     CHECK(!parses(with_line(5, "repo /srv/backup/")));
-    CHECK(!parses(with_line(6, "# a comment")));
-    CHECK(!parses(with_line(6, "")));
-    CHECK(!parses(with_line(6, "folder /home/someone/Pictures")));   /* twice */
-    CHECK(!parses(with_line(9, "disk 9F32-795D EXTSTORE_3")));       /* uuid twice */
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXTSTORE_1")));       /* name twice */
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXTSTORE_123")));     /* 12 characters */
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4D  LEADING")));
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4D EXT\xc3\x85")));      /* not ASCII */
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4G EXTSTORE_2")));       /* not hex */
-    CHECK(!parses(with_line(9, "disk -1A2B EXTSTORE_2")));
-    CHECK(!parses(with_line(9, "disk 1A2B-3C4D")));
-    CHECK(!parses(with_line(9, "folder /home/someone/Music")));      /* after a disk */
-    CHECK(!parses("gaudit-extstore 1\nperiod day\nkeep 0\nrecipient " RECIPIENT "\nrepo /r\n"));
+    CHECK(!parses(with_line(7, "# a comment")));
+    CHECK(!parses(with_line(7, "")));
+    CHECK(!parses(with_line(7, "folder /home/someone/Pictures")));   /* twice */
+    CHECK(!parses(with_line(10, "disk 9F32-795D EXTSTORE_3")));       /* uuid twice */
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXTSTORE_1")));       /* name twice */
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXTSTORE_123")));     /* 12 characters */
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4D  LEADING")));
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXT\xc3\x85")));      /* not ASCII */
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4G EXTSTORE_2")));       /* not hex */
+    CHECK(!parses(with_line(10, "disk -1A2B EXTSTORE_2")));
+    CHECK(!parses(with_line(10, "disk 1A2B-3C4D")));
+    CHECK(!parses(with_line(10, "folder /home/someone/Music")));      /* after a disk */
+    CHECK(!parses("gaudit-extstore 1\nperiod day\nkeep 0\nrecipient " RECIPIENT "\nrepo /r\n"
+                 "secret 0123456789abcdef0123456789abcdef\n"));
+    CHECK(!parses(with_line(6, "secret 0123456789ABCDEF0123456789ABCDEF")));   /* upper case */
+    CHECK(!parses(with_line(6, "secret 0123")));
+    CHECK(!parses(with_line(6, NULL)));
 
-    const char *eighth = with_line(5, "repo /r\nfolder /home/x");
+    const char *eighth = with_line(6, "secret 0123456789abcdef0123456789abcdef\nfolder /home/x");
     CHECK(gaudit_xs_parse(eighth, strlen(eighth), &cfg, &bad) == 0);
-    const char *dup = with_line(9, "disk 9F32-795D OTHER");
-    CHECK(gaudit_xs_parse(dup, strlen(dup), &cfg, &bad) == -1 && bad == 9);
+    const char *dup = with_line(10, "disk 9F32-795D OTHER");
+    CHECK(gaudit_xs_parse(dup, strlen(dup), &cfg, &bad) == -1 && bad == 10);
 }
 
 /* Days since the epoch for a local date, through mktime at noon. */

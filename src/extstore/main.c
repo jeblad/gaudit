@@ -16,7 +16,7 @@
  * shortcut. Tried on GNOME Shell 51: the notification shows collapsed, its
  * buttons only once opened, and goes soon after the user is back.
  *
- * Writing the copy is the next step; for now Write the Copy says so. */
+ * Write the Copy writes it (write.c). */
 #define _GNU_SOURCE
 #include "config.h"
 
@@ -36,6 +36,7 @@
 
 #include "extstore.h"
 #include "gaudit-environ.h"
+#include "write.h"
 
 #define EXTSTORE_ID GAUDIT_APP_ID ".Extstore"
 #define MOUNT_WAIT_SECONDS 30
@@ -367,18 +368,92 @@ static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer a
         g_mount_unmount_with_operation(mount, G_MOUNT_UNMOUNT_NONE, NULL, NULL, eject_done, e);
 }
 
+/* One copy at a time per disk: a second click while one is written does
+ * nothing. */
+static GHashTable *writing;
+
+typedef struct {
+    GApplication *app;
+    char *uuid;
+    char *name;
+} Writing;
+
+static void write_done(const GauditXsWriteResult *r, gpointer data)
+{
+    Writing *w = data;
+    g_autofree char *id = notification_id(w->uuid);
+    g_autofree char *title = NULL;
+    g_autofree char *body = NULL;
+    /* What kind of copy it is: the backup by when it was made, not the
+     * archive's name, which says the user nothing. */
+    g_autofree char *made = NULL;
+    if (r->made > 0) {
+        g_autoptr(GDateTime) dt = g_date_time_new_from_unix_local(r->made);
+        /* TRANSLATORS: a date and time in strftime's form, as "30 Nov at 14:42". */
+        made = g_date_time_format(dt, _("%-d %b at %H:%M"));
+    }
+    if (r->ok && r->already) {
+        /* TRANSLATORS: %s is the name the user gave the disk. */
+        title = g_strdup_printf(_("%s has the newest copy already"), w->name);
+        body = made
+            /* TRANSLATORS: %s is when the backup was made, as "30 Nov at 14:42". */
+            ? g_strdup_printf(_("The backup from %s is on it. Nothing was written."), made)
+            : g_strdup(_("The newest backup is on it. Nothing was written."));
+    } else if (r->ok) {
+        g_autofree char *size = g_format_size(r->bytes);
+        title = g_strdup_printf(_("The copy is written to %s"), w->name);
+        body = made
+            /* TRANSLATORS: the first %s is when the backup was made, the second its size. */
+            ? g_strdup_printf(_("The backup from %s, %s, encrypted."), made, size)
+            /* TRANSLATORS: %s is the copy's size on the disk. */
+            : g_strdup_printf(_("The newest backup, %s, encrypted."), size);
+    } else {
+        title = g_strdup_printf(_("The copy to %s failed"), w->name);
+        body = g_strdup(r->message ? r->message : "");
+    }
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, body);
+    if (r->ok)
+        g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", w->uuid);
+    g_application_send_notification(w->app, id, n);
+    g_hash_table_remove(writing, w->uuid);
+    g_application_release(w->app);
+    g_free(w->uuid);
+    g_free(w->name);
+    g_free(w);
+}
+
 static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
-    if (!gaudit_xs_uuid_ok(uuid))
+    Insert in;
+    if (insert_load(uuid, &in) != 0)
         return;
     g_autofree char *id = notification_id(uuid);
-    g_application_withdraw_notification(app, id);
     close_window(app, uuid);
-    /* Writing is the next step: say so rather than pretend. */
-    g_autoptr(GNotification) n = g_notification_new(_("The copy was not written"));
-    g_notification_set_body(n, _("This version of the program cannot write the copy yet."));
+    if (!writing)
+        writing = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    if (g_hash_table_contains(writing, uuid))
+        return;
+    if (!in.mounted) {
+        g_autoptr(GNotification) n = g_notification_new(_("The copy was not written"));
+        g_notification_set_body(n, _("The disk is not mounted."));
+        g_application_send_notification(app, id, n);
+        return;
+    }
+    g_hash_table_add(writing, g_strdup(uuid));
+    const char *name = in.cfg.disks[in.index].name;
+    g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), name);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, _("Do not take it out until the program says it is done."));
     g_application_send_notification(app, id, n);
+
+    Writing *w = g_new0(Writing, 1);
+    w->app = app;
+    w->uuid = g_strdup(uuid);
+    w->name = g_strdup(name);
+    g_application_hold(app);
+    gaudit_xs_write_start(&in.cfg, in.mount, write_done, w);
 }
 
 static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)

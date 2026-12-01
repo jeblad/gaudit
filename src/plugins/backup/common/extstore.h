@@ -14,6 +14,8 @@
  *   keep N                 copies kept on each disk, 0 as many as fit
  *   recipient age1...      the age public key the copies are encrypted to
  *   repo /absolute/path    the Borg repository the copy is exported from
+ *   secret TOKEN           its passphrase in the keyring: secret-tool lookup
+ *                          gaudit-borg TOKEN (32 hex digits), never the passphrase
  *   folder /absolute/path  zero or more: only these, else the whole archive
  *   disk UUID NAME         one or more, in the order of the rotation
  *
@@ -34,6 +36,7 @@
 #define GAUDIT_XS_PATH_MAX 1024
 #define GAUDIT_XS_RECIPIENT_LEN 62  /* "age1" and 58 bech32 characters */
 #define GAUDIT_XS_KEEP_MAX 1000
+#define GAUDIT_XS_SECRET_LEN 32     /* the keyring token, hex */
 
 typedef enum {
     GAUDIT_XS_DAY,
@@ -50,6 +53,7 @@ typedef struct {
     unsigned keep;
     char recipient[GAUDIT_XS_RECIPIENT_LEN + 1];
     char repo[GAUDIT_XS_PATH_MAX];
+    char secret[GAUDIT_XS_SECRET_LEN + 1];
     size_t n_folders;
     char folders[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
     size_t n_disks;
@@ -61,6 +65,7 @@ int gaudit_xs_uuid_ok(const char *s);
 int gaudit_xs_name_ok(const char *s);
 int gaudit_xs_recipient_ok(const char *s);
 int gaudit_xs_path_ok(const char *s);
+int gaudit_xs_secret_ok(const char *s);
 
 /* Read the setup file's text (len bytes, need not end in a NUL). Returns 0
  * and fills cfg, or -1 with the 1-based line that was refused in *bad_line

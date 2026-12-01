@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 02:18+0100\n"
+"POT-Creation-Date: 2026-12-01 03:27+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2635,112 +2635,193 @@ msgstr "Ser på pakkene …"
 msgid "Packages Without a Source"
 msgstr "Pakker uten kilde"
 
-#: src/extstore/main.c:213
+#: src/extstore/main.c:214
 #, c-format
 msgid "%s is in"
 msgstr "%s er satt inn"
 
-#: src/extstore/main.c:220
+#: src/extstore/main.c:221
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr "Denne ukas kopi hører hjemme på den. Skrive den nå?"
 
-#: src/extstore/main.c:221
+#: src/extstore/main.c:222
 msgid "Today’s copy belongs on it. Write it now?"
 msgstr "Dagens kopi hører hjemme på den. Skrive den nå?"
 
-#: src/extstore/main.c:224
+#: src/extstore/main.c:225
 #, c-format
 msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr "Denne ukas kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/extstore/main.c:225
+#: src/extstore/main.c:226
 #, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr "Dagens kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/extstore/main.c:236
+#: src/extstore/main.c:237
 #, c-format
 msgid "Write the copy to %s?"
 msgstr "Skrive kopien til %s?"
 
-#: src/extstore/main.c:244
+#: src/extstore/main.c:245
 msgid "This week’s copy belongs here."
 msgstr "Denne ukas kopi hører hjemme her."
 
-#: src/extstore/main.c:244
+#: src/extstore/main.c:245
 msgid "Today’s copy belongs here."
 msgstr "Dagens kopi hører hjemme her."
 
-#: src/extstore/main.c:246
+#: src/extstore/main.c:247
 #, c-format
 msgid "This week belongs to %s."
 msgstr "Denne uka tilhører %s."
 
-#: src/extstore/main.c:246
+#: src/extstore/main.c:247
 #, c-format
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/extstore/main.c:284
+#: src/extstore/main.c:285 src/extstore/main.c:417
 msgid "Eject"
 msgstr "Løs ut"
 
-#: src/extstore/main.c:285
+#: src/extstore/main.c:286
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
-#: src/extstore/main.c:325
+#: src/extstore/main.c:327
 #, c-format
 msgid "%s can be taken out"
 msgstr "%s kan tas ut"
 
-#: src/extstore/main.c:326
+#: src/extstore/main.c:328
 #, c-format
 msgid "%s could not be ejected"
 msgstr "%s kunne ikke løses ut"
 
-#: src/extstore/main.c:352
+#: src/extstore/main.c:354
 msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
-#: src/extstore/main.c:377
+#: src/extstore/main.c:393
+msgid "%-d %b at %H:%M"
+msgstr "%-d. %b kl. %H:%M"
+
+#: src/extstore/main.c:397
+#, c-format
+msgid "%s has the newest copy already"
+msgstr "%s har den nyeste kopien allerede"
+
+#: src/extstore/main.c:400
+#, c-format
+msgid "The backup from %s is on it. Nothing was written."
+msgstr "Sikkerhetskopien fra %s ligger der. Ingenting ble skrevet."
+
+#: src/extstore/main.c:401
+msgid "The newest backup is on it. Nothing was written."
+msgstr "Den nyeste sikkerhetskopien ligger der. Ingenting ble skrevet."
+
+#: src/extstore/main.c:404
+#, c-format
+msgid "The copy is written to %s"
+msgstr "Kopien er skrevet til %s"
+
+#: src/extstore/main.c:407
+#, c-format
+msgid "The backup from %s, %s, encrypted."
+msgstr "Sikkerhetskopien fra %s, %s, kryptert."
+
+#: src/extstore/main.c:409
+#, c-format
+msgid "The newest backup, %s, encrypted."
+msgstr "Den nyeste sikkerhetskopien, %s, kryptert."
+
+#: src/extstore/main.c:411
+#, c-format
+msgid "The copy to %s failed"
+msgstr "Kopien til %s mislyktes"
+
+#: src/extstore/main.c:439
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#
-#: src/extstore/main.c:378
-msgid "This version of the program cannot write the copy yet."
-msgstr "Denne versjonen av programmet kan ikke skrive kopien ennå."
+#: src/extstore/main.c:440
+msgid "The disk is not mounted."
+msgstr "Disken er ikke montert."
 
-#: src/extstore/main.c:394
+#: src/extstore/main.c:446
+#, c-format
+msgid "Writing the copy to %s"
+msgstr "Skriver kopien til %s"
+
+#: src/extstore/main.c:448
+msgid "Do not take it out until the program says it is done."
+msgstr "Ikke ta den ut før programmet sier at den er ferdig."
+
+#: src/extstore/main.c:471
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/extstore/main.c:395
+#: src/extstore/main.c:472
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/extstore/main.c:406
+#: src/extstore/main.c:483
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/extstore/main.c:409
+#: src/extstore/main.c:486
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/extstore/main.c:441 src/extstore/main.c:466
+#: src/extstore/main.c:518 src/extstore/main.c:543
 #: data/gaudit-extstore.desktop.in:3
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/extstore/main.c:443
+#: src/extstore/main.c:520
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en "
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
+
+#: src/extstore/write.c:180
+msgid "Borg 1.x is not installed (the package borgbackup)."
+msgstr "Borg 1.x er ikke installert (pakken borgbackup)."
+
+#: src/extstore/write.c:184
+msgid "A program the copy needs is missing (age, zstd or secret-tool)."
+msgstr "Et program kopien trenger, mangler (age, zstd eller secret-tool)."
+
+#: src/extstore/write.c:192
+msgid ""
+"The backup repository could not be read: is it there, and is its passphrase "
+"in the keyring?"
+msgstr ""
+"Sikkerhetskopien kunne ikke leses: finnes den, og ligger passfrasen dens i "
+"nøkkelringen?"
+
+#: src/extstore/write.c:211
+msgid "The backup repository has no archive to copy."
+msgstr "Sikkerhetskopien har ikke noe arkiv å kopiere."
+
+#: src/extstore/write.c:226
+#, c-format
+msgid "A folder could not be made on the disk: %s"
+msgstr "En mappe kunne ikke lages på disken: %s"
+
+#: src/extstore/write.c:324
+#, c-format
+msgid "Borg could not export the archive (exit code %d)."
+msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
+
+#: src/extstore/write.c:326 src/extstore/write.c:345 src/extstore/write.c:350
+#, c-format
+msgid "The copy could not be written to the disk: %s"
+msgstr "Kopien kunne ikke skrives til disken: %s"
 
 #. Translators: Application name. Do not translate.
 #: data/gaudit.desktop.in:4
@@ -2768,6 +2849,10 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#
+#~ msgid "This version of the program cannot write the copy yet."
+#~ msgstr "Denne versjonen av programmet kan ikke skrive kopien ennå."
 
 #~ msgid "Not Now"
 #~ msgstr "Ikke nå"

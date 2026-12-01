@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Copies to External Disks
-Comment=Offers a copy to an external disk when it is put in
-Exec=@GAUDIT_EXTSTORE_PATH@ --gapplication-service
-Icon=@GAUDIT_APP_ID@
-Categories=Utility;
-DBusActivatable=true
-X-GNOME-UsesNotifications=true

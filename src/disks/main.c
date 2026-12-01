@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* gaudit-extstore: the companion that offers a copy to an external disk
+/* gaudit-disks: the companion for a disk put in. It offers a copy to an external disk
  * when one of the user's registered disks is put in (John, 2026-11-30;
  * see AGENTS.md, "A secondary copy on external disks").
  *
- *   gaudit-extstore inserted <UUID>
+ *   gaudit-disks inserted <UUID>
  *       started by the user unit bound to that disk's device unit: waits
  *       for udisks to mount it, sends one notification and exits, so
  *       nothing runs while the question waits.
- *   gaudit-extstore --gapplication-service
+ *   gaudit-disks --gapplication-service
  *       started by GNOME over D-Bus when the notification or one of its
  *       buttons is clicked: the actions show, eject and write.
  *
@@ -38,7 +38,7 @@
 #include "gaudit-environ.h"
 #include "write.h"
 
-#define EXTSTORE_ID GAUDIT_APP_ID ".Extstore"
+#define EXTSTORE_ID GAUDIT_APP_ID ".Disks"
 #define MOUNT_WAIT_SECONDS 30
 #define CONFIG_MAX (64 * 1024)
 #define MOUNTINFO_MAX (1024 * 1024)
@@ -79,7 +79,7 @@ static int load_config(gaudit_xs_config *cfg)
     unsigned bad;
     int rc = (text && len <= CONFIG_MAX) ? gaudit_xs_parse(text, len, cfg, &bad) : -1;
     if (rc != 0 && text)
-        fprintf(stderr, "gaudit-extstore: %s is not valid (line %u)\n", path, bad);
+        fprintf(stderr, "gaudit-disks: %s is not valid (line %u)\n", path, bad);
     free(text);
     return rc;
 }
@@ -283,7 +283,7 @@ static char *notification_id(const char *uuid)
     return g_strconcat("extstore-", uuid, NULL);
 }
 
-/* --- gaudit-extstore inserted <UUID> --------------------------------------- */
+/* --- gaudit-disks inserted <UUID> ------------------------------------------ */
 
 static int run_inserted(const char *uuid)
 {
@@ -295,7 +295,7 @@ static int run_inserted(const char *uuid)
         in.mounted = mounted_at(uuid, in.mount, sizeof in.mount) == 0;
     }
     if (!in.mounted) {
-        fprintf(stderr, "gaudit-extstore: %s was not mounted within %d s\n", uuid,
+        fprintf(stderr, "gaudit-disks: %s was not mounted within %d s\n", uuid,
                 MOUNT_WAIT_SECONDS);
         insert_clear(&in);
         return 0;
@@ -306,7 +306,7 @@ static int run_inserted(const char *uuid)
     g_autoptr(GApplication) app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
     g_autoptr(GError) error = NULL;
     if (!g_application_register(app, NULL, &error)) {
-        fprintf(stderr, "gaudit-extstore: %s\n", error->message);
+        fprintf(stderr, "gaudit-disks: %s\n", error->message);
         return 1;
     }
     g_autofree char *title = note_title(&in);
@@ -614,7 +614,7 @@ int main(int argc, char *argv[])
     if (argc == 3 && strcmp(argv[1], "inserted") == 0)
         return run_inserted(argv[2]);
 
-    g_set_application_name(_("Copies to External Disks"));
+    g_set_application_name(_("External Disks"));
     g_autoptr(AdwApplication) app = adw_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
     /* gAudit's own icons, compiled in, as in the GUI: under gAudit's
      * resource path, not one made from this app's id. */

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# gaudit-extstore: offers a copy to an external disk when one of the user's
-# registered disks is put in. A GApplication, started by a user unit bound
+# gaudit-disks: when a disk is put in, offers a copy to it (a disk
+# registered for secondary copies) or a scan of it (one not trusted now). A GApplication, started by a user unit bound
 # to the disk's device unit, and by GNOME over D-Bus when its notification
-# is clicked (data/gaudit-extstore.*).
+# is clicked (data/gaudit-disks.*).
 pkg_check_modules(ADWAITA REQUIRED IMPORTED_TARGET gtk4 libadwaita-1>=1.5)
 # gAudit's icons, compiled in as in the GUI (data/gaudit.gresource.xml).
 find_program(GLIB_COMPILE_RESOURCES glib-compile-resources REQUIRED)
@@ -18,9 +18,9 @@ add_custom_command(
   DEPENDS ${GAUDIT_RESOURCE_XML} ${GAUDIT_RESOURCE_DEPS}
   VERBATIM)
 
-add_executable(gaudit-extstore main.c write.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
+add_executable(gaudit-disks main.c write.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
                ${CMAKE_CURRENT_BINARY_DIR}/gaudit-resources.c)
-target_include_directories(gaudit-extstore PRIVATE ${PROJECT_SOURCE_DIR}/src/gui
+target_include_directories(gaudit-disks PRIVATE ${PROJECT_SOURCE_DIR}/src/gui
                                                    ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
-target_link_libraries(gaudit-extstore PRIVATE PkgConfig::ADWAITA gaudit_probe gaudit_config)
-install(TARGETS gaudit-extstore RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)
+target_link_libraries(gaudit-disks PRIVATE PkgConfig::ADWAITA gaudit_probe gaudit_config)
+install(TARGETS gaudit-disks RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)

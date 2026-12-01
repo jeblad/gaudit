@@ -557,7 +557,7 @@ static void write_readme(const char *mount)
     }
     g_autofree char *text = readme_text();
     if (write_note(root, README, text) != 0)
-        fprintf(stderr, "gaudit-extstore: the README could not be written: %s\n", g_strerror(errno));
+        fprintf(stderr, "gaudit-disks: the README could not be written: %s\n", g_strerror(errno));
     close(root);
 }
 

@@ -470,6 +470,128 @@ void gaudit_bk_cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[
         if (in && !out && show_path(w->home, d, s->cloud[s->n_cloud], sizeof s->cloud[0]) == 0)
             s->n_cloud++;
     }
+    /* Mounts: a network one taken in; a local one skipped by a backup that
+     * stays within a filesystem. */
+    for (int kind = 0; kind < 2; kind++) {
+        unsigned nd = kind == 0 ? w->n_net_dirs : w->n_disk_dirs;
+        for (unsigned i = 0; i < nd; i++) {
+            const char *d = kind == 0 ? w->net_dirs[i] : w->disk_dirs[i];
+            int in = 0, out = 0;
+            for (unsigned k = 0; k < n_inc && !in; k++)
+                in = under(d, inc[k]);
+            for (unsigned k = 0; k < n_exc && !out; k++)
+                out = under(d, exc[k]);
+            const char *rel = d + strlen(w->home) + (d[strlen(w->home)] == '/' ? 1 : 0);
+            const char *base = strrchr(d, '/') ? strrchr(d, '/') + 1 : d;
+            char under_it[520];
+            snprintf(under_it, sizeof under_it, "%s/x", d + 1);
+            for (unsigned k = 0; k < n_pat && !out; k++)
+                out = fnmatch(pat[k], rel, 0) == 0 || fnmatch(pat[k], base, 0) == 0 || fnmatch(pat[k], d + 1, 0) == 0
+                      || fnmatch(pat[k], under_it, 0) == 0;
+            if (!in || out)
+                continue;
+            if (kind == 0 && !skip_mounts && s->n_net < GAUDIT_BK_CLOUD_MAX
+                && show_path(w->home, d, s->net[s->n_net], sizeof s->net[0]) == 0)
+                s->n_net++;
+            else if (kind == 1 && skip_mounts && s->n_skipped < GAUDIT_BK_CLOUD_MAX
+                     && show_path(w->home, d, s->skipped[s->n_skipped], sizeof s->skipped[0]) == 0)
+                s->n_skipped++;
+        }
+    }
+}
+
+static void octal_unescape(char *s)
+{
+    char *w = s;
+    for (char *r = s; *r; r++) {
+        if (r[0] == '\\' && r[1] >= '0' && r[1] <= '3' && r[2] >= '0' && r[2] <= '7' && r[3] >= '0' && r[3] <= '7') {
+            *w++ = (char)(((r[1] - '0') << 6) | ((r[2] - '0') << 3) | (r[3] - '0'));
+            r += 3;
+        } else {
+            *w++ = *r;
+        }
+    }
+    *w = '\0';
+}
+
+static int one_of_types(const char *t, const char *const *list)
+{
+    for (; *list; list++)
+        if (strcmp(t, *list) == 0)
+            return 1;
+    return 0;
+}
+
+void gaudit_bk_home_mounts(const char *home, const char *mountinfo, char net[][512], unsigned *n_net,
+                           char disk[][512], unsigned *n_disk, unsigned max)
+{
+    static const char *const net_types[] = { "nfs", "nfs4", "cifs", "smb3", "smbfs", "fuse.sshfs", "sshfs", "davfs",
+                                              "fuse.davfs2", "fuse.s3fs", "fuse.gcsfuse", "9p", "glusterfs",
+                                              "fuse.glusterfs", "ceph", "afs", NULL };
+    static const char *const disk_types[] = { "ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "jfs", "reiserfs",
+                                               "vfat", "msdos", "exfat", "ntfs", "ntfs3", "fuseblk", "hfsplus",
+                                               "udf", "bcachefs", NULL };
+    *n_net = *n_disk = 0;
+    size_t len = 0;
+    char *text = read_file(mountinfo ? mountinfo : "/proc/self/mountinfo", 1 << 20, &len);
+    if (text == NULL)
+        return;
+    size_t hl = strlen(home);
+    char *save = NULL;
+    for (char *line = strtok_r(text, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+        char *sep = strstr(line, " - ");
+        if (sep == NULL)
+            continue;
+        *sep = '\0';
+        char *f[6] = { 0 }, *fs = NULL;
+        int i = 0;
+        for (char *t = strtok_r(line, " ", &fs); t && i < 6; t = strtok_r(NULL, " ", &fs))
+            f[i++] = t;
+        char *ts = NULL, *type = strtok_r(sep + 3, " ", &ts);
+        if (i < 5 || type == NULL)
+            continue;
+        char *mp = f[4];
+        octal_unescape(mp);
+        size_t ml = strlen(mp);
+        if (ml <= hl + 1 || ml >= 512 || strncmp(mp, home, hl) != 0 || mp[hl] != '/')
+            continue;
+        if (one_of_types(type, net_types) && *n_net < max)
+            memcpy(net[(*n_net)++], mp, ml + 1);
+        else if (one_of_types(type, disk_types) && *n_disk < max)
+            memcpy(disk[(*n_disk)++], mp, ml + 1);
+    }
+    free(text);
+}
+
+int gaudit_bk_format_mount(unsigned set, const char *path, int skipped, char *buf, size_t len)
+{
+    if (set >= GAUDIT_BK_SETS_MAX || path == NULL || path[0] == '\0' || strchr(path, '"') || strchr(path, '\\')
+        || strchr(path, '\n'))
+        return -1;
+    int n = snprintf(buf, len, "(bk-mount (set %u) (path \"%s\") (kind \"%s\"))\n", set, path,
+                     skipped ? "skipped" : "net");
+    return n < 0 || (size_t)n >= len ? -1 : 0;
+}
+
+int gaudit_bk_parse_mount(const char *line, unsigned *set, char *path, size_t len, int *skipped)
+{
+    unsigned s;
+    char p[192], k[10];
+    int used = 0;
+    if (sscanf(line, "(bk-mount (set %u) (path \"%191[^\"\\]\") (kind \"%9[a-z]\"))%n", &s, p, k, &used) != 3
+        || line[used] != '\0' || s >= GAUDIT_BK_SETS_MAX || (p[0] != '~' && p[0] != '/')
+        || (strcmp(k, "net") != 0 && strcmp(k, "skipped") != 0))
+        return -1;
+    for (const unsigned char *c = (const unsigned char *)p; *c; c++)
+        if (*c < 0x20)
+            return -1;
+    if (set)
+        *set = s;
+    if (skipped)
+        *skipped = strcmp(k, "skipped") == 0;
+    if (path && snprintf(path, len, "%s", p) >= (int)len)
+        return -1;
+    return 0;
 }
 
 int gaudit_bk_format_cloud(unsigned set, const char *path, char *buf, size_t len)

@@ -177,6 +177,54 @@ int main(void)
         gaudit_bk_cloud_cover(&w, &vs, vinc, 1, vexc, 1, NULL, 0, 0);
         CHECK(vs.n_cloud == 1 && strcmp(vs.cloud[0], "~/Dropbox") == 0);
     }
+    /* What is mounted in the home folder (John, 2026-12-01): by type, only
+     * strictly under home, mount points with their escapes undone. */
+    {
+        char mi[2048], mpath[1400];
+        snprintf(mpath, sizeof mpath, "%s/mountinfo", base);
+        snprintf(mi, sizeof mi,
+                 "1 0 0:1 / / rw - zfs rpool/ROOT rw\n"
+                 "2 1 0:2 / %.300s rw - zfs rpool/USERDATA/u rw\n"
+                 "3 2 0:3 / %.300s/nas rw - nfs4 srv:/x rw\n"
+                 "4 2 0:4 / %.300s/My\\040Data rw - ext4 /dev/sdb1 rw\n"
+                 "5 2 0:5 / %.300s/Cloud/Jottacloud rw - fuse.rclone jotta: rw\n"
+                 "6 2 0:6 / %.300s/snap/x rw - squashfs /dev/loop0 ro\n"
+                 "7 1 0:7 / /media/u/disk rw - ext4 /dev/sdc1 rw\n",
+                 home, home, home, home, home);
+        put("mountinfo", mi);
+        char mnet[4][512], mdisk[4][512];
+        unsigned mnn = 9, mnd = 9;
+        gaudit_bk_home_mounts(home, mpath, mnet, &mnn, mdisk, &mnd, 4);
+        char want_net[1400], want_disk[1400];
+        snprintf(want_net, sizeof want_net, "%s/nas", home);
+        snprintf(want_disk, sizeof want_disk, "%s/My Data", home);
+        CHECK(mnn == 1 && strcmp(mnet[0], want_net) == 0);
+        CHECK(mnd == 1 && strcmp(mdisk[0], want_disk) == 0);
+        /* Taken in by a backup of the home folder; for one that stays in a
+         * filesystem, the network one not, the local one skipped. */
+        w.net_dirs = mnet;
+        w.n_net_dirs = mnn;
+        w.disk_dirs = mdisk;
+        w.n_disk_dirs = mnd;
+        gaudit_bk_set ms = { 0 };
+        char minc[1][512];
+        snprintf(minc[0], sizeof minc[0], "%.500s", home);
+        gaudit_bk_cloud_cover(&w, &ms, minc, 1, NULL, 0, NULL, 0, 0);
+        CHECK(ms.n_net == 1 && strcmp(ms.net[0], "~/nas") == 0 && ms.n_skipped == 0);
+        memset(&ms, 0, sizeof ms);
+        gaudit_bk_cloud_cover(&w, &ms, minc, 1, NULL, 0, NULL, 0, 1);
+        CHECK(ms.n_net == 0 && ms.n_skipped == 1 && strcmp(ms.skipped[0], "~/My Data") == 0);
+        w.n_net_dirs = w.n_disk_dirs = 0;
+        char ml[512], mp[192];
+        unsigned mset;
+        int msk;
+        CHECK(gaudit_bk_format_mount(1, "~/My Data", 1, ml, sizeof ml) == 0
+              && strcmp(ml, "(bk-mount (set 1) (path \"~/My Data\") (kind \"skipped\"))\n") == 0);
+        ml[strlen(ml) - 1] = '\0';
+        CHECK(gaudit_bk_parse_mount(ml, &mset, mp, sizeof mp, &msk) == 0 && mset == 1 && msk == 1
+              && strcmp(mp, "~/My Data") == 0);
+        CHECK(gaudit_bk_parse_mount("(bk-mount (set 1) (path \"~/x\") (kind \"disk\"))", NULL, NULL, 0, NULL) == -1);
+    }
     w.cloud_dirs = NULL;
     w.n_cloud_dirs = 0;
     put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",

@@ -69,6 +69,14 @@ typedef struct {
      * own, (bk-cloud …), after the set's. */
     char cloud[GAUDIT_BK_CLOUD_MAX][192];
     unsigned n_cloud;
+    /* Mounted in the home folder (John, 2026-12-01): network mounts it
+     * takes in, fetched over the network each time; and, for one that
+     * stays within a filesystem (the program's own), local filesystems
+     * it skips without a word. Sent as (bk-mount …) lines. */
+    char net[GAUDIT_BK_CLOUD_MAX][192];
+    unsigned n_net;
+    char skipped[GAUDIT_BK_CLOUD_MAX][192];
+    unsigned n_skipped;
 } gaudit_bk_set;
 
 typedef struct {
@@ -87,7 +95,26 @@ typedef struct {
      * when n_cloud_dirs is 0. */
     char (*cloud_dirs)[512];
     unsigned n_cloud_dirs;
+    /* Mounts under home, from gaudit_bk_home_mounts: network ones, and
+     * local filesystems. */
+    char (*net_dirs)[512];
+    unsigned n_net_dirs;
+    char (*disk_dirs)[512];
+    unsigned n_disk_dirs;
 } gaudit_bk_where;
+
+/* The mounts strictly under home in mountinfo (NULL for
+ * /proc/self/mountinfo), by their filesystem's type: network ones (nfs,
+ * cifs, sshfs, davfs ...) into net, local ones (ext4, btrfs, zfs, xfs,
+ * vfat, exfat, ntfs ...) into disk, at most max each; the rest (tmpfs,
+ * squashfs, overlay, and cloud mounts such as rclone's, which the cloud
+ * folders cover) left out. */
+void gaudit_bk_home_mounts(const char *home, const char *mountinfo, char net[][512], unsigned *n_net,
+                           char disk[][512], unsigned *n_disk, unsigned max);
+
+/* (bk-mount (set N) (path "~/…") (kind "net"|"skipped")) */
+int gaudit_bk_format_mount(unsigned set, const char *path, int skipped, char *buf, size_t len);
+int gaudit_bk_parse_mount(const char *line, unsigned *set, char *path, size_t len, int *skipped);
 
 /* The cloud folders under home (John, 2026-12-01): the gathering folder
  * and every folder a cloud client keeps there, as the Cloud Services

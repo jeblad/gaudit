@@ -52,6 +52,12 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
     static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
     w.cloud_dirs = cloud;
     w.n_cloud_dirs = root[0] == '\0' ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    /* And what is mounted in the home folder (John, 2026-12-01). */
+    static char net[GAUDIT_BK_CLOUD_DIRS_MAX][512], disk[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    w.net_dirs = net;
+    w.disk_dirs = disk;
+    if (root[0] == '\0')
+        gaudit_bk_home_mounts(home, NULL, net, &w.n_net_dirs, disk, &w.n_disk_dirs, GAUDIT_BK_CLOUD_DIRS_MAX);
     static gaudit_bk_set sets[GAUDIT_BK_SETS_MAX];
     gaudit_bk_tool tools[8];
     unsigned n = 0, nt = 0;
@@ -66,6 +72,12 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
                 return 1;
             for (unsigned k = 0; k < sets[i].n_cloud; k++)
                 if (gaudit_bk_format_cloud(sent, sets[i].cloud[k], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+                    return 1;
+            for (unsigned k = 0; k < sets[i].n_net; k++)
+                if (gaudit_bk_format_mount(sent, sets[i].net[k], 0, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+                    return 1;
+            for (unsigned k = 0; k < sets[i].n_skipped; k++)
+                if (gaudit_bk_format_mount(sent, sets[i].skipped[k], 1, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
                     return 1;
             sent++;
         } else {
@@ -137,6 +149,10 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
                         return 1;
                     for (unsigned k = 0; k < got[i].n_cloud; k++)
                         if (gaudit_bk_format_cloud(sent, got[i].cloud[k], buf, sizeof buf) == 0
+                            && fputs(buf, out) < 0)
+                            return 1;
+                    for (unsigned k = 0; k < got[i].n_net; k++)
+                        if (gaudit_bk_format_mount(sent, got[i].net[k], 0, buf, sizeof buf) == 0
                             && fputs(buf, out) < 0)
                             return 1;
                     sent++;
@@ -398,6 +414,19 @@ int gaudit_backup_own(const char *home, unsigned uid, int every, int keep, const
 
 /* --- Cloud folders out of a backup (John, 2026-12-01) --------------------------------- */
 
+/* What may be left out of a backup: the cloud folders and the network
+ * mounts under home, as the program finds them itself. Their number. */
+static unsigned leave_out_dirs(const char *home, char dirs[][512])
+{
+    unsigned n = gaudit_bk_cloud_dirs(home, dirs, GAUDIT_BK_CLOUD_DIRS_MAX);
+    static char net[GAUDIT_BK_CLOUD_DIRS_MAX][512], disk[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    unsigned nn = 0, nd = 0;
+    gaudit_bk_home_mounts(home, NULL, net, &nn, disk, &nd, GAUDIT_BK_CLOUD_DIRS_MAX);
+    for (unsigned i = 0; i < nn && n < GAUDIT_BK_CLOUD_DIRS_MAX * 2; i++)
+        memcpy(dirs[n++], net[i], 512);
+    return n;
+}
+
 /* Whether a process runs a program of that name (its comm, 15 bytes). */
 static int running(const char *comm)
 {
@@ -439,8 +468,8 @@ static int deja_cloud_out(const char *home, int add, int n, char *rels[])
 {
     if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
         return 2;
-    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
-    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX * 2][512];
+    unsigned nc = add ? leave_out_dirs(home, cloud) : 0;
     for (int i = 0; i < n; i++) {
         if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
             return 2;
@@ -552,8 +581,8 @@ static int own_cloud_out(const char *home, int add, int n, char *rels[])
 {
     if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
         return 2;
-    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
-    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX * 2][512];
+    unsigned nc = add ? leave_out_dirs(home, cloud) : 0;
     for (int i = 0; i < n; i++) {
         if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
             return 2;
@@ -616,8 +645,8 @@ static int pika_cloud_out(const char *home, int add, int n, char *rels[])
 {
     if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
         return 2;
-    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
-    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX * 2][512];
+    unsigned nc = add ? leave_out_dirs(home, cloud) : 0;
     for (int i = 0; i < n; i++) {
         if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
             return 2;

@@ -11,6 +11,8 @@
 ;;                      (bk-tool (id "...") (how "flatpak"|"package"))
 ;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
 ;;                      (bk-cloud (set N) (path "~/..."))   after its set: a cloud folder it takes in
+;;                      (bk-mount (set N) (path "~/...") (kind "net"|"skipped"))
+;;                          after its set: a network mount it takes in, or a local filesystem it skips
 ;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
 ;;                      (bk-xs-disk (name "...") (written N) (made N) (days D))
 ;;                      (bk-end (sets N) (more 0|1))))
@@ -221,8 +223,11 @@
          (n-same (count same-disk? sets))
          (n-failed (count failed? sets))
          (n-overdue (count (lambda (s) (and (overdue? s) (not (same-disk? s)) (not (failed? s)))) sets))
+         ;; A filesystem in the home folder the program's own backup skips.
+         (n-skipped (length (keep (lambda (e) (equal? (field (cdr e) 'kind) "skipped")) (entries-of 'bk-mount entries))))
          (verdict (cond (unknown-none 'unknown)
-                        ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0) own-no-borg)
+                        ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0) own-no-borg
+                             (> n-skipped 0))
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -232,6 +237,7 @@
                       ((> n-failed 0) (msg (G_ "A backup's last run failed")))
                       ((not any-current) (msg (G_ "No backup is up to date")))
                       ((> n-overdue 0) (msg (G_ "A backup is overdue")))
+                      ((> n-skipped 0) (msg (G_ "Something in your home folder is not backed up")))
                       (else (msg (G_ "Your files are backed up"))))))
     (append
      (list (list 'report (list 'verdict verdict) (list 'title title)
@@ -299,6 +305,8 @@
      ;; Cloud folders in backups (John, 2026-12-01): fetched over the
      ;; network each time, so the backup gets very slow.
      (cloud-in-backups entries sets)
+     ;; What is mounted in the home folder (John, 2026-12-01).
+     (mounts-in-home entries sets)
      (secondary-copies entries)
      ;; The front ends; with only the program's own backup, no group with nothing in it.
      (cond ((and (null? tools) (pair? sets)) '())
@@ -411,3 +419,42 @@
                                     (list 'tool (tool-name tool))
                                     (list 'folders (join-paths cs)))))
                           rows)))))))
+
+;; Mounted in the home folder: a network mount a backup takes in is
+;; fetched over the network each time (a recommendation, as cloud folders);
+;; a local filesystem the program's own backup skips, since it stays within
+;; one, is not backed up at all, while it looks as if it were (a warning).
+(define (mounts-of n kind entries)
+  (keep (lambda (e) (and (= (field (cdr e) 'set) n) (equal? (field (cdr e) 'kind) kind)))
+        (entries-of 'bk-mount entries)))
+
+(define (mounts-in-home entries sets)
+  (let loop ((ss sets) (n 0) (rows '()))
+    (if (null? ss)
+        (if (null? rows)
+            '()
+            (cons (section (G_ "Mounted in Your Home Folder")
+                           (G_ "Disks and network folders mounted inside your home folder, and what the backups do with them."))
+                  (reverse rows)))
+        (let* ((tool (field (cdar ss) 'tool))
+               (net (mounts-of n "net" entries))
+               (skipped (mounts-of n "skipped" entries))
+               (net-row (if (null? net)
+                            '()
+                            (list (with-short
+                                   (row 'advice
+                                        (if (equal? tool "gaudit")
+                                            (msg (G_ "The program's own backup takes in network folders"))
+                                            (msg (G_ "{tool} backs up network folders") (list 'tool (tool-name tool))))
+                                        (msg (G_ "{folders} · fetched over the network each time") (list 'folders (join-paths net)))
+                                        (fix 'mount (car (car net))))
+                                   (msg (G_ "{folders} fetched over the network") (list 'folders (join-paths net)))))))
+               (skip-row (if (null? skipped)
+                             '()
+                             (list (with-short
+                                    (row 'warning
+                                         (msg (G_ "The program's own backup leaves out {folders}") (list 'folders (join-paths skipped)))
+                                         (msg (G_ "Another filesystem mounted there: what is on it is not backed up"))
+                                         (fix 'skipped (car (car skipped))))
+                                    (msg (G_ "{folders} not backed up") (list 'folders (join-paths skipped))))))))
+          (loop (cdr ss) (+ n 1) (append (reverse (append net-row skip-row)) rows))))))

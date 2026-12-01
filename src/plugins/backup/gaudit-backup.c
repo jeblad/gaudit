@@ -21,7 +21,8 @@ gboolean gaudit_backup_line(const char *line, gboolean *last)
     *last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
     return *last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
            || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
-           || gaudit_xs_parse_disk_line(line, NULL) == 0 || gaudit_bk_parse_cloud(line, NULL, NULL, 0) == 0;
+           || gaudit_xs_parse_disk_line(line, NULL) == 0 || gaudit_bk_parse_cloud(line, NULL, NULL, 0) == 0
+           || gaudit_bk_parse_mount(line, NULL, NULL, 0, NULL) == 0;
 }
 
 static const char *tool_name(const char *id)
@@ -804,7 +805,7 @@ static void on_cloud_apply(GtkButton *b, gpointer data)
                  "changed:%s"),
         list->str);
     g_string_free(list, TRUE);
-    AdwDialog *dialog = adw_alert_dialog_new(P_("Leave the Cloud Folders Out?"), body);
+    AdwDialog *dialog = adw_alert_dialog_new(P_("Leave the Folders Out?"), body);
     adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "apply", P_("_Leave Them Out"),
                                    NULL);
     adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "apply", ADW_RESPONSE_SUGGESTED);
@@ -821,10 +822,46 @@ static void on_cloud_undo(GtkButton *b, gpointer data)
     cloud_run(data, FALSE);
 }
 
-static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item)
+/* A local filesystem mounted in the home folder that the program's own
+ * backup skips, since it stays within one (John, 2026-12-01): a warning,
+ * since it looks as if it were backed up. */
+static AdwNavigationPage *skipped_page(GPtrArray *lines, guint item)
+{
+    unsigned set, n;
+    int skipped = 0;
+    char path[192];
+    if (gaudit_bk_parse_mount(g_ptr_array_index(lines, item), &set, NULL, 0, &skipped) != 0 || !skipped)
+        return NULL;
+    GString *folders = g_string_new(NULL);
+    for (guint i = 0; i < lines->len; i++)
+        if (gaudit_bk_parse_mount(g_ptr_array_index(lines, i), &n, path, sizeof path, &skipped) == 0 && skipped
+            && n == set)
+            g_string_append_printf(folders, "%s%s", folders->len ? "\n" : "", path);
+    g_autofree char *how = g_strdup_printf(
+        "%s\n\n%s",
+        P_("The program's own backup stays within the filesystem your home folder is on, so that a disk or a network "
+           "folder mounted inside it is not fetched by mistake. What is below is another filesystem: another disk, a "
+           "partition, or a ZFS or btrfs dataset of its own. Back it up with a backup of its own, in Pika Backup or "
+           "Déjà Dup, which take in what is mounted, or keep what is to be backed up in your home folder itself."),
+        folders->str);
+    g_string_free(folders, TRUE);
+    return gaudit_fix_page_new(
+        P_("A Folder Left Out of the Backup"),
+        P_("Something mounted in your home folder is not in the program's own backup. It looks as if it were, since "
+           "it is in your home folder, but nothing on it is backed up."),
+        how, NULL,
+        P_("Nothing is changed by this page."),
+        NULL, NULL, NULL, NULL);
+}
+
+/* mount: the network folders mounted in the home folder that a backup
+ * takes in (John, 2026-12-01), left out the same way as cloud folders. */
+static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item, gboolean mount)
 {
     unsigned set;
-    if (gaudit_bk_parse_cloud(g_ptr_array_index(lines, item), &set, NULL, 0) != 0)
+    int skipped = 0;
+    if (mount ? gaudit_bk_parse_mount(g_ptr_array_index(lines, item), &set, NULL, 0, &skipped) != 0 || skipped
+              : gaudit_bk_parse_cloud(g_ptr_array_index(lines, item), &set, NULL, 0) != 0)
         return NULL;
     /* The set it belongs to, by its position among the sets sent, and
      * every cloud folder of it. */
@@ -841,7 +878,9 @@ static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item)
             if (at == set && gaudit_bk_parse_set(l, &s) == 0)
                 found = TRUE;
             at++;
-        } else if (gaudit_bk_parse_cloud(l, &n, path, sizeof path) == 0 && n == set) {
+        } else if ((mount ? gaudit_bk_parse_mount(l, &n, path, sizeof path, &skipped) == 0 && !skipped
+                          : gaudit_bk_parse_cloud(l, &n, path, sizeof path) == 0)
+                   && n == set) {
             g_string_append_printf(folders, "%s%s", folders->len ? "\n" : "", path);
             if (path[0] == '~' && path[1] == '/' && path[2] != '\0')
                 g_ptr_array_add(rels, g_strdup(path + 2));
@@ -875,10 +914,13 @@ static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item)
     g_autofree char *text = g_strdup_printf("%s\n\n%s", how, folders->str);
     g_string_free(folders, TRUE);
     AdwNavigationPage *page = gaudit_fix_page_new(
-        P_("Cloud Folders in a Backup"),
-        P_("This backup takes in cloud folders. Their files are kept by the cloud service already, and where a "
-           "folder is fetched over the network, each backup fetches them all again: the backup gets very slow, and "
-           "fails where the connection does."),
+        mount ? P_("Network Folders in a Backup") : P_("Cloud Folders in a Backup"),
+        mount ? P_("This backup takes in folders mounted from another computer over the network. Each backup "
+                   "fetches all their files again: the backup gets very slow, and fails where the connection does. "
+                   "They are best backed up on the computer they are on.")
+              : P_("This backup takes in cloud folders. Their files are kept by the cloud service already, and where "
+                   "a folder is fetched over the network, each backup fetches them all again: the backup gets very "
+                   "slow, and fails where the connection does."),
         text,
         NULL,
         P_("Leaving them out changes nothing at the cloud service: the files stay there, and on this computer."),
@@ -933,7 +975,11 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
     /* The secondary copies' group: its chevron, in the header, to their
      * setup (John, 2026-12-01). */
     if (strcmp(fix_id, "cloud") == 0)
-        return cloud_page(lines, item);
+        return cloud_page(lines, item, FALSE);
+    if (strcmp(fix_id, "mount") == 0)
+        return cloud_page(lines, item, TRUE);
+    if (strcmp(fix_id, "skipped") == 0)
+        return skipped_page(lines, item);
     if (strcmp(fix_id, "extstore") == 0)
         return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0 ? gaudit_backup_extstore_page()
                                                                                     : NULL;

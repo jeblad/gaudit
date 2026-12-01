@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:39+0100\n"
+"POT-Creation-Date: 2026-12-01 07:47+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -15,11 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/plugins/backup/gaudit-backup.c:38
+#: src/plugins/backup/gaudit-backup.c:39
 msgid "A Program for Backups"
 msgstr "Et program for sikkerhetskopier"
 
-#: src/plugins/backup/gaudit-backup.c:39
+#: src/plugins/backup/gaudit-backup.c:40
 msgid ""
 "Nothing the program knows of copies your files elsewhere, so what is lost or "
 "broken on this computer cannot be brought back."
@@ -27,11 +27,11 @@ msgstr ""
 "Ingenting programmet kjenner til kopierer filene dine et annet sted, så det "
 "som går tapt eller i stykker på denne datamaskinen, kan ikke hentes tilbake."
 
-#: src/plugins/backup/gaudit-backup.c:41
+#: src/plugins/backup/gaudit-backup.c:42
 msgid "No program for backups is installed."
 msgstr "Ingen program for sikkerhetskopier er installert."
 
-#: src/plugins/backup/gaudit-backup.c:42
+#: src/plugins/backup/gaudit-backup.c:43
 msgid ""
 "Pika Backup makes its copies with Borg: after the first, a backup takes "
 "little time, so it can run every day, or every hour. Déjà Dup, often there "
@@ -47,7 +47,7 @@ msgstr ""
 "kopiene på en annen disk enn filene dine: en i datamaskinen, en du kobler "
 "til, eller en annen datamaskin."
 
-#: src/plugins/backup/gaudit-backup.c:47
+#: src/plugins/backup/gaudit-backup.c:48
 msgid ""
 "The command installs Pika Backup from Flathub. Déjà Dup is org.gnome.DejaDup "
 "there, or the package deja-dup in your software sources."
@@ -55,21 +55,21 @@ msgstr ""
 "Kommandoen installerer Pika Backup fra Flathub. Déjà Dup heter "
 "org.gnome.DejaDup der, eller pakken deja-dup i programvarekildene dine."
 
-#: src/plugins/backup/gaudit-backup.c:57
+#: src/plugins/backup/gaudit-backup.c:58
 msgid "a place not known"
 msgstr "et ukjent sted"
 
-#: src/plugins/backup/gaudit-backup.c:60
+#: src/plugins/backup/gaudit-backup.c:61
 #, c-format
 msgid "%s backs up to %s, which is on the same disk as your files."
 msgstr ""
 "%s tar sikkerhetskopi til %s, som ligger på samme disk som filene dine."
 
-#: src/plugins/backup/gaudit-backup.c:62
+#: src/plugins/backup/gaudit-backup.c:63
 msgid "A Backup on the Same Disk"
 msgstr "En sikkerhetskopi på samme disk"
 
-#: src/plugins/backup/gaudit-backup.c:63
+#: src/plugins/backup/gaudit-backup.c:64
 msgid ""
 "When that disk fails, the files and their copies are lost together. Choose "
 "another disk in the program: one in the computer, one you plug in, or "
@@ -80,7 +80,7 @@ msgstr ""
 "disk i programmet: en i datamaskinen, en du kobler til, eller en annen "
 "datamaskin. En mappe på en annen partisjon av samme disk teller ikke."
 
-#: src/plugins/backup/gaudit-backup.c:66
+#: src/plugins/backup/gaudit-backup.c:67
 msgid ""
 "The program tells disks apart by the devices beneath them; a ZFS pool counts "
 "as one disk."
@@ -88,16 +88,16 @@ msgstr ""
 "Programmet skiller disker fra hverandre etter enhetene under dem; en ZFS-"
 "pool teller som én disk."
 
-#: src/plugins/backup/gaudit-backup.c:70
+#: src/plugins/backup/gaudit-backup.c:71
 #, c-format
 msgid "The last time %s ran its backup to %s, it failed."
 msgstr "Siste gang %s kjørte sikkerhetskopien sin til %s, mislyktes den."
 
-#: src/plugins/backup/gaudit-backup.c:72
+#: src/plugins/backup/gaudit-backup.c:73
 msgid "A Backup That Failed"
 msgstr "En sikkerhetskopi som mislyktes"
 
-#: src/plugins/backup/gaudit-backup.c:73
+#: src/plugins/backup/gaudit-backup.c:74
 msgid ""
 "Open the program: it says why, often that the disk was not there, was full, "
 "or that the password was not given. Until a run goes through, the newest "
@@ -107,7 +107,7 @@ msgstr ""
 "eller at passordet ikke ble gitt. Til en kjøring går gjennom, blir den "
 "nyeste kopien stadig eldre."
 
-#: src/plugins/backup/gaudit-backup.c:78
+#: src/plugins/backup/gaudit-backup.c:79
 #, c-format
 msgid ""
 "%s is set to back up to %s on a schedule, but the last backup was %u days "
@@ -116,7 +116,7 @@ msgstr ""
 "%s er satt til å ta sikkerhetskopi til %s etter en plan, men siste "
 "sikkerhetskopi var for %u dager siden."
 
-#: src/plugins/backup/gaudit-backup.c:80
+#: src/plugins/backup/gaudit-backup.c:81
 #, c-format
 msgid ""
 "%s is set to back up to %s on a schedule, but no backup has been made yet."
@@ -124,11 +124,11 @@ msgstr ""
 "%s er satt til å ta sikkerhetskopi til %s etter en plan, men ingen "
 "sikkerhetskopi er laget ennå."
 
-#: src/plugins/backup/gaudit-backup.c:83
+#: src/plugins/backup/gaudit-backup.c:84
 msgid "A Backup That Is Overdue"
 msgstr "En sikkerhetskopi som er forsinket"
 
-#: src/plugins/backup/gaudit-backup.c:84
+#: src/plugins/backup/gaudit-backup.c:85
 msgid ""
 "Open the program and see whether its schedule is on, and whether the disk "
 "the copies go to is there. A schedule runs only while the computer is on and "
@@ -137,16 +137,16 @@ msgstr ""
 "Åpne programmet og se om planen er slått på, og om disken kopiene skal til, "
 "er der. En plan kjører bare mens datamaskinen er på og du er logget inn."
 
-#: src/plugins/backup/gaudit-backup.c:91
+#: src/plugins/backup/gaudit-backup.c:92
 #, c-format
 msgid "%s also makes its backups while the computer runs on battery."
 msgstr "%s tar også sikkerhetskopier mens datamaskinen går på batteri."
 
-#: src/plugins/backup/gaudit-backup.c:94
+#: src/plugins/backup/gaudit-backup.c:95
 msgid "A Backup on Battery"
 msgstr "En sikkerhetskopi på batteri"
 
-#: src/plugins/backup/gaudit-backup.c:95
+#: src/plugins/backup/gaudit-backup.c:96
 msgid ""
 "A backup reads every file that changed, which drains the battery. In the "
 "program's schedule, the backup can be set to wait until the computer is "
@@ -156,12 +156,12 @@ msgstr ""
 "programmets plan kan sikkerhetskopien settes til å vente til datamaskinen er "
 "koblet til strøm, og så ta igjen."
 
-#: src/plugins/backup/gaudit-backup.c:97
+#: src/plugins/backup/gaudit-backup.c:98
 msgid "This is a recommendation: keep it as it is if it is so on purpose."
 msgstr ""
 "Dette er en anbefaling: la det være som det er hvis det er slik med vilje."
 
-#: src/plugins/backup/gaudit-backup.c:221
+#: src/plugins/backup/gaudit-backup.c:222
 msgid ""
 "Removed: the program's timer and its service. The repository with your "
 "backups, and its passphrase in your keyring, are kept."
@@ -169,34 +169,34 @@ msgstr ""
 "Fjernes: programmets timer og tjenesten dens. Lageret med sikkerhetskopiene "
 "dine, og passordfrasen i nøkkelringen din, blir beholdt."
 
-#: src/plugins/backup/gaudit-backup.c:223
+#: src/plugins/backup/gaudit-backup.c:224
 msgid "Nothing is written: there is no backup of the program's to remove."
 msgstr ""
 "Ingenting skrives: det finnes ingen sikkerhetskopi fra programmet å fjerne."
 
-#: src/plugins/backup/gaudit-backup.c:227
+#: src/plugins/backup/gaudit-backup.c:228
 msgid "Choose where the backups are to go."
 msgstr "Velg hvor sikkerhetskopiene skal ligge."
 
-#: src/plugins/backup/gaudit-backup.c:240
+#: src/plugins/backup/gaudit-backup.c:241
 msgid "<made when set up>"
 msgstr "<lages ved oppsett>"
 
-#: src/plugins/backup/gaudit-backup.c:282
+#: src/plugins/backup/gaudit-backup.c:283
 #, c-format
 msgid "%llu GB free"
 msgstr "%llu GB ledig"
 
-#: src/plugins/backup/gaudit-backup.c:283
+#: src/plugins/backup/gaudit-backup.c:284
 #, c-format
 msgid "%llu MB free"
 msgstr "%llu MB ledig"
 
-#: src/plugins/backup/gaudit-backup.c:286
+#: src/plugins/backup/gaudit-backup.c:287
 msgid "on the same disk as your files"
 msgstr "på samme disk som filene dine"
 
-#: src/plugins/backup/gaudit-backup.c:352
+#: src/plugins/backup/gaudit-backup.c:353
 msgid ""
 "That folder's name has characters the timer cannot carry (\" \\ % $ `). "
 "Choose another."
@@ -204,11 +204,11 @@ msgstr ""
 "Navnet på den mappen har tegn timeren ikke kan bære (\" \\ % $ `). Velg en "
 "annen."
 
-#: src/plugins/backup/gaudit-backup.c:362
+#: src/plugins/backup/gaudit-backup.c:363
 msgid "Choose Where the Backups Go"
 msgstr "Velg hvor sikkerhetskopiene skal ligge"
 
-#: src/plugins/backup/gaudit-backup.c:372
+#: src/plugins/backup/gaudit-backup.c:373
 msgid ""
 "The repository is made, its passphrase kept in your keyring, and the timer "
 "is in place. The first backup runs at the next time set."
@@ -216,15 +216,15 @@ msgstr ""
 "Lageret er laget, passordfrasen er lagt i nøkkelringen din, og timeren er på "
 "plass. Den første sikkerhetskopien kjører neste gang som er satt."
 
-#: src/plugins/backup/gaudit-backup.c:375
+#: src/plugins/backup/gaudit-backup.c:376
 msgid "The timer is in place."
 msgstr "Timeren er på plass."
 
-#: src/plugins/backup/gaudit-backup.c:377
+#: src/plugins/backup/gaudit-backup.c:378
 msgid "The timer is removed. The repository and its passphrase are kept."
 msgstr "Timeren er fjernet. Lageret og passordfrasen blir beholdt."
 
-#: src/plugins/backup/gaudit-backup.c:379
+#: src/plugins/backup/gaudit-backup.c:380
 msgid ""
 "A file of the same name is there that the program did not write, so nothing "
 "was changed."
@@ -232,7 +232,7 @@ msgstr ""
 "Det finnes en fil med samme navn som programmet ikke skrev, så ingenting ble "
 "endret."
 
-#: src/plugins/backup/gaudit-backup.c:381
+#: src/plugins/backup/gaudit-backup.c:382
 msgid ""
 "A folder named gaudit-borg is there already, and the program does not know "
 "it, so nothing was changed: it never writes over what may be someone's "
@@ -242,7 +242,7 @@ msgstr ""
 "den ikke, så ingenting ble endret: det skriver aldri over det som kan være "
 "noens sikkerhetskopier."
 
-#: src/plugins/backup/gaudit-backup.c:384
+#: src/plugins/backup/gaudit-backup.c:385
 msgid ""
 "The passphrase could not be kept in your keyring, so nothing was set up. Is "
 "the keyring unlocked?"
@@ -250,7 +250,7 @@ msgstr ""
 "Passordfrasen kunne ikke legges i nøkkelringen din, så ingenting ble satt "
 "opp. Er nøkkelringen låst opp?"
 
-#: src/plugins/backup/gaudit-backup.c:386
+#: src/plugins/backup/gaudit-backup.c:387
 msgid ""
 "Borg could not make the repository there. The passphrase is in your keyring, "
 "but nothing else was set up."
@@ -258,23 +258,23 @@ msgstr ""
 "Borg kunne ikke lage lageret der. Passordfrasen ligger i nøkkelringen din, "
 "men ingenting annet ble satt opp."
 
-#: src/plugins/backup/gaudit-backup.c:389
+#: src/plugins/backup/gaudit-backup.c:390
 msgid "Borg or secret-tool is not installed."
 msgstr "Borg eller secret-tool er ikke installert."
 
-#: src/plugins/backup/gaudit-backup.c:391
+#: src/plugins/backup/gaudit-backup.c:392
 msgid "The program cannot write to that folder."
 msgstr "Programmet kan ikke skrive til den mappen."
 
-#: src/plugins/backup/gaudit-backup.c:392
+#: src/plugins/backup/gaudit-backup.c:393
 msgid "It did not go through."
 msgstr "Det gikk ikke gjennom."
 
-#: src/plugins/backup/gaudit-backup.c:456
+#: src/plugins/backup/gaudit-backup.c:457
 msgid "Back Up to the Same Disk?"
 msgstr "Ta sikkerhetskopi til samme disk?"
 
-#: src/plugins/backup/gaudit-backup.c:457
+#: src/plugins/backup/gaudit-backup.c:458
 msgid ""
 "The backups would be on the same disk as your files. They help when a file "
 "is deleted or overwritten by mistake, but they are lost with the disk: when "
@@ -288,20 +288,20 @@ msgstr ""
 "disken blir tømt, ved en ny installasjon, en ny partisjonering eller en "
 "annen disk klonet over den, som er nettopp når en sikkerhetskopi trengs."
 
-#: src/plugins/backup/gaudit-backup.c:461
-#: src/plugins/backup/gaudit-backup.c:808
+#: src/plugins/backup/gaudit-backup.c:462
+#: src/plugins/backup/gaudit-backup.c:809
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/plugins/backup/gaudit-backup.c:462
+#: src/plugins/backup/gaudit-backup.c:463
 msgid "Back Up to the Same Disk"
 msgstr "Ta sikkerhetskopi til samme disk"
 
-#: src/plugins/backup/gaudit-backup.c:498
+#: src/plugins/backup/gaudit-backup.c:499
 msgid "Back Up Your Home Folder"
 msgstr "Ta sikkerhetskopi av hjemmemappen din"
 
-#: src/plugins/backup/gaudit-backup.c:506
+#: src/plugins/backup/gaudit-backup.c:507
 msgid ""
 "borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, "
 "which keeps the passphrase in your keyring."
@@ -309,18 +309,18 @@ msgstr ""
 "borgbackup: Borg, som lager kopiene. libsecret-tools: secret-tool, som "
 "holder passordfrasen i nøkkelringen din."
 
-#: src/plugins/backup/gaudit-backup.c:508
+#: src/plugins/backup/gaudit-backup.c:509
 msgid "install installs them from your software sources, with what they need."
 msgstr ""
 "install installerer dem fra programvarekildene dine, med det de trenger."
 
-#: src/plugins/backup/gaudit-backup.c:509
+#: src/plugins/backup/gaudit-backup.c:510
 msgid "-y answers yes on your behalf, so it does not stop to ask."
 msgstr "-y svarer ja på dine vegne, så den ikke stopper for å spørre."
 
 #
-#: src/plugins/backup/gaudit-backup.c:510
-#: src/plugins/backup/gaudit-backup.c:997
+#: src/plugins/backup/gaudit-backup.c:511
+#: src/plugins/backup/gaudit-backup.c:1043
 msgid ""
 "sudo runs it with administrator rights. From this page, the switch in the "
 "header bar asks for the password."
@@ -328,7 +328,7 @@ msgstr ""
 "sudo kjører det med administratorrettigheter. Fra denne siden ber bryteren i "
 "tittellinjen om passordet."
 
-#: src/plugins/backup/gaudit-backup.c:516
+#: src/plugins/backup/gaudit-backup.c:517
 msgid ""
 "Borg, and the tool that keeps its passphrase in your keyring, are not "
 "installed."
@@ -336,7 +336,7 @@ msgstr ""
 "Borg, og verktøyet som holder passordfrasen i nøkkelringen din, er ikke "
 "installert."
 
-#: src/plugins/backup/gaudit-backup.c:517
+#: src/plugins/backup/gaudit-backup.c:518
 msgid ""
 "The program's own backup makes its copies with Borg. Once they are "
 "installed, open this page again to choose where the backups go and how often."
@@ -345,22 +345,22 @@ msgstr ""
 "installert, åpne denne siden igjen for å velge hvor sikkerhetskopiene skal "
 "ligge og hvor ofte."
 
-#: src/plugins/backup/gaudit-backup.c:521
+#: src/plugins/backup/gaudit-backup.c:522
 msgid "Borg is not installed."
 msgstr "Borg er ikke installert."
 
-#: src/plugins/backup/gaudit-backup.c:525
+#: src/plugins/backup/gaudit-backup.c:526
 msgid "The program's timer backs up your home folder with Borg."
 msgstr "Programmets timer tar sikkerhetskopi av hjemmemappen din med Borg."
 
-#: src/plugins/backup/gaudit-backup.c:526
+#: src/plugins/backup/gaudit-backup.c:527
 msgid ""
 "The program's timer is there, but nothing starts it, so nothing is backed up."
 msgstr ""
 "Programmets timer finnes, men ingenting starter den, så ingenting blir "
 "sikkerhetskopiert."
 
-#: src/plugins/backup/gaudit-backup.c:527
+#: src/plugins/backup/gaudit-backup.c:528
 msgid ""
 "A timer of the same name is there that the program did not write. The "
 "program leaves it alone, and cannot set up its own beside it."
@@ -368,7 +368,7 @@ msgstr ""
 "Det finnes en timer med samme navn som programmet ikke skrev. Programmet lar "
 "den være, og kan ikke sette opp sin egen ved siden av."
 
-#: src/plugins/backup/gaudit-backup.c:529
+#: src/plugins/backup/gaudit-backup.c:530
 msgid ""
 "Nothing the program knows of backs up your files. It can set up a minimum "
 "backup of your home folder with Borg itself."
@@ -376,7 +376,7 @@ msgstr ""
 "Ingenting programmet kjenner til, tar sikkerhetskopi av filene dine. Det kan "
 "selv sette opp en minimumssikkerhetskopi av hjemmemappen din med Borg."
 
-#: src/plugins/backup/gaudit-backup.c:532
+#: src/plugins/backup/gaudit-backup.c:533
 msgid ""
 "Choose where the backups go, how often, and how many to keep. The program "
 "then makes a Borg repository there, encrypted with a passphrase it makes and "
@@ -394,7 +394,7 @@ msgstr ""
 "en annen disk, som en sky- eller nettverksmappe; en kjøring venter til "
 "datamaskinen er koblet til strøm, og hoppes over mens disken ikke er der."
 
-#: src/plugins/backup/gaudit-backup.c:538
+#: src/plugins/backup/gaudit-backup.c:539
 msgid ""
 "Without the passphrase and the repository's key nothing can be restored, so "
 "keep a copy of both elsewhere: secret-tool lookup gaudit-borg <token> shows "
@@ -408,47 +408,47 @@ msgstr ""
 "nøkler), og borg key export <lager> nøkkelen. Aldri og Angre fjerner bare "
 "timeren: programmet sletter aldri sikkerhetskopier."
 
-#: src/plugins/backup/gaudit-backup.c:567
+#: src/plugins/backup/gaudit-backup.c:568
 msgid "Never"
 msgstr "Aldri"
 
-#: src/plugins/backup/gaudit-backup.c:567
+#: src/plugins/backup/gaudit-backup.c:568
 msgid "Every hour"
 msgstr "Hver time"
 
-#: src/plugins/backup/gaudit-backup.c:567
+#: src/plugins/backup/gaudit-backup.c:568
 msgid "Every day"
 msgstr "Hver dag"
 
-#: src/plugins/backup/gaudit-backup.c:567
+#: src/plugins/backup/gaudit-backup.c:568
 msgid "Every week"
 msgstr "Hver uke"
 
-#: src/plugins/backup/gaudit-backup.c:570
+#: src/plugins/backup/gaudit-backup.c:571
 msgid "Back Up"
 msgstr "Ta sikkerhetskopi"
 
-#: src/plugins/backup/gaudit-backup.c:571
+#: src/plugins/backup/gaudit-backup.c:572
 msgid "How often"
 msgstr "Hvor ofte"
 
-#: src/plugins/backup/gaudit-backup.c:578
+#: src/plugins/backup/gaudit-backup.c:579
 msgid "Few"
 msgstr "Få"
 
-#: src/plugins/backup/gaudit-backup.c:578
+#: src/plugins/backup/gaudit-backup.c:579
 msgid "Normal"
 msgstr "Vanlig"
 
-#: src/plugins/backup/gaudit-backup.c:578
+#: src/plugins/backup/gaudit-backup.c:579
 msgid "Many"
 msgstr "Mange"
 
-#: src/plugins/backup/gaudit-backup.c:581
+#: src/plugins/backup/gaudit-backup.c:582
 msgid "Keep"
 msgstr "Behold"
 
-#: src/plugins/backup/gaudit-backup.c:583
+#: src/plugins/backup/gaudit-backup.c:584
 msgid ""
 "Few: 7 daily, 4 weekly, 3 monthly. Normal: also 24 hourly, and 12 monthly. "
 "Many: 48 hourly, 14 daily, 8 weekly, 24 monthly, 5 yearly."
@@ -457,15 +457,15 @@ msgstr ""
 "månedlige. Mange: 48 timevise, 14 daglige, 8 ukentlige, 24 månedlige, 5 "
 "årlige."
 
-#: src/plugins/backup/gaudit-backup.c:593
+#: src/plugins/backup/gaudit-backup.c:594
 msgid "Where the backups go"
 msgstr "Hvor sikkerhetskopiene skal ligge"
 
-#: src/plugins/backup/gaudit-backup.c:603
+#: src/plugins/backup/gaudit-backup.c:604
 msgid "_Choose a Folder…"
 msgstr "_Velg en mappe …"
 
-#: src/plugins/backup/gaudit-backup.c:608
+#: src/plugins/backup/gaudit-backup.c:609
 msgid ""
 "This is on the same disk as your files. The backups help when a file is "
 "deleted or overwritten by mistake, but they are lost with the disk: when it "
@@ -478,7 +478,7 @@ msgstr ""
 "blir tømt ved en ny installasjon, en ny partisjonering eller en annen disk "
 "klonet over den."
 
-#: src/plugins/backup/gaudit-backup.c:619
+#: src/plugins/backup/gaudit-backup.c:620
 #, c-format
 msgid ""
 "Written, as the program's own files: %s and %s; the repository, in a folder "
@@ -487,28 +487,28 @@ msgstr ""
 "Skrives, som programmets egne filer: %s og %s; lageret, i en mappe som heter "
 "%s der sikkerhetskopiene skal ligge."
 
-#: src/plugins/backup/gaudit-backup.c:633
-#: src/plugins/backup/gaudit-backup.c:898
+#: src/plugins/backup/gaudit-backup.c:634
+#: src/plugins/backup/gaudit-backup.c:940
 msgid "Undo"
 msgstr "Angre"
 
-#: src/plugins/backup/gaudit-backup.c:634
+#: src/plugins/backup/gaudit-backup.c:635
 msgid "Put Back As It Was"
 msgstr "Sett tilbake som det var"
 
-#: src/plugins/backup/gaudit-backup.c:636
+#: src/plugins/backup/gaudit-backup.c:637
 msgid "Apply"
 msgstr "Bruk"
 
-#: src/plugins/backup/gaudit-backup.c:722
+#: src/plugins/backup/gaudit-backup.c:723
 msgid "Left out. The next backup does not fetch them."
 msgstr "Utelatt. Neste sikkerhetskopi henter dem ikke."
 
-#: src/plugins/backup/gaudit-backup.c:723
+#: src/plugins/backup/gaudit-backup.c:724
 msgid "Put back as it was: the folders are in the backup again."
 msgstr "Satt tilbake som det var: mappene er med i sikkerhetskopien igjen."
 
-#: src/plugins/backup/gaudit-backup.c:725
+#: src/plugins/backup/gaudit-backup.c:726
 msgid ""
 "The program's own backup was set up before it could leave folders out. Open "
 "its page and press Apply once, then come back here."
@@ -516,7 +516,7 @@ msgstr ""
 "Programmets egen sikkerhetskopi ble satt opp før den kunne utelate mapper. "
 "Åpne siden for den og trykk Bruk én gang, og kom så tilbake hit."
 
-#: src/plugins/backup/gaudit-backup.c:728
+#: src/plugins/backup/gaudit-backup.c:729
 msgid ""
 "Pika Backup is open. Close it, then press again: its settings are not "
 "changed while it runs."
@@ -524,7 +524,7 @@ msgstr ""
 "Pika Backup er åpent. Lukk det, og trykk igjen: innstillingene endres ikke "
 "mens det kjører."
 
-#: src/plugins/backup/gaudit-backup.c:730
+#: src/plugins/backup/gaudit-backup.c:731
 msgid ""
 "Déjà Dup is open. Close it, then press again: its settings are not changed "
 "while it runs."
@@ -532,30 +532,30 @@ msgstr ""
 "Déjà Dup er åpent. Lukk det, og trykk igjen: innstillingene endres ikke mens "
 "det kjører."
 
-#: src/plugins/backup/gaudit-backup.c:733
+#: src/plugins/backup/gaudit-backup.c:734
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Pika "
 "Backup."
 msgstr "Ingenting å angre: mappene er tatt ut av listen siden, i Pika Backup."
 
-#: src/plugins/backup/gaudit-backup.c:735
+#: src/plugins/backup/gaudit-backup.c:736
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Déjà Dup."
 msgstr "Ingenting å angre: mappene er tatt ut av listen siden, i Déjà Dup."
 
-#: src/plugins/backup/gaudit-backup.c:737
+#: src/plugins/backup/gaudit-backup.c:738
 msgid "Pika Backup's settings could not be found. Nothing was changed."
 msgstr "Innstillingene til Pika Backup ble ikke funnet. Ingenting ble endret."
 
-#: src/plugins/backup/gaudit-backup.c:738
+#: src/plugins/backup/gaudit-backup.c:739
 msgid "Déjà Dup's settings could not be found. Nothing was changed."
 msgstr "Innstillingene til Déjà Dup ble ikke funnet. Ingenting ble endret."
 
-#: src/plugins/backup/gaudit-backup.c:739
+#: src/plugins/backup/gaudit-backup.c:740
 msgid "The settings could not be changed. Nothing was changed."
 msgstr "Innstillingene kunne ikke endres. Ingenting ble endret."
 
-#: src/plugins/backup/gaudit-backup.c:794
+#: src/plugins/backup/gaudit-backup.c:795
 #, c-format
 msgid ""
 "These folders are added to what the program's own backup leaves out "
@@ -565,7 +565,7 @@ msgstr ""
 "(~/.config/gaudit/borg-exclude); sikkerhetskopien leser den hver gang den "
 "kjører:%s"
 
-#: src/plugins/backup/gaudit-backup.c:798
+#: src/plugins/backup/gaudit-backup.c:799
 #, c-format
 msgid ""
 "These folders are added to what Pika Backup leaves out, in each of its "
@@ -580,7 +580,7 @@ msgstr ""
 "over hva som utelates, endres, en kopi av den legges ved siden av først, og "
 "du kan ta dem ut igjen i Pika. Pika må være lukket:%s"
 
-#: src/plugins/backup/gaudit-backup.c:802
+#: src/plugins/backup/gaudit-backup.c:803
 #, c-format
 msgid ""
 "These folders are added to Folders to Ignore in Déjà Dup's settings (~/.var/"
@@ -591,15 +591,31 @@ msgstr ""
 "Déjà Dup (~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); "
 "ingenting annet der endres:%s"
 
-#: src/plugins/backup/gaudit-backup.c:807
-msgid "Leave the Cloud Folders Out?"
-msgstr "Utelate skymappene?"
-
 #: src/plugins/backup/gaudit-backup.c:808
+msgid "Leave the Folders Out?"
+msgstr "Utelate mappene?"
+
+#: src/plugins/backup/gaudit-backup.c:809
 msgid "_Leave Them Out"
 msgstr "_Utelat dem"
 
-#: src/plugins/backup/gaudit-backup.c:859
+#: src/plugins/backup/gaudit-backup.c:842
+msgid "The program's own backup stays within the filesystem your home folder is on, so that a disk or a network folder mounted inside it is not fetched by mistake. What is below is another filesystem: another disk, a partition, or a ZFS or btrfs dataset of its own. Back it up with a backup of its own, in Pika Backup or Déjà Dup, which take in what is mounted, or keep what is to be backed up in your home folder itself."
+msgstr "Programmets egen sikkerhetskopi holder seg innenfor filsystemet hjemmemappa ligger på, så en disk eller nettverksmappe som er montert inne i den, ikke hentes ved en feil. Det som står nedenfor, er et annet filsystem: en annen disk, en partisjon, eller et eget ZFS- eller btrfs-datasett. Ta sikkerhetskopi av det med en egen sikkerhetskopi, i Pika Backup eller Déjà Dup, som tar med det som er montert, eller legg det som skal sikkerhetskopieres i selve hjemmemappa."
+
+#: src/plugins/backup/gaudit-backup.c:849
+msgid "A Folder Left Out of the Backup"
+msgstr "En mappe som er utelatt fra sikkerhetskopien"
+
+#: src/plugins/backup/gaudit-backup.c:850
+msgid "Something mounted in your home folder is not in the program's own backup. It looks as if it were, since it is in your home folder, but nothing on it is backed up."
+msgstr "Noe som er montert i hjemmemappa, er ikke med i programmets egen sikkerhetskopi. Det ser ut som om det er med, siden det ligger i hjemmemappa, men ingenting på det blir sikkerhetskopiert."
+
+#: src/plugins/backup/gaudit-backup.c:853
+msgid "Nothing is changed by this page."
+msgstr "Denne siden endrer ingenting."
+
+#: src/plugins/backup/gaudit-backup.c:898
 msgid ""
 "The program can leave them out of Pika Backup's backups for you: it adds "
 "them to what Pika leaves out, once you have confirmed and while Pika is "
@@ -611,7 +627,7 @@ msgstr ""
 "lukket. Eller gjør det selv i Pika: åpne sikkerhetskopien, gå til oppsettet "
 "der det står hva som utelates, og legg til hver mappe nedenfor."
 
-#: src/plugins/backup/gaudit-backup.c:863
+#: src/plugins/backup/gaudit-backup.c:902
 msgid ""
 "The program can leave them out of Déjà Dup's backup for you: it adds them to "
 "Folders to Ignore in Déjà Dup's settings, once you have confirmed. Or do it "
@@ -622,7 +638,7 @@ msgstr ""
 "du har bekreftet. Eller gjør det selv i Déjà Dup: Innstillinger, Mapper som "
 "ignoreres."
 
-#: src/plugins/backup/gaudit-backup.c:867
+#: src/plugins/backup/gaudit-backup.c:906
 msgid ""
 "In Déjà Dup: open Preferences, then Folders to Ignore, and add each folder "
 "below."
@@ -630,7 +646,7 @@ msgstr ""
 "Déjà Dup: åpne Innstillinger, så Mapper som ignoreres, og legg til hver "
 "mappe nedenfor."
 
-#: src/plugins/backup/gaudit-backup.c:869
+#: src/plugins/backup/gaudit-backup.c:908
 msgid ""
 "The program can leave them out of its own backup: it adds them to what that "
 "backup leaves out, once you have confirmed."
@@ -638,20 +654,34 @@ msgstr ""
 "Programmet kan utelate dem fra sin egen sikkerhetskopi: det legger dem til "
 "det den sikkerhetskopien utelater, når du har bekreftet."
 
-#: src/plugins/backup/gaudit-backup.c:872
-msgid "In Vorta: open this backup's profile, and add each folder below to what it leaves out. The program does not change Vorta's settings: they are in its own database."
-msgstr "Vorta: åpne profilen for denne sikkerhetskopien, og legg til hver mappe nedenfor i det den utelater. Programmet endrer ikke innstillingene til Vorta: de ligger i dens egen database."
+#: src/plugins/backup/gaudit-backup.c:911
+msgid ""
+"In Vorta: open this backup's profile, and add each folder below to what it "
+"leaves out. The program does not change Vorta's settings: they are in its "
+"own database."
+msgstr ""
+"Vorta: åpne profilen for denne sikkerhetskopien, og legg til hver mappe "
+"nedenfor i det den utelater. Programmet endrer ikke innstillingene til "
+"Vorta: de ligger i dens egen database."
 
-#: src/plugins/backup/gaudit-backup.c:874
+#: src/plugins/backup/gaudit-backup.c:913
 msgid "Leave the folders below out of the backup in the program that makes it."
 msgstr ""
 "Utelat mappene nedenfor fra sikkerhetskopien i programmet som lager den."
 
-#: src/plugins/backup/gaudit-backup.c:878
+#: src/plugins/backup/gaudit-backup.c:917
+msgid "Network Folders in a Backup"
+msgstr "Nettverksmapper i en sikkerhetskopi"
+
+#: src/plugins/backup/gaudit-backup.c:917
 msgid "Cloud Folders in a Backup"
 msgstr "Skymapper i en sikkerhetskopi"
 
-#: src/plugins/backup/gaudit-backup.c:879
+#: src/plugins/backup/gaudit-backup.c:918
+msgid "This backup takes in folders mounted from another computer over the network. Each backup fetches all their files again: the backup gets very slow, and fails where the connection does. They are best backed up on the computer they are on."
+msgstr "Denne sikkerhetskopien tar med mapper som er montert fra en annen datamaskin over nettet. Hver sikkerhetskopi henter alle filene deres på nytt: sikkerhetskopien blir svært langsom, og feiler når forbindelsen gjør det. De sikkerhetskopieres best på datamaskinen de ligger på."
+
+#: src/plugins/backup/gaudit-backup.c:921
 msgid ""
 "This backup takes in cloud folders. Their files are kept by the cloud "
 "service already, and where a folder is fetched over the network, each backup "
@@ -663,7 +693,7 @@ msgstr ""
 "sikkerhetskopi alle på nytt: sikkerhetskopien blir svært langsom, og feiler "
 "når forbindelsen gjør det."
 
-#: src/plugins/backup/gaudit-backup.c:884
+#: src/plugins/backup/gaudit-backup.c:926
 msgid ""
 "Leaving them out changes nothing at the cloud service: the files stay there, "
 "and on this computer."
@@ -671,15 +701,15 @@ msgstr ""
 "Å utelate dem endrer ingenting hos skytjenesten: filene blir liggende der, "
 "og på denne datamaskinen."
 
-#: src/plugins/backup/gaudit-backup.c:899
+#: src/plugins/backup/gaudit-backup.c:941
 msgid "Put the Folders Back in the Backup"
 msgstr "Sett mappene tilbake i sikkerhetskopien"
 
-#: src/plugins/backup/gaudit-backup.c:903
+#: src/plugins/backup/gaudit-backup.c:945
 msgid "Leave Them Out"
 msgstr "Utelat dem"
 
-#: src/plugins/backup/gaudit-backup.c:995
+#: src/plugins/backup/gaudit-backup.c:1041
 msgid ""
 "install installs it from your software sources, with what it needs; -y "
 "answers yes on your behalf."
@@ -687,7 +717,7 @@ msgstr ""
 "install installerer det fra programvarekildene dine, med det det trenger; -y "
 "svarer ja på dine vegne."
 
-#: src/plugins/backup/gaudit-backup.c:1098
+#: src/plugins/backup/gaudit-backup.c:1144
 msgid ""
 "borgbackup: Borg, which makes the copies. libsecret-tools: what the "
 "program's own backup keeps its passphrase in your keyring with."
@@ -695,23 +725,23 @@ msgstr ""
 "borgbackup: Borg, som lager kopiene. libsecret-tools: det programmets egen "
 "sikkerhetskopi holder passordfrasen i nøkkelringen din med."
 
-#: src/plugins/backup/gaudit-backup.c:1099
+#: src/plugins/backup/gaudit-backup.c:1145
 msgid "Install Borg"
 msgstr "Installer Borg"
 
-#: src/plugins/backup/gaudit-backup.c:1100
+#: src/plugins/backup/gaudit-backup.c:1146
 msgid "Install Pika Backup"
 msgstr "Installer Pika Backup"
 
-#: src/plugins/backup/gaudit-backup.c:1102
+#: src/plugins/backup/gaudit-backup.c:1148
 msgid "vorta: a graphical program for Borg."
 msgstr "vorta: et grafisk program for Borg."
 
-#: src/plugins/backup/gaudit-backup.c:1102
+#: src/plugins/backup/gaudit-backup.c:1148
 msgid "Install Vorta"
 msgstr "Installer Vorta"
 
-#: src/plugins/backup/gaudit-backup.c:1105
+#: src/plugins/backup/gaudit-backup.c:1151
 msgid ""
 "A simple program for Borg, made for GNOME: backups on a schedule, to a disk "
 "or a server, and files brought back from them. A Flatpak from Flathub, which "
@@ -721,15 +751,15 @@ msgstr ""
 "til en disk eller en server, og filer hentet tilbake fra dem. En Flatpak fra "
 "Flathub, som holder det oppdatert."
 
-#: src/plugins/backup/gaudit-backup.c:1107
+#: src/plugins/backup/gaudit-backup.c:1153
 msgid "Make a backup in Pika Backup, and see that it finishes"
 msgstr "Ta en sikkerhetskopi i Pika Backup, og se at den blir ferdig"
 
-#: src/plugins/backup/gaudit-backup.c:1108
+#: src/plugins/backup/gaudit-backup.c:1154
 msgid "Set up a backup in Pika Backup, on a schedule"
 msgstr "Sett opp en sikkerhetskopi i Pika Backup, etter en plan"
 
-#: src/plugins/backup/gaudit-backup.c:1113
+#: src/plugins/backup/gaudit-backup.c:1159
 msgid ""
 "A program for Borg with more settings, made with Qt, from your software "
 "sources, so the system keeps it up to date."
@@ -737,21 +767,21 @@ msgstr ""
 "Et program for Borg med flere innstillinger, laget med Qt, fra "
 "programvarekildene dine, så systemet holder det oppdatert."
 
-#: src/plugins/backup/gaudit-backup.c:1115
+#: src/plugins/backup/gaudit-backup.c:1161
 msgid "Make a backup in Vorta, and see that it finishes"
 msgstr "Ta en sikkerhetskopi i Vorta, og se at den blir ferdig"
 
-#: src/plugins/backup/gaudit-backup.c:1116
+#: src/plugins/backup/gaudit-backup.c:1162
 msgid "Set up a backup in Vorta, on a schedule"
 msgstr "Sett opp en sikkerhetskopi i Vorta, etter en plan"
 
-#: src/plugins/backup/gaudit-backup.c:1120
-#: src/plugins/backup/gaudit-backup.c:1148
-#: src/plugins/backup/gaudit-backup.c:1167
+#: src/plugins/backup/gaudit-backup.c:1166
+#: src/plugins/backup/gaudit-backup.c:1194
+#: src/plugins/backup/gaudit-backup.c:1213
 msgid "No graphical program"
 msgstr "Uten grafisk program"
 
-#: src/plugins/backup/gaudit-backup.c:1121
+#: src/plugins/backup/gaudit-backup.c:1167
 msgid ""
 "Borg is used with commands. The program can set up its own backup of your "
 "home folder with it."
@@ -759,16 +789,16 @@ msgstr ""
 "Borg brukes med kommandoer. Programmet kan sette opp sin egen sikkerhetskopi "
 "av hjemmemappen din med det."
 
-#: src/plugins/backup/gaudit-backup.c:1122
+#: src/plugins/backup/gaudit-backup.c:1168
 msgid "Set up the program's own backup, from here once Borg is installed"
 msgstr ""
 "Sett opp programmets egen sikkerhetskopi, herfra når Borg er installert"
 
-#: src/plugins/backup/gaudit-backup.c:1124
+#: src/plugins/backup/gaudit-backup.c:1170
 msgid "Set Up the Program's Own Backup"
 msgstr "Sett opp programmets egen sikkerhetskopi"
 
-#: src/plugins/backup/gaudit-backup.c:1131
+#: src/plugins/backup/gaudit-backup.c:1177
 msgid ""
 "Makes copies that take little room: what has not changed since the last one "
 "is stored only once, and the copies can be encrypted. Fast, so it can run "
@@ -780,23 +810,23 @@ msgstr ""
 "til og med hver time. Det er det Pika Backup og Vorta bruker, og det "
 "programmets egen sikkerhetskopi bruker."
 
-#: src/plugins/backup/gaudit-backup.c:1140
+#: src/plugins/backup/gaudit-backup.c:1186
 msgid "deja-dup: Déjà Dup, and restic, which it makes the copies with."
 msgstr "deja-dup: Déjà Dup, og restic, som det lager kopiene med."
 
-#: src/plugins/backup/gaudit-backup.c:1140
+#: src/plugins/backup/gaudit-backup.c:1186
 msgid "Install Déjà Dup"
 msgstr "Installer Déjà Dup"
 
-#: src/plugins/backup/gaudit-backup.c:1142
+#: src/plugins/backup/gaudit-backup.c:1188
 msgid "restic: the backup program alone."
 msgstr "restic: bare programmet for sikkerhetskopi."
 
-#: src/plugins/backup/gaudit-backup.c:1142
+#: src/plugins/backup/gaudit-backup.c:1188
 msgid "Install restic"
 msgstr "Installer restic"
 
-#: src/plugins/backup/gaudit-backup.c:1144
+#: src/plugins/backup/gaudit-backup.c:1190
 msgid ""
 "GNOME's backup program, often installed with Ubuntu: simple to set up, to a "
 "disk, a server or a cloud service, and files brought back from Files. It "
@@ -806,21 +836,21 @@ msgstr ""
 "sette opp, til en disk, en server eller en skytjeneste, og filer hentes "
 "tilbake fra Filer. Det tar med seg restic."
 
-#: src/plugins/backup/gaudit-backup.c:1146
-#: src/plugins/backup/gaudit-backup.c:1165
+#: src/plugins/backup/gaudit-backup.c:1192
+#: src/plugins/backup/gaudit-backup.c:1211
 msgid "Make a backup in Déjà Dup, and see that it finishes"
 msgstr "Ta en sikkerhetskopi i Déjà Dup, og se at den blir ferdig"
 
-#: src/plugins/backup/gaudit-backup.c:1147
-#: src/plugins/backup/gaudit-backup.c:1166
+#: src/plugins/backup/gaudit-backup.c:1193
+#: src/plugins/backup/gaudit-backup.c:1212
 msgid "Set up a backup in Déjà Dup, on a schedule"
 msgstr "Sett opp en sikkerhetskopi i Déjà Dup, etter en plan"
 
-#: src/plugins/backup/gaudit-backup.c:1149
+#: src/plugins/backup/gaudit-backup.c:1195
 msgid "restic is used with commands; the program does not set it up itself."
 msgstr "restic brukes med kommandoer; programmet setter det ikke opp selv."
 
-#: src/plugins/backup/gaudit-backup.c:1152
+#: src/plugins/backup/gaudit-backup.c:1198
 msgid ""
 "Makes encrypted copies that take little room, much as Borg does, and can "
 "store them with many cloud services as well as on a disk or a server. What "
@@ -830,24 +860,24 @@ msgstr ""
 "dem hos mange skytjenester så vel som på en disk eller en server. Det Déjà "
 "Dup bruker nå."
 
-#: src/plugins/backup/gaudit-backup.c:1159
+#: src/plugins/backup/gaudit-backup.c:1205
 msgid "deja-dup and duplicity: Déjà Dup, and duplicity for it to use."
 msgstr "deja-dup og duplicity: Déjà Dup, og duplicity som det kan bruke."
 
-#: src/plugins/backup/gaudit-backup.c:1160
-#: src/plugins/backup/gaudit-backup.c:1162
+#: src/plugins/backup/gaudit-backup.c:1206
+#: src/plugins/backup/gaudit-backup.c:1208
 msgid "Install duplicity"
 msgstr "Installer duplicity"
 
-#: src/plugins/backup/gaudit-backup.c:1160
+#: src/plugins/backup/gaudit-backup.c:1206
 msgid "Install Déjà Dup and duplicity"
 msgstr "Installer Déjà Dup og duplicity"
 
-#: src/plugins/backup/gaudit-backup.c:1162
+#: src/plugins/backup/gaudit-backup.c:1208
 msgid "duplicity: the backup program alone."
 msgstr "duplicity: bare programmet for sikkerhetskopi."
 
-#: src/plugins/backup/gaudit-backup.c:1164
+#: src/plugins/backup/gaudit-backup.c:1210
 msgid ""
 "GNOME's backup program, which used duplicity before restic and can still use "
 "it."
@@ -855,11 +885,11 @@ msgstr ""
 "GNOMEs program for sikkerhetskopi, som brukte duplicity før restic og "
 "fortsatt kan bruke det."
 
-#: src/plugins/backup/gaudit-backup.c:1168
+#: src/plugins/backup/gaudit-backup.c:1214
 msgid "duplicity is used with commands; the program does not set it up itself."
 msgstr "duplicity brukes med kommandoer; programmet setter det ikke opp selv."
 
-#: src/plugins/backup/gaudit-backup.c:1171
+#: src/plugins/backup/gaudit-backup.c:1217
 msgid ""
 "The older system Déjà Dup used, still behind many backups; moving those to "
 "another system is painful. What it stores is simple, ordinary archive files, "
@@ -872,7 +902,7 @@ msgstr ""
 "programmet. Det er tregt: en sikkerhetskopi kan ta mange ganger lengre tid "
 "enn med Borg."
 
-#: src/plugins/backup/gaudit-backup.c:1181
+#: src/plugins/backup/gaudit-backup.c:1227
 msgid ""
 "No backup is up to date. The steps below are what is left for one to be "
 "made, again and again."
@@ -880,7 +910,7 @@ msgstr ""
 "Ingen sikkerhetskopi er oppdatert. Stegene under er det som gjenstår for at "
 "en skal lages, igjen og igjen."
 
-#: src/plugins/backup/gaudit-backup.c:1183
+#: src/plugins/backup/gaudit-backup.c:1229
 msgid ""
 "No program for backups was found, so nothing copies your files anywhere "
 "else. Choose the system that makes the copies, and a graphical program for "
@@ -890,11 +920,11 @@ msgstr ""
 "dine et annet sted. Velg systemet som lager kopiene, og et grafisk program "
 "for det om du vil ha et."
 
-#: src/plugins/backup/gaudit-backup.c:1206
+#: src/plugins/backup/gaudit-backup.c:1252
 msgid "Back Up Now"
 msgstr "Ta sikkerhetskopi nå"
 
-#: src/plugins/backup/gaudit-backup.c:1207
+#: src/plugins/backup/gaudit-backup.c:1253
 msgid ""
 "The backup has started. It goes on by itself; check again later to see it "
 "done."
@@ -1228,144 +1258,148 @@ msgstr ""
 "skrive den nyeste sikkerhetskopien til den, kryptert. Ingenting kjører i "
 "mellomtiden, og ingenting skrives uten at du klikker."
 
-#: src/plugins/backup/rules/report.scm:85
+#: src/plugins/backup/rules/report.scm:87
 msgid "today"
 msgstr "i dag"
 
-#: src/plugins/backup/rules/report.scm:86
+#: src/plugins/backup/rules/report.scm:88
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
-#: src/plugins/backup/rules/report.scm:90
+#: src/plugins/backup/rules/report.scm:92
 msgid "every hour"
 msgstr "hver time"
 
-#: src/plugins/backup/rules/report.scm:91
-#: src/plugins/backup/rules/report.scm:95
+#: src/plugins/backup/rules/report.scm:93
+#: src/plugins/backup/rules/report.scm:97
 msgid "every day"
 msgid_plural "every {n} days"
 msgstr[0] "hver dag"
 msgstr[1] "hver {n}. dag"
 
-#: src/plugins/backup/rules/report.scm:92
+#: src/plugins/backup/rules/report.scm:94
 msgid "every week"
 msgstr "hver uke"
 
-#: src/plugins/backup/rules/report.scm:93
+#: src/plugins/backup/rules/report.scm:95
 msgid "every month"
 msgstr "hver måned"
 
-#: src/plugins/backup/rules/report.scm:96
+#: src/plugins/backup/rules/report.scm:98
 msgid "on a schedule"
 msgstr "etter en plan"
 
-#: src/plugins/backup/rules/report.scm:128
+#: src/plugins/backup/rules/report.scm:130
 msgid "The program's own backup to {where}"
 msgstr "Programmets egen sikkerhetskopi til {where}"
 
-#: src/plugins/backup/rules/report.scm:129
+#: src/plugins/backup/rules/report.scm:131
 msgid "{tool} to {where}"
 msgstr "{tool} til {where}"
 
-#: src/plugins/backup/rules/report.scm:130
+#: src/plugins/backup/rules/report.scm:132
 msgid "{tool} to the disk {drive}"
 msgstr "{tool} til disken {drive}"
 
-#: src/plugins/backup/rules/report.scm:132
+#: src/plugins/backup/rules/report.scm:134
 msgid "{tool}"
 msgstr "{tool}"
 
-#: src/plugins/backup/rules/report.scm:136
+#: src/plugins/backup/rules/report.scm:138
 msgid "last {when}"
 msgstr "sist {when}"
 
-#: src/plugins/backup/rules/report.scm:137
+#: src/plugins/backup/rules/report.scm:139
 msgid "none made yet"
 msgstr "ingen laget ennå"
 
-#: src/plugins/backup/rules/report.scm:146
+#: src/plugins/backup/rules/report.scm:148
 msgid ""
 "On the same disk as your files, so it does not survive that disk failing"
 msgstr "På samme disk som filene dine, så den overlever ikke at disken svikter"
 
-#: src/plugins/backup/rules/report.scm:147
+#: src/plugins/backup/rules/report.scm:149
 msgid "{set} is on the same disk as your files"
 msgstr "{set} er på samme disk som filene dine"
 
-#: src/plugins/backup/rules/report.scm:151
+#: src/plugins/backup/rules/report.scm:153
 msgid "Its last run failed · {last}"
 msgstr "Siste kjøring mislyktes · {last}"
 
-#: src/plugins/backup/rules/report.scm:152
+#: src/plugins/backup/rules/report.scm:154
 msgid "{set}: its last run failed"
 msgstr "{set}: siste kjøring mislyktes"
 
-#: src/plugins/backup/rules/report.scm:156
+#: src/plugins/backup/rules/report.scm:158
 msgid "Runs {every}, but no backup has been made yet"
 msgstr "Kjører {every}, men ingen sikkerhetskopi er laget ennå"
 
-#: src/plugins/backup/rules/report.scm:157
+#: src/plugins/backup/rules/report.scm:159
 msgid "{set}: none made yet"
 msgstr "{set}: ingen laget ennå"
 
-#: src/plugins/backup/rules/report.scm:161
+#: src/plugins/backup/rules/report.scm:163
 msgid "Runs {every}, but the last backup was {when}"
 msgstr "Kjører {every}, men siste sikkerhetskopi var {when}"
 
-#: src/plugins/backup/rules/report.scm:164
+#: src/plugins/backup/rules/report.scm:166
 msgid "{set} is overdue"
 msgstr "{set} er forsinket"
 
-#: src/plugins/backup/rules/report.scm:166
+#: src/plugins/backup/rules/report.scm:168
 msgid "Runs {every} · {last}"
 msgstr "Kjører {every} · {last}"
 
-#: src/plugins/backup/rules/report.scm:169
+#: src/plugins/backup/rules/report.scm:171
 msgid "Switched off · {last}"
 msgstr "Slått av · {last}"
 
-#: src/plugins/backup/rules/report.scm:171
+#: src/plugins/backup/rules/report.scm:173
 msgid "Run by hand · {last}"
 msgstr "Kjøres for hånd · {last}"
 
-#: src/plugins/backup/rules/report.scm:228
+#: src/plugins/backup/rules/report.scm:233
 msgid "The backups could not be read"
 msgstr "Sikkerhetskopiene kunne ikke leses"
 
-#: src/plugins/backup/rules/report.scm:229
-#: src/plugins/backup/rules/report.scm:257
+#: src/plugins/backup/rules/report.scm:234
+#: src/plugins/backup/rules/report.scm:263
 msgid "No backup found"
 msgstr "Fant ingen sikkerhetskopi"
 
-#: src/plugins/backup/rules/report.scm:230
-#: src/plugins/backup/rules/report.scm:262
+#: src/plugins/backup/rules/report.scm:235
+#: src/plugins/backup/rules/report.scm:268
 msgid "The program's own backup cannot run"
 msgstr "Programmets egen sikkerhetskopi kan ikke kjøre"
 
-#: src/plugins/backup/rules/report.scm:231
+#: src/plugins/backup/rules/report.scm:236
 msgid "A backup is on the same disk as your files"
 msgstr "En sikkerhetskopi ligger på samme disk som filene dine"
 
-#: src/plugins/backup/rules/report.scm:232
+#: src/plugins/backup/rules/report.scm:237
 msgid "A backup's last run failed"
 msgstr "Siste kjøring av en sikkerhetskopi mislyktes"
 
-#: src/plugins/backup/rules/report.scm:233
-#: src/plugins/backup/rules/report.scm:274
+#: src/plugins/backup/rules/report.scm:238
+#: src/plugins/backup/rules/report.scm:280
 msgid "No backup is up to date"
 msgstr "Ingen sikkerhetskopi er oppdatert"
 
-#: src/plugins/backup/rules/report.scm:234
+#: src/plugins/backup/rules/report.scm:239
 msgid "A backup is overdue"
 msgstr "En sikkerhetskopi er forsinket"
 
-#: src/plugins/backup/rules/report.scm:235
+#: src/plugins/backup/rules/report.scm:240
+msgid "Something in your home folder is not backed up"
+msgstr "Noe i hjemmemappa blir ikke sikkerhetskopiert"
+
+#: src/plugins/backup/rules/report.scm:241
 msgid "Your files are backed up"
 msgstr "Filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:238
+#: src/plugins/backup/rules/report.scm:244
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -1377,31 +1411,31 @@ msgstr ""
 "Programmer som Pika Backup og Déjà Dup setter den opp; selve kopiene lages "
 "av Borg, duplicity eller restic."
 
-#: src/plugins/backup/rules/report.scm:241
+#: src/plugins/backup/rules/report.scm:247
 msgid "Backups"
 msgstr "Sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:241
+#: src/plugins/backup/rules/report.scm:247
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 "Hver sikkerhetskopi som er satt opp nå, hvor den går, og når den sist ble "
 "laget."
 
-#: src/plugins/backup/rules/report.scm:245
+#: src/plugins/backup/rules/report.scm:251
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 "Filene dine er sikkerhetskopiert · med programmets egen sikkerhetskopi, "
 "{when}"
 
-#: src/plugins/backup/rules/report.scm:247
+#: src/plugins/backup/rules/report.scm:253
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr "Filene dine er sikkerhetskopiert · med {tool}, {when}"
 
-#: src/plugins/backup/rules/report.scm:252
+#: src/plugins/backup/rules/report.scm:258
 msgid "Backups made with {tool} cannot be read yet"
 msgstr "Sikkerhetskopier laget med {tool} kan ikke leses ennå"
 
-#: src/plugins/backup/rules/report.scm:254
+#: src/plugins/backup/rules/report.scm:260
 msgid ""
 "The program sees that it is installed, but not yet what it has set up, so "
 "whether your files are backed up is not known"
@@ -1409,19 +1443,19 @@ msgstr ""
 "Programmet ser at det er installert, men ennå ikke hva det har satt opp, så "
 "om filene dine er sikkerhetskopiert, er ikke kjent"
 
-#: src/plugins/backup/rules/report.scm:258
+#: src/plugins/backup/rules/report.scm:264
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr "Ingenting programmet kjenner til kopierer filene dine et annet sted"
 
-#: src/plugins/backup/rules/report.scm:263
+#: src/plugins/backup/rules/report.scm:269
 msgid "Borg is not installed, but its schedule is still there"
 msgstr "Borg er ikke installert, men timeplanen er der fortsatt"
 
-#: src/plugins/backup/rules/report.scm:267
+#: src/plugins/backup/rules/report.scm:273
 msgid "Two programs back up your files by themselves"
 msgstr "To programmer sikkerhetskopierer filene dine av seg selv"
 
-#: src/plugins/backup/rules/report.scm:268
+#: src/plugins/backup/rules/report.scm:274
 msgid ""
 "The program's own backup, and {tool}'s, both on a schedule: one is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
@@ -1431,27 +1465,27 @@ msgstr ""
 "nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for hånd "
 "er i orden"
 
-#: src/plugins/backup/rules/report.scm:277
+#: src/plugins/backup/rules/report.scm:283
 msgid "The newest was made {when}"
 msgstr "Den nyeste ble laget {when}"
 
-#: src/plugins/backup/rules/report.scm:278
+#: src/plugins/backup/rules/report.scm:284
 msgid "None has been made yet"
 msgstr "Ingen er laget ennå"
 
-#: src/plugins/backup/rules/report.scm:283
+#: src/plugins/backup/rules/report.scm:289
 msgid "More backups are set up than are shown"
 msgstr "Flere sikkerhetskopier er satt opp enn det som vises"
 
-#: src/plugins/backup/rules/report.scm:284
+#: src/plugins/backup/rules/report.scm:290
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr "Programmet viser høyst 16, og utelater dem det ikke kunne lese"
 
-#: src/plugins/backup/rules/report.scm:290
+#: src/plugins/backup/rules/report.scm:296
 msgid "Waiting for Mains Power"
 msgstr "Venter på strøm"
 
-#: src/plugins/backup/rules/report.scm:291
+#: src/plugins/backup/rules/report.scm:297
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
@@ -1459,51 +1493,51 @@ msgstr ""
 "En sikkerhetskopi som kjører på batteri, kan tømme det, og stoppe halvveis "
 "når det går tomt."
 
-#: src/plugins/backup/rules/report.scm:293
+#: src/plugins/backup/rules/report.scm:299
 msgid "{tool} also runs on battery"
 msgstr "{tool} kjører også på batteri"
 
-#: src/plugins/backup/rules/report.scm:294
+#: src/plugins/backup/rules/report.scm:300
 msgid "A backup can wait until the computer is plugged in"
 msgstr "En sikkerhetskopi kan vente til datamaskinen er koblet til strøm"
 
-#: src/plugins/backup/rules/report.scm:306
-#: src/plugins/backup/rules/report.scm:310
+#: src/plugins/backup/rules/report.scm:314
+#: src/plugins/backup/rules/report.scm:318
 msgid "Programs for Backups"
 msgstr "Programmer for sikkerhetskopi"
 
-#: src/plugins/backup/rules/report.scm:306
-#: src/plugins/backup/rules/report.scm:310
+#: src/plugins/backup/rules/report.scm:314
+#: src/plugins/backup/rules/report.scm:318
 msgid "The programs that set backups up and run them."
 msgstr "Programmene som setter opp sikkerhetskopier og kjører dem."
 
-#: src/plugins/backup/rules/report.scm:307
+#: src/plugins/backup/rules/report.scm:315
 msgid "A program for backups"
 msgstr "Et program for sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:308
+#: src/plugins/backup/rules/report.scm:316
 msgid "None the program knows of is installed"
 msgstr "Ingen programmet kjenner til, er installert"
 
-#: src/plugins/backup/rules/report.scm:312
+#: src/plugins/backup/rules/report.scm:320
 msgid "{n} program for backups is installed"
 msgid_plural "{n} programs for backups are installed"
 msgstr[0] "{n} program for sikkerhetskopi er installert"
 msgstr[1] "{n} programmer for sikkerhetskopi er installert"
 
-#: src/plugins/backup/rules/report.scm:315
+#: src/plugins/backup/rules/report.scm:323
 msgid "{tool} is installed"
 msgstr "{tool} er installert"
 
-#: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:325
 msgid "As a Flatpak"
 msgstr "Som Flatpak"
 
-#: src/plugins/backup/rules/report.scm:318
+#: src/plugins/backup/rules/report.scm:326
 msgid "From your software sources"
 msgstr "Fra programvarekildene dine"
 
-#: src/plugins/backup/rules/report.scm:320
+#: src/plugins/backup/rules/report.scm:328
 msgid ""
 "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself "
 "are seen; a backup made another way, by a script of your own or another "
@@ -1516,12 +1550,12 @@ msgstr ""
 "oppdatert, sier ingenting om den kan hentes tilbake: prøv å gjenopprette en "
 "fil nå og da."
 
-#: src/plugins/backup/rules/report.scm:336
-#: src/plugins/backup/rules/report.scm:348
+#: src/plugins/backup/rules/report.scm:344
+#: src/plugins/backup/rules/report.scm:356
 msgid "Secondary Copies"
 msgstr "Sekundærkopier"
 
-#: src/plugins/backup/rules/report.scm:337
+#: src/plugins/backup/rules/report.scm:345
 msgid ""
 "An extra copy on disks or USB sticks kept elsewhere, against what takes the "
 "computer and its backup with it."
@@ -1529,33 +1563,33 @@ msgstr ""
 "En ekstra kopi på disker eller USB-pinner som oppbevares et annet sted, mot "
 "det som tar med seg både datamaskinen og sikkerhetskopien."
 
-#: src/plugins/backup/rules/report.scm:339
+#: src/plugins/backup/rules/report.scm:347
 msgid "No secondary copies are set up"
 msgstr "Ingen sekundærkopier er satt opp"
 
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:348
 msgid "Two USB sticks that take turns are enough"
 msgstr "To USB-pinner som bytter på, er nok"
 
-#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:358
 msgid "An extra copy on disks kept elsewhere, each day one disk's turn."
 msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver dag én disks tur."
 
-#: src/plugins/backup/rules/report.scm:351
+#: src/plugins/backup/rules/report.scm:359
 msgid "An extra copy on disks kept elsewhere, each week one disk's turn."
 msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver uke én disks tur."
 
-#: src/plugins/backup/rules/report.scm:353
+#: src/plugins/backup/rules/report.scm:361
 msgid "The newest copy was written {when}"
 msgstr "Den nyeste kopien ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:360
+#: src/plugins/backup/rules/report.scm:368
 msgid "Only one disk"
 msgstr "Bare én disk"
 
-#: src/plugins/backup/rules/report.scm:361
+#: src/plugins/backup/rules/report.scm:369
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
@@ -1563,27 +1597,27 @@ msgstr ""
 "Mens en kopi skrives, står den eneste ved datamaskinen; en disk til som "
 "bytter på, holder alltid én unna"
 
-#: src/plugins/backup/rules/report.scm:368
+#: src/plugins/backup/rules/report.scm:376
 msgid "The last copy was written {when}"
 msgstr "Siste kopi ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:369
+#: src/plugins/backup/rules/report.scm:377
 msgid "{disk}, {when}"
 msgstr "{disk}, {when}"
 
-#: src/plugins/backup/rules/report.scm:372
+#: src/plugins/backup/rules/report.scm:380
 msgid "No copy has been written to it yet"
 msgstr "Ingen kopi er skrevet til den ennå"
 
-#: src/plugins/backup/rules/report.scm:373
+#: src/plugins/backup/rules/report.scm:381
 msgid "{disk} has no copy yet"
 msgstr "{disk} har ingen kopi ennå"
 
-#: src/plugins/backup/rules/report.scm:392
+#: src/plugins/backup/rules/report.scm:400
 msgid "Cloud Folders in Backups"
 msgstr "Skymapper i sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:393
+#: src/plugins/backup/rules/report.scm:401
 msgid ""
 "A backup that takes in cloud folders fetches their files over the network "
 "each time, which makes it very slow; the service keeps those files already."
@@ -1592,25 +1626,58 @@ msgstr ""
 "hver gang, og det gjør den svært langsom; tjenesten tar allerede vare på de "
 "filene."
 
-#: src/plugins/backup/rules/report.scm:404
+#: src/plugins/backup/rules/report.scm:412
 msgid "The program's own backup takes in cloud folders"
 msgstr "Programmets egen sikkerhetskopi tar med skymapper"
 
-#: src/plugins/backup/rules/report.scm:405
+#: src/plugins/backup/rules/report.scm:413
 msgid "{tool} backs up cloud folders"
 msgstr "{tool} tar sikkerhetskopi av skymapper"
 
-#: src/plugins/backup/rules/report.scm:406
+#: src/plugins/backup/rules/report.scm:414
+#: src/plugins/backup/rules/report.scm:449
 msgid "{folders} · fetched over the network each time"
 msgstr "{folders} · hentes over nettet hver gang"
 
-#: src/plugins/backup/rules/report.scm:409
+#: src/plugins/backup/rules/report.scm:417
 msgid "The program's own backup takes in {folders}"
 msgstr "Programmets egen sikkerhetskopi tar med {folders}"
 
-#: src/plugins/backup/rules/report.scm:410
+#: src/plugins/backup/rules/report.scm:418
 msgid "{tool} backs up {folders}"
 msgstr "{tool} tar sikkerhetskopi av {folders}"
+
+#: src/plugins/backup/rules/report.scm:436
+msgid "Mounted in Your Home Folder"
+msgstr "Montert i hjemmemappa"
+
+#: src/plugins/backup/rules/report.scm:437
+msgid "Disks and network folders mounted inside your home folder, and what the backups do with them."
+msgstr "Disker og nettverksmapper som er montert inne i hjemmemappa, og hva sikkerhetskopiene gjør med dem."
+
+#: src/plugins/backup/rules/report.scm:447
+msgid "The program's own backup takes in network folders"
+msgstr "Programmets egen sikkerhetskopi tar med nettverksmapper"
+
+#: src/plugins/backup/rules/report.scm:448
+msgid "{tool} backs up network folders"
+msgstr "{tool} tar sikkerhetskopi av nettverksmapper"
+
+#: src/plugins/backup/rules/report.scm:451
+msgid "{folders} fetched over the network"
+msgstr "{folders} hentes over nettet"
+
+#: src/plugins/backup/rules/report.scm:456
+msgid "The program's own backup leaves out {folders}"
+msgstr "Programmets egen sikkerhetskopi utelater {folders}"
+
+#: src/plugins/backup/rules/report.scm:457
+msgid "Another filesystem mounted there: what is on it is not backed up"
+msgstr "Et annet filsystem er montert der: det som ligger på det, blir ikke sikkerhetskopiert"
+
+#: src/plugins/backup/rules/report.scm:459
+msgid "{folders} not backed up"
+msgstr "{folders} sikkerhetskopieres ikke"
 
 #~ msgid ""
 #~ "The program's own backup takes in the folders below. Leaving them out of "

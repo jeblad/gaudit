@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 02:11+0100\n"
+"POT-Creation-Date: 2026-12-01 02:18+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2682,45 +2682,59 @@ msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
 #: src/extstore/main.c:284
-msgid "Not Now"
-msgstr "Ikke nå"
+msgid "Eject"
+msgstr "Løs ut"
 
 #: src/extstore/main.c:285
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
 #: src/extstore/main.c:325
+#, c-format
+msgid "%s can be taken out"
+msgstr "%s kan tas ut"
+
+#: src/extstore/main.c:326
+#, c-format
+msgid "%s could not be ejected"
+msgstr "%s kunne ikke løses ut"
+
+#: src/extstore/main.c:352
+msgid "The disk could not be ejected"
+msgstr "Disken kunne ikke løses ut"
+
+#: src/extstore/main.c:377
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
 #
-#: src/extstore/main.c:326
+#: src/extstore/main.c:378
 msgid "This version of the program cannot write the copy yet."
 msgstr "Denne versjonen av programmet kan ikke skrive kopien ennå."
 
-#: src/extstore/main.c:342
+#: src/extstore/main.c:394
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/extstore/main.c:343
+#: src/extstore/main.c:395
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/extstore/main.c:354
-msgid "_Not Now"
-msgstr "_Ikke nå"
+#: src/extstore/main.c:406
+msgid "_Eject"
+msgstr "_Løs ut"
 
-#: src/extstore/main.c:357
+#: src/extstore/main.c:409
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/extstore/main.c:389 src/extstore/main.c:414
+#: src/extstore/main.c:441 src/extstore/main.c:466
 #: data/gaudit-extstore.desktop.in:3
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/extstore/main.c:391
+#: src/extstore/main.c:443
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -2754,6 +2768,12 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid "Not Now"
+#~ msgstr "Ikke nå"
+
+#~ msgid "_Not Now"
+#~ msgstr "_Ikke nå"
 
 #~ msgid "Set Up the Firewall"
 #~ msgstr "Sett opp brannmuren"

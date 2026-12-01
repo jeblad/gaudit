@@ -9,7 +9,7 @@
  *       nothing runs while the question waits.
  *   gaudit-extstore --gapplication-service
  *       started by GNOME over D-Bus when the notification or one of its
- *       buttons is clicked: the actions show, later and write.
+ *       buttons is clicked: the actions show, eject and write.
  *
  * A click on the notification itself opens a small window with the choice,
  * Write the Copy the default; the buttons in the opened notification are a
@@ -281,7 +281,7 @@ static int run_inserted(const char *uuid)
     g_notification_set_body(n, body);
     /* No icon of its own: GNOME shows the app's, from its desktop file. */
     g_notification_set_default_action_and_target(n, "app.show", "s", uuid);
-    g_notification_add_button_with_target(n, _("Not Now"), "app.later", "s", uuid);
+    g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
     g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
     g_autofree char *id = notification_id(uuid);
     g_application_send_notification(app, id, n);
@@ -303,14 +303,66 @@ static void close_window(GApplication *app, const char *uuid)
     }
 }
 
-static void on_later(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+/* Eject: unmount the disk and power it off, as Files does, through GIO
+ * (udisks), so it can be taken out safely. Not writing needs no button:
+ * the notification is closed with its own cross. */
+typedef struct {
+    GApplication *app;
+    char *uuid;
+    char *name;
+} Eject;
+
+static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
+{
+    Eject *e = data;
+    g_autoptr(GError) error = NULL;
+    gboolean ok = g_mount_can_eject(G_MOUNT(source))
+                      ? g_mount_eject_with_operation_finish(G_MOUNT(source), res, &error)
+                      : g_mount_unmount_with_operation_finish(G_MOUNT(source), res, &error);
+    g_autofree char *id = notification_id(e->uuid);
+    g_autofree char *title = ok
+        /* TRANSLATORS: %s is the name the user gave the disk. */
+        ? g_strdup_printf(_("%s can be taken out"), e->name)
+        : g_strdup_printf(_("%s could not be ejected"), e->name);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    if (!ok)
+        g_notification_set_body(n, error->message);
+    g_application_send_notification(e->app, id, n);
+    g_application_release(e->app);
+    g_free(e->uuid);
+    g_free(e->name);
+    g_free(e);
+}
+
+static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
-    if (!gaudit_xs_uuid_ok(uuid))
+    Insert in;
+    if (insert_load(uuid, &in) != 0)
         return;
     g_autofree char *id = notification_id(uuid);
     g_application_withdraw_notification(app, id);
     close_window(app, uuid);
+    if (!in.mounted)
+        return;
+    g_autoptr(GFile) root = g_file_new_for_path(in.mount);
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GMount) mount = g_file_find_enclosing_mount(root, NULL, &error);
+    if (!mount) {
+        g_autoptr(GNotification) n = g_notification_new(_("The disk could not be ejected"));
+        g_notification_set_body(n, error->message);
+        g_application_send_notification(app, id, n);
+        return;
+    }
+    Eject *e = g_new0(Eject, 1);
+    e->app = app;
+    e->uuid = g_strdup(uuid);
+    e->name = g_strdup(in.cfg.disks[in.index].name);
+    g_application_hold(app);
+    if (g_mount_can_eject(mount))
+        g_mount_eject_with_operation(mount, G_MOUNT_UNMOUNT_NONE, NULL, NULL, eject_done, e);
+    else
+        g_mount_unmount_with_operation(mount, G_MOUNT_UNMOUNT_NONE, NULL, NULL, eject_done, e);
 }
 
 static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
@@ -351,9 +403,9 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     g_autofree char *escaped = g_markup_escape_text(text, -1);
     adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
 
-    GtkWidget *later = gtk_button_new_with_mnemonic(_("_Not Now"));
-    gtk_actionable_set_action_name(GTK_ACTIONABLE(later), "app.later");
-    gtk_actionable_set_action_target(GTK_ACTIONABLE(later), "s", uuid);
+    GtkWidget *eject = gtk_button_new_with_mnemonic(_("_Eject"));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(eject), "app.eject");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(eject), "s", uuid);
     GtkWidget *write = gtk_button_new_with_mnemonic(_("_Write the Copy"));
     gtk_widget_add_css_class(write, "suggested-action");
     gtk_actionable_set_action_name(GTK_ACTIONABLE(write), "app.write");
@@ -362,7 +414,7 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
 
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
-    gtk_box_append(GTK_BOX(buttons), later);
+    gtk_box_append(GTK_BOX(buttons), eject);
     gtk_box_append(GTK_BOX(buttons), write);
     adw_status_page_set_child(ADW_STATUS_PAGE(page), buttons);
 
@@ -418,7 +470,7 @@ int main(int argc, char *argv[])
     g_application_set_resource_base_path(G_APPLICATION(app), "/io/github/jeblad/gaudit");
     const GActionEntry entries[] = {
         { "show", on_show, "s", NULL, NULL, { 0 } },
-        { "later", on_later, "s", NULL, NULL, { 0 } },
+        { "eject", on_eject, "s", NULL, NULL, { 0 } },
         { "write", on_write, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);

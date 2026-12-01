@@ -402,8 +402,26 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
     gtk_widget_set_margin_bottom(box, 24);
     gtk_widget_set_margin_start(box, 12);
     gtk_widget_set_margin_end(box, 12);
+    /* The shield at the top, as on every page (John, 2026-12-01): the
+     * question mark, since the page asks something and the user is to
+     * answer it. Drawn as a status page draws its icon, so the two look
+     * the same. */
+    GtkWidget *shield = gtk_image_new_from_icon_name("gaudit-status-unknown-symbolic");
+    gtk_image_set_pixel_size(GTK_IMAGE(shield), 128);
+    gtk_widget_add_css_class(shield, "dim-label");
+    gtk_widget_set_halign(shield, GTK_ALIGN_CENTER);
+    gtk_widget_set_margin_bottom(shield, 12);
+    gtk_accessible_update_property(GTK_ACCESSIBLE(shield), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                   _("A question for you"), -1);
+    gtk_box_append(GTK_BOX(box), shield);
+    /* The page's own title under the shield, as a status page has it; what
+     * is wrong is its lead, ordinary text (John, 2026-12-01). */
+    GtkWidget *heading = wrapped_label(title);
+    gtk_widget_add_css_class(heading, "title-1");
+    gtk_label_set_justify(GTK_LABEL(heading), GTK_JUSTIFY_CENTER);
+    gtk_label_set_xalign(GTK_LABEL(heading), 0.5f);
+    gtk_box_append(GTK_BOX(box), heading);
     GtkWidget *what = wrapped_label(problem);
-    gtk_widget_add_css_class(what, "title-4");
     gtk_box_append(GTK_BOX(box), what);
     GtkWidget *how_label = wrapped_label(how);
     gtk_box_append(GTK_BOX(box), how_label);

@@ -46,6 +46,11 @@ typedef enum {
 #define GAUDIT_BK_OWN_LOG     ".local/state/gaudit/borg-backup.log"
 #define GAUDIT_BK_OWN_REPO    "gaudit-borg"   /* the repository's folder in the target */
 #define GAUDIT_BK_TOKEN_LEN   32               /* hex digits */
+/* Folders left out besides the fixed ones, one Borg pattern a line
+ * ("pp:/home/u/Cloud"): the cloud folders the user chose to leave out
+ * (John, 2026-12-01). A file of its own, so the unit's text stays the
+ * same whatever is in it. */
+#define GAUDIT_BK_OWN_EXCLUDE ".config/gaudit/borg-exclude"
 
 /* "hourly", "daily", "weekly"; "few", "normal", "many"; NULL out of range. */
 const char *gaudit_bk_every_id(int every);
@@ -69,7 +74,15 @@ typedef struct {
     char repo[256];
     char token[GAUDIT_BK_TOKEN_LEN + 1];
     int every, keep;     /* -1 when not the program's */
+    int exclude_file;    /* its service reads GAUDIT_BK_OWN_EXCLUDE; 0 one written before it did */
 } gaudit_bk_own;
+
+/* The exclusion file's text with each folder (paths from home) added as
+ * "pp:<home>/<path>" where it is not there, or taken out where it is
+ * exactly that; every other line kept. The new text into out. Returns how
+ * many were added or taken out, or -1. */
+int gaudit_bk_own_exclude(const char *text, const char *home, const char *const *rels, unsigned n, int add,
+                          char *out, size_t size);
 
 /* The program's units in the user's unit folder dir, recognised by their
  * exact text. */

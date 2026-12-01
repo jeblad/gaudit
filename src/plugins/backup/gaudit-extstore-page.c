@@ -358,7 +358,7 @@ static void show_setup(Setup *s)
     GString *disks = g_string_new(NULL);
     for (size_t i = 0; i < s->cfg.n_disks; i++)
         g_string_append_printf(disks, "%s%s", i ? ", " : "", s->cfg.disks[i].name);
-    heading(s, P_("Set Up"));
+    heading(s, P_("The Setup"));
     g_autofree char *what = g_strdup_printf(
         s->cfg.period == GAUDIT_XS_WEEK
             /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B"; the second the backup's folder. */
@@ -370,9 +370,12 @@ static void show_setup(Setup *s)
     g_string_free(disks, TRUE);
     say(s, what);
     one_disk_note(s);
+    /* Its button with it, before the groups (John, 2026-12-01): at the
+     * end of the page it read as Apply for all, while Include and Exclude
+     * are kept as they change. */
+    button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
     folders_group(s, FALSE);
     folders_group(s, TRUE);
-    button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
 }
 
 /* --- The sequence -------------------------------------------------------------- */

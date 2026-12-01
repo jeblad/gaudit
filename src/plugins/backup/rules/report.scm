@@ -10,6 +10,7 @@
 ;;                              (encrypted 0|1|2) (last 0|1) (last-days N) (outcome "..."))
 ;;                      (bk-tool (id "...") (how "flatpak"|"package"))
 ;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
+;;                      (bk-cloud (set N) (path "~/..."))   after its set: a cloud folder it takes in
 ;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
 ;;                      (bk-xs-disk (name "...") (written N) (made N) (days D))
 ;;                      (bk-end (sets N) (more 0|1))))
@@ -295,6 +296,9 @@
 ;; The secondary copies on external disks (John, 2026-12-01): a row
      ;; per disk, when it last got a copy; one chevron, in the header, to
      ;; their shared setup.
+     ;; Cloud folders in backups (John, 2026-12-01): fetched over the
+     ;; network each time, so the backup gets very slow.
+     (cloud-in-backups entries sets)
      (secondary-copies entries)
      ;; The front ends; with only the program's own backup, no group with nothing in it.
      (cond ((and (null? tools) (pair? sets)) '())
@@ -368,3 +372,42 @@
                                       (msg (G_ "No copy has been written to it yet")))
                                  (msg (G_ "{disk} has no copy yet") (list 'disk (field (cdr e) 'name)))))))
                         disks))))))))
+
+;; A backup's cloud folders: its bk-cloud entries, by the set's position
+;; among the sets sent (counted from 0).
+(define (clouds-of n entries)
+  (keep (lambda (e) (= (field (cdr e) 'set) n)) (entries-of 'bk-cloud entries)))
+
+(define (join-paths es)
+  (if (null? es)
+      ""
+      (let loop ((es (cdr es)) (acc (field (cdr (car es)) 'path)))
+        (if (null? es) acc (loop (cdr es) (string-append acc ", " (field (cdr (car es)) 'path)))))))
+
+(define (cloud-in-backups entries sets)
+  (let loop ((ss sets) (n 0) (rows '()))
+    (if (null? ss)
+        (if (null? rows)
+            '()
+            (cons (section (G_ "Cloud Folders in Backups")
+                           (G_ "A backup that takes in cloud folders fetches their files over the network each time, which makes it very slow; the service keeps those files already."))
+                  (reverse rows)))
+        (let* ((cs (clouds-of n entries))
+               (tool (field (cdar ss) 'tool)))
+          (loop (cdr ss) (+ n 1)
+                (if (null? cs)
+                    rows
+                    (cons (with-short
+                           (row 'advice
+                                ;; The program never names itself in running text.
+                                (if (equal? tool "gaudit")
+                                    (msg (G_ "The program's own backup takes in cloud folders"))
+                                    (msg (G_ "{tool} backs up cloud folders") (list 'tool (tool-name tool))))
+                                (msg (G_ "{folders} · fetched over the network each time") (list 'folders (join-paths cs)))
+                                (fix 'cloud (car (car cs))))
+                           (if (equal? tool "gaudit")
+                               (msg (G_ "The program's own backup takes in {folders}") (list 'folders (join-paths cs)))
+                               (msg (G_ "{tool} backs up {folders}")
+                                    (list 'tool (tool-name tool))
+                                    (list 'folders (join-paths cs)))))
+                          rows)))))))

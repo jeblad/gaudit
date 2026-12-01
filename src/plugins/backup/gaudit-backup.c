@@ -651,6 +651,272 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
     return page;
 }
 
+/* Cloud folders in a backup (John, 2026-12-01): what the problem is and
+ * why first, then the folders, then where in the program that makes the
+ * backup they are left out. Deja Dup as a Flatpak: the program writes it
+ * there, after the user confirms, with Undo taking away exactly what it
+ * added (gaudit-orchestrator backup cloud-out). */
+
+typedef struct {
+    int refs;
+    GPtrArray *rels;      /* paths from home, "Cloud" */
+    gboolean pika;        /* Pika Backup's file */
+    gboolean own;         /* the program's own backup's exclusion file */
+    GtkWidget *apply;     /* weak */
+    GtkWidget *undo;      /* weak */
+    GtkWidget *result;    /* weak: what came of it */
+    int adding;
+} CloudOut;
+
+static CloudOut *cloud_out_ref(CloudOut *c)
+{
+    c->refs++;
+    return c;
+}
+
+static void cloud_out_unref(gpointer p)
+{
+    CloudOut *c = p;
+    if (--c->refs > 0)
+        return;
+    GtkWidget **weak[] = { &c->apply, &c->undo, &c->result };
+    for (gsize i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_ptr_array_unref(c->rels);
+    g_free(c);
+}
+
+static void cloud_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+typedef struct {
+    CloudOut *c;
+    char result[24];
+} CloudRun;
+
+static gboolean cloud_line(const char *line, gpointer data)
+{
+    CloudRun *r = data;
+    const char *p = strstr(line, "(bk-out (result \"");
+    if (p == NULL)
+        return FALSE;
+    p += strlen("(bk-out (result \"");
+    size_t n = strcspn(p, "\"");
+    if (n >= sizeof r->result)
+        return FALSE;
+    memcpy(r->result, p, n);
+    r->result[n] = '\0';
+    return TRUE;
+}
+
+static void cloud_done(gboolean broken, gpointer data)
+{
+    CloudRun *r = data;
+    CloudOut *c = r->c;
+    const char *res = broken ? "" : r->result;
+    gboolean ok = strcmp(res, "ok") == 0;
+    const char *text = ok ? (c->adding ? P_("Left out. The next backup does not fetch them.")
+                                       : P_("Put back as it was: the folders are in the backup again."))
+                     : strcmp(res, "old-unit") == 0
+                         ? P_("The program's own backup was set up before it could leave folders out. Open its "
+                              "page and press Apply once, then come back here.")
+                     : strcmp(res, "running") == 0
+                         ? (c->pika ? P_("Pika Backup is open. Close it, then press again: its settings are not "
+                                         "changed while it runs.")
+                                    : P_("Déjà Dup is open. Close it, then press again: its settings are not changed "
+                                         "while it runs."))
+                     : strcmp(res, "changed") == 0
+                         ? (c->pika ? P_("Nothing to undo: the folders were taken out of the list since, in Pika "
+                                         "Backup.")
+                                    : P_("Nothing to undo: the folders were taken out of the list since, in Déjà Dup."))
+                     : strcmp(res, "missing") == 0
+                         ? (c->pika ? P_("Pika Backup's settings could not be found. Nothing was changed.")
+                                    : P_("Déjà Dup's settings could not be found. Nothing was changed."))
+                         : P_("The settings could not be changed. Nothing was changed.");
+    if (c->result != NULL)
+        gtk_label_set_text(GTK_LABEL(c->result), text);
+    /* The one just used goes grey, the other can be used. A run that did
+     * not go through leaves both as they were. */
+    if (ok && c->apply != NULL && c->undo != NULL) {
+        gtk_widget_set_sensitive(c->apply, !c->adding);
+        gtk_widget_set_sensitive(c->undo, c->adding);
+        recollect(NULL);
+    } else if (c->apply != NULL && c->undo != NULL) {
+        gtk_widget_set_sensitive(c->apply, c->adding);
+        gtk_widget_set_sensitive(c->undo, !c->adding);
+    }
+    cloud_out_unref(c);
+    g_free(r);
+}
+
+static void cloud_run(CloudOut *c, gboolean add)
+{
+    c->adding = add;
+    if (c->apply != NULL)
+        gtk_widget_set_sensitive(c->apply, FALSE);
+    if (c->undo != NULL)
+        gtk_widget_set_sensitive(c->undo, FALSE);
+    GPtrArray *args = g_ptr_array_new();
+    g_ptr_array_add(args, (gpointer) "backup");
+    g_ptr_array_add(args, (gpointer) "cloud-out");
+    g_ptr_array_add(args, (gpointer)(c->own ? "own" : c->pika ? "pika" : "dejadup"));
+    g_ptr_array_add(args, (gpointer)(add ? "add" : "remove"));
+    for (guint i = 0; i < c->rels->len; i++)
+        g_ptr_array_add(args, g_ptr_array_index(c->rels, i));
+    g_ptr_array_add(args, NULL);
+    CloudRun *r = g_new0(CloudRun, 1);
+    r->c = cloud_out_ref(c);
+    gaudit_orchestrator_start((const char *const *)args->pdata, 30, FALSE, cloud_line, cloud_done, r);
+    g_ptr_array_unref(args);
+}
+
+static void on_cloud_confirm(AdwAlertDialog *dialog, const char *response, gpointer data)
+{
+    (void)dialog;
+    if (strcmp(response, "apply") == 0)
+        cloud_run(data, TRUE);
+}
+
+static void on_cloud_apply(GtkButton *b, gpointer data)
+{
+    CloudOut *c = data;
+    GString *list = g_string_new(NULL);
+    for (guint i = 0; i < c->rels->len; i++)
+        g_string_append_printf(list, "\n~/%s", (const char *)g_ptr_array_index(c->rels, i));
+    /* TRANSLATORS: %s is the list of folders, one per line. */
+    g_autofree char *body = g_strdup_printf(
+        c->own
+            /* TRANSLATORS: %s is the list of folders, one per line. */
+            ? P_("These folders are added to what the program's own backup leaves out "
+                 "(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:%s")
+            : c->pika
+            /* TRANSLATORS: %s is the list of folders, one per line. */
+            ? P_("These folders are added to what Pika Backup leaves out, in each of its backups. This is Pika's own "
+                 "file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json): only its lists of "
+                 "what is left out are changed, a copy of it is kept beside it first, and you can take them out "
+                 "again in Pika. Pika must be closed:%s")
+            : P_("These folders are added to Folders to Ignore in Déjà Dup's settings "
+                 "(~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); nothing else there is "
+                 "changed:%s"),
+        list->str);
+    g_string_free(list, TRUE);
+    AdwDialog *dialog = adw_alert_dialog_new(P_("Leave the Cloud Folders Out?"), body);
+    adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "apply", P_("_Leave Them Out"),
+                                   NULL);
+    adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "apply", ADW_RESPONSE_SUGGESTED);
+    adw_alert_dialog_set_default_response(ADW_ALERT_DIALOG(dialog), "apply");
+    adw_alert_dialog_set_close_response(ADW_ALERT_DIALOG(dialog), "cancel");
+    g_signal_connect_data(dialog, "response", G_CALLBACK(on_cloud_confirm), cloud_out_ref(c),
+                          (GClosureNotify)(void (*)(void))cloud_out_unref, 0);
+    adw_dialog_present(dialog, GTK_WIDGET(b));
+}
+
+static void on_cloud_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    cloud_run(data, FALSE);
+}
+
+static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item)
+{
+    unsigned set;
+    if (gaudit_bk_parse_cloud(g_ptr_array_index(lines, item), &set, NULL, 0) != 0)
+        return NULL;
+    /* The set it belongs to, by its position among the sets sent, and
+     * every cloud folder of it. */
+    gaudit_bk_set s = { 0 };
+    gboolean found = FALSE;
+    unsigned at = 0;
+    GString *folders = g_string_new(NULL);
+    GPtrArray *rels = g_ptr_array_new_with_free_func(g_free);
+    for (guint i = 0; i < lines->len; i++) {
+        const char *l = g_ptr_array_index(lines, i);
+        unsigned n;
+        char path[192];
+        if (gaudit_bk_parse_set(l, NULL) == 0) {
+            if (at == set && gaudit_bk_parse_set(l, &s) == 0)
+                found = TRUE;
+            at++;
+        } else if (gaudit_bk_parse_cloud(l, &n, path, sizeof path) == 0 && n == set) {
+            g_string_append_printf(folders, "%s%s", folders->len ? "\n" : "", path);
+            if (path[0] == '~' && path[1] == '/' && path[2] != '\0')
+                g_ptr_array_add(rels, g_strdup(path + 2));
+        }
+    }
+    if (!found || folders->len == 0) {
+        g_string_free(folders, TRUE);
+        g_ptr_array_unref(rels);
+        return NULL;
+    }
+    gboolean deja_writable = strcmp(s.tool, "dejadup") == 0 && strcmp(s.app, "flatpak") == 0 && rels->len > 0;
+    gboolean pika_writable = strcmp(s.tool, "pika") == 0 && rels->len > 0;
+    gboolean own_writable = strcmp(s.tool, "gaudit") == 0 && rels->len > 0;
+    const char *how = pika_writable
+        ? P_("The program can leave them out of Pika Backup's backups for you: it adds them to what Pika leaves "
+             "out, once you have confirmed and while Pika is closed. Or do it yourself in Pika: open the backup, "
+             "go to its setup, where it lists what is left out, and add each folder below.")
+        : deja_writable
+        ? P_("The program can leave them out of Déjà Dup's backup for you: it adds them to Folders to Ignore in "
+             "Déjà Dup's settings, once you have confirmed. Or do it yourself in Déjà Dup: Preferences, Folders "
+             "to Ignore.")
+        : strcmp(s.tool, "dejadup") == 0
+        ? P_("In Déjà Dup: open Preferences, then Folders to Ignore, and add each folder below.")
+        : own_writable
+        ? P_("The program can leave them out of its own backup: it adds them to what that backup leaves out, once "
+             "you have confirmed.")
+        : P_("Leave the folders below out of the backup in the program that makes it.");
+    g_autofree char *text = g_strdup_printf("%s\n\n%s", how, folders->str);
+    g_string_free(folders, TRUE);
+    AdwNavigationPage *page = gaudit_fix_page_new(
+        P_("Cloud Folders in a Backup"),
+        P_("This backup takes in cloud folders. Their files are kept by the cloud service already, and where a "
+           "folder is fetched over the network, each backup fetches them all again: the backup gets very slow, and "
+           "fails where the connection does."),
+        text,
+        NULL,
+        P_("Leaving them out changes nothing at the cloud service: the files stay there, and on this computer."),
+        NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if ((!deja_writable && !pika_writable && !own_writable) || box == NULL) {
+        g_ptr_array_unref(rels);
+        return page;
+    }
+    CloudOut *c = g_new0(CloudOut, 1);
+    c->refs = 1;
+    c->rels = rels;
+    c->pika = pika_writable;
+    c->own = own_writable;
+    /* Undo at the far left, the action at the right, the default. */
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, P_("Put the Folders Back in the Backup"));
+    gtk_widget_set_sensitive(undo, FALSE);
+    GtkWidget *spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_hexpand(spacer, TRUE);
+    GtkWidget *apply = gaudit_action_button_new(P_("Leave Them Out"), FALSE, TRUE);
+    g_signal_connect_data(apply, "clicked", G_CALLBACK(on_cloud_apply), cloud_out_ref(c),
+                          (GClosureNotify)(void (*)(void))cloud_out_unref, 0);
+    g_signal_connect_data(undo, "clicked", G_CALLBACK(on_cloud_undo), cloud_out_ref(c),
+                          (GClosureNotify)(void (*)(void))cloud_out_unref, 0);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), spacer);
+    gtk_box_append(GTK_BOX(row), apply);
+    gtk_box_append(GTK_BOX(box), row);
+    GtkWidget *result = gtk_label_new("");
+    gtk_label_set_wrap(GTK_LABEL(result), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(result), 0.0f);
+    gtk_box_append(GTK_BOX(box), result);
+    cloud_weak(&c->apply, apply);
+    cloud_weak(&c->undo, undo);
+    cloud_weak(&c->result, result);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-cloud-out", c, cloud_out_unref);
+    return page;
+}
+
 AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
@@ -663,6 +929,8 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return program_page(strcmp(fix_id, "none") == 0);
     /* The secondary copies' group: its chevron, in the header, to their
      * setup (John, 2026-12-01). */
+    if (strcmp(fix_id, "cloud") == 0)
+        return cloud_page(lines, item);
     if (strcmp(fix_id, "extstore") == 0)
         return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0 ? gaudit_backup_extstore_page()
                                                                                     : NULL;

@@ -145,3 +145,30 @@ typedef struct {
 int gaudit_bk_parse_target(const char *line, gaudit_bk_target *out);
 int gaudit_bk_format_end(unsigned sets, int more, char *buf, size_t len);
 int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more);
+
+/* --- Leaving cloud folders out of Deja Dup's backup (John, 2026-12-01) ------
+ *
+ * Deja Dup as a Flatpak keeps its settings in a GLib keyfile, in the form
+ * gsettings writes it. exclude-list in [org/gnome/deja-dup] is a GVariant
+ * array of strings; the folders are written as "$HOME/<path from home>",
+ * as Deja Dup writes them. Everything else in the file is kept as it is. */
+
+/* rels: paths from home ("Cloud"), n of them. add: put each in the list
+ * where it is not there already; else take out each that is there, as the
+ * program wrote it. The new text into out. Returns how many were added or
+ * taken out, or -1 (not a keyfile we read, too long). With none to change
+ * it returns 0 and out is the text as it was. */
+int gaudit_bk_deja_exclude(const char *text, const char *const *rels, unsigned n, int add, char *out,
+                           size_t size);
+
+/* --- Leaving cloud folders out of Pika Backup's backups (John, 2026-12-01) ---
+ *
+ * Pika's backup.json is a JSON array of backups, written pretty by serde
+ * (two spaces a level). In each backup's "exclude" array, a cloud folder
+ * is {"PathPrefix": "<path from home>"}, the form Pika makes itself. Added
+ * after the last entry, indented as the others; taken out only where it
+ * is exactly that. Everything else is copied as it was, byte for byte.
+ * Returns how many were added or taken out over all backups, or -1 (not
+ * the form expected, too long). */
+int gaudit_bk_pika_exclude(const char *text, const char *const *rels, unsigned n, int add, char *out,
+                           size_t size);

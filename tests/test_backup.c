@@ -172,6 +172,61 @@ int main(void)
         "last-backup='2026-10-19T10:29:51.601339+02'\n\n[org/gnome/deja-dup/drive]\nname='Transcend'\n\n"
         "[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n");
 
+    /* Leaving cloud folders out of Deja Dup (John, 2026-12-01): added once,
+     * taken out again to the very text it was, the rest untouched. */
+    {
+        static char out[16384], back[16384];
+        const char *kf = "[org/gnome/deja-dup]\nbackend='local'\nexclude-list=['$TRASH', '$DOWNLOAD']\nperiodic=true\n"
+                         "\n[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n";
+        const char *rels[] = { "Cloud", "Dropbox (shared folder)" };
+        CHECK(gaudit_bk_deja_exclude(kf, rels, 2, 1, out, sizeof out) == 2);
+        CHECK(strstr(out, "exclude-list=['$TRASH', '$DOWNLOAD', '$HOME/Cloud', '$HOME/Dropbox (shared folder)']\n") != NULL);
+        CHECK(strstr(out, "periodic=true\n\n[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n") != NULL);
+        CHECK(gaudit_bk_deja_exclude(out, rels, 2, 1, back, sizeof back) == 0 && strcmp(back, out) == 0);
+        CHECK(gaudit_bk_deja_exclude(out, rels, 2, 0, back, sizeof back) == 2);
+        CHECK(strstr(back, "exclude-list=['$TRASH', '$DOWNLOAD']\n") != NULL);
+        /* Undo when one was taken out by hand since: the other only. */
+        const char *one[] = { "Cloud" };
+        CHECK(gaudit_bk_deja_exclude(kf, one, 1, 1, out, sizeof out) == 1);
+        CHECK(gaudit_bk_deja_exclude(out, rels, 2, 0, back, sizeof back) == 1);
+        /* No key: Deja Dup's default, then the folder, in the group. */
+        const char *nokey = "[org/gnome/deja-dup]\nbackend='local'\n\n[org/gnome/deja-dup/local]\nfolder='/x'\n";
+        CHECK(gaudit_bk_deja_exclude(nokey, one, 1, 1, out, sizeof out) == 1);
+        CHECK(strstr(out, "exclude-list=['$TRASH', '$DOWNLOAD', '$HOME/Cloud']\n[org/gnome/deja-dup/local]") != NULL);
+        /* A quote in a name escaped; no group, a path out of home: refused. */
+        const char *q[] = { "it's" };
+        CHECK(gaudit_bk_deja_exclude(kf, q, 1, 1, out, sizeof out) == 1 && strstr(out, "'$HOME/it\\'s'") != NULL);
+        CHECK(gaudit_bk_deja_exclude("[other]\nx=1\n", one, 1, 1, out, sizeof out) == -1);
+        const char *bad[] = { "../etc" };
+        CHECK(gaudit_bk_deja_exclude(kf, bad, 1, 1, out, sizeof out) == -1);
+    }
+
+    /* Leaving cloud folders out of Pika (John, 2026-12-01): added indented
+     * as Pika writes, taken out again to the very text it was. */
+    {
+        static char out[16384], back[16384];
+        const char *pj = "[\n  {\n    \"id\": \"a\",\n    \"include\": [\n      \"\"\n    ],\n    \"exclude\": [\n"
+                         "      {\n        \"Fnmatch\": \"*.iso\"\n      },\n      \"Caches\"\n    ],\n"
+                         "    \"schedule\": {\n      \"enabled\": true\n    }\n  },\n  {\n    \"id\": \"b\",\n"
+                         "    \"exclude\": []\n  }\n]";
+        const char *rels[] = { "Cloud", "Dropbox \"x\"" };
+        CHECK(gaudit_bk_pika_exclude(pj, rels, 2, 1, out, sizeof out) == 4);
+        CHECK(strstr(out, "      \"Caches\",\n      {\n        \"PathPrefix\": \"Cloud\"\n      },\n      {\n"
+                          "        \"PathPrefix\": \"Dropbox \\\"x\\\"\"\n      }\n    ],\n    \"schedule\"") != NULL);
+        CHECK(gaudit_bk_pika_exclude(out, rels, 2, 1, back, sizeof back) == 0);
+        CHECK(gaudit_bk_pika_exclude(out, rels, 2, 0, back, sizeof back) == 4);
+        CHECK(strstr(back, "      \"Caches\"\n    ],\n    \"schedule\": {\n      \"enabled\": true\n    }") != NULL);
+        CHECK(strstr(back, "\"id\": \"b\",\n    \"exclude\": []\n") != NULL);
+        /* Undo leaves an entry the user made the same way by hand: it is
+         * the same entry, so it goes too; one in another form stays. */
+        const char *other = "[{\"id\":\"a\",\"exclude\":[{\"PathPrefix\":\"Cloud/\"}]}]";
+        CHECK(gaudit_bk_pika_exclude(other, rels, 1, 0, back, sizeof back) == 0 && strcmp(back, other) == 0);
+        CHECK(gaudit_bk_pika_exclude("{\"id\":\"a\"}", rels, 1, 1, back, sizeof back) == -1);
+        CHECK(gaudit_bk_pika_exclude("[{\"exclude\":[}]", rels, 1, 1, back, sizeof back) == -1);
+        const char *bad[] = { "../x" };
+        CHECK(gaudit_bk_pika_exclude(pj, bad, 1, 1, back, sizeof back) == -1);
+    }
+
     /* The front end removed: what it set up is not counted. */
     char app[2048];
     snprintf(app, sizeof app, "rm -rf -- '%s/home/.local/share/flatpak/app/org.gnome.DejaDup'", base);
@@ -218,6 +273,54 @@ int main(void)
     snprintf(wants, sizeof wants, "%s/timers.target.wants/" GAUDIT_BK_OWN_TIMER, units);
     CHECK(symlink("../" GAUDIT_BK_OWN_TIMER, wants) == 0);
     CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 1 && o.every == GAUDIT_BK_EVERY_HOUR);
+    /* Its exclusion file (John, 2026-12-01): read by the service written
+     * now, made there empty; a service written before it is still the
+     * program's, without it, and is written anew on the next Apply. */
+    CHECK(o.exclude_file == 1);
+    char xf[1400];
+    snprintf(xf, sizeof xf, "%s/" GAUDIT_BK_OWN_EXCLUDE, home);
+    struct stat xst;
+    CHECK(stat(xf, &xst) == 0 && xst.st_size == 0 && (xst.st_mode & 0777) == 0600);
+    {
+        char v2[4096], v1[4096];
+        CHECK(gaudit_bk_own_service_text(repo, token, GAUDIT_BK_KEEP_FEW, v2, sizeof v2) == 0);
+        CHECK(strstr(v2, " --exclude-from %h/" GAUDIT_BK_OWN_EXCLUDE " ") != NULL
+              && strstr(v2, "ExecStartPre=/usr/bin/touch %h/" GAUDIT_BK_OWN_EXCLUDE "\n") != NULL);
+        /* The text as it was before: without those parts. */
+        size_t o1 = 0;
+        for (const char *ln = v2; *ln;) {
+            const char *end = strchr(ln, '\n');
+            size_t ll = end ? (size_t)(end - ln) + 1 : strlen(ln);
+            if (strncmp(ln, "ExecStartPre=/usr/bin/mkdir", 27) != 0 && strncmp(ln, "ExecStartPre=/usr/bin/touch", 27) != 0) {
+                memcpy(v1 + o1, ln, ll);
+                o1 += ll;
+            }
+            ln += ll;
+        }
+        v1[o1] = '\0';
+        char *x = strstr(v1, " --exclude-from %h/" GAUDIT_BK_OWN_EXCLUDE);
+        CHECK(x != NULL);
+        if (x != NULL)
+            memmove(x, x + strlen(" --exclude-from %h/" GAUDIT_BK_OWN_EXCLUDE),
+                    strlen(x + strlen(" --exclude-from %h/" GAUDIT_BK_OWN_EXCLUDE)) + 1);
+        char sp[2048];
+        snprintf(sp, sizeof sp, "home/.config/systemd/user/" GAUDIT_BK_OWN_SERVICE);
+        put(sp, v1);
+        CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 1 && o.exclude_file == 0 && o.keep == GAUDIT_BK_KEEP_FEW);
+        CHECK(gaudit_bk_own_files(home, repo, token, GAUDIT_BK_EVERY_HOUR, GAUDIT_BK_KEEP_FEW, result, sizeof result) == 0
+              && strcmp(result, "written") == 0);
+        CHECK(gaudit_bk_own_find(units, &o) == 0 && o.exclude_file == 1);
+        /* Its lines: added once, taken out exactly, others kept. */
+        static char xo[8192], xb[8192];
+        const char *xr[] = { "Cloud", "Dropbox" };
+        CHECK(gaudit_bk_own_exclude("pp:/home/u/Mine\n", "/home/u", xr, 2, 1, xo, sizeof xo) == 2
+              && strcmp(xo, "pp:/home/u/Mine\npp:/home/u/Cloud\npp:/home/u/Dropbox\n") == 0);
+        CHECK(gaudit_bk_own_exclude(xo, "/home/u", xr, 2, 1, xb, sizeof xb) == 0 && strcmp(xb, xo) == 0);
+        CHECK(gaudit_bk_own_exclude(xo, "/home/u", xr, 2, 0, xb, sizeof xb) == 2 && strcmp(xb, "pp:/home/u/Mine\n") == 0);
+        CHECK(gaudit_bk_own_exclude("", "/home/u", xr, 1, 0, xb, sizeof xb) == 0 && xb[0] == '\0');
+        const char *xbad[] = { "../x" };
+        CHECK(gaudit_bk_own_exclude("", "/home/u", xbad, 1, 1, xb, sizeof xb) == -1);
+    }
     /* Its last backup and outcome, as Borg and the log leave them. */
     put("media/u/My Disk/gaudit-borg/config", "[repository]\n");
     char sec[2048];

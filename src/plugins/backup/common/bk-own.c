@@ -85,7 +85,16 @@ int gaudit_bk_plain_token(const char *t)
     return 1;
 }
 
+/* v2 reads the exclusion file (John, 2026-12-01); v1, the text written
+ * before it, is still recognised as the program's own. */
+static int service_text(const char *repo, const char *token, int keep, int v2, char *buf, size_t len);
+
 int gaudit_bk_own_service_text(const char *repo, const char *token, int keep, char *buf, size_t len)
+{
+    return service_text(repo, token, keep, 1, buf, len);
+}
+
+static int service_text(const char *repo, const char *token, int keep, int v2, char *buf, size_t len)
 {
     if (!gaudit_bk_plain_path(repo) || !gaudit_bk_plain_token(token) || keep < 0 || keep >= GAUDIT_BK_KEEP_N
         || buf == NULL)
@@ -108,11 +117,12 @@ int gaudit_bk_own_service_text(const char *repo, const char *token, int keep, ch
                      "Environment=\"BORG_REPO=%s\"\n"
                      "Environment=\"BORG_PASSCOMMAND=/usr/bin/secret-tool lookup gaudit-borg %s\"\n"
                      "ExecStartPre=/usr/bin/truncate --size=0 %%h/" GAUDIT_BK_OWN_LOG "\n"
+                     "%s"
                      "ExecStart=/usr/bin/borg --show-rc create --one-file-system --exclude-caches"
                      " --compression zstd,3 --exclude pp:%%h/.cache --exclude sh:%%h/.var/app/*/cache"
                      " --exclude pp:%%h/.local/share/Trash --exclude pp:%%h/.local/share/flatpak"
                      " --exclude pp:%%h/.local/share/containers --exclude pp:%%h/.local/share/gnome-boxes"
-                     " --exclude pp:%%h/.local/share/libvirt --exclude \"pp:%s\""
+                     " --exclude pp:%%h/.local/share/libvirt%s --exclude \"pp:%s\""
                      " ::{hostname}-{now:%%%%Y-%%%%m-%%%%dT%%%%H:%%%%M:%%%%S} %%h\n"
                      "ExecStart=/usr/bin/borg --show-rc prune --glob-archives {hostname}-* %s\n"
                      "ExecStart=/usr/bin/borg --show-rc compact\n"
@@ -121,7 +131,11 @@ int gaudit_bk_own_service_text(const char *repo, const char *token, int keep, ch
                      "StandardError=append:%%h/" GAUDIT_BK_OWN_LOG "\n"
                      "Nice=19\n"
                      "IOSchedulingClass=idle\n",
-                     token, repo, repo, token, repo, keep_args[keep]);
+                     token, repo, repo, token,
+                     v2 ? "ExecStartPre=/usr/bin/mkdir -p %h/.config/gaudit\n"
+                          "ExecStartPre=/usr/bin/touch %h/" GAUDIT_BK_OWN_EXCLUDE "\n"
+                        : "",
+                     v2 ? " --exclude-from %h/" GAUDIT_BK_OWN_EXCLUDE : "", repo, keep_args[keep]);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
@@ -173,7 +187,7 @@ static char *read_at(int dir, const char *name, int *there)
 
 /* The repository and token a service text names, and the keep profile it
  * is exactly the text of; 0, or -1 when it is not the program's. */
-static int service_parts(const char *text, char *repo, size_t rlen, char *token, int *keep)
+static int service_parts(const char *text, char *repo, size_t rlen, char *token, int *keep, int *v2)
 {
     static const char repo_key[] = "\nEnvironment=\"BORG_REPO=";
     static const char token_key[] = "secret-tool lookup gaudit-borg ";
@@ -193,11 +207,14 @@ static int service_parts(const char *text, char *repo, size_t rlen, char *token,
     memcpy(token, t, GAUDIT_BK_TOKEN_LEN);
     token[GAUDIT_BK_TOKEN_LEN] = '\0';
     char buf[4096];
-    for (int k = 0; k < GAUDIT_BK_KEEP_N; k++)
-        if (gaudit_bk_own_service_text(repo, token, k, buf, sizeof buf) == 0 && strcmp(buf, text) == 0) {
-            *keep = k;
-            return 0;
-        }
+    for (int v = 1; v >= 0; v--)
+        for (int k = 0; k < GAUDIT_BK_KEEP_N; k++)
+            if (service_text(repo, token, k, v, buf, sizeof buf) == 0 && strcmp(buf, text) == 0) {
+                *keep = k;
+                if (v2 != NULL)
+                    *v2 = v;
+                return 0;
+            }
     return -1;
 }
 
@@ -223,9 +240,9 @@ int gaudit_bk_own_find(const char *dir_path, gaudit_bk_own *out)
     struct stat st;
     int wanted = fstatat(dir, "timers.target.wants/" GAUDIT_BK_OWN_TIMER, &st, AT_SYMLINK_NOFOLLOW) == 0;
     close(dir);
-    int keep = -1;
+    int keep = -1, v2 = 0;
     int e = timer_every(timer);
-    int mine = e >= 0 && service_parts(service, out->repo, sizeof out->repo, out->token, &keep) == 0;
+    int mine = e >= 0 && service_parts(service, out->repo, sizeof out->repo, out->token, &keep, &v2) == 0;
     free(timer);
     free(service);
     if (!t_there && !s_there) {
@@ -237,6 +254,7 @@ int gaudit_bk_own_find(const char *dir_path, gaudit_bk_own *out)
         out->state = wanted ? 1 : 2;
         out->every = e;
         out->keep = keep;
+        out->exclude_file = v2;
     }
     return 0;
 }
@@ -374,7 +392,7 @@ int gaudit_bk_own_files(const char *home, const char *repo, const char *token, i
     char r2[256], t2[GAUDIT_BK_TOKEN_LEN + 1];
     int k2;
     int t_mine = !t_there || timer_every(have_t) >= 0;
-    int s_mine = !s_there || service_parts(have_s, r2, sizeof r2, t2, &k2) == 0;
+    int s_mine = !s_there || service_parts(have_s, r2, sizeof r2, t2, &k2, NULL) == 0;
     int same = e >= 0 && t_there && s_there && have_t != NULL && strcmp(have_t, timer) == 0 && have_s != NULL
                && strcmp(have_s, service) == 0;
     free(have_t);
@@ -395,6 +413,16 @@ int gaudit_bk_own_files(const char *home, const char *repo, const char *token, i
             r = 1;
         } else {
             close(log_dir);
+            /* The exclusion file the service reads, there and empty, so
+             * Borg never stops at it missing. */
+            static const char *const cfg[] = { ".config", "gaudit" };
+            int cdir = dir_beneath(home, cfg, 2, 0700);
+            if (cdir >= 0) {
+                int fd = openat(cdir, "borg-exclude", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+                if (fd >= 0)
+                    close(fd);
+                close(cdir);
+            }
             if (same)
                 snprintf(result, len, "unchanged");
             else if (write_at(dir, GAUDIT_BK_OWN_SERVICE, service) != 0 || write_at(dir, GAUDIT_BK_OWN_TIMER, timer) != 0) {
@@ -407,4 +435,45 @@ int gaudit_bk_own_files(const char *home, const char *repo, const char *token, i
     }
     close(dir);
     return r;
+}
+
+int gaudit_bk_own_exclude(const char *text, const char *home, const char *const *rels, unsigned n, int add,
+                          char *out, size_t size)
+{
+    size_t len = strlen(text);
+    if (home == NULL || home[0] != '/' || len + 1 + (size_t)n * 1100 > size)
+        return -1;
+    memcpy(out, text, len + 1);
+    int changed = 0;
+    for (unsigned k = 0; k < n; k++) {
+        char want[1100];
+        if (rels[k] == NULL || rels[k][0] == '\0' || rels[k][0] == '/' || strstr(rels[k], "..") != NULL
+            || strchr(rels[k], '\n') != NULL || snprintf(want, sizeof want, "pp:%s/%s", home, rels[k]) >= (int)sizeof want)
+            return -1;
+        /* Each line of out: is it want? */
+        size_t wl = strlen(want);
+        char *at = NULL;
+        for (char *line = out; *line;) {
+            char *end = strchr(line, '\n');
+            size_t ll = end ? (size_t)(end - line) : strlen(line);
+            if (ll == wl && strncmp(line, want, wl) == 0) {
+                at = line;
+                break;
+            }
+            line = end ? end + 1 : line + ll;
+        }
+        if (add && at == NULL) {
+            size_t ol = strlen(out);
+            int nl = ol > 0 && out[ol - 1] != '\n';
+            snprintf(out + ol, size - ol, "%s%s\n", nl ? "\n" : "", want);
+            changed++;
+        } else if (!add && at != NULL) {
+            char *end = at + wl;
+            if (*end == '\n')
+                end++;
+            memmove(at, end, strlen(end) + 1);
+            changed++;
+        }
+    }
+    return changed;
 }

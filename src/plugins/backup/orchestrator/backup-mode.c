@@ -27,9 +27,11 @@
 #include "bk-own.h"
 #include "extstore.h"
 #include "collector.h"
+#include "json-read.h"
 #include "probe-quote.h"
 #include "gaudit/backend.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -360,6 +362,259 @@ int gaudit_backup_own(const char *home, unsigned uid, int every, int keep, const
     return done(out, same_repo ? result : "made");
 }
 
+/* --- Cloud folders out of a backup (John, 2026-12-01) --------------------------------- */
+
+/* Whether a process runs a program of that name (its comm, 15 bytes). */
+static int running(const char *comm)
+{
+    DIR *d = opendir("/proc");
+    if (d == NULL)
+        return 0;
+    struct dirent *e;
+    int found = 0;
+    while (!found && (e = readdir(d)) != NULL) {
+        if (e->d_name[0] < '1' || e->d_name[0] > '9')
+            continue;
+        char path[64], name[32] = "";
+        snprintf(path, sizeof path, "/proc/%.20s/comm", e->d_name);
+        FILE *f = fopen(path, "re");
+        if (f == NULL)
+            continue;
+        if (fgets(name, sizeof name, f) != NULL) {
+            name[strcspn(name, "\n")] = '\0';
+            found = strcmp(name, comm) == 0;
+        }
+        fclose(f);
+    }
+    closedir(d);
+    return found;
+}
+
+static int out_done(const char *result, int count)
+{
+    printf("(bk-out (result \"%s\") (count %d))\n", result, count);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+
+/* gaudit-orchestrator backup cloud-out dejadup add|remove <path from home>...
+ * Deja Dup as a Flatpak: its keyfile, the user's own regular file, never
+ * through a link, written anew only while Deja Dup is not running; a
+ * folder is added only when it is a cloud folder the program finds
+ * itself; taken out only as the program writes it. */
+static int deja_cloud_out(const char *home, int add, int n, char *rels[])
+{
+    if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
+        return 2;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    for (int i = 0; i < n; i++) {
+        if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
+            return 2;
+        if (add) {
+            char full[1100];
+            int known = 0;
+            snprintf(full, sizeof full, "%s/%s", home, rels[i]);
+            for (unsigned k = 0; k < nc && !known; k++)
+                known = strcmp(cloud[k], full) == 0;
+            if (!known)
+                return out_done("not-cloud", 0);
+        }
+    }
+    if (running("deja-dup"))
+        return out_done("running", 0);
+    char path[1300], tmp[1320];
+    snprintf(path, sizeof path, "%s/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile", home);
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != getuid() || st.st_size > 65536) {
+        if (fd >= 0)
+            close(fd);
+        return out_done("missing", 0);
+    }
+    static char text[65537], out[65536 + 8192];
+    ssize_t len = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (len < 0)
+        return out_done("failed", 0);
+    text[len] = '\0';
+    int changed = gaudit_bk_deja_exclude(text, (const char *const *)rels, (unsigned)n, add, out, sizeof out);
+    if (changed < 0)
+        return out_done("failed", 0);
+    if (changed == 0)
+        return out_done(add ? "ok" : "changed", 0);
+    snprintf(tmp, sizeof tmp, "%s.gaudit", path);
+    fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, st.st_mode & 0777);
+    size_t ol = strlen(out);
+    int ok = fd >= 0 && write(fd, out, ol) == (ssize_t)ol && fsync(fd) == 0;
+    if (fd >= 0)
+        close(fd);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        return out_done("failed", 0);
+    }
+    return out_done("ok", changed);
+}
+
+/* gaudit-orchestrator backup cloud-out pika add|remove <path from home>...
+ * Pika Backup's own file, an exception kept narrow (John, 2026-12-01):
+ * only while Pika is not running (pika-backup; its monitor,
+ * pika-backup-mon, runs always and writes its history, not this file),
+ * only the exclude lists, a copy beside it first (backup.json.gaudit-before),
+ * the new text read back as JSON with as many backups as before, then
+ * renamed over it; as a Flatpak and installed natively alike. */
+static int pika_one(const char *path, char *const *rels, int n, int add, int *changed)
+{
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat st;
+    if (fd < 0)
+        return errno == ENOENT ? 1 : -1;
+    if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != getuid() || st.st_size > 1048576) {
+        close(fd);
+        return -1;
+    }
+    static char text[1048577], out[1048576 + 65536];
+    ssize_t len = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (len < 0)
+        return -1;
+    text[len] = '\0';
+    int c = gaudit_bk_pika_exclude(text, (const char *const *)rels, (unsigned)n, add, out, sizeof out);
+    if (c < 0)
+        return -1;
+    if (c == 0)
+        return 0;
+    gaudit_json *before = gaudit_json_parse(text, (size_t)len);
+    gaudit_json *after = gaudit_json_parse(out, strlen(out));
+    int same = before && after && gaudit_json_count(before, gaudit_json_root(before))
+                                      == gaudit_json_count(after, gaudit_json_root(after));
+    gaudit_json_free(before);
+    gaudit_json_free(after);
+    if (!same)
+        return -1;
+    char copy[1400], tmp[1400];
+    snprintf(copy, sizeof copy, "%s.gaudit-before", path);
+    snprintf(tmp, sizeof tmp, "%s.gaudit", path);
+    size_t ol = strlen(out);
+    int cfd = open(copy, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    int ok = cfd >= 0 && write(cfd, text, (size_t)len) == len && fsync(cfd) == 0;
+    if (cfd >= 0)
+        close(cfd);
+    int tfd = ok ? open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, st.st_mode & 0777) : -1;
+    ok = tfd >= 0 && write(tfd, out, ol) == (ssize_t)ol && fsync(tfd) == 0;
+    if (tfd >= 0)
+        close(tfd);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    *changed += c;
+    return 0;
+}
+
+/* gaudit-orchestrator backup cloud-out own add|remove <path from home>...
+ * The program's own backup: its exclusion file, which its service reads
+ * (a service written before it does not, and is to be applied again). */
+static int own_cloud_out(const char *home, int add, int n, char *rels[])
+{
+    if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
+        return 2;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    for (int i = 0; i < n; i++) {
+        if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
+            return 2;
+        if (add) {
+            char full[1100];
+            int known = 0;
+            snprintf(full, sizeof full, "%s/%s", home, rels[i]);
+            for (unsigned k = 0; k < nc && !known; k++)
+                known = strcmp(cloud[k], full) == 0;
+            if (!known)
+                return out_done("not-cloud", 0);
+        }
+    }
+    char units[1300];
+    snprintf(units, sizeof units, "%s/.config/systemd/user", home);
+    gaudit_bk_own o;
+    if (gaudit_bk_own_find(units, &o) != 0 || (o.state != 1 && o.state != 2))
+        return out_done("missing", 0);
+    if (!o.exclude_file)
+        return out_done("old-unit", 0);
+    char dir[1300], path[1400], tmp[1420];
+    snprintf(dir, sizeof dir, "%s/.config/gaudit", home);
+    snprintf(path, sizeof path, "%s/" GAUDIT_BK_OWN_EXCLUDE, home);
+    snprintf(tmp, sizeof tmp, "%s.gaudit", path);
+    if (mkdir(dir, 0700) != 0 && errno != EEXIST)
+        return out_done("failed", 0);
+    static char text[65537], out[65536 + 32768];
+    ssize_t len = 0;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd >= 0) {
+        struct stat st;
+        if (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != getuid() || st.st_size > 65536
+            || (len = read(fd, text, sizeof text - 1)) < 0) {
+            close(fd);
+            return out_done("failed", 0);
+        }
+        close(fd);
+    } else if (errno != ENOENT) {
+        return out_done("failed", 0);
+    }
+    text[len] = '\0';
+    int changed = gaudit_bk_own_exclude(text, home, (const char *const *)rels, (unsigned)n, add, out, sizeof out);
+    if (changed < 0)
+        return out_done("failed", 0);
+    if (changed == 0)
+        return out_done(add ? "ok" : "changed", 0);
+    fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    size_t ol = strlen(out);
+    int ok = fd >= 0 && write(fd, out, ol) == (ssize_t)ol && fsync(fd) == 0;
+    if (fd >= 0)
+        close(fd);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        return out_done("failed", 0);
+    }
+    return out_done("ok", changed);
+}
+
+static int pika_cloud_out(const char *home, int add, int n, char *rels[])
+{
+    if (n < 1 || n > GAUDIT_BK_CLOUD_DIRS_MAX)
+        return 2;
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    unsigned nc = add ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
+    for (int i = 0; i < n; i++) {
+        if (rels[i][0] == '\0' || rels[i][0] == '/' || strstr(rels[i], "..") != NULL || strchr(rels[i], '\n'))
+            return 2;
+        if (add) {
+            char full[1100];
+            int known = 0;
+            snprintf(full, sizeof full, "%s/%s", home, rels[i]);
+            for (unsigned k = 0; k < nc && !known; k++)
+                known = strcmp(cloud[k], full) == 0;
+            if (!known)
+                return out_done("not-cloud", 0);
+        }
+    }
+    if (running("pika-backup"))
+        return out_done("running", 0);
+    const char *where[] = { "/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",
+                            "/.config/pika-backup/backup.json" };
+    int changed = 0, any = 0;
+    for (size_t i = 0; i < sizeof where / sizeof where[0]; i++) {
+        char path[1300];
+        snprintf(path, sizeof path, "%s%s", home, where[i]);
+        int r = pika_one(path, rels, n, add, &changed);
+        if (r < 0)
+            return out_done("failed", changed);
+        any |= r == 0;
+    }
+    if (!any)
+        return out_done("missing", 0);
+    return out_done(changed > 0 || add ? "ok" : "changed", changed);
+}
+
 int gaudit_backup_mode(int argc, char *argv[])
 {
     struct passwd *pw = getpwuid(getuid());
@@ -384,6 +639,15 @@ int gaudit_backup_mode(int argc, char *argv[])
                                                                                                     : "failed";
         return done(stdout, result);
     }
+    if (argc >= 6 && strcmp(argv[2], "cloud-out") == 0 && strcmp(argv[3], "own") == 0
+        && (strcmp(argv[4], "add") == 0 || strcmp(argv[4], "remove") == 0))
+        return own_cloud_out(pw->pw_dir, strcmp(argv[4], "add") == 0, argc - 5, argv + 5);
+    if (argc >= 6 && strcmp(argv[2], "cloud-out") == 0 && strcmp(argv[3], "pika") == 0
+        && (strcmp(argv[4], "add") == 0 || strcmp(argv[4], "remove") == 0))
+        return pika_cloud_out(pw->pw_dir, strcmp(argv[4], "add") == 0, argc - 5, argv + 5);
+    if (argc >= 6 && strcmp(argv[2], "cloud-out") == 0 && strcmp(argv[3], "dejadup") == 0
+        && (strcmp(argv[4], "add") == 0 || strcmp(argv[4], "remove") == 0))
+        return deja_cloud_out(pw->pw_dir, strcmp(argv[4], "add") == 0, argc - 5, argv + 5);
     if (argc == 3 && strcmp(argv[2], "targets") == 0)
         return targets(pw->pw_dir, pw->pw_name, stdout);
     if (argc == 4 && strcmp(argv[2], "check") == 0) {

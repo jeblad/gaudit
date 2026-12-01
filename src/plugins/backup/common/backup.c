@@ -13,6 +13,7 @@
 #include "probe-quote.h"
 #include "vorta-lines.h"
 
+#include <ctype.h>
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <glob.h>
@@ -727,10 +728,25 @@ static void own_set(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
         s->last_days = days_since(w->now, t);
     }
     gaudit_bk_own_outcome(w->home, s->outcome, sizeof s->outcome);
-    /* The home folder, within its own filesystem (--one-file-system). */
-    static char inc[1][512];
+    /* The home folder, within its own filesystem (--one-file-system), less
+     * what its exclusion file leaves out (pp: lines, John 2026-12-01). */
+    static char inc[1][512], exc[32][512];
+    unsigned ne = 0;
     snprintf(inc[0], sizeof inc[0], "%s", w->home);
-    cloud_cover(w, s, inc, 1, NULL, 0, NULL, 0, 1);
+    char xpath[1300];
+    snprintf(xpath, sizeof xpath, "%s/" GAUDIT_BK_OWN_EXCLUDE, w->home);
+    char *xtext = o.exclude_file ? read_file(xpath, 65536, NULL) : NULL;
+    for (char *line = xtext; line != NULL && *line && ne < 32;) {
+        char *end = strchr(line, '\n');
+        size_t ll = end ? (size_t)(end - line) : strlen(line);
+        if (ll > 4 && ll < 512 && strncmp(line, "pp:/", 4) == 0) {
+            memcpy(exc[ne], line + 3, ll - 3);
+            exc[ne++][ll - 3] = '\0';
+        }
+        line = end ? end + 1 : line + ll;
+    }
+    free(xtext);
+    cloud_cover(w, s, inc, 1, exc, ne, NULL, 0, 1);
     (*n)++;
 }
 
@@ -1111,4 +1127,394 @@ int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const c
     snprintf(s->outcome, sizeof s->outcome, "%s",
              v->rc < 0 ? "" : v->rc == 0 || v->rc == 1 ? "completed" : "failed");
     return set_ok(s) ? 0 : -1;
+}
+
+/* --- Leaving cloud folders out of Deja Dup's backup -------------------------------- */
+
+/* The strings of a GVariant text array, at most max, each below 512. */
+static unsigned gv_list(const char *v, char items[][512], unsigned max)
+{
+    unsigned n = 0;
+    for (const char *p = v; *p && n < max;) {
+        if (*p != '\'' && *p != '"') {
+            p++;
+            continue;
+        }
+        char q = *p++;
+        size_t o = 0;
+        while (*p && *p != q) {
+            if (*p == '\\' && p[1])
+                p++;
+            if (o + 1 < 512)
+                items[n][o++] = *p;
+            p++;
+        }
+        items[n][o] = '\0';
+        if (*p == q)
+            p++;
+        n++;
+    }
+    return n;
+}
+
+/* A GVariant text array of strings, in single quotes. */
+static int gv_format(char items[][512], unsigned n, char *out, size_t size)
+{
+    size_t o = 0;
+    if (size < 3)
+        return -1;
+    out[o++] = '[';
+    for (unsigned i = 0; i < n; i++) {
+        if (i > 0) {
+            if (o + 2 >= size)
+                return -1;
+            out[o++] = ',';
+            out[o++] = ' ';
+        }
+        if (o + 1 >= size)
+            return -1;
+        out[o++] = '\'';
+        for (const char *c = items[i]; *c; c++) {
+            if (*c == '\'' || *c == '\\') {
+                if (o + 1 >= size)
+                    return -1;
+                out[o++] = '\\';
+            }
+            if (o + 1 >= size)
+                return -1;
+            out[o++] = *c;
+        }
+        if (o + 1 >= size)
+            return -1;
+        out[o++] = '\'';
+    }
+    if (o + 2 > size)
+        return -1;
+    out[o++] = ']';
+    out[o] = '\0';
+    return 0;
+}
+
+int gaudit_bk_deja_exclude(const char *text, const char *const *rels, unsigned n, int add, char *out, size_t size)
+{
+    static const char group[] = "[org/gnome/deja-dup]";
+    size_t len = strlen(text);
+    if (len + 4096 > size)
+        return -1;
+    /* Find the group, and the key's line within it. */
+    const char *g = NULL, *key = NULL, *key_end = NULL, *group_end = NULL;
+    for (const char *line = text; *line;) {
+        const char *end = strchr(line, '\n');
+        size_t ll = end ? (size_t)(end - line) : strlen(line);
+        if (ll > 0 && line[0] == '[') {
+            if (g != NULL && group_end == NULL)
+                group_end = line;
+            if (ll == sizeof group - 1 && strncmp(line, group, ll) == 0)
+                g = line;
+        } else if (g != NULL && group_end == NULL && ll > 13 && strncmp(line, "exclude-list=", 13) == 0) {
+            key = line;
+            key_end = line + ll;
+        }
+        line = end ? end + 1 : line + ll;
+    }
+    if (g == NULL)
+        return -1;
+    static char items[64][512];
+    unsigned ni;
+    if (key != NULL) {
+        char v[8192];
+        size_t vl = (size_t)(key_end - key) - 13;
+        if (vl >= sizeof v)
+            return -1;
+        memcpy(v, key + 13, vl);
+        v[vl] = '\0';
+        ni = gv_list(v, items, 64);
+    } else {   /* Deja Dup's default */
+        snprintf(items[0], 512, "$TRASH");
+        snprintf(items[1], 512, "$DOWNLOAD");
+        ni = 2;
+    }
+    int changed = 0;
+    for (unsigned k = 0; k < n; k++) {
+        char want[512];
+        if (rels[k] == NULL || rels[k][0] == '\0' || rels[k][0] == '/' || strstr(rels[k], "..") != NULL
+            || snprintf(want, sizeof want, "$HOME/%s", rels[k]) >= (int)sizeof want)
+            return -1;
+        int at = -1;
+        for (unsigned i = 0; i < ni && at < 0; i++)
+            if (strcmp(items[i], want) == 0)
+                at = (int)i;
+        if (add && at < 0 && ni < 64) {
+            memcpy(items[ni++], want, strlen(want) + 1);
+            changed++;
+        } else if (!add && at >= 0) {
+            memmove(items[at], items[at + 1], (size_t)(ni - (unsigned)at - 1) * sizeof items[0]);
+            ni--;
+            changed++;
+        }
+    }
+    if (changed == 0) {
+        memcpy(out, text, len + 1);
+        return 0;
+    }
+    char list[8192];
+    if (gv_format(items, ni, list, sizeof list) != 0)
+        return -1;
+    size_t o = 0;
+    if (key != NULL) {
+        /* The key's line replaced, the rest as it was. */
+        size_t before = (size_t)(key - text);
+        int w = snprintf(out, size, "%.*sexclude-list=%s%s", (int)before, text, list, key_end);
+        return w < 0 || (size_t)w >= size ? -1 : changed;
+    }
+    /* No such key yet: added as the group's last line. */
+    const char *at = group_end != NULL ? group_end : text + len;
+    size_t before = (size_t)(at - text);
+    int need_nl = before > 0 && text[before - 1] != '\n';
+    int w = snprintf(out + o, size - o, "%.*s%sexclude-list=%s\n%s", (int)before, text, need_nl ? "\n" : "", list,
+                     at);
+    return w < 0 || (size_t)w >= size ? -1 : changed;
+}
+
+/* --- Leaving cloud folders out of Pika Backup's backups ---------------------------- */
+
+static const char *js_ws(const char *p)
+{
+    while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')
+        p++;
+    return p;
+}
+
+/* The end of a JSON string starting at p ('"'), or NULL. */
+static const char *js_string(const char *p)
+{
+    if (*p != '"')
+        return NULL;
+    for (p++; *p; p++) {
+        if (*p == '\\') {
+            if (*++p == '\0')
+                return NULL;
+        } else if (*p == '"') {
+            return p + 1;
+        }
+    }
+    return NULL;
+}
+
+/* The end of the JSON value at p, or NULL. */
+static const char *js_value(const char *p, int depth)
+{
+    if (depth > 32)
+        return NULL;
+    p = js_ws(p);
+    if (*p == '"')
+        return js_string(p);
+    if (*p == '[' || *p == '{') {
+        char close = *p == '[' ? ']' : '}';
+        int obj = *p == '{';
+        p = js_ws(p + 1);
+        if (*p == close)
+            return p + 1;
+        for (;;) {
+            if (obj) {
+                p = js_string(js_ws(p));
+                if (p == NULL || *(p = js_ws(p)) != ':')
+                    return NULL;
+                p++;
+            }
+            p = js_value(p, depth + 1);
+            if (p == NULL)
+                return NULL;
+            p = js_ws(p);
+            if (*p == close)
+                return p + 1;
+            if (*p != ',')
+                return NULL;
+            p++;
+        }
+    }
+    const char *start = p;
+    while (*p && (isalnum((unsigned char)*p) || *p == '-' || *p == '+' || *p == '.'))
+        p++;
+    return p > start ? p : NULL;
+}
+
+/* A JSON value's text without the white space outside strings. */
+static void js_compact(const char *a, const char *b, char *out, size_t size)
+{
+    size_t o = 0;
+    int in = 0;
+    for (const char *p = a; p < b && o + 1 < size; p++) {
+        if (in) {
+            out[o++] = *p;
+            if (*p == '\\' && p + 1 < b && o + 1 < size)
+                out[o++] = *++p;
+            else if (*p == '"')
+                in = 0;
+        } else if (*p == '"') {
+            in = 1;
+            out[o++] = *p;
+        } else if (*p != ' ' && *p != '\n' && *p != '\r' && *p != '\t') {
+            out[o++] = *p;
+        }
+    }
+    out[o] = '\0';
+}
+
+/* {"PathPrefix":"<rel>"} as a JSON string, escaped. */
+static int pika_entry(const char *rel, char *out, size_t size, int compact, const char *indent)
+{
+    char esc[1100];
+    size_t o = 0;
+    for (const char *c = rel; *c; c++) {
+        if ((unsigned char)*c < 0x20 || o + 3 >= sizeof esc)
+            return -1;
+        if (*c == '"' || *c == '\\')
+            esc[o++] = '\\';
+        esc[o++] = *c;
+    }
+    esc[o] = '\0';
+    int n = compact ? snprintf(out, size, "{\"PathPrefix\":\"%s\"}", esc)
+                    : snprintf(out, size, "{\n%s  \"PathPrefix\": \"%s\"\n%s}", indent, esc, indent);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_bk_pika_exclude(const char *text, const char *const *rels, unsigned n, int add, char *out, size_t size)
+{
+    for (unsigned k = 0; k < n; k++)
+        if (rels[k] == NULL || rels[k][0] == '\0' || rels[k][0] == '/' || strstr(rels[k], "..") != NULL)
+            return -1;
+    size_t o = 0, len = strlen(text);
+    if (len + 4096 * (size_t)(n + 1) > size)
+        return -1;
+#define EMIT(a, b)                                                                                                     \
+    do {                                                                                                               \
+        size_t l_ = (size_t)((b) - (a));                                                                               \
+        if (o + l_ + 1 > size)                                                                                         \
+            return -1;                                                                                                 \
+        memcpy(out + o, (a), l_);                                                                                      \
+        o += l_;                                                                                                       \
+    } while (0)
+    const char *copied = text;
+    int changed = 0;
+    const char *p = js_ws(text);
+    if (*p != '[')
+        return -1;
+    p = js_ws(p + 1);
+    while (*p != ']') {
+        if (*p != '{')
+            return -1;
+        /* One backup: its keys, looking for "exclude". */
+        p = js_ws(p + 1);
+        while (*p != '}') {
+            const char *key = p, *kend = js_string(p);
+            if (kend == NULL || *(p = js_ws(kend)) != ':')
+                return -1;
+            const char *val = js_ws(p + 1), *vend = js_value(val, 0);
+            if (vend == NULL)
+                return -1;
+            if ((size_t)(kend - key) == 9 && strncmp(key, "\"exclude\"", 9) == 0) {
+                if (*val != '[')
+                    return -1;
+                /* Its entries, and the indent of the first. */
+                const char *ents[256], *eends[256];
+                unsigned ne = 0;
+                const char *q = js_ws(val + 1);
+                char indent[64] = "      ";
+                if (*q != ']') {
+                    const char *ls = q;
+                    while (ls > val && ls[-1] != '\n')
+                        ls--;
+                    size_t il = (size_t)(q - ls);
+                    if (ls > val && il < sizeof indent && strspn(ls, " ") >= il) {
+                        memcpy(indent, ls, il);
+                        indent[il] = '\0';
+                    }
+                }
+                while (*q != ']') {
+                    const char *e = js_value(q, 0);
+                    if (e == NULL || ne >= 256)
+                        return -1;
+                    ents[ne] = q;
+                    eends[ne++] = e;
+                    q = js_ws(e);
+                    if (*q == ',')
+                        q = js_ws(q + 1);
+                    else if (*q != ']')
+                        return -1;
+                }
+                /* Which to keep, which to add. */
+                int keep[256];
+                int adds[64];
+                unsigned na = 0;
+                int here = 0;
+                for (unsigned i = 0; i < ne; i++)
+                    keep[i] = 1;
+                for (unsigned k = 0; k < n && k < 64; k++) {
+                    char want[1200], have[1200];
+                    if (pika_entry(rels[k], want, sizeof want, 1, "") != 0)
+                        return -1;
+                    int found = -1;
+                    for (unsigned i = 0; i < ne && found < 0; i++) {
+                        js_compact(ents[i], eends[i], have, sizeof have);
+                        if (strcmp(have, want) == 0)
+                            found = (int)i;
+                    }
+                    if (add && found < 0)
+                        adds[na++] = (int)k;
+                    else if (!add && found >= 0 && keep[found]) {
+                        keep[found] = 0;
+                        here++;
+                    }
+                }
+                if (na > 0 || here > 0) {
+                    /* The array written anew, its kept entries as they were. */
+                    EMIT(copied, val);
+                    char outer[64];
+                    size_t ol = strlen(indent) >= 2 ? strlen(indent) - 2 : 0;
+                    memcpy(outer, indent, ol);
+                    outer[ol] = '\0';
+                    unsigned written = 0;
+                    EMIT("[", "[" + 1);
+                    for (unsigned i = 0; i < ne; i++)
+                        if (keep[i]) {
+                            EMIT(written ? ",\n" : "\n", (written ? ",\n" : "\n") + strlen(written ? ",\n" : "\n"));
+                            EMIT(indent, indent + strlen(indent));
+                            EMIT(ents[i], eends[i]);
+                            written++;
+                        }
+                    for (unsigned a = 0; a < na; a++) {
+                        char ent[1200];
+                        if (pika_entry(rels[adds[a]], ent, sizeof ent, 0, indent) != 0)
+                            return -1;
+                        EMIT(written ? ",\n" : "\n", (written ? ",\n" : "\n") + strlen(written ? ",\n" : "\n"));
+                        EMIT(indent, indent + strlen(indent));
+                        EMIT(ent, ent + strlen(ent));
+                        written++;
+                    }
+                    if (written) {
+                        EMIT("\n", "\n" + 1);
+                        EMIT(outer, outer + strlen(outer));
+                    }
+                    EMIT("]", "]" + 1);
+                    copied = vend;
+                    changed += (int)na + here;
+                }
+            }
+            p = js_ws(vend);
+            if (*p == ',')
+                p = js_ws(p + 1);
+            else if (*p != '}')
+                return -1;
+        }
+        p = js_ws(p + 1);
+        if (*p == ',')
+            p = js_ws(p + 1);
+        else if (*p != ']')
+            return -1;
+    }
+    EMIT(copied, text + len);
+    out[o] = '\0';
+#undef EMIT
+    return changed;
 }

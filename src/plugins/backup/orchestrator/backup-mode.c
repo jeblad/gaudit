@@ -46,6 +46,10 @@
 int gaudit_backup_collect(const char *root, const char *home, long long now, const char *pretend, FILE *out)
 {
     gaudit_bk_where w = { .root = root, .home = home, .now = now, .pretend = pretend };
+    /* The cloud folders, to see which a backup takes in (John, 2026-12-01). */
+    static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
+    w.cloud_dirs = cloud;
+    w.n_cloud_dirs = root[0] == '\0' ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
     static gaudit_bk_set sets[GAUDIT_BK_SETS_MAX];
     gaudit_bk_tool tools[8];
     unsigned n = 0, nt = 0;
@@ -58,6 +62,9 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         if (gaudit_bk_format_set(&sets[i], buf, sizeof buf) == 0) {
             if (fputs(buf, out) < 0)
                 return 1;
+            for (unsigned k = 0; k < sets[i].n_cloud; k++)
+                if (gaudit_bk_format_cloud(sent, sets[i].cloud[k], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+                    return 1;
             sent++;
         } else {
             more = 1;  /* not sent as it is: counted as not shown */

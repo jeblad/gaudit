@@ -21,7 +21,7 @@ gboolean gaudit_backup_line(const char *line, gboolean *last)
     *last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
     return *last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
            || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
-           || gaudit_xs_parse_disk_line(line, NULL) == 0;
+           || gaudit_xs_parse_disk_line(line, NULL) == 0 || gaudit_bk_parse_cloud(line, NULL, NULL, 0) == 0;
 }
 
 static const char *tool_name(const char *id)

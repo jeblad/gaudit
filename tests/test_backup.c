@@ -117,6 +117,61 @@ int main(void)
     /* The folder not there: which disk it is on is not known. */
     CHECK(d != NULL && d->disk == 2);
 
+    /* Cloud folders a backup takes in (John, 2026-12-01): none known, none taken in. */
+    CHECK(p != NULL && p->n_cloud == 0 && d != NULL && d->n_cloud == 0);
+    char cloud[2][512];
+    snprintf(cloud[0], sizeof cloud[0], "%.500s/Cloud", home);
+    snprintf(cloud[1], sizeof cloud[1], "%.500s/Dropbox", home);
+    w.cloud_dirs = cloud;
+    w.n_cloud_dirs = 2;
+    /* Pika: the whole home folder, Dropbox left out by PathPrefix; Deja
+     * Dup: its default $HOME, Cloud left out. */
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",
+        "[{\"config_version\":2,\"id\":\"cab4\",\"repo\":{\"type\":\"Local\",\"path\":\"pika\","
+        "\"mount_path\":\"/media/u/backup\"},\"encrypted\":true,\"include\":[\"\"],"
+        "\"exclude\":[{\"Fnmatch\":\"*.iso\"},{\"PathPrefix\":\"Dropbox\"},\"Caches\",\"Trash\"],"
+        "\"schedule\":{\"enabled\":true,\"frequency\":\"Hourly\"}}]");
+    put("home/.local/share/flatpak/app/org.gnome.DejaDup/x", "");
+    put("home/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile",
+        "[org/gnome/deja-dup]\nbackend='local'\ntool='restic'\nperiodic=true\nperiodic-period=1\n"
+        "last-backup='2026-11-22T10:29:51Z'\nexclude-list=['$TRASH', '$HOME/Cloud', \"$DOWNLOAD\"]\n\n"
+        "[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n");
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 2);
+    p = by_tool(sets, n, "pika");
+    d = by_tool(sets, n, "dejadup");
+    CHECK(p != NULL && p->n_cloud == 1 && strcmp(p->cloud[0], "~/Cloud") == 0);
+    CHECK(d != NULL && d->n_cloud == 1 && strcmp(d->cloud[0], "~/Dropbox") == 0);
+    /* Pika with only Documents: no cloud folder in it. */
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",
+        "[{\"id\":\"cab4\",\"repo\":{\"type\":\"Local\",\"path\":\"pika\",\"mount_path\":\"/media/u/backup\"},"
+        "\"include\":[\"Documents\"],\"exclude\":[],\"schedule\":{\"enabled\":true}}]");
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0);
+    p = by_tool(sets, n, "pika");
+    CHECK(p != NULL && p->n_cloud == 0);
+    /* The lines. */
+    char line[512], path[192];
+    unsigned set;
+    CHECK(gaudit_bk_format_cloud(2, "~/Cloud", line, sizeof line) == 0
+          && strcmp(line, "(bk-cloud (set 2) (path \"~/Cloud\"))\n") == 0);
+    line[strlen(line) - 1] = '\0';
+    CHECK(gaudit_bk_parse_cloud(line, &set, path, sizeof path) == 0 && set == 2 && strcmp(path, "~/Cloud") == 0);
+    CHECK(gaudit_bk_parse_cloud("(bk-cloud (set 16) (path \"~/C\"))", NULL, NULL, 0) == -1);
+    CHECK(gaudit_bk_parse_cloud("(bk-cloud (set 1) (path \"C\"))", NULL, NULL, 0) == -1);
+    CHECK(gaudit_bk_format_cloud(1, "~/a\"b", line, sizeof line) == -1);
+    w.cloud_dirs = NULL;
+    w.n_cloud_dirs = 0;
+    put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json",
+        "[{\"config_version\":2,\"id\":\"cab4\",\"repo_id\":\"b163\",\"repo\":{\"type\":\"Local\",\"path\":\"pika\","
+        "\"mount_path\":\"/media/u/backup\",\"uri\":\"file:///media/u/backup/pika\",\"removable\":false},"
+        "\"encrypted\":true,\"schedule\":{\"enabled\":true,\"settings\":{\"run_on_battery\":false},"
+        "\"frequency\":{\"Daily\":{\"preferred_time\":\"04:00:00\"}}}},"
+        " {\"config_version\":2,\"id\":\"rem1\",\"repo\":{\"type\":\"Remote\",\"uri\":\"ssh://u:secret@host.example:22/~/repo\"},"
+        "\"encrypted\":false,\"schedule\":{\"enabled\":false,\"settings\":{\"run_on_battery\":true},\"frequency\":\"Hourly\"}}]");
+    put("home/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile",
+        "[org/gnome/deja-dup]\nbackend='local'\ntool='duplicity'\nperiodic=false\nperiodic-period=7\n"
+        "last-backup='2026-10-19T10:29:51.601339+02'\n\n[org/gnome/deja-dup/drive]\nname='Transcend'\n\n"
+        "[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n");
+
     /* The front end removed: what it set up is not counted. */
     char app[2048];
     snprintf(app, sizeof app, "rm -rf -- '%s/home/.local/share/flatpak/app/org.gnome.DejaDup'", base);

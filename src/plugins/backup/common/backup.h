@@ -48,6 +48,9 @@
 #include "vorta-lines.h"
 
 #define GAUDIT_BK_SETS_MAX 16
+/* Cloud folders a backup takes in, at most (John, 2026-12-01). */
+#define GAUDIT_BK_CLOUD_MAX 4
+#define GAUDIT_BK_CLOUD_DIRS_MAX 16
 
 typedef struct {
     char tool[12];
@@ -61,6 +64,11 @@ typedef struct {
     int battery, encrypted, last;
     unsigned last_days;
     char outcome[12];
+    /* The cloud folders it takes in, as shown ("~/Cloud"): their files
+     * are fetched over the network on each backup. Sent as lines of their
+     * own, (bk-cloud …), after the set's. */
+    char cloud[GAUDIT_BK_CLOUD_MAX][192];
+    unsigned n_cloud;
 } gaudit_bk_set;
 
 typedef struct {
@@ -75,7 +83,21 @@ typedef struct {
     /* Developer builds only: front ends taken as not installed ("pika,dejadup"),
      * to see the program's own backup offered. NULL otherwise. */
     const char *pretend;
+    /* The cloud folders under home, absolute (gaudit_bk_cloud_dirs); none
+     * when n_cloud_dirs is 0. */
+    char (*cloud_dirs)[512];
+    unsigned n_cloud_dirs;
 } gaudit_bk_where;
+
+/* The cloud folders under home (John, 2026-12-01): the gathering folder
+ * and every folder a cloud client keeps there, as the Cloud Services
+ * collection finds them; none inside another. Their number, at most max. */
+unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max);
+
+/* (bk-cloud (set N) (path "~/…")): set N, counted from 0 in the order the
+ * sets were sent, takes in that cloud folder. */
+int gaudit_bk_format_cloud(unsigned set, const char *path, char *buf, size_t len);
+int gaudit_bk_parse_cloud(const char *line, unsigned *set, char *path, size_t len);
 
 /* The backups set up, at most max into sets; *n_sets their number, *more
  * when there were more. The front ends installed into tools (at most 8). */

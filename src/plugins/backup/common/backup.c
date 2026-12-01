@@ -5,6 +5,7 @@
 #include "backup.h"
 
 #include "bk-own.h"
+#include "cloud-folders.h"
 
 #include "collector.h"
 #include "dconf-read.h"
@@ -13,6 +14,7 @@
 #include "vorta-lines.h"
 
 #include <fcntl.h>
+#include <fnmatch.h>
 #include <glob.h>
 #include <limits.h>
 #include <stdio.h>
@@ -275,6 +277,9 @@ static const char *tag_of(const gaudit_json *j, int v)
     return gaudit_json_count(j, v) == 1 ? gaudit_json_key_at(j, v, 0) : NULL;
 }
 
+static void cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
+                        char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts);
+
 static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
                  unsigned *n, int *more)
 {
@@ -340,6 +345,33 @@ static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gau
                                               : "");
         int bat = gaudit_json_bool(cfg, gaudit_json_get(cfg, gaudit_json_get(cfg, sch, "settings"), "run_on_battery"));
         s->battery = bat < 0 ? 2 : bat;
+        /* What it takes in: include, paths from home ("" the home folder
+         * itself); exclude, PathPrefix from home and Fnmatch patterns
+         * (Pika's own names, "Caches" and the like, say nothing of cloud
+         * folders). */
+        static char inc[8][512], exc[16][512], pat[16][256];
+        unsigned ni = 0, ne = 0, np = 0;
+        int ia = gaudit_json_get(cfg, c, "include");
+        for (size_t k = 0; k < gaudit_json_count(cfg, ia) && ni < 8; k++) {
+            const char *rel = gaudit_json_string(cfg, gaudit_json_at(cfg, ia, k));
+            if (rel != NULL && strstr(rel, "..") == NULL
+                && snprintf(inc[ni], sizeof inc[0], "%s%s%s", rel[0] == '/' ? "" : w->home,
+                            rel[0] == '/' || rel[0] == '\0' ? "" : "/", rel) < (int)sizeof inc[0])
+                ni++;
+        }
+        int ea = gaudit_json_get(cfg, c, "exclude");
+        for (size_t k = 0; k < gaudit_json_count(cfg, ea); k++) {
+            int e = gaudit_json_at(cfg, ea, k);
+            const char *pp = gaudit_json_string(cfg, gaudit_json_get(cfg, e, "PathPrefix"));
+            const char *fm = gaudit_json_string(cfg, gaudit_json_get(cfg, e, "Fnmatch"));
+            if (pp != NULL && ne < 16 && strstr(pp, "..") == NULL
+                && snprintf(exc[ne], sizeof exc[0], "%s%s%s", pp[0] == '/' ? "" : w->home, pp[0] == '/' ? "" : "/",
+                            pp) < (int)sizeof exc[0])
+                ne++;
+            else if (fm != NULL && np < 16 && snprintf(pat[np], sizeof pat[0], "%s", fm) < (int)sizeof pat[0])
+                np++;
+        }
+        cloud_cover(w, s, inc, ni, exc, ne, pat, np, 0);
         /* The runs, newest first: the newest one's outcome, the newest success. */
         int runs = gaudit_json_get(hist, gaudit_json_get(hist, gaudit_json_root(hist), id), "run");
         for (size_t r = 0; r < gaudit_json_count(hist, runs); r++) {
@@ -364,6 +396,105 @@ static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gau
     }
     gaudit_json_free(cfg);
     gaudit_json_free(hist);
+}
+
+/* --- Cloud folders in a backup (John, 2026-12-01) ------------------------------------ */
+
+unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max)
+{
+    static gaudit_cloud_findings f;
+    gaudit_cloud_where cw = { .home = home, .mounts = NULL, .root = "" };
+    unsigned n = 0;
+    if (gaudit_cloud_find(&cw, &f) != 0)
+        return 0;
+    size_t hl = strlen(home);
+    /* The gathering folder first: what lies in it is covered by it. */
+    const char *cand[GAUDIT_CLOUD_MAX + 1];
+    unsigned nc = 0;
+    if (f.gathering[0] == '/')
+        cand[nc++] = f.gathering;
+    for (unsigned i = 0; i < f.n && nc < GAUDIT_CLOUD_MAX + 1; i++)
+        if (f.f[i].path[0] == '/')
+            cand[nc++] = f.f[i].path;
+    for (unsigned i = 0; i < nc && n < max; i++) {
+        const char *p = cand[i];
+        size_t pl = strlen(p);
+        if (pl <= hl + 1 || strncmp(p, home, hl) != 0 || p[hl] != '/' || pl >= 512)
+            continue;
+        int inside = 0;
+        for (unsigned k = 0; k < n && !inside; k++) {
+            size_t kl = strlen(dirs[k]);
+            inside = strncmp(p, dirs[k], kl) == 0 && (p[kl] == '/' || p[kl] == '\0');
+        }
+        if (!inside)
+            memcpy(dirs[n++], p, pl + 1);
+    }
+    return n;
+}
+
+/* Whether path is a, or lies under b. */
+static int under(const char *path, const char *b)
+{
+    size_t bl = strlen(b);
+    while (bl > 1 && b[bl - 1] == '/')
+        bl--;
+    return strncmp(path, b, bl) == 0 && (path[bl] == '\0' || path[bl] == '/');
+}
+
+/* The cloud folders a backup takes in: under one of its sources, not
+ * under one it leaves out, not matched by one of its patterns (against
+ * the path from home, and the folder's own name); with skip_mounts, not
+ * on another filesystem than home (borg --one-file-system). */
+static void cloud_cover(const gaudit_bk_where *w, gaudit_bk_set *s, char inc[][512], unsigned n_inc,
+                        char exc[][512], unsigned n_exc, char pat[][256], unsigned n_pat, int skip_mounts)
+{
+    struct stat hs;
+    int have_home = skip_mounts && stat(w->home, &hs) == 0;
+    for (unsigned i = 0; i < w->n_cloud_dirs && s->n_cloud < GAUDIT_BK_CLOUD_MAX; i++) {
+        const char *d = w->cloud_dirs[i];
+        int in = 0, out = 0;
+        for (unsigned k = 0; k < n_inc && !in; k++)
+            in = under(d, inc[k]);
+        for (unsigned k = 0; k < n_exc && !out; k++)
+            out = under(d, exc[k]);
+        const char *rel = d + strlen(w->home) + (d[strlen(w->home)] == '/' ? 1 : 0);
+        const char *base = strrchr(d, '/') ? strrchr(d, '/') + 1 : d;
+        for (unsigned k = 0; k < n_pat && !out; k++)
+            out = fnmatch(pat[k], rel, 0) == 0 || fnmatch(pat[k], base, 0) == 0;
+        if (in && !out && have_home) {
+            struct stat ds;
+            out = stat(d, &ds) != 0 || ds.st_dev != hs.st_dev;
+        }
+        if (in && !out && show_path(w->home, d, s->cloud[s->n_cloud], sizeof s->cloud[0]) == 0)
+            s->n_cloud++;
+    }
+}
+
+int gaudit_bk_format_cloud(unsigned set, const char *path, char *buf, size_t len)
+{
+    if (set >= GAUDIT_BK_SETS_MAX || path == NULL || path[0] == '\0' || strchr(path, '"') || strchr(path, '\\')
+        || strchr(path, '\n'))
+        return -1;
+    int n = snprintf(buf, len, "(bk-cloud (set %u) (path \"%s\"))\n", set, path);
+    return n < 0 || (size_t)n >= len ? -1 : 0;
+}
+
+int gaudit_bk_parse_cloud(const char *line, unsigned *set, char *path, size_t len)
+{
+    unsigned s;
+    char p[192];
+    int used = 0;
+    if (sscanf(line, "(bk-cloud (set %u) (path \"%191[^\"\\]\"))%n", &s, p, &used) != 2 || line[used] != '\0'
+        || s >= GAUDIT_BK_SETS_MAX || (p[0] != '~' && p[0] != '/'))
+        return -1;
+    for (const unsigned char *c = (const unsigned char *)p; *c; c++)
+        if (*c < 0x20)
+            return -1;
+    if (set)
+        *set = s;
+    if (path && snprintf(path, len, "%s", p) >= (int)len)
+        return -1;
+    return 0;
 }
 
 /* --- Deja Dup ----------------------------------------------------------------------- */
@@ -416,7 +547,52 @@ static int gv_string(const char *v, char *out, size_t len)
 typedef struct {
     char backend[16], tool[16], last[64], folder[1024], drive[64];
     int periodic, period;
+    char include[1100], exclude[1100];   /* GVariant text of string arrays; "" not read */
 } deja_settings;
+
+/* A GVariant text array of strings, "['$HOME', '/x']", each one as a
+ * path: $HOME (and $HOME/...) and ~/... under home, absolute as it is,
+ * relative from home; Deja Dup's other words ($TRASH, $DOWNLOAD ...) are
+ * left out, since they are never a cloud folder. Their number. */
+static unsigned gv_paths(const char *text, const char *home, char out[][512], unsigned max)
+{
+    unsigned n = 0;
+    for (const char *p = text; *p && n < max;) {
+        if (*p != '\'' && *p != '"') {
+            p++;
+            continue;
+        }
+        char q = *p++, v[512];
+        size_t o = 0;
+        while (*p && *p != q) {
+            if (*p == '\\' && p[1])
+                p++;
+            if (o + 1 < sizeof v)
+                v[o++] = *p;
+            p++;
+        }
+        v[o] = '\0';
+        if (*p == q)
+            p++;
+        const char *rest = NULL;
+        if (strncmp(v, "$HOME", 5) == 0 && (v[5] == '\0' || v[5] == '/'))
+            rest = v + 5;
+        else if (v[0] == '~' && (v[1] == '\0' || v[1] == '/'))
+            rest = v + 1;
+        int r;
+        if (rest != NULL)
+            r = snprintf(out[n], 512, "%s%s", home, rest);
+        else if (v[0] == '/')
+            r = snprintf(out[n], 512, "%s", v);
+        else if (v[0] != '$' && v[0] != '\0')
+            r = snprintf(out[n], 512, "%s/%s", home, v);
+        else
+            continue;
+        if (r > 0 && r < 512 && strstr(out[n], "..") == NULL)
+            n++;
+    }
+    return n;
+}
 
 static void deja_set(const deja_settings *d, const char *app, const gaudit_bk_where *w, gaudit_bk_set *sets,
                      unsigned max, unsigned *n, int *more)
@@ -456,6 +632,12 @@ static void deja_set(const deja_settings *d, const char *app, const gaudit_bk_wh
     }
     s->battery = 2;
     s->encrypted = 2;
+    if (d->include[0] != '\0') {
+        static char inc[8][512], exc[16][512];
+        unsigned ni = gv_paths(d->include, w->home, inc, 8);
+        unsigned ne = gv_paths(d->exclude, w->home, exc, 16);
+        cloud_cover(w, s, inc, ni, exc, ne, NULL, 0, 0);
+    }
     long long t = gaudit_bk_time(d->last);
     if (t > 0) {
         s->last = 1;
@@ -470,8 +652,13 @@ static void deja_keyfile(const char *path, const gaudit_bk_where *w, gaudit_bk_s
     char *text = read_file(path, MAX_KEYFILE, NULL);
     if (text == NULL)
         return;
-    deja_settings d = { "auto", "unset", "", "", "", 0, 7 };
+    /* Deja Dup's defaults where the key is not set. */
+    deja_settings d = { "auto", "unset", "", "", "", 0, 7, "['$HOME']", "['$TRASH', '$DOWNLOAD']" };
     char raw[1100];
+    if (keyfile_get(text, "org/gnome/deja-dup", "include-list", raw, sizeof raw) == 0)
+        snprintf(d.include, sizeof d.include, "%s", raw);
+    if (keyfile_get(text, "org/gnome/deja-dup", "exclude-list", raw, sizeof raw) == 0)
+        snprintf(d.exclude, sizeof d.exclude, "%s", raw);
     if (keyfile_get(text, "org/gnome/deja-dup", "backend", raw, sizeof raw) == 0)
         gv_string(raw, d.backend, sizeof d.backend);
     if (keyfile_get(text, "org/gnome/deja-dup", "tool", raw, sizeof raw) == 0)
@@ -493,7 +680,9 @@ static void deja_keyfile(const char *path, const gaudit_bk_where *w, gaudit_bk_s
 static void deja_dconf(const char *path, const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
                        unsigned *n, int *more)
 {
-    deja_settings d = { "auto", "unset", "", "", "", 0, 7 };
+    /* The lists are arrays, which the dconf reader does not read: their
+     * cloud folders are not known, include "" leaves them out. */
+    deja_settings d = { "auto", "unset", "", "", "", 0, 7, "", "" };
     if (gaudit_dconf_string(path, "/org/gnome/deja-dup/backend", d.backend, sizeof d.backend) == GAUDIT_DCONF_BAD
         || gaudit_dconf_string(path, "/org/gnome/deja-dup/tool", d.tool, sizeof d.tool) == GAUDIT_DCONF_BAD
         || gaudit_dconf_string(path, "/org/gnome/deja-dup/last-backup", d.last, sizeof d.last) == GAUDIT_DCONF_BAD
@@ -538,6 +727,10 @@ static void own_set(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
         s->last_days = days_since(w->now, t);
     }
     gaudit_bk_own_outcome(w->home, s->outcome, sizeof s->outcome);
+    /* The home folder, within its own filesystem (--one-file-system). */
+    static char inc[1][512];
+    snprintf(inc[0], sizeof inc[0], "%s", w->home);
+    cloud_cover(w, s, inc, 1, NULL, 0, NULL, 0, 1);
     (*n)++;
 }
 

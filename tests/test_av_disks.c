@@ -88,6 +88,44 @@ int main(void)
     CHECK(gaudit_av_parse_disks("(av-disks (state 0) (again \"1d\"))", NULL, NULL) == -1);
     CHECK(gaudit_av_parse_disks("(av-disks (state 2) (again \"2d\"))", NULL, NULL) == -1);
 
+    /* The disks' scan notes: one scanned in full, one with a finding in an
+     * unfinished scan, one never finished; the names from the notes. */
+    char nd[1100], np[1300];
+    snprintf(nd, sizeof nd, "%s/.local/state/gaudit/disk-scan", home);
+    snprintf(np, sizeof np, "mkdir -p '%s'", nd);
+    CHECK(system(np) == 0);
+    struct { const char *file, *text; } notes[] = {
+        { "AAAA-0001", "gaudit-disk-scan 1\nscanned 1000000\nname EXTSTORE_A\nfiles 4\nfound 0\n" },
+        { "BBBB-0002.progress", "gaudit-disk-scan-progress 1\nname MY STICK\nfiles 2\nafter m.com\nfile Eicar\tm.com\n" },
+        { "CCCC-0003.progress", "gaudit-disk-scan-progress 1\nname LENT\nfiles 9\nafter x\n" },
+        { "CCCC-0003.asked", "boot 12\n" },
+    };
+    for (size_t i = 0; i < sizeof notes / sizeof notes[0]; i++) {
+        snprintf(np, sizeof np, "%s/%s", nd, notes[i].file);
+        f = fopen(np, "w");
+        fputs(notes[i].text, f);
+        fclose(f);
+    }
+    gaudit_av_disk dk[8];
+    unsigned nk = gaudit_av_disk_notes(home, 1000000 + 2 * 86400 + 5, dk, 8);
+    CHECK(nk == 3);
+    int seen_a = 0, seen_b = 0, seen_c = 0;
+    for (unsigned i = 0; i < nk; i++) {
+        if (strcmp(dk[i].name, "EXTSTORE_A") == 0)
+            seen_a = dk[i].days == 2 && dk[i].found == 0 && !dk[i].unfinished;
+        else if (strcmp(dk[i].name, "MY STICK") == 0)
+            seen_b = dk[i].days == -1 && dk[i].found == 1 && dk[i].unfinished;
+        else if (strcmp(dk[i].name, "LENT") == 0)
+            seen_c = dk[i].days == -1 && dk[i].found == 0 && dk[i].unfinished;
+    }
+    CHECK(seen_a && seen_b && seen_c);
+    char dl[256];
+    CHECK(gaudit_av_format_disk(&dk[0], dl, sizeof dl) == 0);
+    gaudit_av_disk back;
+    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.name, dk[0].name) == 0);
+    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\\\"b\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
+    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days -2) (found 0) (unfinished 0))", NULL) == -1);
+
     char cmd[1100];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", home);
     CHECK(system(cmd) == 0);

@@ -131,6 +131,12 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     int dstate = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again);
     if (gaudit_av_format_disks(dstate, again, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
+    /* And what each disk's scan found (John, 2026-12-01). */
+    static gaudit_av_disk disks[GAUDIT_AV_DISKS_MAX];
+    unsigned nd = root[0] == '\0' ? gaudit_av_disk_notes(home, now, disks, GAUDIT_AV_DISKS_MAX) : 0;
+    for (unsigned i = 0; i < nd; i++)
+        if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+            return 1;
     if (gaudit_av_format_end(c.installed ? 1 : 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
     return fflush(out) == 0 ? 0 : 1;

@@ -38,7 +38,7 @@
 #define SAVE_EVERY 200
 
 struct _GauditDisksScan {
-    char *home, *uuid, *mount;
+    char *home, *uuid, *mount, *name;
     GauditDisksScanDone done;
     gpointer data;
     gint stop;            /* atomic */
@@ -134,7 +134,7 @@ static void read_progress(GauditDisksScan *s, guint64 *files, char **after)
 static void save_progress(GauditDisksScan *s, guint64 files, const char *after)
 {
     GString *t = g_string_new("gaudit-disk-scan-progress 1\n");
-    g_string_append_printf(t, "files %" G_GUINT64_FORMAT "\nafter %s\n", files, after);
+    g_string_append_printf(t, "name %s\nfiles %" G_GUINT64_FORMAT "\nafter %s\n", s->name, files, after);
     for (guint i = 0; i < s->found->len; i++)
         g_string_append_printf(t, "file %s\n", (const char *)g_ptr_array_index(s->found, i));
     g_autofree char *path = state_path(s, ".progress");
@@ -145,8 +145,8 @@ static void save_progress(GauditDisksScan *s, guint64 files, const char *after)
 static void save_finished(GauditDisksScan *s, guint64 files)
 {
     GString *t = g_string_new("gaudit-disk-scan 1\n");
-    g_string_append_printf(t, "scanned %" G_GINT64_FORMAT "\nfiles %" G_GUINT64_FORMAT "\nfound %u\n",
-                           (gint64)time(NULL), files, s->found->len);
+    g_string_append_printf(t, "scanned %" G_GINT64_FORMAT "\nname %s\nfiles %" G_GUINT64_FORMAT "\nfound %u\n",
+                           (gint64)time(NULL), s->name, files, s->found->len);
     for (guint i = 0; i < s->found->len; i++)
         g_string_append_printf(t, "file %s\n", (const char *)g_ptr_array_index(s->found, i));
     g_autofree char *path = state_path(s, "");
@@ -332,13 +332,19 @@ static void scan_done(G_GNUC_UNUSED GObject *source, G_GNUC_UNUSED GAsyncResult 
     g_free(s->home);
     g_free(s->uuid);
     g_free(s->mount);
+    g_free(s->name);
     g_free(s);
 }
 
-GauditDisksScan *gaudit_disks_scan_start(const char *home, const char *uuid, const char *mount,
+GauditDisksScan *gaudit_disks_scan_start(const char *home, const char *uuid, const char *name, const char *mount,
                                          GauditDisksScanDone done, gpointer data)
 {
     GauditDisksScan *s = g_new0(GauditDisksScan, 1);
+    /* Kept on a line of its own: printable, no quote or backslash. */
+    s->name = g_strdup(name != NULL ? name : "");
+    for (char *c = s->name; *c; c++)
+        if ((unsigned char)*c < 0x20 || *c == '"' || *c == '\\')
+            *c = '_';
     s->home = g_strdup(home);
     s->uuid = g_strdup(uuid);
     s->mount = g_strdup(mount);

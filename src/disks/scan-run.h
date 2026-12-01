@@ -30,7 +30,8 @@ typedef struct _GauditDisksScan GauditDisksScan;
 
 /* Starts the scan of the disk with this UUID, mounted at mount. The
  * handle is valid until done has returned. */
-GauditDisksScan *gaudit_disks_scan_start(const char *home, const char *uuid, const char *mount,
+/* name: the disk's name, kept in the notes for the report. */
+GauditDisksScan *gaudit_disks_scan_start(const char *home, const char *uuid, const char *name, const char *mount,
                                          GauditDisksScanDone done, gpointer data);
 
 /* Asks it to stop: the scanner is ended, how far it came is kept. */

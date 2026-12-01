@@ -23,7 +23,7 @@ gboolean gaudit_antivirus_line(const char *line, gboolean *last)
 {
     *last = gaudit_av_parse_end(line, NULL) == 0;
     return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0
-           || gaudit_av_parse_disks(line, NULL, NULL) == 0;
+           || gaudit_av_parse_disks(line, NULL, NULL) == 0 || gaudit_av_parse_disk(line, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)

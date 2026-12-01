@@ -48,3 +48,23 @@ int gaudit_av_disks_files(const char *home, const char *exe, int again, char *re
 /* (av-disks (state N) (again "1d"|"")) */
 int gaudit_av_format_disks(int state, int again, char *buf, size_t len);
 int gaudit_av_parse_disks(const char *line, int *state, int *again);
+
+/* --- What the disks' scans found (John, 2026-12-01) -------------------------
+ *
+ * From the notes gaudit-disks keeps under home/.local/state/gaudit/disk-scan/:
+ * per disk, when it was last scanned in full, what was found, and whether a
+ * scan is not finished. Sent as
+ *   (av-disk (name "...") (days D) (found N) (unfinished 0|1))
+ * days since the last full scan, -1 for none. */
+#define GAUDIT_AV_DISKS_MAX 16
+
+typedef struct {
+    char name[128];
+    long long days;
+    unsigned found;
+    int unfinished;
+} gaudit_av_disk;
+
+unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *out, unsigned max);
+int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len);
+int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out);

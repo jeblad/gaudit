@@ -761,7 +761,7 @@ static void start_scan(GApplication *app, const char *uuid, gboolean write_after
     g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
     g_application_send_notification(app, sid, n);
     g_application_hold(app);
-    w->scan = gaudit_disks_scan_start(home, uuid, mount, scan_finished, w);
+    w->scan = gaudit_disks_scan_start(home, uuid, name, mount, scan_finished, w);
 }
 
 static void on_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)

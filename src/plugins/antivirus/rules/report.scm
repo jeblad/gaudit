@@ -11,6 +11,7 @@
 ;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
 ;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
 ;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|""))
+;;                      (av-disk (name "...") (days D) (found N) (unfinished 0|1))   each disk scanned
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall (John, 2026-11-23): no antivirus program, no
@@ -77,6 +78,8 @@
 
 (define (on? a key) (= (field a key) 1))
 (define (fix id n) (list 'fix id (list 'item n)))
+;; A row with its few words for its group's row on Home.
+(define (with-short r m) (append r (list (list 'short m))))
 
 (define max-age 7)  ; days: the daily signatures change several times a day
 
@@ -200,7 +203,9 @@
                (found (and installed (= (field c 'last) 1) (> (field c 'infected) 0)))
                (own-on (and installed (= (field c 'own) 1)))
                (no-daemon (and installed (needs-daemon? c)))
-               (verdict (if (or (not installed) none-sig old no-updater found no-daemon) 'warning 'ok))
+               ;; Something found on a disk put in (John, 2026-12-01).
+               (disk-found (keep (lambda (e) (> (field (cdr e) 'found) 0)) (entries-of 'av-disk entries)))
+               (verdict (if (or (not installed) none-sig old no-updater found no-daemon (pair? disk-found)) 'warning 'ok))
                (title (cond ((not installed) (msg (G_ "No antivirus program found")))
                             (none-sig (msg (G_ "ClamAV has no virus signatures")))
                             (old (msg (G_ "ClamAV's virus signatures are {days} days old") (list 'days (field c 'age-days))))
@@ -208,6 +213,8 @@
                             (found (msgn (N_ "ClamAV found {n} file in your home folder" "ClamAV found {n} files in your home folder")
                                          (field c 'infected) (list 'n (field c 'infected))))
                             (no-daemon (msg (G_ "The program's scan needs ClamAV's service")))
+                            ((pair? disk-found)
+                             (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (field (cdr (car disk-found)) 'name))))
                             (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
@@ -344,23 +351,44 @@
         (else (msg (G_ "a week")))))
 
 (define (disks-put-in entries)
-  (let ((de (first-entry 'av-disks entries)))
+  (let* ((de (first-entry 'av-disks entries))
+         (disks (entries-of 'av-disk entries))
+         (found (keep (lambda (e) (> (field (cdr e) 'found) 0)) disks)))
     (if (not de)
         '()
         (let ((state (field (cdr de) 'state)))
-          (list (section (G_ "Disks Put In")
-                         (G_ "A disk or USB stick put in, scanned when you say so: one lent out may come back with more on it.")
-                         (list 'info)
-                         (fix 'disks (car de)))
-                (cond ((= state 1)
-                       (row 'ok (msg (G_ "A scan is offered when a disk is put in"))
-                            (msg (G_ "Again for a disk after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
-                      ((= state 2)
-                       (row 'advice (msg (G_ "Set up, but switched off"))
-                            (msg (G_ "No scan is offered when a disk is put in"))))
-                      ((= state 3)
-                       (row 'unknown (msg (G_ "Its files were changed by hand"))
-                            (msg (G_ "The program leaves them as they are"))))
-                      (else
-                       (row 'advice (msg (G_ "Off"))
-                            (msg (G_ "Switch it on to be offered a scan when a disk is put in"))))))))))
+          (append
+           ;; Facts only, never a row on Home, while nothing is found; a
+           ;; finding is a warning, also on Home.
+           (list (append (list 'section (list 'title (msg (G_ "Disks Put In")))
+                               (list 'description (msg (G_ "A disk or USB stick put in, scanned when you say so: one lent out may come back with more on it."))))
+                         (if (null? found) (list (list 'info)) '())
+                         (list (fix 'disks (car de))))
+                 (cond ((= state 1)
+                        (row 'ok (msg (G_ "A scan is offered when a disk is put in"))
+                             (msg (G_ "Again for a disk after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
+                       ((= state 2)
+                        (row 'advice (msg (G_ "Set up, but switched off"))
+                             (msg (G_ "No scan is offered when a disk is put in"))))
+                       ((= state 3)
+                        (row 'unknown (msg (G_ "Its files were changed by hand"))
+                             (msg (G_ "The program leaves them as they are"))))
+                       (else
+                        (row 'advice (msg (G_ "Off"))
+                             (msg (G_ "Switch it on to be offered a scan when a disk is put in"))))))
+           (map (lambda (e)
+                  (let ((d (cdr e)))
+                    (cond ((> (field d 'found) 0)
+                           (with-short
+                            (row 'warning (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (field d 'name)))
+                                 (msgn (N_ "{n} file found · nothing more was done with the disk"
+                                           "{n} files found · nothing more was done with the disk")
+                                       (field d 'found) (list 'n (field d 'found))))
+                            (msg (G_ "Something found on {disk}") (list 'disk (field d 'name)))))
+                          ((>= (field d 'days) 0)
+                           (row 'ok (list 'text (field d 'name))
+                                (msg (G_ "Scanned {when}, nothing found") (list 'when (ago (field d 'days))))))
+                          (else
+                           (row 'advice (list 'text (field d 'name))
+                                (msg (G_ "Its scan is not finished; it goes on when the disk is put in again")))))))
+                disks))))))

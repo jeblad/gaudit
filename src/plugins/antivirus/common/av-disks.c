@@ -252,3 +252,119 @@ int gaudit_av_parse_disks(const char *line, int *state, int *again)
         *again = a;
     return 0;
 }
+
+/* --- What the disks' scans found ---------------------------------------------- */
+
+#include <dirent.h>
+
+static int plain_name(const char *s)
+{
+    if (s == NULL || s[0] == '\0' || strlen(s) >= 128)
+        return 0;
+    for (const unsigned char *c = (const unsigned char *)s; *c; c++)
+        if (*c < 0x20 || *c == '"' || *c == '\\' || *c == 0x7f)
+            return 0;
+    return 1;
+}
+
+/* A note's text: its name, when scanned (0 none), how many found. */
+static void read_note(int dir, const char *file, char *name, size_t nlen, long long *scanned, unsigned *found)
+{
+    int t;
+    char *text = read_at(dir, file, &t);
+    for (char *line = text; line != NULL && *line;) {
+        char *end = strchr(line, '\n');
+        if (end != NULL)
+            *end = '\0';
+        if (strncmp(line, "name ", 5) == 0 && plain_name(line + 5))
+            snprintf(name, nlen, "%s", line + 5);
+        else if (strncmp(line, "scanned ", 8) == 0)
+            *scanned = atoll(line + 8);
+        else if (strncmp(line, "file ", 5) == 0)
+            (*found)++;
+        line = end != NULL ? end + 1 : line + strlen(line);
+    }
+    free(text);
+}
+
+unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *out, unsigned max)
+{
+    char path[1100];
+    snprintf(path, sizeof path, "%s/.local/state/gaudit/disk-scan", home);
+    int dir = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return 0;
+    DIR *d = fdopendir(dup(dir));
+    unsigned n = 0;
+    struct dirent *e;
+    while (d != NULL && (e = readdir(d)) != NULL && n < max) {
+        /* One disk per note without a suffix: <uuid>. */
+        if (e->d_name[0] == '.' || strchr(e->d_name, '.') != NULL)
+            continue;
+        gaudit_av_disk a = { .days = -1 };
+        long long scanned = 0, ignored = 0;
+        unsigned found = 0, pfound = 0;
+        read_note(dir, e->d_name, a.name, sizeof a.name, &scanned, &found);
+        char prog[300];
+        snprintf(prog, sizeof prog, "%s.progress", e->d_name);
+        struct stat st;
+        a.unfinished = fstatat(dir, prog, &st, AT_SYMLINK_NOFOLLOW) == 0;
+        if (a.unfinished)
+            read_note(dir, prog, a.name, sizeof a.name, &ignored, &pfound);
+        if (a.name[0] == '\0')
+            snprintf(a.name, sizeof a.name, "%.40s", e->d_name);
+        a.days = scanned > 0 ? (now > scanned ? (now - scanned) / 86400 : 0) : -1;
+        a.found = a.unfinished && pfound > found ? pfound : found;
+        out[n++] = a;
+    }
+    /* Progress notes of disks never scanned in full. */
+    if (d != NULL)
+        rewinddir(d);
+    while (d != NULL && (e = readdir(d)) != NULL && n < max) {
+        size_t l = strlen(e->d_name);
+        if (l < 10 || strcmp(e->d_name + l - 9, ".progress") != 0)
+            continue;
+        char base[300];
+        snprintf(base, sizeof base, "%.*s", (int)(l - 9), e->d_name);
+        struct stat st;
+        if (fstatat(dir, base, &st, AT_SYMLINK_NOFOLLOW) == 0)
+            continue;
+        gaudit_av_disk a = { .days = -1, .unfinished = 1 };
+        long long ignored = 0;
+        read_note(dir, e->d_name, a.name, sizeof a.name, &ignored, &a.found);
+        if (a.name[0] == '\0')
+            snprintf(a.name, sizeof a.name, "%.40s", base);
+        out[n++] = a;
+    }
+    if (d != NULL)
+        closedir(d);
+    close(dir);
+    return n;
+}
+
+int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len)
+{
+    if (!plain_name(d->name) || d->days < -1 || d->found > 1000 || (d->unfinished != 0 && d->unfinished != 1))
+        return -1;
+    int n = snprintf(buf, len, "(av-disk (name \"%s\") (days %lld) (found %u) (unfinished %d))\n", d->name, d->days,
+                     d->found, d->unfinished);
+    return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out)
+{
+    gaudit_av_disk d = { 0 };
+    int used = 0;
+    if (sscanf(line, "(av-disk (name \"%127[^\"\\]\") (days %lld) (found %u) (unfinished %d))%n", d.name, &d.days,
+               &d.found, &d.unfinished, &used) != 4)
+        return -1;
+    size_t ll = strlen(line);
+    if (ll > 0 && line[ll - 1] == '\n')
+        ll--;
+    if ((size_t)used != ll || !plain_name(d.name) || d.days < -1 || d.found > 1000 || d.unfinished < 0
+        || d.unfinished > 1)
+        return -1;
+    if (out)
+        *out = d;
+    return 0;
+}

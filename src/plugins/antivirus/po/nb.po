@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:28+0100\n"
+"POT-Creation-Date: 2026-12-01 08:43+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -114,7 +114,7 @@ msgid "This only shows its status; it changes nothing."
 msgstr "Dette viser bare statusen; det endrer ingenting."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:113
-#: src/plugins/antivirus/rules/report.scm:321
+#: src/plugins/antivirus/rules/report.scm:328
 msgid "A Program to Scan With"
 msgstr "Et program å skanne med"
 
@@ -395,7 +395,7 @@ msgid "Method"
 msgstr "Metode"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:455
-#: src/plugins/antivirus/rules/report.scm:113
+#: src/plugins/antivirus/rules/report.scm:116
 msgid "ClamAV's service starts with the computer"
 msgstr "ClamAVs tjeneste starter med datamaskinen"
 
@@ -551,7 +551,7 @@ msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr "Filene er endret for hånd, så programmet lar dem være."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:698
-#: src/plugins/antivirus/rules/report.scm:365
+#: src/plugins/antivirus/rules/report.scm:377
 msgid "Off"
 msgstr "Av"
 
@@ -697,203 +697,208 @@ msgstr ""
 "Skanningen har startet. Den fortsetter av seg selv; sjekk igjen senere for å "
 "se hva den fant."
 
-#: src/plugins/antivirus/rules/report.scm:88
+#: src/plugins/antivirus/rules/report.scm:91
 msgid "The program scans your home folder every day"
 msgstr "Programmet skanner hjemmemappen din hver dag"
 
-#: src/plugins/antivirus/rules/report.scm:89
+#: src/plugins/antivirus/rules/report.scm:92
 msgid "The program scans your home folder about every two days"
 msgstr "Programmet skanner hjemmemappen din omtrent annenhver dag"
 
-#: src/plugins/antivirus/rules/report.scm:90
+#: src/plugins/antivirus/rules/report.scm:93
 msgid "The program scans your home folder every week"
 msgstr "Programmet skanner hjemmemappen din hver uke"
 
-#: src/plugins/antivirus/rules/report.scm:91
+#: src/plugins/antivirus/rules/report.scm:94
 msgid "The program scans your home folder about every two weeks"
 msgstr "Programmet skanner hjemmemappen din omtrent annenhver uke"
 
-#: src/plugins/antivirus/rules/report.scm:95
+#: src/plugins/antivirus/rules/report.scm:98
 msgid "With ClamAV's service, as you"
 msgstr "Med ClamAVs tjeneste, som deg"
 
-#: src/plugins/antivirus/rules/report.scm:96
+#: src/plugins/antivirus/rules/report.scm:99
 msgid "With clamscan, as you"
 msgstr "Med clamscan, som deg"
 
-#: src/plugins/antivirus/rules/report.scm:104
+#: src/plugins/antivirus/rules/report.scm:107
 msgid "ClamAV's service is not installed, so the scan cannot run"
 msgstr "ClamAVs tjeneste er ikke installert, så skanningen kan ikke kjøre"
 
-#: src/plugins/antivirus/rules/report.scm:105
+#: src/plugins/antivirus/rules/report.scm:108
 msgid ""
 "ClamAV's service does not start with the computer, so the scan cannot run"
 msgstr ""
 "ClamAVs tjeneste starter ikke med datamaskinen, så skanningen kan ikke kjøre"
 
-#: src/plugins/antivirus/rules/report.scm:110
+#: src/plugins/antivirus/rules/report.scm:113
 msgid "ClamAV starts with the computer"
 msgstr "ClamAV starter med datamaskinen"
 
-#: src/plugins/antivirus/rules/report.scm:111
+#: src/plugins/antivirus/rules/report.scm:114
 msgid ""
 "Its service keeps the signatures in memory, and files are scanned as they "
 "are opened"
 msgstr "Tjenesten holder signaturene i minnet, og filer skannes når de åpnes"
 
-#: src/plugins/antivirus/rules/report.scm:114
+#: src/plugins/antivirus/rules/report.scm:117
 msgid "It keeps the signatures in memory, and scans what it is asked to"
 msgstr "Den holder signaturene i minnet, og skanner det den blir bedt om"
 
-#: src/plugins/antivirus/rules/report.scm:117
-#: src/plugins/antivirus/rules/report.scm:210
+#: src/plugins/antivirus/rules/report.scm:120
+#: src/plugins/antivirus/rules/report.scm:215
 msgid "The program's scan needs ClamAV's service"
 msgstr "Programmets skanning trenger ClamAVs tjeneste"
 
-#: src/plugins/antivirus/rules/report.scm:120
 #: src/plugins/antivirus/rules/report.scm:123
+#: src/plugins/antivirus/rules/report.scm:126
 msgid "ClamAV's service does not run"
 msgstr "ClamAVs tjeneste kjører ikke"
 
-#: src/plugins/antivirus/rules/report.scm:121
+#: src/plugins/antivirus/rules/report.scm:124
 msgid "It is installed, but does not start with the computer"
 msgstr "Den er installert, men starter ikke med datamaskinen"
 
-#: src/plugins/antivirus/rules/report.scm:124
+#: src/plugins/antivirus/rules/report.scm:127
 msgid "It is not installed"
 msgstr "Den er ikke installert"
 
-#: src/plugins/antivirus/rules/report.scm:128
+#: src/plugins/antivirus/rules/report.scm:131
 msgid "today"
 msgstr "i dag"
 
-#: src/plugins/antivirus/rules/report.scm:129
+#: src/plugins/antivirus/rules/report.scm:132
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
-#: src/plugins/antivirus/rules/report.scm:137
+#: src/plugins/antivirus/rules/report.scm:140
 msgid "The program's scan is switched off"
 msgstr "Programmets skanning er slått av"
 
-#: src/plugins/antivirus/rules/report.scm:138
+#: src/plugins/antivirus/rules/report.scm:141
 msgid "Its timer is there, but nothing starts it"
 msgstr "Timeren finnes, men ingenting starter den"
 
-#: src/plugins/antivirus/rules/report.scm:139
+#: src/plugins/antivirus/rules/report.scm:142
 msgid "A scan named as the program's is there"
 msgstr "Det finnes en skanning med samme navn som programmets"
 
-#: src/plugins/antivirus/rules/report.scm:140
+#: src/plugins/antivirus/rules/report.scm:143
 msgid "It is not the program's own, so the program leaves it alone"
 msgstr "Den er ikke programmets egen, så programmet lar den være"
 
-#: src/plugins/antivirus/rules/report.scm:143
+#: src/plugins/antivirus/rules/report.scm:146
 msgid "No scan has finished yet"
 msgstr "Ingen skanning er ferdig ennå"
 
-#: src/plugins/antivirus/rules/report.scm:143
+#: src/plugins/antivirus/rules/report.scm:146
 msgid "The first one runs at the next time set"
 msgstr "Den første kjører neste gang som er satt"
 
-#: src/plugins/antivirus/rules/report.scm:145
+#: src/plugins/antivirus/rules/report.scm:148
 msgid "The last scan was {when}"
 msgstr "Siste skanning var {when}"
 
-#: src/plugins/antivirus/rules/report.scm:146
+#: src/plugins/antivirus/rules/report.scm:149
 msgid "The computer may have been off, or the scan stopped"
 msgstr "Datamaskinen kan ha vært av, eller skanningen stoppet"
 
-#: src/plugins/antivirus/rules/report.scm:148
+#: src/plugins/antivirus/rules/report.scm:151
 msgid "The last scan did not finish"
 msgstr "Siste skanning ble ikke ferdig"
 
-#: src/plugins/antivirus/rules/report.scm:149
+#: src/plugins/antivirus/rules/report.scm:152
 msgid "It may have been stopped, or the computer switched off while it ran"
 msgstr "Den kan ha blitt stoppet, eller datamaskinen slått av mens den kjørte"
 
-#: src/plugins/antivirus/rules/report.scm:151
+#: src/plugins/antivirus/rules/report.scm:154
 msgid "A scan is under way"
 msgstr "En skanning er i gang"
 
-#: src/plugins/antivirus/rules/report.scm:151
+#: src/plugins/antivirus/rules/report.scm:154
 msgid "Its result comes when it is done"
 msgstr "Resultatet kommer når den er ferdig"
 
-#: src/plugins/antivirus/rules/report.scm:163
-#: src/plugins/antivirus/rules/report.scm:208
+#: src/plugins/antivirus/rules/report.scm:166
+#: src/plugins/antivirus/rules/report.scm:213
 msgid "ClamAV found {n} file in your home folder"
 msgid_plural "ClamAV found {n} files in your home folder"
 msgstr[0] "ClamAV fant {n} fil i hjemmemappen din"
 msgstr[1] "ClamAV fant {n} filer i hjemmemappen din"
 
-#: src/plugins/antivirus/rules/report.scm:169
+#: src/plugins/antivirus/rules/report.scm:172
 msgid "Taken for {signature}, {when}"
 msgstr "Tatt for {signature}, {when}"
 
-#: src/plugins/antivirus/rules/report.scm:175
+#: src/plugins/antivirus/rules/report.scm:178
 msgid "{n} file found in the last scan"
 msgid_plural "{n} files found in the last scan"
 msgstr[0] "{n} fil funnet ved siste skanning"
 msgstr[1] "{n} filer funnet ved siste skanning"
 
-#: src/plugins/antivirus/rules/report.scm:177
+#: src/plugins/antivirus/rules/report.scm:180
 msgid "{n} more file found in the last scan"
 msgid_plural "{n} more files found in the last scan"
 msgstr[0] "{n} fil til funnet ved siste skanning"
 msgstr[1] "{n} filer til funnet ved siste skanning"
 
-#: src/plugins/antivirus/rules/report.scm:179
+#: src/plugins/antivirus/rules/report.scm:182
 msgid "They are not listed here; the scan's log names them"
 msgstr "De er ikke listet her; loggen fra skanningen navngir dem"
 
-#: src/plugins/antivirus/rules/report.scm:181
+#: src/plugins/antivirus/rules/report.scm:184
 msgid "The last scan found nothing"
 msgstr "Siste skanning fant ingenting"
 
-#: src/plugins/antivirus/rules/report.scm:181
+#: src/plugins/antivirus/rules/report.scm:184
 msgid "Finished {when}"
 msgstr "Ferdig {when}"
 
-#: src/plugins/antivirus/rules/report.scm:183
+#: src/plugins/antivirus/rules/report.scm:186
 msgid "Nothing found so far"
 msgstr "Ingenting funnet så langt"
 
-#: src/plugins/antivirus/rules/report.scm:183
+#: src/plugins/antivirus/rules/report.scm:186
 msgid "The last scan has not finished"
 msgstr "Siste skanning er ikke ferdig"
 
-#: src/plugins/antivirus/rules/report.scm:193
+#: src/plugins/antivirus/rules/report.scm:196
 msgid "The antivirus could not be looked at"
 msgstr "Antivirus kunne ikke undersøkes"
 
-#: src/plugins/antivirus/rules/report.scm:194
+#: src/plugins/antivirus/rules/report.scm:197
 msgid "Nothing is known about the antivirus."
 msgstr "Ingenting er kjent om antivirus."
 
-#: src/plugins/antivirus/rules/report.scm:204
-#: src/plugins/antivirus/rules/report.scm:232
+#: src/plugins/antivirus/rules/report.scm:209
+#: src/plugins/antivirus/rules/report.scm:239
 msgid "No antivirus program found"
 msgstr "Fant ingen antivirusprogram"
 
-#: src/plugins/antivirus/rules/report.scm:205
+#: src/plugins/antivirus/rules/report.scm:210
 msgid "ClamAV has no virus signatures"
 msgstr "ClamAV har ingen virussignaturer"
 
-#: src/plugins/antivirus/rules/report.scm:206
+#: src/plugins/antivirus/rules/report.scm:211
 msgid "ClamAV's virus signatures are {days} days old"
 msgstr "ClamAVs virussignaturer er {days} dager gamle"
 
-#: src/plugins/antivirus/rules/report.scm:207
+#: src/plugins/antivirus/rules/report.scm:212
 msgid "Nothing keeps ClamAV's virus signatures up to date"
 msgstr "Ingenting holder ClamAVs virussignaturer oppdatert"
 
-#: src/plugins/antivirus/rules/report.scm:211
+#: src/plugins/antivirus/rules/report.scm:217
+#: src/plugins/antivirus/rules/report.scm:383
+msgid "ClamAV found a harmful file on {disk}"
+msgstr "ClamAV fant en skadelig fil på {disk}"
+
+#: src/plugins/antivirus/rules/report.scm:218
 msgid "ClamAV is installed, and its signatures are kept up to date"
 msgstr "ClamAV er installert, og signaturene holdes oppdatert"
 
-#: src/plugins/antivirus/rules/report.scm:214
+#: src/plugins/antivirus/rules/report.scm:221
 msgid ""
 "An antivirus program finds known harmful files by their signatures, which it "
 "needs to get anew all the time. Having it installed is not enough: the "
@@ -903,58 +908,58 @@ msgstr ""
 "som det må få nye av hele tiden. Det er ikke nok at det er installert: "
 "signaturene må holdes oppdatert, og det må skanne."
 
-#: src/plugins/antivirus/rules/report.scm:218
+#: src/plugins/antivirus/rules/report.scm:225
 msgid "ClamAV's Service"
 msgstr "ClamAVs tjeneste"
 
-#: src/plugins/antivirus/rules/report.scm:219
+#: src/plugins/antivirus/rules/report.scm:226
 msgid ""
 "The part of ClamAV that runs all the time, keeping the signatures in memory."
 msgstr ""
 "Den delen av ClamAV som kjører hele tiden og holder signaturene i minnet."
 
-#: src/plugins/antivirus/rules/report.scm:223
+#: src/plugins/antivirus/rules/report.scm:230
 msgid "Scanning"
 msgstr "Skanning"
 
-#: src/plugins/antivirus/rules/report.scm:223
+#: src/plugins/antivirus/rules/report.scm:230
 msgid "ClamAV finds something only in what it scans."
 msgstr "ClamAV finner noe bare i det den skanner."
 
-#: src/plugins/antivirus/rules/report.scm:226
-#: src/plugins/antivirus/rules/report.scm:257
+#: src/plugins/antivirus/rules/report.scm:233
+#: src/plugins/antivirus/rules/report.scm:264
 msgid "{n} scheduled scan is set up"
 msgid_plural "{n} scheduled scans are set up"
 msgstr[0] "{n} planlagt skanning er satt opp"
 msgstr[1] "{n} planlagte skanninger er satt opp"
 
-#: src/plugins/antivirus/rules/report.scm:233
+#: src/plugins/antivirus/rules/report.scm:240
 msgid "ClamAV is not installed"
 msgstr "ClamAV er ikke installert"
 
-#: src/plugins/antivirus/rules/report.scm:237
+#: src/plugins/antivirus/rules/report.scm:244
 msgid "The program's own scan cannot run"
 msgstr "Programmets egen skanning kan ikke kjøre"
 
-#: src/plugins/antivirus/rules/report.scm:238
+#: src/plugins/antivirus/rules/report.scm:245
 msgid "ClamAV is not installed, but its schedule is still there"
 msgstr "ClamAV er ikke installert, men timeplanen er der fortsatt"
 
-#: src/plugins/antivirus/rules/report.scm:244
+#: src/plugins/antivirus/rules/report.scm:251
 msgid "Files are scanned as they are opened"
 msgstr "Filer skannes når de åpnes"
 
-#: src/plugins/antivirus/rules/report.scm:245
+#: src/plugins/antivirus/rules/report.scm:252
 msgid "clamonacc is switched on"
 msgstr "clamonacc er slått på"
 
-#: src/plugins/antivirus/rules/report.scm:251
+#: src/plugins/antivirus/rules/report.scm:258
 msgid "{n} scheduled scan cannot run"
 msgid_plural "{n} scheduled scans cannot run"
 msgstr[0] "{n} planlagt skanning kan ikke kjøre"
 msgstr[1] "{n} planlagte skanninger kan ikke kjøre"
 
-#: src/plugins/antivirus/rules/report.scm:253
+#: src/plugins/antivirus/rules/report.scm:260
 msgid ""
 "What it starts is no longer installed: left behind when a program was "
 "removed. Remove it in that program, or from your crontab or timers"
@@ -962,19 +967,19 @@ msgstr ""
 "Det den starter, er ikke lenger installert: etterlatt da et program ble "
 "fjernet. Fjern den i det programmet, eller fra crontab eller timerne dine"
 
-#: src/plugins/antivirus/rules/report.scm:260
+#: src/plugins/antivirus/rules/report.scm:267
 msgid "Files are scanned on a schedule"
 msgstr "Filer skannes etter en plan"
 
-#: src/plugins/antivirus/rules/report.scm:261
+#: src/plugins/antivirus/rules/report.scm:268
 msgid "Besides the program's own"
 msgstr "I tillegg til programmets egen"
 
-#: src/plugins/antivirus/rules/report.scm:264
+#: src/plugins/antivirus/rules/report.scm:271
 msgid "Two schedules scan your files"
 msgstr "To timeplaner skanner filene dine"
 
-#: src/plugins/antivirus/rules/report.scm:265
+#: src/plugins/antivirus/rules/report.scm:272
 msgid ""
 "The program's own scan, and another program's: one is enough, and the "
 "program's own can be switched off"
@@ -982,25 +987,25 @@ msgstr ""
 "Programmets egen skanning, og et annet programs: én er nok, og programmets "
 "egen kan slås av"
 
-#: src/plugins/antivirus/rules/report.scm:270
-#: src/plugins/antivirus/rules/report.scm:274
+#: src/plugins/antivirus/rules/report.scm:277
+#: src/plugins/antivirus/rules/report.scm:281
 msgid "No scheduled scan found"
 msgstr "Fant ingen planlagt skanning"
 
-#: src/plugins/antivirus/rules/report.scm:271
+#: src/plugins/antivirus/rules/report.scm:278
 msgid ""
 "Your own crontab, where ClamTk keeps its schedule, cannot be read from here"
 msgstr "Din egen crontab, der ClamTk lagrer planen sin, kan ikke leses herfra"
 
-#: src/plugins/antivirus/rules/report.scm:275
+#: src/plugins/antivirus/rules/report.scm:282
 msgid "Files are scanned only when you ask"
 msgstr "Filer skannes bare når du ber om det"
 
-#: src/plugins/antivirus/rules/report.scm:279
+#: src/plugins/antivirus/rules/report.scm:286
 msgid "Findings"
 msgstr "Funn"
 
-#: src/plugins/antivirus/rules/report.scm:280
+#: src/plugins/antivirus/rules/report.scm:287
 msgid ""
 "What ClamAV took for known harmful files in the last scan of your home "
 "folder."
@@ -1008,81 +1013,81 @@ msgstr ""
 "Det ClamAV tok for kjente skadelige filer ved siste skanning av hjemmemappen "
 "din."
 
-#: src/plugins/antivirus/rules/report.scm:282
+#: src/plugins/antivirus/rules/report.scm:289
 msgid "The last scan found nothing · finished {when}"
 msgstr "Siste skanning fant ingenting · ferdig {when}"
 
-#: src/plugins/antivirus/rules/report.scm:289
+#: src/plugins/antivirus/rules/report.scm:296
 msgid "Virus Signatures"
 msgstr "Virussignaturer"
 
-#: src/plugins/antivirus/rules/report.scm:290
+#: src/plugins/antivirus/rules/report.scm:297
 msgid "What ClamAV knows harmful files by. New ones come several times a day."
 msgstr ""
 "Det ClamAV kjenner igjen skadelige filer på. Nye kommer flere ganger om "
 "dagen."
 
-#: src/plugins/antivirus/rules/report.scm:291
+#: src/plugins/antivirus/rules/report.scm:298
 msgid "Up to date, and kept so by freshclam"
 msgstr "Oppdatert, og holdt oppdatert av freshclam"
 
-#: src/plugins/antivirus/rules/report.scm:293
+#: src/plugins/antivirus/rules/report.scm:300
 msgid "No virus signatures"
 msgstr "Ingen virussignaturer"
 
-#: src/plugins/antivirus/rules/report.scm:294
+#: src/plugins/antivirus/rules/report.scm:301
 msgid "ClamAV cannot find anything without them"
 msgstr "ClamAV kan ikke finne noe uten dem"
 
-#: src/plugins/antivirus/rules/report.scm:296
+#: src/plugins/antivirus/rules/report.scm:303
 msgid "The signatures are {days} days old"
 msgstr "Signaturene er {days} dager gamle"
 
-#: src/plugins/antivirus/rules/report.scm:297
+#: src/plugins/antivirus/rules/report.scm:304
 msgid "They should change several times a day"
 msgstr "De skal endre seg flere ganger om dagen"
 
-#: src/plugins/antivirus/rules/report.scm:299
+#: src/plugins/antivirus/rules/report.scm:306
 msgid "The signatures are up to date"
 msgstr "Signaturene er oppdatert"
 
-#: src/plugins/antivirus/rules/report.scm:301
+#: src/plugins/antivirus/rules/report.scm:308
 msgid "Changed today"
 msgstr "Endret i dag"
 
-#: src/plugins/antivirus/rules/report.scm:302
+#: src/plugins/antivirus/rules/report.scm:309
 msgid "Changed {n} day ago"
 msgid_plural "Changed {n} days ago"
 msgstr[0] "Endret for {n} dag siden"
 msgstr[1] "Endret for {n} dager siden"
 
-#: src/plugins/antivirus/rules/report.scm:306
-#: src/plugins/antivirus/rules/report.scm:309
-#: src/plugins/antivirus/rules/report.scm:312
+#: src/plugins/antivirus/rules/report.scm:313
+#: src/plugins/antivirus/rules/report.scm:316
+#: src/plugins/antivirus/rules/report.scm:319
 msgid "freshclam keeps them up to date"
 msgstr "freshclam holder dem oppdatert"
 
-#: src/plugins/antivirus/rules/report.scm:307
+#: src/plugins/antivirus/rules/report.scm:314
 msgid "Its service is switched on, and looks for new ones every hour"
 msgstr "Tjenesten er slått på, og ser etter nye hver time"
 
-#: src/plugins/antivirus/rules/report.scm:310
+#: src/plugins/antivirus/rules/report.scm:317
 msgid "A timer runs it now and then"
 msgstr "En timer kjører den nå og da"
 
-#: src/plugins/antivirus/rules/report.scm:313
+#: src/plugins/antivirus/rules/report.scm:320
 msgid "cron runs it now and then"
 msgstr "cron kjører den nå og da"
 
-#: src/plugins/antivirus/rules/report.scm:315
+#: src/plugins/antivirus/rules/report.scm:322
 msgid "Nothing keeps them up to date"
 msgstr "Ingenting holder dem oppdatert"
 
-#: src/plugins/antivirus/rules/report.scm:316
+#: src/plugins/antivirus/rules/report.scm:323
 msgid "freshclam's service is switched off"
 msgstr "freshclams tjeneste er slått av"
 
-#: src/plugins/antivirus/rules/report.scm:322
+#: src/plugins/antivirus/rules/report.scm:329
 msgid ""
 "A program that scans files and folders, and sets up scheduled scans, without "
 "commands."
@@ -1090,30 +1095,30 @@ msgstr ""
 "Et program som skanner filer og mapper, og setter opp planlagte skanninger, "
 "uten kommandoer."
 
-#: src/plugins/antivirus/rules/report.scm:324
+#: src/plugins/antivirus/rules/report.scm:331
 msgid "ClamTk is installed"
 msgstr "ClamTk er installert"
 
-#: src/plugins/antivirus/rules/report.scm:324
-#: src/plugins/antivirus/rules/report.scm:326
+#: src/plugins/antivirus/rules/report.scm:331
+#: src/plugins/antivirus/rules/report.scm:333
 msgid "A program to scan with, and to set up scheduled scans"
 msgstr "Et program å skanne med, og å sette opp planlagte skanninger med"
 
-#: src/plugins/antivirus/rules/report.scm:326
+#: src/plugins/antivirus/rules/report.scm:333
 msgid "ClamUI is installed"
 msgstr "ClamUI er installert"
 
-#: src/plugins/antivirus/rules/report.scm:328
+#: src/plugins/antivirus/rules/report.scm:335
 msgid "No program to scan with"
 msgstr "Ingen program å skanne med"
 
-#: src/plugins/antivirus/rules/report.scm:329
+#: src/plugins/antivirus/rules/report.scm:336
 msgid ""
 "None is installed, so files and folders can only be scanned with commands"
 msgstr ""
 "Ingen er installert, så filer og mapper kan bare skannes med kommandoer"
 
-#: src/plugins/antivirus/rules/report.scm:336
+#: src/plugins/antivirus/rules/report.scm:343
 msgid ""
 "This shows that ClamAV is set up, not that the computer is free of harmful "
 "files. A scan that finds nothing means only that nothing it knows of was "
@@ -1123,35 +1128,35 @@ msgstr ""
 "filer. En skanning som ikke finner noe, betyr bare at ingenting den kjenner "
 "til ble funnet."
 
-#: src/plugins/antivirus/rules/report.scm:339
+#: src/plugins/antivirus/rules/report.scm:346
 msgid "an hour"
 msgstr "en time"
 
-#: src/plugins/antivirus/rules/report.scm:340
+#: src/plugins/antivirus/rules/report.scm:347
 msgid "4 hours"
 msgstr "4 timer"
 
-#: src/plugins/antivirus/rules/report.scm:341
+#: src/plugins/antivirus/rules/report.scm:348
 msgid "8 hours"
 msgstr "8 timer"
 
-#: src/plugins/antivirus/rules/report.scm:342
+#: src/plugins/antivirus/rules/report.scm:349
 msgid "a day"
 msgstr "et døgn"
 
-#: src/plugins/antivirus/rules/report.scm:343
+#: src/plugins/antivirus/rules/report.scm:350
 msgid "4 days"
 msgstr "4 døgn"
 
-#: src/plugins/antivirus/rules/report.scm:344
+#: src/plugins/antivirus/rules/report.scm:351
 msgid "a week"
 msgstr "en uke"
 
-#: src/plugins/antivirus/rules/report.scm:351
+#: src/plugins/antivirus/rules/report.scm:363
 msgid "Disks Put In"
 msgstr "Disker som settes inn"
 
-#: src/plugins/antivirus/rules/report.scm:352
+#: src/plugins/antivirus/rules/report.scm:364
 msgid ""
 "A disk or USB stick put in, scanned when you say so: one lent out may come "
 "back with more on it."
@@ -1159,33 +1164,51 @@ msgstr ""
 "En disk eller USB-pinne som settes inn, skannet når du sier ja: en som har "
 "vært lånt ut, kan komme tilbake med mer på seg."
 
-#: src/plugins/antivirus/rules/report.scm:356
+#: src/plugins/antivirus/rules/report.scm:368
 msgid "A scan is offered when a disk is put in"
 msgstr "En skanning tilbys når en disk settes inn"
 
-#: src/plugins/antivirus/rules/report.scm:357
+#: src/plugins/antivirus/rules/report.scm:369
 msgid "Again for a disk after {time}"
 msgstr "Igjen for en disk etter {time}"
 
-#: src/plugins/antivirus/rules/report.scm:359
+#: src/plugins/antivirus/rules/report.scm:371
 msgid "Set up, but switched off"
 msgstr "Satt opp, men slått av"
 
-#: src/plugins/antivirus/rules/report.scm:360
+#: src/plugins/antivirus/rules/report.scm:372
 msgid "No scan is offered when a disk is put in"
 msgstr "Ingen skanning tilbys når en disk settes inn"
 
-#: src/plugins/antivirus/rules/report.scm:362
+#: src/plugins/antivirus/rules/report.scm:374
 msgid "Its files were changed by hand"
 msgstr "Filene er endret for hånd"
 
-#: src/plugins/antivirus/rules/report.scm:363
+#: src/plugins/antivirus/rules/report.scm:375
 msgid "The program leaves them as they are"
 msgstr "Programmet lar dem være"
 
-#: src/plugins/antivirus/rules/report.scm:366
+#: src/plugins/antivirus/rules/report.scm:378
 msgid "Switch it on to be offered a scan when a disk is put in"
 msgstr "Slå den på for å få tilbud om skanning når en disk settes inn"
+
+#: src/plugins/antivirus/rules/report.scm:384
+msgid "{n} file found · nothing more was done with the disk"
+msgid_plural "{n} files found · nothing more was done with the disk"
+msgstr[0] "{n} fil funnet · ingenting mer ble gjort med disken"
+msgstr[1] "{n} filer funnet · ingenting mer ble gjort med disken"
+
+#: src/plugins/antivirus/rules/report.scm:387
+msgid "Something found on {disk}"
+msgstr "Noe funnet på {disk}"
+
+#: src/plugins/antivirus/rules/report.scm:390
+msgid "Scanned {when}, nothing found"
+msgstr "Skannet {when}, ingenting funnet"
+
+#: src/plugins/antivirus/rules/report.scm:393
+msgid "Its scan is not finished; it goes on when the disk is put in again"
+msgstr "Skanningen er ikke ferdig; den fortsetter når disken settes inn igjen"
 
 #~ msgid "A program to scan with (optional)"
 #~ msgstr "Et program å skanne med (valgfritt)"
@@ -1210,9 +1233,6 @@ msgstr "Slå den på for å få tilbud om skanning når en disk settes inn"
 
 #~ msgid "Files and folders can only be scanned with commands"
 #~ msgstr "Filer og mapper kan bare skannes med kommandoer"
-
-#~ msgid "ClamAV took them for known harmful files, {when}"
-#~ msgstr "ClamAV tok dem for kjente skadelige filer, {when}"
 
 #~ msgid "Nothing of ClamAV runs all the time"
 #~ msgstr "Ingenting av ClamAV kjører hele tiden"

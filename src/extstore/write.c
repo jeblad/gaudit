@@ -14,7 +14,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <dirent.h>
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -30,6 +32,7 @@
 typedef struct {
     gaudit_xs_config cfg;
     char *mount;
+    GauditXsWriteMode mode;
     GauditXsWriteDone done;
     gpointer data;
     GauditXsWriteResult result;
@@ -170,9 +173,362 @@ static int fsync_path(const char *path, int flags)
     return rc;
 }
 
-static void write_copy(Job *job)
+/* --- What is noted on the disk ------------------------------------------- */
+
+/* One part: its name, its size and SHA-256 before encryption (to check it
+ * when skipped on resuming) and after (to check the disk). */
+typedef struct {
+    char name[32];
+    guint64 plain;
+    char plain_sha[65];
+    guint64 enc;
+    char enc_sha[65];
+} Part;
+
+static int sha_ok(const char *s)
+{
+    if (strlen(s) != 64)
+        return 0;
+    for (; *s; s++)
+        if (!g_ascii_isxdigit(*s) || g_ascii_isupper(*s))
+            return 0;
+    return 1;
+}
+
+static void part_name(guint i, char *buf, size_t size)
+{
+    snprintf(buf, size, "part-%04u.zst.age", i);
+}
+
+/* Reads a progress or manifest file: its archive, when it was made, and
+ * its parts, which must be named in order. Returns 0 when it is one of
+ * ours and well formed. */
+static int read_notes(int dirfd, const char *file, const char *header, char **archive,
+                      gint64 *made, GArray *parts, char selection[65])
+{
+    int fd = openat(dirfd, file, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0)
+        return -1;
+    char buf[64 * 1024];
+    size_t len = 0;
+    ssize_t n;
+    while ((n = read(fd, buf + len, sizeof buf - 1 - len)) > 0 || (n < 0 && errno == EINTR))
+        if (n > 0 && (len += (size_t)n) == sizeof buf - 1)
+            break;
+    close(fd);
+    buf[len] = '\0';
+    char **lines = g_strsplit(buf, "\n", -1);
+    int rc = -1;
+    *made = 0;
+    if (lines[0] && strcmp(lines[0], header) == 0) {
+        rc = 0;
+        for (char **l = lines + 1; *l && **l; l++) {
+            if (g_str_has_prefix(*l, "archive ")) {
+                if (!archive_ok(*l + 8)) {
+                    rc = -1;
+                    break;
+                }
+                g_free(*archive);
+                *archive = g_strdup(*l + 8);
+            } else if (g_str_has_prefix(*l, "made ")) {
+                *made = g_ascii_strtoll(*l + 5, NULL, 10);
+            } else if (g_str_has_prefix(*l, "selection ")) {
+                if (!sha_ok(*l + 10)) {
+                    rc = -1;
+                    break;
+                }
+                g_strlcpy(selection, *l + 10, 65);
+            } else if (g_str_has_prefix(*l, "part ")) {
+                Part p = { 0 };
+                char expect[32];
+                part_name(parts->len, expect, sizeof expect);
+                if (sscanf(*l, "part %31s %" G_GUINT64_FORMAT " %64s %" G_GUINT64_FORMAT " %64s", p.name,
+                           &p.plain, p.plain_sha, &p.enc, p.enc_sha) != 5 ||
+                    strcmp(p.name, expect) != 0 || !sha_ok(p.plain_sha) || !sha_ok(p.enc_sha) ||
+                    p.plain == 0 || p.plain > GAUDIT_XS_PART_BYTES) {
+                    rc = -1;
+                    break;
+                }
+                g_array_append_val(parts, p);
+            }
+        }
+    }
+    g_strfreev(lines);
+    if (rc == 0 && (!*archive || !selection[0]))
+        rc = -1;
+    return rc;
+}
+
+static void parts_text(GString *out, GArray *parts)
+{
+    for (guint i = 0; i < parts->len; i++) {
+        const Part *p = &g_array_index(parts, Part, i);
+        g_string_append_printf(out, "part %s %" G_GUINT64_FORMAT " %s %" G_GUINT64_FORMAT " %s\n",
+                               p->name, p->plain, p->plain_sha, p->enc, p->enc_sha);
+    }
+}
+
+/* Writes a file in the copy's folder as .partial, then renames it: never
+ * half written. */
+static int write_note(int dirfd, const char *file, const char *text)
+{
+    g_autofree char *tmp = g_strconcat(file, ".partial", NULL);
+    int fd = openat(dirfd, tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0)
+        return -1;
+    int rc = write_all(fd, text, strlen(text)) == 0 && fsync(fd) == 0 ? 0 : -1;
+    close(fd);
+    if (rc == 0)
+        rc = renameat(dirfd, tmp, dirfd, file);
+    if (rc == 0)
+        rc = fsync(dirfd);
+    return rc;
+}
+
+/* --- The copies on the disk ----------------------------------------------- */
+
+typedef struct {
+    char *name;
+    gint64 made;
+    guint64 bytes;
+    gboolean complete;
+} Copy;
+
+static void copy_clear(gpointer p)
+{
+    g_free(((Copy *)p)->name);
+}
+
+static gint copy_older(gconstpointer a, gconstpointer b)
+{
+    const Copy *x = a, *y = b;
+    return x->made < y->made ? -1 : x->made > y->made;
+}
+
+/* The copies in gaudit-extstore/, each a folder of ours: finished when it
+ * has a manifest. Oldest first. */
+static GArray *list_copies(int topfd)
+{
+    GArray *copies = g_array_new(FALSE, TRUE, sizeof(Copy));
+    g_array_set_clear_func(copies, copy_clear);
+    int fd = dup(topfd);
+    DIR *d = fd >= 0 ? fdopendir(fd) : NULL;
+    if (!d) {
+        if (fd >= 0)
+            close(fd);
+        return copies;
+    }
+    rewinddir(d);
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        struct stat st;
+        if (!archive_ok(e->d_name) || fstatat(topfd, e->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0 ||
+            !S_ISDIR(st.st_mode))
+            continue;
+        int cfd = openat(topfd, e->d_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        if (cfd < 0)
+            continue;
+        Copy c = { g_strdup(e->d_name), 0, 0, FALSE };
+        g_autofree char *archive = NULL;
+        g_autoptr(GArray) parts = g_array_new(FALSE, TRUE, sizeof(Part));
+        char sel[65] = "";
+        if (read_notes(cfd, "manifest", "gaudit-extstore-copy 1", &archive, &c.made, parts, sel) == 0) {
+            c.complete = TRUE;
+        } else {
+            g_array_set_size(parts, 0);
+            g_clear_pointer(&archive, g_free);
+            sel[0] = '\0';
+            read_notes(cfd, "progress", "gaudit-extstore-progress 1", &archive, &c.made, parts, sel);
+        }
+        for (guint i = 0; i < parts->len; i++)
+            c.bytes += g_array_index(parts, Part, i).enc;
+        close(cfd);
+        g_array_append_val(copies, c);
+    }
+    closedir(d);
+    g_array_sort(copies, copy_older);
+    return copies;
+}
+
+/* Removes a copy: only the files the program writes, never through a
+ * link, then the folder if nothing else is left in it. */
+static int remove_copy(int topfd, const char *name)
+{
+    int cfd = openat(topfd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (cfd < 0)
+        return -1;
+    DIR *d = fdopendir(cfd);
+    if (!d) {
+        close(cfd);
+        return -1;
+    }
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        const char *n = e->d_name;
+        gboolean ours = strcmp(n, "manifest") == 0 || strcmp(n, "manifest.partial") == 0 ||
+                        strcmp(n, "progress") == 0 || strcmp(n, "progress.partial") == 0 ||
+                        (g_str_has_prefix(n, "part-") &&
+                         (g_str_has_suffix(n, ".zst.age") || g_str_has_suffix(n, ".zst.age.partial")));
+        if (ours)
+            unlinkat(dirfd(d), n, 0);
+    }
+    closedir(d);
+    return unlinkat(topfd, name, AT_REMOVEDIR);
+}
+
+/* The kernel sets a FAT filesystem read-only when it finds it damaged,
+ * most often after the disk was taken out while it was written. */
+static gboolean disk_readonly(const char *mount)
+{
+    struct statvfs v;
+    return statvfs(mount, &v) == 0 && (v.f_flag & ST_RDONLY);
+}
+
+static char *readonly_message(void)
+{
+    return g_strdup(_("The disk is set to read only, often because it was taken out while it was written. "
+                      "Repair it in Disks (Repair Filesystem), then put it in again."));
+}
+
+static guint64 free_bytes(const char *mount)
+{
+    struct statvfs v;
+    return statvfs(mount, &v) == 0 ? (guint64)v.f_bavail * v.f_frsize : 0;
+}
+
+/* Makes room for a new copy of the archive `keep`: unfinished copies go;
+ * then the oldest finished ones, by the setup's keep, or while there is
+ * not room for one as large as the newest, plus a tenth; never the last
+ * finished one. 0, or -1 with the reason set. */
+static int make_room(Job *job, int topfd, const char *keep)
+{
+    g_autoptr(GArray) copies = list_copies(topfd);
+    for (guint i = 0; i < copies->len;) {
+        Copy *c = &g_array_index(copies, Copy, i);
+        if (!c->complete || strcmp(c->name, keep) == 0) {
+            if (!c->complete)
+                remove_copy(topfd, c->name);
+            g_array_remove_index(copies, i);
+        } else {
+            i++;
+        }
+    }
+    if (job->cfg.keep > 0) {
+        while (copies->len >= job->cfg.keep && copies->len > 0) {
+            if (remove_copy(topfd, g_array_index(copies, Copy, 0).name) == 0)
+                job->result.removed++;
+            g_array_remove_index(copies, 0);
+        }
+        return 0;
+    }
+    if (copies->len == 0)
+        return 0;
+    guint64 need = g_array_index(copies, Copy, copies->len - 1).bytes;
+    need += need / 10;
+    while (copies->len > 1 && free_bytes(job->mount) < need) {
+        if (remove_copy(topfd, g_array_index(copies, Copy, 0).name) == 0)
+            job->result.removed++;
+        g_array_remove_index(copies, 0);
+    }
+    if (free_bytes(job->mount) < need) {
+        g_autofree char *size = g_format_size(need);
+        fail(job, g_strdup_printf(_("There is not room for a new copy (about %s) beside the one already on the disk. "
+                                    "Choose fewer folders, or a larger disk."), size));
+        return -1;
+    }
+    return 0;
+}
+
+int gaudit_xs_unfinished(const char *mount, char **archive, gint64 *made)
+{
+    g_autofree char *top = g_build_filename(mount, COPY_DIR, NULL);
+    int topfd = open(top, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (topfd < 0)
+        return 0;
+    g_autoptr(GArray) copies = list_copies(topfd);
+    close(topfd);
+    for (guint i = copies->len; i-- > 0;) {
+        const Copy *c = &g_array_index(copies, Copy, i);
+        if (!c->complete && c->bytes > 0) {
+            *archive = g_strdup(c->name);
+            *made = c->made;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* --- Writing ---------------------------------------------------------------- */
+
+/* The newest archive and when it was made. */
+static int newest_archive(Job *job, char **archive, gint64 *made)
 {
     char out[4096];
+    char *list[] = { BORG, "list", "--last", "1", "--format", "{archive}{TAB}{time}{NL}",
+                     job->cfg.repo, NULL };
+    if (run_capture(job, list, out, sizeof out) != 0) {
+        fail(job, g_strdup(_("The backup repository could not be read: is it there, and is its passphrase in the keyring?")));
+        return -1;
+    }
+    g_strchomp(out);
+    /* "<archive>\t<weekday>, YYYY-MM-DD HH:MM:SS", the time local. */
+    *made = 0;
+    char *tab = strchr(out, '\t');
+    if (tab) {
+        *tab = '\0';
+        const char *comma = strchr(tab + 1, ',');
+        int y, mo, d, h, mi, se;
+        if (comma && sscanf(comma + 1, " %4d-%2d-%2d %2d:%2d:%2d", &y, &mo, &d, &h, &mi, &se) == 6) {
+            GDateTime *dt = g_date_time_new_local(y, mo, d, h, mi, se);
+            if (dt) {
+                *made = g_date_time_to_unix(dt);
+                g_date_time_unref(dt);
+            }
+        }
+    }
+    if (!archive_ok(out)) {
+        fail(job, g_strdup(_("The backup repository has no archive to copy.")));
+        return -1;
+    }
+    *archive = g_strdup(out);
+    return 0;
+}
+
+/* What the setup chose to copy, as a fingerprint: a copy is the same only
+ * when its archive and its folders are. */
+static void selection_of(const gaudit_xs_config *cfg, char out[65])
+{
+    GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
+    if (cfg->n_folders == 0)
+        g_checksum_update(sum, (const guchar *)"all\n", 4);
+    for (size_t i = 0; i < cfg->n_folders; i++) {
+        g_checksum_update(sum, (const guchar *)cfg->folders[i], (gssize)strlen(cfg->folders[i]));
+        g_checksum_update(sum, (const guchar *)"\n", 1);
+    }
+    g_strlcpy(out, g_checksum_get_string(sum), 65);
+    g_checksum_free(sum);
+}
+
+/* Reads exactly len bytes from fd, or fewer at its end. */
+static ssize_t read_full(int fd, char *buf, size_t len)
+{
+    size_t got = 0;
+    while (got < len) {
+        ssize_t n = read(fd, buf + got, len - got);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0)
+            return -1;
+        if (n == 0)
+            break;
+        got += (size_t)n;
+    }
+    return (ssize_t)got;
+}
+
+static void write_copy(Job *job)
+{
+    char out[256];
 
     /* Borg 2 reads no 1.x repository: never use one. */
     char *version[] = { BORG, "--version", NULL };
@@ -185,49 +541,95 @@ static void write_copy(Job *job)
         return;
     }
 
-    /* The newest archive. */
-    char *list[] = { BORG, "list", "--last", "1", "--format", "{archive}{TAB}{time}{NL}",
-                     job->cfg.repo, NULL };
-    if (run_capture(job, list, out, sizeof out) != 0) {
-        fail(job, g_strdup(_("The backup repository could not be read: is it there, and is its passphrase in the keyring?")));
+    if (disk_readonly(job->mount)) {
+        fail(job, readonly_message());
         return;
     }
-    g_strchomp(out);
-    /* "<archive>\t<weekday>, YYYY-MM-DD HH:MM:SS", the time local. */
-    char *tab = strchr(out, '\t');
-    if (tab) {
-        *tab = '\0';
-        const char *comma = strchr(tab + 1, ',');
-        int y, mo, d, h, mi, se;
-        if (comma && sscanf(comma + 1, " %4d-%2d-%2d %2d:%2d:%2d", &y, &mo, &d, &h, &mi, &se) == 6) {
-            GDateTime *dt = g_date_time_new_local(y, mo, d, h, mi, se);
-            if (dt) {
-                job->result.made = g_date_time_to_unix(dt);
-                g_date_time_unref(dt);
-            }
-        }
-    }
-    if (!archive_ok(out)) {
-        fail(job, g_strdup(_("The backup repository has no archive to copy.")));
-        return;
-    }
-    job->result.archive = g_strdup(out);
-
     g_autofree char *top = g_build_filename(job->mount, COPY_DIR, NULL);
-    g_autofree char *dir = g_build_filename(top, job->result.archive, NULL);
-    g_autofree char *manifest = g_build_filename(dir, "manifest", NULL);
-    g_autofree char *manifest_tmp = g_build_filename(dir, "manifest.partial", NULL);
-    if (g_file_test(manifest, G_FILE_TEST_IS_REGULAR)) {
-        job->result.ok = TRUE;
-        job->result.already = TRUE;
+    if (mkdir(top, 0700) != 0 && errno != EEXIST) {
+        fail(job, g_strdup_printf(_("A folder could not be made on the disk: %s"), g_strerror(errno)));
         return;
     }
-    if ((mkdir(top, 0700) != 0 && errno != EEXIST) || (mkdir(dir, 0700) != 0 && errno != EEXIST)) {
+    int topfd = open(top, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (topfd < 0) {
         fail(job, g_strdup_printf(_("A folder could not be made on the disk: %s"), g_strerror(errno)));
         return;
     }
 
-    /* borg export-tar | zstd, read here and fed to age a part at a time. */
+    char selection[65];
+    selection_of(&job->cfg, selection);
+    g_autoptr(GArray) done = g_array_new(FALSE, TRUE, sizeof(Part));
+    int dirfd_ = -1;
+    if (job->mode == GAUDIT_XS_WRITE_RESUME) {
+        char *archive = NULL;
+        gint64 made = 0;
+        if (gaudit_xs_unfinished(job->mount, &archive, &made)) {
+            dirfd_ = openat(topfd, archive, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+            g_autofree char *again = NULL;
+            char sel[65] = "";
+            if (dirfd_ < 0 ||
+                read_notes(dirfd_, "progress", "gaudit-extstore-progress 1", &again, &made, done, sel) != 0 ||
+                strcmp(sel, selection) != 0) {
+                fail(job, g_strdup(_("The unfinished copy could not be read, or the folders chosen have changed since. Write a new copy instead.")));
+                g_free(archive);
+                if (dirfd_ >= 0)
+                    close(dirfd_);
+                close(topfd);
+                return;
+            }
+            job->result.archive = archive;
+            job->result.made = made;
+            job->result.resumed = TRUE;
+        } else {
+            job->mode = GAUDIT_XS_WRITE_NEW;   /* nothing to go on with */
+        }
+    }
+    if (job->mode == GAUDIT_XS_WRITE_NEW) {
+        if (newest_archive(job, &job->result.archive, &job->result.made) != 0) {
+            close(topfd);
+            return;
+        }
+        int has = openat(topfd, job->result.archive, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        if (has >= 0) {
+            /* Complete only when its manifest reads in full, as the
+             * rotation reads it; anything else is written anew. */
+            g_autofree char *name = NULL;
+            gint64 when = 0;
+            g_autoptr(GArray) parts = g_array_new(FALSE, TRUE, sizeof(Part));
+            char sel[65] = "";
+            gboolean complete = read_notes(has, "manifest", "gaudit-extstore-copy 1", &name, &when,
+                                           parts, sel) == 0 &&
+                                g_strcmp0(name, job->result.archive) == 0 && parts->len > 0 &&
+                                strcmp(sel, selection) == 0;
+            close(has);
+            if (complete) {
+                job->result.ok = TRUE;
+                job->result.already = TRUE;
+                close(topfd);
+                return;
+            }
+        }
+        if (make_room(job, topfd, job->result.archive) != 0) {
+            close(topfd);
+            return;
+        }
+        remove_copy(topfd, job->result.archive);   /* an unfinished one of the same archive */
+        if (mkdirat(topfd, job->result.archive, 0700) != 0 ||
+            (dirfd_ = openat(topfd, job->result.archive, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) < 0) {
+            fail(job, g_strdup_printf(_("A folder could not be made on the disk: %s"), g_strerror(errno)));
+            close(topfd);
+            return;
+        }
+    }
+    close(topfd);
+    /* The folder by its path, for age, which is a process of its own. */
+    g_autofree char *dir = g_build_filename(top, job->result.archive, NULL);
+
+    g_autofree char *head = g_strdup_printf("archive %s\nmade %" G_GINT64_FORMAT "\nselection %s\n",
+                                            job->result.archive, job->result.made, selection);
+
+    /* borg export-tar | zstd, read here and fed to age a part at a time.
+     * zstd with one thread, so the same archive gives the same bytes. */
     GPtrArray *exp = g_ptr_array_new_with_free_func(g_free);
     g_ptr_array_add(exp, g_strdup(BORG));
     g_ptr_array_add(exp, g_strdup("export-tar"));
@@ -236,12 +638,13 @@ static void write_copy(Job *job)
     for (size_t i = 0; i < job->cfg.n_folders; i++)
         g_ptr_array_add(exp, g_strdup(job->cfg.folders[i] + 1));   /* archives keep paths without '/' */
     g_ptr_array_add(exp, NULL);
-    char *zstd[] = { ZSTD, "-q", "-3", "-T0", "-c", NULL };
+    char *zstd[] = { ZSTD, "-q", "-3", "-T1", "-c", NULL };
 
     int a[2], b[2];
     if (pipe2(a, O_CLOEXEC) != 0 || pipe2(b, O_CLOEXEC) != 0) {
         g_ptr_array_unref(exp);
         fail(job, g_strdup(g_strerror(errno)));
+        close(dirfd_);
         return;
     }
     pid_t borg = spawn(job, (char *const *)exp->pdata, -1, a[1]);
@@ -251,29 +654,52 @@ static void write_copy(Job *job)
     close(b[1]);
     g_ptr_array_unref(exp);
 
-    GString *lines = g_string_new(NULL);
     char *buf = g_malloc(BUF_BYTES);
     gboolean broken = borg < 0 || zst < 0;
-    guint part = 0;
+    gboolean mismatch = FALSE;
     int eof = 0;
+    int write_errno = 0;
+
+    /* Resuming: the parts written already are read from the stream again
+     * and checked, not written. */
+    for (guint i = 0; !broken && i < done->len; i++) {
+        const Part *p = &g_array_index(done, Part, i);
+        GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
+        guint64 left = p->plain;
+        while (left > 0) {
+            ssize_t n = read_full(b[0], buf, left < BUF_BYTES ? (size_t)left : BUF_BYTES);
+            if (n <= 0)
+                break;
+            g_checksum_update(sum, (const guchar *)buf, n);
+            left -= (guint64)n;
+        }
+        if (left != 0 || strcmp(g_checksum_get_string(sum), p->plain_sha) != 0)
+            mismatch = broken = TRUE;
+        g_checksum_free(sum);
+        if (p->plain < GAUDIT_XS_PART_BYTES)
+            eof = 1;   /* that was the last part */
+    }
+    job->result.bytes = 0;
+    for (guint i = 0; i < done->len; i++)
+        job->result.bytes += g_array_index(done, Part, i).enc;
+
     while (!broken && !eof) {
-        g_autofree char *name = g_strdup_printf("part-%04u.zst.age", part);
-        g_autofree char *path = g_build_filename(dir, name, NULL);
-        g_autofree char *tmp = g_strconcat(path, ".partial", NULL);
+        Part p = { 0 };
+        part_name(done->len, p.name, sizeof p.name);
+        g_autofree char *tmp = g_strconcat(p.name, ".partial", NULL);
+        g_autofree char *tmp_path = g_build_filename(dir, tmp, NULL);
         int c[2];
         if (pipe2(c, O_CLOEXEC) != 0) {
             broken = TRUE;
             break;
         }
-        char *age[] = { AGE, "-r", job->cfg.recipient, "-o", tmp, NULL };
+        char *age[] = { AGE, "-r", job->cfg.recipient, "-o", tmp_path, NULL };
         pid_t ag = spawn(job, age, c[0], -1);
         close(c[0]);
-        guint64 fed = 0;
-        while (fed < GAUDIT_XS_PART_BYTES) {
-            size_t want = BUF_BYTES;
-            if (GAUDIT_XS_PART_BYTES - fed < want)
-                want = (size_t)(GAUDIT_XS_PART_BYTES - fed);
-            ssize_t n = read(b[0], buf, want);
+        GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
+        while (p.plain < GAUDIT_XS_PART_BYTES) {
+            guint64 room = GAUDIT_XS_PART_BYTES - p.plain;
+            ssize_t n = read(b[0], buf, room < BUF_BYTES ? (size_t)room : BUF_BYTES);
             if (n < 0 && errno == EINTR)
                 continue;
             if (n < 0) {
@@ -285,47 +711,73 @@ static void write_copy(Job *job)
                 break;
             }
             if (write_all(c[1], buf, (size_t)n) != 0) {
+                write_errno = errno;
                 broken = TRUE;
                 break;
             }
-            fed += (guint64)n;
+            g_checksum_update(sum, (const guchar *)buf, n);
+            p.plain += (guint64)n;
         }
         close(c[1]);
+        g_strlcpy(p.plain_sha, g_checksum_get_string(sum), sizeof p.plain_sha);
+        g_checksum_free(sum);
         int rc = ag < 0 ? -1 : wait_for(ag);
         if (broken || rc != 0) {
             broken = TRUE;
             break;
         }
-        if (fed == 0 && part > 0) {   /* the stream ended on a part's boundary */
-            unlink(tmp);
+        if (p.plain == 0) {   /* the stream ended on a part's boundary */
+            unlinkat(dirfd_, tmp, 0);
             break;
         }
-        guint64 size;
         g_autofree char *sha = NULL;
-        if (fsync_path(tmp, O_RDONLY) != 0 || part_checksum(tmp, &size, &sha) != 0 ||
-            rename(tmp, path) != 0) {
+        if (fsync_path(tmp_path, O_RDONLY) != 0 || part_checksum(tmp_path, &p.enc, &sha) != 0 ||
+            renameat(dirfd_, tmp, dirfd_, p.name) != 0) {
+            write_errno = errno;
             broken = TRUE;
             break;
         }
-        g_string_append_printf(lines, "part %s %" G_GUINT64_FORMAT " %" G_GUINT64_FORMAT " %s\n",
-                               name, fed, size, sha);
-        job->result.bytes += size;
-        part++;
+        g_strlcpy(p.enc_sha, sha, sizeof p.enc_sha);
+        g_array_append_val(done, p);
+        job->result.bytes += p.enc;
+        /* Noted after each part, so an interrupted copy can go on. */
+        GString *prog = g_string_new("gaudit-extstore-progress 1\n");
+        g_string_append(prog, head);
+        parts_text(prog, done);
+        if (write_note(dirfd_, "progress", prog->str) != 0) {
+            write_errno = errno;
+            broken = TRUE;
+        }
+        g_string_free(prog, TRUE);
     }
-    int write_errno = errno;
     g_free(buf);
     close(b[0]);
     int zrc = zst < 0 ? -1 : wait_for(zst);
     int brc = borg < 0 ? -1 : wait_for(borg);
-    job->result.parts = part;
+    job->result.parts = done->len;
 
-    if (broken || zrc != 0 || (brc != 0 && brc != 1)) {
-        if (brc != 0 && brc != 1)
-            fail(job, g_strdup_printf(_("Borg could not export the archive (exit code %d)."), brc));
+    if (mismatch) {
+        fail(job, g_strdup(_("The unfinished copy does not match the backup any longer. Write a new copy instead.")));
+        close(dirfd_);
+        return;
+    }
+    if (broken) {
+        if (disk_readonly(job->mount))
+            fail(job, readonly_message());
         else
             fail(job, g_strdup_printf(_("The copy could not be written to the disk: %s"),
                                       g_strerror(write_errno ? write_errno : EIO)));
-        g_string_free(lines, TRUE);
+        close(dirfd_);
+        return;
+    }
+    if (brc != 0 && brc != 1) {   /* Borg exits 1 on warnings */
+        fail(job, g_strdup_printf(_("Borg could not export the archive (exit code %d)."), brc));
+        close(dirfd_);
+        return;
+    }
+    if (zrc != 0) {
+        fail(job, g_strdup(_("The copy could not be compressed (zstd failed).")));
+        close(dirfd_);
         return;
     }
 
@@ -333,23 +785,21 @@ static void write_copy(Job *job)
     char when[32];
     time_t now = time(NULL);
     strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%SZ", gmtime(&now));
-    g_autofree char *text = g_strdup_printf(
-        "gaudit-extstore-copy 1\narchive %s\nmade %" G_GINT64_FORMAT "\nwritten %s\nrecipient %s\n"
-        "format tar.zst\n%send %u\n",
-        job->result.archive, job->result.made, when, job->cfg.recipient, lines->str, part);
-    g_string_free(lines, TRUE);
-    int fd = open(manifest_tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
-    if (fd < 0 || write_all(fd, text, strlen(text)) != 0 || fsync(fd) != 0) {
-        if (fd >= 0)
-            close(fd);
+    GString *text = g_string_new("gaudit-extstore-copy 1\n");
+    g_string_append(text, head);
+    g_string_append_printf(text, "written %s\nrecipient %s\nformat tar.zst\n", when, job->cfg.recipient);
+    parts_text(text, done);
+    g_string_append_printf(text, "end %u\n", done->len);
+    int rc = write_note(dirfd_, "manifest", text->str);
+    g_string_free(text, TRUE);
+    if (rc != 0) {
         fail(job, g_strdup_printf(_("The copy could not be written to the disk: %s"), g_strerror(errno)));
+        close(dirfd_);
         return;
     }
-    close(fd);
-    if (rename(manifest_tmp, manifest) != 0 || fsync_path(dir, O_RDONLY | O_DIRECTORY) != 0) {
-        fail(job, g_strdup_printf(_("The copy could not be written to the disk: %s"), g_strerror(errno)));
-        return;
-    }
+    unlinkat(dirfd_, "progress", 0);
+    fsync(dirfd_);
+    close(dirfd_);
     job->result.ok = TRUE;
 }
 
@@ -368,13 +818,14 @@ static void thread_done(G_GNUC_UNUSED GObject *source, G_GNUC_UNUSED GAsyncResul
 }
 
 void gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
-                           GauditXsWriteDone done, gpointer data)
+                           GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data)
 {
     /* A child that ends early must not take this process with it. */
     signal(SIGPIPE, SIG_IGN);
     Job *job = g_new0(Job, 1);
     job->cfg = *cfg;
     job->mount = g_strdup(mount);
+    job->mode = mode;
     job->done = done;
     job->data = data;
     job_env(job);

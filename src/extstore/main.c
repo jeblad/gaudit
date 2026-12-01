@@ -192,7 +192,15 @@ typedef struct {
     size_t owner;        /* the disk that owns the period now */
     char mount[PATH_MAX];
     int mounted;
+    char *unfinished;    /* an unfinished copy's archive on the disk, or NULL */
+    gint64 unfinished_made;
 } Insert;
+
+static void insert_clear(Insert *in)
+{
+    g_clear_pointer(&in->unfinished, g_free);
+}
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC(Insert, insert_clear)
 
 static int insert_load(const char *uuid, Insert *in)
 {
@@ -205,7 +213,19 @@ static int insert_load(const char *uuid, Insert *in)
     long day = gaudit_xs_local_day(time(NULL));
     in->owner = gaudit_xs_owner(&in->cfg, gaudit_xs_period_of(in->cfg.period, day));
     in->mounted = mounted_at(uuid, in->mount, sizeof in->mount) == 0;
+    if (in->mounted)
+        gaudit_xs_unfinished(in->mount, &in->unfinished, &in->unfinished_made);
     return 0;
+}
+
+/* When a backup was made, as "30 Nov at 14:42", or NULL. */
+static char *made_text(gint64 made)
+{
+    if (made <= 0)
+        return NULL;
+    g_autoptr(GDateTime) dt = g_date_time_new_from_unix_local(made);
+    /* TRANSLATORS: a date and time in strftime's form, as "30 Nov at 14:42". */
+    return g_date_time_format(dt, _("%-d %b at %H:%M"));
 }
 
 static char *insert_title(const Insert *in)
@@ -232,6 +252,9 @@ static char *insert_body(const Insert *in)
  * the window says the rest. */
 static char *note_title(const Insert *in)
 {
+    if (in->unfinished)
+        /* TRANSLATORS: %s is the name the user gave the disk. */
+        return g_strdup_printf(_("Continue the copy to %s?"), in->cfg.disks[in->index].name);
     if ((size_t)in->index == in->owner)
         /* TRANSLATORS: %s is the name the user gave the disk, e.g. EXTSTORE_A. */
         return g_strdup_printf(_("Write the copy to %s?"), in->cfg.disks[in->index].name);
@@ -240,6 +263,13 @@ static char *note_title(const Insert *in)
 
 static char *note_body(const Insert *in)
 {
+    if (in->unfinished) {
+        g_autofree char *made = made_text(in->unfinished_made);
+        return made
+            /* TRANSLATORS: %s is when the backup was made, as "30 Nov at 14:42". */
+            ? g_strdup_printf(_("The copy of the backup from %s was not finished."), made)
+            : g_strdup(_("A copy was not finished."));
+    }
     int week = in->cfg.period == GAUDIT_XS_WEEK;
     if ((size_t)in->index == in->owner)
         return g_strdup(week ? _("This week’s copy belongs here.") : _("Today’s copy belongs here."));
@@ -257,7 +287,7 @@ static char *notification_id(const char *uuid)
 
 static int run_inserted(const char *uuid)
 {
-    Insert in;
+    g_auto(Insert) in = { 0 };
     if (insert_load(uuid, &in) != 0)
         return 0;   /* not one of the user's disks, or no setup: nothing to offer */
     for (int i = 0; !in.mounted && i < MOUNT_WAIT_SECONDS; i++) {
@@ -267,8 +297,11 @@ static int run_inserted(const char *uuid)
     if (!in.mounted) {
         fprintf(stderr, "gaudit-extstore: %s was not mounted within %d s\n", uuid,
                 MOUNT_WAIT_SECONDS);
+        insert_clear(&in);
         return 0;
     }
+    if (!in.unfinished)
+        gaudit_xs_unfinished(in.mount, &in.unfinished, &in.unfinished_made);
 
     g_autoptr(GApplication) app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
     g_autoptr(GError) error = NULL;
@@ -283,7 +316,12 @@ static int run_inserted(const char *uuid)
     /* No icon of its own: GNOME shows the app's, from its desktop file. */
     g_notification_set_default_action_and_target(n, "app.show", "s", uuid);
     g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
-    g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
+    if (in.unfinished) {
+        g_notification_add_button_with_target(n, _("Write a New Copy"), "app.write", "s", uuid);
+        g_notification_add_button_with_target(n, _("Continue"), "app.resume", "s", uuid);
+    } else {
+        g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
+    }
     g_autofree char *id = notification_id(uuid);
     g_application_send_notification(app, id, n);
     g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
@@ -339,12 +377,13 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
 static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
-    Insert in;
+    g_auto(Insert) in = { 0 };
     if (insert_load(uuid, &in) != 0)
         return;
     g_autofree char *id = notification_id(uuid);
     g_application_withdraw_notification(app, id);
     close_window(app, uuid);
+    insert_clear(&in);
     if (!in.mounted)
         return;
     g_autoptr(GFile) root = g_file_new_for_path(in.mount);
@@ -386,12 +425,7 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     g_autofree char *body = NULL;
     /* What kind of copy it is: the backup by when it was made, not the
      * archive's name, which says the user nothing. */
-    g_autofree char *made = NULL;
-    if (r->made > 0) {
-        g_autoptr(GDateTime) dt = g_date_time_new_from_unix_local(r->made);
-        /* TRANSLATORS: a date and time in strftime's form, as "30 Nov at 14:42". */
-        made = g_date_time_format(dt, _("%-d %b at %H:%M"));
-    }
+    g_autofree char *made = made_text(r->made);
     if (r->ok && r->already) {
         /* TRANSLATORS: %s is the name the user gave the disk. */
         title = g_strdup_printf(_("%s has the newest copy already"), w->name);
@@ -411,6 +445,15 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
         title = g_strdup_printf(_("The copy to %s failed"), w->name);
         body = g_strdup(r->message ? r->message : "");
     }
+    if (r->removed > 0) {
+        g_autofree char *more = g_strdup_printf(
+            ngettext("The oldest copy on it was removed to make room.",
+                        "The %u oldest copies on it were removed to make room.", r->removed),
+            r->removed);
+        char *both = g_strconcat(body, " ", more, NULL);
+        g_free(body);
+        body = both;
+    }
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     if (r->ok)
@@ -423,10 +466,9 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     g_free(w);
 }
 
-static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode mode)
 {
-    const char *uuid = g_variant_get_string(param, NULL);
-    Insert in;
+    g_auto(Insert) in = { 0 };
     if (insert_load(uuid, &in) != 0)
         return;
     g_autofree char *id = notification_id(uuid);
@@ -453,19 +495,29 @@ static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer a
     w->uuid = g_strdup(uuid);
     w->name = g_strdup(name);
     g_application_hold(app);
-    gaudit_xs_write_start(&in.cfg, in.mount, write_done, w);
+    gaudit_xs_write_start(&in.cfg, in.mount, mode, write_done, w);
+}
+
+static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    start_write(app, g_variant_get_string(param, NULL), GAUDIT_XS_WRITE_NEW);
+}
+
+static void on_resume(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    start_write(app, g_variant_get_string(param, NULL), GAUDIT_XS_WRITE_RESUME);
 }
 
 static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
-    Insert in;
+    g_auto(Insert) in = { 0 };
     if (insert_load(uuid, &in) != 0)
         return;
     close_window(app, uuid);
 
-    g_autofree char *title = insert_title(&in);
-    g_autofree char *body = insert_body(&in);
+    g_autofree char *title = in.unfinished ? note_title(&in) : insert_title(&in);
+    g_autofree char *body = in.unfinished ? note_body(&in) : insert_body(&in);
     g_autofree char *where = in.mounted
         /* TRANSLATORS: %s is where the disk is mounted, e.g. /run/media/me/EXTSTORE_1. */
         ? g_strdup_printf(_("Mounted at %s."), in.mount)
@@ -483,15 +535,25 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     GtkWidget *eject = gtk_button_new_with_mnemonic(_("_Eject"));
     gtk_actionable_set_action_name(GTK_ACTIONABLE(eject), "app.eject");
     gtk_actionable_set_action_target(GTK_ACTIONABLE(eject), "s", uuid);
-    GtkWidget *write = gtk_button_new_with_mnemonic(_("_Write the Copy"));
+    /* With an unfinished copy: a new one, or Continue, the default. */
+    GtkWidget *fresh = NULL;
+    if (in.unfinished) {
+        fresh = gtk_button_new_with_mnemonic(_("Write a _New Copy"));
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(fresh), "app.write");
+        gtk_actionable_set_action_target(GTK_ACTIONABLE(fresh), "s", uuid);
+        gtk_widget_set_sensitive(fresh, in.mounted);
+    }
+    GtkWidget *write = gtk_button_new_with_mnemonic(in.unfinished ? _("_Continue") : _("_Write the Copy"));
     gtk_widget_add_css_class(write, "suggested-action");
-    gtk_actionable_set_action_name(GTK_ACTIONABLE(write), "app.write");
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(write), in.unfinished ? "app.resume" : "app.write");
     gtk_actionable_set_action_target(GTK_ACTIONABLE(write), "s", uuid);
     gtk_widget_set_sensitive(write, in.mounted);
 
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
     gtk_box_append(GTK_BOX(buttons), eject);
+    if (fresh)
+        gtk_box_append(GTK_BOX(buttons), fresh);
     gtk_box_append(GTK_BOX(buttons), write);
     adw_status_page_set_child(ADW_STATUS_PAGE(page), buttons);
 
@@ -549,6 +611,7 @@ int main(int argc, char *argv[])
         { "show", on_show, "s", NULL, NULL, { 0 } },
         { "eject", on_eject, "s", NULL, NULL, { 0 } },
         { "write", on_write, "s", NULL, NULL, { 0 } },
+        { "resume", on_resume, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 03:27+0100\n"
+"POT-Creation-Date: 2026-12-01 04:15+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2143,188 +2143,254 @@ msgstr ""
 msgid "Packages Without a Source"
 msgstr ""
 
-#: src/extstore/main.c:214
+#: src/extstore/main.c:228
+msgid "%-d %b at %H:%M"
+msgstr ""
+
+#: src/extstore/main.c:234
 #, c-format
 msgid "%s is in"
 msgstr ""
 
-#: src/extstore/main.c:221
+#: src/extstore/main.c:241
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/extstore/main.c:222
+#: src/extstore/main.c:242
 msgid "Today’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/extstore/main.c:225
+#: src/extstore/main.c:245
 #, c-format
 msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/extstore/main.c:226
+#: src/extstore/main.c:246
 #, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/extstore/main.c:237
+#: src/extstore/main.c:257
+#, c-format
+msgid "Continue the copy to %s?"
+msgstr ""
+
+#: src/extstore/main.c:260
 #, c-format
 msgid "Write the copy to %s?"
 msgstr ""
 
-#: src/extstore/main.c:245
+#: src/extstore/main.c:270
+#, c-format
+msgid "The copy of the backup from %s was not finished."
+msgstr ""
+
+#: src/extstore/main.c:271
+msgid "A copy was not finished."
+msgstr ""
+
+#: src/extstore/main.c:275
 msgid "This week’s copy belongs here."
 msgstr ""
 
-#: src/extstore/main.c:245
+#: src/extstore/main.c:275
 msgid "Today’s copy belongs here."
 msgstr ""
 
-#: src/extstore/main.c:247
+#: src/extstore/main.c:277
 #, c-format
 msgid "This week belongs to %s."
 msgstr ""
 
-#: src/extstore/main.c:247
+#: src/extstore/main.c:277
 #, c-format
 msgid "Today belongs to %s."
 msgstr ""
 
-#: src/extstore/main.c:285 src/extstore/main.c:417
+#: src/extstore/main.c:318 src/extstore/main.c:460
 msgid "Eject"
 msgstr ""
 
-#: src/extstore/main.c:286
+#: src/extstore/main.c:320
+msgid "Write a New Copy"
+msgstr ""
+
+#: src/extstore/main.c:321
+msgid "Continue"
+msgstr ""
+
+#: src/extstore/main.c:323
 msgid "Write the Copy"
 msgstr ""
 
-#: src/extstore/main.c:327
+#: src/extstore/main.c:365
 #, c-format
 msgid "%s can be taken out"
 msgstr ""
 
-#: src/extstore/main.c:328
+#: src/extstore/main.c:366
 #, c-format
 msgid "%s could not be ejected"
 msgstr ""
 
-#: src/extstore/main.c:354
+#: src/extstore/main.c:393
 msgid "The disk could not be ejected"
 msgstr ""
 
-#: src/extstore/main.c:393
-msgid "%-d %b at %H:%M"
-msgstr ""
-
-#: src/extstore/main.c:397
+#: src/extstore/main.c:431
 #, c-format
 msgid "%s has the newest copy already"
 msgstr ""
 
-#: src/extstore/main.c:400
+#: src/extstore/main.c:434
 #, c-format
 msgid "The backup from %s is on it. Nothing was written."
 msgstr ""
 
-#: src/extstore/main.c:401
+#: src/extstore/main.c:435
 msgid "The newest backup is on it. Nothing was written."
 msgstr ""
 
-#: src/extstore/main.c:404
+#: src/extstore/main.c:438
 #, c-format
 msgid "The copy is written to %s"
 msgstr ""
 
-#: src/extstore/main.c:407
+#: src/extstore/main.c:441
 #, c-format
 msgid "The backup from %s, %s, encrypted."
 msgstr ""
 
-#: src/extstore/main.c:409
+#: src/extstore/main.c:443
 #, c-format
 msgid "The newest backup, %s, encrypted."
 msgstr ""
 
-#: src/extstore/main.c:411
+#: src/extstore/main.c:445
 #, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/extstore/main.c:439
+#: src/extstore/main.c:450
+#, c-format
+msgid "The oldest copy on it was removed to make room."
+msgid_plural "The %u oldest copies on it were removed to make room."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/extstore/main.c:481
 msgid "The copy was not written"
 msgstr ""
 
-#: src/extstore/main.c:440
+#: src/extstore/main.c:482
 msgid "The disk is not mounted."
 msgstr ""
 
-#: src/extstore/main.c:446
+#: src/extstore/main.c:488
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
 
-#: src/extstore/main.c:448
+#: src/extstore/main.c:490
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/extstore/main.c:471
+#: src/extstore/main.c:523
 #, c-format
 msgid "Mounted at %s."
 msgstr ""
 
-#: src/extstore/main.c:472
+#: src/extstore/main.c:524
 msgid "It is not mounted now."
 msgstr ""
 
-#: src/extstore/main.c:483
+#: src/extstore/main.c:535
 msgid "_Eject"
 msgstr ""
 
-#: src/extstore/main.c:486
+#: src/extstore/main.c:541
+msgid "Write a _New Copy"
+msgstr ""
+
+#: src/extstore/main.c:546
+msgid "_Continue"
+msgstr ""
+
+#: src/extstore/main.c:546
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/extstore/main.c:518 src/extstore/main.c:543
+#: src/extstore/main.c:580 src/extstore/main.c:605
 #: data/gaudit-extstore.desktop.in:3
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/extstore/main.c:520
+#: src/extstore/main.c:582
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 
-#: src/extstore/write.c:180
-msgid "Borg 1.x is not installed (the package borgbackup)."
+#: src/extstore/write.c:389
+msgid ""
+"The disk is set to read only, often because it was taken out while it was "
+"written. Repair it in Disks (Repair Filesystem), then put it in again."
 msgstr ""
 
-#: src/extstore/write.c:184
-msgid "A program the copy needs is missing (age, zstd or secret-tool)."
+#: src/extstore/write.c:435
+#, c-format
+msgid ""
+"There is not room for a new copy (about %s) beside the one already on the "
+"disk. Choose fewer folders, or a larger disk."
 msgstr ""
 
-#: src/extstore/write.c:192
+#: src/extstore/write.c:470
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
 msgstr ""
 
-#: src/extstore/write.c:211
+#: src/extstore/write.c:490
 msgid "The backup repository has no archive to copy."
 msgstr ""
 
-#: src/extstore/write.c:226
+#: src/extstore/write.c:536
+msgid "Borg 1.x is not installed (the package borgbackup)."
+msgstr ""
+
+#: src/extstore/write.c:540
+msgid "A program the copy needs is missing (age, zstd or secret-tool)."
+msgstr ""
+
+#: src/extstore/write.c:550 src/extstore/write.c:555 src/extstore/write.c:619
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr ""
 
-#: src/extstore/write.c:324
+#: src/extstore/write.c:573
+msgid ""
+"The unfinished copy could not be read, or the folders chosen have changed "
+"since. Write a new copy instead."
+msgstr ""
+
+#: src/extstore/write.c:760
+msgid ""
+"The unfinished copy does not match the backup any longer. Write a new copy "
+"instead."
+msgstr ""
+
+#: src/extstore/write.c:768 src/extstore/write.c:796
+#, c-format
+msgid "The copy could not be written to the disk: %s"
+msgstr ""
+
+#: src/extstore/write.c:774
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr ""
 
-#: src/extstore/write.c:326 src/extstore/write.c:345 src/extstore/write.c:350
-#, c-format
-msgid "The copy could not be written to the disk: %s"
+#: src/extstore/write.c:779
+msgid "The copy could not be compressed (zstd failed)."
 msgstr ""
 
 #. Translators: Application name. Do not translate.

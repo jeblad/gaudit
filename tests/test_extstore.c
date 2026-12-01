@@ -28,8 +28,9 @@ static const char good[] =
     "recipient " RECIPIENT "\n"
     "repo /srv/backup/gaudit-borg\n"
     "secret 0123456789abcdef0123456789abcdef\n"
-    "folder /home/someone/Documents\n"
-    "folder /home/someone/Pictures\n"
+    "include /home/someone/Documents\n"
+    "include /home/someone/Pictures\n"
+    "exclude /home/someone/Pictures/Cache\n"
     "disk 9F32-795D EXTSTORE_1\n"
     "disk 1A2B-3C4D EXTSTORE_2\n";
 
@@ -73,7 +74,9 @@ static void test_parse(void)
     CHECK(cfg.period == GAUDIT_XS_WEEK);
     CHECK(cfg.keep == 0);
     CHECK(strcmp(cfg.repo, "/srv/backup/gaudit-borg") == 0);
-    CHECK(cfg.n_folders == 2);
+    CHECK(cfg.n_includes == 2);
+    CHECK(cfg.n_excludes == 1);
+    CHECK(strcmp(cfg.excludes[0], "/home/someone/Pictures/Cache") == 0);
     CHECK(cfg.n_disks == 2);
     CHECK(strcmp(cfg.disks[0].uuid, "9F32-795D") == 0);
     CHECK(strcmp(cfg.disks[1].name, "EXTSTORE_2") == 0);
@@ -107,26 +110,31 @@ static void test_parse(void)
     CHECK(!parses(with_line(5, "repo /srv/backup/")));
     CHECK(!parses(with_line(7, "# a comment")));
     CHECK(!parses(with_line(7, "")));
-    CHECK(!parses(with_line(7, "folder /home/someone/Pictures")));   /* twice */
-    CHECK(!parses(with_line(10, "disk 9F32-795D EXTSTORE_3")));       /* uuid twice */
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXTSTORE_1")));       /* name twice */
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXTSTORE_123")));     /* 12 characters */
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4D  LEADING")));
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4D EXT\xc3\x85")));      /* not ASCII */
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4G EXTSTORE_2")));       /* not hex */
-    CHECK(!parses(with_line(10, "disk -1A2B EXTSTORE_2")));
-    CHECK(!parses(with_line(10, "disk 1A2B-3C4D")));
-    CHECK(!parses(with_line(10, "folder /home/someone/Music")));      /* after a disk */
+    CHECK(!parses(with_line(7, "include /home/someone/Pictures")));   /* twice */
+    CHECK(!parses(with_line(9, "exclude /home/someone/Pictures/Cache\nexclude /home/someone/Pictures/Cache")));
+    CHECK(!parses(with_line(9, "exclude /home/someone/Pictures/Cache\ninclude /home/someone/Music")));  /* include after exclude */
+    CHECK(!parses(with_line(9, "exclude relative")));
+    CHECK(!parses(with_line(9, "folder /home/someone/Music")));   /* the old keyword */
+    CHECK(!parses(with_line(11, "disk 9F32-795D EXTSTORE_3")));       /* uuid twice */
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4D EXTSTORE_1")));       /* name twice */
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4D EXTSTORE_123")));     /* 12 characters */
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4D  LEADING")));
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4D EXT\xc3\x85")));      /* not ASCII */
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4G EXTSTORE_2")));       /* not hex */
+    CHECK(!parses(with_line(11, "disk -1A2B EXTSTORE_2")));
+    CHECK(!parses(with_line(11, "disk 1A2B-3C4D")));
+    CHECK(!parses(with_line(11, "include /home/someone/Music")));      /* after a disk */
+    CHECK(!parses(with_line(11, "exclude /home/someone/Music")));      /* after a disk */
     CHECK(!parses("gaudit-extstore 1\nperiod day\nkeep 0\nrecipient " RECIPIENT "\nrepo /r\n"
                  "secret 0123456789abcdef0123456789abcdef\n"));
     CHECK(!parses(with_line(6, "secret 0123456789ABCDEF0123456789ABCDEF")));   /* upper case */
     CHECK(!parses(with_line(6, "secret 0123")));
     CHECK(!parses(with_line(6, NULL)));
 
-    const char *eighth = with_line(6, "secret 0123456789abcdef0123456789abcdef\nfolder /home/x");
+    const char *eighth = with_line(6, "secret 0123456789abcdef0123456789abcdef\ninclude /home/x");
     CHECK(gaudit_xs_parse(eighth, strlen(eighth), &cfg, &bad) == 0);
-    const char *dup = with_line(10, "disk 9F32-795D OTHER");
-    CHECK(gaudit_xs_parse(dup, strlen(dup), &cfg, &bad) == -1 && bad == 10);
+    const char *dup = with_line(11, "disk 9F32-795D OTHER");
+    CHECK(gaudit_xs_parse(dup, strlen(dup), &cfg, &bad) == -1 && bad == 11);
 }
 
 /* Days since the epoch for a local date, through mktime at noon. */

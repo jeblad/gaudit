@@ -117,6 +117,18 @@ static int parse_keep(const char *s, unsigned *out)
     return 1;
 }
 
+/* Adds a checked path to a list, never twice. */
+static int add_path(char list[][GAUDIT_XS_PATH_MAX], size_t *n, const char *value)
+{
+    if (*n == GAUDIT_XS_FOLDERS_MAX || !gaudit_xs_path_ok(value))
+        return -1;
+    for (size_t i = 0; i < *n; i++)
+        if (strcmp(list[i], value) == 0)
+            return -1;
+    memcpy(list[(*n)++], value, strlen(value) + 1);
+    return 0;
+}
+
 int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigned *bad_line)
 {
     *bad_line = 0;
@@ -178,15 +190,14 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
             want = REST;
             break;
         case REST:
-            if (take(line, "folder", value, sizeof value)) {
-                /* Folders come before the disks, never after. */
-                if (cfg->n_disks > 0 || cfg->n_folders == GAUDIT_XS_FOLDERS_MAX ||
-                    !gaudit_xs_path_ok(value))
+            if (take(line, "include", value, sizeof value)) {
+                /* Includes first, then excludes, then the disks. */
+                if (cfg->n_excludes > 0 || cfg->n_disks > 0 ||
+                    add_path(cfg->includes, &cfg->n_includes, value) != 0)
                     return -1;
-                for (size_t i = 0; i < cfg->n_folders; i++)
-                    if (strcmp(cfg->folders[i], value) == 0)
-                        return -1;
-                memcpy(cfg->folders[cfg->n_folders++], value, strlen(value) + 1);
+            } else if (take(line, "exclude", value, sizeof value)) {
+                if (cfg->n_disks > 0 || add_path(cfg->excludes, &cfg->n_excludes, value) != 0)
+                    return -1;
             } else if (take(line, "disk", value, sizeof value)) {
                 char *sp = strchr(value, ' ');
                 if (!sp || cfg->n_disks == GAUDIT_XS_DISKS_MAX)
@@ -214,7 +225,8 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
 int gaudit_xs_format(const gaudit_xs_config *cfg, char *buf, size_t size)
 {
     if (cfg->n_disks == 0 || cfg->n_disks > GAUDIT_XS_DISKS_MAX ||
-        cfg->n_folders > GAUDIT_XS_FOLDERS_MAX || cfg->keep > GAUDIT_XS_KEEP_MAX ||
+        cfg->n_includes > GAUDIT_XS_FOLDERS_MAX || cfg->n_excludes > GAUDIT_XS_FOLDERS_MAX ||
+        cfg->keep > GAUDIT_XS_KEEP_MAX ||
         !gaudit_xs_recipient_ok(cfg->recipient) || !gaudit_xs_path_ok(cfg->repo) ||
         !gaudit_xs_secret_ok(cfg->secret))
         return -1;
@@ -226,13 +238,17 @@ int gaudit_xs_format(const gaudit_xs_config *cfg, char *buf, size_t size)
     if (w < 0 || (size_t)w >= size)
         return -1;
     at = (size_t)w;
-    for (size_t i = 0; i < cfg->n_folders; i++) {
-        if (!gaudit_xs_path_ok(cfg->folders[i]))
-            return -1;
-        w = snprintf(buf + at, size - at, "folder %s\n", cfg->folders[i]);
-        if (w < 0 || (size_t)w >= size - at)
-            return -1;
-        at += (size_t)w;
+    for (int list = 0; list < 2; list++) {
+        size_t n = list ? cfg->n_excludes : cfg->n_includes;
+        for (size_t i = 0; i < n; i++) {
+            const char *path = list ? cfg->excludes[i] : cfg->includes[i];
+            if (!gaudit_xs_path_ok(path))
+                return -1;
+            w = snprintf(buf + at, size - at, "%s %s\n", list ? "exclude" : "include", path);
+            if (w < 0 || (size_t)w >= size - at)
+                return -1;
+            at += (size_t)w;
+        }
     }
     for (size_t i = 0; i < cfg->n_disks; i++) {
         if (!gaudit_xs_uuid_ok(cfg->disks[i].uuid) || !gaudit_xs_name_ok(cfg->disks[i].name))

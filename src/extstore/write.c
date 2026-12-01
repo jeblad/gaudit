@@ -439,6 +439,39 @@ static int make_room(Job *job, int topfd, const char *keep)
     return 0;
 }
 
+/* Room for one more part, checked before each: the disk may hold other
+ * files, and a copy may grow beyond what was foreseen. While there is
+ * not room, the oldest finished copy other than the one written goes;
+ * never the last of them. When none is left to remove, the part is tried
+ * all the same: the last part is often smaller. */
+#define PART_ROOM (GAUDIT_XS_PART_BYTES + ((guint64)64 << 20))
+
+static int room_for_part(Job *job, const char *top, const char *writing)
+{
+    while (free_bytes(job->mount) < PART_ROOM) {
+        int topfd = open(top, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        if (topfd < 0)
+            return -1;
+        g_autoptr(GArray) copies = list_copies(topfd);
+        guint n = 0, oldest = 0;
+        for (guint i = 0; i < copies->len; i++) {
+            const Copy *c = &g_array_index(copies, Copy, i);
+            if (c->complete && strcmp(c->name, writing) != 0 && n++ == 0)
+                oldest = i;
+        }
+        if (n <= 1) {
+            close(topfd);
+            return 0;
+        }
+        int rc = remove_copy(topfd, g_array_index(copies, Copy, oldest).name);
+        close(topfd);
+        if (rc != 0)
+            return 0;
+        job->result.removed++;
+    }
+    return 0;
+}
+
 int gaudit_xs_unfinished(const char *mount, char **archive, gint64 *made)
 {
     g_autofree char *top = g_build_filename(mount, COPY_DIR, NULL);
@@ -569,10 +602,16 @@ static int newest_archive(Job *job, char **archive, gint64 *made)
 static void selection_of(const gaudit_xs_config *cfg, char out[65])
 {
     GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
-    if (cfg->n_folders == 0)
+    if (cfg->n_includes == 0)
         g_checksum_update(sum, (const guchar *)"all\n", 4);
-    for (size_t i = 0; i < cfg->n_folders; i++) {
-        g_checksum_update(sum, (const guchar *)cfg->folders[i], (gssize)strlen(cfg->folders[i]));
+    for (size_t i = 0; i < cfg->n_includes; i++) {
+        g_checksum_update(sum, (const guchar *)"include ", 8);
+        g_checksum_update(sum, (const guchar *)cfg->includes[i], (gssize)strlen(cfg->includes[i]));
+        g_checksum_update(sum, (const guchar *)"\n", 1);
+    }
+    for (size_t i = 0; i < cfg->n_excludes; i++) {
+        g_checksum_update(sum, (const guchar *)"exclude ", 8);
+        g_checksum_update(sum, (const guchar *)cfg->excludes[i], (gssize)strlen(cfg->excludes[i]));
         g_checksum_update(sum, (const guchar *)"\n", 1);
     }
     g_strlcpy(out, g_checksum_get_string(sum), 65);
@@ -704,10 +743,14 @@ static void write_copy(Job *job)
     GPtrArray *exp = g_ptr_array_new_with_free_func(g_free);
     g_ptr_array_add(exp, g_strdup(BORG));
     g_ptr_array_add(exp, g_strdup("export-tar"));
+    /* Archives keep paths without the leading '/': pp: matches a path
+     * and everything below it. */
+    for (size_t i = 0; i < job->cfg.n_excludes; i++)
+        g_ptr_array_add(exp, g_strdup_printf("--exclude=pp:%s", job->cfg.excludes[i] + 1));
     g_ptr_array_add(exp, g_strdup_printf("%s::%s", job->cfg.repo, job->result.archive));
     g_ptr_array_add(exp, g_strdup("-"));
-    for (size_t i = 0; i < job->cfg.n_folders; i++)
-        g_ptr_array_add(exp, g_strdup(job->cfg.folders[i] + 1));   /* archives keep paths without '/' */
+    for (size_t i = 0; i < job->cfg.n_includes; i++)
+        g_ptr_array_add(exp, g_strdup(job->cfg.includes[i] + 1));
     g_ptr_array_add(exp, NULL);
     char *zstd[] = { ZSTD, "-q", "-3", "-T1", "-c", NULL };
 
@@ -755,6 +798,7 @@ static void write_copy(Job *job)
         job->result.bytes += g_array_index(done, Part, i).enc;
 
     while (!broken && !eof) {
+        room_for_part(job, top, job->result.archive);
         Part p = { 0 };
         part_name(done->len, p.name, sizeof p.name);
         g_autofree char *tmp = g_strconcat(p.name, ".partial", NULL);
@@ -829,6 +873,12 @@ static void write_copy(Job *job)
 
     if (mismatch) {
         fail(job, g_strdup(_("The unfinished copy does not match the backup any longer. Write a new copy instead.")));
+        close(dirfd_);
+        return;
+    }
+    if (broken && free_bytes(job->mount) < ((guint64)64 << 20) && !disk_readonly(job->mount)) {
+        fail(job, g_strdup(_("The disk is full, and no older copy is left to remove but the last. "
+                             "Make room on the disk, then put it in again and continue the copy.")));
         close(dirfd_);
         return;
     }

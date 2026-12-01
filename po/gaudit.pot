@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:52+0100\n"
+"POT-Creation-Date: 2026-12-01 05:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2344,11 +2344,11 @@ msgid ""
 "disk. Choose fewer folders, or a larger disk."
 msgstr ""
 
-#: src/extstore/write.c:472
+#: src/extstore/write.c:505
 msgid "Copies of your backup"
 msgstr ""
 
-#: src/extstore/write.c:474
+#: src/extstore/write.c:507
 msgid ""
 "This disk holds encrypted copies of your backup, written by gAudit. Each "
 "copy is a folder in gaudit-extstore/, named after the Borg archive it was "
@@ -2357,108 +2357,114 @@ msgid ""
 "finished."
 msgstr ""
 
-#: src/extstore/write.c:478
+#: src/extstore/write.c:511
 msgid "What you need"
 msgstr ""
 
-#: src/extstore/write.c:479
+#: src/extstore/write.c:512
 msgid ""
 "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it "
 "you cannot read the copies. The key must be kept in a safe place. Write it "
 "down, or store it so you can reach it when it is needed."
 msgstr ""
 
-#: src/extstore/write.c:483
+#: src/extstore/write.c:516
 msgid ""
 "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age "
 "zstd"
 msgstr ""
 
-#: src/extstore/write.c:485
+#: src/extstore/write.c:518
 msgid ""
 "You do not need the passphrase of the backup program (Borg): the copies on "
 "this disk are opened with the age key alone."
 msgstr ""
 
-#: src/extstore/write.c:487
+#: src/extstore/write.c:520
 msgid "Unpack a copy"
 msgstr ""
 
-#: src/extstore/write.c:488
+#: src/extstore/write.c:521
 msgid ""
 "Put the private key in a file (key.txt below), go into the copy's folder, "
 "and run this. Each part is encrypted on its own, so each is decrypted in "
 "turn and the results joined:"
 msgstr ""
 
-#: src/extstore/write.c:494
+#: src/extstore/write.c:527
 msgid ""
 "To see what a copy holds without unpacking it, end the line with tar -t "
 "instead. Delete key.txt afterwards."
 msgstr ""
 
-#: src/extstore/write.c:496
+#: src/extstore/write.c:529
 msgid "Check a copy"
 msgstr ""
 
-#: src/extstore/write.c:497
+#: src/extstore/write.c:530
 msgid ""
 "The manifest names each part with its size and checksum before and after "
 "encryption. This checks the parts on the disk, without the key:"
 msgstr ""
 
-#: src/extstore/write.c:500
+#: src/extstore/write.c:533
 msgid ""
 "The line “made” in the manifest is when the backup was made, in seconds "
 "since 1970; date -d @<number> shows it as a date."
 msgstr ""
 
-#: src/extstore/write.c:540
+#: src/extstore/write.c:573
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
 msgstr ""
 
-#: src/extstore/write.c:560
+#: src/extstore/write.c:593
 msgid "The backup repository has no archive to copy."
 msgstr ""
 
-#: src/extstore/write.c:606
+#: src/extstore/write.c:645
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr ""
 
-#: src/extstore/write.c:610
+#: src/extstore/write.c:649
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr ""
 
-#: src/extstore/write.c:620 src/extstore/write.c:625 src/extstore/write.c:690
+#: src/extstore/write.c:659 src/extstore/write.c:664 src/extstore/write.c:729
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr ""
 
-#: src/extstore/write.c:644
+#: src/extstore/write.c:683
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
 msgstr ""
 
-#: src/extstore/write.c:831
+#: src/extstore/write.c:875
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
 msgstr ""
 
-#: src/extstore/write.c:839 src/extstore/write.c:867
+#: src/extstore/write.c:880
+msgid ""
+"The disk is full, and no older copy is left to remove but the last. Make "
+"room on the disk, then put it in again and continue the copy."
+msgstr ""
+
+#: src/extstore/write.c:889 src/extstore/write.c:917
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr ""
 
-#: src/extstore/write.c:845
+#: src/extstore/write.c:895
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr ""
 
-#: src/extstore/write.c:850
+#: src/extstore/write.c:900
 msgid "The copy could not be compressed (zstd failed)."
 msgstr ""
 

@@ -16,7 +16,8 @@
  *   repo /absolute/path    the Borg repository the copy is exported from
  *   secret TOKEN           its passphrase in the keyring: secret-tool lookup
  *                          gaudit-borg TOKEN (32 hex digits), never the passphrase
- *   folder /absolute/path  zero or more: only these, else the whole archive
+ *   include /absolute/path zero or more: only these, else the whole archive
+ *   exclude /absolute/path zero or more: left out of what is copied
  *   disk UUID NAME         one or more, in the order of the rotation
  *
  * Nothing else is accepted: not a comment, not a blank line, not a key
@@ -30,7 +31,7 @@
 #include <time.h>
 
 #define GAUDIT_XS_DISKS_MAX 8
-#define GAUDIT_XS_FOLDERS_MAX 16
+#define GAUDIT_XS_FOLDERS_MAX 16    /* each of include and exclude */
 #define GAUDIT_XS_UUID_MAX 36       /* a filesystem UUID, as udev gives it */
 #define GAUDIT_XS_NAME_MAX 11       /* a FAT or exFAT label */
 #define GAUDIT_XS_PATH_MAX 1024
@@ -54,8 +55,10 @@ typedef struct {
     char recipient[GAUDIT_XS_RECIPIENT_LEN + 1];
     char repo[GAUDIT_XS_PATH_MAX];
     char secret[GAUDIT_XS_SECRET_LEN + 1];
-    size_t n_folders;
-    char folders[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
+    size_t n_includes;
+    char includes[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
+    size_t n_excludes;
+    char excludes[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
     size_t n_disks;
     gaudit_xs_disk disks[GAUDIT_XS_DISKS_MAX];
 } gaudit_xs_config;

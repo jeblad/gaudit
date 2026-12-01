@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:28+0100\n"
+"POT-Creation-Date: 2026-12-01 08:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -941,7 +941,7 @@ msgstr ""
 msgid "Keep Going"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:374
+#: src/gui/gaudit-run-page.c:374 src/disks/main.c:760
 msgid "Stop"
 msgstr ""
 
@@ -2147,232 +2147,275 @@ msgstr ""
 msgid "Packages Without a Source"
 msgstr ""
 
-#: src/disks/main.c:230
+#: src/disks/main.c:231
 msgid "%-d %b at %H:%M"
 msgstr ""
 
-#: src/disks/main.c:236 src/disks/main.c:396 src/disks/main.c:665
+#: src/disks/main.c:237 src/disks/main.c:397 src/disks/main.c:816
 #, c-format
 msgid "%s is in"
 msgstr ""
 
-#: src/disks/main.c:243
+#: src/disks/main.c:244
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/disks/main.c:244
+#: src/disks/main.c:245
 msgid "Today’s copy belongs on it. Write it now?"
-msgstr ""
-
-#: src/disks/main.c:247
-#, c-format
-msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
 #: src/disks/main.c:248
 #, c-format
+msgid "This week’s copy belongs on %s. Write it to this one all the same?"
+msgstr ""
+
+#: src/disks/main.c:249
+#, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/disks/main.c:259
+#: src/disks/main.c:260
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr ""
 
-#: src/disks/main.c:262
+#: src/disks/main.c:263
 #, c-format
 msgid "Write the copy to %s?"
 msgstr ""
 
-#: src/disks/main.c:272
+#: src/disks/main.c:273
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr ""
 
-#: src/disks/main.c:273
+#: src/disks/main.c:274
 msgid "A copy was not finished."
 msgstr ""
 
-#: src/disks/main.c:277
+#: src/disks/main.c:278
 msgid "This week’s copy belongs here."
 msgstr ""
 
-#: src/disks/main.c:277
+#: src/disks/main.c:278
 msgid "Today’s copy belongs here."
 msgstr ""
 
-#: src/disks/main.c:279
+#: src/disks/main.c:280
 #, c-format
 msgid "This week belongs to %s."
 msgstr ""
 
-#: src/disks/main.c:279
+#: src/disks/main.c:280
 #, c-format
 msgid "Today belongs to %s."
 msgstr ""
 
-#: src/disks/main.c:345
+#: src/disks/main.c:346
 msgid "Scan it for viruses, then write the copy?"
 msgstr ""
 
-#: src/disks/main.c:350 src/disks/main.c:400 src/disks/main.c:562
+#: src/disks/main.c:351 src/disks/main.c:401 src/disks/main.c:575
+#: src/disks/main.c:715 src/disks/main.c:761
 msgid "Eject"
 msgstr ""
 
-#: src/disks/main.c:352
+#: src/disks/main.c:353
 msgid "Scan and Write"
 msgstr ""
 
-#: src/disks/main.c:354
+#: src/disks/main.c:355
 msgid "Write a New Copy"
 msgstr ""
 
-#: src/disks/main.c:355
+#: src/disks/main.c:356
 msgid "Continue"
 msgstr ""
 
-#: src/disks/main.c:357
+#: src/disks/main.c:358
 msgid "Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:394 src/disks/main.c:664
+#: src/disks/main.c:395 src/disks/main.c:815
 msgid "A disk"
 msgstr ""
 
-#: src/disks/main.c:398
+#: src/disks/main.c:399
 msgid "Scan it for viruses?"
 msgstr ""
 
-#: src/disks/main.c:401
+#: src/disks/main.c:402
 msgid "Scan"
-msgstr ""
-
-#: src/disks/main.c:450
-#, c-format
-msgid "%s can be taken out"
 msgstr ""
 
 #: src/disks/main.c:451
 #, c-format
+msgid "%s can be taken out"
+msgstr ""
+
+#: src/disks/main.c:452
+#, c-format
 msgid "%s could not be ejected"
 msgstr ""
 
-#: src/disks/main.c:478
+#: src/disks/main.c:491 src/disks/main.c:669
 msgid "The disk"
 msgstr ""
 
-#: src/disks/main.c:491
+#: src/disks/main.c:504
 msgid "The disk could not be ejected"
 msgstr ""
 
-#: src/disks/main.c:536
+#: src/disks/main.c:549
 #, c-format
 msgid "%-d %b"
 msgstr ""
 
-#: src/disks/main.c:538
+#: src/disks/main.c:551
 #, c-format
 msgid "From %s"
 msgstr ""
 
-#: src/disks/main.c:543
+#: src/disks/main.c:556
 #, c-format
 msgid "%s has the newest copy already"
 msgstr ""
 
-#: src/disks/main.c:544
+#: src/disks/main.c:557
 msgid "nothing written"
 msgstr ""
 
-#: src/disks/main.c:546
+#: src/disks/main.c:559
 #, c-format
 msgid "The copy is written to %s"
 msgstr ""
 
-#: src/disks/main.c:548
+#: src/disks/main.c:561
 #, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/disks/main.c:554
+#: src/disks/main.c:567
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/disks/main.c:591
+#: src/disks/main.c:604
 msgid "The copy was not written"
 msgstr ""
 
-#: src/disks/main.c:592
+#: src/disks/main.c:605 src/disks/main.c:746
 msgid "The disk is not mounted."
 msgstr ""
 
-#: src/disks/main.c:598
+#: src/disks/main.c:611
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
 
-#: src/disks/main.c:600
+#: src/disks/main.c:613
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/disks/main.c:628
+#: src/disks/main.c:693 src/disks/main.c:699
+#, c-format
+msgid "ClamAV found a harmful file on %s"
+msgstr ""
+
+#: src/disks/main.c:695
+#, c-format
+msgid "%s in %s · Nothing more is done with the disk."
+msgstr ""
+
+#: src/disks/main.c:700
+msgid "Found before this scan went on · Nothing more is done with the disk."
+msgstr ""
+
+#: src/disks/main.c:703
+#, c-format
+msgid "%s was scanned"
+msgstr ""
+
+#: src/disks/main.c:704
+msgid "Nothing was found."
+msgstr ""
+
+#: src/disks/main.c:706
+#, c-format
+msgid "The scan of %s was stopped"
+msgstr ""
+
+#: src/disks/main.c:707
+msgid "It goes on from there the next time the disk is put in."
+msgstr ""
+
+#: src/disks/main.c:709
+#, c-format
+msgid "The scan of %s failed"
+msgstr ""
+
+#: src/disks/main.c:745
 msgid "The disk was not scanned"
 msgstr ""
 
-#: src/disks/main.c:629
-msgid "This version of the program cannot scan it yet."
+#: src/disks/main.c:757
+#, c-format
+msgid "Scanning %s"
 msgstr ""
 
-#: src/disks/main.c:667 src/disks/main.c:713
+#: src/disks/main.c:759
+msgid "You can use the disk meanwhile. Ejecting it stops the scan."
+msgstr ""
+
+#: src/disks/main.c:818 src/disks/main.c:864
 #, c-format
 msgid "Mounted at %s."
 msgstr ""
 
-#: src/disks/main.c:669
+#: src/disks/main.c:820
 msgid ""
 "A disk that has been elsewhere may have more on it than you put there. The "
 "scan runs at the lowest priority, so you can use the disk meanwhile, and "
 "stops when you eject it."
 msgstr ""
 
-#: src/disks/main.c:677 src/disks/main.c:725
+#: src/disks/main.c:828 src/disks/main.c:876
 msgid "_Eject"
 msgstr ""
 
-#: src/disks/main.c:680
+#: src/disks/main.c:831
 msgid "_Scan"
 msgstr ""
 
-#: src/disks/main.c:714
+#: src/disks/main.c:865
 msgid "It is not mounted now."
 msgstr ""
 
-#: src/disks/main.c:731
+#: src/disks/main.c:882
 msgid "Write a _New Copy"
 msgstr ""
 
-#: src/disks/main.c:736
+#: src/disks/main.c:887
 msgid "_Continue"
 msgstr ""
 
-#: src/disks/main.c:736
+#: src/disks/main.c:887
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:770
+#: src/disks/main.c:921
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/disks/main.c:772
+#: src/disks/main.c:923
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 
-#: src/disks/main.c:798 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:949 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr ""
 
@@ -2511,6 +2554,30 @@ msgstr ""
 
 #: src/disks/write.c:900
 msgid "The copy could not be compressed (zstd failed)."
+msgstr ""
+
+#: src/disks/scan-run.c:173
+msgid "ClamAV is not installed."
+msgstr ""
+
+#: src/disks/scan-run.c:183
+msgid "The disk could not be read."
+msgstr ""
+
+#: src/disks/scan-run.c:211
+msgid "The list of files could not be made."
+msgstr ""
+
+#: src/disks/scan-run.c:236
+msgid "The scan could not be started."
+msgstr ""
+
+#: src/disks/scan-run.c:317
+msgid "The scanner could not be started."
+msgstr ""
+
+#: src/disks/scan-run.c:318
+msgid "The scan stopped before it was done."
 msgstr ""
 
 #. Translators: Application name. Do not translate.

@@ -37,6 +37,7 @@
 #include "av-disks.h"
 #include "extstore.h"
 #include "scan.h"
+#include "scan-run.h"
 #include "gaudit-environ.h"
 #include "write.h"
 
@@ -459,10 +460,22 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
     g_free(e);
 }
 
+static void eject_uuid(GApplication *app, const char *uuid);
+/* While the disk is scanned: the scan stopped, and the disk ejected once
+ * it has, so it is not busy. TRUE when that is so. */
+static gboolean eject_after_scan(const char *uuid);
+
 static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
     if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    eject_uuid(app, uuid);
+}
+
+static void eject_uuid(GApplication *app, const char *uuid)
+{
+    if (eject_after_scan(uuid))
         return;
     /* Any disk, by its UUID: one registered for copies by its name there,
      * any other by its own label. */
@@ -618,32 +631,170 @@ static void on_resume(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer 
     start_write(app, g_variant_get_string(param, NULL), GAUDIT_XS_WRITE_RESUME);
 }
 
-/* The scan itself is the next step: for now it says so, and a disk due
- * a copy too gets its copy. */
-static void scan_not_yet(GApplication *app, const char *uuid)
+/* --- Scanning a disk ---------------------------------------------------------
+ *
+ * One scan at a time per disk. A disk due a copy too gets it only once the
+ * scan is done and found nothing; once something is found, nothing more is
+ * done with the disk (John, 2026-12-01). */
+
+static void eject_uuid(GApplication *app, const char *uuid);
+
+typedef struct {
+    GApplication *app;
+    char *uuid;
+    char *name;
+    gboolean write_after;
+    gboolean eject_after;
+    GauditDisksScan *scan;
+} Scanning;
+
+static GHashTable *scanning;   /* uuid -> Scanning */
+
+/* A disk's name for what is said: its name for copies, else its label. */
+static char *disk_name(const char *uuid, char *mount, size_t size)
+{
+    g_auto(Insert) in = { 0 };
+    if (insert_load(uuid, &in) == 0) {
+        if (in.mounted)
+            g_strlcpy(mount, in.mount, size);
+        else
+            mount[0] = '\0';
+        return g_strdup(in.cfg.disks[in.index].name);
+    }
+    GauditDisk disks[16];
+    guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
+    for (guint k = 0; k < n; k++)
+        if (strcmp(disks[k].uuid, uuid) == 0) {
+            g_strlcpy(mount, disks[k].mount, size);
+            return g_strdup(disks[k].label[0] ? disks[k].label : _("The disk"));
+        }
+    mount[0] = '\0';
+    return NULL;
+}
+
+static void scanning_free(Scanning *w)
+{
+    g_free(w->uuid);
+    g_free(w->name);
+    g_free(w);
+}
+
+static void scan_finished(const GauditDisksScanResult *r, gpointer data)
+{
+    Scanning *w = data;
+    g_autofree char *sid = scan_notification_id(w->uuid);
+    g_autofree char *title = NULL;
+    g_autofree char *body = NULL;
+    gboolean eject_button = FALSE;
+    if (r->halted && r->finding != NULL) {
+        /* "<signature>\t<path>" */
+        g_auto(GStrv) parts = g_strsplit(r->finding, "\t", 2);
+        /* TRANSLATORS: %s is the disk's name. */
+        title = g_strdup_printf(_("ClamAV found a harmful file on %s"), w->name);
+        /* TRANSLATORS: the first %s is the signature's name, the second where the file is on the disk. */
+        body = g_strdup_printf(_("%s in %s · Nothing more is done with the disk."), parts[0],
+                               parts[1] != NULL ? parts[1] : "");
+        eject_button = TRUE;
+    } else if (r->complete && r->found > 0) {
+        title = g_strdup_printf(_("ClamAV found a harmful file on %s"), w->name);
+        body = g_strdup(_("Found before this scan went on · Nothing more is done with the disk."));
+        eject_button = TRUE;
+    } else if (r->complete) {
+        title = g_strdup_printf(_("%s was scanned"), w->name);
+        body = g_strdup(_("Nothing was found."));
+    } else if (r->stopped) {
+        title = g_strdup_printf(_("The scan of %s was stopped"), w->name);
+        body = g_strdup(_("It goes on from there the next time the disk is put in."));
+    } else {
+        title = g_strdup_printf(_("The scan of %s failed"), w->name);
+        body = g_strdup(r->message != NULL ? r->message : "");
+    }
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, body);
+    if (eject_button)
+        g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", w->uuid);
+    g_application_send_notification(w->app, sid, n);
+    gboolean clean = r->complete && r->found == 0;
+    GApplication *app = w->app;
+    g_autofree char *uuid = g_strdup(w->uuid);
+    gboolean write_after = w->write_after && clean;
+    gboolean eject_after = w->eject_after;
+    g_hash_table_remove(scanning, w->uuid);
+    g_application_release(app);
+    if (write_after)
+        start_write(app, uuid, GAUDIT_XS_WRITE_NEW);
+    if (eject_after)
+        eject_uuid(app, uuid);
+}
+
+static void start_scan(GApplication *app, const char *uuid, gboolean write_after)
 {
     g_autofree char *sid = scan_notification_id(uuid);
+    g_autofree char *id = notification_id(uuid);
     g_application_withdraw_notification(app, sid);
+    g_application_withdraw_notification(app, id);
     close_window(app, uuid);
-    g_autoptr(GNotification) n = g_notification_new(_("The disk was not scanned"));
-    g_notification_set_body(n, _("This version of the program cannot scan it yet."));
+    if (scanning == NULL)
+        scanning = g_hash_table_new_full(g_str_hash, g_str_equal, NULL, (GDestroyNotify)scanning_free);
+    if (g_hash_table_contains(scanning, uuid))
+        return;
+    char mount[PATH_MAX];
+    g_autofree char *name = disk_name(uuid, mount, sizeof mount);
+    const char *home = home_dir();
+    if (name == NULL || mount[0] == '\0' || home == NULL) {
+        g_autoptr(GNotification) n = g_notification_new(_("The disk was not scanned"));
+        g_notification_set_body(n, _("The disk is not mounted."));
+        g_application_send_notification(app, sid, n);
+        return;
+    }
+    Scanning *w = g_new0(Scanning, 1);
+    w->app = app;
+    w->uuid = g_strdup(uuid);
+    w->name = g_strdup(name);
+    w->write_after = write_after;
+    g_hash_table_insert(scanning, w->uuid, w);
+    /* TRANSLATORS: %s is the disk's name. */
+    g_autofree char *title = g_strdup_printf(_("Scanning %s"), name);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, _("You can use the disk meanwhile. Ejecting it stops the scan."));
+    g_notification_add_button_with_target(n, _("Stop"), "app.stop-scan", "s", uuid);
+    g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
     g_application_send_notification(app, sid, n);
+    g_application_hold(app);
+    w->scan = gaudit_disks_scan_start(home, uuid, mount, scan_finished, w);
 }
 
 static void on_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
     if (gaudit_xs_uuid_ok(uuid))
-        scan_not_yet(app, uuid);
+        start_scan(app, uuid, FALSE);
 }
 
 static void on_scan_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
-    if (!gaudit_xs_uuid_ok(uuid))
-        return;
-    scan_not_yet(app, uuid);
-    start_write(app, uuid, GAUDIT_XS_WRITE_NEW);
+    if (gaudit_xs_uuid_ok(uuid))
+        start_scan(app, uuid, TRUE);
+}
+
+static gboolean eject_after_scan(const char *uuid)
+{
+    Scanning *w = scanning != NULL ? g_hash_table_lookup(scanning, uuid) : NULL;
+    if (w == NULL || w->eject_after)
+        return FALSE;
+    w->eject_after = TRUE;
+    if (w->scan != NULL)
+        gaudit_disks_scan_stop(w->scan);
+    return TRUE;
+}
+
+static void on_stop_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, G_GNUC_UNUSED gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    Scanning *w = scanning != NULL ? g_hash_table_lookup(scanning, uuid) : NULL;
+    if (w != NULL && w->scan != NULL)
+        gaudit_disks_scan_stop(w->scan);
 }
 
 /* The window for a disk asked about a scan only. */
@@ -808,6 +959,7 @@ int main(int argc, char *argv[])
         { "scan", on_scan, "s", NULL, NULL, { 0 } },
         { "scan-write", on_scan_write, "s", NULL, NULL, { 0 } },
         { "show-scan", on_show_scan, "s", NULL, NULL, { 0 } },
+        { "stop-scan", on_stop_scan, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);

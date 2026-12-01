@@ -21,6 +21,7 @@ src/gui/gaudit-sourceless-page.c
 src/disks/main.c
 src/disks/write.c
 src/disks/scan.c
+src/disks/scan-run.c
 data/gaudit.desktop.in
 data/gaudit-disks.desktop.in
 data/gaudit.policy.in

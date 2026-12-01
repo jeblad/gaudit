@@ -68,3 +68,24 @@ typedef struct {
 unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *out, unsigned max);
 int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len);
 int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out);
+
+/* --- The exceptions: disks never asked about (John, 2026-12-01) -------------
+ *
+ * ~/.config/gaudit/disk-scan-exceptions, a filesystem UUID a line ('#' a
+ * comment), read by gaudit-disks; edited on Antivirus' page only, never from
+ * the notification. */
+#define GAUDIT_AV_EXCEPT_MAX 32
+
+int gaudit_av_uuid_ok(const char *s);
+/* The UUIDs listed, at most max; their number. */
+unsigned gaudit_av_exceptions(const char *home, char uuids[][40], unsigned max);
+/* Adds (add) or takes out one; the file written beside and renamed, never
+ * through a link. 0 changed, 1 nothing to change, -1 failed. */
+int gaudit_av_except(const char *home, const char *uuid, int add);
+/* The name the scan notes keep for a disk, into out; 0, or -1 none. */
+int gaudit_av_disk_name(const char *home, const char *uuid, char *out, size_t len);
+
+/* (av-except (uuid "...") (name "..."|"")): a disk on the list, with the
+ * name its scan notes keep, "" when none. */
+int gaudit_av_format_except(const char *uuid, const char *name, char *buf, size_t len);
+int gaudit_av_parse_except(const char *line, char uuid[40], char name[128]);

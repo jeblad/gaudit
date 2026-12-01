@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:43+0100\n"
+"POT-Creation-Date: 2026-12-01 12:28+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:65
+#: src/plugins/antivirus/gaudit-antivirus.c:66
 msgid ""
 "enable --now switches freshclam's service on now, and at every start. It "
 "looks for new signatures every hour."
@@ -23,11 +23,11 @@ msgstr ""
 "enable --now slår freshclams tjeneste på nå, og ved hver start. Den ser "
 "etter nye signaturer hver time."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:68
+#: src/plugins/antivirus/gaudit-antivirus.c:69
 msgid "enable --now switches ClamAV's service on now, and at every start."
 msgstr "enable --now slår ClamAVs tjeneste på nå, og ved hver start."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:70
+#: src/plugins/antivirus/gaudit-antivirus.c:71
 msgid ""
 "clamav-daemon: ClamAV's service. Its package switches it on by itself, now "
 "and at every start."
@@ -35,18 +35,18 @@ msgstr ""
 "clamav-daemon: ClamAVs tjeneste. Pakken slår den på av seg selv, nå og ved "
 "hver start."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:72
-#: src/plugins/antivirus/gaudit-antivirus.c:77
+#: src/plugins/antivirus/gaudit-antivirus.c:73
+#: src/plugins/antivirus/gaudit-antivirus.c:78
 msgid "install installs it from your software sources, with what it needs."
 msgstr ""
 "install installerer det fra programvarekildene dine, med det det trenger."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:73
-#: src/plugins/antivirus/gaudit-antivirus.c:78
+#: src/plugins/antivirus/gaudit-antivirus.c:74
+#: src/plugins/antivirus/gaudit-antivirus.c:79
 msgid "-y answers yes on your behalf, so it does not stop to ask."
 msgstr "-y svarer ja på dine vegne, så den ikke stopper for å spørre."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:75
+#: src/plugins/antivirus/gaudit-antivirus.c:76
 msgid ""
 "ClamTk: a program to scan files and folders, and to set up scheduled scans, "
 "without commands."
@@ -55,7 +55,7 @@ msgstr ""
 "planlagte skanninger, uten kommandoer."
 
 #
-#: src/plugins/antivirus/gaudit-antivirus.c:80
+#: src/plugins/antivirus/gaudit-antivirus.c:81
 msgid ""
 "sudo runs it with administrator rights. From this page, the switch in the "
 "header bar asks for the password."
@@ -63,11 +63,11 @@ msgstr ""
 "sudo kjører det med administratorrettigheter. Fra denne siden ber bryteren i "
 "tittellinjen om passordet."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:89
+#: src/plugins/antivirus/gaudit-antivirus.c:90
 msgid "ClamAV has no virus signatures, so it cannot find anything."
 msgstr "ClamAV har ingen virussignaturer, så den kan ikke finne noe."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:91
+#: src/plugins/antivirus/gaudit-antivirus.c:92
 msgid ""
 "Nothing keeps ClamAV's virus signatures up to date, so it does not know of "
 "new threats."
@@ -75,7 +75,7 @@ msgstr ""
 "Ingenting holder ClamAVs virussignaturer oppdatert, så den vet ikke om nye "
 "trusler."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:93
+#: src/plugins/antivirus/gaudit-antivirus.c:94
 msgid ""
 "ClamAV's virus signatures have not changed for more than a week, though new "
 "ones come several times a day."
@@ -83,12 +83,12 @@ msgstr ""
 "ClamAVs virussignaturer har ikke endret seg på mer enn en uke, selv om nye "
 "kommer flere ganger om dagen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:98
-#: src/plugins/antivirus/gaudit-antivirus.c:104
+#: src/plugins/antivirus/gaudit-antivirus.c:99
+#: src/plugins/antivirus/gaudit-antivirus.c:105
 msgid "Keep the Signatures Up to Date"
 msgstr "Hold signaturene oppdatert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:99
+#: src/plugins/antivirus/gaudit-antivirus.c:100
 msgid ""
 "freshclam fetches new signatures. Switched on, its service does it by "
 "itself. Afterwards, the program looks again."
@@ -96,11 +96,11 @@ msgstr ""
 "freshclam henter nye signaturer. Er tjenesten slått på, gjør den det av seg "
 "selv. Etterpå ser programmet igjen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:101
+#: src/plugins/antivirus/gaudit-antivirus.c:102
 msgid "The first fetch can take some minutes; then the signatures are there."
 msgstr "Den første hentingen kan ta noen minutter; så er signaturene der."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:105
+#: src/plugins/antivirus/gaudit-antivirus.c:106
 msgid ""
 "freshclam is set up, but the signatures do not change. Its status says why, "
 "often that it cannot reach the network or has been refused for asking too "
@@ -109,16 +109,16 @@ msgstr ""
 "freshclam er satt opp, men signaturene endrer seg ikke. Statusen dens sier "
 "hvorfor, ofte at den ikke når nettet eller er avvist fordi den spør for ofte."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:108
+#: src/plugins/antivirus/gaudit-antivirus.c:109
 msgid "This only shows its status; it changes nothing."
 msgstr "Dette viser bare statusen; det endrer ingenting."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:113
+#: src/plugins/antivirus/gaudit-antivirus.c:114
 #: src/plugins/antivirus/rules/report.scm:328
 msgid "A Program to Scan With"
 msgstr "Et program å skanne med"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:114
+#: src/plugins/antivirus/gaudit-antivirus.c:115
 msgid ""
 "No program for scanning files and folders is installed, so they can only be "
 "scanned with commands."
@@ -126,7 +126,7 @@ msgstr ""
 "Ingen program for å skanne filer og mapper er installert, så de kan bare "
 "skannes med kommandoer."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:116
+#: src/plugins/antivirus/gaudit-antivirus.c:117
 msgid ""
 "ClamTk scans files and folders, and sets up scheduled scans, without "
 "commands. ClamUI, a Flatpak, does the same. The program goes on only "
@@ -136,33 +136,33 @@ msgstr ""
 "kommandoer. ClamUI, en Flatpak, gjør det samme. Programmet fortsetter bare å "
 "sjekke."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:118
+#: src/plugins/antivirus/gaudit-antivirus.c:119
 msgid "This is a recommendation: ClamAV works as well without it."
 msgstr "Dette er en anbefaling: ClamAV virker like godt uten."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:128
+#: src/plugins/antivirus/gaudit-antivirus.c:129
 msgid "A Scheduled Scan"
 msgstr "En planlagt skanning"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:129
+#: src/plugins/antivirus/gaudit-antivirus.c:130
 msgid "No scheduled scan was found, so files are scanned only when you ask."
 msgstr "Fant ingen planlagt skanning, så filer skannes bare når du ber om det."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:130
+#: src/plugins/antivirus/gaudit-antivirus.c:131
 msgid ""
 "In ClamTk, Scheduler sets up a scan of your home folder at a time each day."
 msgstr ""
 "I ClamTk setter Planlegger opp en skanning av hjemmemappen din på et "
 "tidspunkt hver dag."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:131
+#: src/plugins/antivirus/gaudit-antivirus.c:132
 msgid ""
 "In ClamUI, its scheduled scans set up a scan at a time each day or week."
 msgstr ""
 "I ClamUI setter de planlagte skanningene opp en skanning på et tidspunkt "
 "hver dag eller uke."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:132
+#: src/plugins/antivirus/gaudit-antivirus.c:133
 msgid ""
 "A program to scan with, such as ClamTk or ClamUI, sets up scheduled scans "
 "without commands."
@@ -170,7 +170,7 @@ msgstr ""
 "Et program å skanne med, som ClamTk eller ClamUI, setter opp planlagte "
 "skanninger uten kommandoer."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:135
+#: src/plugins/antivirus/gaudit-antivirus.c:136
 msgid ""
 "A schedule kept in your own crontab, as ClamTk keeps it, cannot be read from "
 "here, so one may be set up all the same."
@@ -178,22 +178,22 @@ msgstr ""
 "En plan som ligger i din egen crontab, slik ClamTk lagrer den, kan ikke "
 "leses herfra, så det kan likevel være satt opp en."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:137
+#: src/plugins/antivirus/gaudit-antivirus.c:138
 msgid "This is a recommendation: scanning when you ask is a choice too."
 msgstr "Dette er en anbefaling: å skanne når du ber om det, er også et valg."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:147
+#: src/plugins/antivirus/gaudit-antivirus.c:148
 msgid ""
 "ClamAV's service is not installed, so nothing of ClamAV runs all the time."
 msgstr ""
 "ClamAVs tjeneste er ikke installert, så ingenting av ClamAV kjører hele "
 "tiden."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:148
+#: src/plugins/antivirus/gaudit-antivirus.c:149
 msgid "ClamAV's service is installed, but does not start with the computer."
 msgstr "ClamAVs tjeneste er installert, men starter ikke med datamaskinen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:150
+#: src/plugins/antivirus/gaudit-antivirus.c:151
 msgid ""
 "ClamAV's service keeps the virus signatures in memory, so a scan does not "
 "have to load them first, and programs can ask it to scan: the program's own "
@@ -205,7 +205,7 @@ msgstr ""
 "med ClamAVs tjeneste, og skanning av filer når de åpnes. Den holder omtrent "
 "1 GB minne hele tiden. Etterpå ser programmet etter igjen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:153
+#: src/plugins/antivirus/gaudit-antivirus.c:154
 msgid ""
 "This is a recommendation: on a computer with little memory, scans with "
 "clamscan on a schedule are a choice too."
@@ -213,12 +213,12 @@ msgstr ""
 "Dette er en anbefaling: på en datamaskin med lite minne er skanninger med "
 "clamscan etter en plan også et valg."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:156
-#: src/plugins/antivirus/gaudit-antivirus.c:158
+#: src/plugins/antivirus/gaudit-antivirus.c:157
+#: src/plugins/antivirus/gaudit-antivirus.c:159
 msgid "Start ClamAV's Service"
 msgstr "Start ClamAVs tjeneste"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:258
+#: src/plugins/antivirus/gaudit-antivirus.c:259
 msgid ""
 "Removed: the program's timer and its service, the files listed above. The "
 "last scan's result stays until you remove it."
@@ -226,20 +226,20 @@ msgstr ""
 "Fjernes: programmets timer og tjenesten dens, filene over. Resultatet av "
 "siste skanning blir liggende til du fjerner det."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:260
+#: src/plugins/antivirus/gaudit-antivirus.c:261
 msgid "Nothing is written: there is no timer of the program's to remove."
 msgstr "Ingenting skrives: det finnes ingen timer fra programmet å fjerne."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:281
+#: src/plugins/antivirus/gaudit-antivirus.c:282
 msgid "The timer is in place. The first scan runs at the next time set."
 msgstr ""
 "Timeren er på plass. Den første skanningen kjører neste gang som er satt."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:283
+#: src/plugins/antivirus/gaudit-antivirus.c:284
 msgid "The timer is removed."
 msgstr "Timeren er fjernet."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:285
+#: src/plugins/antivirus/gaudit-antivirus.c:286
 msgid ""
 "A file of the same name is there that the program did not write, so nothing "
 "was changed."
@@ -247,25 +247,25 @@ msgstr ""
 "Det finnes en fil med samme navn som programmet ikke skrev, så ingenting ble "
 "endret."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:286
+#: src/plugins/antivirus/gaudit-antivirus.c:287
 msgid "It did not go through."
 msgstr "Det gikk ikke gjennom."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:339
+#: src/plugins/antivirus/gaudit-antivirus.c:340
 msgid "ClamAV's service is installed and starts with the computer."
 msgstr "ClamAVs tjeneste er installert og starter med datamaskinen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:344
+#: src/plugins/antivirus/gaudit-antivirus.c:345
 msgid "Nothing was changed, since the administrator password was not given."
 msgstr "Ingenting ble endret, siden administratorpassordet ikke ble gitt."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:345
-#: src/plugins/antivirus/gaudit-antivirus.c:364
+#: src/plugins/antivirus/gaudit-antivirus.c:346
+#: src/plugins/antivirus/gaudit-antivirus.c:365
 msgid "ClamAV's service could not be set up, so the timer was not written."
 msgstr "ClamAVs tjeneste kunne ikke settes opp, så timeren ble ikke skrevet."
 
 #
-#: src/plugins/antivirus/gaudit-antivirus.c:360
+#: src/plugins/antivirus/gaudit-antivirus.c:361
 msgid ""
 "Waiting for administrator rights to set up ClamAV's service. Use the switch "
 "in the header bar; the program then goes on by itself."
@@ -273,7 +273,7 @@ msgstr ""
 "Venter på administratorrettigheter for å sette opp ClamAVs tjeneste. Bruk "
 "bryteren i tittellinjen; programmet fortsetter da av seg selv."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:393
+#: src/plugins/antivirus/gaudit-antivirus.c:394
 msgid ""
 "The program's timer asks ClamAV's service to scan your home folder, but the "
 "service does not start with the computer, so the scan cannot run."
@@ -281,12 +281,12 @@ msgstr ""
 "Programmets timer ber ClamAVs tjeneste skanne hjemmemappen din, men "
 "tjenesten starter ikke med datamaskinen, så skanningen kan ikke kjøre."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:395
+#: src/plugins/antivirus/gaudit-antivirus.c:396
 msgid "The program's timer scans your home folder for known harmful files."
 msgstr ""
 "Programmets timer skanner hjemmemappen din etter kjente skadelige filer."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:396
+#: src/plugins/antivirus/gaudit-antivirus.c:397
 msgid ""
 "The program's timer is there, but nothing starts it, so your home folder is "
 "not scanned."
@@ -294,7 +294,7 @@ msgstr ""
 "Programmets timer finnes, men ingenting starter den, så hjemmemappen din "
 "blir ikke skannet."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:397
+#: src/plugins/antivirus/gaudit-antivirus.c:398
 msgid ""
 "A timer of the same name is there that the program did not write. The "
 "program leaves it alone, and cannot set up its own beside it."
@@ -302,7 +302,7 @@ msgstr ""
 "Det finnes en timer med samme navn som programmet ikke skrev. Programmet lar "
 "den være, og kan ikke sette opp sin egen ved siden av."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:399
+#: src/plugins/antivirus/gaudit-antivirus.c:400
 msgid ""
 "Nothing scans your files on a schedule, so ClamAV finds something only when "
 "you ask it to."
@@ -310,7 +310,7 @@ msgstr ""
 "Ingenting skanner filene dine etter en plan, så ClamAV finner noe bare når "
 "du ber om det."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:401
+#: src/plugins/antivirus/gaudit-antivirus.c:402
 msgid ""
 "Choose how, and how often. The program then writes a timer of your own that "
 "scans your home folder, at the lowest priority, and the computer catches up "
@@ -336,7 +336,7 @@ msgstr ""
 "denne, ikke alt ClamAV kan gjøre. Den bare skanner og forteller hva den "
 "finner; den flytter og fjerner ingenting."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:410
+#: src/plugins/antivirus/gaudit-antivirus.c:411
 msgid ""
 "A large home folder can take an hour or more. With clamscan, folders mounted "
 "from a network or a cloud service are not scanned; with ClamAV's service, "
@@ -353,79 +353,79 @@ msgstr ""
 "og rapporten viser det. For å skanne nå, når timeren er på plass, kjør "
 "kommandoen over."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:416
-#: src/plugins/antivirus/gaudit-antivirus.c:441
+#: src/plugins/antivirus/gaudit-antivirus.c:417
+#: src/plugins/antivirus/gaudit-antivirus.c:442
 msgid "Scan Your Home Folder"
 msgstr "Skann hjemmemappen din"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:437
+#: src/plugins/antivirus/gaudit-antivirus.c:438
 msgid "Never"
 msgstr "Aldri"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:437
+#: src/plugins/antivirus/gaudit-antivirus.c:438
 msgid "Every day"
 msgstr "Hver dag"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:437
+#: src/plugins/antivirus/gaudit-antivirus.c:438
 msgid "About every two days"
 msgstr "Omtrent annenhver dag"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:437
+#: src/plugins/antivirus/gaudit-antivirus.c:438
 msgid "Every week"
 msgstr "Hver uke"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:438
+#: src/plugins/antivirus/gaudit-antivirus.c:439
 msgid "About every two weeks"
 msgstr "Omtrent annenhver uke"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:442
+#: src/plugins/antivirus/gaudit-antivirus.c:443
 msgid "How often"
 msgstr "Hvor ofte"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:450
+#: src/plugins/antivirus/gaudit-antivirus.c:451
 msgid "With clamscan"
 msgstr "Med clamscan"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:450
+#: src/plugins/antivirus/gaudit-antivirus.c:451
 msgid "With ClamAV's service"
 msgstr "Med ClamAVs tjeneste"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:453
+#: src/plugins/antivirus/gaudit-antivirus.c:454
 msgid "Method"
 msgstr "Metode"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:455
+#: src/plugins/antivirus/gaudit-antivirus.c:456
 #: src/plugins/antivirus/rules/report.scm:116
 msgid "ClamAV's service starts with the computer"
 msgstr "ClamAVs tjeneste starter med datamaskinen"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:456
+#: src/plugins/antivirus/gaudit-antivirus.c:457
 msgid "ClamAV's service is installed, but does not start with the computer"
 msgstr "ClamAVs tjeneste er installert, men starter ikke med datamaskinen"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:457
+#: src/plugins/antivirus/gaudit-antivirus.c:458
 msgid "ClamAV's service is not installed"
 msgstr "ClamAVs tjeneste er ikke installert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:466
+#: src/plugins/antivirus/gaudit-antivirus.c:467
 msgid "Written, as the program's own files:"
 msgstr "Skrives, som programmets egne filer:"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:484
-#: src/plugins/antivirus/gaudit-antivirus.c:708
+#: src/plugins/antivirus/gaudit-antivirus.c:485
+#: src/plugins/antivirus/gaudit-antivirus.c:1025
 msgid "Undo"
 msgstr "Angre"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:485
+#: src/plugins/antivirus/gaudit-antivirus.c:486
 msgid "Put Back As It Was"
 msgstr "Sett tilbake som det var"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:487
-#: src/plugins/antivirus/gaudit-antivirus.c:712
+#: src/plugins/antivirus/gaudit-antivirus.c:488
+#: src/plugins/antivirus/gaudit-antivirus.c:1029
 msgid "Apply"
 msgstr "Bruk"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:509
+#: src/plugins/antivirus/gaudit-antivirus.c:510
 #, c-format
 msgid ""
 "In its last scan, ClamAV took %u file in your home folder for a known "
@@ -440,11 +440,11 @@ msgstr[1] ""
 "Ved siste skanning tok ClamAV %u filer i hjemmemappen din for kjente "
 "skadelige filer."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:515
+#: src/plugins/antivirus/gaudit-antivirus.c:516
 msgid "Files Found in the Last Scan"
 msgstr "Filer funnet ved siste skanning"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:516
+#: src/plugins/antivirus/gaudit-antivirus.c:517
 msgid ""
 "The command shows each file and what ClamAV took it for. Look at what each "
 "one is before you do anything: a file you know, such as one you made "
@@ -456,7 +456,7 @@ msgstr ""
 "alarm. En du ikke kjenner, lastet ned eller kommet med e-post, er det best å "
 "ikke åpne. Programmet flytter og fjerner ingenting."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:521
+#: src/plugins/antivirus/gaudit-antivirus.c:522
 msgid ""
 "After you have dealt with them, scan again with systemctl --user start "
 "gaudit-clamav-scan.service, and the report follows."
@@ -464,7 +464,7 @@ msgstr ""
 "Når du har tatt deg av dem, skann igjen med systemctl --user start gaudit-"
 "clamav-scan.service, så følger rapporten etter."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:523
+#: src/plugins/antivirus/gaudit-antivirus.c:524
 msgid ""
 "After you have dealt with them, scan again with clamscan --recursive --"
 "infected ~ to see that they are gone."
@@ -472,16 +472,16 @@ msgstr ""
 "Når du har tatt deg av dem, skann igjen med clamscan --recursive --infected "
 "~ for å se at de er borte."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:533
+#: src/plugins/antivirus/gaudit-antivirus.c:534
 #, c-format
 msgid "In its last scan, ClamAV took %s for %s, a known harmful file."
 msgstr "Ved siste skanning tok ClamAV %s for %s, en kjent skadelig fil."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:535
+#: src/plugins/antivirus/gaudit-antivirus.c:536
 msgid "A File Found in the Last Scan"
 msgstr "En fil funnet ved siste skanning"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:536
+#: src/plugins/antivirus/gaudit-antivirus.c:537
 msgid ""
 "Look at what the file is before you do anything: a file you know, such as "
 "one you made yourself, can be a false alarm, and the signature's name often "
@@ -493,7 +493,7 @@ msgstr ""
 "den for. En du ikke kjenner, lastet ned eller kommet med e-post, er det best "
 "å ikke åpne. Programmet flytter og fjerner ingenting."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:540
+#: src/plugins/antivirus/gaudit-antivirus.c:541
 msgid ""
 "The command shows every file the last scan found. After you have dealt with "
 "them, the next scan shows whether they are gone."
@@ -501,15 +501,15 @@ msgstr ""
 "Kommandoen viser alle filene siste skanning fant. Når du har tatt deg av "
 "dem, viser neste skanning om de er borte."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:630
+#: src/plugins/antivirus/gaudit-antivirus.c:631
 msgid "Switched off. No scan is offered when a disk is put in."
 msgstr "Slått av. Ingen skanning tilbys når en disk settes inn."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:631
+#: src/plugins/antivirus/gaudit-antivirus.c:632
 msgid "Switched on. A scan is offered the next time a disk is put in."
 msgstr "Slått på. En skanning tilbys neste gang en disk settes inn."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:633
+#: src/plugins/antivirus/gaudit-antivirus.c:634
 msgid ""
 "The files there are not the program's own: they were changed by hand, and "
 "are left as they are."
@@ -517,15 +517,68 @@ msgstr ""
 "Filene der er ikke programmets egne: de er endret for hånd, og blir latt "
 "være."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:635
+#: src/plugins/antivirus/gaudit-antivirus.c:636
+#: src/plugins/antivirus/gaudit-antivirus.c:829
 msgid "It could not be changed."
 msgstr "Det kunne ikke endres."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:683
+#: src/plugins/antivirus/gaudit-antivirus.c:770
+msgid "Never Ask About This Disk"
+msgstr "Spør aldri om denne disken"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:770
+msgid "Remove from the List"
+msgstr "Fjern fra listen"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:789
+msgid "No disk is on the list"
+msgstr "Ingen disk står på listen"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:790
+msgid "Only the disks inside the computer are never asked about."
+msgstr "Bare diskene inne i datamaskinen spørres det aldri om."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:927
+msgid "A disk without a name"
+msgstr "En disk uten navn"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:936
+msgid "The disks could not be listed"
+msgstr "Diskene kunne ikke listes opp"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:937
+msgid "No other disk is in now"
+msgstr "Ingen annen disk står i nå"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:938
+msgid "Put the disk in, wait until Files shows it, and look again."
+msgstr "Sett inn disken, vent til Filer viser den, og se etter igjen."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:966
+msgid "Never Asked About"
+msgstr "Spørres aldri om"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:969
+msgid "Disks that never leave the computer, apart from those inside it. A disk that is lent out, or taken elsewhere, does not belong here: it may come back with more on it."
+msgstr "Disker som aldri forlater datamaskinen, utenom dem som sitter inne i den. En disk som lånes ut, eller tas med andre steder, hører ikke hjemme her: den kan komme tilbake med mer på seg."
+
+#: src/plugins/antivirus/gaudit-antivirus.c:980
+msgid "A disk not yet scanned"
+msgstr "En disk som ikke er skannet ennå"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:983
+msgid "Add a Disk That Is In Now"
+msgstr "Legg til en disk som står i nå"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:990
+msgid "Disks In Now"
+msgstr "Disker som står i nå"
+
+#: src/plugins/antivirus/gaudit-antivirus.c:1000
 msgid "Scanning Disks Put In"
 msgstr "Skanning av disker som settes inn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:684
+#: src/plugins/antivirus/gaudit-antivirus.c:1001
 msgid ""
 "A disk or USB stick that has been elsewhere, lent out or brought by someone, "
 "may come back with more on it than you put there."
@@ -533,7 +586,7 @@ msgstr ""
 "En disk eller USB-pinne som har vært et annet sted, lånt ut eller tatt med "
 "av noen, kan komme tilbake med mer på seg enn du la der."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:686
+#: src/plugins/antivirus/gaudit-antivirus.c:1003
 msgid ""
 "Switched on, the program asks whether to scan a disk when it is put in, "
 "unless it was scanned within the time chosen below, and scans only if you "
@@ -546,44 +599,44 @@ msgstr ""
 "kjører i mellomtiden: systemet sier fra til programmet når en disk settes "
 "inn."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:690
+#: src/plugins/antivirus/gaudit-antivirus.c:1007
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr "Filene er endret for hånd, så programmet lar dem være."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:698
+#: src/plugins/antivirus/gaudit-antivirus.c:1015
 #: src/plugins/antivirus/rules/report.scm:377
 msgid "Off"
 msgstr "Av"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:698
+#: src/plugins/antivirus/gaudit-antivirus.c:1015
 msgid "Again after an hour"
 msgstr "Igjen etter en time"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:698
+#: src/plugins/antivirus/gaudit-antivirus.c:1015
 msgid "Again after 4 hours"
 msgstr "Igjen etter 4 timer"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:699
+#: src/plugins/antivirus/gaudit-antivirus.c:1016
 msgid "Again after 8 hours"
 msgstr "Igjen etter 8 timer"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:699
+#: src/plugins/antivirus/gaudit-antivirus.c:1016
 msgid "Again after a day"
 msgstr "Igjen etter et døgn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:699
+#: src/plugins/antivirus/gaudit-antivirus.c:1016
 msgid "Again after 4 days"
 msgstr "Igjen etter 4 døgn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:700
+#: src/plugins/antivirus/gaudit-antivirus.c:1017
 msgid "Again after a week"
 msgstr "Igjen etter en uke"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:709
+#: src/plugins/antivirus/gaudit-antivirus.c:1026
 msgid "Put Back What the Page Opened With"
 msgstr "Sett tilbake det siden åpnet med"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:836
+#: src/plugins/antivirus/gaudit-antivirus.c:1154
 msgid ""
 "clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
 "switched on by its package, now and at every start."
@@ -591,19 +644,19 @@ msgstr ""
 "clamav: skanneren; clamav-freshclam: det som henter nye virussignaturer, "
 "slått på av pakken, nå og ved hver start."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:843
+#: src/plugins/antivirus/gaudit-antivirus.c:1161
 msgid "Install ClamAV"
 msgstr "Installer ClamAV"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:851
+#: src/plugins/antivirus/gaudit-antivirus.c:1169
 msgid "Keep the signatures up to date"
 msgstr "Hold signaturene oppdatert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:862
+#: src/plugins/antivirus/gaudit-antivirus.c:1180
 msgid "Install ClamUI"
 msgstr "Installer ClamUI"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:867
+#: src/plugins/antivirus/gaudit-antivirus.c:1185
 msgid ""
 "Scans files and folders, and sets up scheduled scans, as a Flatpak from "
 "Flathub, which keeps it up to date. It is being written anew, and is "
@@ -613,15 +666,15 @@ msgstr ""
 "fra Flathub, som holder det oppdatert. Det skrives på nytt, og utvikles "
 "aktivt."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:871
+#: src/plugins/antivirus/gaudit-antivirus.c:1189
 msgid "Set up a scheduled scan in ClamUI"
 msgstr "Sett opp en planlagt skanning i ClamUI"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:877
+#: src/plugins/antivirus/gaudit-antivirus.c:1195
 msgid "Install ClamTk"
 msgstr "Installer ClamTk"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:886
+#: src/plugins/antivirus/gaudit-antivirus.c:1204
 msgid ""
 "Scans files and folders, and sets up a scan at a time each day, from the "
 "software sources, so the system keeps it up to date. It has not been "
@@ -631,15 +684,15 @@ msgstr ""
 "dag, fra programvarekildene, så systemet holder det oppdatert. Det har ikke "
 "vært vedlikeholdt på flere år."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:890
+#: src/plugins/antivirus/gaudit-antivirus.c:1208
 msgid "Set up a scheduled scan in ClamTk's Scheduler"
 msgstr "Sett opp en planlagt skanning i ClamTks planlegger"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:897
+#: src/plugins/antivirus/gaudit-antivirus.c:1215
 msgid "No graphical program"
 msgstr "Uten grafisk program"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:898
+#: src/plugins/antivirus/gaudit-antivirus.c:1216
 msgid ""
 "ClamAV is used with commands. The program can scan your home folder itself, "
 "on a schedule, with nothing else installed."
@@ -647,15 +700,15 @@ msgstr ""
 "ClamAV brukes med kommandoer. Programmet kan selv skanne hjemmemappen din "
 "etter en plan, uten at noe annet installeres."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:900
+#: src/plugins/antivirus/gaudit-antivirus.c:1218
 msgid "Set Up the Program's Own Scan"
 msgstr "Sett opp programmets egen skanning"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:902
+#: src/plugins/antivirus/gaudit-antivirus.c:1220
 msgid "Set up the program's own scan, from here once ClamAV is installed"
 msgstr "Sett opp programmets egen skanning, herfra når ClamAV er installert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:906
+#: src/plugins/antivirus/gaudit-antivirus.c:1224
 msgid ""
 "An open-source virus scanner that the distributions ship, so the system "
 "keeps it up to date. It finds known malware by its signatures, which "
@@ -669,7 +722,7 @@ msgstr ""
 "filer du sender videre. Den finner bare det den kjenner: ingenting er en "
 "garanti. Skanningen laster signaturene, omtrent 1 GB minne, mens den kjører."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:914
+#: src/plugins/antivirus/gaudit-antivirus.c:1232
 msgid ""
 "ClamAV is installed, but not yet set up to work by itself. The steps below "
 "are what is left."
@@ -677,7 +730,7 @@ msgstr ""
 "ClamAV er installert, men ennå ikke satt opp til å virke av seg selv. "
 "Stegene under er det som gjenstår."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:916
+#: src/plugins/antivirus/gaudit-antivirus.c:1234
 msgid ""
 "No antivirus program was found. ClamAV can be set up here, and a graphical "
 "program for it, if you want one."
@@ -685,11 +738,11 @@ msgstr ""
 "Ingen antivirusprogram ble funnet. ClamAV kan settes opp her, og et grafisk "
 "program for det, om du vil ha et."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:932
+#: src/plugins/antivirus/gaudit-antivirus.c:1250
 msgid "Scan Now"
 msgstr "Skann nå"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:933
+#: src/plugins/antivirus/gaudit-antivirus.c:1251
 msgid ""
 "The scan has started. It goes on by itself; check again later to see what it "
 "found."

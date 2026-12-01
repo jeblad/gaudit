@@ -137,6 +137,18 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     for (unsigned i = 0; i < nd; i++)
         if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
+    /* The disks never asked about, for the page (John, 2026-12-01). */
+    static char except[GAUDIT_AV_EXCEPT_MAX][40];
+    unsigned ne = root[0] == '\0' ? gaudit_av_exceptions(home, except, GAUDIT_AV_EXCEPT_MAX) : 0;
+    for (unsigned i = 0; i < ne; i++) {
+        char name[128] = "";
+        /* A name the line cannot carry is left out, never the disk. */
+        if (gaudit_av_disk_name(home, except[i], name, sizeof name) != 0
+            || gaudit_av_format_except(except[i], name, buf, sizeof buf) != 0)
+            name[0] = '\0';
+        if (gaudit_av_format_except(except[i], name, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+            return 1;
+    }
     if (gaudit_av_format_end(c.installed ? 1 : 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
     return fflush(out) == 0 ? 0 : 1;
@@ -239,6 +251,16 @@ int gaudit_antivirus_mode(int argc, char *argv[])
         if (again < 0 && strcmp(argv[3], "off") != 0)
             return 2;
         return disks_user(pw->pw_dir, (unsigned)getuid(), again);
+    }
+    /* The disks never asked about (John, 2026-12-01): edited on the page
+     * only, never from the notification. */
+    if (argc == 5 && strcmp(argv[2], "except") == 0
+        && (strcmp(argv[3], "add") == 0 || strcmp(argv[3], "remove") == 0)) {
+        if (!gaudit_av_uuid_ok(argv[4]))
+            return 2;
+        int r = gaudit_av_except(pw->pw_dir, argv[4], strcmp(argv[3], "add") == 0);
+        printf("(av-except-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");
+        return fflush(stdout) == 0 ? 0 : 1;
     }
     if (argc == 4 && strcmp(argv[2], "scan") == 0 && strcmp(argv[3], "off") == 0)
         return gaudit_antivirus_scan_user(pw->pw_dir, (unsigned)getuid(), -1, -1, "/usr/bin/systemctl", stdout);

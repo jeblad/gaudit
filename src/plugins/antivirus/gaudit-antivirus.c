@@ -23,7 +23,8 @@ gboolean gaudit_antivirus_line(const char *line, gboolean *last)
 {
     *last = gaudit_av_parse_end(line, NULL) == 0;
     return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0
-           || gaudit_av_parse_disks(line, NULL, NULL) == 0 || gaudit_av_parse_disk(line, NULL) == 0;
+           || gaudit_av_parse_disks(line, NULL, NULL) == 0 || gaudit_av_parse_disk(line, NULL) == 0
+           || gaudit_av_parse_except(line, NULL, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -677,7 +678,323 @@ static void on_disks_choice(GObject *dd, GParamSpec *ps, gpointer data)
     disks_refresh(data);
 }
 
-static AdwNavigationPage *disks_page(int state, int again)
+/* --- The disks never asked about (John, 2026-12-01) --------------------------
+ *
+ * Edited here only, never from the notification, so it never becomes
+ * "always trust this disk" for one that is lent out. Disks are added from
+ * those in now, each by its UUID. */
+
+typedef struct {
+    int refs;
+    GtkWidget *list;     /* the group of disks on the list (weak) */
+    GtkWidget *empty;    /* its row while it is empty (weak) */
+    GtkWidget *in_now;   /* the group of disks in now (weak) */
+    GtkWidget *look;     /* the button that lists them (weak) */
+    GPtrArray *in_rows;  /* rows in in_now, to clear */
+    GHashTable *listed;  /* UUIDs on the list */
+} ExceptUi;
+
+static ExceptUi *except_ref(ExceptUi *u)
+{
+    u->refs++;
+    return u;
+}
+
+static void except_unref(gpointer p)
+{
+    ExceptUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->list, &u->empty, &u->in_now, &u->look };
+    for (gsize i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_ptr_array_unref(u->in_rows);
+    g_hash_table_unref(u->listed);
+    g_free(u);
+}
+
+static void except_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+typedef struct {
+    ExceptUi *u;
+    int add;
+    char uuid[40];
+    char *title;
+    GtkWidget *row;      /* the row pressed (weak) */
+    GtkWidget *button;   /* its button (weak) */
+    char result[16];
+} ExceptRun;
+
+static void except_run_free(ExceptRun *r)
+{
+    if (r->row != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(r->row), (gpointer *)&r->row);
+    if (r->button != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(r->button), (gpointer *)&r->button);
+    except_unref(r->u);
+    g_free(r->title);
+    g_free(r);
+}
+
+static void except_start(ExceptUi *u, int add, const char *uuid, const char *title, GtkWidget *row,
+                         GtkWidget *button);
+
+static void on_except_button(GtkButton *b, gpointer data)
+{
+    ExceptUi *u = data;
+    GtkWidget *row = g_object_get_data(G_OBJECT(b), "gaudit-row");
+    const char *uuid = g_object_get_data(G_OBJECT(b), "gaudit-uuid");
+    const char *title = g_object_get_data(G_OBJECT(b), "gaudit-title");
+    int add = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "gaudit-add"));
+    if (uuid != NULL)
+        except_start(u, add, uuid, title, row, GTK_WIDGET(b));
+}
+
+/* A row for a disk: its name as the title, its UUID under it, both plain
+ * text; a button that adds it to the list, or takes it off. */
+static GtkWidget *except_row(ExceptUi *u, const char *uuid, const char *title, const char *subtitle, int add)
+{
+    AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+    adw_action_row_set_subtitle(row, subtitle);
+    /* An x, not a bin: the disk leaves the list, nothing is deleted. */
+    GtkWidget *b = gtk_button_new_from_icon_name(add ? "list-add-symbolic" : "gaudit-remove-symbolic");
+    gtk_widget_add_css_class(b, "flat");
+    gtk_widget_set_valign(b, GTK_ALIGN_CENTER);
+    const char *tip = add ? P_("Never Ask About This Disk") : P_("Remove from the List");
+    gtk_widget_set_tooltip_text(b, tip);
+    gtk_accessible_update_property(GTK_ACCESSIBLE(b), GTK_ACCESSIBLE_PROPERTY_LABEL, tip, -1);
+    g_object_set_data(G_OBJECT(b), "gaudit-row", row);
+    g_object_set_data_full(G_OBJECT(b), "gaudit-uuid", g_strdup(uuid), g_free);
+    g_object_set_data_full(G_OBJECT(b), "gaudit-title", g_strdup(title), g_free);
+    g_object_set_data(G_OBJECT(b), "gaudit-add", GINT_TO_POINTER(add));
+    g_signal_connect_data(b, "clicked", G_CALLBACK(on_except_button), except_ref(u),
+                          (GClosureNotify)(void (*)(void))except_unref, 0);
+    adw_action_row_add_suffix(row, b);
+    return GTK_WIDGET(row);
+}
+
+static void except_empty(ExceptUi *u)
+{
+    if (u->list == NULL)
+        return;
+    if (g_hash_table_size(u->listed) == 0 && u->empty == NULL) {
+        AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), P_("No disk is on the list"));
+        adw_action_row_set_subtitle(row, P_("Only the disks inside the computer are never asked about."));
+        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), GTK_WIDGET(row));
+        except_weak(&u->empty, GTK_WIDGET(row));
+    } else if (g_hash_table_size(u->listed) > 0 && u->empty != NULL) {
+        adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->list), u->empty);
+    }
+}
+
+static void except_add_listed(ExceptUi *u, const char *uuid, const char *title)
+{
+    g_hash_table_add(u->listed, g_ascii_strdown(uuid, -1));
+    if (u->list != NULL)
+        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), except_row(u, uuid, title, uuid, 0));
+    except_empty(u);
+}
+
+static gboolean except_line(const char *line, gpointer data)
+{
+    ExceptRun *r = data;
+    const char *p = strstr(line, "(av-except-done (result \"");
+    if (p == NULL)
+        return FALSE;
+    p += strlen("(av-except-done (result \"");
+    size_t n = strcspn(p, "\"");
+    if (n >= sizeof r->result)
+        return FALSE;
+    memcpy(r->result, p, n);
+    r->result[n] = '\0';
+    return TRUE;
+}
+
+static void except_done(gboolean broken, gpointer data)
+{
+    ExceptRun *r = data;
+    ExceptUi *u = r->u;
+    gboolean ok = !broken && (strcmp(r->result, "ok") == 0 || strcmp(r->result, "unchanged") == 0);
+    if (!ok) {
+        if (r->button != NULL) {
+            gtk_widget_set_sensitive(r->button, TRUE);
+            gtk_widget_set_tooltip_text(r->button, P_("It could not be changed."));
+        }
+    } else if (r->add) {
+        if (r->row != NULL && u->in_now != NULL) {
+            g_ptr_array_remove(u->in_rows, r->row);
+            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->in_now), r->row);
+        }
+        if (!g_hash_table_contains(u->listed, r->uuid))
+            except_add_listed(u, r->uuid, r->title);
+    } else {
+        g_autofree char *key = g_ascii_strdown(r->uuid, -1);
+        g_hash_table_remove(u->listed, key);
+        if (r->row != NULL && u->list != NULL)
+            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->list), r->row);
+        except_empty(u);
+    }
+    if (ok && strcmp(r->result, "ok") == 0)
+        recollect(NULL);
+    except_run_free(r);
+}
+
+static void except_start(ExceptUi *u, int add, const char *uuid, const char *title, GtkWidget *row,
+                         GtkWidget *button)
+{
+    if (!gaudit_av_uuid_ok(uuid))
+        return;
+    gtk_widget_set_sensitive(button, FALSE);
+    ExceptRun *r = g_new0(ExceptRun, 1);
+    r->u = except_ref(u);
+    r->add = add;
+    g_strlcpy(r->uuid, uuid, sizeof r->uuid);
+    r->title = g_strdup(title);
+    r->row = row;
+    g_object_add_weak_pointer(G_OBJECT(row), (gpointer *)&r->row);
+    r->button = button;
+    g_object_add_weak_pointer(G_OBJECT(button), (gpointer *)&r->button);
+    const char *args[] = { "antivirus", "except", add ? "add" : "remove", r->uuid, NULL };
+    gaudit_orchestrator_start(args, 30, FALSE, except_line, except_done, r);
+}
+
+/* The value of (key "...") in a line, its escapes undone; NULL when none. */
+static char *line_field(const char *line, const char *key)
+{
+    g_autofree char *open = g_strdup_printf("(%s \"", key);
+    const char *p = strstr(line, open);
+    if (p == NULL)
+        return NULL;
+    p += strlen(open);
+    GString *v = g_string_new(NULL);
+    for (; *p && *p != '"'; p++) {
+        if (*p == '\\' && p[1] != '\0')
+            p++;
+        g_string_append_c(v, *p);
+    }
+    if (*p != '"' || !g_utf8_validate(v->str, -1, NULL)) {
+        g_string_free(v, TRUE);
+        return NULL;
+    }
+    return g_string_free(v, FALSE);
+}
+
+typedef struct {
+    ExceptUi *u;
+    GPtrArray *lines;
+} LookRun;
+
+static gboolean look_line(const char *line, gpointer data)
+{
+    LookRun *r = data;
+    if (r->lines->len >= 32 || !g_str_has_prefix(line, "(xs-disk"))
+        return FALSE;
+    g_ptr_array_add(r->lines, g_strdup(line));
+    return TRUE;
+}
+
+static void look_done(gboolean broken, gpointer data)
+{
+    LookRun *r = data;
+    ExceptUi *u = r->u;
+    if (u->look != NULL)
+        gtk_widget_set_sensitive(u->look, TRUE);
+    if (u->in_now != NULL) {
+        for (guint i = 0; i < u->in_rows->len; i++)
+            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->in_now), g_ptr_array_index(u->in_rows, i));
+        g_ptr_array_set_size(u->in_rows, 0);
+        gtk_widget_set_visible(u->in_now, TRUE);
+        guint added = 0;
+        for (guint i = 0; !broken && i < r->lines->len; i++) {
+            const char *l = g_ptr_array_index(r->lines, i);
+            if (!g_str_has_prefix(l, "(xs-disk "))
+                continue;
+            g_autofree char *uuid = line_field(l, "uuid");
+            g_autofree char *label = line_field(l, "label");
+            if (uuid == NULL || !gaudit_av_uuid_ok(uuid))
+                continue;
+            g_autofree char *key = g_ascii_strdown(uuid, -1);
+            if (g_hash_table_contains(u->listed, key))
+                continue;
+            const char *title = label != NULL && label[0] != '\0' ? label : P_("A disk without a name");
+            GtkWidget *row = except_row(u, uuid, title, uuid, 1);
+            adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->in_now), row);
+            g_ptr_array_add(u->in_rows, row);
+            added++;
+        }
+        if (added == 0) {
+            AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+            adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row),
+                                          broken ? P_("The disks could not be listed")
+                                                 : P_("No other disk is in now"));
+            adw_action_row_set_subtitle(row, P_("Put the disk in, wait until Files shows it, and look again."));
+            adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->in_now), GTK_WIDGET(row));
+            g_ptr_array_add(u->in_rows, row);
+        }
+    }
+    g_ptr_array_unref(r->lines);
+    except_unref(u);
+    g_free(r);
+}
+
+static void on_look_disks(GtkButton *b, gpointer data)
+{
+    ExceptUi *u = data;
+    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    LookRun *r = g_new0(LookRun, 1);
+    r->u = except_ref(u);
+    r->lines = g_ptr_array_new_with_free_func(g_free);
+    const char *args[] = { "extstore", "disks", NULL };
+    gaudit_orchestrator_start(args, 30, FALSE, look_line, look_done, r);
+}
+
+static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
+{
+    ExceptUi *u = g_new0(ExceptUi, 1);
+    u->refs = 1;
+    u->in_rows = g_ptr_array_new();
+    u->listed = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GtkWidget *list = adw_preferences_group_new();
+    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(list), P_("Never Asked About"));
+    adw_preferences_group_set_description(
+        ADW_PREFERENCES_GROUP(list),
+        P_("Disks that never leave the computer, apart from those inside it. A disk that is lent out, or taken "
+           "elsewhere, does not belong here: it may come back with more on it."));
+    gtk_widget_set_margin_top(list, 12);
+    gtk_box_append(GTK_BOX(box), list);
+    except_weak(&u->list, list);
+    for (guint i = 0; lines != NULL && i < lines->len; i++) {
+        char uuid[40], name[128];
+        if (gaudit_av_parse_except(g_ptr_array_index(lines, i), uuid, name) != 0)
+            continue;
+        g_autofree char *key = g_ascii_strdown(uuid, -1);
+        if (!g_hash_table_contains(u->listed, key))
+            except_add_listed(u, uuid, name[0] != '\0' ? name : P_("A disk not yet scanned"));
+    }
+    except_empty(u);
+    GtkWidget *look = gtk_button_new_with_label(P_("Add a Disk That Is In Now"));
+    gtk_widget_set_halign(look, GTK_ALIGN_START);
+    g_signal_connect_data(look, "clicked", G_CALLBACK(on_look_disks), except_ref(u),
+                          (GClosureNotify)(void (*)(void))except_unref, 0);
+    gtk_box_append(GTK_BOX(box), look);
+    except_weak(&u->look, look);
+    GtkWidget *in_now = adw_preferences_group_new();
+    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(in_now), P_("Disks In Now"));
+    gtk_widget_set_visible(in_now, FALSE);
+    gtk_box_append(GTK_BOX(box), in_now);
+    except_weak(&u->in_now, in_now);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-except-ui", u, except_unref);
+}
+
+static AdwNavigationPage *disks_page(int state, int again, GPtrArray *lines)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
         P_("Scanning Disks Put In"),
@@ -730,6 +1047,7 @@ static AdwNavigationPage *disks_page(int state, int again)
     disks_weak(&u->result, result);
     disks_refresh(u);
     g_object_set_data_full(G_OBJECT(page), "gaudit-disks-ui", u, disks_unref);
+    except_groups(box, GTK_WIDGET(page), lines);
     return page;
 }
 
@@ -739,7 +1057,7 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
         return NULL;
     if (strcmp(fix_id, "disks") == 0) {
         int state, again;
-        return gaudit_av_parse_disks(g_ptr_array_index(lines, item), &state, &again) == 0 ? disks_page(state, again)
+        return gaudit_av_parse_disks(g_ptr_array_index(lines, item), &state, &again) == 0 ? disks_page(state, again, lines)
                                                                                            : NULL;
     }
     if (strcmp(fix_id, "file") == 0) {

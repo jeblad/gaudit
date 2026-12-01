@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -366,5 +367,156 @@ int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out)
         return -1;
     if (out)
         *out = d;
+    return 0;
+}
+
+/* --- The exceptions ------------------------------------------------------------ */
+
+int gaudit_av_uuid_ok(const char *s)
+{
+    size_t n = s ? strlen(s) : 0;
+    if (n == 0 || n > 36 || s[0] == '-' || s[n - 1] == '-')
+        return 0;
+    for (const char *c = s; *c; c++)
+        if (!((*c >= '0' && *c <= '9') || (*c >= 'a' && *c <= 'f') || (*c >= 'A' && *c <= 'F') || *c == '-'))
+            return 0;
+    return 1;
+}
+
+static int except_dir(const char *home)
+{
+    int dir = open(home, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    static const char *const parts[] = { ".config", "gaudit" };
+    for (size_t i = 0; dir >= 0 && i < 2; i++) {
+        if (mkdirat(dir, parts[i], 0700) != 0 && errno != EEXIST) {
+            close(dir);
+            return -1;
+        }
+        int next = openat(dir, parts[i], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        close(dir);
+        dir = next;
+    }
+    return dir;
+}
+
+unsigned gaudit_av_exceptions(const char *home, char uuids[][40], unsigned max)
+{
+    char path[1100];
+    snprintf(path, sizeof path, "%s/.config/gaudit", home);
+    int dir = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return 0;
+    int there;
+    char *text = read_at(dir, "disk-scan-exceptions", &there);
+    close(dir);
+    unsigned n = 0;
+    for (char *line = text; line != NULL && *line && n < max;) {
+        char *end = strchr(line, '\n');
+        if (end != NULL)
+            *end = '\0';
+        while (*line == ' ' || *line == '\t')
+            line++;
+        size_t l = strlen(line);
+        while (l > 0 && (line[l - 1] == ' ' || line[l - 1] == '\t' || line[l - 1] == '\r'))
+            line[--l] = '\0';
+        if (line[0] != '#' && gaudit_av_uuid_ok(line))
+            snprintf(uuids[n++], 40, "%s", line);
+        line = end != NULL ? end + 1 : line + l;
+    }
+    free(text);
+    return n;
+}
+
+int gaudit_av_except(const char *home, const char *uuid, int add)
+{
+    if (!gaudit_av_uuid_ok(uuid))
+        return -1;
+    char list[GAUDIT_AV_EXCEPT_MAX][40];
+    unsigned n = gaudit_av_exceptions(home, list, GAUDIT_AV_EXCEPT_MAX);
+    int at = -1;
+    for (unsigned i = 0; i < n && at < 0; i++)
+        if (strcasecmp(list[i], uuid) == 0)
+            at = (int)i;
+    if ((add && at >= 0) || (!add && at < 0))
+        return 1;
+    if (add && n >= GAUDIT_AV_EXCEPT_MAX)
+        return -1;
+    if (add)
+        snprintf(list[n++], 40, "%s", uuid);
+    else {
+        memmove(list[at], list[at + 1], (size_t)(n - (unsigned)at - 1) * sizeof list[0]);
+        n--;
+    }
+    char text[GAUDIT_AV_EXCEPT_MAX * 40 + 128];
+    size_t o = (size_t)snprintf(text, sizeof text, "# Disks never asked about a scan, a UUID a line (gAudit).\n");
+    for (unsigned i = 0; i < n; i++)
+        o += (size_t)snprintf(text + o, sizeof text - o, "%s\n", list[i]);
+    int dir = except_dir(home);
+    if (dir < 0)
+        return -1;
+    int fd = openat(dir, "disk-scan-exceptions.gaudit", O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    int ok = fd >= 0 && write(fd, text, o) == (ssize_t)o && fsync(fd) == 0;
+    if (fd >= 0)
+        close(fd);
+    if (!ok || renameat(dir, "disk-scan-exceptions.gaudit", dir, "disk-scan-exceptions") != 0) {
+        unlinkat(dir, "disk-scan-exceptions.gaudit", 0);
+        close(dir);
+        return -1;
+    }
+    close(dir);
+    return 0;
+}
+
+int gaudit_av_disk_name(const char *home, const char *uuid, char *out, size_t len)
+{
+    if (!gaudit_av_uuid_ok(uuid))
+        return -1;
+    char path[1100];
+    snprintf(path, sizeof path, "%s/.local/state/gaudit/disk-scan", home);
+    int dir = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return -1;
+    char name[128] = "", prog[64];
+    long long ignored = 0;
+    unsigned found = 0;
+    read_note(dir, uuid, name, sizeof name, &ignored, &found);
+    if (name[0] == '\0') {
+        snprintf(prog, sizeof prog, "%s.progress", uuid);
+        read_note(dir, prog, name, sizeof name, &ignored, &found);
+    }
+    close(dir);
+    if (name[0] == '\0')
+        return -1;
+    snprintf(out, len, "%s", name);
+    return 0;
+}
+
+int gaudit_av_format_except(const char *uuid, const char *name, char *buf, size_t len)
+{
+    if (!gaudit_av_uuid_ok(uuid) || name == NULL || (name[0] != '\0' && !plain_name(name)))
+        return -1;
+    int n = snprintf(buf, len, "(av-except (uuid \"%s\") (name \"%s\"))\n", uuid, name);
+    return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+int gaudit_av_parse_except(const char *line, char uuid[40], char name[128])
+{
+    char u[40] = "", nm[128] = "";
+    int used = 0;
+    /* The name may be empty, which %[ does not take, so two forms. */
+    if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"\"))%n", u, &used) != 1 || used == 0) {
+        used = 0;
+        if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\"))%n", u, nm, &used) != 2)
+            return -1;
+    }
+    size_t ll = strlen(line);
+    if (ll > 0 && line[ll - 1] == '\n')
+        ll--;
+    if ((size_t)used != ll || !gaudit_av_uuid_ok(u) || (nm[0] != '\0' && !plain_name(nm)))
+        return -1;
+    if (uuid)
+        memcpy(uuid, u, 40);
+    if (name)
+        memcpy(name, nm, 128);
     return 0;
 }

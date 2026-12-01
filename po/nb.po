@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:39+0100\n"
+"POT-Creation-Date: 2026-12-01 04:52+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2847,48 +2847,75 @@ msgid "Copies of your backup"
 msgstr "Kopier av sikkerhetskopien din"
 
 #: src/extstore/write.c:474
-msgid "This disk holds encrypted copies of your backup, written by gAudit. Each copy is a folder in gaudit-extstore/, named after the Borg archive it was made from. It holds the copy in parts (part-0000.zst.age, part-0001.zst.age, …) and a manifest. A folder without a manifest is a copy that was not finished."
-msgstr "Denne disken har krypterte kopier av sikkerhetskopien din, skrevet av gAudit. Hver kopi er en mappe i gaudit-extstore/, oppkalt etter Borg-arkivet den ble laget fra. Den har kopien i deler (part-0000.zst.age, part-0001.zst.age, …) og et manifest. En mappe uten manifest er en kopi som ikke ble ferdig."
+msgid ""
+"This disk holds encrypted copies of your backup, written by gAudit. Each "
+"copy is a folder in gaudit-extstore/, named after the Borg archive it was "
+"made from. It holds the copy in parts (part-0000.zst.age, part-0001.zst.age, "
+"…) and a manifest. A folder without a manifest is a copy that was not "
+"finished."
+msgstr ""
+"Denne disken har krypterte kopier av sikkerhetskopien din, skrevet av "
+"gAudit. Hver kopi er en mappe i gaudit-extstore/, oppkalt etter Borg-arkivet "
+"den ble laget fra. Den har kopien i deler (part-0000.zst.age, "
+"part-0001.zst.age, …) og et manifest. En mappe uten manifest er en kopi som "
+"ikke ble ferdig."
 
 #: src/extstore/write.c:478
 msgid "What you need"
 msgstr "Hva du trenger"
 
 #: src/extstore/write.c:479
-msgid "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it nobody can read the copies, you neither. Keep it apart from the computer, on paper or in a password manager you can reach from elsewhere."
-msgstr "Den private age-nøkkelen: linjen som begynner med AGE-SECRET-KEY-1. Uten den kan ingen lese kopiene, heller ikke du. Ta vare på den et annet sted enn datamaskinen, på papir eller i en passordbehandler du når fra et annet sted."
+msgid "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it you cannot read the copies. The key must be kept in a safe place. Write it down, or store it so you can reach it when it is needed."
+msgstr "Den private age-nøkkelen: linjen som begynner med AGE-SECRET-KEY-1. Uten den kan du ikke lese kopiene. Nøkkelen må lagres på et trygt sted. Skriv den ned eller lagre den slik at du kan nå den når det er nødvendig."
 
 #: src/extstore/write.c:483
-msgid "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age zstd"
-msgstr "Programmene age, zstd og tar. På Debian og Ubuntu: sudo apt install age zstd"
+msgid ""
+"The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age "
+"zstd"
+msgstr ""
+"Programmene age, zstd og tar. På Debian og Ubuntu: sudo apt install age zstd"
 
 #: src/extstore/write.c:485
-msgid "Not the passphrase of the backup: a copy here is a plain tar archive inside, compressed and encrypted."
-msgstr "Ikke passfrasen til sikkerhetskopien: en kopi her er et vanlig tar-arkiv innerst, komprimert og kryptert."
+msgid "You do not need the passphrase of the backup program (Borg): the copies on this disk are opened with the age key alone."
+msgstr "Du trenger ikke passfrasen til sikkerhetskopieringsprogrammet (Borg): kopiene på denne disken åpnes med age-nøkkelen alene."
 
 #: src/extstore/write.c:487
 msgid "Unpack a copy"
 msgstr "Pakk ut en kopi"
 
 #: src/extstore/write.c:488
-msgid "Put the private key in a file (key.txt below), go into the copy's folder, and run this. Each part is encrypted on its own, so each is decrypted in turn and the results joined:"
-msgstr "Legg den private nøkkelen i en fil (key.txt nedenfor), gå inn i mappa til kopien, og kjør dette. Hver del er kryptert for seg, så hver dekrypteres etter tur og resultatene settes sammen:"
+msgid ""
+"Put the private key in a file (key.txt below), go into the copy's folder, "
+"and run this. Each part is encrypted on its own, so each is decrypted in "
+"turn and the results joined:"
+msgstr ""
+"Legg den private nøkkelen i en fil (key.txt nedenfor), gå inn i mappa til "
+"kopien, og kjør dette. Hver del er kryptert for seg, så hver dekrypteres "
+"etter tur og resultatene settes sammen:"
 
 #: src/extstore/write.c:494
-msgid "To see what a copy holds without unpacking it, end the line with tar -t instead. Delete key.txt afterwards."
-msgstr "For å se hva en kopi inneholder uten å pakke den ut, avslutt linjen med tar -t i stedet. Slett key.txt etterpå."
+msgid ""
+"To see what a copy holds without unpacking it, end the line with tar -t "
+"instead. Delete key.txt afterwards."
+msgstr ""
+"For å se hva en kopi inneholder uten å pakke den ut, avslutt linjen med tar "
+"-t i stedet. Slett key.txt etterpå."
 
 #: src/extstore/write.c:496
 msgid "Check a copy"
 msgstr "Sjekk en kopi"
 
 #: src/extstore/write.c:497
-msgid "The manifest names each part with its size and checksum before and after encryption. This checks the parts on the disk, without the key:"
-msgstr "Manifestet nevner hver del med størrelse og sjekksum før og etter kryptering. Dette sjekker delene på disken, uten nøkkelen:"
+msgid ""
+"The manifest names each part with its size and checksum before and after "
+"encryption. This checks the parts on the disk, without the key:"
+msgstr ""
+"Manifestet nevner hver del med størrelse og sjekksum før og etter "
+"kryptering. Dette sjekker delene på disken, uten nøkkelen:"
 
 #: src/extstore/write.c:500
-msgid "The line made in the manifest is when the backup was made, in seconds since 1970; date -d @<number> shows it as a date."
-msgstr "Linjen made i manifestet er når sikkerhetskopien ble laget, i sekunder siden 1970; date -d @<tall> viser det som en dato."
+msgid "The line “made” in the manifest is when the backup was made, in seconds since 1970; date -d @<number> shows it as a date."
+msgstr "Linjen «made» i manifestet er når sikkerhetskopien ble laget, i sekunder siden 1970; date -d @<tall> viser det som en dato."
 
 #: src/extstore/write.c:540
 msgid ""
@@ -2971,6 +2998,13 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid ""
+#~ "Not the passphrase of the backup: a copy here is a plain tar archive "
+#~ "inside, compressed and encrypted."
+#~ msgstr ""
+#~ "Ikke passfrasen til sikkerhetskopien: en kopi her er et vanlig tar-arkiv "
+#~ "innerst, komprimert og kryptert."
 
 #
 #~ msgid "This version of the program cannot write the copy yet."

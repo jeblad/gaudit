@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:39+0100\n"
+"POT-Creation-Date: 2026-12-01 04:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2364,8 +2364,8 @@ msgstr ""
 #: src/extstore/write.c:479
 msgid ""
 "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it "
-"nobody can read the copies, you neither. Keep it apart from the computer, on "
-"paper or in a password manager you can reach from elsewhere."
+"you cannot read the copies. The key must be kept in a safe place. Write it "
+"down, or store it so you can reach it when it is needed."
 msgstr ""
 
 #: src/extstore/write.c:483
@@ -2376,8 +2376,8 @@ msgstr ""
 
 #: src/extstore/write.c:485
 msgid ""
-"Not the passphrase of the backup: a copy here is a plain tar archive inside, "
-"compressed and encrypted."
+"You do not need the passphrase of the backup program (Borg): the copies on "
+"this disk are opened with the age key alone."
 msgstr ""
 
 #: src/extstore/write.c:487
@@ -2409,8 +2409,8 @@ msgstr ""
 
 #: src/extstore/write.c:500
 msgid ""
-"The line made in the manifest is when the backup was made, in seconds since "
-"1970; date -d @<number> shows it as a date."
+"The line “made” in the manifest is when the backup was made, in seconds "
+"since 1970; date -d @<number> shows it as a date."
 msgstr ""
 
 #: src/extstore/write.c:540

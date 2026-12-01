@@ -477,13 +477,13 @@ static char *readme_text(void)
           "is a copy that was not finished."));
     g_string_append_printf(t, "## %s\n\n", _("What you need"));
     g_string_append_printf(t, "- %s\n", _("The age private key: the line that starts with AGE-SECRET-KEY-1. "
-                                           "Without it nobody can read the copies, you neither. Keep it apart "
-                                           "from the computer, on paper or in a password manager you can reach "
-                                           "from elsewhere."));
+                                           "Without it you cannot read the copies. The key must be kept in a "
+                                           "safe place. Write it down, or store it so you can reach it when it "
+                                           "is needed."));
     g_string_append_printf(t, "- %s\n", _("The programs age, zstd and tar. On Debian and Ubuntu: "
                                            "sudo apt install age zstd"));
-    g_string_append_printf(t, "- %s\n\n", _("Not the passphrase of the backup: a copy here is a plain "
-                                             "tar archive inside, compressed and encrypted."));
+    g_string_append_printf(t, "- %s\n\n", _("You do not need the passphrase of the backup program (Borg): "
+                                             "the copies on this disk are opened with the age key alone."));
     g_string_append_printf(t, "## %s\n\n", _("Unpack a copy"));
     g_string_append_printf(t, "%s\n\n", _("Put the private key in a file (key.txt below), go into the "
                                            "copy's folder, and run this. Each part is encrypted on its own, "
@@ -497,7 +497,7 @@ static char *readme_text(void)
     g_string_append_printf(t, "%s\n\n", _("The manifest names each part with its size and checksum before and "
                                            "after encryption. This checks the parts on the disk, without the key:"));
     g_string_append(t, "```\nawk '/^part /{print $6\"  \"$2}' manifest | sha256sum -c\n```\n\n");
-    g_string_append_printf(t, "%s\n\n", _("The line made in the manifest is when the backup was made, in "
+    g_string_append_printf(t, "%s\n\n", _("The line “made” in the manifest is when the backup was made, in "
                                            "seconds since 1970; date -d @<number> shows it as a date."));
     return g_string_free(t, FALSE);
 }

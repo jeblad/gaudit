@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 13:55+0100\n"
+"POT-Creation-Date: 2026-12-01 14:25+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -640,11 +640,11 @@ msgstr ""
 "inn."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:1241
+#: src/plugins/antivirus/rules/report.scm:380
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr "Filene er endret for hånd, så programmet lar dem være."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:1249
-#: src/plugins/antivirus/rules/report.scm:383
 msgid "Off"
 msgstr "Av"
 
@@ -1245,45 +1245,21 @@ msgstr "en uke"
 msgid "{name} ({uuid})"
 msgstr "{name} ({uuid})"
 
-#: src/plugins/antivirus/rules/report.scm:369
+#: src/plugins/antivirus/rules/report.scm:371
 msgid "User-Mounted Disks"
 msgstr "Brukermonterte disker"
 
-#: src/plugins/antivirus/rules/report.scm:370
-msgid ""
-"A disk or USB stick plugged in, scanned when you say so: one lent out may "
-"come back with more on it."
-msgstr ""
-"En disk eller USB-pinne som settes inn, skannet når du sier ja: en som har "
-"vært lånt ut, kan komme tilbake med mer på seg."
-
 #: src/plugins/antivirus/rules/report.scm:374
-msgid "Scanning is switched on"
-msgstr "Skanning er slått på"
-
-#: src/plugins/antivirus/rules/report.scm:375
-msgid "A disk is offered a scan again after {time}"
-msgstr "En disk tilbys skanning igjen etter {time}"
+msgid "A disk or USB stick plugged in is offered a scan, again after {time}. No disk has been scanned yet."
+msgstr "En disk eller USB-pinne som settes inn, tilbys skanning, igjen etter {time}. Ingen disk er skannet ennå."
 
 #: src/plugins/antivirus/rules/report.scm:377
-msgid "Set up, but switched off"
-msgstr "Satt opp, men slått av"
+msgid "A disk or USB stick plugged in is offered a scan, again after {time}."
+msgstr "En disk eller USB-pinne som settes inn, tilbys skanning, igjen etter {time}."
 
-#: src/plugins/antivirus/rules/report.scm:378
-msgid "No scan is offered when a disk is plugged in"
-msgstr "Ingen skanning tilbys når en disk settes inn"
-
-#: src/plugins/antivirus/rules/report.scm:380
-msgid "Its files were changed by hand"
-msgstr "Filene er endret for hånd"
-
-#: src/plugins/antivirus/rules/report.scm:381
-msgid "The program leaves them as they are"
-msgstr "Programmet lar dem være"
-
-#: src/plugins/antivirus/rules/report.scm:384
-msgid "Switch it on to be offered a scan when a disk is plugged in"
-msgstr "Slå den på for å få tilbud om skanning når en disk settes inn"
+#: src/plugins/antivirus/rules/report.scm:382
+msgid "Switched off: no scan is offered when a disk is plugged in."
+msgstr "Slått av: ingen skanning tilbys når en disk settes inn."
 
 #: src/plugins/antivirus/rules/report.scm:390
 msgid "{n} file found · nothing more was done with the disk"
@@ -1302,6 +1278,31 @@ msgstr "Skannet {when}, ingenting funnet"
 #: src/plugins/antivirus/rules/report.scm:399
 msgid "Its scan is not finished; it goes on when the disk is plugged in again"
 msgstr "Skanningen er ikke ferdig; den fortsetter når disken settes inn igjen"
+
+#~ msgid ""
+#~ "A disk or USB stick plugged in, scanned when you say so: one lent out may "
+#~ "come back with more on it."
+#~ msgstr ""
+#~ "En disk eller USB-pinne som settes inn, skannet når du sier ja: en som "
+#~ "har vært lånt ut, kan komme tilbake med mer på seg."
+
+#~ msgid "Scanning is switched on"
+#~ msgstr "Skanning er slått på"
+
+#~ msgid "Set up, but switched off"
+#~ msgstr "Satt opp, men slått av"
+
+#~ msgid "No scan is offered when a disk is plugged in"
+#~ msgstr "Ingen skanning tilbys når en disk settes inn"
+
+#~ msgid "Its files were changed by hand"
+#~ msgstr "Filene er endret for hånd"
+
+#~ msgid "The program leaves them as they are"
+#~ msgstr "Programmet lar dem være"
+
+#~ msgid "Switch it on to be offered a scan when a disk is plugged in"
+#~ msgstr "Slå den på for å få tilbud om skanning når en disk settes inn"
 
 #~ msgid "A scan is offered when a disk is plugged in"
 #~ msgstr "En skanning tilbys når en disk settes inn"

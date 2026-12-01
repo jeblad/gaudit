@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 13:55+0100\n"
+"POT-Creation-Date: 2026-12-01 14:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -539,11 +539,11 @@ msgid ""
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:1241
+#: src/plugins/antivirus/rules/report.scm:380
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:1249
-#: src/plugins/antivirus/rules/report.scm:383
 msgid "Off"
 msgstr ""
 
@@ -1104,42 +1104,22 @@ msgstr ""
 msgid "{name} ({uuid})"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:369
+#: src/plugins/antivirus/rules/report.scm:371
 msgid "User-Mounted Disks"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:370
-msgid ""
-"A disk or USB stick plugged in, scanned when you say so: one lent out may "
-"come back with more on it."
-msgstr ""
-
 #: src/plugins/antivirus/rules/report.scm:374
-msgid "Scanning is switched on"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:375
-msgid "A disk is offered a scan again after {time}"
+msgid ""
+"A disk or USB stick plugged in is offered a scan, again after {time}. No "
+"disk has been scanned yet."
 msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:377
-msgid "Set up, but switched off"
+msgid "A disk or USB stick plugged in is offered a scan, again after {time}."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:378
-msgid "No scan is offered when a disk is plugged in"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:380
-msgid "Its files were changed by hand"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:381
-msgid "The program leaves them as they are"
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:384
-msgid "Switch it on to be offered a scan when a disk is plugged in"
+#: src/plugins/antivirus/rules/report.scm:382
+msgid "Switched off: no scan is offered when a disk is plugged in."
 msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:390

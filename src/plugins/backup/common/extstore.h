@@ -28,6 +28,7 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdio.h>
 #include <time.h>
 
 #define GAUDIT_XS_DISKS_MAX 8
@@ -121,3 +122,36 @@ int gaudit_xs_secret_key_ok(const char *s);
  * "AGE-SECRET-KEY-1…"), each line strictly. 0 and both keys, or -1. */
 int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_LEN + 1],
                            char secret[GAUDIT_XS_SECRET_KEY_LEN + 1]);
+
+/* --- What the report knows of the copies ----------------------------------
+ *
+ * The disks are seldom in, so after each copy the companion notes, per
+ * disk, when it was written and when the backup it came from was made:
+ * ~/.local/state/gaudit/extstore/<uuid>, "gaudit-extstore-state 1",
+ * "made N", "written N" (seconds since 1970). The Backup collection reads
+ * the setup and these notes, and sends
+ *   (bk-xs (configured 0|1) (period "week"|"day") (disks N))
+ *   (bk-xs-disk (name "…") (written N) (made N) (days D))
+ *       0 written: no copy noted yet; days since it was written, -1 for none */
+int gaudit_xs_state_write(const char *home, const char *uuid, long long made, long long written);
+int gaudit_xs_state_read(const char *home, const char *uuid, long long *made, long long *written);
+
+typedef struct {
+    int configured;
+    gaudit_xs_period_kind period;
+    unsigned disks;
+} gaudit_xs_summary;
+
+typedef struct {
+    char name[GAUDIT_XS_NAME_MAX + 1];
+    long long written, made, days;
+} gaudit_xs_disk_line;
+
+int gaudit_xs_format_summary(const gaudit_xs_summary *s, char *buf, size_t size);
+int gaudit_xs_parse_summary(const char *line, gaudit_xs_summary *out);
+int gaudit_xs_format_disk_line(const gaudit_xs_disk_line *d, char *buf, size_t size);
+int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out);
+
+/* The lines for the Backup collection, from the setup and the notes under
+ * home, written to out. 0, or -1. */
+int gaudit_xs_collect(const char *home, long long now, FILE *out);

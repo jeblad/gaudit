@@ -5,6 +5,7 @@
 
 #include "backup.h"
 #include "bk-own.h"
+#include "extstore.h"
 #include "apt-ops.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
@@ -19,7 +20,8 @@ gboolean gaudit_backup_line(const char *line, gboolean *last)
 {
     *last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
     return *last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
-           || gaudit_bk_parse_own(line, NULL) == 0;
+           || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
+           || gaudit_xs_parse_disk_line(line, NULL) == 0;
 }
 
 static const char *tool_name(const char *id)
@@ -659,6 +661,11 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
     }
     if (strcmp(fix_id, "none") == 0 || strcmp(fix_id, "program") == 0)
         return program_page(strcmp(fix_id, "none") == 0);
+    /* The secondary copies' group: its chevron, in the header, to their
+     * setup (John, 2026-12-01). */
+    if (strcmp(fix_id, "extstore") == 0)
+        return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0 ? gaudit_backup_extstore_page()
+                                                                                    : NULL;
     gaudit_bk_set s;
     if (gaudit_bk_parse_set(g_ptr_array_index(lines, item), &s) != 0)
         return NULL;

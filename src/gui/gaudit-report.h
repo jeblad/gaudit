@@ -6,7 +6,7 @@
  * collection item, and the plugin builds the fix from the cached data).
  *
  *   (report (verdict V) (title MSG) (description MSG) [(applies 0)])   first, once
- *   (section (title MSG) (description MSG) [(summary MSG)] [(info)])
+ *   (section (title MSG) (description MSG) [(summary MSG)] [(info)] [(fix ID (item N))])
  *   (row (verdict V) (title MSG) (subtitle MSG) [(fix ID (item N))] [(short MSG)])
  *   (note MSG)
  *

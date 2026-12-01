@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <sys/stat.h>
 
 static int failures;
 
@@ -236,8 +237,68 @@ static void test_keygen(void)
     CHECK(!gaudit_xs_secret_key_ok("AGE-SECRET-KEY-1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"));
 }
 
+static void test_state_and_lines(void)
+{
+    char tmpl[] = "/tmp/gaudit-xs-XXXXXX";
+    char *home = mkdtemp(tmpl);
+    CHECK(home != NULL);
+    if (!home)
+        return;
+    long long made, written;
+    CHECK(gaudit_xs_state_read(home, "9F32-795D", &made, &written) == -1 && made == 0 && written == 0);
+    CHECK(gaudit_xs_state_write(home, "9F32-795D", 1796093308, 1796097000) == 0);
+    CHECK(gaudit_xs_state_read(home, "9F32-795D", &made, &written) == 0);
+    CHECK(made == 1796093308 && written == 1796097000);
+    CHECK(gaudit_xs_state_write(home, "../x", 1, 1) == -1);
+    CHECK(gaudit_xs_state_write(home, "9F32-795D", -1, 1) == -1);
+
+    /* No setup: one line saying so. */
+    char out[2048];
+    FILE *f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    fclose(f);
+    CHECK(strcmp(out, "(bk-xs (configured 0) (period \"\") (disks 0))\n") == 0);
+    gaudit_xs_summary sum;
+    char first[256];
+    sscanf(out, "%255[^\n]", first);
+    CHECK(gaudit_xs_parse_summary(first, &sum) == 0 && sum.configured == 0);
+
+    /* With a setup: a line per disk, the note where there is one. */
+    char path[1024];
+    snprintf(path, sizeof path, "%s/.config", home);
+    mkdir(path, 0700);
+    snprintf(path, sizeof path, "%s/.config/gaudit", home);
+    mkdir(path, 0700);
+    snprintf(path, sizeof path, "%s/.config/gaudit/extstore.conf", home);
+    f = fopen(path, "w");
+    fputs(good, f);
+    fclose(f);
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    fclose(f);
+    CHECK(strstr(out, "(bk-xs (configured 1) (period \"week\") (disks 2))\n") == out);
+    CHECK(strstr(out, "(bk-xs-disk (name \"EXTSTORE_1\") (written 1796097000) (made 1796093308) (days 2))\n") != NULL);
+    CHECK(strstr(out, "(bk-xs-disk (name \"EXTSTORE_2\") (written 0) (made 0) (days -1))\n") != NULL);
+
+    gaudit_xs_disk_line d;
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"MY STICK\") (written 5) (made 4) (days 0))", &d) == 0);
+    CHECK(strcmp(d.name, "MY STICK") == 0 && d.written == 5 && d.made == 4);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written -5) (made 4) (days 0))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4) (days -2))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4)) x", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\\\"\") (written 5) (made 4))", &d) == -1);
+    CHECK(gaudit_xs_parse_summary("(bk-xs (configured 1) (period \"month\") (disks 2))", &sum) == -1);
+    CHECK(gaudit_xs_parse_summary("(bk-xs (configured 0) (period \"week\") (disks 0))", &sum) == -1);
+    CHECK(gaudit_xs_parse_summary("(bk-xs (configured 1) (period \"day\") (disks 9))", &sum) == -1);
+
+    char cmd[1100];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", home);
+    CHECK(system(cmd) == 0);
+}
+
 int main(void)
 {
+    test_state_and_lines();
     test_keygen();
     test_parse();
     test_rotation();

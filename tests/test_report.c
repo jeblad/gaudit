@@ -103,6 +103,24 @@ int main(int argc, char *argv[])
         "(section (title (msg \"T\")) (description (msg \"D\")))",
         "(report (verdict OK) (title (msg \"T\")) (description (msg \"D\")))",
     };
+    /* One chevron in a group's header (John, 2026-12-01): a fix by id and
+     * item, as a row's. */
+    r = parse_one(HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (fix extstore (item 4)))");
+    CHECK(r != NULL);
+    if (r != NULL)
+        gaudit_report_free(r);
+    const char *bad_header_fix[] = {
+        "(section (title (msg \"T\")) (description (msg \"D\")) (fix \"extstore\" (item 4)))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (fix extstore (item -1)))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (fix extstore))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (fix extstore (item 4)) (fix x (item 1)))",
+    };
+    for (size_t i = 0; i < sizeof bad_header_fix / sizeof bad_header_fix[0]; i++) {
+        r = parse_one(HEAD, bad_header_fix[i]);
+        CHECK(r == NULL);
+        if (r != NULL)
+            gaudit_report_free(r);
+    }
     /* A note's wiki page by a plain name only: never an address or a path. */
     r = parse_one(HEAD, "(note (msg \"N\") (more \"Cloud-Services\"))");
     CHECK(r != NULL);

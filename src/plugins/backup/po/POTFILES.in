@@ -1,1 +1,2 @@
 src/plugins/backup/gaudit-backup.c
+src/plugins/backup/gaudit-extstore-page.c

@@ -308,9 +308,18 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
             /* (section (title MSG) (description MSG) [(summary MSG)] [(info)]):
              * summary is Home's subtitle while all in it is fine; info, a
              * group of facts only, never a row on Home. */
-            static const char *const keys[] = { "title", "description", "summary", "info", NULL };
-            ok = fields(sx, keys, 2, f) && msg_field(f[0]) && msg_field(f[1])
-                 && (f[2] == NULL || msg_field(f[2])) && (f[3] == NULL || f[3]->items->len == 1);
+            /* [(fix ID (item N))]: one chevron in the group's header, for a
+             * group whose rows share one setup (John, 2026-12-01). */
+            static const char *const keys[] = { "title", "description", "summary", "info", "fix", NULL };
+            Sx *h[5];
+            ok = fields(sx, keys, 2, h) && msg_field(h[0]) && msg_field(h[1])
+                 && (h[2] == NULL || msg_field(h[2])) && (h[3] == NULL || h[3]->items->len == 1);
+            if (ok && h[4] != NULL) {
+                const Sx *at = item(h[4], 2);
+                ok = h[4]->items->len == 3 && is_symbol(item(h[4], 1), NULL) && headed(at, "item")
+                     && at->items->len == 2 && item(at, 1)->kind == SX_INT
+                     && item(at, 1)->num >= 0 && item(at, 1)->num < 100000;
+            }
         } else if (headed(sx, "row")) {
             /* [(short MSG)]: the row as a few words, for its group's row on
              * Home; without it, the title. */
@@ -590,6 +599,18 @@ static void on_row_activated(AdwActionRow *row, gpointer user_data)
         adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
 }
 
+/* The chevron in a group's header: the same as a row's, for the group. */
+static void on_header_clicked(GtkButton *button, gpointer user_data)
+{
+    FixCtx *c = user_data;
+    const char *fix_id = g_object_get_data(G_OBJECT(button), "gaudit-fix");
+    guint at = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(button), "gaudit-item"));
+    GtkWidget *nav = gtk_widget_get_ancestor(GTK_WIDGET(button), ADW_TYPE_NAVIGATION_VIEW);
+    AdwNavigationPage *page = fix_id != NULL && nav != NULL ? c->fn(fix_id, at, c->data) : NULL;
+    if (page != NULL)
+        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+}
+
 static GtkWidget *small_note(const char *text)
 {
     GtkWidget *label = gtk_label_new(text);
@@ -630,6 +651,20 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
             g_autofree char *d = field_text(e, "description", domain);
             adw_preferences_group_set_title(group, t);
             adw_preferences_group_set_description(group, d);
+            const Sx *gfix = field(e, "fix");
+            if (gfix != NULL && fix_fn != NULL) {
+                GtkWidget *go = gtk_button_new_from_icon_name("go-next-symbolic");
+                gtk_widget_add_css_class(go, "flat");
+                gtk_widget_set_valign(go, GTK_ALIGN_CENTER);
+                gtk_widget_set_tooltip_text(go, t);
+                g_object_set_data_full(G_OBJECT(go), "gaudit-fix", g_strdup(item(gfix, 1)->text), g_free);
+                g_object_set_data(G_OBJECT(go), "gaudit-item",
+                                  GUINT_TO_POINTER((guint)item(item(gfix, 2), 1)->num));
+                ctx->refs++;
+                g_signal_connect_data(go, "clicked", G_CALLBACK(on_header_clicked), ctx,
+                                      (GClosureNotify)(void (*)(void))fix_ctx_unref, 0);
+                adw_preferences_group_set_header_suffix(group, go);
+            }
             gtk_box_append(GTK_BOX(box), GTK_WIDGET(group));
         } else if (headed(e, "row")) {
             if (group == NULL) {

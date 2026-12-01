@@ -463,6 +463,14 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     if (r->ok)
         g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", w->uuid);
     g_application_send_notification(w->app, id, n);
+    /* Noted per disk, so the report knows when it last got a copy while
+     * it is out (John, 2026-12-01). One there already counts from now
+     * only when nothing was noted before. */
+    const char *home = home_dir();
+    long long made0, written0;
+    if (r->ok && home != NULL &&
+        (!r->already || gaudit_xs_state_read(home, w->uuid, &made0, &written0) != 0))
+        gaudit_xs_state_write(home, w->uuid, r->made, (long long)time(NULL));
     g_hash_table_remove(writing, w->uuid);
     g_application_release(w->app);
     g_free(w->uuid);

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 06:23+0100\n"
+"POT-Creation-Date: 2026-12-01 06:43+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -170,7 +170,7 @@ msgstr "Ingen rapport på dette nivået"
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
 #: src/gui/gaudit-window.c:708 src/gui/gaudit-window.c:710
-#: src/gui/gaudit-report.c:654 src/gui/gaudit-report.c:656
+#: src/gui/gaudit-report.c:689 src/gui/gaudit-report.c:691
 msgid "Recommendation"
 msgstr "Anbefaling"
 
@@ -385,7 +385,7 @@ msgstr "Samle inn på nytt med de samme innstillingene"
 
 #: src/gui/gaudit-window.c:1195 src/gui/gaudit-window.c:1219
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:498
-#: src/gui/gaudit-run-page.c:530 src/gui/gaudit-report.c:710
+#: src/gui/gaudit-run-page.c:530 src/gui/gaudit-report.c:745
 msgid "Report"
 msgstr "Rapport"
 
@@ -1063,28 +1063,28 @@ msgid "Wait"
 msgstr "Vent"
 
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:526
+#: src/gui/gaudit-report.c:535
 msgid " · "
 msgstr " · "
 
 #. Translators: after the short titles on a row on Home.
-#: src/gui/gaudit-report.c:531
+#: src/gui/gaudit-report.c:540
 #, c-format
 msgid " · and %d more"
 msgid_plural " · and %d more"
 msgstr[0] " · og %d til"
 msgstr[1] " · og %d til"
 
-#: src/gui/gaudit-report.c:691
+#: src/gui/gaudit-report.c:726
 msgid "Read more"
 msgstr "Les mer"
 
 #
-#: src/gui/gaudit-report.c:695
+#: src/gui/gaudit-report.c:730
 msgid "Read more: on the program's wiki, in your browser"
 msgstr "Les mer: på programmets wiki, i nettleseren"
 
-#: src/gui/gaudit-report.c:715
+#: src/gui/gaudit-report.c:750
 msgid ""
 "Nothing to list: nothing was found that the report would show. What it rests "
 "on is said at the top of the page."
@@ -2699,7 +2699,7 @@ msgstr "Denne uka tilhører %s."
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/extstore/main.c:318 src/extstore/main.c:465
+#: src/extstore/main.c:318 src/extstore/main.c:464
 msgid "Eject"
 msgstr "Løs ut"
 
@@ -2753,66 +2753,66 @@ msgstr "ingenting skrevet"
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/extstore/main.c:451
+#: src/extstore/main.c:450
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
 
-#: src/extstore/main.c:457
+#: src/extstore/main.c:456
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] "%u eldre fjernet"
 msgstr[1] "%u eldre fjernet"
 
-#: src/extstore/main.c:486
+#: src/extstore/main.c:493
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#: src/extstore/main.c:487
+#: src/extstore/main.c:494
 msgid "The disk is not mounted."
 msgstr "Disken er ikke montert."
 
-#: src/extstore/main.c:493
+#: src/extstore/main.c:500
 #, c-format
 msgid "Writing the copy to %s"
 msgstr "Skriver kopien til %s"
 
-#: src/extstore/main.c:495
+#: src/extstore/main.c:502
 msgid "Do not take it out until the program says it is done."
 msgstr "Ikke ta den ut før programmet sier at den er ferdig."
 
-#: src/extstore/main.c:528
+#: src/extstore/main.c:535
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/extstore/main.c:529
+#: src/extstore/main.c:536
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/extstore/main.c:540
+#: src/extstore/main.c:547
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/extstore/main.c:546
+#: src/extstore/main.c:553
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/extstore/main.c:551
+#: src/extstore/main.c:558
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/extstore/main.c:551
+#: src/extstore/main.c:558
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/extstore/main.c:585 src/extstore/main.c:610
+#: src/extstore/main.c:592 src/extstore/main.c:617
 #: data/gaudit-extstore.desktop.in:3
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/extstore/main.c:587
+#: src/extstore/main.c:594
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."

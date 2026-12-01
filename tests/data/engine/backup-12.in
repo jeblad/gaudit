@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "pika") (app "flatpak") (engine "borg") (where "/media/u/backup/pika") (drive "") (disk 0) (scheduled 1) (every "daily") (every-days 0) (battery 0) (encrypted 1) (last 1) (last-days 0) (outcome "completed"))
+  (bk-set (tool "dejadup") (app "flatpak") (engine "duplicity") (where "/media/u/backup/deja") (drive "") (disk 0) (scheduled 0) (every "") (every-days 0) (battery 2) (encrypted 2) (last 1) (last-days 35) (outcome ""))
+  (bk-tool (id "pika") (how "flatpak"))
+  (bk-tool (id "dejadup") (how "flatpak"))
+  (bk-xs (configured 1) (period "week") (disks 1))
+  (bk-xs-disk (name "BIGDISK") (written 1796097000) (made 1796093308) (days 0))
+  (bk-end (sets 2) (more 0))))

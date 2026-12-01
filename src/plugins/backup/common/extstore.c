@@ -435,3 +435,184 @@ int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_
     }
     return have_public && have_secret ? 0 : -1;
 }
+
+/* --- What the report knows of the copies ------------------------------- */
+
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static int state_path(const char *home, const char *uuid, char *buf, size_t size, int dir_only)
+{
+    if (!gaudit_xs_path_ok(home) || !gaudit_xs_uuid_ok(uuid))
+        return -1;
+    int n = dir_only ? snprintf(buf, size, "%s/.local/state/gaudit/extstore", home)
+                     : snprintf(buf, size, "%s/.local/state/gaudit/extstore/%s", home, uuid);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+/* mkdir -p for the folders below home, each 0700, never through a link. */
+static int make_dirs(const char *home, const char *rel)
+{
+    char path[GAUDIT_XS_PATH_MAX + 64];
+    int n = snprintf(path, sizeof path, "%s/", home);
+    if (n < 0 || (size_t)n >= sizeof path)
+        return -1;
+    const char *p = rel;
+    while (*p) {
+        const char *slash = strchr(p, '/');
+        size_t len = slash ? (size_t)(slash - p) : strlen(p);
+        if ((size_t)n + len + 2 >= sizeof path)
+            return -1;
+        memcpy(path + n, p, len);
+        n += (int)len;
+        path[n] = '\0';
+        struct stat st;
+        if (mkdir(path, 0700) != 0 && errno != EEXIST)
+            return -1;
+        if (lstat(path, &st) != 0 || !S_ISDIR(st.st_mode))
+            return -1;
+        path[n++] = '/';
+        path[n] = '\0';
+        p += len + (slash ? 1 : 0);
+    }
+    return 0;
+}
+
+int gaudit_xs_state_write(const char *home, const char *uuid, long long made, long long written)
+{
+    char path[GAUDIT_XS_PATH_MAX + 64], tmp[GAUDIT_XS_PATH_MAX + 80], text[128];
+    if (state_path(home, uuid, path, sizeof path, 0) != 0 || made < 0 || written < 0 ||
+        make_dirs(home, ".local/state/gaudit/extstore") != 0)
+        return -1;
+    int len = snprintf(text, sizeof text, "gaudit-extstore-state 1\nmade %lld\nwritten %lld\n", made, written);
+    snprintf(tmp, sizeof tmp, "%s.partial", path);
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return -1;
+    int ok = write(fd, text, (size_t)len) == len && fsync(fd) == 0;
+    close(fd);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    return 0;
+}
+
+int gaudit_xs_state_read(const char *home, const char *uuid, long long *made, long long *written)
+{
+    char path[GAUDIT_XS_PATH_MAX + 64], text[129];
+    *made = *written = 0;
+    if (state_path(home, uuid, path, sizeof path, 0) != 0)
+        return -1;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    ssize_t n = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (n <= 0)
+        return -1;
+    text[n] = '\0';
+    long long m, w;
+    char end;
+    if (sscanf(text, "gaudit-extstore-state 1\nmade %lld\nwritten %lld%c", &m, &w, &end) != 3 || end != '\n' ||
+        m < 0 || w < 0 || (size_t)n != strlen(text))
+        return -1;
+    *made = m;
+    *written = w;
+    return 0;
+}
+
+int gaudit_xs_format_summary(const gaudit_xs_summary *s, char *buf, size_t size)
+{
+    int n = s->configured
+                ? snprintf(buf, size, "(bk-xs (configured 1) (period \"%s\") (disks %u))\n",
+                           s->period == GAUDIT_XS_WEEK ? "week" : "day", s->disks)
+                : snprintf(buf, size, "(bk-xs (configured 0) (period \"\") (disks 0))\n");
+    return n < 0 || (size_t)n >= size || s->disks > GAUDIT_XS_DISKS_MAX ? -1 : 0;
+}
+
+int gaudit_xs_parse_summary(const char *line, gaudit_xs_summary *out)
+{
+    gaudit_xs_summary s = { 0 };
+    char period[8] = "";
+    int used = 0;
+    if (sscanf(line, "(bk-xs (configured %d) (period \"%7[a-z]\") (disks %u))%n", &s.configured, period,
+               &s.disks, &used) != 3) {
+        used = 0;
+        if (sscanf(line, "(bk-xs (configured %d) (period \"\") (disks %u))%n", &s.configured, &s.disks,
+                   &used) != 2)
+            return -1;
+    }
+    if (line[used] != '\0' || s.configured < 0 || s.configured > 1 || s.disks > GAUDIT_XS_DISKS_MAX)
+        return -1;
+    if (s.configured) {
+        if (strcmp(period, "week") == 0)
+            s.period = GAUDIT_XS_WEEK;
+        else if (strcmp(period, "day") == 0)
+            s.period = GAUDIT_XS_DAY;
+        else
+            return -1;
+    } else if (period[0] != '\0' || s.disks != 0) {
+        return -1;
+    }
+    if (out)
+        *out = s;
+    return 0;
+}
+
+int gaudit_xs_format_disk_line(const gaudit_xs_disk_line *d, char *buf, size_t size)
+{
+    if (!gaudit_xs_name_ok(d->name) || d->written < 0 || d->made < 0 || d->days < -1)
+        return -1;
+    int n = snprintf(buf, size, "(bk-xs-disk (name \"%s\") (written %lld) (made %lld) (days %lld))\n", d->name,
+                     d->written, d->made, d->days);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out)
+{
+    gaudit_xs_disk_line d = { 0 };
+    int used = 0;
+    if (sscanf(line, "(bk-xs-disk (name \"%11[A-Za-z0-9_ -]\") (written %lld) (made %lld) (days %lld))%n", d.name,
+               &d.written, &d.made, &d.days, &used) != 4 || line[used] != '\0' || !gaudit_xs_name_ok(d.name) ||
+        d.written < 0 || d.made < 0 || d.days < -1)
+        return -1;
+    if (out)
+        *out = d;
+    return 0;
+}
+
+int gaudit_xs_collect(const char *home, long long now, FILE *out)
+{
+    char path[GAUDIT_XS_PATH_MAX + 64], buf[256];
+    static char text[64 * 1024 + 1];
+    gaudit_xs_config cfg;
+    gaudit_xs_summary sum = { 0 };
+    unsigned bad;
+    size_t len = 0;
+    int fd = gaudit_xs_config_path(home, path, sizeof path) > 0 ? open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC) : -1;
+    if (fd >= 0) {
+        ssize_t n;
+        while (len < sizeof text - 1 && (n = read(fd, text + len, sizeof text - 1 - len)) > 0)
+            len += (size_t)n;
+        close(fd);
+        sum.configured = len < sizeof text - 1 && gaudit_xs_parse(text, len, &cfg, &bad) == 0;
+    }
+    if (sum.configured) {
+        sum.period = cfg.period;
+        sum.disks = (unsigned)cfg.n_disks;
+    }
+    if (gaudit_xs_format_summary(&sum, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
+        return -1;
+    for (size_t i = 0; sum.configured && i < cfg.n_disks; i++) {
+        gaudit_xs_disk_line d = { 0 };
+        memcpy(d.name, cfg.disks[i].name, sizeof d.name);
+        gaudit_xs_state_read(home, cfg.disks[i].uuid, &d.made, &d.written);
+        d.days = d.written > 0 ? (now > d.written ? (now - d.written) / 86400 : 0) : -1;
+        if (gaudit_xs_format_disk_line(&d, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
+            return -1;
+    }
+    return 0;
+}

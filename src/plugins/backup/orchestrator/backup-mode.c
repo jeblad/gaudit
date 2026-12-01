@@ -25,6 +25,7 @@
 
 #include "backup.h"
 #include "bk-own.h"
+#include "extstore.h"
 #include "collector.h"
 #include "probe-quote.h"
 #include "gaudit/backend.h"
@@ -108,6 +109,10 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
     gaudit_bk_own_line own;
     gaudit_bk_own_state(&w, &own);
     if (gaudit_bk_format_own(&own, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+        return 1;
+    /* The secondary copies on external disks: the setup, and when each
+     * disk last got a copy (John, 2026-12-01). */
+    if (gaudit_xs_collect(home, now, out) != 0)
         return 1;
     if (gaudit_bk_format_end(sent, more, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;

@@ -10,6 +10,8 @@
 ;;                              (encrypted 0|1|2) (last 0|1) (last-days N) (outcome "..."))
 ;;                      (bk-tool (id "...") (how "flatpak"|"package"))
 ;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
+;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
+;;                      (bk-xs-disk (name "...") (written N) (made N) (days D))
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
 ;; After Antivirus (John, 2026-11-23): the front ends (Deja Dup, Pika
@@ -290,6 +292,10 @@
                         (row 'advice (msg (G_ "{tool} also runs on battery") (list 'tool (tool-name (field (cdr e) 'tool))))
                              (msg (G_ "A backup can wait until the computer is plugged in")) (fix 'battery (car e))))
                       battery))))
+;; The secondary copies on external disks (John, 2026-12-01): a row
+     ;; per disk, when it last got a copy; one chevron, in the header, to
+     ;; their shared setup.
+     (secondary-copies entries)
      ;; The front ends; with only the program's own backup, no group with nothing in it.
      (cond ((and (null? tools) (pair? sets)) '())
            ((null? tools)
@@ -314,3 +320,51 @@
   (cond ((null? sets) '())
         ((= (field (cdar sets) 'battery) 1) (cons (car sets) (entries-of-battery (cdr sets))))
         (else (entries-of-battery (cdr sets)))))
+
+;; The secondary copies' group. Not set up: a recommendation. Set up: a
+;; row per disk, a check mark once it has a copy, a recommendation while it
+;; has none; Home's row says when the newest was written.
+(define (secondary-copies entries)
+  (let* ((xs (first-entry 'bk-xs entries))
+         (disks (entries-of 'bk-xs-disk entries)))
+    (cond ((not xs) '())
+          ((= (field (cdr xs) 'configured) 0)
+           (list (section (G_ "Secondary Copies")
+                          (G_ "An extra copy on disks or USB sticks kept elsewhere, against what takes the computer and its backup with it.")
+                          (list 'fix 'extstore (list 'item (car xs))))
+                 (row 'advice (msg (G_ "No secondary copies are set up"))
+                      (msg (G_ "Two USB sticks that take turns are enough")))))
+          (else
+           (let ((newest (let loop ((ds disks) (best #f))
+                           (cond ((null? ds) best)
+                                 ((and (>= (field (cdar ds) 'days) 0)
+                                       (or (not best) (< (field (cdar ds) 'days) best)))
+                                  (loop (cdr ds) (field (cdar ds) 'days)))
+                                 (else (loop (cdr ds) best))))))
+             (cons (section (G_ "Secondary Copies")
+                            (if (equal? (field (cdr xs) 'period) "day")
+                                (G_ "An extra copy on disks kept elsewhere, each day one disk's turn.")
+                                (G_ "An extra copy on disks kept elsewhere, each week one disk's turn."))
+                            (and newest
+                                 (list 'summary (msg (G_ "The newest copy was written {when}")
+                                                     (list 'when (ago newest)))))
+                            (list 'fix 'extstore (list 'item (car xs))))
+                   (append
+                    ;; One disk works, but stands by the computer while it
+                    ;; is written (John, 2026-12-01).
+                    (if (= (field (cdr xs) 'disks) 1)
+                        (list (row 'advice (msg (G_ "Only one disk"))
+                                   (msg (G_ "While a copy is written, the only one stands by the computer; a second disk that takes turns keeps one away"))))
+                        '())
+                   (map (lambda (e)
+                          (let ((d (field (cdr e) 'days)))
+                            (if (>= d 0)
+                                (with-short
+                                 (row 'ok (list 'text (field (cdr e) 'name))
+                                      (msg (G_ "The last copy was written {when}") (list 'when (ago d))))
+                                 (msg (G_ "{disk}, {when}") (list 'disk (field (cdr e) 'name)) (list 'when (ago d))))
+                                (with-short
+                                 (row 'advice (list 'text (field (cdr e) 'name))
+                                      (msg (G_ "No copy has been written to it yet")))
+                                 (msg (G_ "{disk} has no copy yet") (list 'disk (field (cdr e) 'name)))))))
+                        disks))))))))

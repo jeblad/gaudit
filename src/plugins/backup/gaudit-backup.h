@@ -11,6 +11,9 @@ G_BEGIN_DECLS
 
 gboolean gaudit_backup_line(const char *line, gboolean *last);
 AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item);
+
+/* Copies to External Disks: its page in Backup's folder (gaudit-extstore-page.c). */
+AdwNavigationPage *gaudit_backup_extstore_page(void);
 /* The Set Up section until a backup is up to date; NULL then. */
 GtkWidget *gaudit_backup_setup(GPtrArray *lines);
 extern const char *const gaudit_backup_setup_fixes[];

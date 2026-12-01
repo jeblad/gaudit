@@ -689,6 +689,7 @@ typedef struct {
     GtkWidget *list;     /* the group of disks on the list (weak) */
     GtkWidget *empty;    /* its row while it is empty (weak) */
     GHashTable *listed;  /* UUIDs on the list */
+    GHashTable *rows;    /* UUID (lower case) -> its row on the list, while the list lives */
 } ExceptUi;
 
 static ExceptUi *except_ref(ExceptUi *u)
@@ -707,6 +708,7 @@ static void except_unref(gpointer p)
         if (*weak[i] != NULL)
             g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
     g_hash_table_unref(u->listed);
+    g_hash_table_unref(u->rows);
     g_free(u);
 }
 
@@ -870,8 +872,11 @@ static void except_empty(ExceptUi *u)
 static void except_add_listed(ExceptUi *u, const char *uuid, const char *label, long long scanned)
 {
     g_hash_table_add(u->listed, g_ascii_strdown(uuid, -1));
-    if (u->list != NULL)
-        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), except_row(u, uuid, label, scanned, 0));
+    if (u->list != NULL) {
+        GtkWidget *row = except_row(u, uuid, label, scanned, 0);
+        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), row);
+        g_hash_table_insert(u->rows, g_ascii_strdown(uuid, -1), row);
+    }
     except_empty(u);
 }
 
@@ -916,6 +921,7 @@ static void except_done(gboolean broken, gpointer data)
     } else {
         g_autofree char *key = g_ascii_strdown(r->uuid, -1);
         g_hash_table_remove(u->listed, key);
+        g_hash_table_remove(u->rows, key);
         if (r->row != NULL && u->list != NULL)
             adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->list), r->row);
         except_empty(u);
@@ -1077,11 +1083,120 @@ static void on_add_disk(GtkButton *b, gpointer data)
     gaudit_orchestrator_start(args, 30, FALSE, look_line, look_done, r);
 }
 
+/* --- Following the scans while the page is open (John, 2026-12-01) ---------
+ *
+ * When a scan finishes, gaudit-disks writes the disk's note,
+ * ~/.local/state/gaudit/disk-scan/<uuid>; the page watches that folder
+ * while it is open, and then collects anew, so each row says when it was
+ * last scanned without leaving the page. The progress notes, written
+ * while a scan goes on, are passed over. */
+
+typedef struct {
+    ExceptUi *u;
+    GFileMonitor *monitor;
+    guint timeout;
+} Follow;
+
+static void follow_free(gpointer p)
+{
+    Follow *f = p;
+    if (f->timeout != 0)
+        g_source_remove(f->timeout);
+    if (f->monitor != NULL) {
+        g_file_monitor_cancel(f->monitor);
+        g_object_unref(f->monitor);
+    }
+    except_unref(f->u);
+    g_free(f);
+}
+
+typedef struct {
+    ExceptUi *u;
+} Refresh;
+
+static gboolean refresh_line(const char *line, gpointer data)
+{
+    Refresh *r = data;
+    ExceptUi *u = r->u;
+    char uuid[40], name[128];
+    long long scanned;
+    if (gaudit_av_parse_except(line, uuid, name, &scanned) != 0)
+        return TRUE;   /* the collection's other lines: not this page's */
+    if (u->list == NULL)
+        return TRUE;
+    g_autofree char *key = g_ascii_strdown(uuid, -1);
+    GtkWidget *row = g_hash_table_lookup(u->rows, key);
+    if (row == NULL)
+        return TRUE;
+    g_autofree char *title = except_title(uuid, name);
+    g_autofree char *sub = except_scanned(scanned);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
+    GtkWidget *scan = g_object_get_data(G_OBJECT(row), "gaudit-scan-button");
+    if (scan != NULL)
+        gtk_widget_set_sensitive(scan, TRUE);
+    return TRUE;
+}
+
+static void refresh_done(gboolean broken, gpointer data)
+{
+    (void)broken;
+    Refresh *r = data;
+    except_unref(r->u);
+    g_free(r);
+}
+
+static gboolean follow_fire(gpointer data)
+{
+    Follow *f = data;
+    f->timeout = 0;
+    Refresh *r = g_new0(Refresh, 1);
+    r->u = except_ref(f->u);
+    const char *args[] = { "antivirus", "quick", NULL };
+    gaudit_orchestrator_start(args, 60, FALSE, refresh_line, refresh_done, r);
+    recollect(NULL);   /* and the report, from the same */
+    return G_SOURCE_REMOVE;
+}
+
+static void on_notes_changed(GFileMonitor *m, GFile *file, GFile *other, GFileMonitorEvent ev, gpointer data)
+{
+    (void)m;
+    (void)other;
+    Follow *f = data;
+    if (ev != G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT && ev != G_FILE_MONITOR_EVENT_CREATED
+        && ev != G_FILE_MONITOR_EVENT_RENAMED && ev != G_FILE_MONITOR_EVENT_MOVED_IN)
+        return;
+    g_autofree char *base = g_file_get_basename(ev == G_FILE_MONITOR_EVENT_RENAMED && other != NULL ? other : file);
+    /* Only a disk's finished note, <uuid>: never .progress or .asked. */
+    if (base == NULL || !gaudit_av_uuid_ok(base))
+        return;
+    if (f->timeout == 0)
+        f->timeout = g_timeout_add_seconds(1, follow_fire, f);
+}
+
+static void except_follow(ExceptUi *u, GtkWidget *page)
+{
+    const char *home = g_get_home_dir();
+    if (home == NULL)
+        return;
+    g_autofree char *dir = g_build_filename(home, ".local", "state", "gaudit", "disk-scan", NULL);
+    g_autoptr(GFile) file = g_file_new_for_path(dir);
+    GFileMonitor *monitor = g_file_monitor_directory(file, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+    if (monitor == NULL)
+        return;
+    Follow *f = g_new0(Follow, 1);
+    f->u = except_ref(u);
+    f->monitor = monitor;
+    g_signal_connect(monitor, "changed", G_CALLBACK(on_notes_changed), f);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-except-follow", f, follow_free);
+}
+
 static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
 {
     ExceptUi *u = g_new0(ExceptUi, 1);
     u->refs = 1;
     u->listed = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    u->rows = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     GtkWidget *list = adw_preferences_group_new();
     adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(list), P_("Never Asked About"));
     adw_preferences_group_set_description(
@@ -1109,6 +1224,7 @@ static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
             except_add_listed(u, uuid, name, scanned);
     }
     except_empty(u);
+    except_follow(u, page);
     g_object_set_data_full(G_OBJECT(page), "gaudit-except-ui", u, except_unref);
 }
 

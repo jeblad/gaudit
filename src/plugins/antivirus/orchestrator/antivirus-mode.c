@@ -138,16 +138,16 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
         if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
     /* The disks never asked about, for the page (John, 2026-12-01): the
-     * volume name a scan read last (the scan notes keep it), else the one
-     * kept in the list when the disk was added, and when each was last
-     * scanned in full. */
+     * volume name kept in the list, which gaudit-disks updates each time
+     * the disk is mounted, else the one the scan notes keep, and when
+     * each was last scanned in full. */
     static gaudit_av_except_entry except[GAUDIT_AV_EXCEPT_MAX];
     unsigned ne = root[0] == '\0' ? gaudit_av_exceptions(home, except, GAUDIT_AV_EXCEPT_MAX) : 0;
     for (unsigned i = 0; i < ne; i++) {
         char name[128] = "";
         long long scanned = 0;
         (void)gaudit_av_disk_note(home, except[i].uuid, name, sizeof name, &scanned);
-        const char *shown = name[0] != '\0' ? name : except[i].label;
+        const char *shown = except[i].label[0] != '\0' ? except[i].label : name;
         if (gaudit_av_format_except(except[i].uuid, shown, scanned, buf, sizeof buf) != 0
             && gaudit_av_format_except(except[i].uuid, "", scanned, buf, sizeof buf) != 0)
             continue;
@@ -269,7 +269,7 @@ int gaudit_antivirus_mode(int argc, char *argv[])
             char name[128], line[512];
             long long scanned = 0;
             (void)gaudit_av_disk_note(pw->pw_dir, argv[4], name, sizeof name, &scanned);
-            if (gaudit_av_format_except(argv[4], name[0] != '\0' ? name : label, scanned, line, sizeof line) == 0)
+            if (gaudit_av_format_except(argv[4], label[0] != '\0' ? label : name, scanned, line, sizeof line) == 0)
                 fputs(line, stdout);
         }
         printf("(av-except-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");

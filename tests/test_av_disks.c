@@ -122,7 +122,14 @@ int main(void)
     char dl[256];
     CHECK(gaudit_av_format_disk(&dk[0], dl, sizeof dl) == 0);
     gaudit_av_disk back;
-    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.name, dk[0].name) == 0);
+    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.name, dk[0].name) == 0
+          && strcmp(back.uuid, dk[0].uuid) == 0 && dk[0].uuid[0] != '\0');
+    /* A disk whose notes keep no name: its UUID, and the name empty. */
+    gaudit_av_disk nameless = { .uuid = "EEEE-0005", .days = -1 };
+    CHECK(gaudit_av_format_disk(&nameless, dl, sizeof dl) == 0
+          && strcmp(dl, "(av-disk (uuid \"EEEE-0005\") (name \"\") (days -1) (found 0) (unfinished 0))\n") == 0);
+    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && back.name[0] == '\0' && strcmp(back.uuid, "EEEE-0005") == 0);
+    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\\\"b\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days -2) (found 0) (unfinished 0))", NULL) == -1);
 
@@ -155,6 +162,14 @@ int main(void)
     /* A new name for one on the list replaces the old. */
     CHECK(gaudit_av_except(home, "1234-ABCD", "RENAMED", 1) == 0);
     CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0].label, "RENAMED") == 0);
+    /* Renamed when mounted: only a disk on the list, never added. */
+    CHECK(gaudit_av_except_rename(home, "1234-abcd", "RENAMED") == 1);
+    CHECK(gaudit_av_except_rename(home, "1234-abcd", "MOUNTED") == 0);
+    CHECK(gaudit_av_except_rename(home, "FFFF-0000", "OTHER") == 1);
+    CHECK(gaudit_av_except_rename(home, "1234-abcd", "") == -1);
+    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0].uuid, "1234-ABCD") == 0
+          && strcmp(ex[0].label, "MOUNTED") == 0);
+    CHECK(gaudit_av_except_rename(home, "1234-ABCD", "RENAMED") == 0);
     /* gaudit-disks reads the same file: a comment first, then a UUID and
      * its name a line. */
     char exf[1200];

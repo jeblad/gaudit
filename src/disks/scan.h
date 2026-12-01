@@ -28,6 +28,11 @@ gboolean gaudit_disks_excepted(const char *home, const char *uuid);
 /* When the disk was last scanned in full, seconds since 1970, 0 never. */
 gint64 gaudit_disks_scanned(const char *home, const char *uuid);
 gboolean gaudit_disks_note_scanned(const char *home, const char *uuid, gint64 when);
+/* The name in the disk's scan notes, the finished one and one not
+ * finished, replaced by the one it has now, read when it is mounted (John,
+ * 2026-12-01); notes without a name, or with this one, are left. How many
+ * notes were changed. */
+guint gaudit_disks_note_rename(const char *home, const char *uuid, const char *name);
 
 /* Whether this mount of the disk was asked about already; and noting it. */
 gboolean gaudit_disks_asked(const char *home, const GauditDisk *d);

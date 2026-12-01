@@ -174,6 +174,34 @@ gboolean gaudit_disks_note_scanned(const char *home, const char *uuid, gint64 wh
     return write_state(path, text);
 }
 
+guint gaudit_disks_note_rename(const char *home, const char *uuid, const char *name)
+{
+    if (!gaudit_xs_uuid_ok(uuid) || name == NULL || name[0] == '\0' || !gaudit_av_label_ok(name))
+        return 0;
+    static const char *const suffixes[] = { "", ".progress" };
+    guint changed = 0;
+    for (gsize i = 0; i < G_N_ELEMENTS(suffixes); i++) {
+        g_autofree char *path = state_path(home, uuid, suffixes[i]);
+        g_autofree char *text = NULL;
+        if (g_file_test(path, G_FILE_TEST_IS_SYMLINK) || !g_file_get_contents(path, &text, NULL, NULL))
+            continue;
+        g_auto(GStrv) lines = g_strsplit(text, "\n", -1);
+        gboolean differs = FALSE;
+        for (char **l = lines; *l != NULL; l++)
+            if (g_str_has_prefix(*l, "name ") && strcmp(*l + 5, name) != 0) {
+                g_free(*l);
+                *l = g_strconcat("name ", name, NULL);
+                differs = TRUE;
+            }
+        if (!differs)
+            continue;
+        g_autofree char *joined = g_strjoinv("\n", lines);
+        if (write_state(path, joined))
+            changed++;
+    }
+    return changed;
+}
+
 /* This boot's id, so a mount id is never taken for one of another boot. */
 static char *boot_id(void)
 {

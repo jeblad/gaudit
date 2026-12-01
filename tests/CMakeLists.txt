@@ -377,3 +377,12 @@ add_test(NAME cloud COMMAND test_cloud)
 # The orchestrator passes every cloud command on to the plugin's mode.
 add_test(NAME orchestrator-cloud
          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/test_orchestrator_cloud.sh $<TARGET_FILE:gaudit-orchestrator>)
+
+# gaudit-disks' scan notes renamed when a disk is mounted with a new name.
+pkg_check_modules(DISKS_GLIB REQUIRED IMPORTED_TARGET glib-2.0)
+add_executable(test_disks_notes test_disks_notes.c ${PROJECT_SOURCE_DIR}/src/disks/scan.c)
+target_include_directories(test_disks_notes PRIVATE ${PROJECT_SOURCE_DIR}/src/disks
+                                                    ${PROJECT_SOURCE_DIR}/src/plugins/backup/common
+                                                    ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
+target_link_libraries(test_disks_notes PRIVATE PkgConfig::DISKS_GLIB gaudit_probe gaudit_backend gaudit_config)
+add_test(NAME disks-notes COMMAND test_disks_notes)

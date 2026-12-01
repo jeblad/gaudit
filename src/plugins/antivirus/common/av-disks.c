@@ -301,9 +301,10 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
     struct dirent *e;
     while (d != NULL && (e = readdir(d)) != NULL && n < max) {
         /* One disk per note without a suffix: <uuid>. */
-        if (e->d_name[0] == '.' || strchr(e->d_name, '.') != NULL)
+        if (e->d_name[0] == '.' || strchr(e->d_name, '.') != NULL || !gaudit_av_uuid_ok(e->d_name))
             continue;
         gaudit_av_disk a = { .days = -1 };
+        snprintf(a.uuid, sizeof a.uuid, "%.39s", e->d_name);
         long long scanned = 0, ignored = 0;
         unsigned found = 0, pfound = 0;
         read_note(dir, e->d_name, a.name, sizeof a.name, &scanned, &found);
@@ -313,8 +314,6 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         a.unfinished = fstatat(dir, prog, &st, AT_SYMLINK_NOFOLLOW) == 0;
         if (a.unfinished)
             read_note(dir, prog, a.name, sizeof a.name, &ignored, &pfound);
-        if (a.name[0] == '\0')
-            snprintf(a.name, sizeof a.name, "%.40s", e->d_name);
         a.days = scanned > 0 ? (now > scanned ? (now - scanned) / 86400 : 0) : -1;
         a.found = a.unfinished && pfound > found ? pfound : found;
         out[n++] = a;
@@ -329,13 +328,12 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         char base[300];
         snprintf(base, sizeof base, "%.*s", (int)(l - 9), e->d_name);
         struct stat st;
-        if (fstatat(dir, base, &st, AT_SYMLINK_NOFOLLOW) == 0)
+        if (!gaudit_av_uuid_ok(base) || fstatat(dir, base, &st, AT_SYMLINK_NOFOLLOW) == 0)
             continue;
         gaudit_av_disk a = { .days = -1, .unfinished = 1 };
+        snprintf(a.uuid, sizeof a.uuid, "%.39s", base);
         long long ignored = 0;
         read_note(dir, e->d_name, a.name, sizeof a.name, &ignored, &a.found);
-        if (a.name[0] == '\0')
-            snprintf(a.name, sizeof a.name, "%.40s", base);
         out[n++] = a;
     }
     if (d != NULL)
@@ -346,10 +344,11 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
 
 int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len)
 {
-    if (!plain_name(d->name) || d->days < -1 || d->found > 1000 || (d->unfinished != 0 && d->unfinished != 1))
+    if (!gaudit_av_uuid_ok(d->uuid) || (d->name[0] != '\0' && !plain_name(d->name)) || d->days < -1
+        || d->found > 1000 || (d->unfinished != 0 && d->unfinished != 1))
         return -1;
-    int n = snprintf(buf, len, "(av-disk (name \"%s\") (days %lld) (found %u) (unfinished %d))\n", d->name, d->days,
-                     d->found, d->unfinished);
+    int n = snprintf(buf, len, "(av-disk (uuid \"%s\") (name \"%s\") (days %lld) (found %u) (unfinished %d))\n",
+                     d->uuid, d->name, d->days, d->found, d->unfinished);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
@@ -357,14 +356,22 @@ int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out)
 {
     gaudit_av_disk d = { 0 };
     int used = 0;
-    if (sscanf(line, "(av-disk (name \"%127[^\"\\]\") (days %lld) (found %u) (unfinished %d))%n", d.name, &d.days,
-               &d.found, &d.unfinished, &used) != 4)
-        return -1;
+    /* The name may be empty, which %[ does not take, so two forms. */
+    if (sscanf(line, "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"\") (days %lld) (found %u) (unfinished %d))%n",
+               d.uuid, &d.days, &d.found, &d.unfinished, &used) != 4
+        || used == 0) {
+        used = 0;
+        if (sscanf(line,
+                   "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (days %lld) (found %u) "
+                   "(unfinished %d))%n",
+                   d.uuid, d.name, &d.days, &d.found, &d.unfinished, &used) != 5)
+            return -1;
+    }
     size_t ll = strlen(line);
     if (ll > 0 && line[ll - 1] == '\n')
         ll--;
-    if ((size_t)used != ll || !plain_name(d.name) || d.days < -1 || d.found > 1000 || d.unfinished < 0
-        || d.unfinished > 1)
+    if ((size_t)used != ll || !gaudit_av_uuid_ok(d.uuid) || (d.name[0] != '\0' && !plain_name(d.name))
+        || d.days < -1 || d.found > 1000 || d.unfinished < 0 || d.unfinished > 1)
         return -1;
     if (out)
         *out = d;
@@ -615,4 +622,16 @@ int gaudit_av_size_name(long long bytes, char *out, size_t len)
     long long whole = (bytes + div / 2) / div;
     int n = snprintf(out, len, "%lld %s", whole, units[u]);
     return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+int gaudit_av_except_rename(const char *home, const char *uuid, const char *label)
+{
+    if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(label) || label[0] == '\0')
+        return -1;
+    gaudit_av_except_entry list[GAUDIT_AV_EXCEPT_MAX];
+    unsigned n = gaudit_av_exceptions(home, list, GAUDIT_AV_EXCEPT_MAX);
+    for (unsigned i = 0; i < n; i++)
+        if (strcasecmp(list[i].uuid, uuid) == 0)
+            return strcmp(list[i].label, label) == 0 ? 1 : gaudit_av_except(home, list[i].uuid, label, 1);
+    return 1;
 }

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 13:34+0100\n"
+"POT-Creation-Date: 2026-12-01 13:55+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -412,7 +412,7 @@ msgid "Written, as the program's own files:"
 msgstr "Skrives, som programmets egne filer:"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:485
-#: src/plugins/antivirus/gaudit-antivirus.c:1143
+#: src/plugins/antivirus/gaudit-antivirus.c:1259
 msgid "Undo"
 msgstr "Angre"
 
@@ -421,7 +421,7 @@ msgid "Put Back As It Was"
 msgstr "Sett tilbake som det var"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:488
-#: src/plugins/antivirus/gaudit-antivirus.c:1147
+#: src/plugins/antivirus/gaudit-antivirus.c:1263
 msgid "Apply"
 msgstr "Bruk"
 
@@ -518,93 +518,93 @@ msgstr ""
 "være."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:636
-#: src/plugins/antivirus/gaudit-antivirus.c:906
+#: src/plugins/antivirus/gaudit-antivirus.c:911
 msgid "It could not be changed."
 msgstr "Det kunne ikke endres."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:769
+#: src/plugins/antivirus/gaudit-antivirus.c:771
 msgid "Scan started: a notification says how it goes"
 msgstr "Skanningen er startet: en varsling sier hvordan det går"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:771
+#: src/plugins/antivirus/gaudit-antivirus.c:773
 msgid "The scan could not be started"
 msgstr "Skanningen kunne ikke startes"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:803
+#: src/plugins/antivirus/gaudit-antivirus.c:805
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:809
-#: src/plugins/antivirus/gaudit-antivirus.c:813
+#: src/plugins/antivirus/gaudit-antivirus.c:811
+#: src/plugins/antivirus/gaudit-antivirus.c:815
 msgid "Not scanned yet"
 msgstr "Ikke skannet ennå"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:813
+#: src/plugins/antivirus/gaudit-antivirus.c:815
 #, c-format
 msgid "Scanned %s"
 msgstr "Skannet %s"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:839
+#: src/plugins/antivirus/gaudit-antivirus.c:841
 msgid "Plugged in now"
 msgstr "Satt inn nå"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:842
-#: src/plugins/antivirus/gaudit-antivirus.c:1368
+#: src/plugins/antivirus/gaudit-antivirus.c:844
+#: src/plugins/antivirus/gaudit-antivirus.c:1484
 msgid "Scan Now"
 msgstr "Skann nå"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:848
+#: src/plugins/antivirus/gaudit-antivirus.c:850
 msgid "Never Ask About This Disk"
 msgstr "Spør aldri om denne disken"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:848
+#: src/plugins/antivirus/gaudit-antivirus.c:850
 msgid "Remove from the List"
 msgstr "Fjern fra listen"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:861
+#: src/plugins/antivirus/gaudit-antivirus.c:863
 msgid "No disk is on the list"
 msgstr "Ingen disk står på listen"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:862
+#: src/plugins/antivirus/gaudit-antivirus.c:864
 msgid "Only the disks inside the computer are never asked about."
 msgstr "Bare diskene inne i datamaskinen spørres det aldri om."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1032
+#: src/plugins/antivirus/gaudit-antivirus.c:1038
 msgid "The disks could not be listed"
 msgstr "Diskene kunne ikke listes opp"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1033
+#: src/plugins/antivirus/gaudit-antivirus.c:1039
 msgid "No other disk is plugged in"
 msgstr "Ingen annen disk er satt inn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1034
+#: src/plugins/antivirus/gaudit-antivirus.c:1040
 msgid "Plug the disk in, wait until Files shows it, and open this again."
 msgstr "Sett inn disken, vent til Filer viser den, og åpne dette igjen."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1051
-#: src/plugins/antivirus/gaudit-antivirus.c:1094
-#: src/plugins/antivirus/gaudit-antivirus.c:1095
+#: src/plugins/antivirus/gaudit-antivirus.c:1057
+#: src/plugins/antivirus/gaudit-antivirus.c:1209
+#: src/plugins/antivirus/gaudit-antivirus.c:1210
 msgid "Add a Disk"
 msgstr "Legg til en disk"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1057
+#: src/plugins/antivirus/gaudit-antivirus.c:1063
 msgid "Disks Plugged In"
 msgstr "Disker som er satt inn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1059
+#: src/plugins/antivirus/gaudit-antivirus.c:1065
 msgid "Those on the list already are not shown."
 msgstr "De som allerede står på listen, vises ikke."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1061
+#: src/plugins/antivirus/gaudit-antivirus.c:1067
 msgid "Looking for disks…"
 msgstr "Ser etter disker …"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1086
+#: src/plugins/antivirus/gaudit-antivirus.c:1201
 msgid "Never Asked About"
 msgstr "Spørres aldri om"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1089
+#: src/plugins/antivirus/gaudit-antivirus.c:1204
 msgid ""
 "Disks that never leave the computer, apart from those inside it. A disk that "
 "is lent out, or taken elsewhere, does not belong here: it may come back with "
@@ -614,11 +614,11 @@ msgstr ""
 "disk som lånes ut, eller tas med andre steder, hører ikke hjemme her: den "
 "kan komme tilbake med mer på seg."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1118
+#: src/plugins/antivirus/gaudit-antivirus.c:1234
 msgid "Scanning User-Mounted Disks"
 msgstr "Skanning av brukermonterte disker"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1119
+#: src/plugins/antivirus/gaudit-antivirus.c:1235
 msgid ""
 "A disk or USB stick that has been elsewhere, lent out or brought by someone, "
 "may come back with more on it than you put there."
@@ -626,7 +626,7 @@ msgstr ""
 "En disk eller USB-pinne som har vært et annet sted, lånt ut eller tatt med "
 "av noen, kan komme tilbake med mer på seg enn du la der."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1121
+#: src/plugins/antivirus/gaudit-antivirus.c:1237
 msgid ""
 "Switched on, the program asks whether to scan a disk when it is plugged in, "
 "unless it was scanned within the time chosen below, and scans only if you "
@@ -639,44 +639,44 @@ msgstr ""
 "kjører i mellomtiden: systemet sier fra til programmet når en disk settes "
 "inn."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1125
+#: src/plugins/antivirus/gaudit-antivirus.c:1241
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr "Filene er endret for hånd, så programmet lar dem være."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1133
-#: src/plugins/antivirus/rules/report.scm:377
+#: src/plugins/antivirus/gaudit-antivirus.c:1249
+#: src/plugins/antivirus/rules/report.scm:383
 msgid "Off"
 msgstr "Av"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1133
+#: src/plugins/antivirus/gaudit-antivirus.c:1249
 msgid "Again after an hour"
 msgstr "Igjen etter en time"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1133
+#: src/plugins/antivirus/gaudit-antivirus.c:1249
 msgid "Again after 4 hours"
 msgstr "Igjen etter 4 timer"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1134
+#: src/plugins/antivirus/gaudit-antivirus.c:1250
 msgid "Again after 8 hours"
 msgstr "Igjen etter 8 timer"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1134
+#: src/plugins/antivirus/gaudit-antivirus.c:1250
 msgid "Again after a day"
 msgstr "Igjen etter et døgn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1134
+#: src/plugins/antivirus/gaudit-antivirus.c:1250
 msgid "Again after 4 days"
 msgstr "Igjen etter 4 døgn"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1135
+#: src/plugins/antivirus/gaudit-antivirus.c:1251
 msgid "Again after a week"
 msgstr "Igjen etter en uke"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1144
+#: src/plugins/antivirus/gaudit-antivirus.c:1260
 msgid "Put Back What the Page Opened With"
 msgstr "Sett tilbake det siden åpnet med"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1272
+#: src/plugins/antivirus/gaudit-antivirus.c:1388
 msgid ""
 "clamav: the scanner; clamav-freshclam: what fetches new virus signatures, "
 "switched on by its package, now and at every start."
@@ -684,19 +684,19 @@ msgstr ""
 "clamav: skanneren; clamav-freshclam: det som henter nye virussignaturer, "
 "slått på av pakken, nå og ved hver start."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1279
+#: src/plugins/antivirus/gaudit-antivirus.c:1395
 msgid "Install ClamAV"
 msgstr "Installer ClamAV"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1287
+#: src/plugins/antivirus/gaudit-antivirus.c:1403
 msgid "Keep the signatures up to date"
 msgstr "Hold signaturene oppdatert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1298
+#: src/plugins/antivirus/gaudit-antivirus.c:1414
 msgid "Install ClamUI"
 msgstr "Installer ClamUI"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1303
+#: src/plugins/antivirus/gaudit-antivirus.c:1419
 msgid ""
 "Scans files and folders, and sets up scheduled scans, as a Flatpak from "
 "Flathub, which keeps it up to date. It is being written anew, and is "
@@ -706,15 +706,15 @@ msgstr ""
 "fra Flathub, som holder det oppdatert. Det skrives på nytt, og utvikles "
 "aktivt."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1307
+#: src/plugins/antivirus/gaudit-antivirus.c:1423
 msgid "Set up a scheduled scan in ClamUI"
 msgstr "Sett opp en planlagt skanning i ClamUI"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1313
+#: src/plugins/antivirus/gaudit-antivirus.c:1429
 msgid "Install ClamTk"
 msgstr "Installer ClamTk"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1322
+#: src/plugins/antivirus/gaudit-antivirus.c:1438
 msgid ""
 "Scans files and folders, and sets up a scan at a time each day, from the "
 "software sources, so the system keeps it up to date. It has not been "
@@ -724,15 +724,15 @@ msgstr ""
 "dag, fra programvarekildene, så systemet holder det oppdatert. Det har ikke "
 "vært vedlikeholdt på flere år."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1326
+#: src/plugins/antivirus/gaudit-antivirus.c:1442
 msgid "Set up a scheduled scan in ClamTk's Scheduler"
 msgstr "Sett opp en planlagt skanning i ClamTks planlegger"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1333
+#: src/plugins/antivirus/gaudit-antivirus.c:1449
 msgid "No graphical program"
 msgstr "Uten grafisk program"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1334
+#: src/plugins/antivirus/gaudit-antivirus.c:1450
 msgid ""
 "ClamAV is used with commands. The program can scan your home folder itself, "
 "on a schedule, with nothing else installed."
@@ -740,15 +740,15 @@ msgstr ""
 "ClamAV brukes med kommandoer. Programmet kan selv skanne hjemmemappen din "
 "etter en plan, uten at noe annet installeres."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1336
+#: src/plugins/antivirus/gaudit-antivirus.c:1452
 msgid "Set Up the Program's Own Scan"
 msgstr "Sett opp programmets egen skanning"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1338
+#: src/plugins/antivirus/gaudit-antivirus.c:1454
 msgid "Set up the program's own scan, from here once ClamAV is installed"
 msgstr "Sett opp programmets egen skanning, herfra når ClamAV er installert"
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1342
+#: src/plugins/antivirus/gaudit-antivirus.c:1458
 msgid ""
 "An open-source virus scanner that the distributions ship, so the system "
 "keeps it up to date. It finds known malware by its signatures, which "
@@ -762,7 +762,7 @@ msgstr ""
 "filer du sender videre. Den finner bare det den kjenner: ingenting er en "
 "garanti. Skanningen laster signaturene, omtrent 1 GB minne, mens den kjører."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1350
+#: src/plugins/antivirus/gaudit-antivirus.c:1466
 msgid ""
 "ClamAV is installed, but not yet set up to work by itself. The steps below "
 "are what is left."
@@ -770,7 +770,7 @@ msgstr ""
 "ClamAV er installert, men ennå ikke satt opp til å virke av seg selv. "
 "Stegene under er det som gjenstår."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1352
+#: src/plugins/antivirus/gaudit-antivirus.c:1468
 msgid ""
 "No antivirus program was found. ClamAV can be set up here, and a graphical "
 "program for it, if you want one."
@@ -778,7 +778,7 @@ msgstr ""
 "Ingen antivirusprogram ble funnet. ClamAV kan settes opp her, og et grafisk "
 "program for det, om du vil ha et."
 
-#: src/plugins/antivirus/gaudit-antivirus.c:1369
+#: src/plugins/antivirus/gaudit-antivirus.c:1485
 msgid ""
 "The scan has started. It goes on by itself; check again later to see what it "
 "found."
@@ -979,7 +979,7 @@ msgid "Nothing keeps ClamAV's virus signatures up to date"
 msgstr "Ingenting holder ClamAVs virussignaturer oppdatert"
 
 #: src/plugins/antivirus/rules/report.scm:217
-#: src/plugins/antivirus/rules/report.scm:383
+#: src/plugins/antivirus/rules/report.scm:389
 msgid "ClamAV found a harmful file on {disk}"
 msgstr "ClamAV fant en skadelig fil på {disk}"
 
@@ -1241,11 +1241,15 @@ msgstr "4 døgn"
 msgid "a week"
 msgstr "en uke"
 
-#: src/plugins/antivirus/rules/report.scm:363
+#: src/plugins/antivirus/rules/report.scm:357
+msgid "{name} ({uuid})"
+msgstr "{name} ({uuid})"
+
+#: src/plugins/antivirus/rules/report.scm:369
 msgid "User-Mounted Disks"
 msgstr "Brukermonterte disker"
 
-#: src/plugins/antivirus/rules/report.scm:364
+#: src/plugins/antivirus/rules/report.scm:370
 msgid ""
 "A disk or USB stick plugged in, scanned when you say so: one lent out may "
 "come back with more on it."
@@ -1253,51 +1257,54 @@ msgstr ""
 "En disk eller USB-pinne som settes inn, skannet når du sier ja: en som har "
 "vært lånt ut, kan komme tilbake med mer på seg."
 
-#: src/plugins/antivirus/rules/report.scm:368
-msgid "A scan is offered when a disk is plugged in"
-msgstr "En skanning tilbys når en disk settes inn"
+#: src/plugins/antivirus/rules/report.scm:374
+msgid "Scanning is switched on"
+msgstr "Skanning er slått på"
 
-#: src/plugins/antivirus/rules/report.scm:369
-msgid "Again for a disk after {time}"
-msgstr "Igjen for en disk etter {time}"
+#: src/plugins/antivirus/rules/report.scm:375
+msgid "A disk is offered a scan again after {time}"
+msgstr "En disk tilbys skanning igjen etter {time}"
 
-#: src/plugins/antivirus/rules/report.scm:371
+#: src/plugins/antivirus/rules/report.scm:377
 msgid "Set up, but switched off"
 msgstr "Satt opp, men slått av"
 
-#: src/plugins/antivirus/rules/report.scm:372
+#: src/plugins/antivirus/rules/report.scm:378
 msgid "No scan is offered when a disk is plugged in"
 msgstr "Ingen skanning tilbys når en disk settes inn"
 
-#: src/plugins/antivirus/rules/report.scm:374
+#: src/plugins/antivirus/rules/report.scm:380
 msgid "Its files were changed by hand"
 msgstr "Filene er endret for hånd"
 
-#: src/plugins/antivirus/rules/report.scm:375
+#: src/plugins/antivirus/rules/report.scm:381
 msgid "The program leaves them as they are"
 msgstr "Programmet lar dem være"
 
-#: src/plugins/antivirus/rules/report.scm:378
+#: src/plugins/antivirus/rules/report.scm:384
 msgid "Switch it on to be offered a scan when a disk is plugged in"
 msgstr "Slå den på for å få tilbud om skanning når en disk settes inn"
 
-#: src/plugins/antivirus/rules/report.scm:384
+#: src/plugins/antivirus/rules/report.scm:390
 msgid "{n} file found · nothing more was done with the disk"
 msgid_plural "{n} files found · nothing more was done with the disk"
 msgstr[0] "{n} fil funnet · ingenting mer ble gjort med disken"
 msgstr[1] "{n} filer funnet · ingenting mer ble gjort med disken"
 
-#: src/plugins/antivirus/rules/report.scm:387
+#: src/plugins/antivirus/rules/report.scm:393
 msgid "Something found on {disk}"
 msgstr "Noe funnet på {disk}"
 
-#: src/plugins/antivirus/rules/report.scm:390
+#: src/plugins/antivirus/rules/report.scm:396
 msgid "Scanned {when}, nothing found"
 msgstr "Skannet {when}, ingenting funnet"
 
-#: src/plugins/antivirus/rules/report.scm:393
+#: src/plugins/antivirus/rules/report.scm:399
 msgid "Its scan is not finished; it goes on when the disk is plugged in again"
 msgstr "Skanningen er ikke ferdig; den fortsetter når disken settes inn igjen"
+
+#~ msgid "A scan is offered when a disk is plugged in"
+#~ msgstr "En skanning tilbys når en disk settes inn"
 
 #~ msgid "Add a Disk That Is Plugged In"
 #~ msgstr "Legg til en disk som er satt inn"

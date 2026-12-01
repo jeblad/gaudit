@@ -54,11 +54,13 @@ int gaudit_av_parse_disks(const char *line, int *state, int *again);
  * From the notes gaudit-disks keeps under home/.local/state/gaudit/disk-scan/:
  * per disk, when it was last scanned in full, what was found, and whether a
  * scan is not finished. Sent as
- *   (av-disk (name "...") (days D) (found N) (unfinished 0|1))
- * days since the last full scan, -1 for none. */
+ *   (av-disk (uuid "...") (name "..."|"") (days D) (found N) (unfinished 0|1))
+ * days since the last full scan, -1 for none; the name "" when the notes
+ * keep none. */
 #define GAUDIT_AV_DISKS_MAX 16
 
 typedef struct {
+    char uuid[40];
     char name[128];
     long long days;
     unsigned found;
@@ -111,3 +113,8 @@ long long gaudit_av_device_size(const char *name);
 /* "124 GB": decimal units, the largest that gives at least 10, rounded to
  * a whole number, so the same in every language. 0, or -1. */
 int gaudit_av_size_name(long long bytes, char *out, size_t len);
+
+/* A disk on the list gets the volume name it has now, read when it is
+ * mounted (John, 2026-12-01); one not on the list is never added. 0
+ * changed, 1 not on the list or the same name, -1 failed. */
+int gaudit_av_except_rename(const char *home, const char *uuid, const char *label);

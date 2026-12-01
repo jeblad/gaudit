@@ -11,7 +11,7 @@
 ;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
 ;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
 ;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|""))
-;;                      (av-disk (name "...") (days D) (found N) (unfinished 0|1))   each disk scanned
+;;                      (av-disk (uuid "...") (name "...") (days D) (found N) (unfinished 0|1))   each disk scanned
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall (John, 2026-11-23): no antivirus program, no
@@ -350,6 +350,12 @@
         ((equal? id "4d") (msg (G_ "4 days")))
         (else (msg (G_ "a week")))))
 
+;; A disk as the page lists it: "NAME (UUID)", the UUID alone without a name.
+(define (disk-label d)
+  (if (equal? (field d 'name) "")
+      (list 'text (field d 'uuid))
+      (msg (G_ "{name} ({uuid})") (list 'name (field d 'name)) (list 'uuid (field d 'uuid)))))
+
 (define (disks-put-in entries)
   (let* ((de (first-entry 'av-disks entries))
          (disks (entries-of 'av-disk entries))
@@ -365,8 +371,8 @@
                          (if (null? found) (list (list 'info)) '())
                          (list (fix 'disks (car de))))
                  (cond ((= state 1)
-                        (row 'ok (msg (G_ "A scan is offered when a disk is plugged in"))
-                             (msg (G_ "Again for a disk after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
+                        (row 'ok (msg (G_ "Scanning is switched on"))
+                             (msg (G_ "A disk is offered a scan again after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
                        ((= state 2)
                         (row 'advice (msg (G_ "Set up, but switched off"))
                              (msg (G_ "No scan is offered when a disk is plugged in"))))
@@ -380,15 +386,15 @@
                   (let ((d (cdr e)))
                     (cond ((> (field d 'found) 0)
                            (with-short
-                            (row 'warning (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (field d 'name)))
+                            (row 'warning (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (disk-label d)))
                                  (msgn (N_ "{n} file found · nothing more was done with the disk"
                                            "{n} files found · nothing more was done with the disk")
                                        (field d 'found) (list 'n (field d 'found))))
-                            (msg (G_ "Something found on {disk}") (list 'disk (field d 'name)))))
+                            (msg (G_ "Something found on {disk}") (list 'disk (disk-label d)))))
                           ((>= (field d 'days) 0)
-                           (row 'ok (list 'text (field d 'name))
+                           (row 'ok (disk-label d)
                                 (msg (G_ "Scanned {when}, nothing found") (list 'when (ago (field d 'days))))))
                           (else
-                           (row 'advice (list 'text (field d 'name))
+                           (row 'advice (disk-label d)
                                 (msg (G_ "Its scan is not finished; it goes on when the disk is plugged in again")))))))
                 disks))))))

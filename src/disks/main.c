@@ -384,6 +384,14 @@ static int run_mounted(const char *again_id)
         guint asked = 0;
         for (guint k = 0; k < n; k++) {
             const GauditDisk *d = &disks[k];
+            /* The volume name it has now (or its size), read here, where
+             * it is mounted (John, 2026-12-01): kept in the list of disks
+             * never asked about, for one already on it, and in its scan
+             * notes, where it has any. */
+            if (d->label[0] != '\0' && gaudit_av_label_ok(d->label)) {
+                (void)gaudit_av_except_rename(home, d->uuid, d->label);
+                (void)gaudit_disks_note_rename(home, d->uuid, d->label);
+            }
             if ((have_cfg && gaudit_xs_find(&cfg, d->uuid) >= 0) || gaudit_disks_asked(home, d)
                 || !scan_due(d->uuid, again))
                 continue;

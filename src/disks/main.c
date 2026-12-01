@@ -735,7 +735,7 @@ static void scan_finished(const GauditDisksScanResult *r, gpointer data)
         eject_uuid(app, uuid);
 }
 
-static void start_scan(GApplication *app, const char *uuid, gboolean write_after)
+static void start_scan(GApplication *app, const char *uuid, gboolean write_after, gboolean by_hand)
 {
     g_autofree char *sid = scan_notification_id(uuid);
     g_autofree char *id = notification_id(uuid);
@@ -769,21 +769,30 @@ static void start_scan(GApplication *app, const char *uuid, gboolean write_after
     g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
     g_application_send_notification(app, sid, n);
     g_application_hold(app);
-    w->scan = gaudit_disks_scan_start(home, uuid, name, mount, scan_finished, w);
+    w->scan = gaudit_disks_scan_start(home, uuid, name, mount, by_hand, scan_finished, w);
 }
 
 static void on_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
     if (gaudit_xs_uuid_ok(uuid))
-        start_scan(app, uuid, FALSE);
+        start_scan(app, uuid, FALSE, FALSE);
 }
 
 static void on_scan_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
     if (gaudit_xs_uuid_ok(uuid))
-        start_scan(app, uuid, TRUE);
+        start_scan(app, uuid, TRUE, FALSE);
+}
+
+/* Scan Now on Antivirus' page: the same scan, noted as started by hand
+ * (John, 2026-12-01). */
+static void on_scan_by_hand(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (gaudit_xs_uuid_ok(uuid))
+        start_scan(app, uuid, FALSE, TRUE);
 }
 
 static gboolean eject_after_scan(const char *uuid)
@@ -966,6 +975,7 @@ int main(int argc, char *argv[])
         { "resume", on_resume, "s", NULL, NULL, { 0 } },
         { "scan", on_scan, "s", NULL, NULL, { 0 } },
         { "scan-write", on_scan_write, "s", NULL, NULL, { 0 } },
+        { "scan-by-hand", on_scan_by_hand, "s", NULL, NULL, { 0 } },
         { "show-scan", on_show_scan, "s", NULL, NULL, { 0 } },
         { "stop-scan", on_stop_scan, "s", NULL, NULL, { 0 } },
     };

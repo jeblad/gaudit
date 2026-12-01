@@ -11,7 +11,7 @@
 ;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
 ;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
 ;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|""))
-;;                      (av-disk (uuid "...") (name "...") (days D) (found N) (unfinished 0|1))   each disk scanned
+;;                      (av-disk (uuid "...") (name "...") (days D) (how 0|1|2) (found N) (unfinished 0|1))   each disk scanned
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall (John, 2026-11-23): no antivirus program, no
@@ -392,8 +392,15 @@
                                        (field d 'found) (list 'n (field d 'found))))
                             (msg (G_ "Something found on {disk}") (list 'disk (disk-label d)))))
                           ((>= (field d 'days) 0)
+                           ;; How the last scan was started (John, 2026-12-01): by
+                           ;; hand from the page, or when plugged in; not known for
+                           ;; a scan before this was noted.
                            (row 'ok (disk-label d)
-                                (msg (G_ "Scanned {when}, nothing found") (list 'when (ago (field d 'days))))))
+                                (let ((when (list 'when (ago (field d 'days)))))
+                                  (case (field d 'how)
+                                    ((1) (msg (G_ "Scanned {when} by hand, nothing found") when))
+                                    ((2) (msg (G_ "Scanned {when} when plugged in, nothing found") when))
+                                    (else (msg (G_ "Scanned {when}, nothing found") when))))))
                           (else
                            (row 'advice (disk-label d)
                                 (msg (G_ "Its scan is not finished; it goes on when the disk is plugged in again")))))))

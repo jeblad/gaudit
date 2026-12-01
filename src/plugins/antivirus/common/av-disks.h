@@ -54,15 +54,18 @@ int gaudit_av_parse_disks(const char *line, int *state, int *again);
  * From the notes gaudit-disks keeps under home/.local/state/gaudit/disk-scan/:
  * per disk, when it was last scanned in full, what was found, and whether a
  * scan is not finished. Sent as
- *   (av-disk (uuid "...") (name "..."|"") (days D) (found N) (unfinished 0|1))
+ *   (av-disk (uuid "...") (name "..."|"") (days D) (how H) (found N) (unfinished 0|1))
  * days since the last full scan, -1 for none; the name "" when the notes
- * keep none. */
+ * keep none; how the last scan was started: 1 by hand (Scan Now on the
+ * page), 2 when plugged in (the question), 0 not known (scanned before
+ * this was noted). */
 #define GAUDIT_AV_DISKS_MAX 16
 
 typedef struct {
     char uuid[40];
     char name[128];
     long long days;
+    int how;
     unsigned found;
     int unfinished;
 } gaudit_av_disk;
@@ -96,12 +99,13 @@ unsigned gaudit_av_exceptions(const char *home, gaudit_av_except_entry *out, uns
 int gaudit_av_except(const char *home, const char *uuid, const char *label, int add);
 /* What the scan notes keep for a disk: its name (into name, "" when none)
  * and when it was last scanned in full (0 never). 0, or -1 no note. */
-int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned);
+int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned, int *how);
 
-/* (av-except (uuid "...") (name "..."|"") (scanned N)): a disk on the
- * list, its volume name, and when last scanned in full, 0 never. */
-int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, char *buf, size_t len);
-int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned);
+/* (av-except (uuid "...") (name "..."|"") (scanned N) (how H)): a disk on
+ * the list, its volume name, when last scanned in full (0 never), and how
+ * that scan was started (as (av-disk ...)'s how). */
+int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, int how, char *buf, size_t len);
+int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned, int *how);
 
 /* --- A disk without a volume name is named by its size (John, 2026-12-01) ---
  *

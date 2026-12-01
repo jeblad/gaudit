@@ -146,10 +146,11 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     for (unsigned i = 0; i < ne; i++) {
         char name[128] = "";
         long long scanned = 0;
-        (void)gaudit_av_disk_note(home, except[i].uuid, name, sizeof name, &scanned);
+        int how = 0;
+        (void)gaudit_av_disk_note(home, except[i].uuid, name, sizeof name, &scanned, &how);
         const char *shown = except[i].label[0] != '\0' ? except[i].label : name;
-        if (gaudit_av_format_except(except[i].uuid, shown, scanned, buf, sizeof buf) != 0
-            && gaudit_av_format_except(except[i].uuid, "", scanned, buf, sizeof buf) != 0)
+        if (gaudit_av_format_except(except[i].uuid, shown, scanned, how, buf, sizeof buf) != 0
+            && gaudit_av_format_except(except[i].uuid, "", scanned, how, buf, sizeof buf) != 0)
             continue;
         if (fputs(buf, out) < 0)
             return 1;
@@ -268,8 +269,10 @@ int gaudit_antivirus_mode(int argc, char *argv[])
         if (r >= 0 && strcmp(argv[3], "add") == 0) {
             char name[128], line[512];
             long long scanned = 0;
-            (void)gaudit_av_disk_note(pw->pw_dir, argv[4], name, sizeof name, &scanned);
-            if (gaudit_av_format_except(argv[4], label[0] != '\0' ? label : name, scanned, line, sizeof line) == 0)
+            int how = 0;
+            (void)gaudit_av_disk_note(pw->pw_dir, argv[4], name, sizeof name, &scanned, &how);
+            if (gaudit_av_format_except(argv[4], label[0] != '\0' ? label : name, scanned, how, line, sizeof line)
+                == 0)
                 fputs(line, stdout);
         }
         printf("(av-except-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");

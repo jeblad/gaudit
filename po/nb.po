@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 13:43+0100\n"
+"POT-Creation-Date: 2026-12-01 14:34+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2643,7 +2643,7 @@ msgstr "Pakker uten kilde"
 msgid "%-d %b at %H:%M"
 msgstr "%-d. %b kl. %H:%M"
 
-#: src/disks/main.c:237 src/disks/main.c:405 src/disks/main.c:824
+#: src/disks/main.c:237 src/disks/main.c:405 src/disks/main.c:833
 #, c-format
 msgid "%s is plugged in"
 msgstr "%s er satt inn"
@@ -2728,7 +2728,7 @@ msgstr "Fortsett"
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
-#: src/disks/main.c:403 src/disks/main.c:823
+#: src/disks/main.c:403 src/disks/main.c:832
 msgid "A disk"
 msgstr "En disk"
 
@@ -2861,12 +2861,12 @@ msgstr "Skanner %s"
 msgid "You can use the disk meanwhile. Ejecting it stops the scan."
 msgstr "Du kan bruke disken imens. Å løse den ut stopper skanningen."
 
-#: src/disks/main.c:826 src/disks/main.c:872
+#: src/disks/main.c:835 src/disks/main.c:881
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/disks/main.c:828
+#: src/disks/main.c:837
 msgid ""
 "A disk that has been elsewhere may have more on it than you put there. The "
 "scan runs at the lowest priority, so you can use the disk meanwhile, and "
@@ -2876,35 +2876,35 @@ msgstr ""
 "Skanningen kjører med laveste prioritet, så du kan bruke disken imens, og "
 "den stopper når du løser ut disken."
 
-#: src/disks/main.c:836 src/disks/main.c:884
+#: src/disks/main.c:845 src/disks/main.c:893
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/disks/main.c:839
+#: src/disks/main.c:848
 msgid "_Scan"
 msgstr "_Skann"
 
-#: src/disks/main.c:873
+#: src/disks/main.c:882
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/disks/main.c:890
+#: src/disks/main.c:899
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/disks/main.c:895
+#: src/disks/main.c:904
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/disks/main.c:895
+#: src/disks/main.c:904
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/disks/main.c:929
+#: src/disks/main.c:938
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/disks/main.c:931
+#: src/disks/main.c:940
 msgid ""
 "When one of your external disks is plugged in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -2912,7 +2912,7 @@ msgstr ""
 "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en "
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
 
-#: src/disks/main.c:957 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:966 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr "Eksterne disker"
 
@@ -3085,28 +3085,28 @@ msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
 msgid "The copy could not be compressed (zstd failed)."
 msgstr "Kopien kunne ikke komprimeres (zstd feilet)."
 
-#: src/disks/scan-run.c:173
+#: src/disks/scan-run.c:175
 msgid "ClamAV is not installed."
 msgstr "ClamAV er ikke installert."
 
-#: src/disks/scan-run.c:183
+#: src/disks/scan-run.c:185
 msgid "The disk could not be read."
 msgstr "Disken kunne ikke leses."
 
 #
-#: src/disks/scan-run.c:211
+#: src/disks/scan-run.c:213
 msgid "The list of files could not be made."
 msgstr "Lista over filer kunne ikke lages."
 
-#: src/disks/scan-run.c:236
+#: src/disks/scan-run.c:238
 msgid "The scan could not be started."
 msgstr "Skanningen kunne ikke startes."
 
-#: src/disks/scan-run.c:317
+#: src/disks/scan-run.c:319
 msgid "The scanner could not be started."
 msgstr "Skanneren kunne ikke startes."
 
-#: src/disks/scan-run.c:318
+#: src/disks/scan-run.c:320
 msgid "The scan stopped before it was done."
 msgstr "Skanningen stoppet før den var ferdig."
 

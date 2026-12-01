@@ -30,9 +30,11 @@ typedef struct _GauditDisksScan GauditDisksScan;
 
 /* Starts the scan of the disk with this UUID, mounted at mount. The
  * handle is valid until done has returned. */
-/* name: the disk's name, kept in the notes for the report. */
+/* name: the disk's name, kept in the notes for the report. by_hand: started
+ * from the button on Antivirus' page, not from the question when the disk
+ * was plugged in; kept in the notes as "how 1" or "how 2" (John, 2026-12-01). */
 GauditDisksScan *gaudit_disks_scan_start(const char *home, const char *uuid, const char *name, const char *mount,
-                                         GauditDisksScanDone done, gpointer data);
+                                         gboolean by_hand, GauditDisksScanDone done, gpointer data);
 
 /* Asks it to stop: the scanner is ended, how far it came is kept. */
 void gaudit_disks_scan_stop(GauditDisksScan *scan);

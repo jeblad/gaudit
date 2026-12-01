@@ -95,7 +95,7 @@ int main(void)
     snprintf(np, sizeof np, "mkdir -p '%s'", nd);
     CHECK(system(np) == 0);
     struct { const char *file, *text; } notes[] = {
-        { "AAAA-0001", "gaudit-disk-scan 1\nscanned 1000000\nname EXTSTORE_A\nfiles 4\nfound 0\n" },
+        { "AAAA-0001", "gaudit-disk-scan 1\nscanned 1000000\nname EXTSTORE_A\nhow 1\nfiles 4\nfound 0\n" },
         { "BBBB-0002.progress", "gaudit-disk-scan-progress 1\nname MY STICK\nfiles 2\nafter m.com\nfile Eicar\tm.com\n" },
         { "CCCC-0003.progress", "gaudit-disk-scan-progress 1\nname LENT\nfiles 9\nafter x\n" },
         { "CCCC-0003.asked", "boot 12\n" },
@@ -117,6 +117,10 @@ int main(void)
             seen_b = dk[i].days == -1 && dk[i].found == 1 && dk[i].unfinished;
         else if (strcmp(dk[i].name, "LENT") == 0)
             seen_c = dk[i].days == -1 && dk[i].found == 0 && dk[i].unfinished;
+        if (strcmp(dk[i].name, "EXTSTORE_A") == 0)
+            seen_a = seen_a && dk[i].how == 1;
+        else
+            seen_b = seen_b && dk[i].how == 0;   /* none noted: not known */
     }
     CHECK(seen_a && seen_b && seen_c);
     char dl[256];
@@ -127,8 +131,17 @@ int main(void)
     /* A disk whose notes keep no name: its UUID, and the name empty. */
     gaudit_av_disk nameless = { .uuid = "EEEE-0005", .days = -1 };
     CHECK(gaudit_av_format_disk(&nameless, dl, sizeof dl) == 0
-          && strcmp(dl, "(av-disk (uuid \"EEEE-0005\") (name \"\") (days -1) (found 0) (unfinished 0))\n") == 0);
+          && strcmp(dl, "(av-disk (uuid \"EEEE-0005\") (name \"\") (days -1) (how 0) (found 0) (unfinished 0))\n")
+                 == 0);
     CHECK(gaudit_av_parse_disk(dl, &back) == 0 && back.name[0] == '\0' && strcmp(back.uuid, "EEEE-0005") == 0);
+    gaudit_av_disk plugged = { .uuid = "EEEE-0006", .name = "STICK", .days = 3, .how = 2 };
+    CHECK(gaudit_av_format_disk(&plugged, dl, sizeof dl) == 0 && gaudit_av_parse_disk(dl, &back) == 0 && back.how == 2);
+    plugged.how = 3;
+    CHECK(gaudit_av_format_disk(&plugged, dl, sizeof dl) == -1);
+    CHECK(gaudit_av_parse_disk("(av-disk (uuid \"EEEE-0006\") (name \"S\") (days 0) (how 3) (found 0) (unfinished 0))",
+                               NULL) == -1);
+    CHECK(gaudit_av_parse_disk("(av-disk (uuid \"EEEE-0006\") (name \"S\") (days 0) (found 0) (unfinished 0))", NULL)
+          == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\\\"b\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days -2) (found 0) (unfinished 0))", NULL) == -1);
@@ -137,12 +150,13 @@ int main(void)
      * progress note's name too. */
     char nm[128];
     long long when = -1;
-    CHECK(gaudit_av_disk_note(home, "AAAA-0001", nm, sizeof nm, &when) == 0 && strcmp(nm, "EXTSTORE_A") == 0
-          && when == 1000000);
-    CHECK(gaudit_av_disk_note(home, "BBBB-0002", nm, sizeof nm, &when) == 0 && strcmp(nm, "MY STICK") == 0
-          && when == 0);
-    CHECK(gaudit_av_disk_note(home, "DDDD-0004", nm, sizeof nm, &when) == -1 && nm[0] == '\0' && when == 0);
-    CHECK(gaudit_av_disk_note(home, "../x", nm, sizeof nm, &when) == -1);
+    int how = -1;
+    CHECK(gaudit_av_disk_note(home, "AAAA-0001", nm, sizeof nm, &when, &how) == 0 && strcmp(nm, "EXTSTORE_A") == 0
+          && when == 1000000 && how == 1);
+    CHECK(gaudit_av_disk_note(home, "BBBB-0002", nm, sizeof nm, &when, &how) == 0 && strcmp(nm, "MY STICK") == 0
+          && when == 0 && how == 0);
+    CHECK(gaudit_av_disk_note(home, "DDDD-0004", nm, sizeof nm, &when, &how) == -1 && nm[0] == '\0' && when == 0);
+    CHECK(gaudit_av_disk_note(home, "../x", nm, sizeof nm, &when, &how) == -1);
     CHECK(gaudit_av_uuid_ok("1234-ABCD") && gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d"));
     CHECK(!gaudit_av_uuid_ok("") && !gaudit_av_uuid_ok("-12") && !gaudit_av_uuid_ok("12/34")
           && !gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d0"));
@@ -202,19 +216,26 @@ int main(void)
     /* The line. */
     char el[256], eu[40], en[128];
     long long es = -1;
-    CHECK(gaudit_av_format_except("1234-ABCD", "MY STICK", 1000000, el, sizeof el) == 0
-          && strcmp(el, "(av-except (uuid \"1234-ABCD\") (name \"MY STICK\") (scanned 1000000))\n") == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en, &es) == 0 && strcmp(eu, "1234-ABCD") == 0
-          && strcmp(en, "MY STICK") == 0 && es == 1000000);
-    CHECK(gaudit_av_format_except("1234-ABCD", "", 0, el, sizeof el) == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en, &es) == 0 && en[0] == '\0' && es == 0);
-    CHECK(gaudit_av_format_except("12/34", "", 0, el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "a\"b", 0, el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "", -1, el, sizeof el) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0)) ", NULL, NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\"))", NULL, NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"-\") (name \"\") (scanned 0))", NULL, NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned -5))", NULL, NULL, NULL) == -1);
+    int eh = -1;
+    CHECK(gaudit_av_format_except("1234-ABCD", "MY STICK", 1000000, 2, el, sizeof el) == 0
+          && strcmp(el, "(av-except (uuid \"1234-ABCD\") (name \"MY STICK\") (scanned 1000000) (how 2))\n") == 0);
+    CHECK(gaudit_av_parse_except(el, eu, en, &es, &eh) == 0 && strcmp(eu, "1234-ABCD") == 0
+          && strcmp(en, "MY STICK") == 0 && es == 1000000 && eh == 2);
+    CHECK(gaudit_av_format_except("1234-ABCD", "", 0, 0, el, sizeof el) == 0);
+    CHECK(gaudit_av_parse_except(el, eu, en, &es, &eh) == 0 && en[0] == '\0' && es == 0 && eh == 0);
+    CHECK(gaudit_av_format_except("12/34", "", 0, 0, el, sizeof el) == -1);
+    CHECK(gaudit_av_format_except("1234", "a\"b", 0, 0, el, sizeof el) == -1);
+    CHECK(gaudit_av_format_except("1234", "", -1, 0, el, sizeof el) == -1);
+    CHECK(gaudit_av_format_except("1234", "", 0, 3, el, sizeof el) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0) (how 1)) ", NULL, NULL, NULL,
+                                 NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0))", NULL, NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"-\") (name \"\") (scanned 0) (how 0))", NULL, NULL, NULL, NULL)
+          == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned -5) (how 0))", NULL, NULL, NULL,
+                                 NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned 0) (how 3))", NULL, NULL, NULL,
+                                 NULL) == -1);
 
     /* A disk without a volume name, named by its size: decimal units, the
      * largest giving at least 10, rounded to a whole number. */

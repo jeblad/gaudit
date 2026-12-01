@@ -270,7 +270,8 @@ static int plain_name(const char *s)
 }
 
 /* A note's text: its name, when scanned (0 none), how many found. */
-static void read_note(int dir, const char *file, char *name, size_t nlen, long long *scanned, unsigned *found)
+static void read_note(int dir, const char *file, char *name, size_t nlen, long long *scanned, unsigned *found,
+                      int *how)
 {
     int t;
     char *text = read_at(dir, file, &t);
@@ -282,6 +283,8 @@ static void read_note(int dir, const char *file, char *name, size_t nlen, long l
             snprintf(name, nlen, "%s", line + 5);
         else if (strncmp(line, "scanned ", 8) == 0)
             *scanned = atoll(line + 8);
+        else if (strncmp(line, "how ", 4) == 0 && (line[4] == '1' || line[4] == '2') && line[5] == '\0')
+            *how = line[4] - '0';
         else if (strncmp(line, "file ", 5) == 0)
             (*found)++;
         line = end != NULL ? end + 1 : line + strlen(line);
@@ -307,13 +310,15 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         snprintf(a.uuid, sizeof a.uuid, "%.39s", e->d_name);
         long long scanned = 0, ignored = 0;
         unsigned found = 0, pfound = 0;
-        read_note(dir, e->d_name, a.name, sizeof a.name, &scanned, &found);
+        int phow = 0;
+        read_note(dir, e->d_name, a.name, sizeof a.name, &scanned, &found, &a.how);
         char prog[300];
         snprintf(prog, sizeof prog, "%s.progress", e->d_name);
         struct stat st;
         a.unfinished = fstatat(dir, prog, &st, AT_SYMLINK_NOFOLLOW) == 0;
         if (a.unfinished)
-            read_note(dir, prog, a.name, sizeof a.name, &ignored, &pfound);
+            read_note(dir, prog, a.name, sizeof a.name, &ignored, &pfound, &phow);
+        (void)phow;
         a.days = scanned > 0 ? (now > scanned ? (now - scanned) / 86400 : 0) : -1;
         a.found = a.unfinished && pfound > found ? pfound : found;
         out[n++] = a;
@@ -333,7 +338,9 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         gaudit_av_disk a = { .days = -1, .unfinished = 1 };
         snprintf(a.uuid, sizeof a.uuid, "%.39s", base);
         long long ignored = 0;
-        read_note(dir, e->d_name, a.name, sizeof a.name, &ignored, &a.found);
+        int phow = 0;
+        read_note(dir, e->d_name, a.name, sizeof a.name, &ignored, &a.found, &phow);
+        (void)phow;
         out[n++] = a;
     }
     if (d != NULL)
@@ -347,8 +354,11 @@ int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len)
     if (!gaudit_av_uuid_ok(d->uuid) || (d->name[0] != '\0' && !plain_name(d->name)) || d->days < -1
         || d->found > 1000 || (d->unfinished != 0 && d->unfinished != 1))
         return -1;
-    int n = snprintf(buf, len, "(av-disk (uuid \"%s\") (name \"%s\") (days %lld) (found %u) (unfinished %d))\n",
-                     d->uuid, d->name, d->days, d->found, d->unfinished);
+    if (d->how < 0 || d->how > 2)
+        return -1;
+    int n = snprintf(buf, len,
+                     "(av-disk (uuid \"%s\") (name \"%s\") (days %lld) (how %d) (found %u) (unfinished %d))\n",
+                     d->uuid, d->name, d->days, d->how, d->found, d->unfinished);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
@@ -357,21 +367,22 @@ int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out)
     gaudit_av_disk d = { 0 };
     int used = 0;
     /* The name may be empty, which %[ does not take, so two forms. */
-    if (sscanf(line, "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"\") (days %lld) (found %u) (unfinished %d))%n",
-               d.uuid, &d.days, &d.found, &d.unfinished, &used) != 4
+    if (sscanf(line,
+               "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"\") (days %lld) (how %d) (found %u) (unfinished %d))%n",
+               d.uuid, &d.days, &d.how, &d.found, &d.unfinished, &used) != 5
         || used == 0) {
         used = 0;
         if (sscanf(line,
-                   "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (days %lld) (found %u) "
+                   "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (days %lld) (how %d) (found %u) "
                    "(unfinished %d))%n",
-                   d.uuid, d.name, &d.days, &d.found, &d.unfinished, &used) != 5)
+                   d.uuid, d.name, &d.days, &d.how, &d.found, &d.unfinished, &used) != 6)
             return -1;
     }
     size_t ll = strlen(line);
     if (ll > 0 && line[ll - 1] == '\n')
         ll--;
     if ((size_t)used != ll || !gaudit_av_uuid_ok(d.uuid) || (d.name[0] != '\0' && !plain_name(d.name))
-        || d.days < -1 || d.found > 1000 || d.unfinished < 0 || d.unfinished > 1)
+        || d.days < -1 || d.how < 0 || d.how > 2 || d.found > 1000 || d.unfinished < 0 || d.unfinished > 1)
         return -1;
     if (out)
         *out = d;
@@ -506,8 +517,9 @@ int gaudit_av_except(const char *home, const char *uuid, const char *label, int 
     return 0;
 }
 
-int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned)
+int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned, int *how)
 {
+    *how = 0;
     if (len > 0)
         name[0] = '\0';
     *scanned = 0;
@@ -521,10 +533,12 @@ int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t l
     char nm[128] = "", prog[64];
     long long when = 0, ignored = 0;
     unsigned found = 0;
-    read_note(dir, uuid, nm, sizeof nm, &when, &found);
+    read_note(dir, uuid, nm, sizeof nm, &when, &found, how);
     if (nm[0] == '\0') {
         snprintf(prog, sizeof prog, "%s.progress", uuid);
-        read_note(dir, prog, nm, sizeof nm, &ignored, &found);
+        int phow = 0;
+        read_note(dir, prog, nm, sizeof nm, &ignored, &found, &phow);
+        (void)phow;
     }
     close(dir);
     *scanned = when > 0 ? when : 0;
@@ -534,31 +548,33 @@ int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t l
     return 0;
 }
 
-int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, char *buf, size_t len)
+int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, int how, char *buf, size_t len)
 {
-    if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(name) || scanned < 0)
+    if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(name) || scanned < 0 || how < 0 || how > 2)
         return -1;
-    int n = snprintf(buf, len, "(av-except (uuid \"%s\") (name \"%s\") (scanned %lld))\n", uuid, name, scanned);
+    int n = snprintf(buf, len, "(av-except (uuid \"%s\") (name \"%s\") (scanned %lld) (how %d))\n", uuid, name,
+                     scanned, how);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
-int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned)
+int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned, int *how)
 {
     char u[40] = "", nm[128] = "";
     long long when = -1;
-    int used = 0;
+    int h = -1, used = 0;
     /* The name may be empty, which %[ does not take, so two forms. */
-    if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"\") (scanned %lld))%n", u, &when, &used) != 2
+    if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"\") (scanned %lld) (how %d))%n", u, &when, &h,
+               &used) != 3
         || used == 0) {
         used = 0;
-        if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (scanned %lld))%n", u, nm,
-                   &when, &used) != 3)
+        if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (scanned %lld) (how %d))%n", u,
+                   nm, &when, &h, &used) != 4)
             return -1;
     }
     size_t ll = strlen(line);
     if (ll > 0 && line[ll - 1] == '\n')
         ll--;
-    if ((size_t)used != ll || !gaudit_av_uuid_ok(u) || !gaudit_av_label_ok(nm) || when < 0)
+    if ((size_t)used != ll || !gaudit_av_uuid_ok(u) || !gaudit_av_label_ok(nm) || when < 0 || h < 0 || h > 2)
         return -1;
     if (uuid)
         memcpy(uuid, u, 40);
@@ -566,6 +582,8 @@ int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long
         memcpy(name, nm, 128);
     if (scanned)
         *scanned = when;
+    if (how)
+        *how = h;
     return 0;
 }
 

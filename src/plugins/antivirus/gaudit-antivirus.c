@@ -24,7 +24,7 @@ gboolean gaudit_antivirus_line(const char *line, gboolean *last)
     *last = gaudit_av_parse_end(line, NULL) == 0;
     return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0
            || gaudit_av_parse_disks(line, NULL, NULL) == 0 || gaudit_av_parse_disk(line, NULL) == 0
-           || gaudit_av_parse_except(line, NULL, NULL, NULL) == 0;
+           || gaudit_av_parse_except(line, NULL, NULL, NULL, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -727,6 +727,7 @@ typedef struct {
     GtkWidget *button;   /* its button (weak) */
     char result[16];
     long long scanned;   /* from the line the orchestrator gives back on adding */
+    int how;
 } ExceptRun;
 
 static void except_run_free(ExceptRun *r)
@@ -792,7 +793,9 @@ static void on_scan_disk(GtkButton *b, gpointer data)
     g_strdelimit(path, ".", '/');
     g_strdelimit(path, "-", '_');
     GVariant *arg = g_variant_new_variant(g_variant_new_string(uuid));
-    GVariant *params = g_variant_new("(s@av@a{sv})", "scan", g_variant_new_array(G_VARIANT_TYPE_VARIANT, &arg, 1),
+    /* scan-by-hand: noted in the disk's notes as started by hand. */
+    GVariant *params = g_variant_new("(s@av@a{sv})", "scan-by-hand",
+                                     g_variant_new_array(G_VARIANT_TYPE_VARIANT, &arg, 1),
                                      g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0));
     g_dbus_connection_call(bus, name, path, "org.freedesktop.Application", "ActivateAction", params, NULL,
                            G_DBUS_CALL_FLAGS_NONE, 10000, NULL, scan_called, g_object_ref(row));
@@ -805,14 +808,21 @@ static char *except_title(const char *uuid, const char *label)
     return label != NULL && label[0] != '\0' ? g_strdup_printf(P_("%s (%s)"), label, uuid) : g_strdup(uuid);
 }
 
-static char *except_scanned(long long scanned)
+/* When it was last scanned, and how that scan was started (John,
+ * 2026-12-01): by hand, from Scan Now here; when plugged in, from the
+ * question; not known for a scan before this was noted. */
+static char *except_scanned(long long scanned, int how)
 {
     if (scanned <= 0)
         return g_strdup(P_("Not scanned yet"));
     g_autoptr(GDateTime) dt = g_date_time_new_from_unix_local(scanned);
     g_autofree char *when = dt != NULL ? g_date_time_format(dt, "%x, %H:%M") : NULL;
+    if (when == NULL)
+        return g_strdup(P_("Not scanned yet"));
     /* TRANSLATORS: %s is a date and time. */
-    return when != NULL ? g_strdup_printf(P_("Scanned %s"), when) : g_strdup(P_("Not scanned yet"));
+    return how == 1   ? g_strdup_printf(P_("Scanned by hand, %s"), when)
+           : how == 2 ? g_strdup_printf(P_("Scanned when plugged in, %s"), when)
+                      : g_strdup_printf(P_("Scanned %s"), when);
 }
 
 static GtkWidget *row_button(GtkWidget *row, const char *icon, const char *tip, const char *uuid, const char *label)
@@ -832,13 +842,13 @@ static GtkWidget *row_button(GtkWidget *row, const char *icon, const char *tip, 
 /* A row for a disk, its title and subtitle plain text. On the list: a
  * button that scans it now and one that takes it off; plugged in now: one
  * that adds it. */
-static GtkWidget *except_row(ExceptUi *u, const char *uuid, const char *label, long long scanned, int add)
+static GtkWidget *except_row(ExceptUi *u, const char *uuid, const char *label, long long scanned, int how, int add)
 {
     AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
     adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
     g_autofree char *title = except_title(uuid, label);
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
-    g_autofree char *sub = add ? g_strdup(P_("Plugged in now")) : except_scanned(scanned);
+    g_autofree char *sub = add ? g_strdup(P_("Plugged in now")) : except_scanned(scanned, how);
     adw_action_row_set_subtitle(row, sub);
     if (!add) {
         GtkWidget *scan = row_button(GTK_WIDGET(row), "gaudit-reload-symbolic", P_("Scan Now"), uuid, label);
@@ -869,11 +879,11 @@ static void except_empty(ExceptUi *u)
     }
 }
 
-static void except_add_listed(ExceptUi *u, const char *uuid, const char *label, long long scanned)
+static void except_add_listed(ExceptUi *u, const char *uuid, const char *label, long long scanned, int how)
 {
     g_hash_table_add(u->listed, g_ascii_strdown(uuid, -1));
     if (u->list != NULL) {
-        GtkWidget *row = except_row(u, uuid, label, scanned, 0);
+        GtkWidget *row = except_row(u, uuid, label, scanned, how, 0);
         adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), row);
         g_hash_table_insert(u->rows, g_ascii_strdown(uuid, -1), row);
     }
@@ -884,8 +894,10 @@ static gboolean except_line(const char *line, gpointer data)
 {
     ExceptRun *r = data;
     long long scanned;
-    if (gaudit_av_parse_except(line, NULL, NULL, &scanned) == 0) {
+    int how;
+    if (gaudit_av_parse_except(line, NULL, NULL, &scanned, &how) == 0) {
         r->scanned = scanned;
+        r->how = how;
         return TRUE;
     }
     const char *p = strstr(line, "(av-except-done (result \"");
@@ -917,7 +929,7 @@ static void except_done(gboolean broken, gpointer data)
             adw_preferences_group_remove(ADW_PREFERENCES_GROUP(group), r->row);
         g_autofree char *key = g_ascii_strdown(r->uuid, -1);
         if (!g_hash_table_contains(u->listed, key))
-            except_add_listed(u, r->uuid, r->label, r->scanned);
+            except_add_listed(u, r->uuid, r->label, r->scanned, r->how);
     } else {
         g_autofree char *key = g_ascii_strdown(r->uuid, -1);
         g_hash_table_remove(u->listed, key);
@@ -1029,7 +1041,7 @@ static void look_done(gboolean broken, gpointer data)
             if (label == NULL || label[0] == '\0')
                 gaudit_av_size_name(line_number(l, "device-size"), by_size, sizeof by_size);
             const char *keep = label != NULL && label[0] != '\0' ? (gaudit_av_label_ok(label) ? label : "") : by_size;
-            adw_preferences_group_add(group, except_row(u, uuid, keep, 0, 1));
+            adw_preferences_group_add(group, except_row(u, uuid, keep, 0, 0, 1));
             added++;
         }
         if (added == 0) {
@@ -1120,7 +1132,8 @@ static gboolean refresh_line(const char *line, gpointer data)
     ExceptUi *u = r->u;
     char uuid[40], name[128];
     long long scanned;
-    if (gaudit_av_parse_except(line, uuid, name, &scanned) != 0)
+    int how;
+    if (gaudit_av_parse_except(line, uuid, name, &scanned, &how) != 0)
         return TRUE;   /* the collection's other lines: not this page's */
     if (u->list == NULL)
         return TRUE;
@@ -1129,7 +1142,7 @@ static gboolean refresh_line(const char *line, gpointer data)
     if (row == NULL)
         return TRUE;
     g_autofree char *title = except_title(uuid, name);
-    g_autofree char *sub = except_scanned(scanned);
+    g_autofree char *sub = except_scanned(scanned, how);
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
     adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
     GtkWidget *scan = g_object_get_data(G_OBJECT(row), "gaudit-scan-button");
@@ -1217,11 +1230,12 @@ static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
         char uuid[40], name[128];
         long long scanned;
-        if (gaudit_av_parse_except(g_ptr_array_index(lines, i), uuid, name, &scanned) != 0)
+        int how;
+        if (gaudit_av_parse_except(g_ptr_array_index(lines, i), uuid, name, &scanned, &how) != 0)
             continue;
         g_autofree char *key = g_ascii_strdown(uuid, -1);
         if (!g_hash_table_contains(u->listed, key))
-            except_add_listed(u, uuid, name, scanned);
+            except_add_listed(u, uuid, name, scanned, how);
     }
     except_empty(u);
     except_follow(u, page);

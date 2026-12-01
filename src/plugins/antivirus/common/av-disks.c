@@ -1,0 +1,254 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Scanning a disk put in: its units and their line. See av-disks.h. */
+#define _GNU_SOURCE
+#include "av-disks.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static const char *const again_ids[GAUDIT_AV_AGAIN_N] = { "1h", "4h", "8h", "1d", "4d", "1w" };
+static const long long again_secs[GAUDIT_AV_AGAIN_N] = { 3600, 4 * 3600, 8 * 3600, 86400, 4 * 86400, 7 * 86400 };
+
+const char *gaudit_av_again_id(int again)
+{
+    return again >= 0 && again < GAUDIT_AV_AGAIN_N ? again_ids[again] : NULL;
+}
+
+int gaudit_av_again_from_id(const char *id)
+{
+    for (int i = 0; id != NULL && i < GAUDIT_AV_AGAIN_N; i++)
+        if (strcmp(id, again_ids[i]) == 0)
+            return i;
+    return -1;
+}
+
+long long gaudit_av_again_seconds(int again)
+{
+    return again >= 0 && again < GAUDIT_AV_AGAIN_N ? again_secs[again] : -1;
+}
+
+/* Where disks are mounted: /run/media/<user> (udisks on most systems) and
+ * /media/<user> (on some). systemd watches them, so nothing of the
+ * program's own runs meanwhile; it starts the service not once per
+ * change and sometimes before the mount, which gaudit-disks allows for. */
+int gaudit_av_disks_path_text(char *buf, size_t len)
+{
+    int n = snprintf(buf, len,
+                     "# Written by gAudit: a scan is offered when a disk is put in.\n"
+                     "# gAudit replaces or removes this file only while it is exactly as\n"
+                     "# written. To change it, use gAudit's Antivirus page.\n"
+                     "[Unit]\n"
+                     "Description=Offer a scan of a disk put in (set up by gAudit)\n"
+                     "\n"
+                     "[Path]\n"
+                     "PathChanged=/run/media/%%u\n"
+                     "PathChanged=/media/%%u\n"
+                     "Unit=" GAUDIT_AV_DISKS_SERVICE "\n"
+                     "\n"
+                     "[Install]\n"
+                     "WantedBy=default.target\n");
+    return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+static int plain_exe(const char *p)
+{
+    if (p == NULL || p[0] != '/' || strstr(p, "/..") != NULL)
+        return 0;
+    for (const char *c = p; *c; c++)
+        if (*c <= ' ' || strchr("\"'%$\\`;", *c) != NULL)
+            return 0;
+    return 1;
+}
+
+int gaudit_av_disks_service_text(const char *exe, int again, char *buf, size_t len)
+{
+    const char *id = gaudit_av_again_id(again);
+    if (!plain_exe(exe) || id == NULL)
+        return -1;
+    int n = snprintf(buf, len,
+                     "# Written by gAudit: a scan is offered when a disk is put in.\n"
+                     "# gAudit replaces or removes this file only while it is exactly as\n"
+                     "# written. To change it, use gAudit's Antivirus page.\n"
+                     "[Unit]\n"
+                     "Description=Offer a scan of a disk put in (set up by gAudit)\n"
+                     "\n"
+                     "[Service]\n"
+                     "Type=oneshot\n"
+                     "ExecStart=%s mounted --again %s\n",
+                     exe, id);
+    return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+/* A file's text under dir, never through a link: NULL and *there 0 when
+ * it is not there, NULL and *there 1 when it cannot be read. */
+static char *read_at(int dir, const char *name, int *there)
+{
+    *there = 0;
+    int fd = openat(dir, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0) {
+        *there = errno != ENOENT;
+        return NULL;
+    }
+    *there = 1;
+    struct stat st;
+    char *text = NULL;
+    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size < 8192) {
+        text = malloc((size_t)st.st_size + 1);
+        ssize_t n = text ? read(fd, text, (size_t)st.st_size) : -1;
+        if (n == st.st_size)
+            text[n] = '\0';
+        else {
+            free(text);
+            text = NULL;
+        }
+    }
+    close(fd);
+    return text;
+}
+
+static int write_at(int dir, const char *name, const char *text)
+{
+    char tmp[128];
+    snprintf(tmp, sizeof tmp, "%s.gaudit", name);
+    int fd = openat(dir, tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0644);
+    if (fd < 0)
+        return -1;
+    size_t len = strlen(text);
+    int ok = write(fd, text, len) == (ssize_t)len && fsync(fd) == 0;
+    close(fd);
+    if (!ok || renameat(dir, tmp, dir, name) != 0) {
+        unlinkat(dir, tmp, 0);
+        return -1;
+    }
+    return 0;
+}
+
+/* The limit the service's text names, or -1 when it is not the program's. */
+static int service_again(const char *text, const char *exe)
+{
+    char buf[1024];
+    for (int a = 0; text != NULL && a < GAUDIT_AV_AGAIN_N; a++)
+        if (gaudit_av_disks_service_text(exe, a, buf, sizeof buf) == 0 && strcmp(buf, text) == 0)
+            return a;
+    return -1;
+}
+
+int gaudit_av_disks_find(const char *dir_path, const char *exe, int *again)
+{
+    *again = -1;
+    int dir = open(dir_path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (dir < 0)
+        return 0;
+    int p_there, s_there;
+    char *path = read_at(dir, GAUDIT_AV_DISKS_PATH, &p_there);
+    char *service = read_at(dir, GAUDIT_AV_DISKS_SERVICE, &s_there);
+    struct stat st;
+    int wanted = fstatat(dir, "default.target.wants/" GAUDIT_AV_DISKS_PATH, &st, AT_SYMLINK_NOFOLLOW) == 0;
+    close(dir);
+    char want[1024];
+    int path_mine = path != NULL && gaudit_av_disks_path_text(want, sizeof want) == 0 && strcmp(path, want) == 0;
+    int a = service_again(service, exe);
+    free(path);
+    free(service);
+    if (!p_there && !s_there)
+        return 0;
+    if (!path_mine || a < 0)
+        return 3;
+    *again = a;
+    return wanted ? 1 : 2;
+}
+
+/* The user's unit folder, made where it is not there, never through a link. */
+static int unit_dir(const char *home)
+{
+    static const char *const parts[] = { ".config", "systemd", "user" };
+    int dir = open(home, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    for (size_t i = 0; dir >= 0 && i < sizeof parts / sizeof parts[0]; i++) {
+        if (mkdirat(dir, parts[i], 0755) != 0 && errno != EEXIST) {
+            close(dir);
+            return -1;
+        }
+        int next = openat(dir, parts[i], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        close(dir);
+        dir = next;
+    }
+    return dir;
+}
+
+int gaudit_av_disks_files(const char *home, const char *exe, int again, char *result, size_t len)
+{
+    char path[1024], service[1024];
+    if (home == NULL || home[0] != '/' || gaudit_av_disks_path_text(path, sizeof path) != 0
+        || (again >= 0 && gaudit_av_disks_service_text(exe, again, service, sizeof service) != 0)) {
+        snprintf(result, len, "error");
+        return 1;
+    }
+    int dir = unit_dir(home);
+    if (dir < 0) {
+        snprintf(result, len, "error");
+        return 1;
+    }
+    int p_there, s_there;
+    char *have_p = read_at(dir, GAUDIT_AV_DISKS_PATH, &p_there);
+    char *have_s = read_at(dir, GAUDIT_AV_DISKS_SERVICE, &s_there);
+    int p_mine = !p_there || (have_p != NULL && strcmp(have_p, path) == 0);
+    int s_mine = !s_there || service_again(have_s, exe) >= 0;
+    int same = again >= 0 && p_there && s_there && have_s != NULL && strcmp(have_s, service) == 0 && p_mine;
+    free(have_p);
+    free(have_s);
+    int r = 0;
+    if (!p_mine || !s_mine) {
+        snprintf(result, len, "foreign");
+        r = 1;
+    } else if (again < 0) {
+        int gone = (p_there && unlinkat(dir, GAUDIT_AV_DISKS_PATH, 0) == 0)
+                 | (s_there && unlinkat(dir, GAUDIT_AV_DISKS_SERVICE, 0) == 0);
+        snprintf(result, len, "%s", gone ? "removed" : "not-there");
+    } else if (same) {
+        snprintf(result, len, "unchanged");
+    } else if (write_at(dir, GAUDIT_AV_DISKS_SERVICE, service) != 0 || write_at(dir, GAUDIT_AV_DISKS_PATH, path) != 0) {
+        snprintf(result, len, "error");
+        r = 1;
+    } else {
+        snprintf(result, len, "written");
+    }
+    close(dir);
+    return r;
+}
+
+int gaudit_av_format_disks(int state, int again, char *buf, size_t len)
+{
+    const char *id = gaudit_av_again_id(again);
+    if (state < 0 || state > 3 || ((state == 1 || state == 2) != (id != NULL)))
+        return -1;
+    int n = snprintf(buf, len, "(av-disks (state %d) (again \"%s\"))\n", state, id ? id : "");
+    return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+int gaudit_av_parse_disks(const char *line, int *state, int *again)
+{
+    int s, used = 0;
+    char id[8] = "";
+    if (sscanf(line, "(av-disks (state %d) (again \"%7[0-9a-z]\"))%n", &s, id, &used) != 2) {
+        used = 0;
+        if (sscanf(line, "(av-disks (state %d) (again \"\"))%n", &s, &used) != 1)
+            return -1;
+        id[0] = '\0';
+    }
+    int a = id[0] ? gaudit_av_again_from_id(id) : -1;
+    size_t ll = strlen(line);
+    if (ll > 0 && line[ll - 1] == '\n')
+        ll--;
+    if ((size_t)used != ll || s < 0 || s > 3 || ((s == 1 || s == 2) != (a >= 0)) || (id[0] && a < 0))
+        return -1;
+    if (state)
+        *state = s;
+    if (again)
+        *again = a;
+    return 0;
+}

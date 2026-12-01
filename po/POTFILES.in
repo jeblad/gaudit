@@ -18,8 +18,8 @@ src/gui/gaudit-category.c
 src/gui/gaudit-environ-page.c
 src/gui/gaudit-self.c
 src/gui/gaudit-sourceless-page.c
-src/extstore/main.c
-src/extstore/write.c
+src/disks/main.c
+src/disks/write.c
 data/gaudit.desktop.in
-data/gaudit-extstore.desktop.in
+data/gaudit-disks.desktop.in
 data/gaudit.policy.in

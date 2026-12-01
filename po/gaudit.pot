@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:32+0100\n"
+"POT-Creation-Date: 2026-12-01 08:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2147,207 +2147,210 @@ msgstr ""
 msgid "Packages Without a Source"
 msgstr ""
 
-#: src/extstore/main.c:228
+#: src/disks/main.c:228
 msgid "%-d %b at %H:%M"
 msgstr ""
 
-#: src/extstore/main.c:234
+#: src/disks/main.c:234
 #, c-format
 msgid "%s is in"
 msgstr ""
 
-#: src/extstore/main.c:241
+#: src/disks/main.c:241
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/extstore/main.c:242
+#: src/disks/main.c:242
 msgid "Today’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/extstore/main.c:245
+#: src/disks/main.c:245
 #, c-format
 msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/extstore/main.c:246
+#: src/disks/main.c:246
 #, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/extstore/main.c:257
+#: src/disks/main.c:257
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr ""
 
-#: src/extstore/main.c:260
+#: src/disks/main.c:260
 #, c-format
 msgid "Write the copy to %s?"
 msgstr ""
 
-#: src/extstore/main.c:270
+#: src/disks/main.c:270
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr ""
 
-#: src/extstore/main.c:271
+#: src/disks/main.c:271
 msgid "A copy was not finished."
 msgstr ""
 
-#: src/extstore/main.c:275
+#: src/disks/main.c:275
 msgid "This week’s copy belongs here."
 msgstr ""
 
-#: src/extstore/main.c:275
+#: src/disks/main.c:275
 msgid "Today’s copy belongs here."
 msgstr ""
 
-#: src/extstore/main.c:277
+#: src/disks/main.c:277
 #, c-format
 msgid "This week belongs to %s."
 msgstr ""
 
-#: src/extstore/main.c:277
+#: src/disks/main.c:277
 #, c-format
 msgid "Today belongs to %s."
 msgstr ""
 
-#: src/extstore/main.c:318 src/extstore/main.c:464
+#: src/disks/main.c:318 src/disks/main.c:464
 msgid "Eject"
 msgstr ""
 
-#: src/extstore/main.c:320
+#: src/disks/main.c:320
 msgid "Write a New Copy"
 msgstr ""
 
-#: src/extstore/main.c:321
+#: src/disks/main.c:321
 msgid "Continue"
 msgstr ""
 
-#: src/extstore/main.c:323
+#: src/disks/main.c:323
 msgid "Write the Copy"
 msgstr ""
 
-#: src/extstore/main.c:365
+#: src/disks/main.c:365
 #, c-format
 msgid "%s can be taken out"
 msgstr ""
 
-#: src/extstore/main.c:366
+#: src/disks/main.c:366
 #, c-format
 msgid "%s could not be ejected"
 msgstr ""
 
-#: src/extstore/main.c:393
+#: src/disks/main.c:393
 msgid "The disk could not be ejected"
 msgstr ""
 
-#: src/extstore/main.c:438
+#: src/disks/main.c:438
 #, c-format
 msgid "%-d %b"
 msgstr ""
 
-#: src/extstore/main.c:440
+#: src/disks/main.c:440
 #, c-format
 msgid "From %s"
 msgstr ""
 
-#: src/extstore/main.c:445
+#: src/disks/main.c:445
 #, c-format
 msgid "%s has the newest copy already"
 msgstr ""
 
-#: src/extstore/main.c:446
+#: src/disks/main.c:446
 msgid "nothing written"
 msgstr ""
 
-#: src/extstore/main.c:448
+#: src/disks/main.c:448
 #, c-format
 msgid "The copy is written to %s"
 msgstr ""
 
-#: src/extstore/main.c:450
+#: src/disks/main.c:450
 #, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/extstore/main.c:456
+#: src/disks/main.c:456
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/extstore/main.c:493
+#: src/disks/main.c:493
 msgid "The copy was not written"
 msgstr ""
 
-#: src/extstore/main.c:494
+#: src/disks/main.c:494
 msgid "The disk is not mounted."
 msgstr ""
 
-#: src/extstore/main.c:500
+#: src/disks/main.c:500
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
 
-#: src/extstore/main.c:502
+#: src/disks/main.c:502
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/extstore/main.c:535
+#: src/disks/main.c:535
 #, c-format
 msgid "Mounted at %s."
 msgstr ""
 
-#: src/extstore/main.c:536
+#: src/disks/main.c:536
 msgid "It is not mounted now."
 msgstr ""
 
-#: src/extstore/main.c:547
+#: src/disks/main.c:547
 msgid "_Eject"
 msgstr ""
 
-#: src/extstore/main.c:553
+#: src/disks/main.c:553
 msgid "Write a _New Copy"
 msgstr ""
 
-#: src/extstore/main.c:558
+#: src/disks/main.c:558
 msgid "_Continue"
 msgstr ""
 
-#: src/extstore/main.c:558
+#: src/disks/main.c:558
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/extstore/main.c:592 src/extstore/main.c:617
-#: data/gaudit-extstore.desktop.in:3
+#: src/disks/main.c:592
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/extstore/main.c:594
+#: src/disks/main.c:594
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 
-#: src/extstore/write.c:389
+#: src/disks/main.c:622 data/gaudit-disks.desktop.in:3
+msgid "External Disks"
+msgstr ""
+
+#: src/disks/write.c:389
 msgid ""
 "The disk is set to read only, often because it was taken out while it was "
 "written. Repair it in Disks (Repair Filesystem), then put it in again."
 msgstr ""
 
-#: src/extstore/write.c:435
+#: src/disks/write.c:435
 #, c-format
 msgid ""
 "There is not room for a new copy (about %s) beside the one already on the "
 "disk. Choose fewer folders, or a larger disk."
 msgstr ""
 
-#: src/extstore/write.c:505
+#: src/disks/write.c:505
 msgid "Copies of your backup"
 msgstr ""
 
-#: src/extstore/write.c:507
+#: src/disks/write.c:507
 msgid ""
 "This disk holds encrypted copies of your backup, written by gAudit. Each "
 "copy is a folder in gaudit-extstore/, named after the Borg archive it was "
@@ -2356,114 +2359,114 @@ msgid ""
 "finished."
 msgstr ""
 
-#: src/extstore/write.c:511
+#: src/disks/write.c:511
 msgid "What you need"
 msgstr ""
 
-#: src/extstore/write.c:512
+#: src/disks/write.c:512
 msgid ""
 "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it "
 "you cannot read the copies. The key must be kept in a safe place. Write it "
 "down, or store it so you can reach it when it is needed."
 msgstr ""
 
-#: src/extstore/write.c:516
+#: src/disks/write.c:516
 msgid ""
 "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age "
 "zstd"
 msgstr ""
 
-#: src/extstore/write.c:518
+#: src/disks/write.c:518
 msgid ""
 "You do not need the passphrase of the backup program (Borg): the copies on "
 "this disk are opened with the age key alone."
 msgstr ""
 
-#: src/extstore/write.c:520
+#: src/disks/write.c:520
 msgid "Unpack a copy"
 msgstr ""
 
-#: src/extstore/write.c:521
+#: src/disks/write.c:521
 msgid ""
 "Put the private key in a file (key.txt below), go into the copy's folder, "
 "and run this. Each part is encrypted on its own, so each is decrypted in "
 "turn and the results joined:"
 msgstr ""
 
-#: src/extstore/write.c:527
+#: src/disks/write.c:527
 msgid ""
 "To see what a copy holds without unpacking it, end the line with tar -t "
 "instead. Delete key.txt afterwards."
 msgstr ""
 
-#: src/extstore/write.c:529
+#: src/disks/write.c:529
 msgid "Check a copy"
 msgstr ""
 
-#: src/extstore/write.c:530
+#: src/disks/write.c:530
 msgid ""
 "The manifest names each part with its size and checksum before and after "
 "encryption. This checks the parts on the disk, without the key:"
 msgstr ""
 
-#: src/extstore/write.c:533
+#: src/disks/write.c:533
 msgid ""
 "The line “made” in the manifest is when the backup was made, in seconds "
 "since 1970; date -d @<number> shows it as a date."
 msgstr ""
 
-#: src/extstore/write.c:573
+#: src/disks/write.c:573
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
 msgstr ""
 
-#: src/extstore/write.c:593
+#: src/disks/write.c:593
 msgid "The backup repository has no archive to copy."
 msgstr ""
 
-#: src/extstore/write.c:645
+#: src/disks/write.c:645
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr ""
 
-#: src/extstore/write.c:649
+#: src/disks/write.c:649
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr ""
 
-#: src/extstore/write.c:659 src/extstore/write.c:664 src/extstore/write.c:729
+#: src/disks/write.c:659 src/disks/write.c:664 src/disks/write.c:729
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr ""
 
-#: src/extstore/write.c:683
+#: src/disks/write.c:683
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
 msgstr ""
 
-#: src/extstore/write.c:875
+#: src/disks/write.c:875
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
 msgstr ""
 
-#: src/extstore/write.c:880
+#: src/disks/write.c:880
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
 msgstr ""
 
-#: src/extstore/write.c:889 src/extstore/write.c:917
+#: src/disks/write.c:889 src/disks/write.c:917
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr ""
 
-#: src/extstore/write.c:895
+#: src/disks/write.c:895
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr ""
 
-#: src/extstore/write.c:900
+#: src/disks/write.c:900
 msgid "The copy could not be compressed (zstd failed)."
 msgstr ""
 
@@ -2480,8 +2483,8 @@ msgstr ""
 msgid "security;audit;antivirus;firewall;updates;"
 msgstr ""
 
-#: data/gaudit-extstore.desktop.in:4
-msgid "Offers a copy to an external disk when it is put in"
+#: data/gaudit-disks.desktop.in:4
+msgid "Offers a copy to an external disk, or a scan of it, when it is put in"
 msgstr ""
 
 #: data/gaudit.policy.in:8

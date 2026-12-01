@@ -19,6 +19,7 @@
 
 #include "antivirus.h"
 #include "av-scan.h"
+#include "av-disks.h"
 #include "gaudit/backend.h"
 
 #include <errno.h>
@@ -123,6 +124,13 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     for (unsigned i = 0; i < n; i++)
         if (gaudit_av_format_found(&found[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
+    /* Scanning disks put in: on or off, and its limit (John, 2026-12-01). */
+    char units[1100];
+    snprintf(units, sizeof units, "%s/.config/systemd/user", home);
+    int again = -1;
+    int dstate = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again);
+    if (gaudit_av_format_disks(dstate, again, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
+        return 1;
     if (gaudit_av_format_end(c.installed ? 1 : 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
     return fflush(out) == 0 ? 0 : 1;
@@ -186,6 +194,23 @@ int gaudit_antivirus_scan_user(const char *home, unsigned uid, int method, int p
     return fflush(out) == 0 ? 0 : 1;
 }
 
+/* gaudit-orchestrator antivirus disks <limit>|off: the units for scanning
+ * disks put in written and the path unit switched on, or switched off and
+ * removed; only the program's own files. */
+static int disks_user(const char *home, unsigned uid, int again)
+{
+    char result[16];
+    const char *sc = "/usr/bin/systemctl";
+    if (again < 0)
+        (void)user_systemctl(sc, home, uid, "disable", 1, GAUDIT_AV_DISKS_PATH);
+    int r = gaudit_av_disks_files(home, GAUDIT_DISKS_PATH, again, result, sizeof result);
+    if (r == 0 && (user_systemctl(sc, home, uid, "daemon-reload", 0, NULL) != 0
+                   || (again >= 0 && user_systemctl(sc, home, uid, "enable", 1, GAUDIT_AV_DISKS_PATH) != 0)))
+        snprintf(result, sizeof result, "error");
+    printf("(av-disks-done (result \"%s\"))\n", result);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+
 int gaudit_antivirus_mode(int argc, char *argv[])
 {
     struct passwd *pw = getpwuid(getuid());
@@ -202,6 +227,12 @@ int gaudit_antivirus_mode(int argc, char *argv[])
                              GAUDIT_AV_SCAN_SERVICE) == 0 ? "started" : "failed";
         printf("(av-scan-now (result \"%s\"))\n", result);
         return fflush(stdout) == 0 ? 0 : 1;
+    }
+    if (argc == 4 && strcmp(argv[2], "disks") == 0) {
+        int again = strcmp(argv[3], "off") == 0 ? -1 : gaudit_av_again_from_id(argv[3]);
+        if (again < 0 && strcmp(argv[3], "off") != 0)
+            return 2;
+        return disks_user(pw->pw_dir, (unsigned)getuid(), again);
     }
     if (argc == 4 && strcmp(argv[2], "scan") == 0 && strcmp(argv[3], "off") == 0)
         return gaudit_antivirus_scan_user(pw->pw_dir, (unsigned)getuid(), -1, -1, "/usr/bin/systemctl", stdout);

@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Scanning a disk put in (John, 2026-12-01; see AGENTS.md, "Scanning a
+ * disk that is put in"): off until the user switches it on, on Antivirus'
+ * page. Switched on, a user path unit watches the folders disks are
+ * mounted under and starts gaudit-disks, which asks whether to scan a
+ * removable disk not scanned within the time limit. The limit is in the
+ * service's own text, as the program's own scan keeps its profile, so the
+ * units say all there is: on or off, and the limit. Plain C, no GLib. */
+#pragma once
+
+#include <stddef.h>
+
+#define GAUDIT_AV_DISKS_NAME    "gaudit-disks-scan"
+#define GAUDIT_AV_DISKS_PATH    GAUDIT_AV_DISKS_NAME ".path"
+#define GAUDIT_AV_DISKS_SERVICE GAUDIT_AV_DISKS_NAME ".service"
+
+/* The time limit after which a disk is offered a scan again: 1, 4 and 8
+ * hours, 1 and 4 days, a week. */
+typedef enum {
+    GAUDIT_AV_AGAIN_1H,
+    GAUDIT_AV_AGAIN_4H,
+    GAUDIT_AV_AGAIN_8H,
+    GAUDIT_AV_AGAIN_1D,
+    GAUDIT_AV_AGAIN_4D,
+    GAUDIT_AV_AGAIN_1W,
+    GAUDIT_AV_AGAIN_N,
+} gaudit_av_again;
+
+const char *gaudit_av_again_id(int again);
+int gaudit_av_again_from_id(const char *id);
+long long gaudit_av_again_seconds(int again);
+
+/* The two units' text, for gaudit-disks at exe (absolute and plain). 0, or -1. */
+int gaudit_av_disks_path_text(char *buf, size_t len);
+int gaudit_av_disks_service_text(const char *exe, int again, char *buf, size_t len);
+
+/* What the user's unit folder holds: 0 none, 1 the program's and switched
+ * on (default.target wants the path unit), 2 the program's and not, 3 a
+ * file of that name not the program's; *again the limit when 1 or 2. */
+int gaudit_av_disks_find(const char *dir, const char *exe, int *again);
+
+/* Writes both units under home/.config/systemd/user (again >= 0), or
+ * removes them (again < 0), only files that are the program's own, never
+ * through a link. result: "written", "unchanged", "removed", "not-there",
+ * "foreign" or "error". 0, or 1. */
+int gaudit_av_disks_files(const char *home, const char *exe, int again, char *result, size_t len);
+
+/* (av-disks (state N) (again "1d"|"")) */
+int gaudit_av_format_disks(int state, int again, char *buf, size_t len);
+int gaudit_av_parse_disks(const char *line, int *state, int *again);

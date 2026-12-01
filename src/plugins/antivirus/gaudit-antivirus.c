@@ -6,6 +6,7 @@
 #include "antivirus.h"
 #include "apt-ops.h"
 #include "av-scan.h"
+#include "av-disks.h"
 #include "gaudit-category.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
@@ -21,7 +22,8 @@
 gboolean gaudit_antivirus_line(const char *line, gboolean *last)
 {
     *last = gaudit_av_parse_end(line, NULL) == 0;
-    return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0;
+    return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0
+           || gaudit_av_parse_disks(line, NULL, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -540,10 +542,206 @@ static AdwNavigationPage *file_page(const gaudit_av_found *f)
         NULL, NULL, NULL, NULL);
 }
 
+/* Disks put in (John, 2026-12-01): scanning them switched on or off, and
+ * the time limit, in one dropdown, Off first; Apply to the right, the
+ * default; Undo at the far left, putting back what the page opened with.
+ * Written by the orchestrator as the user (antivirus disks <limit>|off). */
+
+typedef struct {
+    int refs;
+    int opened, now;          /* -1 off, else a limit */
+    GtkWidget *dropdown;      /* weak */
+    GtkWidget *apply;         /* weak */
+    GtkWidget *undo;          /* weak */
+    GtkWidget *result;        /* weak */
+} DisksUi;
+
+static DisksUi *disks_ref(DisksUi *u)
+{
+    u->refs++;
+    return u;
+}
+
+static void disks_unref(gpointer p)
+{
+    DisksUi *u = p;
+    if (--u->refs > 0)
+        return;
+    GtkWidget **weak[] = { &u->dropdown, &u->apply, &u->undo, &u->result };
+    for (gsize i = 0; i < G_N_ELEMENTS(weak); i++)
+        if (*weak[i] != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
+    g_free(u);
+}
+
+static void disks_weak(GtkWidget **slot, GtkWidget *w)
+{
+    *slot = w;
+    g_object_add_weak_pointer(G_OBJECT(w), (gpointer *)slot);
+}
+
+/* The dropdown's position for a setting: 0 off, then the limits. */
+static int disks_chosen(DisksUi *u)
+{
+    guint i = u->dropdown ? gtk_drop_down_get_selected(GTK_DROP_DOWN(u->dropdown)) : 0;
+    return i == 0 ? -1 : (int)i - 1;
+}
+
+static void disks_refresh(DisksUi *u)
+{
+    if (u->apply != NULL)
+        gtk_widget_set_sensitive(u->apply, disks_chosen(u) != u->now);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, u->now != u->opened);
+}
+
+typedef struct {
+    DisksUi *u;
+    int target;
+    char result[16];
+} DisksRun;
+
+static gboolean disks_line(const char *line, gpointer data)
+{
+    DisksRun *r = data;
+    const char *p = strstr(line, "(av-disks-done (result \"");
+    if (p == NULL)
+        return FALSE;
+    p += strlen("(av-disks-done (result \"");
+    size_t n = strcspn(p, "\"");
+    if (n >= sizeof r->result)
+        return FALSE;
+    memcpy(r->result, p, n);
+    r->result[n] = '\0';
+    return TRUE;
+}
+
+static void disks_done(gboolean broken, gpointer data)
+{
+    DisksRun *r = data;
+    DisksUi *u = r->u;
+    const char *res = broken ? "" : r->result;
+    gboolean ok = strcmp(res, "written") == 0 || strcmp(res, "unchanged") == 0 || strcmp(res, "removed") == 0
+                  || strcmp(res, "not-there") == 0;
+    if (ok)
+        u->now = r->target;
+    if (u->result != NULL)
+        gtk_label_set_text(GTK_LABEL(u->result),
+                           ok ? (r->target < 0 ? P_("Switched off. No scan is offered when a disk is put in.")
+                                               : P_("Switched on. A scan is offered the next time a disk is put in."))
+                              : strcmp(res, "foreign") == 0
+                                  ? P_("The files there are not the program's own: they were changed by hand, and are "
+                                       "left as they are.")
+                                  : P_("It could not be changed."));
+    if (ok)
+        recollect(NULL);
+    disks_refresh(u);
+    disks_unref(u);
+    g_free(r);
+}
+
+static void disks_run(DisksUi *u, int target)
+{
+    if (u->apply != NULL)
+        gtk_widget_set_sensitive(u->apply, FALSE);
+    if (u->undo != NULL)
+        gtk_widget_set_sensitive(u->undo, FALSE);
+    DisksRun *r = g_new0(DisksRun, 1);
+    r->u = disks_ref(u);
+    r->target = target;
+    const char *id = target < 0 ? "off" : gaudit_av_again_id(target);
+    const char *args[] = { "antivirus", "disks", id, NULL };
+    gaudit_orchestrator_start(args, 30, FALSE, disks_line, disks_done, r);
+}
+
+static void on_disks_apply(GtkButton *b, gpointer data)
+{
+    (void)b;
+    DisksUi *u = data;
+    disks_run(u, disks_chosen(u));
+}
+
+static void on_disks_undo(GtkButton *b, gpointer data)
+{
+    (void)b;
+    DisksUi *u = data;
+    if (u->dropdown != NULL)
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(u->dropdown), (guint)(u->opened + 1));
+    disks_run(u, u->opened);
+}
+
+static void on_disks_choice(GObject *dd, GParamSpec *ps, gpointer data)
+{
+    (void)dd;
+    (void)ps;
+    disks_refresh(data);
+}
+
+static AdwNavigationPage *disks_page(int state, int again)
+{
+    AdwNavigationPage *page = gaudit_fix_page_new(
+        P_("Scanning Disks Put In"),
+        P_("A disk or USB stick that has been elsewhere, lent out or brought by someone, may come back with more on it "
+           "than you put there."),
+        P_("Switched on, the program asks whether to scan a disk when it is put in, unless it was scanned within the "
+           "time chosen below, and scans only if you say so. The disks inside the computer are never asked about. "
+           "Nothing runs between times: the system tells the program when a disk is put in."),
+        NULL,
+        state == 3 ? P_("Its files were changed by hand, so the program leaves them as they are.") : NULL,
+        NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL || state == 3)
+        return page;
+    DisksUi *u = g_new0(DisksUi, 1);
+    u->refs = 1;
+    u->opened = u->now = state == 1 ? again : -1;
+    const char *items[] = { P_("Off"), P_("Again after an hour"), P_("Again after 4 hours"),
+                            P_("Again after 8 hours"), P_("Again after a day"), P_("Again after 4 days"),
+                            P_("Again after a week"), NULL };
+    GtkWidget *dd = gtk_drop_down_new_from_strings(items);
+    gtk_widget_set_halign(dd, GTK_ALIGN_START);
+    /* Off: a day suggested (John, 2026-12-01), so Apply switches it on
+     * with it; on: the limit in place. */
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(dd), (guint)((u->opened < 0 ? GAUDIT_AV_AGAIN_1D : u->opened) + 1));
+    gtk_box_append(GTK_BOX(box), dd);
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    gtk_widget_set_tooltip_text(undo, P_("Put Back What the Page Opened With"));
+    GtkWidget *spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_hexpand(spacer, TRUE);
+    GtkWidget *apply = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
+    g_signal_connect_data(apply, "clicked", G_CALLBACK(on_disks_apply), disks_ref(u),
+                          (GClosureNotify)(void (*)(void))disks_unref, 0);
+    g_signal_connect_data(undo, "clicked", G_CALLBACK(on_disks_undo), disks_ref(u),
+                          (GClosureNotify)(void (*)(void))disks_unref, 0);
+    g_signal_connect_data(dd, "notify::selected", G_CALLBACK(on_disks_choice), disks_ref(u),
+                          (GClosureNotify)(void (*)(void))disks_unref, 0);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), spacer);
+    gtk_box_append(GTK_BOX(row), apply);
+    gtk_box_append(GTK_BOX(box), row);
+    GtkWidget *result = gtk_label_new("");
+    gtk_label_set_wrap(GTK_LABEL(result), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(result), 0.0f);
+    gtk_box_append(GTK_BOX(box), result);
+    disks_weak(&u->dropdown, dd);
+    disks_weak(&u->apply, apply);
+    disks_weak(&u->undo, undo);
+    disks_weak(&u->result, result);
+    disks_refresh(u);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-disks-ui", u, disks_unref);
+    return page;
+}
+
 AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
         return NULL;
+    if (strcmp(fix_id, "disks") == 0) {
+        int state, again;
+        return gaudit_av_parse_disks(g_ptr_array_index(lines, item), &state, &again) == 0 ? disks_page(state, again)
+                                                                                           : NULL;
+    }
     if (strcmp(fix_id, "file") == 0) {
         gaudit_av_found f;
         return gaudit_av_parse_found(g_ptr_array_index(lines, item), &f) == 0 ? file_page(&f) : NULL;

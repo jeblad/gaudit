@@ -613,6 +613,11 @@ int main(int argc, char *argv[])
 
     if (argc == 3 && strcmp(argv[1], "inserted") == 0)
         return run_inserted(argv[2]);
+    /* A disk mounted, from the path unit for scanning disks put in
+     * (gaudit-disks mounted --again <limit>): recognising the disk and
+     * asking come next; until then it does nothing. */
+    if (argc == 4 && strcmp(argv[1], "mounted") == 0 && strcmp(argv[2], "--again") == 0)
+        return 0;
 
     g_set_application_name(_("External Disks"));
     g_autoptr(AdwApplication) app = adw_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);

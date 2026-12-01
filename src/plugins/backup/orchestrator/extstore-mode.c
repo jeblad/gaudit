@@ -435,7 +435,7 @@ static int setup(const char *home)
     unsigned written = 0, foreign = 0;
     for (size_t i = 0; i < cfg.n_disks; i++) {
         char name[128], unit_path[PATH_MAX + 128], unit[2048];
-        int ulen = gaudit_xs_unit_text(cfg.disks[i].uuid, GAUDIT_EXTSTORE_PATH, unit, sizeof unit);
+        int ulen = gaudit_xs_unit_text(cfg.disks[i].uuid, GAUDIT_DISKS_PATH, unit, sizeof unit);
         if (gaudit_xs_unit_name(cfg.disks[i].uuid, name, sizeof name) < 0 || ulen < 0)
             continue;
         snprintf(unit_path, sizeof unit_path, "%s/%s", units, name);

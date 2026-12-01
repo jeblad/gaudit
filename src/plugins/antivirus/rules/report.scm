@@ -10,6 +10,7 @@
 ;;                                 (scans N) (crontab 0|1|2) (clamtk 0|1) (clamui 0|1)
 ;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
 ;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
+;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|""))
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall (John, 2026-11-23): no antivirus program, no
@@ -328,4 +329,38 @@
                                  (msg (G_ "None is installed, so files and folders can only be scanned with commands"))
                                  (fix 'gui n)))))
                '())
+           ;; Disks put in (John, 2026-12-01): off until the user switches it
+           ;; on, so facts only, never a row on Home; one chevron, in the
+           ;; header, to the page that switches it.
+           (if installed (disks-put-in entries) '())
            (list (list 'note (msg (G_ "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found.")))))))))
+
+(define (again-msg id)
+  (cond ((equal? id "1h") (msg (G_ "an hour")))
+        ((equal? id "4h") (msg (G_ "4 hours")))
+        ((equal? id "8h") (msg (G_ "8 hours")))
+        ((equal? id "1d") (msg (G_ "a day")))
+        ((equal? id "4d") (msg (G_ "4 days")))
+        (else (msg (G_ "a week")))))
+
+(define (disks-put-in entries)
+  (let ((de (first-entry 'av-disks entries)))
+    (if (not de)
+        '()
+        (let ((state (field (cdr de) 'state)))
+          (list (section (G_ "Disks Put In")
+                         (G_ "A disk or USB stick put in, scanned when you say so: one lent out may come back with more on it.")
+                         (list 'info)
+                         (fix 'disks (car de)))
+                (cond ((= state 1)
+                       (row 'ok (msg (G_ "A scan is offered when a disk is put in"))
+                            (msg (G_ "Again for a disk after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
+                      ((= state 2)
+                       (row 'advice (msg (G_ "Set up, but switched off"))
+                            (msg (G_ "No scan is offered when a disk is put in"))))
+                      ((= state 3)
+                       (row 'unknown (msg (G_ "Its files were changed by hand"))
+                            (msg (G_ "The program leaves them as they are"))))
+                      (else
+                       (row 'advice (msg (G_ "Off"))
+                            (msg (G_ "Switch it on to be offered a scan when a disk is put in"))))))))))

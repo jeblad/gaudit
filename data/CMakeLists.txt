@@ -7,14 +7,14 @@ gaudit_i18n_merge(desktop
   ${CMAKE_CURRENT_BINARY_DIR}/gaudit.desktop.in
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop)
 
-# The companion for copies to external disks: a desktop file of its own
+# The companion for a disk put in (copies to it, scanning it): a desktop file of its own
 # (GNOME shows a notification's buttons only for an app it knows) and a
 # D-Bus service, so GNOME can start it when the notification is clicked.
-configure_file(gaudit-extstore.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-extstore.desktop.in @ONLY)
+configure_file(gaudit-disks.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disks.desktop.in @ONLY)
 gaudit_i18n_merge(desktop
-  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-extstore.desktop.in
-  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Extstore.desktop)
-configure_file(gaudit-extstore.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Extstore.service @ONLY)
+  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disks.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop)
+configure_file(gaudit-disks.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service @ONLY)
 
 # polkit action for the helper.
 configure_file(gaudit.policy.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit.policy.in @ONLY)
@@ -37,7 +37,7 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled
 add_custom_target(data ALL DEPENDS
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
-  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Extstore.desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled)
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/schemas/${GAUDIT_APP_ID}.gschema.xml
@@ -47,7 +47,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
         DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Extstore.desktop
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Extstore.service
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)

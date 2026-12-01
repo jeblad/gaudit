@@ -310,13 +310,14 @@ typedef struct {
     GApplication *app;
     char *uuid;
     char *name;
+    gboolean eject;   /* ejected, or only unmounted: asked once, before, never after */
 } Eject;
 
 static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
 {
     Eject *e = data;
     g_autoptr(GError) error = NULL;
-    gboolean ok = g_mount_can_eject(G_MOUNT(source))
+    gboolean ok = e->eject
                       ? g_mount_eject_with_operation_finish(G_MOUNT(source), res, &error)
                       : g_mount_unmount_with_operation_finish(G_MOUNT(source), res, &error);
     g_autofree char *id = notification_id(e->uuid);
@@ -325,7 +326,7 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
         ? g_strdup_printf(_("%s can be taken out"), e->name)
         : g_strdup_printf(_("%s could not be ejected"), e->name);
     g_autoptr(GNotification) n = g_notification_new(title);
-    if (!ok)
+    if (!ok && error)
         g_notification_set_body(n, error->message);
     g_application_send_notification(e->app, id, n);
     g_application_release(e->app);
@@ -358,8 +359,9 @@ static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer a
     e->app = app;
     e->uuid = g_strdup(uuid);
     e->name = g_strdup(in.cfg.disks[in.index].name);
+    e->eject = g_mount_can_eject(mount);
     g_application_hold(app);
-    if (g_mount_can_eject(mount))
+    if (e->eject)
         g_mount_eject_with_operation(mount, G_MOUNT_UNMOUNT_NONE, NULL, NULL, eject_done, e);
     else
         g_mount_unmount_with_operation(mount, G_MOUNT_UNMOUNT_NONE, NULL, NULL, eject_done, e);

@@ -226,6 +226,27 @@ static char *insert_body(const Insert *in)
                            other);
 }
 
+/* What the notification says: GNOME shows it collapsed, its title and one
+ * line of text, so what matters is in the title and the text is short;
+ * the window says the rest. */
+static char *note_title(const Insert *in)
+{
+    if ((size_t)in->index == in->owner)
+        /* TRANSLATORS: %s is the name the user gave the disk, e.g. EXTSTORE_A. */
+        return g_strdup_printf(_("Write the copy to %s?"), in->cfg.disks[in->index].name);
+    return insert_title(in);
+}
+
+static char *note_body(const Insert *in)
+{
+    int week = in->cfg.period == GAUDIT_XS_WEEK;
+    if ((size_t)in->index == in->owner)
+        return g_strdup(week ? _("This week’s copy belongs here.") : _("Today’s copy belongs here."));
+    /* TRANSLATORS: %s is the name of the disk whose turn it is. */
+    return g_strdup_printf(week ? _("This week belongs to %s.") : _("Today belongs to %s."),
+                           in->cfg.disks[in->owner].name);
+}
+
 static char *notification_id(const char *uuid)
 {
     return g_strconcat("extstore-", uuid, NULL);
@@ -254,8 +275,8 @@ static int run_inserted(const char *uuid)
         fprintf(stderr, "gaudit-extstore: %s\n", error->message);
         return 1;
     }
-    g_autofree char *title = insert_title(&in);
-    g_autofree char *body = insert_body(&in);
+    g_autofree char *title = note_title(&in);
+    g_autofree char *body = note_body(&in);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     /* No icon of its own: GNOME shows the app's, from its desktop file. */

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:15+0100\n"
+"POT-Creation-Date: 2026-12-01 04:39+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2826,8 +2826,12 @@ msgstr ""
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
 
 #: src/extstore/write.c:389
-msgid "The disk is set to read only, often because it was taken out while it was written. Repair it in Disks (Repair Filesystem), then put it in again."
-msgstr "Disken er satt til kun lesing, ofte fordi den ble tatt ut mens det ble skrevet. Reparer den i Disker (Reparer filsystem), og sett den inn igjen."
+msgid ""
+"The disk is set to read only, often because it was taken out while it was "
+"written. Repair it in Disks (Repair Filesystem), then put it in again."
+msgstr ""
+"Disken er satt til kun lesing, ofte fordi den ble tatt ut mens det ble "
+"skrevet. Reparer den i Disker (Reparer filsystem), og sett den inn igjen."
 
 #: src/extstore/write.c:435
 #, c-format
@@ -2838,7 +2842,55 @@ msgstr ""
 "Det er ikke plass til en ny kopi (omtrent %s) ved siden av den som allerede "
 "ligger på disken. Velg færre mapper, eller en større disk."
 
-#: src/extstore/write.c:470
+#: src/extstore/write.c:472
+msgid "Copies of your backup"
+msgstr "Kopier av sikkerhetskopien din"
+
+#: src/extstore/write.c:474
+msgid "This disk holds encrypted copies of your backup, written by gAudit. Each copy is a folder in gaudit-extstore/, named after the Borg archive it was made from. It holds the copy in parts (part-0000.zst.age, part-0001.zst.age, …) and a manifest. A folder without a manifest is a copy that was not finished."
+msgstr "Denne disken har krypterte kopier av sikkerhetskopien din, skrevet av gAudit. Hver kopi er en mappe i gaudit-extstore/, oppkalt etter Borg-arkivet den ble laget fra. Den har kopien i deler (part-0000.zst.age, part-0001.zst.age, …) og et manifest. En mappe uten manifest er en kopi som ikke ble ferdig."
+
+#: src/extstore/write.c:478
+msgid "What you need"
+msgstr "Hva du trenger"
+
+#: src/extstore/write.c:479
+msgid "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it nobody can read the copies, you neither. Keep it apart from the computer, on paper or in a password manager you can reach from elsewhere."
+msgstr "Den private age-nøkkelen: linjen som begynner med AGE-SECRET-KEY-1. Uten den kan ingen lese kopiene, heller ikke du. Ta vare på den et annet sted enn datamaskinen, på papir eller i en passordbehandler du når fra et annet sted."
+
+#: src/extstore/write.c:483
+msgid "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age zstd"
+msgstr "Programmene age, zstd og tar. På Debian og Ubuntu: sudo apt install age zstd"
+
+#: src/extstore/write.c:485
+msgid "Not the passphrase of the backup: a copy here is a plain tar archive inside, compressed and encrypted."
+msgstr "Ikke passfrasen til sikkerhetskopien: en kopi her er et vanlig tar-arkiv innerst, komprimert og kryptert."
+
+#: src/extstore/write.c:487
+msgid "Unpack a copy"
+msgstr "Pakk ut en kopi"
+
+#: src/extstore/write.c:488
+msgid "Put the private key in a file (key.txt below), go into the copy's folder, and run this. Each part is encrypted on its own, so each is decrypted in turn and the results joined:"
+msgstr "Legg den private nøkkelen i en fil (key.txt nedenfor), gå inn i mappa til kopien, og kjør dette. Hver del er kryptert for seg, så hver dekrypteres etter tur og resultatene settes sammen:"
+
+#: src/extstore/write.c:494
+msgid "To see what a copy holds without unpacking it, end the line with tar -t instead. Delete key.txt afterwards."
+msgstr "For å se hva en kopi inneholder uten å pakke den ut, avslutt linjen med tar -t i stedet. Slett key.txt etterpå."
+
+#: src/extstore/write.c:496
+msgid "Check a copy"
+msgstr "Sjekk en kopi"
+
+#: src/extstore/write.c:497
+msgid "The manifest names each part with its size and checksum before and after encryption. This checks the parts on the disk, without the key:"
+msgstr "Manifestet nevner hver del med størrelse og sjekksum før og etter kryptering. Dette sjekker delene på disken, uten nøkkelen:"
+
+#: src/extstore/write.c:500
+msgid "The line made in the manifest is when the backup was made, in seconds since 1970; date -d @<number> shows it as a date."
+msgstr "Linjen made i manifestet er når sikkerhetskopien ble laget, i sekunder siden 1970; date -d @<tall> viser det som en dato."
+
+#: src/extstore/write.c:540
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
@@ -2846,24 +2898,24 @@ msgstr ""
 "Sikkerhetskopien kunne ikke leses: finnes den, og ligger passfrasen dens i "
 "nøkkelringen?"
 
-#: src/extstore/write.c:490
+#: src/extstore/write.c:560
 msgid "The backup repository has no archive to copy."
 msgstr "Sikkerhetskopien har ikke noe arkiv å kopiere."
 
-#: src/extstore/write.c:536
+#: src/extstore/write.c:606
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr "Borg 1.x er ikke installert (pakken borgbackup)."
 
-#: src/extstore/write.c:540
+#: src/extstore/write.c:610
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr "Et program kopien trenger, mangler (age, zstd eller secret-tool)."
 
-#: src/extstore/write.c:550 src/extstore/write.c:555 src/extstore/write.c:619
+#: src/extstore/write.c:620 src/extstore/write.c:625 src/extstore/write.c:690
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr "En mappe kunne ikke lages på disken: %s"
 
-#: src/extstore/write.c:573
+#: src/extstore/write.c:644
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
@@ -2871,7 +2923,7 @@ msgstr ""
 "Den uferdige kopien kunne ikke leses, eller mappene som er valgt, er endret "
 "siden. Skriv en ny kopi i stedet."
 
-#: src/extstore/write.c:760
+#: src/extstore/write.c:831
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
@@ -2879,17 +2931,17 @@ msgstr ""
 "Den uferdige kopien stemmer ikke lenger med sikkerhetskopien. Skriv en ny "
 "kopi i stedet."
 
-#: src/extstore/write.c:768 src/extstore/write.c:796
+#: src/extstore/write.c:839 src/extstore/write.c:867
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr "Kopien kunne ikke skrives til disken: %s"
 
-#: src/extstore/write.c:774
+#: src/extstore/write.c:845
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
 
-#: src/extstore/write.c:779
+#: src/extstore/write.c:850
 msgid "The copy could not be compressed (zstd failed)."
 msgstr "Kopien kunne ikke komprimeres (zstd feilet)."
 

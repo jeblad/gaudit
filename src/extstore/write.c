@@ -458,6 +458,76 @@ int gaudit_xs_unfinished(const char *mount, char **archive, gint64 *made)
     return 0;
 }
 
+/* --- The README at the disk's root --------------------------------------- */
+
+#define README "README.md"
+#define README_MARK "<!-- written by gAudit: copies to external disks -->"
+
+/* What the copies are and how to unpack one, readable without the
+ * program: the last line of defence. In the user's language; the
+ * commands as they are. */
+static char *readme_text(void)
+{
+    GString *t = g_string_new(README_MARK "\n\n");
+    g_string_append_printf(t, "# %s\n\n", _("Copies of your backup"));
+    g_string_append_printf(t, "%s\n\n",
+        _("This disk holds encrypted copies of your backup, written by gAudit. Each copy is a folder "
+          "in gaudit-extstore/, named after the Borg archive it was made from. It holds the copy in "
+          "parts (part-0000.zst.age, part-0001.zst.age, …) and a manifest. A folder without a manifest "
+          "is a copy that was not finished."));
+    g_string_append_printf(t, "## %s\n\n", _("What you need"));
+    g_string_append_printf(t, "- %s\n", _("The age private key: the line that starts with AGE-SECRET-KEY-1. "
+                                           "Without it nobody can read the copies, you neither. Keep it apart "
+                                           "from the computer, on paper or in a password manager you can reach "
+                                           "from elsewhere."));
+    g_string_append_printf(t, "- %s\n", _("The programs age, zstd and tar. On Debian and Ubuntu: "
+                                           "sudo apt install age zstd"));
+    g_string_append_printf(t, "- %s\n\n", _("Not the passphrase of the backup: a copy here is a plain "
+                                             "tar archive inside, compressed and encrypted."));
+    g_string_append_printf(t, "## %s\n\n", _("Unpack a copy"));
+    g_string_append_printf(t, "%s\n\n", _("Put the private key in a file (key.txt below), go into the "
+                                           "copy's folder, and run this. Each part is encrypted on its own, "
+                                           "so each is decrypted in turn and the results joined:"));
+    g_string_append(t, "```\nmkdir -p ~/restored\n"
+                       "for p in part-*.zst.age; do age -d -i key.txt \"$p\" || exit 1; done | zstd -d | tar -x -C ~/restored\n"
+                       "```\n\n");
+    g_string_append_printf(t, "%s\n\n", _("To see what a copy holds without unpacking it, end the line with "
+                                           "tar -t instead. Delete key.txt afterwards."));
+    g_string_append_printf(t, "## %s\n\n", _("Check a copy"));
+    g_string_append_printf(t, "%s\n\n", _("The manifest names each part with its size and checksum before and "
+                                           "after encryption. This checks the parts on the disk, without the key:"));
+    g_string_append(t, "```\nawk '/^part /{print $6\"  \"$2}' manifest | sha256sum -c\n```\n\n");
+    g_string_append_printf(t, "%s\n\n", _("The line made in the manifest is when the backup was made, in "
+                                           "seconds since 1970; date -d @<number> shows it as a date."));
+    return g_string_free(t, FALSE);
+}
+
+/* Writes the README at the disk's root, as .partial then renamed: only
+ * where there is none, or ours, never over the user's own. */
+static void write_readme(const char *mount)
+{
+    int root = open(mount, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (root < 0)
+        return;
+    int fd = openat(root, README, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd >= 0) {
+        char head[sizeof README_MARK] = "";
+        ssize_t n = read(fd, head, sizeof head - 1);
+        close(fd);
+        if (n != (ssize_t)(sizeof head - 1) || memcmp(head, README_MARK, sizeof head - 1) != 0) {
+            close(root);
+            return;   /* the user's own */
+        }
+    } else if (errno != ENOENT) {
+        close(root);
+        return;
+    }
+    g_autofree char *text = readme_text();
+    if (write_note(root, README, text) != 0)
+        fprintf(stderr, "gaudit-extstore: the README could not be written: %s\n", g_strerror(errno));
+    close(root);
+}
+
 /* --- Writing ---------------------------------------------------------------- */
 
 /* The newest archive and when it was made. */
@@ -555,6 +625,7 @@ static void write_copy(Job *job)
         fail(job, g_strdup_printf(_("A folder could not be made on the disk: %s"), g_strerror(errno)));
         return;
     }
+    write_readme(job->mount);
 
     char selection[65];
     selection_of(&job->cfg, selection);

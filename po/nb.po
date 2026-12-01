@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:21+0100\n"
+"POT-Creation-Date: 2026-12-01 08:28+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -2639,183 +2639,224 @@ msgstr "Ser på pakkene …"
 msgid "Packages Without a Source"
 msgstr "Pakker uten kilde"
 
-#: src/disks/main.c:228
+#: src/disks/main.c:230
 msgid "%-d %b at %H:%M"
 msgstr "%-d. %b kl. %H:%M"
 
-#: src/disks/main.c:234
+#: src/disks/main.c:236 src/disks/main.c:396 src/disks/main.c:665
 #, c-format
 msgid "%s is in"
 msgstr "%s er satt inn"
 
-#: src/disks/main.c:241
+#: src/disks/main.c:243
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr "Denne ukas kopi hører hjemme på den. Skrive den nå?"
 
-#: src/disks/main.c:242
+#: src/disks/main.c:244
 msgid "Today’s copy belongs on it. Write it now?"
 msgstr "Dagens kopi hører hjemme på den. Skrive den nå?"
 
-#: src/disks/main.c:245
+#: src/disks/main.c:247
 #, c-format
 msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr "Denne ukas kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:246
+#: src/disks/main.c:248
 #, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr "Dagens kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:257
+#: src/disks/main.c:259
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr "Fortsette kopien til %s?"
 
-#: src/disks/main.c:260
+#: src/disks/main.c:262
 #, c-format
 msgid "Write the copy to %s?"
 msgstr "Skrive kopien til %s?"
 
-#: src/disks/main.c:270
+#: src/disks/main.c:272
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr "Kopien av sikkerhetskopien fra %s ble ikke ferdig."
 
-#: src/disks/main.c:271
+#: src/disks/main.c:273
 msgid "A copy was not finished."
 msgstr "En kopi ble ikke ferdig."
 
-#: src/disks/main.c:275
+#: src/disks/main.c:277
 msgid "This week’s copy belongs here."
 msgstr "Denne ukas kopi hører hjemme her."
 
-#: src/disks/main.c:275
+#: src/disks/main.c:277
 msgid "Today’s copy belongs here."
 msgstr "Dagens kopi hører hjemme her."
 
-#: src/disks/main.c:277
+#: src/disks/main.c:279
 #, c-format
 msgid "This week belongs to %s."
 msgstr "Denne uka tilhører %s."
 
-#: src/disks/main.c:277
+#: src/disks/main.c:279
 #, c-format
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/disks/main.c:318 src/disks/main.c:464
+#: src/disks/main.c:345
+msgid "Scan it for viruses, then write the copy?"
+msgstr "Skanne den for virus, og så skrive kopien?"
+
+#: src/disks/main.c:350 src/disks/main.c:400 src/disks/main.c:562
 msgid "Eject"
 msgstr "Løs ut"
 
-#: src/disks/main.c:320
+#: src/disks/main.c:352
+msgid "Scan and Write"
+msgstr "Skann og skriv"
+
+#: src/disks/main.c:354
 msgid "Write a New Copy"
 msgstr "Skriv en ny kopi"
 
-#: src/disks/main.c:321
+#: src/disks/main.c:355
 msgid "Continue"
 msgstr "Fortsett"
 
-#: src/disks/main.c:323
+#: src/disks/main.c:357
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
-#: src/disks/main.c:365
+#: src/disks/main.c:394 src/disks/main.c:664
+msgid "A disk"
+msgstr "En disk"
+
+#: src/disks/main.c:398
+msgid "Scan it for viruses?"
+msgstr "Skanne den for virus?"
+
+#: src/disks/main.c:401
+msgid "Scan"
+msgstr "Skann"
+
+#: src/disks/main.c:450
 #, c-format
 msgid "%s can be taken out"
 msgstr "%s kan tas ut"
 
-#: src/disks/main.c:366
+#: src/disks/main.c:451
 #, c-format
 msgid "%s could not be ejected"
 msgstr "%s kunne ikke løses ut"
 
-#: src/disks/main.c:393
+#: src/disks/main.c:478
+msgid "The disk"
+msgstr "Disken"
+
+#: src/disks/main.c:491
 msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
-#: src/disks/main.c:438
+#: src/disks/main.c:536
 #, c-format
 msgid "%-d %b"
 msgstr "%-d. %b"
 
-#: src/disks/main.c:440
+#: src/disks/main.c:538
 #, c-format
 msgid "From %s"
 msgstr "Fra %s"
 
-#: src/disks/main.c:445
+#: src/disks/main.c:543
 #, c-format
 msgid "%s has the newest copy already"
 msgstr "%s har den nyeste kopien allerede"
 
-#: src/disks/main.c:446
+#: src/disks/main.c:544
 msgid "nothing written"
 msgstr "ingenting skrevet"
 
-#: src/disks/main.c:448
+#: src/disks/main.c:546
 #, c-format
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/disks/main.c:450
+#: src/disks/main.c:548
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
 
-#: src/disks/main.c:456
+#: src/disks/main.c:554
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] "%u eldre fjernet"
 msgstr[1] "%u eldre fjernet"
 
-#: src/disks/main.c:493
+#: src/disks/main.c:591
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#: src/disks/main.c:494
+#: src/disks/main.c:592
 msgid "The disk is not mounted."
 msgstr "Disken er ikke montert."
 
-#: src/disks/main.c:500
+#: src/disks/main.c:598
 #, c-format
 msgid "Writing the copy to %s"
 msgstr "Skriver kopien til %s"
 
-#: src/disks/main.c:502
+#: src/disks/main.c:600
 msgid "Do not take it out until the program says it is done."
 msgstr "Ikke ta den ut før programmet sier at den er ferdig."
 
-#: src/disks/main.c:535
+#: src/disks/main.c:628
+msgid "The disk was not scanned"
+msgstr "Disken ble ikke skannet"
+
+#
+#: src/disks/main.c:629
+msgid "This version of the program cannot scan it yet."
+msgstr "Denne versjonen av programmet kan ikke skanne den ennå."
+
+#: src/disks/main.c:667 src/disks/main.c:713
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/disks/main.c:536
-msgid "It is not mounted now."
-msgstr "Den er ikke montert nå."
+#: src/disks/main.c:669
+msgid "A disk that has been elsewhere may have more on it than you put there. The scan runs at the lowest priority, so you can use the disk meanwhile, and stops when you eject it."
+msgstr "En disk som har vært et annet sted, kan ha mer på seg enn du la der. Skanningen kjører med laveste prioritet, så du kan bruke disken imens, og den stopper når du løser ut disken."
 
-#: src/disks/main.c:547
+#: src/disks/main.c:677 src/disks/main.c:725
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/disks/main.c:553
+#: src/disks/main.c:680
+msgid "_Scan"
+msgstr "_Skann"
+
+#: src/disks/main.c:714
+msgid "It is not mounted now."
+msgstr "Den er ikke montert nå."
+
+#: src/disks/main.c:731
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/disks/main.c:558
+#: src/disks/main.c:736
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/disks/main.c:558
+#: src/disks/main.c:736
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/disks/main.c:592
+#: src/disks/main.c:770
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/disks/main.c:594
+#: src/disks/main.c:772
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -2823,7 +2864,7 @@ msgstr ""
 "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en "
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
 
-#: src/disks/main.c:622 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:798 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr "Eksterne disker"
 
@@ -3054,10 +3095,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Ikke passfrasen til sikkerhetskopien: en kopi her er et vanlig tar-arkiv "
 #~ "innerst, komprimert og kryptert."
-
-#
-#~ msgid "This version of the program cannot write the copy yet."
-#~ msgstr "Denne versjonen av programmet kan ikke skrive kopien ennå."
 
 #~ msgid "Not Now"
 #~ msgstr "Ikke nå"

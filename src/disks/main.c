@@ -34,7 +34,9 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "av-disks.h"
 #include "extstore.h"
+#include "scan.h"
 #include "gaudit-environ.h"
 #include "write.h"
 
@@ -278,6 +280,33 @@ static char *note_body(const Insert *in)
                            in->cfg.disks[in->owner].name);
 }
 
+/* Scanning disks put in: the limit when it is switched on, else -1. */
+static int scan_limit(void)
+{
+    const char *home = home_dir();
+    if (home == NULL)
+        return -1;
+    g_autofree char *units = g_build_filename(home, ".config", "systemd", "user", NULL);
+    int again = -1;
+    return gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again) == 1 ? again : -1;
+}
+
+/* A scan is due: not an exception, and not scanned in full within the
+ * limit. */
+static gboolean scan_due(const char *uuid, int again)
+{
+    const char *home = home_dir();
+    if (home == NULL || again < 0 || gaudit_disks_excepted(home, uuid))
+        return FALSE;
+    gint64 last = gaudit_disks_scanned(home, uuid);
+    return last <= 0 || g_get_real_time() / G_USEC_PER_SEC - last >= gaudit_av_again_seconds(again);
+}
+
+static char *scan_notification_id(const char *uuid)
+{
+    return g_strconcat("scan-", uuid, NULL);
+}
+
 static char *notification_id(const char *uuid)
 {
     return g_strconcat("extstore-", uuid, NULL);
@@ -309,14 +338,19 @@ static int run_inserted(const char *uuid)
         fprintf(stderr, "gaudit-disks: %s\n", error->message);
         return 1;
     }
-    g_autofree char *title = note_title(&in);
-    g_autofree char *body = note_body(&in);
+    /* One question for a disk registered for copies (John, 2026-12-01):
+     * the scan too, when it is due, scanned first. */
+    gboolean scan = scan_due(uuid, scan_limit());
+    g_autofree char *title = scan ? insert_title(&in) : note_title(&in);
+    g_autofree char *body = scan ? g_strdup(_("Scan it for viruses, then write the copy?")) : note_body(&in);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     /* No icon of its own: GNOME shows the app's, from its desktop file. */
     g_notification_set_default_action_and_target(n, "app.show", "s", uuid);
     g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
-    if (in.unfinished) {
+    if (scan) {
+        g_notification_add_button_with_target(n, _("Scan and Write"), "app.scan-write", "s", uuid);
+    } else if (in.unfinished) {
         g_notification_add_button_with_target(n, _("Write a New Copy"), "app.write", "s", uuid);
         g_notification_add_button_with_target(n, _("Continue"), "app.resume", "s", uuid);
     } else {
@@ -325,6 +359,57 @@ static int run_inserted(const char *uuid)
     g_autofree char *id = notification_id(uuid);
     g_application_send_notification(app, id, n);
     g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
+    return 0;
+}
+
+/* --- gaudit-disks mounted --again <limit> ----------------------------------- */
+
+/* Started by the path unit for scanning disks put in: not once per change,
+ * and sometimes before the mount, so it waits for a removable disk to be
+ * mounted and asks about each that is due, once per mount; a disk
+ * registered for copies is left to its own unit, which asks about both. */
+static int run_mounted(const char *again_id)
+{
+    int again = gaudit_av_again_from_id(again_id);
+    const char *home = home_dir();
+    if (again < 0 || home == NULL)
+        return 0;
+    gaudit_xs_config cfg;
+    gboolean have_cfg = load_config(&cfg) == 0;
+    g_autoptr(GApplication) app = NULL;
+    for (int i = 0; i < MOUNT_WAIT_SECONDS; i++) {
+        GauditDisk disks[16];
+        guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
+        guint asked = 0;
+        for (guint k = 0; k < n; k++) {
+            const GauditDisk *d = &disks[k];
+            if ((have_cfg && gaudit_xs_find(&cfg, d->uuid) >= 0) || gaudit_disks_asked(home, d)
+                || !scan_due(d->uuid, again))
+                continue;
+            if (app == NULL) {
+                app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
+                if (!g_application_register(app, NULL, NULL))
+                    return 1;
+            }
+            const char *name = d->label[0] != '\0' ? d->label : _("A disk");
+            /* TRANSLATORS: %s is the disk's name, or "A disk". */
+            g_autofree char *title = g_strdup_printf(_("%s is in"), name);
+            g_autoptr(GNotification) note = g_notification_new(title);
+            g_notification_set_body(note, _("Scan it for viruses?"));
+            g_notification_set_default_action_and_target(note, "app.show-scan", "s", d->uuid);
+            g_notification_add_button_with_target(note, _("Eject"), "app.eject", "s", d->uuid);
+            g_notification_add_button_with_target(note, _("Scan"), "app.scan", "s", d->uuid);
+            g_autofree char *id = scan_notification_id(d->uuid);
+            g_application_send_notification(app, id, note);
+            gaudit_disks_note_asked(home, d);
+            asked++;
+        }
+        if (asked > 0)
+            break;
+        sleep(1);
+    }
+    if (app != NULL)
+        g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
     return 0;
 }
 
@@ -377,16 +462,29 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
 static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
+    if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    /* Any disk, by its UUID: one registered for copies by its name there,
+     * any other by its own label. */
     g_auto(Insert) in = { 0 };
-    if (insert_load(uuid, &in) != 0)
-        return;
+    gboolean registered = insert_load(uuid, &in) == 0;
+    char mount_path[PATH_MAX];
+    g_autofree char *name = registered ? g_strdup(in.cfg.disks[in.index].name) : NULL;
+    if (name == NULL) {
+        GauditDisk disks[16];
+        guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
+        for (guint k = 0; k < n && name == NULL; k++)
+            if (strcmp(disks[k].uuid, uuid) == 0)
+                name = g_strdup(disks[k].label[0] ? disks[k].label : _("The disk"));
+    }
     g_autofree char *id = notification_id(uuid);
+    g_autofree char *sid = scan_notification_id(uuid);
     g_application_withdraw_notification(app, id);
+    g_application_withdraw_notification(app, sid);
     close_window(app, uuid);
-    insert_clear(&in);
-    if (!in.mounted)
+    if (name == NULL || mounted_at(uuid, mount_path, sizeof mount_path) != 0)
         return;
-    g_autoptr(GFile) root = g_file_new_for_path(in.mount);
+    g_autoptr(GFile) root = g_file_new_for_path(mount_path);
     g_autoptr(GError) error = NULL;
     g_autoptr(GMount) mount = g_file_find_enclosing_mount(root, NULL, &error);
     if (!mount) {
@@ -398,7 +496,7 @@ static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer a
     Eject *e = g_new0(Eject, 1);
     e->app = app;
     e->uuid = g_strdup(uuid);
-    e->name = g_strdup(in.cfg.disks[in.index].name);
+    e->name = g_strdup(name);
     e->eject = g_mount_can_eject(mount);
     g_application_hold(app);
     if (e->eject)
@@ -520,6 +618,86 @@ static void on_resume(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer 
     start_write(app, g_variant_get_string(param, NULL), GAUDIT_XS_WRITE_RESUME);
 }
 
+/* The scan itself is the next step: for now it says so, and a disk due
+ * a copy too gets its copy. */
+static void scan_not_yet(GApplication *app, const char *uuid)
+{
+    g_autofree char *sid = scan_notification_id(uuid);
+    g_application_withdraw_notification(app, sid);
+    close_window(app, uuid);
+    g_autoptr(GNotification) n = g_notification_new(_("The disk was not scanned"));
+    g_notification_set_body(n, _("This version of the program cannot scan it yet."));
+    g_application_send_notification(app, sid, n);
+}
+
+static void on_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (gaudit_xs_uuid_ok(uuid))
+        scan_not_yet(app, uuid);
+}
+
+static void on_scan_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    scan_not_yet(app, uuid);
+    start_write(app, uuid, GAUDIT_XS_WRITE_NEW);
+}
+
+/* The window for a disk asked about a scan only. */
+static void on_show_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    if (!gaudit_xs_uuid_ok(uuid))
+        return;
+    GauditDisk disks[16];
+    guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
+    const GauditDisk *d = NULL;
+    for (guint k = 0; k < n && d == NULL; k++)
+        if (strcmp(disks[k].uuid, uuid) == 0)
+            d = &disks[k];
+    close_window(app, uuid);
+    if (d == NULL)
+        return;
+    const char *name = d->label[0] != '\0' ? d->label : _("A disk");
+    g_autofree char *title = g_strdup_printf(_("%s is in"), name);
+    /* TRANSLATORS: %s is where the disk is mounted. */
+    g_autofree char *where = g_strdup_printf(_("Mounted at %s."), d->mount);
+    g_autofree char *text = g_strdup_printf(
+        "%s\n\n%s", _("A disk that has been elsewhere may have more on it than you put there. The scan runs at the "
+                       "lowest priority, so you can use the disk meanwhile, and stops when you eject it."),
+        where);
+    GtkWidget *page = adw_status_page_new();
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-status-unknown-symbolic");
+    adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
+    g_autofree char *escaped = g_markup_escape_text(text, -1);
+    adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
+    GtkWidget *eject = gtk_button_new_with_mnemonic(_("_Eject"));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(eject), "app.eject");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(eject), "s", uuid);
+    GtkWidget *scan = gtk_button_new_with_mnemonic(_("_Scan"));
+    gtk_widget_add_css_class(scan, "suggested-action");
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(scan), "app.scan");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(scan), "s", uuid);
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
+    gtk_box_append(GTK_BOX(buttons), eject);
+    gtk_box_append(GTK_BOX(buttons), scan);
+    adw_status_page_set_child(ADW_STATUS_PAGE(page), buttons);
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+    GtkWidget *window = adw_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_title(GTK_WINDOW(window), title);
+    gtk_window_set_default_size(GTK_WINDOW(window), 440, 400);
+    adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
+    g_object_set_data_full(G_OBJECT(window), "extstore-uuid", g_strdup(uuid), g_free);
+    gtk_window_set_default_widget(GTK_WINDOW(window), scan);
+    gtk_window_present(GTK_WINDOW(window));
+}
+
 static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);
@@ -613,11 +791,9 @@ int main(int argc, char *argv[])
 
     if (argc == 3 && strcmp(argv[1], "inserted") == 0)
         return run_inserted(argv[2]);
-    /* A disk mounted, from the path unit for scanning disks put in
-     * (gaudit-disks mounted --again <limit>): recognising the disk and
-     * asking come next; until then it does nothing. */
+    /* A disk mounted, from the path unit for scanning disks put in. */
     if (argc == 4 && strcmp(argv[1], "mounted") == 0 && strcmp(argv[2], "--again") == 0)
-        return 0;
+        return run_mounted(argv[3]);
 
     g_set_application_name(_("External Disks"));
     g_autoptr(AdwApplication) app = adw_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
@@ -629,6 +805,9 @@ int main(int argc, char *argv[])
         { "eject", on_eject, "s", NULL, NULL, { 0 } },
         { "write", on_write, "s", NULL, NULL, { 0 } },
         { "resume", on_resume, "s", NULL, NULL, { 0 } },
+        { "scan", on_scan, "s", NULL, NULL, { 0 } },
+        { "scan-write", on_scan_write, "s", NULL, NULL, { 0 } },
+        { "show-scan", on_show_scan, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);

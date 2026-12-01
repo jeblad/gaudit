@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:21+0100\n"
+"POT-Creation-Date: 2026-12-01 08:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2147,189 +2147,232 @@ msgstr ""
 msgid "Packages Without a Source"
 msgstr ""
 
-#: src/disks/main.c:228
+#: src/disks/main.c:230
 msgid "%-d %b at %H:%M"
 msgstr ""
 
-#: src/disks/main.c:234
+#: src/disks/main.c:236 src/disks/main.c:396 src/disks/main.c:665
 #, c-format
 msgid "%s is in"
 msgstr ""
 
-#: src/disks/main.c:241
+#: src/disks/main.c:243
 msgid "This week’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/disks/main.c:242
+#: src/disks/main.c:244
 msgid "Today’s copy belongs on it. Write it now?"
 msgstr ""
 
-#: src/disks/main.c:245
+#: src/disks/main.c:247
 #, c-format
 msgid "This week’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/disks/main.c:246
+#: src/disks/main.c:248
 #, c-format
 msgid "Today’s copy belongs on %s. Write it to this one all the same?"
 msgstr ""
 
-#: src/disks/main.c:257
+#: src/disks/main.c:259
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr ""
 
-#: src/disks/main.c:260
+#: src/disks/main.c:262
 #, c-format
 msgid "Write the copy to %s?"
 msgstr ""
 
-#: src/disks/main.c:270
+#: src/disks/main.c:272
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr ""
 
-#: src/disks/main.c:271
+#: src/disks/main.c:273
 msgid "A copy was not finished."
 msgstr ""
 
-#: src/disks/main.c:275
+#: src/disks/main.c:277
 msgid "This week’s copy belongs here."
 msgstr ""
 
-#: src/disks/main.c:275
+#: src/disks/main.c:277
 msgid "Today’s copy belongs here."
 msgstr ""
 
-#: src/disks/main.c:277
+#: src/disks/main.c:279
 #, c-format
 msgid "This week belongs to %s."
 msgstr ""
 
-#: src/disks/main.c:277
+#: src/disks/main.c:279
 #, c-format
 msgid "Today belongs to %s."
 msgstr ""
 
-#: src/disks/main.c:318 src/disks/main.c:464
+#: src/disks/main.c:345
+msgid "Scan it for viruses, then write the copy?"
+msgstr ""
+
+#: src/disks/main.c:350 src/disks/main.c:400 src/disks/main.c:562
 msgid "Eject"
 msgstr ""
 
-#: src/disks/main.c:320
+#: src/disks/main.c:352
+msgid "Scan and Write"
+msgstr ""
+
+#: src/disks/main.c:354
 msgid "Write a New Copy"
 msgstr ""
 
-#: src/disks/main.c:321
+#: src/disks/main.c:355
 msgid "Continue"
 msgstr ""
 
-#: src/disks/main.c:323
+#: src/disks/main.c:357
 msgid "Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:365
-#, c-format
-msgid "%s can be taken out"
+#: src/disks/main.c:394 src/disks/main.c:664
+msgid "A disk"
 msgstr ""
 
-#: src/disks/main.c:366
-#, c-format
-msgid "%s could not be ejected"
+#: src/disks/main.c:398
+msgid "Scan it for viruses?"
 msgstr ""
 
-#: src/disks/main.c:393
-msgid "The disk could not be ejected"
-msgstr ""
-
-#: src/disks/main.c:438
-#, c-format
-msgid "%-d %b"
-msgstr ""
-
-#: src/disks/main.c:440
-#, c-format
-msgid "From %s"
-msgstr ""
-
-#: src/disks/main.c:445
-#, c-format
-msgid "%s has the newest copy already"
-msgstr ""
-
-#: src/disks/main.c:446
-msgid "nothing written"
-msgstr ""
-
-#: src/disks/main.c:448
-#, c-format
-msgid "The copy is written to %s"
+#: src/disks/main.c:401
+msgid "Scan"
 msgstr ""
 
 #: src/disks/main.c:450
 #, c-format
+msgid "%s can be taken out"
+msgstr ""
+
+#: src/disks/main.c:451
+#, c-format
+msgid "%s could not be ejected"
+msgstr ""
+
+#: src/disks/main.c:478
+msgid "The disk"
+msgstr ""
+
+#: src/disks/main.c:491
+msgid "The disk could not be ejected"
+msgstr ""
+
+#: src/disks/main.c:536
+#, c-format
+msgid "%-d %b"
+msgstr ""
+
+#: src/disks/main.c:538
+#, c-format
+msgid "From %s"
+msgstr ""
+
+#: src/disks/main.c:543
+#, c-format
+msgid "%s has the newest copy already"
+msgstr ""
+
+#: src/disks/main.c:544
+msgid "nothing written"
+msgstr ""
+
+#: src/disks/main.c:546
+#, c-format
+msgid "The copy is written to %s"
+msgstr ""
+
+#: src/disks/main.c:548
+#, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/disks/main.c:456
+#: src/disks/main.c:554
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/disks/main.c:493
+#: src/disks/main.c:591
 msgid "The copy was not written"
 msgstr ""
 
-#: src/disks/main.c:494
+#: src/disks/main.c:592
 msgid "The disk is not mounted."
 msgstr ""
 
-#: src/disks/main.c:500
+#: src/disks/main.c:598
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
 
-#: src/disks/main.c:502
+#: src/disks/main.c:600
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/disks/main.c:535
+#: src/disks/main.c:628
+msgid "The disk was not scanned"
+msgstr ""
+
+#: src/disks/main.c:629
+msgid "This version of the program cannot scan it yet."
+msgstr ""
+
+#: src/disks/main.c:667 src/disks/main.c:713
 #, c-format
 msgid "Mounted at %s."
 msgstr ""
 
-#: src/disks/main.c:536
-msgid "It is not mounted now."
+#: src/disks/main.c:669
+msgid ""
+"A disk that has been elsewhere may have more on it than you put there. The "
+"scan runs at the lowest priority, so you can use the disk meanwhile, and "
+"stops when you eject it."
 msgstr ""
 
-#: src/disks/main.c:547
+#: src/disks/main.c:677 src/disks/main.c:725
 msgid "_Eject"
 msgstr ""
 
-#: src/disks/main.c:553
+#: src/disks/main.c:680
+msgid "_Scan"
+msgstr ""
+
+#: src/disks/main.c:714
+msgid "It is not mounted now."
+msgstr ""
+
+#: src/disks/main.c:731
 msgid "Write a _New Copy"
 msgstr ""
 
-#: src/disks/main.c:558
+#: src/disks/main.c:736
 msgid "_Continue"
 msgstr ""
 
-#: src/disks/main.c:558
+#: src/disks/main.c:736
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:592
+#: src/disks/main.c:770
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/disks/main.c:594
+#: src/disks/main.c:772
 msgid ""
 "When one of your external disks is put in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 
-#: src/disks/main.c:622 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:798 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr ""
 

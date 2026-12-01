@@ -18,9 +18,10 @@ add_custom_command(
   DEPENDS ${GAUDIT_RESOURCE_XML} ${GAUDIT_RESOURCE_DEPS}
   VERBATIM)
 
-add_executable(gaudit-disks main.c write.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
+add_executable(gaudit-disks main.c write.c scan.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
                ${CMAKE_CURRENT_BINARY_DIR}/gaudit-resources.c)
 target_include_directories(gaudit-disks PRIVATE ${PROJECT_SOURCE_DIR}/src/gui
-                                                   ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
+                                                   ${PROJECT_SOURCE_DIR}/src/plugins/backup/common
+                                                   ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
 target_link_libraries(gaudit-disks PRIVATE PkgConfig::ADWAITA gaudit_probe gaudit_config)
 install(TARGETS gaudit-disks RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)

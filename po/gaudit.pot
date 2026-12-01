@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 08:43+0100\n"
+"POT-Creation-Date: 2026-12-01 13:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2153,7 +2153,7 @@ msgstr ""
 
 #: src/disks/main.c:237 src/disks/main.c:397 src/disks/main.c:816
 #, c-format
-msgid "%s is in"
+msgid "%s is plugged in"
 msgstr ""
 
 #: src/disks/main.c:244
@@ -2348,7 +2348,7 @@ msgid "The scan of %s was stopped"
 msgstr ""
 
 #: src/disks/main.c:707
-msgid "It goes on from there the next time the disk is put in."
+msgid "It goes on from there the next time the disk is plugged in."
 msgstr ""
 
 #: src/disks/main.c:709
@@ -2411,7 +2411,7 @@ msgstr ""
 
 #: src/disks/main.c:923
 msgid ""
-"When one of your external disks is put in, the program offers to write a "
+"When one of your external disks is plugged in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 

@@ -362,9 +362,9 @@ static void show_setup(Setup *s)
     g_autofree char *what = g_strdup_printf(
         s->cfg.period == GAUDIT_XS_WEEK
             /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B"; the second the backup's folder. */
-            ? P_("A copy is offered when one of these disks is put in: %s. Each week is one disk's turn. "
+            ? P_("A copy is offered when one of these disks is plugged in: %s. Each week is one disk's turn. "
                  "The copies come from the backup in %s.")
-            : P_("A copy is offered when one of these disks is put in: %s. Each day is one disk's turn. "
+            : P_("A copy is offered when one of these disks is plugged in: %s. Each day is one disk's turn. "
                  "The copies come from the backup in %s."),
         disks->str, s->cfg.repo);
     g_string_free(disks, TRUE);
@@ -632,7 +632,7 @@ static void disks_found(Setup *s, GPtrArray *lines)
         added++;
     }
     if (added == 0)
-        say(s, P_("No new disk was found. Is it put in, and shown in Files?"));
+        say(s, P_("No new disk was found. Is it plugged in, and shown in Files?"));
 }
 
 static void on_look(GtkButton *b, Setup *s)
@@ -645,7 +645,7 @@ static void on_look(GtkButton *b, Setup *s)
 static void ask_disks(Setup *s)
 {
     heading(s, P_("3. The Disks"));
-    say(s, P_("Put in a disk or USB stick to use, then press Look for Disks. Do it once for each; two or more "
+    say(s, P_("Plug in a disk or USB stick to use, then press Look for Disks. Do it once for each; two or more "
               "take turns. Each is known by its own identity, whatever it is named, and only the program's "
               "own folder on it is ever written to."));
     button(s, P_("Look for Disks"), FALSE, G_CALLBACK(on_look));
@@ -689,7 +689,7 @@ static void ask_period(Setup *s)
 {
     one_disk_note(s);
     heading(s, P_("4. How Often"));
-    say(s, P_("Each period is one disk's turn. When you put in a disk, the program says whether it is its turn, "
+    say(s, P_("Each period is one disk's turn. When you plug in a disk, the program says whether it is its turn, "
               "and offers to write the copy."));
     const char *items[] = { P_("A week each"), P_("A day each"), NULL };
     GtkWidget *dd = gtk_drop_down_new_from_strings(items);
@@ -708,7 +708,7 @@ static void write_done(Setup *s, GPtrArray *lines)
         return;
     }
     s->have_setup = TRUE;
-    say(s, P_("Set up. The next time one of the disks is put in, a notification offers to write a copy to "
+    say(s, P_("Set up. The next time one of the disks is plugged in, a notification offers to write a copy to "
               "it. Cloud folders are left out; change what is copied below."));
     folders_group(s, FALSE);
     folders_group(s, TRUE);
@@ -772,7 +772,7 @@ AdwNavigationPage *gaudit_backup_extstore_page(void)
         P_("Copies to External Disks"),
         P_("Besides the backup on this computer, an extra copy on disks or USB sticks kept elsewhere: what "
            "a fire, a theft or a broken computer takes with it, a disk in a drawer does not."),
-        P_("Two or more disks take turns. When one is put in, a notification offers to write the newest "
+        P_("Two or more disks take turns. When one is plugged in, a notification offers to write the newest "
            "backup to it, encrypted. Nothing runs between times, and nothing is written without your click."),
         NULL, NULL, NULL, NULL, NULL, NULL);
     GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");

@@ -360,22 +360,22 @@
           (append
            ;; Facts only, never a row on Home, while nothing is found; a
            ;; finding is a warning, also on Home.
-           (list (append (list 'section (list 'title (msg (G_ "Disks Put In")))
-                               (list 'description (msg (G_ "A disk or USB stick put in, scanned when you say so: one lent out may come back with more on it."))))
+           (list (append (list 'section (list 'title (msg (G_ "User-Mounted Disks")))
+                               (list 'description (msg (G_ "A disk or USB stick plugged in, scanned when you say so: one lent out may come back with more on it."))))
                          (if (null? found) (list (list 'info)) '())
                          (list (fix 'disks (car de))))
                  (cond ((= state 1)
-                        (row 'ok (msg (G_ "A scan is offered when a disk is put in"))
+                        (row 'ok (msg (G_ "A scan is offered when a disk is plugged in"))
                              (msg (G_ "Again for a disk after {time}") (list 'time (again-msg (field (cdr de) 'again))))))
                        ((= state 2)
                         (row 'advice (msg (G_ "Set up, but switched off"))
-                             (msg (G_ "No scan is offered when a disk is put in"))))
+                             (msg (G_ "No scan is offered when a disk is plugged in"))))
                        ((= state 3)
                         (row 'unknown (msg (G_ "Its files were changed by hand"))
                              (msg (G_ "The program leaves them as they are"))))
                        (else
                         (row 'advice (msg (G_ "Off"))
-                             (msg (G_ "Switch it on to be offered a scan when a disk is put in"))))))
+                             (msg (G_ "Switch it on to be offered a scan when a disk is plugged in"))))))
            (map (lambda (e)
                   (let ((d (cdr e)))
                     (cond ((> (field d 'found) 0)
@@ -390,5 +390,5 @@
                                 (msg (G_ "Scanned {when}, nothing found") (list 'when (ago (field d 'days))))))
                           (else
                            (row 'advice (list 'text (field d 'name))
-                                (msg (G_ "Its scan is not finished; it goes on when the disk is put in again")))))))
+                                (msg (G_ "Its scan is not finished; it goes on when the disk is plugged in again")))))))
                 disks))))))

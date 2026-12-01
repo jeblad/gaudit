@@ -24,7 +24,7 @@ gboolean gaudit_antivirus_line(const char *line, gboolean *last)
     *last = gaudit_av_parse_end(line, NULL) == 0;
     return *last || gaudit_av_parse_clamav(line, NULL) == 0 || gaudit_av_parse_found(line, NULL) == 0
            || gaudit_av_parse_disks(line, NULL, NULL) == 0 || gaudit_av_parse_disk(line, NULL) == 0
-           || gaudit_av_parse_except(line, NULL, NULL) == 0;
+           || gaudit_av_parse_except(line, NULL, NULL, NULL) == 0;
 }
 
 static void on_recollected(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -628,8 +628,8 @@ static void disks_done(gboolean broken, gpointer data)
         u->now = r->target;
     if (u->result != NULL)
         gtk_label_set_text(GTK_LABEL(u->result),
-                           ok ? (r->target < 0 ? P_("Switched off. No scan is offered when a disk is put in.")
-                                               : P_("Switched on. A scan is offered the next time a disk is put in."))
+                           ok ? (r->target < 0 ? P_("Switched off. No scan is offered when a disk is plugged in.")
+                                               : P_("Switched on. A scan is offered the next time a disk is plugged in."))
                               : strcmp(res, "foreign") == 0
                                   ? P_("The files there are not the program's own: they were changed by hand, and are "
                                        "left as they are.")
@@ -688,9 +688,6 @@ typedef struct {
     int refs;
     GtkWidget *list;     /* the group of disks on the list (weak) */
     GtkWidget *empty;    /* its row while it is empty (weak) */
-    GtkWidget *in_now;   /* the group of disks in now (weak) */
-    GtkWidget *look;     /* the button that lists them (weak) */
-    GPtrArray *in_rows;  /* rows in in_now, to clear */
     GHashTable *listed;  /* UUIDs on the list */
 } ExceptUi;
 
@@ -705,11 +702,10 @@ static void except_unref(gpointer p)
     ExceptUi *u = p;
     if (--u->refs > 0)
         return;
-    GtkWidget **weak[] = { &u->list, &u->empty, &u->in_now, &u->look };
+    GtkWidget **weak[] = { &u->list, &u->empty };
     for (gsize i = 0; i < G_N_ELEMENTS(weak); i++)
         if (*weak[i] != NULL)
             g_object_remove_weak_pointer(G_OBJECT(*weak[i]), (gpointer *)weak[i]);
-    g_ptr_array_unref(u->in_rows);
     g_hash_table_unref(u->listed);
     g_free(u);
 }
@@ -724,10 +720,11 @@ typedef struct {
     ExceptUi *u;
     int add;
     char uuid[40];
-    char *title;
+    char *label;
     GtkWidget *row;      /* the row pressed (weak) */
     GtkWidget *button;   /* its button (weak) */
     char result[16];
+    long long scanned;   /* from the line the orchestrator gives back on adding */
 } ExceptRun;
 
 static void except_run_free(ExceptRun *r)
@@ -737,11 +734,11 @@ static void except_run_free(ExceptRun *r)
     if (r->button != NULL)
         g_object_remove_weak_pointer(G_OBJECT(r->button), (gpointer *)&r->button);
     except_unref(r->u);
-    g_free(r->title);
+    g_free(r->label);
     g_free(r);
 }
 
-static void except_start(ExceptUi *u, int add, const char *uuid, const char *title, GtkWidget *row,
+static void except_start(ExceptUi *u, int add, const char *uuid, const char *label, GtkWidget *row,
                          GtkWidget *button);
 
 static void on_except_button(GtkButton *b, gpointer data)
@@ -749,34 +746,109 @@ static void on_except_button(GtkButton *b, gpointer data)
     ExceptUi *u = data;
     GtkWidget *row = g_object_get_data(G_OBJECT(b), "gaudit-row");
     const char *uuid = g_object_get_data(G_OBJECT(b), "gaudit-uuid");
-    const char *title = g_object_get_data(G_OBJECT(b), "gaudit-title");
+    const char *label = g_object_get_data(G_OBJECT(b), "gaudit-label");
     int add = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "gaudit-add"));
     if (uuid != NULL)
-        except_start(u, add, uuid, title, row, GTK_WIDGET(b));
+        except_start(u, add, uuid, label != NULL ? label : "", row, GTK_WIDGET(b));
 }
 
-/* A row for a disk: its name as the title, its UUID under it, both plain
- * text; a button that adds it to the list, or takes it off. */
-static GtkWidget *except_row(ExceptUi *u, const char *uuid, const char *title, const char *subtitle, int add)
+/* --- A scan started from the page ------------------------------------------
+ *
+ * The same as Scan in the notification: gaudit-disks' action scan, over
+ * D-Bus (org.freedesktop.Application), which starts it when it is not
+ * running. It says in its own notifications how it goes, also when the
+ * disk is not plugged in. */
+
+static void scan_called(GObject *source, GAsyncResult *res, gpointer data)
 {
-    AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
-    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
-    adw_action_row_set_subtitle(row, subtitle);
-    /* An x, not a bin: the disk leaves the list, nothing is deleted. */
-    GtkWidget *b = gtk_button_new_from_icon_name(add ? "list-add-symbolic" : "gaudit-remove-symbolic");
+    GtkWidget *row = data;   /* a reference */
+    g_autoptr(GError) err = NULL;
+    g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), res, &err);
+    GtkWidget *button = g_object_get_data(G_OBJECT(row), "gaudit-scan-button");
+    if (v != NULL)
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row), P_("Scan started: a notification says how it goes"));
+    else {
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row), P_("The scan could not be started"));
+        if (button != NULL)
+            gtk_widget_set_sensitive(button, TRUE);
+    }
+    g_object_unref(row);
+}
+
+static void on_scan_disk(GtkButton *b, gpointer data)
+{
+    (void)data;
+    const char *uuid = g_object_get_data(G_OBJECT(b), "gaudit-uuid");
+    GtkWidget *row = g_object_get_data(G_OBJECT(b), "gaudit-row");
+    GApplication *app = g_application_get_default();
+    GDBusConnection *bus = app != NULL ? g_application_get_dbus_connection(app) : NULL;
+    if (uuid == NULL || row == NULL || bus == NULL || !gaudit_av_uuid_ok(uuid))
+        return;
+    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    const char *name = GAUDIT_APP_ID ".Disks";
+    g_autofree char *path = g_strconcat("/", name, NULL);
+    g_strdelimit(path, ".", '/');
+    g_strdelimit(path, "-", '_');
+    GVariant *arg = g_variant_new_variant(g_variant_new_string(uuid));
+    GVariant *params = g_variant_new("(s@av@a{sv})", "scan", g_variant_new_array(G_VARIANT_TYPE_VARIANT, &arg, 1),
+                                     g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0));
+    g_dbus_connection_call(bus, name, path, "org.freedesktop.Application", "ActivateAction", params, NULL,
+                           G_DBUS_CALL_FLAGS_NONE, 10000, NULL, scan_called, g_object_ref(row));
+}
+
+/* "LABEL (UUID)", or the UUID alone when it has no name. */
+static char *except_title(const char *uuid, const char *label)
+{
+    /* TRANSLATORS: a disk: its volume name, then its UUID in parentheses. */
+    return label != NULL && label[0] != '\0' ? g_strdup_printf(P_("%s (%s)"), label, uuid) : g_strdup(uuid);
+}
+
+static char *except_scanned(long long scanned)
+{
+    if (scanned <= 0)
+        return g_strdup(P_("Not scanned yet"));
+    g_autoptr(GDateTime) dt = g_date_time_new_from_unix_local(scanned);
+    g_autofree char *when = dt != NULL ? g_date_time_format(dt, "%x, %H:%M") : NULL;
+    /* TRANSLATORS: %s is a date and time. */
+    return when != NULL ? g_strdup_printf(P_("Scanned %s"), when) : g_strdup(P_("Not scanned yet"));
+}
+
+static GtkWidget *row_button(GtkWidget *row, const char *icon, const char *tip, const char *uuid, const char *label)
+{
+    GtkWidget *b = gtk_button_new_from_icon_name(icon);
     gtk_widget_add_css_class(b, "flat");
     gtk_widget_set_valign(b, GTK_ALIGN_CENTER);
-    const char *tip = add ? P_("Never Ask About This Disk") : P_("Remove from the List");
     gtk_widget_set_tooltip_text(b, tip);
     gtk_accessible_update_property(GTK_ACCESSIBLE(b), GTK_ACCESSIBLE_PROPERTY_LABEL, tip, -1);
     g_object_set_data(G_OBJECT(b), "gaudit-row", row);
     g_object_set_data_full(G_OBJECT(b), "gaudit-uuid", g_strdup(uuid), g_free);
-    g_object_set_data_full(G_OBJECT(b), "gaudit-title", g_strdup(title), g_free);
+    g_object_set_data_full(G_OBJECT(b), "gaudit-label", g_strdup(label), g_free);
+    adw_action_row_add_suffix(ADW_ACTION_ROW(row), b);
+    return b;
+}
+
+/* A row for a disk, its title and subtitle plain text. On the list: a
+ * button that scans it now and one that takes it off; plugged in now: one
+ * that adds it. */
+static GtkWidget *except_row(ExceptUi *u, const char *uuid, const char *label, long long scanned, int add)
+{
+    AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+    g_autofree char *title = except_title(uuid, label);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+    g_autofree char *sub = add ? g_strdup(P_("Plugged in now")) : except_scanned(scanned);
+    adw_action_row_set_subtitle(row, sub);
+    if (!add) {
+        GtkWidget *scan = row_button(GTK_WIDGET(row), "gaudit-reload-symbolic", P_("Scan Now"), uuid, label);
+        g_signal_connect(scan, "clicked", G_CALLBACK(on_scan_disk), NULL);
+        g_object_set_data(G_OBJECT(row), "gaudit-scan-button", scan);
+    }
+    /* An x, not a bin: the disk leaves the list, nothing is deleted. */
+    GtkWidget *b = row_button(GTK_WIDGET(row), add ? "list-add-symbolic" : "gaudit-remove-symbolic",
+                              add ? P_("Never Ask About This Disk") : P_("Remove from the List"), uuid, label);
     g_object_set_data(G_OBJECT(b), "gaudit-add", GINT_TO_POINTER(add));
     g_signal_connect_data(b, "clicked", G_CALLBACK(on_except_button), except_ref(u),
                           (GClosureNotify)(void (*)(void))except_unref, 0);
-    adw_action_row_add_suffix(row, b);
     return GTK_WIDGET(row);
 }
 
@@ -795,17 +867,22 @@ static void except_empty(ExceptUi *u)
     }
 }
 
-static void except_add_listed(ExceptUi *u, const char *uuid, const char *title)
+static void except_add_listed(ExceptUi *u, const char *uuid, const char *label, long long scanned)
 {
     g_hash_table_add(u->listed, g_ascii_strdown(uuid, -1));
     if (u->list != NULL)
-        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), except_row(u, uuid, title, uuid, 0));
+        adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->list), except_row(u, uuid, label, scanned, 0));
     except_empty(u);
 }
 
 static gboolean except_line(const char *line, gpointer data)
 {
     ExceptRun *r = data;
+    long long scanned;
+    if (gaudit_av_parse_except(line, NULL, NULL, &scanned) == 0) {
+        r->scanned = scanned;
+        return TRUE;
+    }
     const char *p = strstr(line, "(av-except-done (result \"");
     if (p == NULL)
         return FALSE;
@@ -829,12 +906,13 @@ static void except_done(gboolean broken, gpointer data)
             gtk_widget_set_tooltip_text(r->button, P_("It could not be changed."));
         }
     } else if (r->add) {
-        if (r->row != NULL && u->in_now != NULL) {
-            g_ptr_array_remove(u->in_rows, r->row);
-            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->in_now), r->row);
-        }
-        if (!g_hash_table_contains(u->listed, r->uuid))
-            except_add_listed(u, r->uuid, r->title);
+        /* Out of the dialog, into the list. */
+        GtkWidget *group = r->row != NULL ? gtk_widget_get_ancestor(r->row, ADW_TYPE_PREFERENCES_GROUP) : NULL;
+        if (group != NULL)
+            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(group), r->row);
+        g_autofree char *key = g_ascii_strdown(r->uuid, -1);
+        if (!g_hash_table_contains(u->listed, key))
+            except_add_listed(u, r->uuid, r->label, r->scanned);
     } else {
         g_autofree char *key = g_ascii_strdown(r->uuid, -1);
         g_hash_table_remove(u->listed, key);
@@ -847,22 +925,23 @@ static void except_done(gboolean broken, gpointer data)
     except_run_free(r);
 }
 
-static void except_start(ExceptUi *u, int add, const char *uuid, const char *title, GtkWidget *row,
+static void except_start(ExceptUi *u, int add, const char *uuid, const char *label, GtkWidget *row,
                          GtkWidget *button)
 {
-    if (!gaudit_av_uuid_ok(uuid))
+    if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(label))
         return;
     gtk_widget_set_sensitive(button, FALSE);
     ExceptRun *r = g_new0(ExceptRun, 1);
     r->u = except_ref(u);
     r->add = add;
     g_strlcpy(r->uuid, uuid, sizeof r->uuid);
-    r->title = g_strdup(title);
+    r->label = g_strdup(label);
     r->row = row;
     g_object_add_weak_pointer(G_OBJECT(row), (gpointer *)&r->row);
     r->button = button;
     g_object_add_weak_pointer(G_OBJECT(button), (gpointer *)&r->button);
-    const char *args[] = { "antivirus", "except", add ? "add" : "remove", r->uuid, NULL };
+    const char *args[] = { "antivirus", "except", add ? "add" : "remove", r->uuid,
+                           add && r->label[0] != '\0' ? r->label : NULL, NULL };
     gaudit_orchestrator_start(args, 30, FALSE, except_line, except_done, r);
 }
 
@@ -887,9 +966,25 @@ static char *line_field(const char *line, const char *key)
     return g_string_free(v, FALSE);
 }
 
+static long long line_number(const char *line, const char *key)
+{
+    g_autofree char *open = g_strdup_printf("(%s ", key);
+    const char *p = strstr(line, open);
+    return p != NULL ? g_ascii_strtoll(p + strlen(open), NULL, 10) : 0;
+}
+
+/* --- Adding a disk: a dialog built anew each time it opens -----------------
+ *
+ * Opened by the + in the group's header (John, 2026-12-01). It looks for
+ * the disks plugged in each time, since the user may have changed what is
+ * plugged in, and lists those not on the list; there may be more than
+ * one, some plugged in for good. It stays open, so more can be added. */
+
 typedef struct {
     ExceptUi *u;
     GPtrArray *lines;
+    GtkWidget *group;    /* the dialog's group (weak) */
+    GtkWidget *waiting;  /* its row while it looks (weak) */
 } LookRun;
 
 static gboolean look_line(const char *line, gpointer data)
@@ -905,13 +1000,10 @@ static void look_done(gboolean broken, gpointer data)
 {
     LookRun *r = data;
     ExceptUi *u = r->u;
-    if (u->look != NULL)
-        gtk_widget_set_sensitive(u->look, TRUE);
-    if (u->in_now != NULL) {
-        for (guint i = 0; i < u->in_rows->len; i++)
-            adw_preferences_group_remove(ADW_PREFERENCES_GROUP(u->in_now), g_ptr_array_index(u->in_rows, i));
-        g_ptr_array_set_size(u->in_rows, 0);
-        gtk_widget_set_visible(u->in_now, TRUE);
+    if (r->group != NULL) {
+        AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(r->group);
+        if (r->waiting != NULL)
+            adw_preferences_group_remove(group, r->waiting);
         guint added = 0;
         for (guint i = 0; !broken && i < r->lines->len; i++) {
             const char *l = g_ptr_array_index(r->lines, i);
@@ -924,34 +1016,63 @@ static void look_done(gboolean broken, gpointer data)
             g_autofree char *key = g_ascii_strdown(uuid, -1);
             if (g_hash_table_contains(u->listed, key))
                 continue;
-            const char *title = label != NULL && label[0] != '\0' ? label : P_("A disk without a name");
-            GtkWidget *row = except_row(u, uuid, title, uuid, 1);
-            adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->in_now), row);
-            g_ptr_array_add(u->in_rows, row);
+            /* No volume name: named by the device's own size (John,
+             * 2026-12-01); a label the list cannot keep is left out,
+             * never the disk. */
+            char by_size[32] = "";
+            if (label == NULL || label[0] == '\0')
+                gaudit_av_size_name(line_number(l, "device-size"), by_size, sizeof by_size);
+            const char *keep = label != NULL && label[0] != '\0' ? (gaudit_av_label_ok(label) ? label : "") : by_size;
+            adw_preferences_group_add(group, except_row(u, uuid, keep, 0, 1));
             added++;
         }
         if (added == 0) {
             AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
             adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row),
                                           broken ? P_("The disks could not be listed")
-                                                 : P_("No other disk is in now"));
-            adw_action_row_set_subtitle(row, P_("Put the disk in, wait until Files shows it, and look again."));
-            adw_preferences_group_add(ADW_PREFERENCES_GROUP(u->in_now), GTK_WIDGET(row));
-            g_ptr_array_add(u->in_rows, row);
+                                                 : P_("No other disk is plugged in"));
+            adw_action_row_set_subtitle(row, P_("Plug the disk in, wait until Files shows it, and open this again."));
+            adw_preferences_group_add(group, GTK_WIDGET(row));
         }
     }
+    if (r->group != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(r->group), (gpointer *)&r->group);
+    if (r->waiting != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(r->waiting), (gpointer *)&r->waiting);
     g_ptr_array_unref(r->lines);
     except_unref(u);
     g_free(r);
 }
 
-static void on_look_disks(GtkButton *b, gpointer data)
+static void on_add_disk(GtkButton *b, gpointer data)
 {
     ExceptUi *u = data;
-    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    AdwDialog *dialog = adw_dialog_new();
+    adw_dialog_set_title(dialog, P_("Add a Disk"));
+    adw_dialog_set_content_width(dialog, 480);
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    GtkWidget *page = adw_preferences_page_new();
+    GtkWidget *group = adw_preferences_group_new();
+    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(group), P_("Disks Plugged In"));
+    adw_preferences_group_set_description(ADW_PREFERENCES_GROUP(group),
+                                          P_("Those on the list already are not shown."));
+    AdwActionRow *waiting = ADW_ACTION_ROW(adw_action_row_new());
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(waiting), P_("Looking for disks…"));
+    adw_action_row_add_suffix(waiting, adw_spinner_new());
+    adw_preferences_group_add(ADW_PREFERENCES_GROUP(group), GTK_WIDGET(waiting));
+    adw_preferences_page_add(ADW_PREFERENCES_PAGE(page), ADW_PREFERENCES_GROUP(group));
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+    adw_dialog_set_child(dialog, view);
+
     LookRun *r = g_new0(LookRun, 1);
     r->u = except_ref(u);
     r->lines = g_ptr_array_new_with_free_func(g_free);
+    r->group = group;
+    g_object_add_weak_pointer(G_OBJECT(group), (gpointer *)&r->group);
+    r->waiting = GTK_WIDGET(waiting);
+    g_object_add_weak_pointer(G_OBJECT(waiting), (gpointer *)&r->waiting);
+    adw_dialog_present(dialog, GTK_WIDGET(b));
     const char *args[] = { "extstore", "disks", NULL };
     gaudit_orchestrator_start(args, 30, FALSE, look_line, look_done, r);
 }
@@ -960,7 +1081,6 @@ static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
 {
     ExceptUi *u = g_new0(ExceptUi, 1);
     u->refs = 1;
-    u->in_rows = g_ptr_array_new();
     u->listed = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     GtkWidget *list = adw_preferences_group_new();
     adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(list), P_("Never Asked About"));
@@ -968,41 +1088,39 @@ static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
         ADW_PREFERENCES_GROUP(list),
         P_("Disks that never leave the computer, apart from those inside it. A disk that is lent out, or taken "
            "elsewhere, does not belong here: it may come back with more on it."));
+    GtkWidget *add = gtk_button_new_from_icon_name("list-add-symbolic");
+    gtk_widget_add_css_class(add, "flat");
+    gtk_widget_set_valign(add, GTK_ALIGN_CENTER);
+    gtk_widget_set_tooltip_text(add, P_("Add a Disk"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(add), GTK_ACCESSIBLE_PROPERTY_LABEL, P_("Add a Disk"), -1);
+    g_signal_connect_data(add, "clicked", G_CALLBACK(on_add_disk), except_ref(u),
+                          (GClosureNotify)(void (*)(void))except_unref, 0);
+    adw_preferences_group_set_header_suffix(ADW_PREFERENCES_GROUP(list), add);
     gtk_widget_set_margin_top(list, 12);
     gtk_box_append(GTK_BOX(box), list);
     except_weak(&u->list, list);
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
         char uuid[40], name[128];
-        if (gaudit_av_parse_except(g_ptr_array_index(lines, i), uuid, name) != 0)
+        long long scanned;
+        if (gaudit_av_parse_except(g_ptr_array_index(lines, i), uuid, name, &scanned) != 0)
             continue;
         g_autofree char *key = g_ascii_strdown(uuid, -1);
         if (!g_hash_table_contains(u->listed, key))
-            except_add_listed(u, uuid, name[0] != '\0' ? name : P_("A disk not yet scanned"));
+            except_add_listed(u, uuid, name, scanned);
     }
     except_empty(u);
-    GtkWidget *look = gtk_button_new_with_label(P_("Add a Disk That Is In Now"));
-    gtk_widget_set_halign(look, GTK_ALIGN_START);
-    g_signal_connect_data(look, "clicked", G_CALLBACK(on_look_disks), except_ref(u),
-                          (GClosureNotify)(void (*)(void))except_unref, 0);
-    gtk_box_append(GTK_BOX(box), look);
-    except_weak(&u->look, look);
-    GtkWidget *in_now = adw_preferences_group_new();
-    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(in_now), P_("Disks In Now"));
-    gtk_widget_set_visible(in_now, FALSE);
-    gtk_box_append(GTK_BOX(box), in_now);
-    except_weak(&u->in_now, in_now);
     g_object_set_data_full(G_OBJECT(page), "gaudit-except-ui", u, except_unref);
 }
 
 static AdwNavigationPage *disks_page(int state, int again, GPtrArray *lines)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
-        P_("Scanning Disks Put In"),
+        P_("Scanning User-Mounted Disks"),
         P_("A disk or USB stick that has been elsewhere, lent out or brought by someone, may come back with more on it "
            "than you put there."),
-        P_("Switched on, the program asks whether to scan a disk when it is put in, unless it was scanned within the "
+        P_("Switched on, the program asks whether to scan a disk when it is plugged in, unless it was scanned within the "
            "time chosen below, and scans only if you say so. The disks inside the computer are never asked about. "
-           "Nothing runs between times: the system tells the program when a disk is put in."),
+           "Nothing runs between times: the system tells the program when a disk is plugged in."),
         NULL,
         state == 3 ? P_("Its files were changed by hand, so the program leaves them as they are.") : NULL,
         NULL, NULL, NULL, NULL);

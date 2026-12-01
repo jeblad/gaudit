@@ -17,6 +17,7 @@
 
 #include "extstore-mode.h"
 #include "extstore.h"
+#include "av-disks.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -347,9 +348,12 @@ static int disks(void)
             fputs("\"\"))\n", stdout);
             continue;
         }
-        printf(") (fs \"%s\") (size %llu) (free %llu) (readonly %d))\n", fstype,
+        /* The device's own size, as sold, beside its filesystem's (John,
+         * 2026-12-01): a disk without a volume name is named by it. */
+        long long device = gaudit_av_device_size(dev + 5);
+        printf(") (fs \"%s\") (size %llu) (free %llu) (readonly %d) (device-size %lld))\n", fstype,
                (unsigned long long)v.f_blocks * v.f_frsize, (unsigned long long)v.f_bavail * v.f_frsize,
-               (v.f_flag & ST_RDONLY) ? 1 : 0);
+               (v.f_flag & ST_RDONLY) ? 1 : 0, device > 0 ? device : 0);
         count++;
     }
     free(info);

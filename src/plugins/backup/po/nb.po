@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 07:47+0100\n"
+"POT-Creation-Date: 2026-12-01 12:47+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -600,16 +600,35 @@ msgid "_Leave Them Out"
 msgstr "_Utelat dem"
 
 #: src/plugins/backup/gaudit-backup.c:842
-msgid "The program's own backup stays within the filesystem your home folder is on, so that a disk or a network folder mounted inside it is not fetched by mistake. What is below is another filesystem: another disk, a partition, or a ZFS or btrfs dataset of its own. Back it up with a backup of its own, in Pika Backup or Déjà Dup, which take in what is mounted, or keep what is to be backed up in your home folder itself."
-msgstr "Programmets egen sikkerhetskopi holder seg innenfor filsystemet hjemmemappa ligger på, så en disk eller nettverksmappe som er montert inne i den, ikke hentes ved en feil. Det som står nedenfor, er et annet filsystem: en annen disk, en partisjon, eller et eget ZFS- eller btrfs-datasett. Ta sikkerhetskopi av det med en egen sikkerhetskopi, i Pika Backup eller Déjà Dup, som tar med det som er montert, eller legg det som skal sikkerhetskopieres i selve hjemmemappa."
+msgid ""
+"The program's own backup stays within the filesystem your home folder is on, "
+"so that a disk or a network folder mounted inside it is not fetched by "
+"mistake. What is below is another filesystem: another disk, a partition, or "
+"a ZFS or btrfs dataset of its own. Back it up with a backup of its own, in "
+"Pika Backup or Déjà Dup, which take in what is mounted, or keep what is to "
+"be backed up in your home folder itself."
+msgstr ""
+"Programmets egen sikkerhetskopi holder seg innenfor filsystemet hjemmemappa "
+"ligger på, så en disk eller nettverksmappe som er montert inne i den, ikke "
+"hentes ved en feil. Det som står nedenfor, er et annet filsystem: en annen "
+"disk, en partisjon, eller et eget ZFS- eller btrfs-datasett. Ta "
+"sikkerhetskopi av det med en egen sikkerhetskopi, i Pika Backup eller Déjà "
+"Dup, som tar med det som er montert, eller legg det som skal "
+"sikkerhetskopieres i selve hjemmemappa."
 
 #: src/plugins/backup/gaudit-backup.c:849
 msgid "A Folder Left Out of the Backup"
 msgstr "En mappe som er utelatt fra sikkerhetskopien"
 
 #: src/plugins/backup/gaudit-backup.c:850
-msgid "Something mounted in your home folder is not in the program's own backup. It looks as if it were, since it is in your home folder, but nothing on it is backed up."
-msgstr "Noe som er montert i hjemmemappa, er ikke med i programmets egen sikkerhetskopi. Det ser ut som om det er med, siden det ligger i hjemmemappa, men ingenting på det blir sikkerhetskopiert."
+msgid ""
+"Something mounted in your home folder is not in the program's own backup. It "
+"looks as if it were, since it is in your home folder, but nothing on it is "
+"backed up."
+msgstr ""
+"Noe som er montert i hjemmemappa, er ikke med i programmets egen "
+"sikkerhetskopi. Det ser ut som om det er med, siden det ligger i "
+"hjemmemappa, men ingenting på det blir sikkerhetskopiert."
 
 #: src/plugins/backup/gaudit-backup.c:853
 msgid "Nothing is changed by this page."
@@ -678,8 +697,16 @@ msgid "Cloud Folders in a Backup"
 msgstr "Skymapper i en sikkerhetskopi"
 
 #: src/plugins/backup/gaudit-backup.c:918
-msgid "This backup takes in folders mounted from another computer over the network. Each backup fetches all their files again: the backup gets very slow, and fails where the connection does. They are best backed up on the computer they are on."
-msgstr "Denne sikkerhetskopien tar med mapper som er montert fra en annen datamaskin over nettet. Hver sikkerhetskopi henter alle filene deres på nytt: sikkerhetskopien blir svært langsom, og feiler når forbindelsen gjør det. De sikkerhetskopieres best på datamaskinen de ligger på."
+msgid ""
+"This backup takes in folders mounted from another computer over the network. "
+"Each backup fetches all their files again: the backup gets very slow, and "
+"fails where the connection does. They are best backed up on the computer "
+"they are on."
+msgstr ""
+"Denne sikkerhetskopien tar med mapper som er montert fra en annen datamaskin "
+"over nettet. Hver sikkerhetskopi henter alle filene deres på nytt: "
+"sikkerhetskopien blir svært langsom, og feiler når forbindelsen gjør det. De "
+"sikkerhetskopieres best på datamaskinen de ligger på."
 
 #: src/plugins/backup/gaudit-backup.c:921
 msgid ""
@@ -984,8 +1011,8 @@ msgstr "Oppsettet"
 #: src/plugins/backup/gaudit-extstore-page.c:365
 #, c-format
 msgid ""
-"A copy is offered when one of these disks is put in: %s. Each week is one "
-"disk's turn. The copies come from the backup in %s."
+"A copy is offered when one of these disks is plugged in: %s. Each week is "
+"one disk's turn. The copies come from the backup in %s."
 msgstr ""
 "En kopi tilbys når en av disse diskene settes inn: %s. Hver uke er det én "
 "disks tur. Kopiene lages fra sikkerhetskopien i %s."
@@ -993,7 +1020,7 @@ msgstr ""
 #: src/plugins/backup/gaudit-extstore-page.c:367
 #, c-format
 msgid ""
-"A copy is offered when one of these disks is put in: %s. Each day is one "
+"A copy is offered when one of these disks is plugged in: %s. Each day is one "
 "disk's turn. The copies come from the backup in %s."
 msgstr ""
 "En kopi tilbys når en av disse diskene settes inn: %s. Hver dag er det én "
@@ -1163,7 +1190,7 @@ msgstr ""
 "kjenner den igjen."
 
 #: src/plugins/backup/gaudit-extstore-page.c:635
-msgid "No new disk was found. Is it put in, and shown in Files?"
+msgid "No new disk was found. Is it plugged in, and shown in Files?"
 msgstr "Ingen ny disk ble funnet. Er den satt inn, og vises den i Filer?"
 
 #: src/plugins/backup/gaudit-extstore-page.c:647
@@ -1172,9 +1199,10 @@ msgstr "3. Diskene"
 
 #: src/plugins/backup/gaudit-extstore-page.c:648
 msgid ""
-"Put in a disk or USB stick to use, then press Look for Disks. Do it once for "
-"each; two or more take turns. Each is known by its own identity, whatever it "
-"is named, and only the program's own folder on it is ever written to."
+"Plug in a disk or USB stick to use, then press Look for Disks. Do it once "
+"for each; two or more take turns. Each is known by its own identity, "
+"whatever it is named, and only the program's own folder on it is ever "
+"written to."
 msgstr ""
 "Sett inn en disk eller USB-pinne som skal brukes, og trykk Se etter disker. "
 "Gjør det én gang for hver; to eller flere bytter på. Hver kjennes igjen på "
@@ -1203,7 +1231,7 @@ msgstr "4. Hvor ofte"
 
 #: src/plugins/backup/gaudit-extstore-page.c:692
 msgid ""
-"Each period is one disk's turn. When you put in a disk, the program says "
+"Each period is one disk's turn. When you plug in a disk, the program says "
 "whether it is its turn, and offers to write the copy."
 msgstr ""
 "Hver periode er én disks tur. Når du setter inn en disk, sier programmet om "
@@ -1227,8 +1255,9 @@ msgstr "Oppsettet kunne ikke skrives."
 
 #: src/plugins/backup/gaudit-extstore-page.c:711
 msgid ""
-"Set up. The next time one of the disks is put in, a notification offers to "
-"write a copy to it. Cloud folders are left out; change what is copied below."
+"Set up. The next time one of the disks is plugged in, a notification offers "
+"to write a copy to it. Cloud folders are left out; change what is copied "
+"below."
 msgstr ""
 "Satt opp. Neste gang en av diskene settes inn, tilbyr en varsling å skrive "
 "en kopi til den. Skymapper er utelatt; endre hva som kopieres nedenfor."
@@ -1250,8 +1279,8 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:775
 msgid ""
-"Two or more disks take turns. When one is put in, a notification offers to "
-"write the newest backup to it, encrypted. Nothing runs between times, and "
+"Two or more disks take turns. When one is plugged in, a notification offers "
+"to write the newest backup to it, encrypted. Nothing runs between times, and "
 "nothing is written without your click."
 msgstr ""
 "To eller flere disker bytter på. Når en settes inn, tilbyr en varsling å "
@@ -1652,8 +1681,12 @@ msgid "Mounted in Your Home Folder"
 msgstr "Montert i hjemmemappa"
 
 #: src/plugins/backup/rules/report.scm:437
-msgid "Disks and network folders mounted inside your home folder, and what the backups do with them."
-msgstr "Disker og nettverksmapper som er montert inne i hjemmemappa, og hva sikkerhetskopiene gjør med dem."
+msgid ""
+"Disks and network folders mounted inside your home folder, and what the "
+"backups do with them."
+msgstr ""
+"Disker og nettverksmapper som er montert inne i hjemmemappa, og hva "
+"sikkerhetskopiene gjør med dem."
 
 #: src/plugins/backup/rules/report.scm:447
 msgid "The program's own backup takes in network folders"
@@ -1673,7 +1706,9 @@ msgstr "Programmets egen sikkerhetskopi utelater {folders}"
 
 #: src/plugins/backup/rules/report.scm:457
 msgid "Another filesystem mounted there: what is on it is not backed up"
-msgstr "Et annet filsystem er montert der: det som ligger på det, blir ikke sikkerhetskopiert"
+msgstr ""
+"Et annet filsystem er montert der: det som ligger på det, blir ikke "
+"sikkerhetskopiert"
 
 #: src/plugins/backup/rules/report.scm:459
 msgid "{folders} not backed up"

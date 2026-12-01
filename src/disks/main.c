@@ -234,7 +234,7 @@ static char *made_text(gint64 made)
 static char *insert_title(const Insert *in)
 {
     /* TRANSLATORS: %s is the name the user gave the disk, e.g. EXTSTORE_1. */
-    return g_strdup_printf(_("%s is in"), in->cfg.disks[in->index].name);
+    return g_strdup_printf(_("%s is plugged in"), in->cfg.disks[in->index].name);
 }
 
 static char *insert_body(const Insert *in)
@@ -394,7 +394,7 @@ static int run_mounted(const char *again_id)
             }
             const char *name = d->label[0] != '\0' ? d->label : _("A disk");
             /* TRANSLATORS: %s is the disk's name, or "A disk". */
-            g_autofree char *title = g_strdup_printf(_("%s is in"), name);
+            g_autofree char *title = g_strdup_printf(_("%s is plugged in"), name);
             g_autoptr(GNotification) note = g_notification_new(title);
             g_notification_set_body(note, _("Scan it for viruses?"));
             g_notification_set_default_action_and_target(note, "app.show-scan", "s", d->uuid);
@@ -704,7 +704,7 @@ static void scan_finished(const GauditDisksScanResult *r, gpointer data)
         body = g_strdup(_("Nothing was found."));
     } else if (r->stopped) {
         title = g_strdup_printf(_("The scan of %s was stopped"), w->name);
-        body = g_strdup(_("It goes on from there the next time the disk is put in."));
+        body = g_strdup(_("It goes on from there the next time the disk is plugged in."));
     } else {
         title = g_strdup_printf(_("The scan of %s failed"), w->name);
         body = g_strdup(r->message != NULL ? r->message : "");
@@ -813,7 +813,7 @@ static void on_show_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpoint
     if (d == NULL)
         return;
     const char *name = d->label[0] != '\0' ? d->label : _("A disk");
-    g_autofree char *title = g_strdup_printf(_("%s is in"), name);
+    g_autofree char *title = g_strdup_printf(_("%s is plugged in"), name);
     /* TRANSLATORS: %s is where the disk is mounted. */
     g_autofree char *where = g_strdup_printf(_("Mounted at %s."), d->mount);
     g_autofree char *text = g_strdup_printf(
@@ -920,7 +920,7 @@ static void on_activate(GApplication *app, G_GNUC_UNUSED gpointer unused)
     adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), _("Copies to External Disks"));
     adw_status_page_set_description(ADW_STATUS_PAGE(page),
-        _("When one of your external disks is put in, the program offers to write a copy to it. "
+        _("When one of your external disks is plugged in, the program offers to write a copy to it. "
           "The disks are set up in gAudit, under Backup."));
     GtkWidget *view = adw_toolbar_view_new();
     adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());

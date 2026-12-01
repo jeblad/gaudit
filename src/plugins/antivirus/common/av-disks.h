@@ -71,21 +71,43 @@ int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out);
 
 /* --- The exceptions: disks never asked about (John, 2026-12-01) -------------
  *
- * ~/.config/gaudit/disk-scan-exceptions, a filesystem UUID a line ('#' a
- * comment), read by gaudit-disks; edited on Antivirus' page only, never from
- * the notification. */
+ * ~/.config/gaudit/disk-scan-exceptions, a line per disk: its filesystem
+ * UUID, then, after a space, its volume name when known ('#' a comment);
+ * read by gaudit-disks, which takes the first word only. Edited on
+ * Antivirus' page only, never from the notification. */
 #define GAUDIT_AV_EXCEPT_MAX 32
 
-int gaudit_av_uuid_ok(const char *s);
-/* The UUIDs listed, at most max; their number. */
-unsigned gaudit_av_exceptions(const char *home, char uuids[][40], unsigned max);
-/* Adds (add) or takes out one; the file written beside and renamed, never
- * through a link. 0 changed, 1 nothing to change, -1 failed. */
-int gaudit_av_except(const char *home, const char *uuid, int add);
-/* The name the scan notes keep for a disk, into out; 0, or -1 none. */
-int gaudit_av_disk_name(const char *home, const char *uuid, char *out, size_t len);
+typedef struct {
+    char uuid[40];
+    char label[128];   /* "" when not known */
+} gaudit_av_except_entry;
 
-/* (av-except (uuid "...") (name "..."|"")): a disk on the list, with the
- * name its scan notes keep, "" when none. */
-int gaudit_av_format_except(const char *uuid, const char *name, char *buf, size_t len);
-int gaudit_av_parse_except(const char *line, char uuid[40], char name[128]);
+int gaudit_av_uuid_ok(const char *s);
+/* A volume name the file and the line can carry: printable, no quote or
+ * backslash, below 128 bytes; "" is fine. */
+int gaudit_av_label_ok(const char *s);
+/* The disks listed, at most max; their number. */
+unsigned gaudit_av_exceptions(const char *home, gaudit_av_except_entry *out, unsigned max);
+/* Adds (add, with its label, which may be "") or takes out one; the file
+ * written beside and renamed, never through a link. 0 changed, 1 nothing
+ * to change, -1 failed. */
+int gaudit_av_except(const char *home, const char *uuid, const char *label, int add);
+/* What the scan notes keep for a disk: its name (into name, "" when none)
+ * and when it was last scanned in full (0 never). 0, or -1 no note. */
+int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned);
+
+/* (av-except (uuid "...") (name "..."|"") (scanned N)): a disk on the
+ * list, its volume name, and when last scanned in full, 0 never. */
+int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, char *buf, size_t len);
+int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned);
+
+/* --- A disk without a volume name is named by its size (John, 2026-12-01) ---
+ *
+ * The size of the device itself, as sold, not of its filesystem (a 124 GB
+ * stick's filesystem shows 123 GB): /sys/class/block/<name>/size in 512-byte
+ * sectors, for a partition its disk's. */
+/* name: a block device's name (sdc, sdc1). Bytes, or -1. */
+long long gaudit_av_device_size(const char *name);
+/* "124 GB": decimal units, the largest that gives at least 10, rounded to
+ * a whole number, so the same in every language. 0, or -1. */
+int gaudit_av_size_name(long long bytes, char *out, size_t len);

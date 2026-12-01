@@ -137,16 +137,21 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     for (unsigned i = 0; i < nd; i++)
         if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
-    /* The disks never asked about, for the page (John, 2026-12-01). */
-    static char except[GAUDIT_AV_EXCEPT_MAX][40];
+    /* The disks never asked about, for the page (John, 2026-12-01): the
+     * volume name a scan read last (the scan notes keep it), else the one
+     * kept in the list when the disk was added, and when each was last
+     * scanned in full. */
+    static gaudit_av_except_entry except[GAUDIT_AV_EXCEPT_MAX];
     unsigned ne = root[0] == '\0' ? gaudit_av_exceptions(home, except, GAUDIT_AV_EXCEPT_MAX) : 0;
     for (unsigned i = 0; i < ne; i++) {
         char name[128] = "";
-        /* A name the line cannot carry is left out, never the disk. */
-        if (gaudit_av_disk_name(home, except[i], name, sizeof name) != 0
-            || gaudit_av_format_except(except[i], name, buf, sizeof buf) != 0)
-            name[0] = '\0';
-        if (gaudit_av_format_except(except[i], name, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+        long long scanned = 0;
+        (void)gaudit_av_disk_note(home, except[i].uuid, name, sizeof name, &scanned);
+        const char *shown = name[0] != '\0' ? name : except[i].label;
+        if (gaudit_av_format_except(except[i].uuid, shown, scanned, buf, sizeof buf) != 0
+            && gaudit_av_format_except(except[i].uuid, "", scanned, buf, sizeof buf) != 0)
+            continue;
+        if (fputs(buf, out) < 0)
             return 1;
     }
     if (gaudit_av_format_end(c.installed ? 1 : 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
@@ -254,11 +259,19 @@ int gaudit_antivirus_mode(int argc, char *argv[])
     }
     /* The disks never asked about (John, 2026-12-01): edited on the page
      * only, never from the notification. */
-    if (argc == 5 && strcmp(argv[2], "except") == 0
-        && (strcmp(argv[3], "add") == 0 || strcmp(argv[3], "remove") == 0)) {
-        if (!gaudit_av_uuid_ok(argv[4]))
+    if ((argc == 5 || argc == 6) && strcmp(argv[2], "except") == 0
+        && (strcmp(argv[3], "add") == 0 || (strcmp(argv[3], "remove") == 0 && argc == 5))) {
+        const char *label = argc == 6 ? argv[5] : "";
+        if (!gaudit_av_uuid_ok(argv[4]) || !gaudit_av_label_ok(label))
             return 2;
-        int r = gaudit_av_except(pw->pw_dir, argv[4], strcmp(argv[3], "add") == 0);
+        int r = gaudit_av_except(pw->pw_dir, argv[4], label, strcmp(argv[3], "add") == 0);
+        if (r >= 0 && strcmp(argv[3], "add") == 0) {
+            char name[128], line[512];
+            long long scanned = 0;
+            (void)gaudit_av_disk_note(pw->pw_dir, argv[4], name, sizeof name, &scanned);
+            if (gaudit_av_format_except(argv[4], name[0] != '\0' ? name : label, scanned, line, sizeof line) == 0)
+                fputs(line, stdout);
+        }
         printf("(av-except-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");
         return fflush(stdout) == 0 ? 0 : 1;
     }

@@ -2,6 +2,7 @@
 /* Scanning a disk put in: which disks to ask about. See scan.h. */
 #define _GNU_SOURCE
 #include "scan.h"
+#include "av-disks.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -103,6 +104,9 @@ guint gaudit_disks_removable(GauditDisk *out, guint max)
                 && link_to("/dev/disk/by-uuid", dev, d.uuid, sizeof d.uuid) && gaudit_xs_uuid_ok(d.uuid)
                 && strlen(f[4]) < sizeof d.mount) {
                 link_to("/dev/disk/by-label", dev, d.label, sizeof d.label);
+                /* No volume name: named by the device's own size, "124 GB". */
+                if (d.label[0] == '\0')
+                    gaudit_av_size_name(gaudit_av_device_size(dev + 5), d.label, sizeof d.label);
                 g_strlcpy(d.mount, f[4], sizeof d.mount);
                 d.mount_id = g_ascii_strtoll(f[0], NULL, 10);
                 out[count++] = d;
@@ -124,8 +128,12 @@ gboolean gaudit_disks_excepted(const char *home, const char *uuid)
         return FALSE;
     char **lines = g_strsplit(text, "\n", -1);
     gboolean found = FALSE;
-    for (char **l = lines; *l && !found; l++)
-        found = (*l)[0] != '#' && g_ascii_strcasecmp(g_strstrip(*l), uuid) == 0;
+    /* A line is the UUID, then its name after a space: the first word counts. */
+    for (char **l = lines; *l && !found; l++) {
+        char *line = g_strstrip(*l);
+        line[strcspn(line, " \t")] = '\0';
+        found = line[0] != '#' && g_ascii_strcasecmp(line, uuid) == 0;
+    }
     g_strfreev(lines);
     return found;
 }

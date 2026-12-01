@@ -126,40 +126,55 @@ int main(void)
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\\\"b\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
     CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days -2) (found 0) (unfinished 0))", NULL) == -1);
 
-    /* The exceptions: names from the notes, the progress note too. */
+    /* The exceptions: names and the last full scan from the notes, the
+     * progress note's name too. */
     char nm[128];
-    CHECK(gaudit_av_disk_name(home, "AAAA-0001", nm, sizeof nm) == 0 && strcmp(nm, "EXTSTORE_A") == 0);
-    CHECK(gaudit_av_disk_name(home, "BBBB-0002", nm, sizeof nm) == 0 && strcmp(nm, "MY STICK") == 0);
-    CHECK(gaudit_av_disk_name(home, "DDDD-0004", nm, sizeof nm) == -1);
-    CHECK(gaudit_av_disk_name(home, "../x", nm, sizeof nm) == -1);
+    long long when = -1;
+    CHECK(gaudit_av_disk_note(home, "AAAA-0001", nm, sizeof nm, &when) == 0 && strcmp(nm, "EXTSTORE_A") == 0
+          && when == 1000000);
+    CHECK(gaudit_av_disk_note(home, "BBBB-0002", nm, sizeof nm, &when) == 0 && strcmp(nm, "MY STICK") == 0
+          && when == 0);
+    CHECK(gaudit_av_disk_note(home, "DDDD-0004", nm, sizeof nm, &when) == -1 && nm[0] == '\0' && when == 0);
+    CHECK(gaudit_av_disk_note(home, "../x", nm, sizeof nm, &when) == -1);
     CHECK(gaudit_av_uuid_ok("1234-ABCD") && gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d"));
     CHECK(!gaudit_av_uuid_ok("") && !gaudit_av_uuid_ok("-12") && !gaudit_av_uuid_ok("12/34")
           && !gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d0"));
-    char ex[GAUDIT_AV_EXCEPT_MAX][40];
+    CHECK(gaudit_av_label_ok("") && gaudit_av_label_ok("MY STICK") && !gaudit_av_label_ok("a\"b")
+          && !gaudit_av_label_ok("a\nb"));
+    gaudit_av_except_entry ex[GAUDIT_AV_EXCEPT_MAX];
     CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 0);
-    CHECK(gaudit_av_except(home, "1234-ABCD", 0) == 1);
-    CHECK(gaudit_av_except(home, "1234-ABCD", 1) == 0);
-    CHECK(gaudit_av_except(home, "1234-abcd", 1) == 1);
-    CHECK(gaudit_av_except(home, "AAAA-0001", 1) == 0);
-    CHECK(gaudit_av_except(home, "bad/uuid", 1) == -1);
-    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0], "1234-ABCD") == 0
-          && strcmp(ex[1], "AAAA-0001") == 0);
-    /* gaudit-disks reads the same file: a comment first, a UUID a line. */
+    CHECK(gaudit_av_except(home, "1234-ABCD", "", 0) == 1);
+    CHECK(gaudit_av_except(home, "1234-ABCD", "MY STICK", 1) == 0);
+    CHECK(gaudit_av_except(home, "1234-abcd", "", 1) == 1);
+    CHECK(gaudit_av_except(home, "1234-abcd", "MY STICK", 1) == 1);
+    CHECK(gaudit_av_except(home, "AAAA-0001", "", 1) == 0);
+    CHECK(gaudit_av_except(home, "bad/uuid", "", 1) == -1);
+    CHECK(gaudit_av_except(home, "5555-6666", "a\"b", 1) == -1);
+    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0].uuid, "1234-ABCD") == 0
+          && strcmp(ex[0].label, "MY STICK") == 0 && strcmp(ex[1].uuid, "AAAA-0001") == 0 && ex[1].label[0] == '\0');
+    /* A new name for one on the list replaces the old. */
+    CHECK(gaudit_av_except(home, "1234-ABCD", "RENAMED", 1) == 0);
+    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0].label, "RENAMED") == 0);
+    /* gaudit-disks reads the same file: a comment first, then a UUID and
+     * its name a line. */
     char exf[1200];
     snprintf(exf, sizeof exf, "%s/.config/gaudit/disk-scan-exceptions", home);
     f = fopen(exf, "r");
-    char first[128] = "";
-    CHECK(f != NULL && fgets(first, sizeof first, f) != NULL && first[0] == '#');
+    char first[128] = "", second[128] = "";
+    CHECK(f != NULL && fgets(first, sizeof first, f) != NULL && first[0] == '#'
+          && fgets(second, sizeof second, f) != NULL && strcmp(second, "1234-ABCD RENAMED\n") == 0);
     if (f)
         fclose(f);
-    CHECK(gaudit_av_except(home, "1234-abcd", 0) == 0);
-    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 1 && strcmp(ex[0], "AAAA-0001") == 0);
-    /* A file written by hand: blanks, comments and junk passed over. */
+    CHECK(gaudit_av_except(home, "1234-abcd", "", 0) == 0);
+    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 1 && strcmp(ex[0].uuid, "AAAA-0001") == 0);
+    /* A file written by hand: blanks, comments, a name with spaces, and
+     * junk passed over; a name the line cannot carry dropped, not the disk. */
     f = fopen(exf, "w");
-    fputs("  5555-6666  \n# a comment\n\nnot a uuid!\n7777-8888\r\n", f);
+    fputs("  5555-6666  \n# a comment\n\nnot a uuid!\n7777-8888\tMY  DISK \r\n9999-0000 a\"b\n", f);
     fclose(f);
-    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 2 && strcmp(ex[0], "5555-6666") == 0
-          && strcmp(ex[1], "7777-8888") == 0);
+    CHECK(gaudit_av_exceptions(home, ex, GAUDIT_AV_EXCEPT_MAX) == 3 && strcmp(ex[0].uuid, "5555-6666") == 0
+          && ex[0].label[0] == '\0' && strcmp(ex[1].uuid, "7777-8888") == 0 && strcmp(ex[1].label, "MY  DISK") == 0
+          && strcmp(ex[2].uuid, "9999-0000") == 0 && ex[2].label[0] == '\0');
     /* Never through a link. */
     char exl[1200];
     snprintf(exl, sizeof exl, "%s/elsewhere", home);
@@ -168,18 +183,36 @@ int main(void)
     snprintf(cmd0, sizeof cmd0, "rm -rf '%s'", exf);
     CHECK(system(cmd0) == 0);
     CHECK(symlink(exl, exf) == 0);
-    CHECK(gaudit_av_except(home, "1234-ABCD", 1) == -1);
+    CHECK(gaudit_av_except(home, "1234-ABCD", "", 1) == -1);
     /* The line. */
     char el[256], eu[40], en[128];
-    CHECK(gaudit_av_format_except("1234-ABCD", "MY STICK", el, sizeof el) == 0
-          && strcmp(el, "(av-except (uuid \"1234-ABCD\") (name \"MY STICK\"))\n") == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en) == 0 && strcmp(eu, "1234-ABCD") == 0 && strcmp(en, "MY STICK") == 0);
-    CHECK(gaudit_av_format_except("1234-ABCD", "", el, sizeof el) == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en) == 0 && en[0] == '\0');
-    CHECK(gaudit_av_format_except("12/34", "", el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "a\"b", el, sizeof el) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\")) ", NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"-\") (name \"\"))", NULL, NULL) == -1);
+    long long es = -1;
+    CHECK(gaudit_av_format_except("1234-ABCD", "MY STICK", 1000000, el, sizeof el) == 0
+          && strcmp(el, "(av-except (uuid \"1234-ABCD\") (name \"MY STICK\") (scanned 1000000))\n") == 0);
+    CHECK(gaudit_av_parse_except(el, eu, en, &es) == 0 && strcmp(eu, "1234-ABCD") == 0
+          && strcmp(en, "MY STICK") == 0 && es == 1000000);
+    CHECK(gaudit_av_format_except("1234-ABCD", "", 0, el, sizeof el) == 0);
+    CHECK(gaudit_av_parse_except(el, eu, en, &es) == 0 && en[0] == '\0' && es == 0);
+    CHECK(gaudit_av_format_except("12/34", "", 0, el, sizeof el) == -1);
+    CHECK(gaudit_av_format_except("1234", "a\"b", 0, el, sizeof el) == -1);
+    CHECK(gaudit_av_format_except("1234", "", -1, el, sizeof el) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0)) ", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\"))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"-\") (name \"\") (scanned 0))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned -5))", NULL, NULL, NULL) == -1);
+
+    /* A disk without a volume name, named by its size: decimal units, the
+     * largest giving at least 10, rounded to a whole number. */
+    char sz[32];
+    CHECK(gaudit_av_size_name(124017180672LL, sz, sizeof sz) == 0 && strcmp(sz, "124 GB") == 0);
+    CHECK(gaudit_av_size_name(123500000000LL, sz, sizeof sz) == 0 && strcmp(sz, "124 GB") == 0);
+    CHECK(gaudit_av_size_name(62914560000LL, sz, sizeof sz) == 0 && strcmp(sz, "63 GB") == 0);
+    CHECK(gaudit_av_size_name(8000000000LL, sz, sizeof sz) == 0 && strcmp(sz, "8000 MB") == 0);
+    CHECK(gaudit_av_size_name(2000398934016LL, sz, sizeof sz) == 0 && strcmp(sz, "2000 GB") == 0);
+    CHECK(gaudit_av_size_name(16000900661248LL, sz, sizeof sz) == 0 && strcmp(sz, "16 TB") == 0);
+    CHECK(gaudit_av_size_name(0, sz, sizeof sz) == -1 && gaudit_av_size_name(-1, sz, sizeof sz) == -1);
+    CHECK(gaudit_av_device_size("../sda") == -1 && gaudit_av_device_size("") == -1
+          && gaudit_av_device_size("no-such-disk") == -1);
 
     char cmd[1100];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", home);

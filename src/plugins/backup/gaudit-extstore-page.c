@@ -359,14 +359,17 @@ static void show_setup(Setup *s)
     for (size_t i = 0; i < s->cfg.n_disks; i++)
         g_string_append_printf(disks, "%s%s", i ? ", " : "", s->cfg.disks[i].name);
     heading(s, P_("The Setup"));
-    g_autofree char *what = g_strdup_printf(
-        s->cfg.period == GAUDIT_XS_WEEK
-            /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B"; the second the backup's folder. */
-            ? P_("A copy is offered when one of these disks is plugged in: %s. Each week is one disk's turn. "
-                 "The copies come from the backup in %s.")
-            : P_("A copy is offered when one of these disks is plugged in: %s. Each day is one disk's turn. "
-                 "The copies come from the backup in %s."),
-        disks->str, s->cfg.repo);
+    g_autofree char *offered = g_strdup_printf(
+        /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B". */
+        P_("A copy is offered when one of these disks is plugged in: %s."), disks->str);
+    g_autofree char *from = g_strdup_printf(
+        /* TRANSLATORS: %s is the backup's folder. */
+        P_("The copies come from the backup in %s."), s->cfg.repo);
+    g_autofree char *what = g_strjoin(
+        " ", offered,
+        s->cfg.period == GAUDIT_XS_WEEK ? P_("Each week is one disk's turn.")
+                                        : P_("Each day is one disk's turn."),
+        from, NULL);
     g_string_free(disks, TRUE);
     say(s, what);
     one_disk_note(s);

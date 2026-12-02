@@ -399,7 +399,9 @@ static void running_subtitle(GauditWindow *self, gsize i)
     g_autofree char *count = g_strdup_printf("%'" G_GUINT64_FORMAT, n);
     /* Translators: a check under way on Home, e.g. "Checking… 12 345 files
      * and folders looked at". */
-    g_autofree char *text = g_strdup_printf(_("Checking… %s files and folders looked at"), count);
+    g_autofree char *text = g_strdup_printf(ngettext("Checking… %s file or folder looked at",
+                                                     "Checking… %s files and folders looked at",
+                                                     (gulong)n), count);
     adw_action_row_set_subtitle(row, text);
 }
 

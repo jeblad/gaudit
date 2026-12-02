@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:47+0100\n"
+"POT-Creation-Date: 2026-12-02 03:32+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #
-#: src/gui/gaudit-app.c:217 src/gui/gaudit-window.c:735
+#: src/gui/gaudit-app.c:217 src/gui/gaudit-window.c:737
 msgid "The program's self-check"
 msgstr "Programmets egenkontroll"
 
@@ -129,7 +129,7 @@ msgid "Thorough"
 msgstr "Grundig"
 
 #: src/gui/gaudit-window.c:176 src/gui/gaudit-window.c:396
-#: src/gui/gaudit-window.c:565
+#: src/gui/gaudit-window.c:567
 msgid "Checking…"
 msgstr "Sjekker …"
 
@@ -167,7 +167,7 @@ msgid "No report at this level"
 msgstr "Ingen rapport på dette nivået"
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
-#: src/gui/gaudit-window.c:708 src/gui/gaudit-window.c:710
+#: src/gui/gaudit-window.c:710 src/gui/gaudit-window.c:712
 #: src/gui/gaudit-report.c:689 src/gui/gaudit-report.c:691
 msgid "Recommendation"
 msgstr "Anbefaling"
@@ -176,24 +176,26 @@ msgstr "Anbefaling"
 #. * and folders looked at".
 #: src/gui/gaudit-window.c:402
 #, c-format
-msgid "Checking… %s files and folders looked at"
-msgstr "Sjekker … %s filer og mapper sett på"
+msgid "Checking… %s file or folder looked at"
+msgid_plural "Checking… %s files and folders looked at"
+msgstr[0] "Sjekker … %s fil eller mappe sett på"
+msgstr[1] "Sjekker … %s filer og mapper sett på"
 
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:449
+#: src/gui/gaudit-window.c:451
 #, c-format
 msgid "Shown from %s"
 msgstr "Vises fra %s"
 
-#: src/gui/gaudit-window.c:453
+#: src/gui/gaudit-window.c:455
 msgid "Its check runs on the plugin's own page"
 msgstr "Sjekken kjøres på pluginens egen side"
 
 #. Translators: a check on Home waiting for another that needs
 #. * administrator rights too, e.g. "Waiting for Updates to finish:
 #. * checks with administrator rights run one at a time".
-#: src/gui/gaudit-window.c:463 src/gui/gaudit-window.c:554
+#: src/gui/gaudit-window.c:465 src/gui/gaudit-window.c:556
 #, c-format
 msgid ""
 "Waiting for %s to finish: checks with administrator rights run one at a time"
@@ -201,13 +203,13 @@ msgstr ""
 "Venter på at %s blir ferdig: sjekker med administratorrettigheter kjøres én "
 "om gangen"
 
-#: src/gui/gaudit-window.c:470 src/gui/gaudit-window.c:525
-#: src/gui/gaudit-window.c:560 src/gui/gaudit-window.c:581
+#: src/gui/gaudit-window.c:472 src/gui/gaudit-window.c:527
+#: src/gui/gaudit-window.c:562 src/gui/gaudit-window.c:583
 msgid "Switch to administrator to run this check"
 msgstr "Bytt til administrator for å kjøre denne sjekken"
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:500
+#: src/gui/gaudit-window.c:502
 #, c-format
 msgid "Checked at %s"
 msgstr "Sjekket kl. %s"
@@ -215,66 +217,66 @@ msgstr "Sjekket kl. %s"
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:509 src/gui/gaudit-window.c:573
+#: src/gui/gaudit-window.c:511 src/gui/gaudit-window.c:575
 #: src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:522 src/gui/gaudit-task-page.c:1761
+#: src/gui/gaudit-window.c:524 src/gui/gaudit-task-page.c:1761
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:523 src/gui/gaudit-task-page.c:1720
+#: src/gui/gaudit-window.c:525 src/gui/gaudit-task-page.c:1720
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
-#: src/gui/gaudit-window.c:526 src/gui/gaudit-window.c:582
+#: src/gui/gaudit-window.c:528 src/gui/gaudit-window.c:584
 msgid "Not run yet"
 msgstr "Ikke kjørt ennå"
 
-#: src/gui/gaudit-window.c:668
+#: src/gui/gaudit-window.c:670
 msgid "checked as Debian"
 msgstr "sjekkes som Debian"
 
-#: src/gui/gaudit-window.c:669
+#: src/gui/gaudit-window.c:671
 msgid "checked as Fedora"
 msgstr "sjekkes som Fedora"
 
-#: src/gui/gaudit-window.c:670
+#: src/gui/gaudit-window.c:672
 msgid "checked as Arch"
 msgstr "sjekkes som Arch"
 
-#: src/gui/gaudit-window.c:671
+#: src/gui/gaudit-window.c:673
 msgid "general checks only"
 msgstr "bare generelle sjekker"
 
-#: src/gui/gaudit-window.c:674
+#: src/gui/gaudit-window.c:676
 msgid "Unknown system"
 msgstr "Ukjent system"
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:677 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:679 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr "%s · %s"
 
-#: src/gui/gaudit-window.c:680
+#: src/gui/gaudit-window.c:682
 msgid "This computer"
 msgstr "Denne maskinen"
 
-#: src/gui/gaudit-window.c:684
+#: src/gui/gaudit-window.c:686
 msgid "Unknown host name"
 msgstr "Ukjent vertsnavn"
 
 #
-#: src/gui/gaudit-window.c:697
+#: src/gui/gaudit-window.c:699
 msgid "The program was started with settings that load other code"
 msgstr "Programmet ble startet med innstillinger som laster inn annen kode"
 
-#: src/gui/gaudit-window.c:699
+#: src/gui/gaudit-window.c:701
 msgid ""
 "They point only to folders the administrator controls. Removed before it "
 "opened."
@@ -283,7 +285,7 @@ msgstr ""
 "åpnet."
 
 #
-#: src/gui/gaudit-window.c:700
+#: src/gui/gaudit-window.c:702
 msgid ""
 "Some point to places others than the administrator can change. Removed "
 "before it opened."
@@ -292,11 +294,11 @@ msgstr ""
 "programmet åpnet."
 
 #
-#: src/gui/gaudit-window.c:724
+#: src/gui/gaudit-window.c:726
 msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
-#: src/gui/gaudit-window.c:726
+#: src/gui/gaudit-window.c:728
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
 "gives no administrator rights, so checks and changes that need the password "
@@ -306,8 +308,8 @@ msgstr ""
 "skrivebord. Her gir det ingen administratorrettigheter, så sjekker og "
 "endringer som trenger passordet, kjøres ikke."
 
-#: src/gui/gaudit-window.c:771 src/gui/gaudit-window.c:844
-#: src/gui/gaudit-window.c:1722 src/gui/gaudit-task-page.c:1350
+#: src/gui/gaudit-window.c:773 src/gui/gaudit-window.c:846
+#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1350
 msgid "Home"
 msgstr "Hjem"
 
@@ -315,108 +317,108 @@ msgstr "Hjem"
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:789 src/gui/gaudit-window.c:844
+#: src/gui/gaudit-window.c:791 src/gui/gaudit-window.c:846
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
 
-#: src/gui/gaudit-window.c:828
+#: src/gui/gaudit-window.c:830
 msgid "The parameters are set back"
 msgstr "Parametrene er satt tilbake"
 
-#: src/gui/gaudit-window.c:844 src/gui/gaudit-window.c:1036
-#: src/gui/gaudit-window.c:1055 src/gui/gaudit-task-page.c:1341
+#: src/gui/gaudit-window.c:846 src/gui/gaudit-window.c:1038
+#: src/gui/gaudit-window.c:1057 src/gui/gaudit-task-page.c:1341
 msgid "Information"
 msgstr "Informasjon"
 
-#: src/gui/gaudit-window.c:957
+#: src/gui/gaudit-window.c:959
 msgid "Report Level: how thorough the reports are"
 msgstr "Rapportnivå: hvor grundige rapportene er"
 
-#: src/gui/gaudit-window.c:958
+#: src/gui/gaudit-window.c:960
 msgid "Report Level: this page has no report"
 msgstr "Rapportnivå: denne siden har ingen rapport"
 
-#: src/gui/gaudit-window.c:961
+#: src/gui/gaudit-window.c:963
 msgid "Report Level"
 msgstr "Rapportnivå"
 
-#: src/gui/gaudit-window.c:976 src/gui/gaudit-window.c:978
+#: src/gui/gaudit-window.c:978 src/gui/gaudit-window.c:980
 msgid "Show or Hide the Sidebar"
 msgstr "Vis eller skjul sidepanelet"
 
 #. Translators: the content's title while the sidebar is hidden,
 #. * "<the window's title> – <the page's title>", with an en dash.
-#: src/gui/gaudit-window.c:1000
+#: src/gui/gaudit-window.c:1002
 #, c-format
 msgid "%s – %s"
 msgstr "%s – %s"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1000 src/gui/gaudit-window.c:1583
-#: src/gui/gaudit-window.c:1712 src/gui/gaudit-window.c:1737
+#: src/gui/gaudit-window.c:1002 src/gui/gaudit-window.c:1585
+#: src/gui/gaudit-window.c:1714 src/gui/gaudit-window.c:1739
 msgid "Audit Center"
 msgstr "Auditsenter"
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1038 src/gui/gaudit-window.c:1054
+#: src/gui/gaudit-window.c:1040 src/gui/gaudit-window.c:1056
 #, c-format
 msgid "About %s"
 msgstr "Om %s"
 
-#: src/gui/gaudit-window.c:1043 src/gui/gaudit-window.c:1045
-#: src/gui/gaudit-window.c:1060 src/gui/gaudit-window.c:1062
+#: src/gui/gaudit-window.c:1045 src/gui/gaudit-window.c:1047
+#: src/gui/gaudit-window.c:1062 src/gui/gaudit-window.c:1064
 msgid "Menu for this page"
 msgstr "Meny for denne siden"
 
-#: src/gui/gaudit-window.c:1076
+#: src/gui/gaudit-window.c:1078
 msgid "Check again"
 msgstr "Sjekk på nytt"
 
-#: src/gui/gaudit-window.c:1077
+#: src/gui/gaudit-window.c:1079
 msgid "Set the parameters back"
 msgstr "Sett parametrene tilbake"
 
-#: src/gui/gaudit-window.c:1078
+#: src/gui/gaudit-window.c:1080
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1195 src/gui/gaudit-window.c:1219
-#: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:498
-#: src/gui/gaudit-run-page.c:530 src/gui/gaudit-report.c:745
+#: src/gui/gaudit-window.c:1197 src/gui/gaudit-window.c:1221
+#: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:501
+#: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:745
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1264 src/gui/gaudit-window.c:1265
+#: src/gui/gaudit-window.c:1266 src/gui/gaudit-window.c:1267
 msgid "Back"
 msgstr "Tilbake"
 
-#: src/gui/gaudit-window.c:1419
+#: src/gui/gaudit-window.c:1421
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1420
+#: src/gui/gaudit-window.c:1422
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1431
+#: src/gui/gaudit-window.c:1433
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1480
+#: src/gui/gaudit-window.c:1482
 msgid "No administrator rights in a remote session"
 msgstr "Ingen administratorrettigheter i en fjernøkt"
 
-#: src/gui/gaudit-window.c:1512 src/gui/gaudit-window.c:1514
+#: src/gui/gaudit-window.c:1514 src/gui/gaudit-window.c:1516
 msgid "Running as you. Switch to administrator"
 msgstr "Kjører som deg. Bytt til administrator"
 
-#: src/gui/gaudit-window.c:1519 src/gui/gaudit-window.c:1521
+#: src/gui/gaudit-window.c:1521 src/gui/gaudit-window.c:1523
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1529
+#: src/gui/gaudit-window.c:1531
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -425,15 +427,15 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1535
+#: src/gui/gaudit-window.c:1537
 msgid "Drop Administrator Rights"
 msgstr "Slipp administratorrettigheter"
 
-#: src/gui/gaudit-window.c:1619
+#: src/gui/gaudit-window.c:1621
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1620
+#: src/gui/gaudit-window.c:1622
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -441,36 +443,36 @@ msgstr ""
 "En sjekk kjører fortsatt. Lukker du, stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1621 src/gui/gaudit-task-page.c:743
+#: src/gui/gaudit-window.c:1623 src/gui/gaudit-task-page.c:743
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1622
+#: src/gui/gaudit-window.c:1624
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1722 src/gui/gaudit-task-page.c:1351
+#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1351
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:1913 src/gui/gaudit-window.c:1932
+#: src/gui/gaudit-window.c:1915 src/gui/gaudit-window.c:1934
 msgid "Not checked: no password was given, or it was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:1914 src/gui/gaudit-window.c:1933
+#: src/gui/gaudit-window.c:1916 src/gui/gaudit-window.c:1935
 msgid "Not checked: the password was not accepted"
 msgstr "Ikke sjekket: passordet ble ikke godtatt"
 
-#: src/gui/gaudit-window.c:1915 src/gui/gaudit-window.c:1934
+#: src/gui/gaudit-window.c:1917 src/gui/gaudit-window.c:1936
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:1916 src/gui/gaudit-window.c:1935
+#: src/gui/gaudit-window.c:1918 src/gui/gaudit-window.c:1937
 #: src/gui/gaudit-run-page.c:312
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:1931
+#: src/gui/gaudit-window.c:1933
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
@@ -928,12 +930,16 @@ msgid "Done. The report is made again from a new look at the computer."
 msgstr "Gjort. Rapporten lages på nytt etter en ny titt på datamaskinen."
 
 #: src/gui/gaudit-lock-page.c:82
-msgid "The program does not do this here: the service is not as the report found it. Open the report again."
-msgstr "Programmet gjør ikke dette her: tjenesten er ikke slik rapporten fant den. Åpne rapporten på nytt."
+msgid ""
+"The program does not do this here: the service is not as the report found "
+"it. Open the report again."
+msgstr ""
+"Programmet gjør ikke dette her: tjenesten er ikke slik rapporten fant den. "
+"Åpne rapporten på nytt."
 
 #: src/gui/gaudit-lock-page.c:85
-msgid "It did not go through. The command in a terminal shows why."
-msgstr "Det gikk ikke gjennom. Kommandoen i en terminal viser hvorfor."
+msgid "It did not work. Running the command in a terminal shows why."
+msgstr "Det gikk ikke. Å kjøre kommandoen i en terminal viser hvorfor."
 
 #: src/gui/gaudit-lock-page.c:179
 msgid "Lock Again"
@@ -998,7 +1004,7 @@ msgstr "Sett opp"
 msgid "The check ran, but its report could not be put together."
 msgstr "Sjekken ble kjørt, men rapporten kunne ikke settes sammen."
 
-#: src/gui/gaudit-run-page.c:294 src/gui/gaudit-run-page.c:496
+#: src/gui/gaudit-run-page.c:294 src/gui/gaudit-run-page.c:499
 msgid "Writing the report…"
 msgstr "Skriver rapporten …"
 
@@ -1040,48 +1046,52 @@ msgstr "Denne kjøringen ga ingen kunnskap."
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
 #: src/gui/gaudit-run-page.c:361
 #, c-format
-msgid "Looked at %s files and folders so far · now in %s"
-msgstr "Har sett på %s filer og mapper så langt · nå i %s"
+msgid "Looked at %s file or folder so far · now in %s"
+msgid_plural "Looked at %s files and folders so far · now in %s"
+msgstr[0] "Har sett på %s fil eller mappe så langt · nå i %s"
+msgstr[1] "Har sett på %s filer og mapper så langt · nå i %s"
 
-#: src/gui/gaudit-run-page.c:362
+#: src/gui/gaudit-run-page.c:364
 #, c-format
-msgid "Looked at %s files and folders so far."
-msgstr "Har sett på %s filer og mapper så langt."
+msgid "Looked at %s file or folder so far."
+msgid_plural "Looked at %s files and folders so far."
+msgstr[0] "Har sett på %s fil eller mappe så langt."
+msgstr[1] "Har sett på %s filer og mapper så langt."
 
-#: src/gui/gaudit-run-page.c:366
+#: src/gui/gaudit-run-page.c:369
 msgid "The search is taking a long time. Keep going?"
 msgstr "Søket tar lang tid. Fortsette?"
 
-#: src/gui/gaudit-run-page.c:371
+#: src/gui/gaudit-run-page.c:374
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:374 src/disks/main.c:768
+#: src/gui/gaudit-run-page.c:377 src/disks/main.c:768
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/gui/gaudit-run-page.c:433
+#: src/gui/gaudit-run-page.c:436
 msgid "Waiting for the other check to finish…"
 msgstr "Venter på at den andre sjekken blir ferdig …"
 
-#: src/gui/gaudit-run-page.c:445
+#: src/gui/gaudit-run-page.c:448
 msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
-#: src/gui/gaudit-run-page.c:455
+#: src/gui/gaudit-run-page.c:458
 msgid "In progress, processing…"
 msgstr "Pågår, behandler …"
 
-#: src/gui/gaudit-run-page.c:457
+#: src/gui/gaudit-run-page.c:460
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
-#: src/gui/gaudit-run-page.c:465
+#: src/gui/gaudit-run-page.c:468
 msgid "In progress, restart?"
 msgstr "Pågår, starte på nytt?"
 
-#: src/gui/gaudit-run-page.c:467
+#: src/gui/gaudit-run-page.c:470
 msgid ""
 "Another check is still running. Stop it and start this one, or wait until it "
 "has finished; this one starts then."
@@ -1089,11 +1099,11 @@ msgstr ""
 "En annen sjekk kjører fortsatt. Stopp den og start denne, eller vent til den "
 "er ferdig; denne starter da."
 
-#: src/gui/gaudit-run-page.c:473
+#: src/gui/gaudit-run-page.c:476
 msgid "Stop and Restart"
 msgstr "Stopp og start på nytt"
 
-#: src/gui/gaudit-run-page.c:477
+#: src/gui/gaudit-run-page.c:480
 msgid "Wait"
 msgstr "Vent"
 
@@ -1721,12 +1731,54 @@ msgid "Shared Folders"
 msgstr "Delte mapper"
 
 #: src/plugins/shared-folder/plugin.c:18
-msgid "Finds what shares folders on the local network, and the folder meant for sharing."
-msgstr "Finner det som deler mapper på lokalnettet, og mappa som er ment for deling."
+msgid ""
+"Finds what shares folders on the local network, and the folder meant for "
+"sharing."
+msgstr ""
+"Finner det som deler mapper på lokalnettet, og mappa som er ment for deling."
 
 #: src/plugins/shared-folder/plugin.c:20
-msgid "Shared Folders is about sharing on the local network: folders and services that other computers on the same network can reach. Whether they can also be reached from outside depends on the router and any firewall beyond it, which the program does not see.\n\nA desktop that follows the usual standard has one folder for what you share with others on the local network, called Public in English. Its name follows the language you had when you first logged in, so after a change of language there can be two, such as Offentlig and Public, and it becomes unclear which one is shared.\n\nShared Folders finds the folder in use and every other folder in your home folder with a name it could have had, in any language and from older versions. It also looks for what shares folders, and how: Samba, including the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, FTP, and web servers you have started yourself. It needs no password.\n\nIt can tidy a duplicate: move what is in it into the folder in use, never replacing anything, and remove it once it is empty. It never deletes files, and changes nothing while something shares one of the folders."
-msgstr "Delte mapper handler om deling på lokalnettet: mapper og tjenester som andre datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n\nEt skrivebord som følger den vanlige standarden, har én mappe for det du deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger språket du hadde da du logget inn første gang, så etter et bytte av språk kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som deles.\n\nDelte mapper finner mappa som er i bruk, og alle andre mapper i hjemmemappa med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser også etter det som deler mapper, og hvordan: Samba, også delingen du gjør fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP og webtjenere du har startet selv. Den trenger ikke passord.\n\nDen kan rydde en dublett: flytte det som ligger i den over til mappa som er i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri filer, og endrer ingenting så lenge noe deler en av mappene."
+msgid ""
+"Shared Folders is about sharing on the local network: folders and services "
+"that other computers on the same network can reach. Whether they can also be "
+"reached from outside depends on the router and any firewall beyond it, which "
+"the program does not see.\n"
+"\n"
+"A desktop that follows the usual standard has one folder for what you share "
+"with others on the local network, called Public in English. Its name follows "
+"the language you had when you first logged in, so after a change of language "
+"there can be two, such as Offentlig and Public, and it becomes unclear which "
+"one is shared.\n"
+"\n"
+"Shared Folders finds the folder in use and every other folder in your home "
+"folder with a name it could have had, in any language and from older "
+"versions. It also looks for what shares folders, and how: Samba, including "
+"the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
+"FTP, and web servers you have started yourself. It needs no password.\n"
+"\n"
+"It can tidy a duplicate: move what is in it into the folder in use, never "
+"replacing anything, and remove it once it is empty. It never deletes files, "
+"and changes nothing while something shares one of the folders."
+msgstr ""
+"Delte mapper handler om deling på lokalnettet: mapper og tjenester som andre "
+"datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av "
+"ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n"
+"\n"
+"Et skrivebord som følger den vanlige standarden, har én mappe for det du "
+"deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger "
+"språket du hadde da du logget inn første gang, så etter et bytte av språk "
+"kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som "
+"deles.\n"
+"\n"
+"Delte mapper finner mappa som er i bruk, og alle andre mapper i hjemmemappa "
+"med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser "
+"også etter det som deler mapper, og hvordan: Samba, også delingen du gjør "
+"fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP og webtjenere du har "
+"startet selv. Den trenger ikke passord.\n"
+"\n"
+"Den kan rydde en dublett: flytte det som ligger i den over til mappa som er "
+"i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri "
+"filer, og endrer ingenting så lenge noe deler en av mappene."
 
 #: src/plugins/shared-folder/plugin.c:38
 msgid ""
@@ -1792,23 +1844,64 @@ msgstr "Fjerntilgang"
 
 #: src/plugins/remote-access/plugin.c:16
 msgid "Finds what lets another computer see, control or log in to this one."
-msgstr "Finner det som lar en annen datamaskin se, styre eller logge inn på denne."
+msgstr ""
+"Finner det som lar en annen datamaskin se, styre eller logge inn på denne."
 
 #: src/plugins/remote-access/plugin.c:17
-msgid "Remote Access is about reaching this computer from another one: seeing or controlling its desktop, or logging in to it over the network. Who can reach such a service at all is the firewall's business; how whoever reaches it proves who they are is this plugin's.\n\nIt looks at GNOME's Remote Desktop, which shares the session you are already logged in to, and Remote Login, which makes a new session for whoever logs in from the network. It needs no password.\n\nEach of them can be locked until you need it, so nothing can start it, not Settings nor another program. Locking changes nothing else, and unlocking starts nothing by itself."
-msgstr "Fjerntilgang handler om å nå datamaskinen fra en annen: se eller styre skrivebordet, eller logge inn over nettet. Hvem som i det hele tatt kan nå en slik tjeneste, er brannmurens sak; hvordan den som når den, viser hvem den er, er denne utvidelsens.\n\nDen ser på GNOMEs Fjernskrivebord, som deler økta du allerede er logget inn i, og Fjerninnlogging, som lager en ny økt for den som logger inn fra nettet. Den trenger ikke passord.\n\nHver av dem kan låses til du trenger den, så ingenting kan starte den, verken Innstillinger eller et annet program. Å låse endrer ingenting annet, og å låse opp starter ingenting av seg selv."
+msgid ""
+"Remote Access is about reaching this computer from another one: seeing or "
+"controlling its desktop, or logging in to it over the network. Who can reach "
+"such a service at all is the firewall's business; how whoever reaches it "
+"proves who they are is this plugin's.\n"
+"\n"
+"It looks at GNOME's Remote Desktop, which shares the session you are already "
+"logged in to, and Remote Login, which makes a new session for whoever logs "
+"in from the network. It needs no password.\n"
+"\n"
+"Each of them can be locked until you need it, so nothing can start it, not "
+"Settings nor another program. Locking changes nothing else, and unlocking "
+"starts nothing by itself."
+msgstr ""
+"Fjerntilgang handler om å nå datamaskinen fra en annen: se eller styre "
+"skrivebordet, eller logge inn over nettet. Hvem som i det hele tatt kan nå "
+"en slik tjeneste, er brannmurens sak; hvordan den som når den, viser hvem "
+"den er, er denne utvidelsens.\n"
+"\n"
+"Den ser på GNOMEs Fjernskrivebord, som deler økta du allerede er logget inn "
+"i, og Fjerninnlogging, som lager en ny økt for den som logger inn fra "
+"nettet. Den trenger ikke passord.\n"
+"\n"
+"Hver av dem kan låses til du trenger den, så ingenting kan starte den, "
+"verken Innstillinger eller et annet program. Å låse endrer ingenting annet, "
+"og å låse opp starter ingenting av seg selv."
 
 #: src/plugins/remote-access/plugin.c:27
-msgid "Whoever is let in this way sees or does what you can, as you, with everything you are logged in to, or gets an account's desktop of their own. While someone is connected, this program cannot tell them from you. Such services are often switched on once, for a reason, and then forgotten."
-msgstr "Den som slippes inn på denne måten, ser eller gjør det du kan, som deg, med alt du er logget inn på, eller får et eget skrivebord for en konto. Mens noen er tilkoblet, kan ikke programmet skille dem fra deg. Slike tjenester blir ofte slått på én gang, av en grunn, og så glemt."
+msgid ""
+"Whoever is let in this way sees or does what you can, as you, with "
+"everything you are logged in to, or gets an account's desktop of their own. "
+"While someone is connected, this program cannot tell them from you. Such "
+"services are often switched on once, for a reason, and then forgotten."
+msgstr ""
+"Den som slippes inn på denne måten, ser eller gjør det du kan, som deg, med "
+"alt du er logget inn på, eller får et eget skrivebord for en konto. Mens "
+"noen er tilkoblet, kan ikke programmet skille dem fra deg. Slike tjenester "
+"blir ofte slått på én gang, av en grunn, og så glemt."
 
 #: src/plugins/remote-access/plugin.c:31
 msgid "There is nothing to set."
 msgstr "Det er ingenting å stille inn."
 
 #: src/plugins/remote-access/plugin.c:32
-msgid "The report shows, for each way in, whether it is switched on, can be started, or is locked. One switched on is a warning; one that can be started but is not locked, a recommendation to lock it until you need it. Each leads to a page that locks or unlocks it."
-msgstr "Rapporten viser for hver vei inn om den er slått på, kan startes eller er låst. En som er slått på, er en advarsel; en som kan startes, men ikke er låst, en anbefaling om å låse den til du trenger den. Hver av dem leder til en side som låser eller låser den opp."
+msgid ""
+"The report shows, for each way in, whether it is switched on, can be "
+"started, or is locked. One switched on is a warning; one that can be started "
+"but is not locked, a recommendation to lock it until you need it. Each leads "
+"to a page that locks or unlocks it."
+msgstr ""
+"Rapporten viser for hver vei inn om den er slått på, kan startes eller er "
+"låst. En som er slått på, er en advarsel; en som kan startes, men ikke er "
+"låst, en anbefaling om å låse den til du trenger den. Hver av dem leder til "
+"en side som låser eller låser den opp."
 
 #: src/plugins/remote-access/plugin.c:42
 msgid "Remote access"

@@ -1502,7 +1502,7 @@ static void on_names_done(gboolean broken, gpointer data)
         names_say(n, text);
     } else {
         g_autofree char *text = g_strdup_printf(
-            PN_("%u name looks like a secret. They are listed in the report, each with what to do.",
+            PN_("%u name looks like a secret. It is listed in the report, with what to do.",
                 "%u names look like secrets. They are listed in the report, each with what to do.",
                 nl.found), nl.found);
         names_say(n, text);
@@ -1670,7 +1670,7 @@ static void on_switched(gboolean broken, gpointer data)
         unit_say(u, P_("The program does not switch this file: it is not one of its kind, or "
                        "not where it should be."));
     } else {
-        unit_say(u, P_("It did not go through. systemctl --user status and the file's name "
+        unit_say(u, P_("It did not work. systemctl --user status and the file's name "
                        "show why."));
     }
     /* Done: the action grey, Undo ready; undone: the other way round; it

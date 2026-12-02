@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:08+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -248,8 +248,8 @@ msgstr ""
 "endret."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:287
-msgid "It did not go through."
-msgstr "Det gikk ikke gjennom."
+msgid "It did not work."
+msgstr "Det gikk ikke."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:340
 msgid "ClamAV's service is installed and starts with the computer."

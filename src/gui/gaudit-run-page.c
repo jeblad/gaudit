@@ -358,8 +358,11 @@ static gboolean on_tick(gpointer user_data)
         g_autofree char *safe = shown != NULL ? g_markup_escape_text(shown, -1) : NULL;
         g_autofree char *text = safe != NULL
             /* Translators: "<count> … · now in <folder>", e.g. "/mnt/backup". */
-            ? g_strdup_printf(_("Looked at %s files and folders so far · now in %s"), count, safe)
-            : g_strdup_printf(_("Looked at %s files and folders so far."), count);
+            ? g_strdup_printf(ngettext("Looked at %s file or folder so far · now in %s",
+                                       "Looked at %s files and folders so far · now in %s",
+                                       (gulong)n), count, safe)
+            : g_strdup_printf(ngettext("Looked at %s file or folder so far.",
+                                       "Looked at %s files and folders so far.", (gulong)n), count);
         adw_status_page_set_description(job->status, text);
     }
     if (job->ask == NULL && g_get_monotonic_time() >= job->next_ask) {

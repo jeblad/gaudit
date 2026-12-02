@@ -134,7 +134,7 @@ static AdwNavigationPage *extra_page(const gaudit_fp_app *a)
         P_("%s downloads its program from its vendor when it is installed, as extra data."), a->name);
     return gaudit_fix_page_new(
         P_("A Program From the Vendor"), problem,
-        P_("Flathub then packs the vendor's own program in a sandbox, but does not build it from its "
+        P_("Flathub then bundles the vendor's own program in a sandbox, without building it from its "
            "source code, so what runs is what the vendor ships. That is common for programs whose "
            "source is not open, and not wrong in itself."),
         NULL, NULL, NULL, NULL, NULL, NULL);
@@ -148,7 +148,7 @@ static AdwNavigationPage *unverified_page(const gaudit_fp_app *a)
     return gaudit_fix_page_new(
         P_("Not Verified by Flathub"), problem,
         P_("Flathub marks an app as verified when it is published by the original developer or an "
-           "authorized party. Without the mark, someone else packs it: often a careful volunteer, "
+           "authorized party. Without the mark, someone else has packaged it: often a careful volunteer, "
            "but the developer has not vouched for it."),
         NULL, NULL, NULL, NULL, NULL, NULL);
 }
@@ -382,7 +382,7 @@ static const char *result_text(const char *r, gboolean system)
                       : P_("For you only: a file of the same name is there that the program did not write, so nothing was changed.");
     if (strcmp(r, "edited") == 0)
         return P_("For all users: the program's files have been changed since it wrote them, so nothing was changed.");
-    return system ? P_("For all users: it did not go through.") : P_("For you only: it did not go through.");
+    return system ? P_("For all users: it did not work.") : P_("For you only: it did not work.");
 }
 
 static void auto_finish(AutoUi *u, gboolean ok)

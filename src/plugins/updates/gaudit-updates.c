@@ -364,21 +364,28 @@ static void show_latest(VendorUi *ui, const gaudit_update_latest *l)
         return;
     if (l->status == 0 && l->newer && p->key_file == NULL) {
         /* Nothing to check it with: shown, never installed. */
-        g_autofree char *text = g_strdup_printf(
-            /* Translators: the newest version, the one installed, who makes it (three
-             * times), then the address of their download page. */
-            P_("Version %s is out; this computer has %s. %s does not sign its package, so the "
-               "program cannot check that %s made it, and does not install it. Download it from "
-               "%s's own page: %s"),
-            l->version, l->installed, p->vendor, p->vendor, p->vendor, p->download);
+        g_autofree char *out = g_strdup_printf(
+            /* Translators: the newest version, then the one installed. */
+            P_("Version %s is out; this computer has %s."), l->version, l->installed);
+        g_autofree char *unsigned_ = g_strdup_printf(
+            /* Translators: %s is who makes the program. */
+            P_("%s does not sign its package, so the program cannot check who made it, and does "
+               "not install it."), p->vendor);
+        g_autofree char *page = g_strdup_printf(
+            /* Translators: who makes the program, then the address of their download page. */
+            P_("Download it from %s's own page: %s"), p->vendor, p->download);
+        g_autofree char *text = g_strjoin(" ", out, unsigned_, page, NULL);
         say(ui->latest, text);
         grey(ui->check);
     } else if (l->status == 0 && l->newer) {
-        g_autofree char *text = g_strdup_printf(
-            /* Translators: the newest version, the one installed, then who makes it. */
-            P_("Version %s is out; this computer has %s. The program can download it from %s, "
-               "check that %s signed it, and install it."),
-            l->version, l->installed, p->vendor, p->vendor);
+        g_autofree char *out = g_strdup_printf(
+            /* Translators: the newest version, then the one installed. */
+            P_("Version %s is out; this computer has %s."), l->version, l->installed);
+        g_autofree char *can = g_strdup_printf(
+            /* Translators: %s is who makes the program. */
+            P_("The program can download it from %s, check its signature, and install it."),
+            p->vendor);
+        g_autofree char *text = g_strjoin(" ", out, can, NULL);
         say(ui->latest, text);
         g_strlcpy(ui->version, l->version, sizeof ui->version);
         grey(ui->check);
@@ -497,11 +504,15 @@ static char *vendor_outcome_text(const gaudit_vendor_package *p, const gaudit_ve
         return g_strdup(P_("The package is not signed, so who made it cannot be checked. It was "
                            "not installed."));
     if (strcmp(r, "unknown-key") == 0)
-        return g_strdup_printf(
-            /* Translators: %s is who makes the program, twice. */
+    {
+        g_autofree char *first = g_strdup_printf(
+            /* Translators: %s is who makes the program. */
             P_("The package is signed with a key the program does not know for %s, so it was not "
-               "installed. If %s has changed its key, a newer version of the program will know it; "
-               "until then, install it from the maker's page yourself."), p->vendor, p->vendor);
+               "installed."), p->vendor);
+        return g_strjoin(" ", first,
+                         P_("If the key has changed, a newer version of the program will know it; "
+                            "until then, install it from the maker's page yourself."), NULL);
+    }
     if (strcmp(r, "bad-signature") == 0)
         return g_strdup(P_("The signature does not match the package. It was not installed."));
     if (strcmp(r, "weak-md5") == 0)
@@ -676,39 +687,45 @@ static AdwNavigationPage *vendor_page(const char *line, GPtrArray *lines)
         P_("%s (version %s) is installed from a package %s offers only as a download, without a "
            "software source. So the system never updates it, not even with security fixes."),
         p->title, v.version[0] != '\0' ? v.version : "?", p->vendor);
-    g_autofree char *source = g_strdup_printf(
+    g_autofree char *source_look = g_strdup_printf(
         /* Translators: %s is who makes the program. */
-        P_("Best is a software source: then the system updates it with everything else. Look for "
-           "one from %s itself, or from someone you trust; the key of a source decides what is "
-           "installed on this computer, so the choice is yours."), p->vendor);
+        P_("Look for one from %s itself, or from someone you trust; the key of a source decides "
+           "what is installed on this computer, so the choice is yours."), p->vendor);
+    g_autofree char *source = g_strjoin(
+        " ", P_("A software source is better: then the system updates it with everything else."),
+        source_look, NULL);
     g_autofree char *download = g_strdup_printf(
         /* Translators: who makes it, then the address of their download page. */
         P_("Download new versions from %s's own page and install them: %s"), p->vendor, p->download);
     /* Who makes the Flatpak, when the table says (checked by hand). */
-    g_autofree char *flatpak =
+    g_autofree char *flatpak_lead = p->flatpak == NULL ? g_strdup("") : g_strdup_printf(
+        /* Translators: %s is a Flatpak app id. */
+        P_("Or use it as a Flatpak instead (%s on Flathub), which gets updates."), p->flatpak);
+    g_autofree char *flatpak_mark =
         p->flatpak == NULL ? g_strdup("")
         : p->flatpak_mark == GAUDIT_FLATPAK_VERIFIED ? g_strdup_printf(
-            /* Translators: a Flatpak app id, then who makes the program. */
-            P_("Or use it as a Flatpak instead (%s on Flathub), which gets updates. Flathub marks "
-               "it “Verified”: it is published by %s, or by someone %s has authorized."),
-            p->flatpak, p->vendor, p->vendor)
+            /* Translators: %s is who makes the program. */
+            P_("Flathub marks it “Verified”: it is published by %s, or by an authorized party."),
+            p->vendor)
         : p->flatpak_mark == GAUDIT_FLATPAK_UNVERIFIED ? g_strdup_printf(
-            /* Translators: a Flatpak app id, then who makes the program. */
-            P_("Or use it as a Flatpak instead (%s on Flathub), which gets updates. Flathub marks "
-               "it “Unverified”: someone other than %s publishes it, so you trust them as well."),
-            p->flatpak, p->vendor)
+            /* Translators: %s is who makes the program. */
+            P_("Flathub marks it “Unverified”: someone other than %s publishes it, so you trust "
+               "them as well."), p->vendor)
         : g_strdup_printf(
-            /* Translators: a Flatpak app id, then who makes the program. */
-            P_("Or use it as a Flatpak instead (%s on Flathub), which gets updates. On its page on "
-               "Flathub, the mark “Verified” (a blue badge) means it is published by %s, or by "
-               "someone %s has authorized; where the page says “Unverified”, or has no mark, "
-               "someone else publishes it."),
-            p->flatpak, p->vendor, p->vendor);
+            /* Translators: %s is who makes the program. */
+            P_("On its page on Flathub, the mark “Verified” (a blue badge) means it is published "
+               "by %s, or by an authorized party; where the page says “Unverified”, or has no "
+               "mark, someone else publishes it."), p->vendor);
+    g_autofree char *flatpak = p->flatpak == NULL ? g_strdup("")
+                                                  : g_strjoin(" ", flatpak_lead, flatpak_mark, NULL);
     /* The vendor's own snap, when there is one (checked by hand). */
-    g_autofree char *snap = p->snap == NULL ? g_strdup("") : g_strdup_printf(
-        /* Translators: a snap's name, then who makes the program. */
-        P_("Or use it as a snap instead (%s in the Snap Store), which gets updates. It is "
-           "published by %s itself."), p->snap, p->vendor);
+    g_autofree char *snap_lead = p->snap == NULL ? g_strdup("") : g_strdup_printf(
+        /* Translators: %s is a snap's name. */
+        P_("Or use it as a snap instead (%s in the Snap Store), which gets updates."), p->snap);
+    g_autofree char *snap_by = p->snap == NULL ? g_strdup("") : g_strdup_printf(
+        /* Translators: %s is who makes the program. */
+        P_("It is published by %s itself."), p->vendor);
+    g_autofree char *snap = p->snap == NULL ? g_strdup("") : g_strjoin(" ", snap_lead, snap_by, NULL);
     /* The paragraphs that apply, one blank line between. */
     const char *parts[] = { source, download, snap, flatpak };
     GString *joined = g_string_new(NULL);
@@ -807,21 +824,28 @@ static AdwNavigationPage *vendor_local_page(const char *line)
     gaudit_vendor_release_name(l.previous, previous, sizeof previous);
     /* Translators: %s is a product, e.g. "CUDA". */
     g_autofree char *title = g_strdup_printf(P_("%s From a Local Copy"), v->title);
-    g_autofree char *problem = g_strdup_printf(
-        /* Translators: a product, its version, who makes it, the release the copy
-         * was made for (e.g. "Ubuntu 26.04"), then a sentence about the packages. */
-        P_("%s %s was installed from a local copy of %s's software source, made for %s. %s"),
-        v->title, l.version, v->vendor, made,
+    g_autofree char *came = g_strdup_printf(
+        /* Translators: a product, its version, then who makes it. */
+        P_("%s %s was installed from a local copy of %s's software source."), v->title, l.version,
+        v->vendor);
+    g_autofree char *made_for = g_strdup_printf(
+        /* Translators: %s is a release, e.g. "Ubuntu 26.04". */
+        P_("The copy was made for %s."), made);
+    g_autofree char *problem = g_strjoin(
+        " ", came, made_for,
         PN_("The copy never changes, so the package from it never gets updates, not even "
             "security fixes.",
             "The copy never changes, so the packages from it never get updates, not even "
-            "security fixes.", l.packages));
+            "security fixes.", l.packages), NULL);
+    /* Not recommended: said once, here and for the release before. */
+    const char *not_recommended = P_("The program does not recommend using a source made for "
+                                     "another release: it was made and tested for that release, "
+                                     "against the libraries it has.");
+    g_autofree char *runs = g_strdup_printf(
+        /* Translators: %s is a release, e.g. "Ubuntu 26.10". */
+        P_("This computer runs %s."), running);
     g_autofree char *other = l.running[0] != '\0' && strcmp(l.running, l.made_for) != 0
-        /* Translators: the release the copy was made for, then the one running. */
-        ? g_strdup_printf(P_("The copy was made for %s, not for %s, which this computer runs. The "
-                             "program does not recommend using a source made for another release: "
-                             "it was made and tested for that release, against the libraries it "
-                             "has."), made, running)
+        ? g_strjoin(" ", runs, not_recommended, NULL)
         : g_strdup("");
     g_autofree char *how = NULL;
     gboolean offer_previous = FALSE;
@@ -831,21 +855,31 @@ static AdwNavigationPage *vendor_local_page(const char *line)
         g_autofree char *package = v->versioned != NULL ? g_strconcat(v->versioned, dashed, NULL) : NULL;
         g_autofree char *stay = package == NULL ? g_strdup("") : g_strdup_printf(
             /* Translators: a version (13.3), then a package name (cuda-toolkit-13-3). */
-            P_(" To stay on version %s, install the package %s: it keeps that version, and still "
+            P_("To stay on version %s, install the package %s: it keeps that version, and still "
                "gets its fixes."), l.version, package);
-        how = g_strdup_printf(
-            /* Translators: who makes it, the release running, who makes it, the release
-             * running, the download page, the product, then the sentence about one version. */
-            P_("%s has a software source for this release (%s). Set it up from %s's download "
-               "page, choosing the network installer for %s: %s\n\nThe system then updates %s "
-               "with everything else.%s"),
-            v->vendor, running, v->vendor, running, v->download, v->title, stay);
+        g_autofree char *has = g_strdup_printf(
+            /* Translators: who makes it, then the release this computer runs. */
+            P_("%s has a software source for this release (%s)."), v->vendor, running);
+        g_autofree char *set_up = g_strdup_printf(
+            /* Translators: who makes it, the release this computer runs, then the address of
+             * their download page. */
+            P_("Set it up from %s's download page, choosing the network installer for %s: %s"),
+            v->vendor, running, v->download);
+        g_autofree char *then = g_strdup_printf(
+            /* Translators: %s is a product, e.g. "CUDA". */
+            P_("The system then updates %s with everything else."), v->title);
+        g_autofree char *first = g_strjoin(" ", has, set_up, NULL);
+        how = stay[0] != '\0' ? g_strjoin("\n\n", first, then, stay, NULL)
+                              : g_strjoin("\n\n", first, then, NULL);
     } else {
-        how = g_strdup_printf(
-            /* Translators: who makes it, the release running, who makes it, its download page. */
-            P_("%s has no software source for this release (%s) yet. Look on %s's download page "
-               "now and then: %s"),
-            v->vendor, l.running[0] != '\0' ? running : "?", v->vendor, v->download);
+        g_autofree char *none = g_strdup_printf(
+            /* Translators: who makes it, then the release this computer runs. */
+            P_("%s has no software source for this release (%s) yet."), v->vendor,
+            l.running[0] != '\0' ? running : "?");
+        g_autofree char *look = g_strdup_printf(
+            /* Translators: who makes it, then the address of their download page. */
+            P_("Look on %s's download page now and then: %s"), v->vendor, v->download);
+        how = g_strjoin(" ", none, look, NULL);
         offer_previous = l.previous[0] != '\0' && gaudit_vendor_local_has_network(v, l.previous);
     }
     if (other[0] != '\0') {
@@ -868,13 +902,14 @@ static AdwNavigationPage *vendor_local_page(const char *line)
     g_autofree char *label = g_strdup_printf(P_("Show the Source for %s"), previous);
     GtkWidget *button = gaudit_action_button_new(label, FALSE, TRUE);
     gtk_widget_set_halign(button, GTK_ALIGN_END);
-    g_autofree char *text = g_strdup_printf(
-        /* Translators: who makes it, the release before, who makes it, the release before. */
-        P_("%s has a source for %s, the release before. Using a source made for an earlier release "
-           "is not something the program recommends: it was made and tested for that release, "
-           "against the libraries it has. If you choose it anyway, set it up from %s's download "
-           "page, choosing %s."),
-        v->vendor, previous, v->vendor, previous);
+    g_autofree char *has_before = g_strdup_printf(
+        /* Translators: who makes it, then the release before the one this computer runs. */
+        P_("%s has a source for %s, the release before."), v->vendor, previous);
+    g_autofree char *anyway = g_strdup_printf(
+        /* Translators: who makes it, then the release before. */
+        P_("If you choose it anyway, set it up from %s's download page, choosing %s."), v->vendor,
+        previous);
+    g_autofree char *text = g_strjoin(" ", has_before, not_recommended, anyway, NULL);
     GtkWidget *reveal = note_label();
     gtk_label_set_text(GTK_LABEL(reveal), text);
     g_signal_connect(button, "clicked", G_CALLBACK(on_show_previous), reveal);

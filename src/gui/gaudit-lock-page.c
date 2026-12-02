@@ -82,7 +82,7 @@ static void lock_finished(LockUi *u, gboolean ok, gboolean refused)
         lock_say(u, _("The program does not do this here: the service is not as the report found "
                       "it. Open the report again."));
     } else {
-        lock_say(u, _("It did not go through. The command in a terminal shows why."));
+        lock_say(u, _("It did not work. Running the command in a terminal shows why."));
     }
     gboolean act_done = u->undoing ? !ok : ok;
     if (u->act != NULL)

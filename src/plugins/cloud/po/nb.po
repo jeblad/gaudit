@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:10+0100\n"
+"POT-Creation-Date: 2026-12-02 03:32+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -904,18 +904,10 @@ msgstr[1] "Ingen av de %u navnene som ble sett på, ser ut som hemmeligheter."
 
 #: src/plugins/cloud/gaudit-cloud.c:1505
 #, c-format
-msgid ""
-"%u name looks like a secret. They are listed in the report, each with what "
-"to do."
-msgid_plural ""
-"%u names look like secrets. They are listed in the report, each with what to "
-"do."
-msgstr[0] ""
-"%u navn ser ut som en hemmelighet. Det står i rapporten, med hva du kan "
-"gjøre."
-msgstr[1] ""
-"%u navn ser ut som hemmeligheter. De står i rapporten, hvert med hva du kan "
-"gjøre."
+msgid "%u name looks like a secret. It is listed in the report, with what to do."
+msgid_plural "%u names look like secrets. They are listed in the report, each with what to do."
+msgstr[0] "%u navn ser ut som en hemmelighet. Det står i rapporten, med hva du kan gjøre."
+msgstr[1] "%u navn ser ut som hemmeligheter. De står i rapporten, hvert med hva du kan gjøre."
 
 #: src/plugins/cloud/gaudit-cloud.c:1511
 msgid ""
@@ -987,8 +979,7 @@ msgstr ""
 "lager, eller ligger ikke der den skal."
 
 #: src/plugins/cloud/gaudit-cloud.c:1673
-msgid ""
-"It did not go through. systemctl --user status and the file's name show why."
+msgid "It did not work. systemctl --user status and the file's name show why."
 msgstr ""
 "Det gikk ikke. systemctl --user status med navnet på fila viser hvorfor."
 

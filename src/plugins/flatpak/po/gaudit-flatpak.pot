@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -148,7 +148,7 @@ msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:137
 msgid ""
-"Flathub then packs the vendor's own program in a sandbox, but does not build "
+"Flathub then bundles the vendor's own program in a sandbox, without building "
 "it from its source code, so what runs is what the vendor ships. That is "
 "common for programs whose source is not open, and not wrong in itself."
 msgstr ""
@@ -165,8 +165,9 @@ msgstr ""
 #: src/plugins/flatpak/gaudit-flatpak.c:150
 msgid ""
 "Flathub marks an app as verified when it is published by the original "
-"developer or an authorized party. Without the mark, someone else packs it: "
-"often a careful volunteer, but the developer has not vouched for it."
+"developer or an authorized party. Without the mark, someone else has "
+"packaged it: often a careful volunteer, but the developer has not vouched "
+"for it."
 msgstr ""
 
 #. Translators: %s is a Flatpak id, e.g. "org.electronjs.Electron2.BaseApp".
@@ -324,11 +325,11 @@ msgid ""
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:385
-msgid "For all users: it did not go through."
+msgid "For all users: it did not work."
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:385
-msgid "For you only: it did not go through."
+msgid "For you only: it did not work."
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:416

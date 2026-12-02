@@ -390,7 +390,7 @@ static const char *own_result_text(const char *r)
         return P_("Borg or secret-tool is not installed.");
     if (strcmp(r, "bad-target") == 0)
         return P_("The program cannot write to that folder.");
-    return P_("It did not go through.");
+    return P_("It did not work.");
 }
 
 static gboolean on_own_line(const char *line, gpointer data)
@@ -788,22 +788,24 @@ static void on_cloud_apply(GtkButton *b, gpointer data)
     GString *list = g_string_new(NULL);
     for (guint i = 0; i < c->rels->len; i++)
         g_string_append_printf(list, "\n~/%s", (const char *)g_ptr_array_index(c->rels, i));
-    /* TRANSLATORS: %s is the list of folders, one per line. */
-    g_autofree char *body = g_strdup_printf(
-        c->own
-            /* TRANSLATORS: %s is the list of folders, one per line. */
-            ? P_("These folders are added to what the program's own backup leaves out "
-                 "(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:%s")
-            : c->pika
-            /* TRANSLATORS: %s is the list of folders, one per line. */
-            ? P_("These folders are added to what Pika Backup leaves out, in each of its backups. This is Pika's own "
-                 "file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json): only its lists of "
-                 "what is left out are changed, a copy of it is kept beside it first, and you can take them out "
-                 "again in Pika. Pika must be closed:%s")
-            : P_("These folders are added to Folders to Ignore in Déjà Dup's settings "
-                 "(~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); nothing else there is "
-                 "changed:%s"),
-        list->str);
+    /* The sentence ends with a colon, and the list of folders, one per line,
+     * follows it: the list is never part of the translated text. */
+    g_autofree char *intro = NULL;
+    if (c->own)
+        intro = g_strdup(P_("These folders are added to what the program's own backup leaves out "
+                            "(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:"));
+    else if (c->pika)
+        intro = g_strjoin(
+            " ", P_("These folders are added to what Pika Backup leaves out, in each of its backups."),
+            P_("This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/"
+               "backup.json): only its lists of what is left out are changed, a copy of it is kept "
+               "beside it first, and you can take them out again in Pika."),
+            P_("Pika must be closed:"), NULL);
+    else
+        intro = g_strdup(P_("These folders are added to Folders to Ignore in Déjà Dup's settings "
+                            "(~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); "
+                            "nothing else there is changed:"));
+    g_autofree char *body = g_strconcat(intro, list->str, NULL);
     g_string_free(list, TRUE);
     AdwDialog *dialog = adw_alert_dialog_new(P_("Leave the Folders Out?"), body);
     adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "apply", P_("_Leave Them Out"),

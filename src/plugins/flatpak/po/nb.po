@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-flatpak\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 00:24+0100\n"
+"POT-Creation-Date: 2026-12-02 03:08+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -183,14 +183,8 @@ msgid "A Program From the Vendor"
 msgstr "Et program fra leverandøren"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:137
-msgid ""
-"Flathub then packs the vendor's own program in a sandbox, but does not build "
-"it from its source code, so what runs is what the vendor ships. That is "
-"common for programs whose source is not open, and not wrong in itself."
-msgstr ""
-"Flathub legger da leverandørens eget program i en sandkasse, men bygger det "
-"ikke fra kildekoden, så det som kjører, er det leverandøren leverer. Det er "
-"vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
+msgid "Flathub then bundles the vendor's own program in a sandbox, without building it from its source code, so what runs is what the vendor ships. That is common for programs whose source is not open, and not wrong in itself."
+msgstr "Flathub legger da leverandørens eget program i en sandkasse, uten å bygge det fra kildekoden, så det som kjører, er det leverandøren leverer. Det er vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:147
 #, c-format
@@ -202,14 +196,8 @@ msgid "Not Verified by Flathub"
 msgstr "Ikke verifisert av Flathub"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:150
-msgid ""
-"Flathub marks an app as verified when it is published by the original "
-"developer or an authorized party. Without the mark, someone else packs it: "
-"often a careful volunteer, but the developer has not vouched for it."
-msgstr ""
-"Flathub merker en app som verifisert når den gis ut av den opprinnelige "
-"utvikleren eller noen som har fått lov. Uten merket pakker noen andre den: "
-"ofte en nøye frivillig, men utvikleren har ikke gått god for den."
+msgid "Flathub marks an app as verified when it is published by the original developer or an authorized party. Without the mark, someone else has packaged it: often a careful volunteer, but the developer has not vouched for it."
+msgstr "Flathub merker en app som verifisert når den gis ut av den opprinnelige utvikleren eller noen som har fått lov. Uten merket har noen andre pakket den: ofte en nøye frivillig, men utvikleren har ikke gått god for den."
 
 #. Translators: %s is a Flatpak id, e.g. "org.electronjs.Electron2.BaseApp".
 #: src/plugins/flatpak/gaudit-flatpak.c:163
@@ -405,12 +393,12 @@ msgstr ""
 "ingenting ble endret."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:385
-msgid "For all users: it did not go through."
-msgstr "De felles appene: det gikk ikke gjennom."
+msgid "For all users: it did not work."
+msgstr "De felles appene: det gikk ikke."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:385
-msgid "For you only: it did not go through."
-msgstr "Dine egne apper: det gikk ikke gjennom."
+msgid "For you only: it did not work."
+msgstr "Dine egne apper: det gikk ikke."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:416
 msgid ""
@@ -948,24 +936,36 @@ msgid "Apps That May Leave the Sandbox"
 msgstr "Apper som kan forlate sandkassen"
 
 #: src/plugins/flatpak/rules/report.scm:383
-msgid "A way out of the sandbox, or the whole session or system bus: such an app can do much of what you can."
-msgstr "En vei ut av sandkassen, eller hele sesjons- eller systembussen: en slik app kan gjøre mye av det du kan."
+msgid ""
+"A way out of the sandbox, or the whole session or system bus: such an app "
+"can do much of what you can."
+msgstr ""
+"En vei ut av sandkassen, eller hele sesjons- eller systembussen: en slik app "
+"kan gjøre mye av det du kan."
 
 #: src/plugins/flatpak/rules/report.scm:385
 msgid "Apps Without Updates"
 msgstr "Apper uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:386
-msgid "Apps on a runtime that no longer gets security updates, or no longer offered by their source."
-msgstr "Apper på en runtime som ikke lenger får sikkerhetsoppdateringer, eller som kilden ikke lenger tilbyr."
+msgid ""
+"Apps on a runtime that no longer gets security updates, or no longer offered "
+"by their source."
+msgstr ""
+"Apper på en runtime som ikke lenger får sikkerhetsoppdateringer, eller som "
+"kilden ikke lenger tilbyr."
 
 #: src/plugins/flatpak/rules/report.scm:388
 msgid "Apps With Wide Access"
 msgstr "Apper med bred tilgang"
 
 #: src/plugins/flatpak/rules/report.scm:389
-msgid "Your whole home folder or the computer, X11 without Wayland, or every device. A warning when Flathub has not verified who publishes the app."
-msgstr "Hele hjemmemappen eller datamaskinen, X11 uten Wayland, eller alle enheter. En advarsel når Flathub ikke har verifisert hvem som gir ut appen."
+msgid ""
+"Your whole home folder or the computer, X11 without Wayland, or every "
+"device. A warning when Flathub has not verified who publishes the app."
+msgstr ""
+"Hele hjemmemappen eller datamaskinen, X11 uten Wayland, eller alle enheter. "
+"En advarsel når Flathub ikke har verifisert hvem som gir ut appen."
 
 #: src/plugins/flatpak/rules/report.scm:391
 msgid "Apps Within Their Sandbox"
@@ -986,8 +986,14 @@ msgid "Runtimes Without Updates"
 msgstr "Runtimes uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:402
-msgid "Runtimes and their extensions, what apps run on, that get no updates: no longer offered by the source they were installed from, or at their end of life."
-msgstr "Runtimes og utvidelsene deres, det apper kjører på, som ikke får oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller de har nådd slutten av levetiden."
+msgid ""
+"Runtimes and their extensions, what apps run on, that get no updates: no "
+"longer offered by the source they were installed from, or at their end of "
+"life."
+msgstr ""
+"Runtimes og utvidelsene deres, det apper kjører på, som ikke får "
+"oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller "
+"de har nådd slutten av levetiden."
 
 #: src/plugins/flatpak/rules/report.scm:405
 msgid "{n} unused outdated runtime can be removed"
@@ -996,8 +1002,12 @@ msgstr[0] "{n} ubrukt, utdatert runtime kan fjernes"
 msgstr[1] "{n} ubrukte, utdaterte runtimes kan fjernes"
 
 #: src/plugins/flatpak/rules/report.scm:408
-msgid "At its end of life, and no app uses it · flatpak uninstall --unused removes it"
-msgstr "Ved slutten av levetiden, og ingen app bruker den · flatpak uninstall --unused fjerner den"
+msgid ""
+"At its end of life, and no app uses it · flatpak uninstall --unused removes "
+"it"
+msgstr ""
+"Ved slutten av levetiden, og ingen app bruker den · flatpak uninstall --"
+"unused fjerner den"
 
 #: src/plugins/flatpak/rules/report.scm:411
 msgid "{n} outdated runtime is kept but not used by any app"
@@ -1007,7 +1017,9 @@ msgstr[1] "{n} utdaterte runtimes er beholdt, men brukes ikke av noen app"
 
 #: src/plugins/flatpak/rules/report.scm:414
 msgid "At its end of life, and pinned, so flatpak uninstall --unused keeps it"
-msgstr "Ved slutten av levetiden, og festet, så flatpak uninstall --unused beholder den"
+msgstr ""
+"Ved slutten av levetiden, og festet, så flatpak uninstall --unused beholder "
+"den"
 
 #: src/plugins/flatpak/rules/report.scm:420
 msgid ""

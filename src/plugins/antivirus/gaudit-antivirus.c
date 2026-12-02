@@ -284,7 +284,7 @@ static const char *scan_result_text(const char *r)
         return P_("The timer is removed.");
     if (strcmp(r, "foreign") == 0)
         return P_("A file of the same name is there that the program did not write, so nothing was changed.");
-    return P_("It did not go through.");
+    return P_("It did not work.");
 }
 
 static void scan_finish(ScanUi *u)

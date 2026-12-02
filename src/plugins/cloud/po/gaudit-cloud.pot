@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -705,8 +705,7 @@ msgstr[1] ""
 #: src/plugins/cloud/gaudit-cloud.c:1505
 #, c-format
 msgid ""
-"%u name looks like a secret. They are listed in the report, each with what "
-"to do."
+"%u name looks like a secret. It is listed in the report, with what to do."
 msgid_plural ""
 "%u names look like secrets. They are listed in the report, each with what to "
 "do."
@@ -769,8 +768,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:1673
-msgid ""
-"It did not go through. systemctl --user status and the file's name show why."
+msgid "It did not work. systemctl --user status and the file's name show why."
 msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:1722

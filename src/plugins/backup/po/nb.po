@@ -29,7 +29,7 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:42
 msgid "No program for backups is installed."
-msgstr "Ingen program for sikkerhetskopier er installert."
+msgstr "Intet program for sikkerhetskopier er installert."
 
 #: src/plugins/backup/gaudit-backup.c:43
 msgid ""
@@ -939,14 +939,8 @@ msgstr ""
 "en skal lages, igjen og igjen."
 
 #: src/plugins/backup/gaudit-backup.c:1231
-msgid ""
-"No program for backups was found, so nothing copies your files anywhere "
-"else. Choose the system that makes the copies, and a graphical program for "
-"it if you want one."
-msgstr ""
-"Ingen program for sikkerhetskopi ble funnet, så ingenting kopierer filene "
-"dine et annet sted. Velg systemet som lager kopiene, og et grafisk program "
-"for det om du vil ha et."
+msgid "No program for backups was found, so nothing copies your files anywhere else. Choose the system that makes the copies, and a graphical program for it if you want one."
+msgstr "Intet program for sikkerhetskopi ble funnet, så ingenting kopierer filene dine et annet sted. Velg systemet som lager kopiene, og et grafisk program for det om du vil ha et."
 
 #: src/plugins/backup/gaudit-backup.c:1254
 msgid "Back Up Now"
@@ -1269,7 +1263,7 @@ msgstr "Kopier til eksterne disker"
 
 #: src/plugins/backup/gaudit-extstore-page.c:776
 msgid "Besides the backup on this computer, an extra copy on disks or USB sticks kept elsewhere. A disk in a drawer survives a fire, a theft or a broken computer."
-msgstr "I tillegg til sikkerhetskopien på denne datamaskinen, en ekstra kopi på disker eller USB-pinner som oppbevares et annet sted: det en brann, et tyveri eller en ødelagt datamaskin tar med seg, tar den ikke fra en disk i en skuff."
+msgstr "I tillegg til sikkerhetskopien på denne datamaskinen: en ekstra kopi på disker eller USB-pinner som oppbevares et annet sted. En disk i en skuff overlever en brann, et tyveri eller en ødelagt datamaskin."
 
 #: src/plugins/backup/gaudit-extstore-page.c:778
 msgid ""

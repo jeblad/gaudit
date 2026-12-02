@@ -119,12 +119,8 @@ msgid "A Program to Scan With"
 msgstr "Et program å skanne med"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:115
-msgid ""
-"No program for scanning files and folders is installed, so they can only be "
-"scanned with commands."
-msgstr ""
-"Ingen program for å skanne filer og mapper er installert, så de kan bare "
-"skannes med kommandoer."
+msgid "No program for scanning files and folders is installed, so they can only be scanned with commands."
+msgstr "Intet program for å skanne filer og mapper er installert, så de kan bare skannes med kommandoer."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:117
 msgid ""
@@ -1203,7 +1199,7 @@ msgstr "ClamUI er installert"
 
 #: src/plugins/antivirus/rules/report.scm:335
 msgid "No program to scan with"
-msgstr "Ingen program å skanne med"
+msgstr "Intet program å skanne med"
 
 #: src/plugins/antivirus/rules/report.scm:336
 msgid ""

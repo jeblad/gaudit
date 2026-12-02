@@ -706,7 +706,7 @@ msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:321
 msgid "No program to see and change the firewall"
-msgstr "Ingen program for å se og endre brannmuren"
+msgstr "Intet program for å se og endre brannmuren"
 
 #: src/plugins/firewall/rules/report.scm:322
 msgid "None is installed, so its rules can only be changed with commands"

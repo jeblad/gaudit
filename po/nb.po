@@ -299,14 +299,8 @@ msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
 #: src/gui/gaudit-window.c:729
-msgid ""
-"It checks the computer it runs on, from that computer's own desktop. Here it "
-"cannot get administrator rights, so checks and changes that need the "
-"password are not run."
-msgstr ""
-"Det sjekker datamaskinen det kjører på, fra den datamaskinens eget "
-"skrivebord. Her gir det ingen administratorrettigheter, så sjekker og "
-"endringer som trenger passordet, kjøres ikke."
+msgid "It checks the computer it runs on, from that computer's own desktop. Here it cannot get administrator rights, so checks and changes that need the password are not run."
+msgstr "Det sjekker datamaskinen det kjører på, fra den datamaskinens eget skrivebord. Her får det ikke administratorrettigheter, så sjekker og endringer som trenger passordet, kjøres ikke."
 
 #: src/gui/gaudit-window.c:774 src/gui/gaudit-window.c:847
 #: src/gui/gaudit-window.c:1725 src/gui/gaudit-task-page.c:1356
@@ -558,12 +552,8 @@ msgstr "Programmet hadde ingen innstilling der å fjerne."
 
 #
 #: src/gui/gaudit-task-page.c:652
-msgid ""
-"A file with that name already exists, and the program did not write it, so "
-"nothing was changed."
-msgstr ""
-"Det finnes allerede en fil med det navnet som programmet ikke har skrevet, "
-"så ingenting ble endret."
+msgid "A file with that name already exists, and the program did not write it, so nothing was changed."
+msgstr "Det finnes allerede en fil med det navnet, og programmet har ikke skrevet den, så ingenting ble endret."
 
 #
 #: src/gui/gaudit-task-page.c:654
@@ -646,7 +636,7 @@ msgstr "Mapper som sjekkes"
 
 #: src/gui/gaudit-task-page.c:996
 msgid "Everything under each folder is searched, within its own disk."
-msgstr "Alt under hver mappe søkes gjennom, innenfor dens egen disk."
+msgstr "Alt under hver mappe søkes gjennom, innenfor mappas egen disk."
 
 #: src/gui/gaudit-task-page.c:1008
 msgid "Your Home Folder"
@@ -680,15 +670,11 @@ msgstr ""
 
 #: src/gui/gaudit-task-page.c:1071
 msgid "Search Caches Too"
-msgstr "Søk også i cacher"
+msgstr "Søk også i hurtiglagre"
 
 #: src/gui/gaudit-task-page.c:1073
-msgid ""
-"Caches are rebuilt by programs and seldom hold secrets, but searching them "
-"takes long on large disks."
-msgstr ""
-"Cacher bygges opp på nytt av programmene og har sjelden hemmeligheter, men "
-"tar lang tid på store disker."
+msgid "Caches are rebuilt by programs and seldom hold secrets, but searching them takes long on large disks."
+msgstr "Hurtiglagre bygges opp på nytt av programmene og har sjelden hemmeligheter, men det tar lang tid å søke i dem på store disker."
 
 #: src/gui/gaudit-task-page.c:1201
 msgid "_Undo"
@@ -718,31 +704,19 @@ msgstr "Hvordan: parametrene"
 
 #: src/gui/gaudit-task-page.c:1258
 msgid "How: Home"
-msgstr "Hvordan: Home"
+msgstr "Hvordan: Hjem"
 
 #: src/gui/gaudit-task-page.c:1258
 msgid "How: This Report"
 msgstr "Hvordan: denne rapporten"
 
 #: src/gui/gaudit-task-page.c:1276
-msgid ""
-"This is the report at the level chosen in the header bar, the same as Home "
-"shows."
-msgstr ""
-"Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Home "
-"viser."
+msgid "This is the report at the level chosen in the header bar, the same as Home shows."
+msgstr "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem viser."
 
 #: src/gui/gaudit-task-page.c:1278
-msgid ""
-"This is the report at the level chosen in the header bar, the same as Home "
-"shows, made with the parameters above it. Each change to them is kept at "
-"once. Update makes the report again with them, and Undo restores what it was "
-"made with."
-msgstr ""
-"Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Home "
-"viser, laget med parametrene over den. Hver endring av dem lagres med én "
-"gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter "
-"det den ble laget med."
+msgid "This is the report at the level chosen in the header bar, the same as Home shows, made with the parameters above it. Each change to them is kept at once. Update makes the report again with them, and Undo restores what it was made with."
+msgstr "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem viser, laget med parametrene over den. Hver endring av dem lagres med én gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter det den ble laget med."
 
 #: src/gui/gaudit-task-page.c:1329
 msgid "What It Does"
@@ -754,18 +728,8 @@ msgstr "Hvorfor det betyr noe"
 
 #
 #: src/gui/gaudit-task-page.c:1359
-msgid ""
-"Home shows the state of this computer at a glance. At the top, which "
-"computer this is and how the program checks it. Below, one group for each "
-"check, with a short summary of what it found: a check mark when all is well, "
-"a warning where something needs your attention. The shield at the top sums "
-"them all up."
-msgstr ""
-"Home viser tilstanden til denne datamaskinen med ett blikk. Øverst står "
-"hvilken datamaskin dette er, og hvordan programmet sjekker den. Under kommer "
-"én gruppe for hver sjekk, med et kort sammendrag av det den fant: en hake "
-"når alt er i orden, en advarsel der noe trenger oppmerksomheten din. "
-"Skjoldet øverst samler alt."
+msgid "Home shows the state of this computer at a glance. At the top, which computer this is and how the program checks it. Below, one group for each check, with a short summary of what it found: a check mark when all is well, a warning where something needs your attention. The shield at the top sums them all up."
+msgstr "Hjem viser tilstanden til denne datamaskinen med ett blikk. Øverst står hvilken datamaskin dette er, og hvordan programmet sjekker den. Under kommer én gruppe for hver sjekk, med et kort sammendrag av det den fant: en hake når alt er i orden, en advarsel der noe trenger oppmerksomheten din. Skjoldet øverst samler alt."
 
 #: src/gui/gaudit-task-page.c:1364
 msgid ""
@@ -783,25 +747,8 @@ msgstr ""
 
 #
 #: src/gui/gaudit-task-page.c:1369
-msgid ""
-"Report Level, in the header bar, decides how thorough the reports are, here "
-"and on each check's own page: Quick is fast and runs every time the program "
-"opens; higher levels look further and take longer. Picking a level again "
-"shows what was found at it before, until Reload checks again.\n"
-"\n"
-"The arrow in a group's title leads to that check's report. Checks that need "
-"administrator rights wait until you switch to administrator with the switch "
-"in the header bar; Home never asks for the password when it opens."
-msgstr ""
-"Rapportnivå, i tittellinjen, bestemmer hvor grundige rapportene er, her og "
-"på hver sjekks egen side: Rask går fort og kjører hver gang programmet "
-"åpnes; høyere nivåer ser lenger og tar lengre tid. Et nivå som velges igjen, "
-"viser det som ble funnet på det tidligere, til Last inn på nytt ser etter "
-"igjen.\n"
-"\n"
-"Pilen i tittelen til en gruppe fører til rapporten for den sjekken. Sjekker "
-"som trenger administratorrettigheter, venter til du bytter til administrator "
-"med bryteren i tittellinjen; Home ber aldri om passord når den åpnes."
+msgid "Report Level, in the header bar, decides how thorough the reports are, here and on each check's own page: Quick is fast and runs every time the program opens; higher levels look further and take longer. Picking a level again shows what was found at it before, until Reload checks again.\n\nThe arrow in a group's title leads to that check's report. Checks that need administrator rights wait until you switch to administrator with the switch in the header bar; Home never asks for the password when it opens."
+msgstr "Rapportnivå, i tittellinjen, bestemmer hvor grundige rapportene er, her og på hver sjekks egen side: Rask går fort og kjører hver gang programmet åpnes; høyere nivåer ser lenger og tar lengre tid. Velger du et nivå på nytt, vises det som ble funnet på det nivået sist, til Last inn på nytt sjekker igjen.\n\nPilen i tittelen til en gruppe fører til rapporten for den sjekken. Sjekker som trenger administratorrettigheter, venter til du bytter til administrator med bryteren i tittellinjen; Hjem ber aldri om passord når den åpnes."
 
 #: src/gui/gaudit-task-page.c:1411
 msgid "What to check"
@@ -813,7 +760,7 @@ msgstr "Start"
 
 #: src/gui/gaudit-task-page.c:1437
 msgid "Applies to the full report only, not to Home"
-msgstr "Gjelder bare den fulle rapporten, ikke Home"
+msgstr "Gjelder bare den fulle rapporten, ikke Hjem"
 
 #: src/gui/gaudit-task-page.c:1469
 msgid "The text shown has changed, so it was not copied"
@@ -1447,20 +1394,8 @@ msgstr ""
 "betyr at ingen tegn ble funnet, ikke at datamaskinen er ren."
 
 #: src/plugins/antivirus/plugin.c:26
-msgid ""
-"The report says whether ClamAV is installed, how old its signatures are, "
-"what keeps them up to date, which scans are set up, and whether a program to "
-"scan with is there. No antivirus program, no signatures, signatures older "
-"than a week, or nothing to keep them up to date are warnings, and so are "
-"files found in the last scan the program set up; no scheduled scan and no "
-"program to scan with are recommendations."
-msgstr ""
-"Rapporten sier om ClamAV er installert, hvor gamle signaturene er, hva som "
-"holder dem oppdatert, hvilke skanninger som er satt opp, og om et program å "
-"skanne med er der. Ingen antivirusprogram, ingen signaturer, signaturer "
-"eldre enn en uke eller ingenting som holder dem oppdatert, er advarsler, og "
-"det er også filer funnet ved siste skanning programmet satte opp; ingen "
-"planlagt skanning og ingen program å skanne med er anbefalinger."
+msgid "The report says whether ClamAV is installed, how old its signatures are, what keeps them up to date, which scans are set up, and whether a program to scan with is there. No antivirus program, no signatures, signatures older than a week, or nothing to keep them up to date are warnings, and so are files found in the last scan the program set up; no scheduled scan and no program to scan with are recommendations."
+msgstr "Rapporten sier om ClamAV er installert, hvor gamle signaturene er, hva som holder dem oppdatert, hvilke skanninger som er satt opp, og om et program å skanne med er der. Ingen antivirusprogram, ingen signaturer, signaturer eldre enn en uke eller ingenting som holder dem oppdatert, er advarsler, og det er også filer funnet ved siste skanning programmet satte opp; ingen planlagt skanning og intet program å skanne med er anbefalinger."
 
 #: src/plugins/antivirus/plugin.c:37
 msgid "See how the antivirus program is set up"
@@ -1505,19 +1440,8 @@ msgstr ""
 "det som går tapt, borte."
 
 #: src/plugins/backup/plugin.c:23
-msgid ""
-"The report lists each backup set up now, where it goes and when it was last "
-"made, then the programs for backups. No backup, none up to date, a backup on "
-"the same disk as your files, and a scheduled one that failed or is overdue "
-"are warnings; a backup run by hand is a fact while another is up to date; no "
-"program for backups is a recommendation."
-msgstr ""
-"Rapporten viser hver sikkerhetskopi som er satt opp nå, hvor den går og når "
-"den sist ble laget, og så programmene for sikkerhetskopier. Ingen "
-"sikkerhetskopi, ingen oppdatert, en sikkerhetskopi på samme disk som filene "
-"dine, og en planlagt som mislyktes eller er forsinket, er advarsler; en "
-"sikkerhetskopi som kjøres for hånd, er et faktum så lenge en annen er "
-"oppdatert; ingen program for sikkerhetskopier er en anbefaling."
+msgid "The report lists each backup set up now, where it goes and when it was last made, then the programs for backups. No backup, none up to date, a backup on the same disk as your files, and a scheduled one that failed or is overdue are warnings; a backup run by hand is a fact while another is up to date; no program for backups is a recommendation."
+msgstr "Rapporten viser hver sikkerhetskopi som er satt opp nå, hvor den går og når den sist ble laget, og så programmene for sikkerhetskopier. Ingen sikkerhetskopi, ingen oppdatert, en sikkerhetskopi på samme disk som filene dine, og en planlagt som mislyktes eller er forsinket, er advarsler; en sikkerhetskopi som kjøres for hånd, er et faktum så lenge en annen er oppdatert; intet program for sikkerhetskopier er en anbefaling."
 
 #: src/plugins/backup/plugin.c:33
 msgid "See how your files are backed up"
@@ -1663,36 +1587,8 @@ msgstr ""
 "maskin du ikke bruker lenger, kan fortsatt åpne en server i dag."
 
 #: src/plugins/private-files/plugin.c:30
-msgid ""
-"Folders to Search: your home folder is always searched. Add folders "
-"elsewhere on this computer or on a network, such as a disk with old backups; "
-"the file manager's places outside your home folder are listed too, and each "
-"can be removed from the list. Everything under each folder is searched, "
-"within its own disk.\n"
-"\n"
-"Read Files Up To: files up to this size have their start read, to recognise "
-"a key in a file of any name. Larger files are recognised by name only. A "
-"lower limit is faster on large disks; even the lowest covers every real key "
-"file.\n"
-"\n"
-"Search Caches Too: caches are left out unless this is on. Programs rebuild "
-"them and they seldom hold secrets, but searching them can take long on large "
-"disks."
-msgstr ""
-"Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre "
-"steder på denne datamaskinen eller på et nettverk, for eksempel en disk med "
-"gamle sikkerhetskopier; stedene i filbehandleren utenfor hjemmemappen står "
-"også i lista, og hver av dem kan fjernes. Alt under hver mappe sjekkes, "
-"innenfor dens egen disk.\n"
-"\n"
-"Les filer opp til: filer opp til denne størrelsen får starten lest, så en "
-"nøkkel kjennes igjen uansett hva fila heter. Større filer kjennes bare igjen "
-"på navnet. Mindre går raskere på store disker; selv det minste valget rommer "
-"alle ekte nøkkelfiler.\n"
-"\n"
-"Søk også i cacher: cacher utelates med mindre dette er slått på. Programmene "
-"bygger dem opp på nytt, og de har sjelden hemmeligheter, men de kan ta lang "
-"tid på store disker."
+msgid "Folders to Search: your home folder is always searched. Add folders elsewhere on this computer or on a network, such as a disk with old backups; the file manager's places outside your home folder are listed too, and each can be removed from the list. Everything under each folder is searched, within its own disk.\n\nRead Files Up To: files up to this size have their start read, to recognise a key in a file of any name. Larger files are recognised by name only. A lower limit is faster on large disks; even the lowest covers every real key file.\n\nSearch Caches Too: caches are left out unless this is on. Programs rebuild them and they seldom hold secrets, but searching them can take long on large disks."
+msgstr "Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre steder på denne datamaskinen eller på et nettverk, for eksempel en disk med gamle sikkerhetskopier; stedene i filbehandleren utenfor hjemmemappen står også i lista, og hver av dem kan fjernes. Alt under hver mappe sjekkes, innenfor mappas egen disk.\n\nLes filer opp til: filer opp til denne størrelsen får starten lest, så en nøkkel kjennes igjen uansett hva fila heter. Større filer kjennes bare igjen på navnet. Mindre går raskere på store disker; selv det minste valget rommer alle ekte nøkkelfiler.\n\nSøk også i hurtiglagre: hurtiglagre utelates med mindre dette er slått på. Programmene bygger dem opp på nytt, og de har sjelden hemmeligheter, men de kan ta lang tid på store disker."
 
 #: src/plugins/private-files/plugin.c:41
 msgid ""
@@ -2409,12 +2305,8 @@ msgstr "Det finnes ingen signert liste"
 
 #
 #: src/gui/gaudit-self.c:130
-msgid ""
-"The program's files cannot be checked. A copy not built by the program's own "
-"release, such as a distribution's package, has no such list."
-msgstr ""
-"Programmets filer kan ikke sjekkes. En kopi bygd av andre enn programmets "
-"egen utgivelse, for eksempel en distribusjons pakke, har ingen slik liste."
+msgid "The program's files cannot be checked. A copy not built by the program's own release, such as a distribution's package, has no such list."
+msgstr "Programmets filer kan ikke sjekkes. En kopi som ikke er bygd av programmets egen utgivelse, for eksempel en distribusjons pakke, har ingen slik liste."
 
 #: src/gui/gaudit-self.c:135
 msgid "This build has no key to check with"
@@ -2459,12 +2351,8 @@ msgid "Started with a setting that loads other code"
 msgstr "Startet med en innstilling som laster inn annen kode"
 
 #: src/gui/gaudit-self.c:156
-msgid ""
-"Runs code from outside the system's folders, or from a file that someone "
-"other than the administrator can change"
-msgstr ""
-"Kjører kode fra utenfor systemets mapper, eller fra en fil som noen andre "
-"enn administratoren kan endre"
+msgid "Runs code from outside the system's folders, or from a file that someone other than the administrator can change"
+msgstr "Kjører kode fra steder utenfor systemets mapper, eller fra en fil som noen andre enn administratoren kan endre"
 
 #: src/gui/gaudit-self.c:158
 msgid "Had ended before it could be checked"

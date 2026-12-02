@@ -193,12 +193,8 @@ msgstr ""
 "kan bruke, blir liggende der det er til du flytter det."
 
 #: src/plugins/cloud/gaudit-cloud.c:519
-msgid ""
-"--exclude leaves the encrypted folder out of the shareable disk, so what is "
-"there is not shown twice, once as unreadable names."
-msgstr ""
-"--exclude holder den krypterte mappa utenfor den delbare disken, så det som "
-"ligger der, ikke vises to ganger, den ene gangen som uleselige navn."
+msgid "--exclude leaves the encrypted folder out of the shareable disk, so what is there is not shown twice, once as unreadable names."
+msgstr "--exclude holder den krypterte mappa utenfor den delbare disken, så det som ligger der, ikke vises to ganger, én av gangene som uleselige navn."
 
 #: src/plugins/cloud/gaudit-cloud.c:572
 #, c-format
@@ -667,20 +663,8 @@ msgstr ""
 "monteres ved hver innlogging. De står i rapporten."
 
 #: src/plugins/cloud/gaudit-cloud.c:1120
-msgid ""
-"rclone is one way among several. A service's own program, a program made by "
-"others, or what the desktop has built in can keep a folder in step too, and "
-"the report finds those as well. This page sets up rclone because its source "
-"code is open, the system keeps it up to date, it logs in on this computer "
-"only, and it can encrypt the files before they leave; whether that suits you "
-"is your choice."
-msgstr ""
-"rclone er én av flere måter. En tjenestes eget program, et program laget av "
-"andre, eller det skrivebordet har innebygd, kan også holde en mappe i takt, "
-"og rapporten finner også dem. Denne siden setter opp rclone fordi kildekoden "
-"er åpen, systemet holder den oppdatert, den logger inn bare på denne "
-"datamaskinen, og den kan kryptere filene før de forlater den; om det passer "
-"for deg, velger du selv."
+msgid "rclone is one way among several. A service's own program, a program made by others, or what the desktop has built in can keep a folder in step too, and the report finds those as well. This page sets up rclone because its source code is open, the system keeps it up to date, it logs in on this computer only, and it can encrypt the files before they leave; whether that suits you is your choice."
+msgstr "rclone er én av flere måter. En tjenestes eget program, et program laget av andre, eller det som er innebygd i skrivebordet, kan også holde en mappe i takt, og rapporten finner også dem. Denne siden setter opp rclone fordi kildekoden er åpen, systemet holder den oppdatert, den logger inn bare på denne datamaskinen, og den kan kryptere filene før de forlater den; om det passer for deg, velger du selv."
 
 #
 #: src/plugins/cloud/gaudit-cloud.c:1125

@@ -315,8 +315,8 @@ msgstr ""
 #: src/plugins/private-files/rules/report.scm:276
 msgid "{n} cache folder was not checked."
 msgid_plural "{n} cache folders were not checked."
-msgstr[0] "{n} cache-mappe ble ikke sjekket."
-msgstr[1] "{n} cache-mapper ble ikke sjekket."
+msgstr[0] "{n} hurtiglagermappe ble ikke sjekket."
+msgstr[1] "{n} hurtiglagermapper ble ikke sjekket."
 
 #: src/plugins/private-files/rules/report.scm:286
 msgid ""

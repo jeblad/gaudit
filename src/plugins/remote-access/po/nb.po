@@ -82,14 +82,8 @@ msgstr ""
 "administratorpassordet."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:56
-msgid ""
-"The program runs systemctl --user for this service only, as you, with no "
-"password, and stops it if it was started some other way. Run by hand, its "
-"program can still be started."
-msgstr ""
-"Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten "
-"passord, og stopper den hvis den ble startet på en annen måte. Programmet "
-"dens kan fortsatt startes for hånd."
+msgid "The program runs systemctl --user for this service only, as you, with no password, and stops it if it was started some other way. Run by hand, its program can still be started."
+msgstr "Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten passord, og stopper den hvis den ble startet på en annen måte. Programmet kan fortsatt startes for hånd."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:64
 msgid "Lock Remote Login"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1184,7 +1184,7 @@ msgstr ""
 msgid "Checking the snaps…"
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:44
+#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:46
 msgid "File Sharing"
 msgstr ""
 
@@ -1196,12 +1196,12 @@ msgstr ""
 
 #: src/plugins/file-sharing/plugin.c:15
 msgid ""
-"File Sharing is about standing sharing straight with others on the internet, "
-"peer to peer, with no service in between. It covers programs such as "
-"qBittorrent, Transmission, Deluge and Nicotine+, which share for as long as "
-"they run and often start at login. Tools for a single transfer, such as Warp "
-"or LocalSend, are listed apart: they share nothing once the transfer is "
-"done.\n"
+"File Sharing is about sharing that runs all the time, straight between your "
+"computer and others on the internet, with no service in between. It covers "
+"programs such as qBittorrent, Transmission, Deluge and Nicotine+, which "
+"share for as long as they run and often start at login. Tools for a single "
+"transfer, such as Warp or LocalSend, are listed apart: they share nothing "
+"once the transfer is done.\n"
 "\n"
 "For each program it says whether it runs and starts at login, whether it "
 "opens a port in the router by itself, who can control it from the network, "
@@ -1211,15 +1211,15 @@ msgid ""
 "where."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:25
+#: src/plugins/file-sharing/plugin.c:26
 msgid ""
-"A program that shares with strangers is reachable by them, and one that can "
-"be controlled from the network without a password can be made to do anything "
-"it can. Knowing which run, and how they are set up, is the first step to "
+"A program that shares with strangers is reachable by them. One that can be "
+"controlled from the network without a password can be made to do anything it "
+"can. Knowing which run, and how they are set up, is the first step to "
 "deciding whether that is what you want."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:29
+#: src/plugins/file-sharing/plugin.c:31
 msgid ""
 "The report lists the programs found and how each is set up. These are "
 "warnings: control from the network without a password, or with one everyone "
@@ -1229,11 +1229,11 @@ msgid ""
 "shared is also searched for files that look like secrets."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:42
+#: src/plugins/file-sharing/plugin.c:44
 msgid "See which programs share files, and how"
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:48 src/plugins/file-sharing/plugin.c:49
+#: src/plugins/file-sharing/plugin.c:50 src/plugins/file-sharing/plugin.c:51
 msgid "Looking for file sharing programs…"
 msgstr ""
 
@@ -1256,7 +1256,7 @@ msgstr ""
 
 #: src/plugins/antivirus/plugin.c:22
 msgid ""
-"Signatures that are not kept up to date leave new threats unknown, and an "
+"Signatures that are not kept up to date leave new threats unknown. An "
 "antivirus program that never scans finds nothing. A green result means no "
 "signs were found, not that the computer is clean."
 msgstr ""
@@ -1388,8 +1388,8 @@ msgid ""
 "add: private keys, password databases and stored logins, wherever they are. "
 "An example is a key copied to the desktop. For each one it looks at who "
 "besides you can read it, taking every folder on the way into account. A "
-"secret only you can read is normal, such as your SSH keys; one others can "
-"read is a warning.\n"
+"secret only you can read is normal: your SSH keys are an example. One others "
+"can read is a warning.\n"
 "\n"
 "It reads only the start of small files to recognise them, never shows their "
 "content, and keeps nothing: the list lives on screen only. It needs no "
@@ -1399,8 +1399,8 @@ msgstr ""
 
 #: src/plugins/private-files/plugin.c:25
 msgid ""
-"A key or password file others can read can be copied without you noticing, "
-"and gives access to what it protects: servers you log in to, your accounts, "
+"A key or password file others can read can be copied without you noticing. "
+"It gives access to what it protects: servers you log in to, your accounts, "
 "your passwords. Old copies count too: a key from a machine you no longer use "
 "may still open a server today."
 msgstr ""
@@ -1505,22 +1505,22 @@ msgid ""
 "it leads to a page that can tidy it.\n"
 "\n"
 "It also looks in them for files that look like secrets, such as keys and "
-"stored logins, put there by mistake: in a folder shared on the local "
-"network, a warning; in a folder for sharing that nothing shares now, a "
-"recommendation. From the Thorough level, every other folder a service shares "
-"is searched too. A folder on another disk, a network folder or a link is not "
-"searched."
-msgstr ""
-
-#: src/plugins/shared-folder/plugin.c:60
-msgid "Shared folders"
+"stored logins, put there by mistake. In a folder shared on the local "
+"network, such a file is a warning. In a folder for sharing that nothing "
+"shares now, it is a recommendation. From the Thorough level, every other "
+"folder a service shares is searched too. A folder on another disk, a network "
+"folder or a link is not searched."
 msgstr ""
 
 #: src/plugins/shared-folder/plugin.c:61
+msgid "Shared folders"
+msgstr ""
+
+#: src/plugins/shared-folder/plugin.c:62
 msgid "See what shares folders, and the folder for sharing"
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:65 src/plugins/shared-folder/plugin.c:66
+#: src/plugins/shared-folder/plugin.c:66 src/plugins/shared-folder/plugin.c:67
 msgid "Checking your folders…"
 msgstr ""
 
@@ -1535,20 +1535,20 @@ msgstr ""
 #: src/plugins/remote-access/plugin.c:17
 msgid ""
 "Remote Access is about reaching this computer from another one: seeing or "
-"controlling its desktop, or logging in to it over the network. Who can reach "
-"such a service at all is the firewall's business; how whoever reaches it "
-"proves who they are is this plugin's.\n"
+"controlling its desktop, or logging in to it over the network. The firewall "
+"decides who can reach such a service at all. This plugin decides how whoever "
+"reaches it proves who they are.\n"
 "\n"
-"It looks at GNOME's Remote Desktop, which shares the session you are already "
-"logged in to, and Remote Login, which makes a new session for whoever logs "
-"in from the network. It needs no password.\n"
+"It looks at two things in GNOME. Remote Desktop shares the session you are "
+"already logged in to. Remote Login makes a new session for whoever logs in "
+"from the network. It needs no password.\n"
 "\n"
 "Each of them can be locked until you need it, so nothing can start it, not "
 "Settings nor another program. Locking changes nothing else, and unlocking "
 "starts nothing by itself."
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:27
+#: src/plugins/remote-access/plugin.c:26
 msgid ""
 "Whoever is let in this way sees or does what you can: as you, with "
 "everything you are logged in to. Or they get an account's desktop of their "
@@ -1556,27 +1556,27 @@ msgid ""
 "Such services are often switched on once, for a reason, and then forgotten."
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:31
+#: src/plugins/remote-access/plugin.c:30
 msgid "There is nothing to set."
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:32
+#: src/plugins/remote-access/plugin.c:31
 msgid ""
 "The report shows, for each way in, whether it is switched on, can be "
-"started, or is locked. One switched on is a warning; one that can be started "
-"but is not locked, a recommendation to lock it until you need it. Each leads "
-"to a page that locks or unlocks it."
+"started, or is locked. One that is switched on is a warning. One that can be "
+"started but is not locked is a recommendation to lock it until you need it. "
+"Each leads to a page that locks or unlocks it."
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:42
+#: src/plugins/remote-access/plugin.c:41
 msgid "Remote access"
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:43
+#: src/plugins/remote-access/plugin.c:42
 msgid "See what lets another computer in"
 msgstr ""
 
-#: src/plugins/remote-access/plugin.c:47 src/plugins/remote-access/plugin.c:48
+#: src/plugins/remote-access/plugin.c:46 src/plugins/remote-access/plugin.c:47
 msgid "Looking for remote access…"
 msgstr ""
 
@@ -1623,14 +1623,14 @@ msgstr ""
 #: src/plugins/cloud/plugin.c:35
 msgid ""
 "The report lists the cloud services found, with their folders and what is "
-"known about each. A service where the provider can read your files is a "
-"warning, and so is a login that goes through someone else's web service, or "
-"a login whose origin is not documented. A program the system does not keep "
-"up to date is a recommendation.\n"
+"known about each. These are warnings: a service where the provider can read "
+"your files, a login that goes through someone else's web service, and a "
+"login whose origin is not documented. A program the system does not keep up "
+"to date is a recommendation.\n"
 "\n"
 "From the Thorough level, the report also looks in the cloud folders kept on "
 "this computer for files that look like secrets, such as keys and stored "
-"logins: one where the provider can read it is a warning, and so is one where "
+"logins. One where the provider can read it is a warning, and so is one where "
 "that is unclear. A file that is encrypted with its own password, such as a "
 "KeePass database, is a recommendation to move it to the private disk."
 msgstr ""
@@ -2062,7 +2062,7 @@ msgstr ""
 
 #: src/gui/gaudit-self.c:250
 msgid ""
-"Something that differs is not proof that someone has changed the program: a "
+"Something that differs is not proof that someone has changed the program. A "
 "file changed by hand, or a version installed outside the package system, "
 "gives the same result. But while it is so, its results cannot be relied on. "
 "To be sure, check the computer from a USB stick you start it from, and "

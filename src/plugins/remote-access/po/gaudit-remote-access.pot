@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,7 +28,7 @@ msgstr ""
 msgid ""
 "Remote Desktop shares the session you are already logged in to. Another "
 "computer sees what is on your screen. Where it is allowed, it also controls "
-"it, as you, with everything you are logged in to."
+"it as you, with everything you are logged in to."
 msgstr ""
 
 #: src/plugins/remote-access/gaudit-remote-access.c:41
@@ -66,9 +66,9 @@ msgstr ""
 
 #: src/plugins/remote-access/gaudit-remote-access.c:56
 msgid ""
-"The program runs systemctl --user for this service only, as you, with no "
-"password, and stops it if it was started some other way. Run by hand, its "
-"program can still be started."
+"The program runs systemctl --user for this service only, as you and with no "
+"password. It also stops the service if it was started some other way. Run by "
+"hand, its program can still be started."
 msgstr ""
 
 #: src/plugins/remote-access/gaudit-remote-access.c:64

@@ -12,19 +12,21 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
     .id = "core.file-sharing",
     .title = N_("File Sharing"),
     .summary = N_("Finds programs that share files with strangers on the internet, and who can control them."),
-    .details = N_("File Sharing is about standing sharing straight with others on the internet, "
-                  "peer to peer, with no service in between. It covers programs such as "
-                  "qBittorrent, Transmission, Deluge and Nicotine+, which share for as long as "
-                  "they run and often start at login. Tools for a single transfer, such as Warp "
-                  "or LocalSend, are listed apart: they share nothing once the transfer is "
-                  "done.\n\nFor each program it says whether it runs and starts at login, whether "
-                  "it opens a port in the router by itself, who can control it from the network, "
-                  "and what it shares. It also finds tunnels that make something on this computer "
-                  "reachable from the internet. It reads their settings and what runs, and "
-                  "changes nothing. It never looks at what is downloaded or shared, only where."),
-    .why = N_("A program that shares with strangers is reachable by them, and one that can be controlled "
-              "from the network without a password can be made to do anything it can. Knowing which run, "
-              "and how they are set up, is the first step to deciding whether that is what you want."),
+    .details = N_("File Sharing is about sharing that runs all the time, straight between your "
+                  "computer and others on the internet, with no service in between. It covers "
+                  "programs such as qBittorrent, Transmission, Deluge and Nicotine+, which share "
+                  "for as long as they run and often start at login. Tools for a single transfer, "
+                  "such as Warp or LocalSend, are listed apart: they share nothing once the "
+                  "transfer is done.\n\nFor each program it says whether it runs and starts at "
+                  "login, whether it opens a port in the router by itself, who can control it "
+                  "from the network, and what it shares. It also finds tunnels that make "
+                  "something on this computer reachable from the internet. It reads their "
+                  "settings and what runs, and changes nothing. It never looks at what is "
+                  "downloaded or shared, only where."),
+    .why = N_("A program that shares with strangers is reachable by them. One that can be "
+              "controlled from the network without a password can be made to do anything it can. "
+              "Knowing which run, and how they are set up, is the first step to deciding whether "
+              "that is what you want."),
     .about_parameters = NULL,
     .about_report = N_("The report lists the programs found and how each is set up. These are "
                        "warnings: control from the network without a password, or with one "

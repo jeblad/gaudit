@@ -608,7 +608,7 @@
                         (list 'fix 'samba-smb1 (list 'item (car samba-entry)))))
              '())
          (if (and samba-entry (= (field (cdr samba-entry) 'includes) 1))
-             (list (list 'note (msg (G_ "Samba's settings include other files, which the program does not read, so what they set is not shown."))))
+             (list (list 'note (msg (G_ "Samba's settings include other files. The program does not read them, so what they set is not shown."))))
              '())
          (if scan
              (cons (list 'section (list 'title (msg (G_ "Secrets in Folders for Sharing")))

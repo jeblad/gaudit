@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -147,7 +147,7 @@ msgstr ""
 #: src/plugins/antivirus/gaudit-antivirus.c:136
 msgid ""
 "A schedule kept in your own crontab, as ClamTk keeps it, cannot be read from "
-"here, so one may be set up all the same."
+"here. One may be set up all the same."
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:138
@@ -419,9 +419,9 @@ msgstr ""
 #: src/plugins/antivirus/gaudit-antivirus.c:548
 msgid ""
 "Look at what the file is before you do anything: a file you know, such as "
-"one you made yourself, can be a false alarm, and the signature's name often "
-"says what ClamAV flagged it as. One you do not know, downloaded or received "
-"by email, is best not opened. The program moves and removes nothing."
+"one you made yourself, can be a false alarm. The signature's name often says "
+"what ClamAV flagged it as. One you do not know, downloaded or received by "
+"email, is best not opened. The program moves and removes nothing."
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:553

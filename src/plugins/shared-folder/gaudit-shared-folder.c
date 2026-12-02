@@ -455,8 +455,8 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
                            "anything else.")
                       : P_("The NFS server shares the folders in /etc/exports with the computers "
                            "named there. Without Kerberos it takes each computer's own word for "
-                           "who a user is, so any allowed computer can read your files as you, "
-                           "and change them where writing is allowed."))
+                           "who a user is. Any allowed computer can therefore read your files as "
+                           "you, and change them where writing is allowed."))
             : (locked ? P_("MiniDLNA is locked: it does not start, not with the computer nor by "
                            "anything else.")
                       : P_("MiniDLNA lets every device on the local network see and play what is in "
@@ -470,9 +470,9 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
     const char *note =
         !user ? P_("It is the system's service, so the switch in the header bar asks for the "
                    "administrator password.")
-              : P_("The program runs systemctl --user for this service only, as you, with no "
-                   "password, and stops it if it was started some other way. Run by hand, its "
-                   "program can still be started.");
+              : P_("The program runs systemctl --user for this service only, as you and with no "
+                   "password. It also stops the service if it was started some other way. Run by "
+                   "hand, its program can still be started.");
     /* The other servers through the one operation, the unit its argument. */
     g_autofree char *hl = other ? g_strdup_printf("run service-lock %s", as_unit)
                                 : g_strdup_printf("run %s-lock", l.id);
@@ -580,9 +580,9 @@ AdwNavigationPage *gaudit_shared_folder_fix_page(const char *fix_id, GPtrArray *
         how = P_("No folder for sharing is set up in your user folder settings, so there is "
                  "nothing to tidy it into.");
     } else {
-        how = P_("Two folders for the same thing make it unclear which one is shared. The "
-                 "program can move what is in it into the folder in use, never replacing "
-                 "anything, and then remove it once it is empty. It never deletes files.");
+        how = P_("Two folders for the same thing make it unclear which one is shared. The program "
+                 "can move what is in it into the folder in use without replacing anything, and "
+                 "then remove it once it is empty. It never deletes files.");
         offer = TRUE;
     }
     g_autofree char *note = sharers->len > 0

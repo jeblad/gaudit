@@ -247,11 +247,11 @@ AdwNavigationPage *gaudit_self_page_new(const GauditRunResult *r, const char *wh
     adw_preferences_group_set_title(meaning, _("What It Means"));
     const char *text =
         verdict == GAUDIT_VERDICT_WARNING
-        ? _("Something that differs is not proof that someone has changed the program: a file "
-            "changed by hand, or a version installed outside the package system, gives the "
-            "same result. But while it is so, its results cannot be relied on. To be sure, "
-            "check the computer from a USB stick you start it from, and install the program "
-            "again from its package.")
+        ? _("Something that differs is not proof that someone has changed the program. A file "
+            "changed by hand, or a version installed outside the package system, gives the same "
+            "result. But while it is so, its results cannot be relied on. To be sure, check the "
+            "computer from a USB stick you start it from, and install the program again from its "
+            "package.")
         : verdict == GAUDIT_VERDICT_OK
         ? _("No signs of change were found. That is not a promise that the computer is clean: "
             "someone who has taken over the administrator account can hide more than the "

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-updates\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-15 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -114,8 +114,8 @@ msgstr ""
 "pakkene, og ikke alt kan vites på forhånd."
 
 #: src/plugins/updates/gaudit-updates.c:196
-msgid "The PPA was set up, but could not be read for this release. It most likely has no packages for it yet. It now gives the same error every time updates are looked for, so switch it off again: in Software & Updates, under Other Software, take the tick off its line for this release."
-msgstr "PPA-en ble satt opp, men kunne ikke leses for denne utgaven. Den har trolig ingen pakker for den ennå. Nå gir den samme feil hver gang det ses etter oppdateringer, så slå den av igjen: i Programvare og oppdateringer, under Annen programvare, fjern haken ved linjen for denne utgaven."
+msgid "The PPA was set up, but could not be read for this release. It most likely has no packages for it yet. It now gives the same error every time updates are looked for, so switch it off again. In Software & Updates, under Other Software, take the tick off its line for this release."
+msgstr "PPA-en ble satt opp, men kunne ikke leses for denne utgaven. Den har trolig ingen pakker for den ennå. Nå gir den samme feil hver gang det ses etter oppdateringer, så slå den av igjen. I Programvare og oppdateringer, under Annen programvare, fjerner du haken ved linjen for denne utgaven."
 
 #: src/plugins/updates/gaudit-updates.c:227
 msgid "Switch On"
@@ -487,8 +487,14 @@ msgstr ""
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:716
 #, c-format
-msgid "On its page on Flathub, the mark “Verified” (a blue badge) means it is published by %s, or by an authorized party. Where the page says “Unverified” or has no mark, someone else publishes it."
-msgstr "På siden hos Flathub betyr merket «Verified» (et blått merke) at den publiseres av %s, eller av en part som har fått lov. Der siden sier «Unverified» eller ikke har noe merke, er det noen andre som publiserer den."
+msgid ""
+"On its page on Flathub, the mark “Verified” (a blue badge) means it is "
+"published by %s, or by an authorized party. Where the page says “Unverified” "
+"or has no mark, someone else publishes it."
+msgstr ""
+"På siden hos Flathub betyr merket «Verified» (et blått merke) at den "
+"publiseres av %s, eller av en part som har fått lov. Der siden sier "
+"«Unverified» eller ikke har noe merke, er det noen andre som publiserer den."
 
 #. Translators: %s is a snap's name.
 #: src/plugins/updates/gaudit-updates.c:724
@@ -854,8 +860,15 @@ msgstr ""
 "hentet, så ingenting fra den får oppdateringer."
 
 #: src/plugins/updates/gaudit-updates.c:1128
-msgid "Look for updates: that fetches the lists from every source. If it still cannot be read, the command shows why. Often it is a signing key that is missing or has expired, or a source that no longer exists."
-msgstr "Se etter oppdateringer: det henter listene fra alle kildene. Kan den fortsatt ikke leses, viser kommandoen hvorfor. Ofte er det en signeringsnøkkel som mangler eller er utgått, eller en kilde som ikke finnes lenger."
+msgid ""
+"Look for updates: that fetches the lists from every source. If it still "
+"cannot be read, the command shows why. Often it is a signing key that is "
+"missing or has expired, or a source that no longer exists."
+msgstr ""
+"Se etter oppdateringer: det henter listene fra alle kildene. Kan den "
+"fortsatt ikke leses, viser kommandoen hvorfor. Ofte er det en "
+"signeringsnøkkel som mangler eller er utgått, eller en kilde som ikke finnes "
+"lenger."
 
 #: src/plugins/updates/gaudit-updates.c:1132
 msgid ""
@@ -1553,8 +1566,14 @@ msgid "Programs You Update Yourself"
 msgstr "Programmer du oppdaterer selv"
 
 #: src/plugins/updates/rules/report.scm:618
-msgid "Their makers offer them only as a download or as a copy of a software source that never changes. The system therefore never updates them: new versions come from the maker."
-msgstr "De som lager dem, tilbyr dem bare til nedlasting eller som en kopi av en programvarekilde som aldri endres. Systemet oppdaterer dem derfor aldri: nye versjoner kommer fra den som lager dem."
+msgid ""
+"Their makers offer them only as a download or as a copy of a software source "
+"that never changes. The system therefore never updates them: new versions "
+"come from the maker."
+msgstr ""
+"De som lager dem, tilbyr dem bare til nedlasting eller som en kopi av en "
+"programvarekilde som aldri endres. Systemet oppdaterer dem derfor aldri: nye "
+"versjoner kommer fra den som lager dem."
 
 #: src/plugins/updates/rules/report.scm:620
 msgid "Package Files"

@@ -133,8 +133,8 @@ static AdwNavigationPage *scan_page(const gaudit_av_clamav *c)
                     : P_("A program to scan with, such as ClamTk or ClamUI, sets up scheduled scans without "
                          "commands."),
         NULL,
-        c->crontab == 2 ? P_("A schedule kept in your own crontab, as ClamTk keeps it, cannot be read from here, "
-                             "so one may be set up all the same.")
+        c->crontab == 2 ? P_("A schedule kept in your own crontab, as ClamTk keeps it, cannot be "
+                             "read from here. One may be set up all the same.")
                         : P_("This is a recommendation: scanning when you ask is a choice too."),
         NULL, NULL, NULL, NULL);
 }
@@ -546,7 +546,7 @@ static AdwNavigationPage *file_page(const gaudit_av_found *f)
     return gaudit_fix_page_new(
         P_("A File Found in the Last Scan"), problem,
         P_("Look at what the file is before you do anything: a file you know, such as one you "
-           "made yourself, can be a false alarm, and the signature's name often says what ClamAV "
+           "made yourself, can be a false alarm. The signature's name often says what ClamAV "
            "flagged it as. One you do not know, downloaded or received by email, is best not "
            "opened. The program moves and removes nothing."),
         "grep FOUND ~/" GAUDIT_AV_SCAN_LOG,

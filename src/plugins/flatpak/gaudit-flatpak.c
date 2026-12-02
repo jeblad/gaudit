@@ -193,11 +193,11 @@ static AdwNavigationPage *left_page(const gaudit_fp_left *l)
     g_autofree char *note = g_strjoinv(" ", (char **)parts);
     return gaudit_fix_page_new(
         P_("Left Behind"), problem,
-        P_("It was most likely installed when an app was built or tried out, and then left. Flatpak's "
-           "own cleanup, flatpak uninstall --unused, does not always remove such things: a base for "
-           "building counts as an app, and what was installed on its own is kept. If you no longer "
-           "need it, this removes it. Removing it is your choice; the program never removes "
-           "anything."),
+        P_("It was most likely installed when an app was built or tried out, and then left. "
+           "Flatpak's own cleanup, flatpak uninstall --unused, does not always remove such "
+           "things. A base for building counts as an app, and what was installed on its own is "
+           "kept. If you no longer need it, this removes it. Removing it is your choice; the "
+           "program never removes anything."),
         command, note, NULL, NULL, NULL, NULL);
 }
 

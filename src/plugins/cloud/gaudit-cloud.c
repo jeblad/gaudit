@@ -499,9 +499,9 @@ static void step_mount(Setup *s)
             shared);
         say(s, one);
     } else {
-        say(s, P_("Only the private disk is mounted. Files at the service from before, outside "
-                  "the encrypted folder, are not shown here, and the provider can read them. "
-                  "The report can look for them, when you ask."));
+        say(s, P_("Only the private disk is mounted. Files that were at the service before and "
+                  "lie outside the encrypted folder are not shown here, and the provider can read "
+                  "them. The report can look for them, when you ask."));
     }
     if (s->model & MODEL_PRIVATE)
         say(s, P_("The service's own sharing (a link or a shared folder on its website) still "
@@ -1023,9 +1023,9 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
         P_("Set Up a Cloud Service With rclone"),
-        P_("rclone is a program that keeps a folder in step with a cloud service. Its source "
-           "code is open, the system keeps it up to date, it logs in on this computer only, and "
-           "it can encrypt your files before they leave."),
+        P_("rclone is a program that keeps a folder in step with a cloud service. Its source code "
+           "is open and the system keeps it up to date. It logs in on this computer only, and it "
+           "can encrypt your files before they leave."),
         P_("This page goes through it step by step. You run the commands yourself, in a "
            "terminal: rclone asks its own questions and writes its own settings. The program "
            "writes nothing and never sees your login."),
@@ -1117,10 +1117,10 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
     /* One way among several, said before anything is chosen (John,
      * 2026-11-20); no other client is named or recommended. */
     say(s, P_("rclone is one way among several. A service's own program, a program made by "
-              "others, or what the desktop has built in can keep a folder in step too, and the "
-              "report finds those as well. This page sets up rclone because its source code is "
-              "open and the system keeps it up to date. It logs in on this computer only, and it "
-              "can encrypt the files before they leave. Whether that suits you is your choice."));
+              "others, or what the desktop has built in can keep a folder in step too. The report "
+              "finds those as well. This page sets up rclone because its source code is open and "
+              "the system keeps it up to date. It logs in on this computer only, and it can "
+              "encrypt the files before they leave. Whether that suits you is your choice."));
     say(s, P_("Which cloud service?"));
     GtkWidget *dd = gtk_drop_down_new_from_strings(names);
     for (gsize i = 0; i < nn; i++)
@@ -1371,7 +1371,7 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
         own ? P_("%s looks like a file encrypted with its own password, such as a password "
                  "database. It is where %s gets it. It holds only as well as its password does. "
                  "Whoever has the file, the provider included, can try passwords against it as "
-                 "many times as they like, without anyone noticing.")
+                 "many times as they like. Nobody notices.")
         : unclear ? P_("%s looks like a key, a password or a stored login, and it is where %s "
                        "gets it. Whether the provider can read it depends on whether it is "
                        "encrypted before it leaves this computer, which cannot be seen from here.")

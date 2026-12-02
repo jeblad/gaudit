@@ -45,10 +45,11 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
                        "look like it, and what shares folders on this computer. A folder that "
                        "looks like it leads to a page that can tidy it.\n\nIt also looks in them "
                        "for files that look like secrets, such as keys and stored logins, put "
-                       "there by mistake: in a folder shared on the local network, a warning; in "
-                       "a folder for sharing that nothing shares now, a recommendation. From the "
-                       "Thorough level, every other folder a service shares is searched too. A "
-                       "folder on another disk, a network folder or a link is not searched."),
+                       "there by mistake. In a folder shared on the local network, such a file is "
+                       "a warning. In a folder for sharing that nothing shares now, it is a "
+                       "recommendation. From the Thorough level, every other folder a service "
+                       "shares is searched too. A folder on another disk, a network folder or a "
+                       "link is not searched."),
     .icon = "gaudit-publicshare-symbolic",
     .capabilities = NULL,
     .params = NULL,

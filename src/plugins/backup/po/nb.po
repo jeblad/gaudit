@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -98,8 +98,14 @@ msgid "A Backup That Failed"
 msgstr "En sikkerhetskopi som mislyktes"
 
 #: src/plugins/backup/gaudit-backup.c:74
-msgid "Open the program: it says why. Often the disk was not there, or was full, or the password was not given. Until a run succeeds, the newest copy grows older."
-msgstr "Åpne programmet: det sier hvorfor. Ofte var ikke disken der, eller den var full, eller passordet ble ikke gitt. Til en kjøring lykkes, blir den nyeste kopien stadig eldre."
+msgid ""
+"Open the program: it says why. Often the disk was not there, or was full, or "
+"the password was not given. Until a run succeeds, the newest copy grows "
+"older."
+msgstr ""
+"Åpne programmet: det sier hvorfor. Ofte var ikke disken der, eller den var "
+"full, eller passordet ble ikke gitt. Til en kjøring lykkes, blir den nyeste "
+"kopien stadig eldre."
 
 #: src/plugins/backup/gaudit-backup.c:79
 #, c-format
@@ -269,8 +275,19 @@ msgid "Back Up to the Same Disk?"
 msgstr "Ta sikkerhetskopi til samme disk?"
 
 #: src/plugins/backup/gaudit-backup.c:458
-msgid "The backups would be on the same disk as your files. They help when a file is deleted or overwritten by mistake, but they are lost with the disk: when it fails, when the computer is stolen or lost, and when the disk is wiped. A reinstall, a new partitioning or another disk cloned onto it wipes the disk, and that is just when a backup is needed."
-msgstr "Sikkerhetskopiene ville ligge på samme disk som filene dine. De hjelper når en fil slettes eller skrives over ved et uhell, men de går tapt sammen med disken: når den svikter, når datamaskinen blir stjålet eller mistet, og når disken blir tømt. En ny installasjon, en ny partisjonering eller en annen disk klonet over den tømmer disken, og det er nettopp da en sikkerhetskopi trengs."
+msgid ""
+"The backups would be on the same disk as your files. They help when a file "
+"is deleted or overwritten by mistake, but they are lost with the disk: when "
+"it fails, when the computer is stolen or lost, and when the disk is wiped. A "
+"reinstall, a new partitioning or another disk cloned onto it wipes the disk, "
+"and that is just when a backup is needed."
+msgstr ""
+"Sikkerhetskopiene ville ligge på samme disk som filene dine. De hjelper når "
+"en fil slettes eller skrives over ved et uhell, men de går tapt sammen med "
+"disken: når den svikter, når datamaskinen blir stjålet eller mistet, og når "
+"disken blir tømt. En ny installasjon, en ny partisjonering eller en annen "
+"disk klonet over den tømmer disken, og det er nettopp da en sikkerhetskopi "
+"trengs."
 
 #: src/plugins/backup/gaudit-backup.c:463
 #: src/plugins/backup/gaudit-backup.c:815
@@ -361,8 +378,23 @@ msgstr ""
 "selv sette opp en minimumssikkerhetskopi av hjemmemappen din med Borg."
 
 #: src/plugins/backup/gaudit-backup.c:534
-msgid "Choose where the backups go, how often, and how many to keep. The program then makes a Borg repository there, encrypted with a passphrase it makes and keeps in your keyring, and writes a timer of its own. The home folder is backed up without caches, the Trash, installed Flatpak apps, containers and virtual machines. Nothing on another disk is backed up, such as a cloud or network folder. A run waits until the computer is plugged in, and is skipped while the disk is not there."
-msgstr "Velg hvor sikkerhetskopiene skal ligge, hvor ofte, og hvor mange som skal beholdes. Programmet lager da et Borg-lager der, kryptert med en passordfrase det lager og holder i nøkkelringen din, og skriver en egen timer. Hjemmemappen sikkerhetskopieres uten hurtiglagre, papirkurven, installerte Flatpak-apper, containere og virtuelle maskiner. Ingenting på en annen disk blir sikkerhetskopiert, for eksempel en sky- eller nettverksmappe. En kjøring venter til datamaskinen er koblet til strøm, og hoppes over mens disken ikke er der."
+msgid ""
+"Choose where the backups go, how often, and how many to keep. The program "
+"then makes a Borg repository there, encrypted with a passphrase it makes and "
+"keeps in your keyring, and writes a timer of its own. The home folder is "
+"backed up without caches, the Trash, installed Flatpak apps, containers and "
+"virtual machines. Nothing on another disk is backed up, such as a cloud or "
+"network folder. A run waits until the computer is plugged in, and is skipped "
+"while the disk is not there."
+msgstr ""
+"Velg hvor sikkerhetskopiene skal ligge, hvor ofte, og hvor mange som skal "
+"beholdes. Programmet lager da et Borg-lager der, kryptert med en "
+"passordfrase det lager og holder i nøkkelringen din, og skriver en egen "
+"timer. Hjemmemappen sikkerhetskopieres uten hurtiglagre, papirkurven, "
+"installerte Flatpak-apper, containere og virtuelle maskiner. Ingenting på en "
+"annen disk blir sikkerhetskopiert, for eksempel en sky- eller "
+"nettverksmappe. En kjøring venter til datamaskinen er koblet til strøm, og "
+"hoppes over mens disken ikke er der."
 
 #: src/plugins/backup/gaudit-backup.c:541
 msgid ""
@@ -436,8 +468,17 @@ msgid "_Choose a Folder…"
 msgstr "_Velg en mappe …"
 
 #: src/plugins/backup/gaudit-backup.c:611
-msgid "This is on the same disk as your files. The backups help when a file is deleted or overwritten by mistake, but they are lost with the disk: when it fails, when the computer is stolen or lost, and when the disk is wiped. A reinstall, a new partitioning or another disk cloned onto it wipes the disk."
-msgstr "Dette er på samme disk som filene dine. Sikkerhetskopiene hjelper når en fil slettes eller skrives over ved et uhell, men de går tapt sammen med disken: når den svikter, når datamaskinen blir stjålet eller mistet, og når disken blir tømt. En ny installasjon, en ny partisjonering eller en annen disk klonet over den tømmer disken."
+msgid ""
+"This is on the same disk as your files. The backups help when a file is "
+"deleted or overwritten by mistake, but they are lost with the disk: when it "
+"fails, when the computer is stolen or lost, and when the disk is wiped. A "
+"reinstall, a new partitioning or another disk cloned onto it wipes the disk."
+msgstr ""
+"Dette er på samme disk som filene dine. Sikkerhetskopiene hjelper når en fil "
+"slettes eller skrives over ved et uhell, men de går tapt sammen med disken: "
+"når den svikter, når datamaskinen blir stjålet eller mistet, og når disken "
+"blir tømt. En ny installasjon, en ny partisjonering eller en annen disk "
+"klonet over den tømmer disken."
 
 #: src/plugins/backup/gaudit-backup.c:623
 #, c-format
@@ -534,8 +575,14 @@ msgstr ""
 "sikkerhetskopiene."
 
 #: src/plugins/backup/gaudit-backup.c:803
-msgid "This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json). Only its lists of what is left out are changed. A copy of it is kept beside it first, and you can take them out again in Pika."
-msgstr "Dette er Pika sin egen fil (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json). Bare listene over hva som utelates, endres. En kopi av den legges ved siden av først, og du kan ta dem ut igjen i Pika."
+msgid ""
+"This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-"
+"backup/backup.json). Only its lists of what is left out are changed. A copy "
+"of it is kept beside it first, and you can take them out again in Pika."
+msgstr ""
+"Dette er Pika sin egen fil (~/.var/app/org.gnome.World.PikaBackup/config/"
+"pika-backup/backup.json). Bare listene over hva som utelates, endres. En "
+"kopi av den legges ved siden av først, og du kan ta dem ut igjen i Pika."
 
 #: src/plugins/backup/gaudit-backup.c:807
 msgid "Pika must be closed:"
@@ -669,16 +716,8 @@ msgstr ""
 "sikkerhetskopieres best på datamaskinen de ligger på."
 
 #: src/plugins/backup/gaudit-backup.c:927
-msgid ""
-"This backup takes in cloud folders. Their files are kept by the cloud "
-"service already, and where a folder is fetched over the network, each backup "
-"fetches them all again: the backup gets very slow, and fails where the "
-"connection does."
-msgstr ""
-"Denne sikkerhetskopien tar med skymapper. Filene deres tar skytjenesten "
-"allerede vare på, og der en mappe hentes over nettet, henter hver "
-"sikkerhetskopi alle på nytt: sikkerhetskopien blir svært langsom, og feiler "
-"når forbindelsen gjør det."
+msgid "This backup takes in cloud folders. Their files are kept by the cloud service already. Where a folder is fetched over the network, each backup fetches them all again. The backup gets very slow, and fails where the connection does."
+msgstr "Denne sikkerhetskopien tar med skymapper. Filene deres tar skytjenesten allerede vare på. Der en mappe hentes over nettet, henter hver sikkerhetskopi alle på nytt. Sikkerhetskopien blir svært langsom, og feiler når forbindelsen gjør det."
 
 #: src/plugins/backup/gaudit-backup.c:932
 msgid ""
@@ -748,8 +787,12 @@ msgid "Set up a backup in Pika Backup, on a schedule"
 msgstr "Sett opp en sikkerhetskopi i Pika Backup, etter en plan"
 
 #: src/plugins/backup/gaudit-backup.c:1165
-msgid "A program for Borg with more settings, made with Qt. It comes from your software sources, so the system keeps it up to date."
-msgstr "Et program for Borg med flere innstillinger, laget med Qt. Det kommer fra programvarekildene dine, så systemet holder det oppdatert."
+msgid ""
+"A program for Borg with more settings, made with Qt. It comes from your "
+"software sources, so the system keeps it up to date."
+msgstr ""
+"Et program for Borg med flere innstillinger, laget med Qt. Det kommer fra "
+"programvarekildene dine, så systemet holder det oppdatert."
 
 #: src/plugins/backup/gaudit-backup.c:1167
 msgid "Make a backup in Vorta, and see that it finishes"
@@ -811,8 +854,14 @@ msgid "Install restic"
 msgstr "Installer restic"
 
 #: src/plugins/backup/gaudit-backup.c:1196
-msgid "GNOME's backup program, often installed with Ubuntu. It is simple to set up, backs up to a disk, a server or a cloud service, and files can be brought back from Files. It brings restic with it."
-msgstr "GNOMEs program for sikkerhetskopi, ofte installert med Ubuntu. Det er enkelt å sette opp, tar sikkerhetskopi til en disk, en server eller en skytjeneste, og filer kan hentes tilbake fra Filer. Det tar med seg restic."
+msgid ""
+"GNOME's backup program, often installed with Ubuntu. It is simple to set up, "
+"backs up to a disk, a server or a cloud service, and files can be brought "
+"back from Files. It brings restic with it."
+msgstr ""
+"GNOMEs program for sikkerhetskopi, ofte installert med Ubuntu. Det er enkelt "
+"å sette opp, tar sikkerhetskopi til en disk, en server eller en skytjeneste, "
+"og filer kan hentes tilbake fra Filer. Det tar med seg restic."
 
 #: src/plugins/backup/gaudit-backup.c:1199
 #: src/plugins/backup/gaudit-backup.c:1218
@@ -1165,8 +1214,16 @@ msgid "Look for Disks"
 msgstr "Se etter disker"
 
 #: src/plugins/backup/gaudit-extstore-page.c:686
-msgid "One disk works, but there are two things to know. It needs room for two copies, since the old one is removed only once the new one is written. And while a copy is written, the only one stands by the computer. A second disk that takes turns keeps one away at all times."
-msgstr "Én disk fungerer, men det er to ting å vite. Den trenger plass til to kopier, siden den gamle fjernes først når den nye er skrevet. Og mens en kopi skrives, står den eneste ved datamaskinen. En disk til som bytter på, holder alltid én unna."
+msgid ""
+"One disk works, but there are two things to know. It needs room for two "
+"copies, since the old one is removed only once the new one is written. And "
+"while a copy is written, the only one stands by the computer. A second disk "
+"that takes turns keeps one away at all times."
+msgstr ""
+"Én disk fungerer, men det er to ting å vite. Den trenger plass til to "
+"kopier, siden den gamle fjernes først når den nye er skrevet. Og mens en "
+"kopi skrives, står den eneste ved datamaskinen. En disk til som bytter på, "
+"holder alltid én unna."
 
 #: src/plugins/backup/gaudit-extstore-page.c:695
 msgid "4. How Often"
@@ -1407,12 +1464,8 @@ msgid "Backups made with {tool} cannot be read yet"
 msgstr "Sikkerhetskopier laget med {tool} kan ikke leses ennå"
 
 #: src/plugins/backup/rules/report.scm:260
-msgid ""
-"The program sees that it is installed, but not yet what it has set up, so "
-"whether your files are backed up is not known"
-msgstr ""
-"Programmet ser at det er installert, men ennå ikke hva det har satt opp, så "
-"om filene dine er sikkerhetskopiert, er ikke kjent"
+msgid "The program sees that it is installed, but not yet what it has set up. Whether your files are backed up is not known"
+msgstr "Programmet ser at det er installert, men ennå ikke hva det har satt opp. Om filene dine er sikkerhetskopiert, er ikke kjent"
 
 #: src/plugins/backup/rules/report.scm:264
 msgid "Nothing the program knows of copies your files elsewhere"
@@ -1427,14 +1480,8 @@ msgid "Two programs back up your files by themselves"
 msgstr "To programmer sikkerhetskopierer filene dine av seg selv"
 
 #: src/plugins/backup/rules/report.scm:274
-msgid ""
-"The program's own backup, and {tool}'s, both on a schedule: one is enough, "
-"and the program's own can be switched off. An extra backup taken by hand is "
-"fine"
-msgstr ""
-"Programmets egen sikkerhetskopi, og {tool}s, begge etter en timeplan: én er "
-"nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for hånd "
-"er i orden"
+msgid "The program's own backup and {tool}'s are both on a schedule. One is enough, and the program's own can be switched off. An extra backup taken by hand is fine"
+msgstr "Programmets egen sikkerhetskopi og {tool}s går begge etter en timeplan. Én er nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for hånd er i orden"
 
 #: src/plugins/backup/rules/report.scm:283
 msgid "The newest was made {when}"

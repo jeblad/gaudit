@@ -7,4 +7,4 @@
 (row (verdict warning) (title (text "/srv/docs")) (subtitle (msg "Shared by Samba as {name}" (name "docs"))))
 (section (title (msg "How Samba Is Set Up")) (description (msg "Samba shares folders with Windows, macOS and other computers on the local network.")))
 (row (verdict warning) (title (msg "SMB1 is accepted")) (subtitle (msg "An old version of the protocol, with known weaknesses, which newer computers do not need")) (fix samba-smb1 (item 5)))
-(note (msg "Samba's settings include other files, which the program does not read, so what they set is not shown."))
+(note (msg "Samba's settings include other files. The program does not read them, so what they set is not shown."))

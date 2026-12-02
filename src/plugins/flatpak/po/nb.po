@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-flatpak\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -69,16 +69,8 @@ msgstr ""
 "du åpner med den."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:62
-msgid ""
-"It may use every device: cameras, microphones and disc drives too. Flatpak "
-"has no narrower permission for many of them, so an app that needs one device "
-"often gets them all. Taking them away stops what it needed them for, such as "
-"reading discs; if it never does that for you, you will not notice."
-msgstr ""
-"Den kan bruke alle enheter: kameraer, mikrofoner og platespillere også. "
-"Flatpak har ingen smalere tillatelse for mange av dem, så en app som trenger "
-"én enhet, får ofte alle. Tar du dem bort, slutter det den trengte dem til, "
-"for eksempel å lese plater; gjør den aldri det for deg, merker du ikke noe."
+msgid "It may use every device: cameras, microphones and disc drives too. Flatpak has no narrower permission for many of them, so an app that needs one device often gets them all. Taking them away stops what it needed them for, such as reading discs; if it never does that for you, you will not notice."
+msgstr "Den kan bruke alle enheter: kameraer, mikrofoner og platespillere også. Flatpak har ingen smalere tillatelse for mange av dem, så en app som trenger én enhet, får ofte alle. Tar du dem bort, slutter det den trengte dem til, for eksempel å lese plater. Gjør den aldri det for deg, merker du ikke noe."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:67
 msgid ""
@@ -183,14 +175,8 @@ msgid "A Program From the Vendor"
 msgstr "Et program fra leverandøren"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:137
-msgid ""
-"Flathub then bundles the vendor's own program in a sandbox, without building "
-"it from its source code, so what runs is what the vendor ships. That is "
-"common for programs whose source is not open, and not wrong in itself."
-msgstr ""
-"Flathub legger da leverandørens eget program i en sandkasse, uten å bygge "
-"det fra kildekoden, så det som kjører, er det leverandøren leverer. Det er "
-"vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
+msgid "Flathub then bundles the vendor's own program in a sandbox, without building it from its source code, so what runs is what the vendor ships. That is common for programs whose source is not open, and not wrong in itself."
+msgstr "Flathub legger da leverandørens eget program i en sandkasse uten å bygge det fra kildekoden. Det som kjører, er derfor det leverandøren leverer. Det er vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:147
 #, c-format
@@ -276,18 +262,8 @@ msgid "Left Behind"
 msgstr "Ligger igjen"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:196
-msgid ""
-"It was most likely installed when an app was built or tried out, and then "
-"left. Flatpak's own cleanup, flatpak uninstall --unused, does not always "
-"remove such things: a base for building counts as an app, and what was "
-"installed on its own is kept. If you no longer need it, this removes it. "
-"Removing it is your choice; the program never removes anything."
-msgstr ""
-"Den ble mest sannsynlig installert da en app ble bygd eller prøvd, og så "
-"glemt. Flatpaks egen opprydding, flatpak uninstall --unused, fjerner ikke "
-"alltid slikt: et grunnlag for bygging regnes som en app, og det som ble "
-"installert for seg selv, beholdes. Trenger du den ikke lenger, fjerner dette "
-"den. Å fjerne den er ditt valg; programmet fjerner aldri noe."
+msgid "It was most likely installed when an app was built or tried out, and then left. Flatpak's own cleanup, flatpak uninstall --unused, does not always remove such things. A base for building counts as an app, and what was installed on its own is kept. If you no longer need it, this removes it. Removing it is your choice; the program never removes anything."
+msgstr "Den ble mest sannsynlig installert da en app ble bygd eller prøvd, og så glemt. Flatpaks egen opprydding, flatpak uninstall --unused, fjerner ikke alltid slikt. Et grunnlag for bygging regnes som en app, og det som ble installert for seg selv, beholdes. Trenger du den ikke lenger, fjerner dette den. Å fjerne den er ditt valg; programmet fjerner aldri noe."
 
 #. Translators: the first %s is a Flatpak id, e.g. "org.freedesktop.Platform.GL.default";
 #. * the second a source's name, e.g. "gnome-nightly".
@@ -303,8 +279,13 @@ msgstr ""
 #. Translators: %s is a source's name, e.g. "flathub".
 #: src/plugins/flatpak/gaudit-flatpak.c:220
 #, c-format
-msgid "%s offers this very one. Installing it again from there moves it, so it gets updates from that source from then on. The apps that use it go on as before."
-msgstr "%s tilbyr akkurat denne. Installerer du den på nytt derfra, flyttes den, så den får oppdateringer fra den kilden fra da av. Appene som bruker den, virker som før."
+msgid ""
+"%s offers this very one. Installing it again from there moves it, so it gets "
+"updates from that source from then on. The apps that use it go on as before."
+msgstr ""
+"%s tilbyr akkurat denne. Installerer du den på nytt derfra, flyttes den, så "
+"den får oppdateringer fra den kilden fra da av. Appene som bruker den, "
+"virker som før."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:225
 msgid ""
@@ -934,8 +915,14 @@ msgid "Runtimes Without Updates"
 msgstr "Runtimes uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:395
-msgid "Runtimes and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their end of life."
-msgstr "Runtimes og utvidelsene deres (det apper kjører på) som ikke får oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller de har nådd slutten av levetiden."
+msgid ""
+"Runtimes and their extensions (what apps run on) that get no updates: no "
+"longer offered by the source they were installed from, or at their end of "
+"life."
+msgstr ""
+"Runtimes og utvidelsene deres (det apper kjører på) som ikke får "
+"oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller "
+"de har nådd slutten av levetiden."
 
 #: src/plugins/flatpak/rules/report.scm:398
 msgid "{n} unused outdated runtime can be removed"

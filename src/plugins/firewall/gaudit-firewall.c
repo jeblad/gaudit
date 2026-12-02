@@ -132,8 +132,8 @@ static gboolean fw_step(FwStep *a, const char *op, const char *net)
         a->explain[n++] = P_("enable switches ufw on now, and at every start. From then on, "
                              "incoming connections are turned away unless a rule allows them.");
         a->explain[n++] = P_("--force goes on without asking. ufw would otherwise ask whether a "
-                             "remote session, such as SSH, may be cut, and nothing could answer "
-                             "it from here.");
+                             "remote session, such as SSH, may be cut. Nothing could answer that "
+                             "from here.");
     } else {
         a->explain[n++] = P_("enable --now switches firewalld on now, and at every start. Its "
                              "default zone decides what may come in.");
@@ -234,8 +234,8 @@ static AdwNavigationPage *two_page(GPtrArray *lines)
         P_("Two Firewalls"),
         P_("More than one firewall is switched on. They write over each other's rules, and which hold after a "
            "restart depends on which starts last."),
-        P_("Keep the one you use, and switch the other off with its own command, below: one of them, not "
-           "both. Afterwards, check again here."),
+        P_("Keep the one you use, and switch the other off with its own command below. Use one of "
+           "the commands, not both. Afterwards, check again here."),
         steps, n, P_("The program does not choose for you."), NULL, NULL, NULL);
 }
 

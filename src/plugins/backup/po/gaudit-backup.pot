@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -583,8 +583,8 @@ msgstr ""
 #: src/plugins/backup/gaudit-backup.c:927
 msgid ""
 "This backup takes in cloud folders. Their files are kept by the cloud "
-"service already, and where a folder is fetched over the network, each backup "
-"fetches them all again: the backup gets very slow, and fails where the "
+"service already. Where a folder is fetched over the network, each backup "
+"fetches them all again. The backup gets very slow, and fails where the "
 "connection does."
 msgstr ""
 
@@ -1240,8 +1240,8 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:260
 msgid ""
-"The program sees that it is installed, but not yet what it has set up, so "
-"whether your files are backed up is not known"
+"The program sees that it is installed, but not yet what it has set up. "
+"Whether your files are backed up is not known"
 msgstr ""
 
 #: src/plugins/backup/rules/report.scm:264
@@ -1258,7 +1258,7 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:274
 msgid ""
-"The program's own backup, and {tool}'s, both on a schedule: one is enough, "
+"The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
 "fine"
 msgstr ""

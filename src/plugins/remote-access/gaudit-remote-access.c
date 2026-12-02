@@ -37,7 +37,7 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
                               "can see or control this desktop from elsewhere.")
                          : P_("Remote Desktop shares the session you are already logged in to. "
                               "Another computer sees what is on your screen. Where it is allowed, "
-                              "it also controls it, as you, with everything you are logged in to."))
+                              "it also controls it as you, with everything you are logged in to."))
                : (locked ? P_("Remote Login makes a new session for whoever logs in from the network. It "
                               "is locked: no one can log in to this computer that way.")
                          : P_("Remote Login makes a new session for whoever logs in from the network: "
@@ -53,9 +53,9 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
     const char *note =
         login ? P_("It is the system's service, so the switch in the header bar asks for the "
                    "administrator password.")
-              : P_("The program runs systemctl --user for this service only, as you, with no "
-                   "password, and stops it if it was started some other way. Run by hand, its "
-                   "program can still be started.");
+              : P_("The program runs systemctl --user for this service only, as you and with no "
+                   "password. It also stops the service if it was started some other way. Run by "
+                   "hand, its program can still be started.");
     GauditLockSpec spec = {
         .task_id = "core.remote-access", .locked = locked, .unit = "gnome-remote-desktop.service",
         .helper_lock = login ? "run service-lock gnome-remote-desktop.service" : NULL,

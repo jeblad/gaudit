@@ -48,8 +48,8 @@ static const char *remote_how(const char *id)
                   "127.0.0.1, and require a user name and password.");
     if (strcmp(id, "transmission-daemon") == 0)
         return P_("In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on "
-                  "rpc-authentication-required, with the daemon stopped: it writes the file again when it "
-                  "stops, and a change made while it runs is lost.");
+                  "rpc-authentication-required, but only with the daemon stopped. It writes the "
+                  "file again when it stops, so a change made while it runs is lost.");
     if (strcmp(id, "deluge") == 0)
         return P_("In Deluge, Preferences › Daemon: switch Allow Remote Connections off.");
     if (strcmp(id, "deluge-web") == 0)

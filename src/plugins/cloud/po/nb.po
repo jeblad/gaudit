@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -115,45 +115,49 @@ msgstr ""
 #
 #
 #: src/plugins/cloud/gaudit-cloud.c:473
-msgid ""
-"--vfs-cache-mode full keeps a copy of what is used on this computer, and --"
-"dir-cache-time remembers the lists of files for an hour: without them, Files "
-"fetches every file to show the folder, which can take minutes. --umask 077 "
-"shows what is there as yours alone, as it is: other accounts cannot reach a "
-"mount like this. --daemon lets it run in the background until you log out. "
-"To mount it each time you log in, rclone's own documentation shows how."
-msgstr ""
-"--vfs-cache-mode full holder en kopi av det som brukes, på denne "
-"datamaskinen, og --dir-cache-time husker fillistene i en time: uten dem "
-"henter Filer hver fil for å vise mappa, noe som kan ta minutter. --umask 077 "
-"viser det som ligger der som bare ditt, slik det er: andre kontoer kommer "
-"ikke inn i en slik montering. --daemon lar den gå i bakgrunnen til du logger "
-"ut. Hvordan den monteres hver gang du logger inn, viser rclones egen "
-"dokumentasjon."
+msgid "--vfs-cache-mode full keeps a copy of what is used on this computer, and --dir-cache-time remembers the lists of files for an hour: without them, Files fetches every file to show the folder, which can take minutes. --umask 077 shows what is there as yours alone, as it is: other accounts cannot reach a mount like this. --daemon lets it run in the background until you log out. To mount it each time you log in, rclone's own documentation shows how."
+msgstr "--vfs-cache-mode full holder en kopi på denne datamaskinen av det som brukes, og --dir-cache-time husker fillistene i en time. Uten dem henter Filer hver fil for å vise mappa, og det kan ta minutter. --umask 077 viser det som ligger der som bare ditt, slik det er: andre kontoer kommer ikke inn i en slik montering. --daemon lar den gå i bakgrunnen til du logger ut. Hvordan den monteres hver gang du logger inn, viser rclones egen dokumentasjon."
 
 #: src/plugins/cloud/gaudit-cloud.c:487
 #, c-format
-msgid "The account is then two disks. %s is private: what you put there is encrypted before it leaves the computer, and the key is never shared. %s is shareable: the account as it was, without the encrypted folder. The provider can read what is there. It can be shared with others, and what others share with you shows there."
-msgstr "Kontoen blir da to disker. %s er privat: det du legger der, krypteres før det forlater datamaskinen, og nøkkelen deles aldri. %s er delbar: kontoen slik den var, uten den krypterte mappa. Leverandøren kan lese det som ligger der. Det kan deles med andre, og det andre deler med deg, vises der."
+msgid ""
+"The account is then two disks. %s is private: what you put there is "
+"encrypted before it leaves the computer, and the key is never shared. %s is "
+"shareable: the account as it was, without the encrypted folder. The provider "
+"can read what is there. It can be shared with others, and what others share "
+"with you shows there."
+msgstr ""
+"Kontoen blir da to disker. %s er privat: det du legger der, krypteres før "
+"det forlater datamaskinen, og nøkkelen deles aldri. %s er delbar: kontoen "
+"slik den var, uten den krypterte mappa. Leverandøren kan lese det som ligger "
+"der. Det kan deles med andre, og det andre deler med deg, vises der."
 
 #: src/plugins/cloud/gaudit-cloud.c:496
 #, c-format
-msgid "%s is shareable: the account as it is, without the encrypted folder. The provider can read what is there. It can be shared with others, and what others share with you shows there."
-msgstr "%s er delbar: kontoen slik den er, uten den krypterte mappa. Leverandøren kan lese det som ligger der. Det kan deles med andre, og det andre deler med deg, vises der."
+msgid ""
+"%s is shareable: the account as it is, without the encrypted folder. The "
+"provider can read what is there. It can be shared with others, and what "
+"others share with you shows there."
+msgstr ""
+"%s er delbar: kontoen slik den er, uten den krypterte mappa. Leverandøren "
+"kan lese det som ligger der. Det kan deles med andre, og det andre deler med "
+"deg, vises der."
 
 #: src/plugins/cloud/gaudit-cloud.c:502
-msgid ""
-"Only the private disk is mounted. Files at the service from before, outside "
-"the encrypted folder, are not shown here, and the provider can read them. "
-"The report can look for them, when you ask."
-msgstr ""
-"Bare den private disken monteres. Filer som lå hos tjenesten fra før, "
-"utenfor den krypterte mappa, vises ikke her, og leverandøren kan lese dem. "
-"Rapporten kan se etter dem når du ber om det."
+msgid "Only the private disk is mounted. Files that were at the service before and lie outside the encrypted folder are not shown here, and the provider can read them. The report can look for them, when you ask."
+msgstr "Bare den private disken monteres. Filer som lå hos tjenesten fra før og ligger utenfor den krypterte mappa, vises ikke her, og leverandøren kan lese dem. Rapporten kan se etter dem når du ber om det."
 
 #: src/plugins/cloud/gaudit-cloud.c:507
-msgid "The service's own sharing (a link or a shared folder on its website) still works on what is on the private disk, but what it shares is encrypted: names and contents are unreadable to anyone without the passwords. To share a file with others, put it on the shareable disk."
-msgstr "Tjenestens egen deling (en lenke eller en delt mappe på nettstedet) virker fortsatt på det som ligger på den private disken, men det den deler, er kryptert: navn og innhold er uleselige for alle som ikke har passordene. Vil du dele en fil med andre, legger du den på den delbare disken."
+msgid ""
+"The service's own sharing (a link or a shared folder on its website) still "
+"works on what is on the private disk, but what it shares is encrypted: names "
+"and contents are unreadable to anyone without the passwords. To share a file "
+"with others, put it on the shareable disk."
+msgstr ""
+"Tjenestens egen deling (en lenke eller en delt mappe på nettstedet) virker "
+"fortsatt på det som ligger på den private disken, men det den deler, er "
+"kryptert: navn og innhold er uleselige for alle som ikke har passordene. Vil "
+"du dele en fil med andre, legger du den på den delbare disken."
 
 #: src/plugins/cloud/gaudit-cloud.c:512
 msgid ""
@@ -170,8 +174,12 @@ msgstr ""
 "kan bruke, blir liggende der det er til du flytter det."
 
 #: src/plugins/cloud/gaudit-cloud.c:518
-msgid "--exclude leaves the encrypted folder out of the shareable disk. Otherwise its contents would show up there too, as unreadable names."
-msgstr "--exclude holder den krypterte mappa utenfor den delbare disken. Ellers ville innholdet også vist seg der, som uleselige navn."
+msgid ""
+"--exclude leaves the encrypted folder out of the shareable disk. Otherwise "
+"its contents would show up there too, as unreadable names."
+msgstr ""
+"--exclude holder den krypterte mappa utenfor den delbare disken. Ellers "
+"ville innholdet også vist seg der, som uleselige navn."
 
 #: src/plugins/cloud/gaudit-cloud.c:571
 #, c-format
@@ -250,12 +258,31 @@ msgstr ""
 "legges der, blir liggende her og er ikke kryptert."
 
 #: src/plugins/cloud/gaudit-cloud.c:657
-msgid "Optional: mount it at each login. A mount started by hand ends when you log out. Until it is mounted again, the folder is an ordinary empty folder: what is put there stays on this computer, and is not encrypted. A small service file makes it mount by itself. This is the file, and where it goes:"
-msgstr "Valgfritt: monter den ved hver innlogging. En montering startet for hånd slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom mappe: det som legges der, blir liggende på denne datamaskinen og er ikke kryptert. En liten tjenestefil gjør at den monteres av seg selv. Dette er fila, og hvor den legges:"
+msgid ""
+"Optional: mount it at each login. A mount started by hand ends when you log "
+"out. Until it is mounted again, the folder is an ordinary empty folder: what "
+"is put there stays on this computer, and is not encrypted. A small service "
+"file makes it mount by itself. This is the file, and where it goes:"
+msgstr ""
+"Valgfritt: monter den ved hver innlogging. En montering startet for hånd "
+"slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom "
+"mappe: det som legges der, blir liggende på denne datamaskinen og er ikke "
+"kryptert. En liten tjenestefil gjør at den monteres av seg selv. Dette er "
+"fila, og hvor den legges:"
 
 #: src/plugins/cloud/gaudit-cloud.c:662
-msgid "Optional: mount them at each login. A mount started by hand ends when you log out. Until it is mounted again, the folder is an ordinary empty folder: what is put there stays on this computer, and is not encrypted. A small service file for each disk makes them mount by themselves. These are the files, and where they go:"
-msgstr "Valgfritt: monter dem ved hver innlogging. En montering startet for hånd slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom mappe: det som legges der, blir liggende på denne datamaskinen og er ikke kryptert. En liten tjenestefil for hver disk gjør at de monteres av seg selv. Dette er filene, og hvor de legges:"
+msgid ""
+"Optional: mount them at each login. A mount started by hand ends when you "
+"log out. Until it is mounted again, the folder is an ordinary empty folder: "
+"what is put there stays on this computer, and is not encrypted. A small "
+"service file for each disk makes them mount by themselves. These are the "
+"files, and where they go:"
+msgstr ""
+"Valgfritt: monter dem ved hver innlogging. En montering startet for hånd "
+"slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom "
+"mappe: det som legges der, blir liggende på denne datamaskinen og er ikke "
+"kryptert. En liten tjenestefil for hver disk gjør at de monteres av seg "
+"selv. Dette er filene, og hvor de legges:"
 
 #: src/plugins/cloud/gaudit-cloud.c:672
 msgid ""
@@ -344,14 +371,8 @@ msgstr ""
 "igjen."
 
 #: src/plugins/cloud/gaudit-cloud.c:722
-msgid ""
-"rclone shows both passwords in the terminal. Do not share what it printed "
-"with anyone, also not when asking for help: whoever has the passwords and "
-"the account can read the encrypted files."
-msgstr ""
-"rclone viser begge passordene i terminalen. Ikke del det den skrev ut, med "
-"noen, heller ikke når du ber om hjelp: den som har passordene og kontoen, "
-"kan lese de krypterte filene."
+msgid "rclone shows both passwords in the terminal. Do not share what it printed with anyone, also not when asking for help: whoever has the passwords and the account can read the encrypted files."
+msgstr "rclone viser begge passordene i terminalen. Ikke del det den skrev ut med noen, heller ikke når du ber om hjelp. Den som har passordene og kontoen, kan lese de krypterte filene."
 
 #: src/plugins/cloud/gaudit-cloud.c:761
 msgid "How will you use it? It is your choice:"
@@ -380,8 +401,12 @@ msgstr ""
 "private, men skjuler ikke at de finnes."
 
 #: src/plugins/cloud/gaudit-cloud.c:769
-msgid "Shareable: the account as it is. The provider can read what is there. It can be shared with others, and what others share with you shows there."
-msgstr "Delbar: kontoen slik den er. Leverandøren kan lese det som ligger der. Det kan deles med andre, og det andre deler med deg, vises der."
+msgid ""
+"Shareable: the account as it is. The provider can read what is there. It can "
+"be shared with others, and what others share with you shows there."
+msgstr ""
+"Delbar: kontoen slik den er. Leverandøren kan lese det som ligger der. Det "
+"kan deles med andre, og det andre deler med deg, vises der."
 
 #: src/plugins/cloud/gaudit-cloud.c:771
 msgid ""
@@ -578,14 +603,8 @@ msgid "Set Up a Cloud Service With rclone"
 msgstr "Sett opp en skytjeneste med rclone"
 
 #: src/plugins/cloud/gaudit-cloud.c:1026
-msgid ""
-"rclone is a program that keeps a folder in step with a cloud service. Its "
-"source code is open, the system keeps it up to date, it logs in on this "
-"computer only, and it can encrypt your files before they leave."
-msgstr ""
-"rclone er et program som holder en mappe i takt med en skytjeneste. "
-"Kildekoden er åpen, systemet holder det oppdatert, det logger inn bare på "
-"denne datamaskinen, og det kan kryptere filene dine før de forlater den."
+msgid "rclone is a program that keeps a folder in step with a cloud service. Its source code is open and the system keeps it up to date. It logs in on this computer only, and it can encrypt your files before they leave."
+msgstr "rclone er et program som holder en mappe i takt med en skytjeneste. Kildekoden er åpen, og systemet holder det oppdatert. Det logger inn bare på denne datamaskinen, og det kan kryptere filene dine før de forlater den."
 
 #: src/plugins/cloud/gaudit-cloud.c:1029
 msgid ""
@@ -617,8 +636,8 @@ msgstr ""
 "monteres ved hver innlogging. De står i rapporten."
 
 #: src/plugins/cloud/gaudit-cloud.c:1119
-msgid "rclone is one way among several. A service's own program, a program made by others, or what the desktop has built in can keep a folder in step too, and the report finds those as well. This page sets up rclone because its source code is open and the system keeps it up to date. It logs in on this computer only, and it can encrypt the files before they leave. Whether that suits you is your choice."
-msgstr "rclone er én av flere måter. En tjenestes eget program, et program laget av andre, eller det som er innebygd i skrivebordet, kan også holde en mappe i takt, og rapporten finner også dem. Denne siden setter opp rclone fordi kildekoden er åpen og systemet holder den oppdatert. Den logger inn bare på denne datamaskinen, og den kan kryptere filene før de forlater den. Om det passer for deg, velger du selv."
+msgid "rclone is one way among several. A service's own program, a program made by others, or what the desktop has built in can keep a folder in step too. The report finds those as well. This page sets up rclone because its source code is open and the system keeps it up to date. It logs in on this computer only, and it can encrypt the files before they leave. Whether that suits you is your choice."
+msgstr "rclone er én av flere måter. En tjenestes eget program, et program laget av andre eller det som er innebygd i skrivebordet kan også holde en mappe i takt. Rapporten finner også dem. Denne siden setter opp rclone fordi kildekoden er åpen og systemet holder den oppdatert. Den logger inn bare på denne datamaskinen, og den kan kryptere filene før de forlater den. Om det passer for deg, velger du selv."
 
 #
 #: src/plugins/cloud/gaudit-cloud.c:1124
@@ -750,8 +769,8 @@ msgstr "Se etter hos %s"
 
 #: src/plugins/cloud/gaudit-cloud.c:1371
 #, c-format
-msgid "%s looks like a file encrypted with its own password, such as a password database. It is where %s gets it. It holds only as well as its password does. Whoever has the file, the provider included, can try passwords against it as many times as they like, without anyone noticing."
-msgstr "%s ser ut som en fil kryptert med sitt eget passord, for eksempel en passorddatabase. Den ligger der %s får den. Den holder bare så godt som passordet gjør. Den som har fila, også leverandøren, kan prøve passord mot den så mange ganger de vil, uten at noen merker det."
+msgid "%s looks like a file encrypted with its own password, such as a password database. It is where %s gets it. It holds only as well as its password does. Whoever has the file, the provider included, can try passwords against it as many times as they like. Nobody notices."
+msgstr "%s ser ut som en fil kryptert med sitt eget passord, for eksempel en passorddatabase. Den ligger der %s får den. Den holder bare så godt som passordet gjør. Den som har fila, også leverandøren, kan prøve passord mot den så mange ganger de vil. Ingen merker det."
 
 #: src/plugins/cloud/gaudit-cloud.c:1375
 #, c-format
@@ -786,8 +805,16 @@ msgstr ""
 "flytter ingenting selv."
 
 #: src/plugins/cloud/gaudit-cloud.c:1386
-msgid "In the service's own settings, find out first whether this folder is encrypted before it leaves. If it is not, use the file manager to move the file out of the cloud folder or to the private disk. The program moves nothing itself."
-msgstr "Finn først ut i tjenestens egne innstillinger om denne mappa krypteres før den forlater datamaskinen. Gjør den ikke det, bruker du filbehandleren til å flytte fila ut av skymappa eller til den private disken. Programmet flytter ingenting selv."
+msgid ""
+"In the service's own settings, find out first whether this folder is "
+"encrypted before it leaves. If it is not, use the file manager to move the "
+"file out of the cloud folder or to the private disk. The program moves "
+"nothing itself."
+msgstr ""
+"Finn først ut i tjenestens egne innstillinger om denne mappa krypteres før "
+"den forlater datamaskinen. Gjør den ikke det, bruker du filbehandleren til å "
+"flytte fila ut av skymappa eller til den private disken. Programmet flytter "
+"ingenting selv."
 
 #: src/plugins/cloud/gaudit-cloud.c:1390
 msgid ""
@@ -798,8 +825,15 @@ msgstr ""
 "Programmet flytter ingenting selv."
 
 #: src/plugins/cloud/gaudit-cloud.c:1394
-msgid "The provider often keeps earlier versions and deleted files for a while, so it may have this one already. Where the file holds a key or a password, the way to be sure is to replace it with a new key or a changed password."
-msgstr "Leverandøren tar ofte vare på tidligere versjoner og slettede filer en stund, så den kan ha denne allerede. Inneholder fila en nøkkel eller et passord, er det sikrest å bytte det ut med en ny nøkkel eller et endret passord."
+msgid ""
+"The provider often keeps earlier versions and deleted files for a while, so "
+"it may have this one already. Where the file holds a key or a password, the "
+"way to be sure is to replace it with a new key or a changed password."
+msgstr ""
+"Leverandøren tar ofte vare på tidligere versjoner og slettede filer en "
+"stund, så den kan ha denne allerede. Inneholder fila en nøkkel eller et "
+"passord, er det sikrest å bytte det ut med en ny nøkkel eller et endret "
+"passord."
 
 #. Translators: the page's title.
 #: src/plugins/cloud/gaudit-cloud.c:1398
@@ -1326,8 +1360,18 @@ msgstr[0] "{n} skytjeneste funnet"
 msgstr[1] "{n} skytjenester funnet"
 
 #: src/plugins/cloud/rules/report.scm:549
-msgid "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it. It is also better when the provider is under a law that protects privacy, and the program's source code is open and the system keeps it up to date."
-msgstr "Det som ligger i en skymappe, forlater datamaskinen og tas vare på av noen andre. Best er det når det krypteres før det forlater maskinen, så leverandøren ikke kan lese det. Det er også bedre når leverandøren er under en lov som verner personvernet, og programmet har åpen kildekode og holdes oppdatert av systemet."
+msgid ""
+"What is in a cloud folder leaves the computer and is kept by someone else. "
+"It is best when it is encrypted before it leaves, so the provider cannot "
+"read it. It is also better when the provider is under a law that protects "
+"privacy, and the program's source code is open and the system keeps it up to "
+"date."
+msgstr ""
+"Det som ligger i en skymappe, forlater datamaskinen og tas vare på av noen "
+"andre. Best er det når det krypteres før det forlater maskinen, så "
+"leverandøren ikke kan lese det. Det er også bedre når leverandøren er under "
+"en lov som verner personvernet, og programmet har åpen kildekode og holdes "
+"oppdatert av systemet."
 
 #: src/plugins/cloud/rules/report.scm:554
 msgid ""
@@ -1376,12 +1420,8 @@ msgid "{path} is not mounted"
 msgstr "{path} er ikke montert"
 
 #: src/plugins/cloud/rules/report.scm:583
-msgid ""
-"Until it is, what is put there stays on this computer, unencrypted. Its "
-"service is {file}."
-msgstr ""
-"Til den er det, blir det som legges der, liggende på denne datamaskinen, "
-"ukryptert. Tjenesten er {file}."
+msgid "Until it is, anything put there stays on this computer, unencrypted. Its service is {file}."
+msgstr "Til den er det, blir alt som legges der, liggende ukryptert på denne datamaskinen. Tjenesten er {file}."
 
 #: src/plugins/cloud/rules/report.scm:587
 msgid "{path} is mounted, but not at the next login"

@@ -924,9 +924,9 @@ static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item, gboolean moun
         mount ? P_("This backup takes in folders mounted from another computer over the network. Each backup "
                    "fetches all their files again: the backup gets very slow, and fails where the connection does. "
                    "They are best backed up on the computer they are on.")
-              : P_("This backup takes in cloud folders. Their files are kept by the cloud service already, and where "
-                   "a folder is fetched over the network, each backup fetches them all again: the backup gets very "
-                   "slow, and fails where the connection does."),
+              : P_("This backup takes in cloud folders. Their files are kept by the cloud service "
+                   "already. Where a folder is fetched over the network, each backup fetches them "
+                   "all again. The backup gets very slow, and fails where the connection does."),
         text,
         NULL,
         P_("Leaving them out changes nothing at the cloud service: the files stay there, and on this computer."),

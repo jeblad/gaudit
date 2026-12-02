@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -166,8 +166,14 @@ msgstr ""
 "filbehandleren. Programmet flytter ingenting selv."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:330
-msgid "Whether someone has fetched it already cannot be seen from here. Where the file holds a key or a password, the way to be sure is to replace it with a new key or a changed password."
-msgstr "Det kan ikke ses herfra om noen allerede har hentet den. Inneholder fila en nøkkel eller et passord, er det sikrest å bytte det ut med en ny nøkkel eller et endret passord."
+msgid ""
+"Whether someone has fetched it already cannot be seen from here. Where the "
+"file holds a key or a password, the way to be sure is to replace it with a "
+"new key or a changed password."
+msgstr ""
+"Det kan ikke ses herfra om noen allerede har hentet den. Inneholder fila en "
+"nøkkel eller et passord, er det sikrest å bytte det ut med en ny nøkkel "
+"eller et endret passord."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:334
 msgid "A Secret in a Folder for Sharing"
@@ -257,8 +263,12 @@ msgstr ""
 "La så Samba lese innstillingene sine på nytt med denne kommandoen."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:394
-msgid "Something very old may only speak SMB1, such as a printer that scans to a folder. It then stops working, and the choice is yours."
-msgstr "Noe svært gammelt kan bare snakke SMB1, for eksempel en skriver som skanner til en mappe. Da slutter det å virke, og valget er ditt."
+msgid ""
+"Something very old may only speak SMB1, such as a printer that scans to a "
+"folder. It then stops working, and the choice is yours."
+msgstr ""
+"Noe svært gammelt kan bare snakke SMB1, for eksempel en skriver som skanner "
+"til en mappe. Da slutter det å virke, og valget er ditt."
 
 #. Translators: %s is an FTP server, e.g. "vsftpd".
 #: src/plugins/shared-folder/gaudit-shared-folder.c:423
@@ -357,16 +367,8 @@ msgstr ""
 "annet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:456
-msgid ""
-"The NFS server shares the folders in /etc/exports with the computers named "
-"there. Without Kerberos it takes each computer's own word for who a user is, "
-"so any allowed computer can read your files as you, and change them where "
-"writing is allowed."
-msgstr ""
-"NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt "
-"der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er, "
-"så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre "
-"dem der den får skrive."
+msgid "The NFS server shares the folders in /etc/exports with the computers named there. Without Kerberos it takes each computer's own word for who a user is. Any allowed computer can therefore read your files as you, and change them where writing is allowed."
+msgstr "NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er. Enhver datamaskin som slippes inn, kan derfor lese filene dine som deg, og endre dem der den får skrive."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
 msgid ""
@@ -412,14 +414,8 @@ msgstr ""
 "administratorpassordet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:473
-msgid ""
-"The program runs systemctl --user for this service only, as you, with no "
-"password, and stops it if it was started some other way. Run by hand, its "
-"program can still be started."
-msgstr ""
-"Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten "
-"passord, og stopper den hvis den ble startet på en annen måte. Programmet "
-"kan fortsatt startes for hånd."
+msgid "The program runs systemctl --user for this service only, as you and with no password. It also stops the service if it was started some other way. Run by hand, its program can still be started."
+msgstr "Programmet kjører systemctl --user bare for denne tjenesten, som deg og uten passord. Det stopper også tjenesten hvis den ble startet på en annen måte. Programmet kan fortsatt startes for hånd."
 
 #. Translators: the first %s is a program, e.g. "python http.server"; the second a folder.
 #: src/plugins/shared-folder/gaudit-shared-folder.c:499
@@ -508,14 +504,8 @@ msgstr ""
 "så det er ingenting å rydde den inn i."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:583
-msgid ""
-"Two folders for the same thing make it unclear which one is shared. The "
-"program can move what is in it into the folder in use, never replacing "
-"anything, and then remove it once it is empty. It never deletes files."
-msgstr ""
-"To mapper for det samme gjør det uklart hvilken som deles. Programmet kan "
-"flytte det som ligger i den, over til mappa som er i bruk, uten å erstatte "
-"noe, og så fjerne den når den er tom. Det sletter aldri filer."
+msgid "Two folders for the same thing make it unclear which one is shared. The program can move what is in it into the folder in use without replacing anything, and then remove it once it is empty. It never deletes files."
+msgstr "To mapper for det samme gjør det uklart hvilken som deles. Programmet kan flytte det som ligger i den over til mappa som er i bruk uten å erstatte noe, og så fjerne den når den er tom. Det sletter aldri filer."
 
 #. Translators: %s is a list of shares or programs.
 #: src/plugins/shared-folder/gaudit-shared-folder.c:590
@@ -1287,8 +1277,12 @@ msgstr ""
 "trenger den"
 
 #: src/plugins/shared-folder/rules/report.scm:601
-msgid "GNOME Sharing sends files unencrypted over the network, and the password too when one is set, so others on it can see what is sent."
-msgstr "GNOME Deling sender filer ukryptert over nettet, og passordet også når det er satt, så andre på det kan se hva som sendes."
+msgid ""
+"GNOME Sharing sends files unencrypted over the network, and the password too "
+"when one is set, so others on it can see what is sent."
+msgstr ""
+"GNOME Deling sender filer ukryptert over nettet, og passordet også når det "
+"er satt, så andre på det kan se hva som sendes."
 
 #: src/plugins/shared-folder/rules/report.scm:604
 msgid "How Samba Is Set Up"
@@ -1314,12 +1308,8 @@ msgstr ""
 "datamaskiner ikke trenger"
 
 #: src/plugins/shared-folder/rules/report.scm:611
-msgid ""
-"Samba's settings include other files, which the program does not read, so "
-"what they set is not shown."
-msgstr ""
-"Innstillingene til Samba tar med andre filer, som programmet ikke leser, så "
-"det de setter, vises ikke."
+msgid "Samba's settings include other files. The program does not read them, so what they set is not shown."
+msgstr "Innstillingene til Samba tar med andre filer. Programmet leser dem ikke, så det de setter, vises ikke."
 
 #: src/plugins/shared-folder/rules/report.scm:614
 msgid "Secrets in Folders for Sharing"

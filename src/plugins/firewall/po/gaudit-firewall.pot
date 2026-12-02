@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -93,7 +93,7 @@ msgstr ""
 #: src/plugins/firewall/gaudit-firewall.c:134
 msgid ""
 "--force goes on without asking. ufw would otherwise ask whether a remote "
-"session, such as SSH, may be cut, and nothing could answer it from here."
+"session, such as SSH, may be cut. Nothing could answer that from here."
 msgstr ""
 
 #: src/plugins/firewall/gaudit-firewall.c:138
@@ -142,8 +142,8 @@ msgstr ""
 
 #: src/plugins/firewall/gaudit-firewall.c:237
 msgid ""
-"Keep the one you use, and switch the other off with its own command, below: "
-"one of them, not both. Afterwards, check again here."
+"Keep the one you use, and switch the other off with its own command below. "
+"Use one of the commands, not both. Afterwards, check again here."
 msgstr ""
 
 #: src/plugins/firewall/gaudit-firewall.c:239

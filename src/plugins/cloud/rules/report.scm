@@ -580,7 +580,7 @@
                                   ((= (field u 'mounted) 0)
                                    (list 'row (list 'verdict 'warning)
                                          (list 'title (msg (G_ "{path} is not mounted") path))
-                                         (list 'subtitle (msg (G_ "Until it is, what is put there stays on this computer, unencrypted. Its service is {file}.") (list 'file (field u 'file))))
+                                         (list 'subtitle (msg (G_ "Until it is, anything put there stays on this computer, unencrypted. Its service is {file}.") (list 'file (field u 'file))))
                                          fix))
                                   ((= (field u 'enabled) 0)
                                    (list 'row (list 'verdict 'advice)

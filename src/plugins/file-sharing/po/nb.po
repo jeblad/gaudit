@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-file-sharing\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -44,14 +44,8 @@ msgstr ""
 "eller tillat bare 127.0.0.1, og krev brukernavn og passord."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:50
-msgid ""
-"In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on rpc-"
-"authentication-required, with the daemon stopped: it writes the file again "
-"when it stops, and a change made while it runs is lost."
-msgstr ""
-"I settings.json, sett rpc-whitelist til 127.0.0.1 og slå på rpc-"
-"authentication-required, med tjenesten stoppet: den skriver filen på nytt "
-"når den stopper, og en endring gjort mens den kjører, går tapt."
+msgid "In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on rpc-authentication-required, but only with the daemon stopped. It writes the file again when it stops, so a change made while it runs is lost."
+msgstr "I settings.json, sett rpc-whitelist til 127.0.0.1 og slå på rpc-authentication-required, men bare mens tjenesten er stoppet. Den skriver filen på nytt når den stopper, så en endring gjort mens den kjører, går tapt."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:54
 msgid "In Deluge, Preferences › Daemon: switch Allow Remote Connections off."
@@ -122,8 +116,16 @@ msgid "A Port Opened in the Router"
 msgstr "En port åpnet i ruteren"
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:87
-msgid "That is how such programs find each other, and it is common. Switching it off in the program's network settings (Use UPnP / NAT-PMP port forwarding) keeps the router closed. Downloads still work, often more slowly. A port you open in the router yourself is a choice you make there."
-msgstr "Slik finner slike programmer hverandre, og det er vanlig. Slår du det av i programmets nettverksinnstillinger (UPnP / NAT-PMP-portvideresending), holdes ruteren lukket. Nedlastinger virker fortsatt, ofte saktere. En port du åpner i ruteren selv, er et valg du tar der."
+msgid ""
+"That is how such programs find each other, and it is common. Switching it "
+"off in the program's network settings (Use UPnP / NAT-PMP port forwarding) "
+"keeps the router closed. Downloads still work, often more slowly. A port you "
+"open in the router yourself is a choice you make there."
+msgstr ""
+"Slik finner slike programmer hverandre, og det er vanlig. Slår du det av i "
+"programmets nettverksinnstillinger (UPnP / NAT-PMP-portvideresending), "
+"holdes ruteren lukket. Nedlastinger virker fortsatt, ofte saktere. En port "
+"du åpner i ruteren selv, er et valg du tar der."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:91
 msgid ""
@@ -212,8 +214,14 @@ msgid "A Secret in What Is Shared"
 msgstr "En hemmelighet i det som deles"
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:136
-msgid "Move it to a folder of your own, in the file manager. Whether someone fetched it cannot be seen from here, so the way to be sure is to replace it with a new key or a changed password."
-msgstr "Flytt den til en mappe av dine egne, i filbehandleren. Det kan ikke ses herfra om noen har hentet den, så den sikre måten er å bytte den ut med en ny nøkkel eller et endret passord."
+msgid ""
+"Move it to a folder of your own, in the file manager. Whether someone "
+"fetched it cannot be seen from here, so the way to be sure is to replace it "
+"with a new key or a changed password."
+msgstr ""
+"Flytt den til en mappe av dine egne, i filbehandleren. Det kan ikke ses "
+"herfra om noen har hentet den, så den sikre måten er å bytte den ut med en "
+"ny nøkkel eller et endret passord."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:147
 #, c-format

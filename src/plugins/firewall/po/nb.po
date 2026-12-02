@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -40,8 +40,12 @@ msgid "GSConnect, the second of its two steps (UDP)."
 msgstr "GSConnect, det andre av de to trinnene (UDP)."
 
 #: src/plugins/firewall/gaudit-firewall.c:114
-msgid "allow from lets it in only from that network, one this computer is on now, never from anywhere."
-msgstr "allow from slipper den inn bare fra det nettet, et nett denne datamaskinen er på nå, aldri fra hvor som helst."
+msgid ""
+"allow from lets it in only from that network, one this computer is on now, "
+"never from anywhere."
+msgstr ""
+"allow from slipper den inn bare fra det nettet, et nett denne datamaskinen "
+"er på nå, aldri fra hvor som helst."
 
 #: src/plugins/firewall/gaudit-firewall.c:118
 msgid ""
@@ -101,12 +105,8 @@ msgstr ""
 "tilkoblinger med mindre en regel tillater dem."
 
 #: src/plugins/firewall/gaudit-firewall.c:134
-msgid ""
-"--force goes on without asking. ufw would otherwise ask whether a remote "
-"session, such as SSH, may be cut, and nothing could answer it from here."
-msgstr ""
-"--force fortsetter uten å spørre. Ellers ville ufw spurt om en fjernøkt, for "
-"eksempel SSH, kan brytes, og ingenting kunne svart på det herfra."
+msgid "--force goes on without asking. ufw would otherwise ask whether a remote session, such as SSH, may be cut. Nothing could answer that from here."
+msgstr "--force fortsetter uten å spørre. Ellers ville ufw spurt om en fjernøkt, for eksempel SSH, kan brytes. Ingenting kunne svart på det herfra."
 
 #: src/plugins/firewall/gaudit-firewall.c:138
 msgid ""
@@ -163,12 +163,8 @@ msgstr ""
 "hvilke som gjelder etter en omstart, avhenger av hvem som starter sist."
 
 #: src/plugins/firewall/gaudit-firewall.c:237
-msgid ""
-"Keep the one you use, and switch the other off with its own command, below: "
-"one of them, not both. Afterwards, check again here."
-msgstr ""
-"Behold den du bruker, og slå av den andre med dens egen kommando, under: én "
-"av dem, ikke begge. Sjekk igjen her etterpå."
+msgid "Keep the one you use, and switch the other off with its own command below. Use one of the commands, not both. Afterwards, check again here."
+msgstr "Behold den du bruker, og slå av den andre med dens egen kommando under. Bruk én av kommandoene, ikke begge. Sjekk igjen her etterpå."
 
 #: src/plugins/firewall/gaudit-firewall.c:239
 msgid "The program does not choose for you."

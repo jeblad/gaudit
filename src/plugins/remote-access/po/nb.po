@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-remote-access\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: 2026-12-02 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -26,8 +26,8 @@ msgstr ""
 "ingen kan se eller styre dette skrivebordet fra et annet sted."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:38
-msgid "Remote Desktop shares the session you are already logged in to. Another computer sees what is on your screen. Where it is allowed, it also controls it, as you, with everything you are logged in to."
-msgstr "Fjernskrivebord deler økta du allerede er logget inn i. En annen datamaskin ser det som er på skjermen din. Der det er tillatt, styrer den også skrivebordet, som deg, med alt du er logget inn på."
+msgid "Remote Desktop shares the session you are already logged in to. Another computer sees what is on your screen. Where it is allowed, it also controls it as you, with everything you are logged in to."
+msgstr "Fjernskrivebord deler økta du allerede er logget inn i. En annen datamaskin ser det som er på skjermen din. Der det er tillatt, styrer den også skrivebordet som deg, med alt du er logget inn på."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:41
 msgid ""
@@ -76,14 +76,8 @@ msgstr ""
 "administratorpassordet."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:56
-msgid ""
-"The program runs systemctl --user for this service only, as you, with no "
-"password, and stops it if it was started some other way. Run by hand, its "
-"program can still be started."
-msgstr ""
-"Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten "
-"passord, og stopper den hvis den ble startet på en annen måte. Programmet "
-"kan fortsatt startes for hånd."
+msgid "The program runs systemctl --user for this service only, as you and with no password. It also stops the service if it was started some other way. Run by hand, its program can still be started."
+msgstr "Programmet kjører systemctl --user bare for denne tjenesten, som deg og uten passord. Det stopper også tjenesten hvis den ble startet på en annen måte. Programmet kan fortsatt startes for hånd."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:64
 msgid "Lock Remote Login"

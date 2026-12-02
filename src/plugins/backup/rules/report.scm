@@ -257,7 +257,7 @@
             (map (lambda (e)
                    (row 'unknown (msg (G_ "Backups made with {tool} cannot be read yet")
                                       (list 'tool (tool-name (field (cdr e) 'id))))
-                        (msg (G_ "The program sees that it is installed, but not yet what it has set up, so whether your files are backed up is not known"))))
+                        (msg (G_ "The program sees that it is installed, but not yet what it has set up. Whether your files are backed up is not known"))))
                  unread))
            (none
             (list (row 'warning (msg (G_ "No backup found"))
@@ -271,7 +271,7 @@
          '())
      (if (and own-on (pair? others))
          (list (row 'advice (msg (G_ "Two programs back up your files by themselves"))
-                    (msg (G_ "The program's own backup, and {tool}'s, both on a schedule: one is enough, and the program's own can be switched off. An extra backup taken by hand is fine")
+                    (msg (G_ "The program's own backup and {tool}'s are both on a schedule. One is enough, and the program's own can be switched off. An extra backup taken by hand is fine")
                          (list 'tool (tool-name (field (cdr (car others)) 'tool))))
                     (list 'fix 'own (list 'item (car own-e)))))
          '())

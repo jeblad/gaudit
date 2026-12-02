@@ -195,7 +195,7 @@ static gboolean apt_step(AptStep *a, const char *op, const char *const *packages
          * look for updates gives the same error until it is off again. */
         a->step.failed = P_("The PPA was set up, but could not be read for this release. It most "
                             "likely has no packages for it yet. It now gives the same error every "
-                            "time updates are looked for, so switch it off again: in Software & "
+                            "time updates are looked for, so switch it off again. In Software & "
                             "Updates, under Other Software, take the tick off its line for this "
                             "release.");
     return TRUE;

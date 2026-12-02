@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -300,9 +300,9 @@ msgstr ""
 #: src/plugins/shared-folder/gaudit-shared-folder.c:456
 msgid ""
 "The NFS server shares the folders in /etc/exports with the computers named "
-"there. Without Kerberos it takes each computer's own word for who a user is, "
-"so any allowed computer can read your files as you, and change them where "
-"writing is allowed."
+"there. Without Kerberos it takes each computer's own word for who a user is. "
+"Any allowed computer can therefore read your files as you, and change them "
+"where writing is allowed."
 msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
@@ -338,9 +338,9 @@ msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:473
 msgid ""
-"The program runs systemctl --user for this service only, as you, with no "
-"password, and stops it if it was started some other way. Run by hand, its "
-"program can still be started."
+"The program runs systemctl --user for this service only, as you and with no "
+"password. It also stops the service if it was started some other way. Run by "
+"hand, its program can still be started."
 msgstr ""
 
 #. Translators: the first %s is a program, e.g. "python http.server"; the second a folder.
@@ -413,7 +413,7 @@ msgstr ""
 #: src/plugins/shared-folder/gaudit-shared-folder.c:583
 msgid ""
 "Two folders for the same thing make it unclear which one is shared. The "
-"program can move what is in it into the folder in use, never replacing "
+"program can move what is in it into the folder in use without replacing "
 "anything, and then remove it once it is empty. It never deletes files."
 msgstr ""
 
@@ -1164,7 +1164,7 @@ msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:611
 msgid ""
-"Samba's settings include other files, which the program does not read, so "
+"Samba's settings include other files. The program does not read them, so "
 "what they set is not shown."
 msgstr ""
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:17+0100\n"
+"POT-Creation-Date: 2026-12-02 04:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -130,9 +130,9 @@ msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:502
 msgid ""
-"Only the private disk is mounted. Files at the service from before, outside "
-"the encrypted folder, are not shown here, and the provider can read them. "
-"The report can look for them, when you ask."
+"Only the private disk is mounted. Files that were at the service before and "
+"lie outside the encrypted folder are not shown here, and the provider can "
+"read them. The report can look for them, when you ask."
 msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:507
@@ -497,7 +497,7 @@ msgstr ""
 #: src/plugins/cloud/gaudit-cloud.c:1026
 msgid ""
 "rclone is a program that keeps a folder in step with a cloud service. Its "
-"source code is open, the system keeps it up to date, it logs in on this "
+"source code is open and the system keeps it up to date. It logs in on this "
 "computer only, and it can encrypt your files before they leave."
 msgstr ""
 
@@ -528,9 +528,9 @@ msgstr ""
 #: src/plugins/cloud/gaudit-cloud.c:1119
 msgid ""
 "rclone is one way among several. A service's own program, a program made by "
-"others, or what the desktop has built in can keep a folder in step too, and "
-"the report finds those as well. This page sets up rclone because its source "
-"code is open and the system keeps it up to date. It logs in on this computer "
+"others, or what the desktop has built in can keep a folder in step too. The "
+"report finds those as well. This page sets up rclone because its source code "
+"is open and the system keeps it up to date. It logs in on this computer "
 "only, and it can encrypt the files before they leave. Whether that suits you "
 "is your choice."
 msgstr ""
@@ -639,7 +639,7 @@ msgid ""
 "%s looks like a file encrypted with its own password, such as a password "
 "database. It is where %s gets it. It holds only as well as its password "
 "does. Whoever has the file, the provider included, can try passwords against "
-"it as many times as they like, without anyone noticing."
+"it as many times as they like. Nobody notices."
 msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:1375
@@ -1218,7 +1218,7 @@ msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:583
 msgid ""
-"Until it is, what is put there stays on this computer, unencrypted. Its "
+"Until it is, anything put there stays on this computer, unencrypted. Its "
 "service is {file}."
 msgstr ""
 

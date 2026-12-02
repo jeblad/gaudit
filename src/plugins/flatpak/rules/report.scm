@@ -319,7 +319,7 @@
                   (list 'applies 0))))
      ((not (equal? status "ok"))
       (append
-       (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The Flatpak apps could not be looked at")))
+       (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The Flatpak apps could not be checked")))
                    (list 'description
                          (if (equal? status "missing-library")
                              (msg (G_ "The library the program reads Flatpak with, libflatpak0, is not installed."))
@@ -383,7 +383,7 @@
                  (G_ "A way out of the sandbox, or the whole session or system bus: such an app can do much of what you can.")
                  leaves)
           (group (G_ "Apps Without Updates")
-                 (G_ "Apps on a runtime that no longer gets security updates, or no longer offered by their source.")
+                 (G_ "Apps on a runtime that no longer gets security updates, or that are no longer offered by their source.")
                  no-updates)
           (group (G_ "Apps With Wide Access")
                  (G_ "Your whole home folder or the computer, X11 without Wayland, or every device. A warning when Flathub has not verified who publishes the app.")

@@ -2,7 +2,7 @@
 (section (title (msg "Backups")) (description (msg "Each backup set up now, where it goes, and when it was last made.")) (summary (msg "Your files are backed up · by {tool}, {when}" (tool "Pika Backup") (when (msg "today")))))
 (row (verdict ok) (title (msg "{tool} to {where}" (tool "Pika Backup") (where "/media/u/backup/pika"))) (subtitle (msg "Runs {every} · {last}" (every (msg "every day")) (last (msg "last {when}" (when (msg "today")))))))
 (row (verdict ok) (title (msg "{tool} to {where}" (tool "Déjà Dup") (where "/media/u/backup/deja"))) (subtitle (msg "Run by hand · {last}" (last (msg "last {when}" (when (msgn "{n} day ago" "{n} days ago" 35 (n 35))))))))
-(section (title (msg "Secondary Copies")) (description (msg "An extra copy on disks or USB sticks kept elsewhere, against what takes the computer and its backup with it.")) (fix extstore (item 4)))
+(section (title (msg "Secondary Copies")) (description (msg "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it.")) (fix extstore (item 4)))
 (row (verdict advice) (title (msg "No secondary copies are set up")) (subtitle (msg "Two USB sticks that take turns are enough")))
 (section (title (msg "Programs for Backups")) (description (msg "The programs that set backups up and run them.")) (summary (msgn "{n} program for backups is installed" "{n} programs for backups are installed" 2 (n 2))))
 (row (verdict ok) (title (msg "{tool} is installed" (tool "Pika Backup"))) (subtitle (msg "As a Flatpak")))

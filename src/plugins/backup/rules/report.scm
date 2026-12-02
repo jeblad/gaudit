@@ -342,7 +342,7 @@
     (cond ((not xs) '())
           ((= (field (cdr xs) 'configured) 0)
            (list (section (G_ "Secondary Copies")
-                          (G_ "An extra copy on disks or USB sticks kept elsewhere, against what takes the computer and its backup with it.")
+                          (G_ "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it.")
                           (list 'fix 'extstore (list 'item (car xs))))
                  (row 'advice (msg (G_ "No secondary copies are set up"))
                       (msg (G_ "Two USB sticks that take turns are enough")))))

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-snap\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 06:49+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -299,19 +299,19 @@ msgstr "snapd erstatter snapen med butikkens; dataene dens blir værende."
 
 #: src/plugins/snap/gaudit-snap.c:217
 #, c-format
-msgid "%s is held from updates without end."
+msgid "%s is held from updates indefinitely."
 msgstr "%s holdes igjen fra oppdateringer på ubestemt tid."
 
-#: src/plugins/snap/gaudit-snap.c:218
+#: src/plugins/snap/gaudit-snap.c:219
 #, c-format
 msgid "%s is held from updates for now."
 msgstr "%s holdes igjen fra oppdateringer for nå."
 
-#: src/plugins/snap/gaudit-snap.c:221
+#: src/plugins/snap/gaudit-snap.c:222
 msgid "Held From Updates"
 msgstr "Holdt igjen fra oppdateringer"
 
-#: src/plugins/snap/gaudit-snap.c:222
+#: src/plugins/snap/gaudit-snap.c:223
 msgid ""
 "Someone held it on purpose, maybe because a new version broke something. "
 "Until it is let go, it gets no fixes. This lets snapd update it again as "
@@ -321,13 +321,13 @@ msgstr ""
 "den slippes, får den ingen rettelser. Dette lar snapd oppdatere den igjen "
 "som vanlig."
 
-#: src/plugins/snap/gaudit-snap.c:230
+#: src/plugins/snap/gaudit-snap.c:231
 #, c-format
 msgid "%s is a base, what snaps are built on, and no installed snap uses it."
 msgstr ""
 "%s er et grunnlag, det snaps bygges på, og ingen installert snap bruker det."
 
-#: src/plugins/snap/gaudit-snap.c:231
+#: src/plugins/snap/gaudit-snap.c:232
 #, c-format
 msgid ""
 "%s holds shared content, such as themes or libraries, and no installed snap "
@@ -336,11 +336,11 @@ msgstr ""
 "%s har delt innhold, for eksempel temaer eller biblioteker, og ingen "
 "installert snap bruker det."
 
-#: src/plugins/snap/gaudit-snap.c:235 src/plugins/snap/rules/report.scm:307
+#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:307
 msgid "Left Behind"
 msgstr "Ligger igjen"
 
-#: src/plugins/snap/gaudit-snap.c:236
+#: src/plugins/snap/gaudit-snap.c:237
 msgid ""
 "It was most likely installed with a snap that is gone, and left. If you no "
 "longer need it, this removes it. Removing it is your choice; the program "
@@ -350,11 +350,11 @@ msgstr ""
 "glemt. Trenger du den ikke lenger, fjerner dette den. Å fjerne den er ditt "
 "valg; programmet fjerner aldri noe."
 
-#: src/plugins/snap/gaudit-snap.c:238
+#: src/plugins/snap/gaudit-snap.c:239
 msgid "snapd refuses to remove what something still needs."
 msgstr "snapd nekter å fjerne det noe fortsatt trenger."
 
-#: src/plugins/snap/gaudit-snap.c:252 src/plugins/snap/rules/report.scm:250
+#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:250
 msgid "Software needed to check snaps is missing"
 msgstr "Programvare som trengs for å sjekke snaps, mangler"
 
@@ -459,11 +459,11 @@ msgid "installed from a file: never updated, not signed by the store"
 msgstr "installert fra en fil: oppdateres aldri, ikke signert av butikken"
 
 #: src/plugins/snap/rules/report.scm:171
-msgid "Held from updates without end"
+msgid "Held from updates indefinitely"
 msgstr "Holdt igjen fra oppdateringer på ubestemt tid"
 
 #: src/plugins/snap/rules/report.scm:171
-msgid "held from updates without end"
+msgid "held from updates indefinitely"
 msgstr "holdt igjen fra oppdateringer på ubestemt tid"
 
 #: src/plugins/snap/rules/report.scm:173
@@ -527,7 +527,7 @@ msgid "snapd does not answer"
 msgstr "snapd svarer ikke"
 
 #: src/plugins/snap/rules/report.scm:237
-msgid "The snaps could not be looked at"
+msgid "The snaps could not be checked"
 msgstr "Snapene kunne ikke undersøkes"
 
 #: src/plugins/snap/rules/report.scm:240
@@ -610,8 +610,12 @@ msgid "Snaps That May Leave the Sandbox"
 msgstr "Snaps som kan forlate sandkassen"
 
 #: src/plugins/snap/rules/report.scm:291
-msgid "No sandbox, developer mode, or an interface out of it: such a snap can do much of what you can."
-msgstr "Ingen sandkasse, utviklermodus, eller et interface ut av den: en slik snap kan gjøre mye av det du kan."
+msgid ""
+"No sandbox, developer mode, or an interface out of it: such a snap can do "
+"much of what you can."
+msgstr ""
+"Ingen sandkasse, utviklermodus, eller et interface ut av den: en slik snap "
+"kan gjøre mye av det du kan."
 
 #: src/plugins/snap/rules/report.scm:293
 msgid "Snaps Without Updates"
@@ -619,15 +623,22 @@ msgstr "Snaps uten oppdateringer"
 
 #: src/plugins/snap/rules/report.scm:294
 msgid "Installed from a file, so never refreshed, or held from updates."
-msgstr "Installert fra en fil, så den oppdateres aldri, eller holdt igjen fra oppdateringer."
+msgstr ""
+"Installert fra en fil, så den oppdateres aldri, eller holdt igjen fra "
+"oppdateringer."
 
 #: src/plugins/snap/rules/report.scm:296
 msgid "Snaps With Wide Access"
 msgstr "Snaps med bred tilgang"
 
 #: src/plugins/snap/rules/report.scm:297
-msgid "Interfaces that reach your files, keys, camera, microphone or the network's settings. A warning when the store has not verified who publishes the snap."
-msgstr "Interfacer som når filene dine, nøkler, kamera, mikrofon eller nettverksinnstillingene. En advarsel når butikken ikke har verifisert hvem som gir ut snapen."
+msgid ""
+"Interfaces that reach your files, keys, camera, microphone or the network's "
+"settings. A warning when the store has not verified who publishes the snap."
+msgstr ""
+"Interfacer som når filene dine, nøkler, kamera, mikrofon eller "
+"nettverksinnstillingene. En advarsel når butikken ikke har verifisert hvem "
+"som gir ut snapen."
 
 #: src/plugins/snap/rules/report.scm:299
 msgid "Snaps Within Their Sandbox"
@@ -662,6 +673,16 @@ msgid ""
 msgstr ""
 "Det en snap kan nå, er det snapd har koblet til for den. Om den bruker det, "
 "ses ikke herfra."
+
+#, c-format
+#~ msgid "%s is held from updates without end."
+#~ msgstr "%s holdes igjen fra oppdateringer på ubestemt tid."
+
+#~ msgid "Held from updates without end"
+#~ msgstr "Holdt igjen fra oppdateringer på ubestemt tid"
+
+#~ msgid "held from updates without end"
+#~ msgstr "holdt igjen fra oppdateringer på ubestemt tid"
 
 #~ msgid "Nothing needs attention"
 #~ msgstr "Ingenting trenger oppmerksomhet"

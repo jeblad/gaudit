@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-private-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:17+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-14 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -91,7 +91,7 @@ msgid "Your home folder can be changed by others"
 msgstr "Andre kan endre innholdet i hjemmemappen din"
 
 #: src/plugins/private-files/rules/report.scm:72
-msgid "Permissions SSH or GnuPG refuse"
+msgid "Permissions that SSH or GnuPG refuse"
 msgstr "Tilganger som SSH eller GnuPG ikke godtar"
 
 #: src/plugins/private-files/rules/report.scm:73
@@ -243,12 +243,8 @@ msgid "Your home folder could not be searched"
 msgstr "Hjemmemappen kunne ikke gjennomsøkes"
 
 #: src/plugins/private-files/rules/report.scm:206
-msgid ""
-"Only the places where programs usually keep secrets were checked. The "
-"thorough report searches your whole home folder."
-msgstr ""
-"Bare stedene der programmer vanligvis lagrer hemmeligheter, er sjekket. Den "
-"grundige rapporten søker gjennom hele hjemmemappen."
+msgid "Only the places where programs usually keep secrets were checked. The Thorough level searches your whole home folder."
+msgstr "Bare stedene der programmer vanligvis lagrer hemmeligheter, er sjekket. Nivået Grundig søker gjennom hele hjemmemappen."
 
 #: src/plugins/private-files/rules/report.scm:208
 msgid ""
@@ -410,8 +406,10 @@ msgstr "Slik skal hemmeligheter oppbevares. De listes så du vet hvor de er."
 #: src/plugins/private-files/rules/report.scm:355
 msgid "The usual places for secrets are closed · {n} secret found"
 msgid_plural "The usual places for secrets are closed · {n} secrets found"
-msgstr[0] "De vanlige stedene for hemmeligheter er lukket · {n} hemmelighet funnet"
-msgstr[1] "De vanlige stedene for hemmeligheter er lukket · {n} hemmeligheter funnet"
+msgstr[0] ""
+"De vanlige stedene for hemmeligheter er lukket · {n} hemmelighet funnet"
+msgstr[1] ""
+"De vanlige stedene for hemmeligheter er lukket · {n} hemmeligheter funnet"
 
 #~ msgid "{n} secret can be read by every account"
 #~ msgid_plural "{n} secrets can be read by every account"

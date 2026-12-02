@@ -396,8 +396,8 @@ static void show_latest(VendorUi *ui, const gaudit_update_latest *l)
                                                 l->version);
         say(ui->latest, text);
     } else {
-        say(ui->latest, P_("It could not be found out. The page may not answer, or this "
-                           "computer may have no connection."));
+        say(ui->latest, P_("It could not be determined. The page may not answer, or this computer "
+                           "may have no connection."));
     }
 }
 
@@ -528,8 +528,8 @@ static char *vendor_outcome_text(const gaudit_vendor_package *p, const gaudit_ve
         return g_strdup(P_("The download is not newer than the version installed. It was not "
                            "installed."));
     if (strcmp(r, "not-verified") == 0)
-        return g_strdup(P_("The checked package is gone, for one when the administrator rights "
-                           "ended in between. Nothing was installed."));
+        return g_strdup(P_("The checked package is gone, for example because the administrator "
+                           "rights ended in between. Nothing was installed."));
     return g_strdup(P_("It could not be checked or installed."));
 }
 
@@ -566,7 +566,7 @@ static void install_now(VendorUi *ui, gboolean anyway)
     g_autofree char *command = g_strdup_printf("run vendor-install %s%s", ui->id,
                                                anyway ? " anyway" : "");
     if (!gaudit_session_run(command, NULL, on_installed, ui_ref(ui))) {
-        say(ui->status, P_("It is already under way."));
+        say(ui->status, P_("It is already in progress."));
         ui_unref(ui);
     }
 }
@@ -634,7 +634,7 @@ static void on_downloaded(gboolean broken, gpointer user_data)
         g_autofree char *command = g_strdup_printf("run vendor-verify %s %s %s", ui->id,
                                                    ui->version, r->dl.path);
         if (!gaudit_session_run(command, NULL, on_verified, ui_ref(ui))) {
-            say(ui->status, P_("It is already under way."));
+            say(ui->status, P_("It is already in progress."));
             forget_download(ui);
             ui_unref(ui);
         }
@@ -1128,8 +1128,8 @@ AdwNavigationPage *gaudit_updates_fix_page(const char *fix_id, GPtrArray *lines,
         const char *how = P_("Look for updates: that fetches the lists from every source. If it "
                              "still cannot be read, the command shows why, often a signing key "
                              "that is missing or has expired, or a source that no longer exists.");
-        const char *note = P_("It often happens after an upgrade of the release, or when a source is "
-                              "added without looking for updates since.");
+        const char *note = P_("It often happens after an upgrade of the release, or when a source "
+                              "is added and updates have not been looked for since.");
         if (debian && apt_step(&steps[0], "apt-update", NULL, 0))
             return gaudit_fix_page_new_steps(P_("Read the Software Source"), problem, how,
                                              &steps[0].step, 1, note, recollect, NULL, NULL);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -407,7 +407,7 @@ msgid "Undo"
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:635
-msgid "Put Back As It Was"
+msgid "Restore the Previous State"
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:637
@@ -419,7 +419,7 @@ msgid "Left out. The next backup does not fetch them."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:724
-msgid "Put back as it was: the folders are in the backup again."
+msgid "Restored: the folders are in the backup again."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:726
@@ -610,8 +610,8 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:1146
 msgid ""
-"borgbackup: Borg, which makes the copies. libsecret-tools: what the "
-"program's own backup keeps its passphrase in your keyring with."
+"borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, "
+"which the program's own backup uses to keep its passphrase in your keyring."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:1147
@@ -1058,8 +1058,8 @@ msgstr ""
 #: src/plugins/backup/gaudit-extstore-page.c:776
 msgid ""
 "Besides the backup on this computer, an extra copy on disks or USB sticks "
-"kept elsewhere: what a fire, a theft or a broken computer takes with it, a "
-"disk in a drawer does not."
+"kept elsewhere. A disk in a drawer survives a fire, a theft or a broken "
+"computer."
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:778
@@ -1348,8 +1348,8 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:345
 msgid ""
-"An extra copy on disks or USB sticks kept elsewhere, against what takes the "
-"computer and its backup with it."
+"An extra copy on disks or USB sticks kept elsewhere, in case something takes "
+"the computer and its backup with it."
 msgstr ""
 
 #: src/plugins/backup/rules/report.scm:347

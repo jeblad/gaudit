@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-flatpak\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:08+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -183,8 +183,14 @@ msgid "A Program From the Vendor"
 msgstr "Et program fra leverandøren"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:137
-msgid "Flathub then bundles the vendor's own program in a sandbox, without building it from its source code, so what runs is what the vendor ships. That is common for programs whose source is not open, and not wrong in itself."
-msgstr "Flathub legger da leverandørens eget program i en sandkasse, uten å bygge det fra kildekoden, så det som kjører, er det leverandøren leverer. Det er vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
+msgid ""
+"Flathub then bundles the vendor's own program in a sandbox, without building "
+"it from its source code, so what runs is what the vendor ships. That is "
+"common for programs whose source is not open, and not wrong in itself."
+msgstr ""
+"Flathub legger da leverandørens eget program i en sandkasse, uten å bygge "
+"det fra kildekoden, så det som kjører, er det leverandøren leverer. Det er "
+"vanlig for programmer med lukket kildekode, og ikke galt i seg selv."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:147
 #, c-format
@@ -196,8 +202,15 @@ msgid "Not Verified by Flathub"
 msgstr "Ikke verifisert av Flathub"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:150
-msgid "Flathub marks an app as verified when it is published by the original developer or an authorized party. Without the mark, someone else has packaged it: often a careful volunteer, but the developer has not vouched for it."
-msgstr "Flathub merker en app som verifisert når den gis ut av den opprinnelige utvikleren eller noen som har fått lov. Uten merket har noen andre pakket den: ofte en nøye frivillig, men utvikleren har ikke gått god for den."
+msgid ""
+"Flathub marks an app as verified when it is published by the original "
+"developer or an authorized party. Without the mark, someone else has "
+"packaged it: often a careful volunteer, but the developer has not vouched "
+"for it."
+msgstr ""
+"Flathub merker en app som verifisert når den gis ut av den opprinnelige "
+"utvikleren eller noen som har fått lov. Uten merket har noen andre pakket "
+"den: ofte en nøye frivillig, men utvikleren har ikke gått god for den."
 
 #. Translators: %s is a Flatpak id, e.g. "org.electronjs.Electron2.BaseApp".
 #: src/plugins/flatpak/gaudit-flatpak.c:163
@@ -522,8 +535,8 @@ msgid "Undo"
 msgstr "Angre"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:594
-msgid "Put Back As It Was"
-msgstr "Sett tilbake som det var"
+msgid "Restore the Previous State"
+msgstr "Gjenopprett forrige tilstand"
 
 #: src/plugins/flatpak/gaudit-flatpak.c:596
 msgid "Apply"
@@ -841,7 +854,7 @@ msgid "There are no Flatpak apps on this computer."
 msgstr "Det finnes ingen Flatpak-apper på datamaskinen."
 
 #: src/plugins/flatpak/rules/report.scm:322
-msgid "The Flatpak apps could not be looked at"
+msgid "The Flatpak apps could not be checked"
 msgstr "Flatpak-appene kunne ikke undersøkes"
 
 #: src/plugins/flatpak/rules/report.scm:325
@@ -948,12 +961,8 @@ msgid "Apps Without Updates"
 msgstr "Apper uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:386
-msgid ""
-"Apps on a runtime that no longer gets security updates, or no longer offered "
-"by their source."
-msgstr ""
-"Apper på en runtime som ikke lenger får sikkerhetsoppdateringer, eller som "
-"kilden ikke lenger tilbyr."
+msgid "Apps on a runtime that no longer gets security updates, or that are no longer offered by their source."
+msgstr "Apper på en runtime som ikke lenger får sikkerhetsoppdateringer, eller som kilden ikke lenger tilbyr."
 
 #: src/plugins/flatpak/rules/report.scm:388
 msgid "Apps With Wide Access"
@@ -1050,6 +1059,9 @@ msgid ""
 msgstr ""
 "Det en app kan nå, er det den ba om, og det overstyringer legger til eller "
 "tar bort. Om den bruker det, ses ikke herfra."
+
+#~ msgid "Put Back As It Was"
+#~ msgstr "Sett tilbake som det var"
 
 #~ msgid "Flatpak apps"
 #~ msgstr "Flatpak-apper"

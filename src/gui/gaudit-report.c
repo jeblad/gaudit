@@ -747,8 +747,9 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
             gtk_widget_set_margin_top(section, 12);
             if (gtk_widget_get_first_child(box) == NULL)
                 gtk_box_append(GTK_BOX(box),
-                               small_note(_("Nothing to list: nothing was found that the report would show. "
-                                            "What it rests on is said at the top of the page.")));
+                               small_note(_("Nothing to list: nothing was found that the report "
+                                            "would show. The note at the top says what the report "
+                                            "is based on.")));
             gtk_box_prepend(GTK_BOX(box), section);
         }
         GtkWidget *parts[] = { top, setup, actions };  /* prepended: what starts at once ends first */

@@ -773,8 +773,8 @@ AdwNavigationPage *gaudit_backup_extstore_page(void)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
         P_("Copies to External Disks"),
-        P_("Besides the backup on this computer, an extra copy on disks or USB sticks kept elsewhere: what "
-           "a fire, a theft or a broken computer takes with it, a disk in a drawer does not."),
+        P_("Besides the backup on this computer, an extra copy on disks or USB sticks kept "
+           "elsewhere. A disk in a drawer survives a fire, a theft or a broken computer."),
         P_("Two or more disks take turns. When one is plugged in, a notification offers to write the newest "
            "backup to it, encrypted. Nothing runs between times, and nothing is written without your click."),
         NULL, NULL, NULL, NULL, NULL, NULL);

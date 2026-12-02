@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-remote-access\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:48+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-12-02 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -16,36 +16,80 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/plugins/remote-access/gaudit-remote-access.c:35
-msgid "Remote Desktop shares the session you are already logged in to. It is locked: nothing can start it, not Settings nor another program, so no one can see or control this desktop from elsewhere."
-msgstr "Fjernskrivebord deler økta du allerede er logget inn i. Det er låst: ingenting kan starte det, verken Innstillinger eller et annet program, så ingen kan se eller styre dette skrivebordet fra et annet sted."
+msgid ""
+"Remote Desktop shares the session you are already logged in to. It is "
+"locked: nothing can start it, not Settings nor another program, so no one "
+"can see or control this desktop from elsewhere."
+msgstr ""
+"Fjernskrivebord deler økta du allerede er logget inn i. Det er låst: "
+"ingenting kan starte det, verken Innstillinger eller et annet program, så "
+"ingen kan se eller styre dette skrivebordet fra et annet sted."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:38
-msgid "Remote Desktop shares the session you are already logged in to: another computer sees what is on your screen, and where it is allowed, controls it, as you, with everything you are logged in to."
-msgstr "Fjernskrivebord deler økta du allerede er logget inn i: en annen datamaskin ser det som er på skjermen din, og der det er tillatt, styrer den, som deg, med alt du er logget inn på."
+msgid ""
+"Remote Desktop shares the session you are already logged in to: another "
+"computer sees what is on your screen, and where it is allowed, controls it, "
+"as you, with everything you are logged in to."
+msgstr ""
+"Fjernskrivebord deler økta du allerede er logget inn i: en annen datamaskin "
+"ser det som er på skjermen din, og der det er tillatt, styrer den, som deg, "
+"med alt du er logget inn på."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:41
-msgid "Remote Login makes a new session for whoever logs in from the network. It is locked: no one can log in to this computer that way."
-msgstr "Fjerninnlogging lager en ny økt for den som logger inn fra nettet. Den er låst: ingen kan logge inn på datamaskinen på den måten."
+msgid ""
+"Remote Login makes a new session for whoever logs in from the network. It is "
+"locked: no one can log in to this computer that way."
+msgstr ""
+"Fjerninnlogging lager en ny økt for den som logger inn fra nettet. Den er "
+"låst: ingen kan logge inn på datamaskinen på den måten."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:43
-msgid "Remote Login makes a new session for whoever logs in from the network: someone gives a user name and password, and gets a desktop of their own on this computer, one that does not show on your screen. This program is for the computer in front of you, not one run from elsewhere."
-msgstr "Fjerninnlogging lager en ny økt for den som logger inn fra nettet: noen oppgir brukernavn og passord, og får et eget skrivebord på datamaskinen, et som ikke vises på skjermen din. Dette programmet er for datamaskinen foran deg, ikke en som styres fra et annet sted."
+msgid ""
+"Remote Login makes a new session for whoever logs in from the network: "
+"someone gives a user name and password, and gets a desktop of their own on "
+"this computer, one that does not show on your screen. This program is for "
+"the computer in front of you, not one run from elsewhere."
+msgstr ""
+"Fjerninnlogging lager en ny økt for den som logger inn fra nettet: noen "
+"oppgir brukernavn og passord, og får et eget skrivebord på datamaskinen, et "
+"som ikke vises på skjermen din. Dette programmet er for datamaskinen foran "
+"deg, ikke en som styres fra et annet sted."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:48
-msgid "Unlocking lets Settings and other programs start it again; it starts nothing by itself."
-msgstr "Å låse opp lar Innstillinger og andre programmer starte den igjen; det starter ingenting av seg selv."
+msgid ""
+"Unlocking lets Settings and other programs start it again; it starts nothing "
+"by itself."
+msgstr ""
+"Å låse opp lar Innstillinger og andre programmer starte den igjen; det "
+"starter ingenting av seg selv."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:50
-msgid "Locking it until you have a clear need for it is recommended: it is then stopped, and nothing can start it, until it is unlocked here. Nothing else is changed."
-msgstr "Det anbefales å låse den til du har et klart behov for den: den blir da stoppet, og ingenting kan starte den før den låses opp her. Ingenting annet blir endret."
+msgid ""
+"Locking it until you have a clear need for it is recommended: it is then "
+"stopped, and nothing can start it, until it is unlocked here. Nothing else "
+"is changed."
+msgstr ""
+"Det anbefales å låse den til du har et klart behov for den: den blir da "
+"stoppet, og ingenting kan starte den før den låses opp her. Ingenting annet "
+"blir endret."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:54
-msgid "It is the system's service, so the switch in the header bar asks for the administrator password."
-msgstr "Det er systemets tjeneste, så bryteren i tittellinjen ber om administratorpassordet."
+msgid ""
+"It is the system's service, so the switch in the header bar asks for the "
+"administrator password."
+msgstr ""
+"Det er systemets tjeneste, så bryteren i tittellinjen ber om "
+"administratorpassordet."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:56
-msgid "The program runs systemctl --user for this service only, as you, with no password, and stops it if it was started some other way. Run by hand, its program can still be started."
-msgstr "Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten passord, og stopper den hvis den ble startet på en annen måte. Programmet dens kan fortsatt startes for hånd."
+msgid ""
+"The program runs systemctl --user for this service only, as you, with no "
+"password, and stops it if it was started some other way. Run by hand, its "
+"program can still be started."
+msgstr ""
+"Programmet kjører systemctl --user bare for denne tjenesten, som deg, uten "
+"passord, og stopper den hvis den ble startet på en annen måte. Programmet "
+"dens kan fortsatt startes for hånd."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:64
 msgid "Lock Remote Login"
@@ -64,8 +108,11 @@ msgid "locked, so nothing can start it until it is unlocked"
 msgstr "låst, så ingenting kan starte den før den låses opp"
 
 #: src/plugins/remote-access/rules/report.scm:76
-msgid "not switched on, but it can be; locking it until you need it is recommended"
-msgstr "ikke slått på, men det kan den bli; det anbefales å låse den til du trenger den"
+msgid ""
+"not switched on, but it can be; locking it until you need it is recommended"
+msgstr ""
+"ikke slått på, men det kan den bli; det anbefales å låse den til du trenger "
+"den"
 
 #: src/plugins/remote-access/rules/report.scm:87
 #: src/plugins/remote-access/rules/report.scm:155
@@ -90,7 +137,9 @@ msgid "Another computer can see this desktop"
 msgstr "En annen datamaskin kan se dette skrivebordet"
 
 #: src/plugins/remote-access/rules/report.scm:98
-msgid "as you, with everything you are logged in to; VNC asks you before each connection"
+msgid ""
+"as you, with everything you are logged in to; VNC asks you before each "
+"connection"
 msgstr "som deg, med alt du er logget inn på; VNC spør deg før hver tilkobling"
 
 #: src/plugins/remote-access/rules/report.scm:99
@@ -131,11 +180,12 @@ msgid "with a desktop of their own, on this computer"
 msgstr "med et eget skrivebord, på denne datamaskinen"
 
 #: src/plugins/remote-access/rules/report.scm:135
-msgid "Remote access could not be looked at"
+msgid "Remote access could not be checked"
 msgstr "Fjerntilgangen kunne ikke undersøkes"
 
 #: src/plugins/remote-access/rules/report.scm:136
-msgid "Nothing is known about how this computer can be reached from another one."
+msgid ""
+"Nothing is known about how this computer can be reached from another one."
 msgstr "Det er ikke kjent hvordan datamaskinen kan nås fra en annen."
 
 #: src/plugins/remote-access/rules/report.scm:140
@@ -143,8 +193,12 @@ msgid "No remote access found"
 msgstr "Ingen fjerntilgang funnet"
 
 #: src/plugins/remote-access/rules/report.scm:141
-msgid "Nothing the program knows of lets another computer see, control or log in to this one."
-msgstr "Ingenting programmet kjenner til, lar en annen datamaskin se, styre eller logge inn på denne."
+msgid ""
+"Nothing the program knows of lets another computer see, control or log in to "
+"this one."
+msgstr ""
+"Ingenting programmet kjenner til, lar en annen datamaskin se, styre eller "
+"logge inn på denne."
 
 #: src/plugins/remote-access/rules/report.scm:148
 msgid "Others can see this desktop and log in from the network"
@@ -155,12 +209,21 @@ msgid "Nothing lets another computer in"
 msgstr "Ingenting slipper inn en annen datamaskin"
 
 #: src/plugins/remote-access/rules/report.scm:152
-msgid "Services that let another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you."
-msgstr "Tjenester som lar en annen datamaskin se eller styre dette skrivebordet, eller logge inn med et eget. Mens noen er tilkoblet, kan ikke programmet skille dem fra deg."
+msgid ""
+"Services that let another computer see or control this desktop, or log in "
+"with one of its own. While someone is connected, this program cannot tell "
+"them from you."
+msgstr ""
+"Tjenester som lar en annen datamaskin se eller styre dette skrivebordet, "
+"eller logge inn med et eget. Mens noen er tilkoblet, kan ikke programmet "
+"skille dem fra deg."
 
 #: src/plugins/remote-access/rules/report.scm:156
-msgid "Lets another computer see your desktop, and where it is allowed, control it."
-msgstr "Lar en annen datamaskin se skrivebordet ditt, og der det er tillatt, styre det."
+msgid ""
+"Lets another computer see your desktop, and where it is allowed, control it."
+msgstr ""
+"Lar en annen datamaskin se skrivebordet ditt, og der det er tillatt, styre "
+"det."
 
 #: src/plugins/remote-access/rules/report.scm:159
 msgid "Lets someone log in from the network with a desktop of their own."

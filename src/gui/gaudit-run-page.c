@@ -400,8 +400,8 @@ static void watch_progress(RunJob *job)
  *
  * Run while an earlier run is still going (e.g. Home's collection): the
  * same command (the same parameters) waits for that run and shows its
- * result, "In progress, processing…"; a different one asks "In progress,
- * restart?", so a long run, or one out of control, can be stopped. Either
+ * result, "In progress…"; a different one asks "Already in progress.
+ * Restart it?", so a long run, or one out of control, can be stopped. Either
  * way this page's own run starts once the other has ended. A general
  * method for every plugin. */
 
@@ -455,7 +455,7 @@ static void start_or_ask(RunJob *job)
     if (gaudit_session_running_is(job->command, (const char *const *)job->args)) {
         /* The same parameters: that run is this one. */
         if (job->status != NULL) {
-            adw_status_page_set_title(job->status, _("In progress, processing…"));
+            adw_status_page_set_title(job->status, _("In progress…"));
             adw_status_page_set_description(job->status,
                 _("This check was already running. Its result is shown here when it is done."));
         }
@@ -465,10 +465,10 @@ static void start_or_ask(RunJob *job)
         return;
     }
     if (job->status != NULL) {
-        adw_status_page_set_title(job->status, _("In progress, restart?"));
+        adw_status_page_set_title(job->status, _("Already in progress. Restart it?"));
         adw_status_page_set_description(job->status,
-            _("Another check is still running. Stop it and start this one, or wait until it "
-              "has finished; this one starts then."));
+            _("Another check is still running. You can stop it and start this one, or wait: this "
+              "one then starts when the other has finished."));
         /* Side by side, as a dialog's buttons. */
         GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
         gtk_widget_set_halign(box, GTK_ALIGN_CENTER);

@@ -214,7 +214,8 @@ static AdwNavigationPage *local_page(const gaudit_sn_app *a)
 
 static AdwNavigationPage *held_page(const gaudit_sn_app *a)
 {
-    g_autofree char *problem = a->held == 2 ? g_strdup_printf(P_("%s is held from updates without end."), a->title)
+    g_autofree char *problem = a->held == 2 ? g_strdup_printf(P_("%s is held from updates "
+                                                                 "indefinitely."), a->title)
                                             : g_strdup_printf(P_("%s is held from updates for now."), a->title);
     g_autofree char *cmd = g_strdup_printf("sudo snap refresh --unhold %s", a->name);
     return gaudit_fix_page_new(

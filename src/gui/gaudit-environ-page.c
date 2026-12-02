@@ -88,7 +88,7 @@ static const char *what_it_does(const char *name)
 {
     if (strcmp(name, "LD_PRELOAD") == 0)
         return _("Loads these libraries into every program started with it, before the "
-                 "program's own.");
+                 "program's own libraries.");
     if (strcmp(name, "LD_LIBRARY_PATH") == 0)
         return _("Programs look for their libraries in these folders before the system's own.");
     if (strcmp(name, "LD_AUDIT") == 0)
@@ -262,9 +262,8 @@ AdwNavigationPage *gaudit_environ_page_new(void)
         ? _("If you set it yourself, or a guide for another program asked you to (NVIDIA's CUDA "
             "asks for LD_LIBRARY_PATH), let it point only to folders the administrator owns and "
             "only the administrator can change. If you did not set it and cannot find where it "
-            "comes from, find out before you change anything: something on your account may "
-            "have set it. Checking the computer from a USB stick you start it from is then the "
-            "way to be sure.")
+            "comes from, find out before you change anything: something on your account may have "
+            "set it. To be sure, start the computer from a USB stick and check it from there.")
         : _("They point only to folders the administrator controls, so nothing on your account "
             "can have put code there. You can leave them as they are: the program starts itself "
             "without them all the same.");

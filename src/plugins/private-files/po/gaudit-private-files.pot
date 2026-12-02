@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgid "Your home folder can be changed by others"
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:72
-msgid "Permissions SSH or GnuPG refuse"
+msgid "Permissions that SSH or GnuPG refuse"
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:73
@@ -236,7 +236,7 @@ msgstr ""
 #: src/plugins/private-files/rules/report.scm:206
 msgid ""
 "Only the places where programs usually keep secrets were checked. The "
-"thorough report searches your whole home folder."
+"Thorough level searches your whole home folder."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:208

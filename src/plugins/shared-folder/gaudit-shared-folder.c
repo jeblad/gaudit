@@ -219,8 +219,8 @@ static void on_merged(gboolean broken, gpointer user_data)
         say(t, text);
         offer_remove(t);
     } else {
-        say(t, P_("Something came in the way after the check, so it stopped. What was moved "
-                  "is in the folder in use; open this page again to see what is left."));
+        say(t, P_("Something changed after the check, so it stopped. What was moved is in the "
+                  "folder in use; open this page again to see what is left."));
     }
     finish_run(r);
 }
@@ -362,9 +362,9 @@ static AdwNavigationPage *samba_access_page(GPtrArray *lines, guint item)
         path);
     gboolean user = strcmp(s.kind, "samba-user") == 0;
     g_autofree char *how = user
-        ? g_strdup(P_("It was shared from the file manager. In Files, open the folder's Local Network "
-                      "Share from its menu, and take the tick off Guest access, and off Allow others "
-                      "to create and delete files, for what you did not mean."))
+        ? g_strdup(P_("It was shared from the file manager. In Files, open the folder's Local "
+                      "Network Share from its menu, and clear Guest access or Allow others to "
+                      "create and delete files, whichever you did not mean."))
         /* Translators: %s is the share's name, e.g. "media". */
         : g_strdup_printf(P_("It is shared in Samba's settings, /etc/samba/smb.conf. As "
                              "administrator, in its [%s] section, set guest ok = no for a "
@@ -453,10 +453,10 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
         : nfs
             ? (locked ? P_("The NFS server is locked: it does not start, not with the computer nor by "
                            "anything else.")
-                      : P_("The NFS server shares the folders in /etc/exports with the computers named "
-                           "there. Without Kerberos it takes each computer's own word for who a user "
-                           "is, so any computer allowed can read, and where it may write, change, "
-                           "your files as you."))
+                      : P_("The NFS server shares the folders in /etc/exports with the computers "
+                           "named there. Without Kerberos it takes each computer's own word for "
+                           "who a user is, so any allowed computer can read your files as you, "
+                           "and change them where writing is allowed."))
             : (locked ? P_("MiniDLNA is locked: it does not start, not with the computer nor by "
                            "anything else.")
                       : P_("MiniDLNA lets every device on the local network see and play what is in "

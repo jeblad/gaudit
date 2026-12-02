@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -255,53 +255,53 @@ msgstr ""
 
 #: src/plugins/snap/gaudit-snap.c:217
 #, c-format
-msgid "%s is held from updates without end."
+msgid "%s is held from updates indefinitely."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:218
+#: src/plugins/snap/gaudit-snap.c:219
 #, c-format
 msgid "%s is held from updates for now."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:221
+#: src/plugins/snap/gaudit-snap.c:222
 msgid "Held From Updates"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:222
+#: src/plugins/snap/gaudit-snap.c:223
 msgid ""
 "Someone held it on purpose, maybe because a new version broke something. "
 "Until it is let go, it gets no fixes. This lets snapd update it again as "
 "usual."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:230
+#: src/plugins/snap/gaudit-snap.c:231
 #, c-format
 msgid "%s is a base, what snaps are built on, and no installed snap uses it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:231
+#: src/plugins/snap/gaudit-snap.c:232
 #, c-format
 msgid ""
 "%s holds shared content, such as themes or libraries, and no installed snap "
 "uses it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:235 src/plugins/snap/rules/report.scm:307
+#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:307
 msgid "Left Behind"
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:236
+#: src/plugins/snap/gaudit-snap.c:237
 msgid ""
 "It was most likely installed with a snap that is gone, and left. If you no "
 "longer need it, this removes it. Removing it is your choice; the program "
 "never removes anything."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:238
+#: src/plugins/snap/gaudit-snap.c:239
 msgid "snapd refuses to remove what something still needs."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:252 src/plugins/snap/rules/report.scm:250
+#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:250
 msgid "Software needed to check snaps is missing"
 msgstr ""
 
@@ -406,11 +406,11 @@ msgid "installed from a file: never updated, not signed by the store"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:171
-msgid "Held from updates without end"
+msgid "Held from updates indefinitely"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:171
-msgid "held from updates without end"
+msgid "held from updates indefinitely"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:173
@@ -474,7 +474,7 @@ msgid "snapd does not answer"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:237
-msgid "The snaps could not be looked at"
+msgid "The snaps could not be checked"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:240

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:27+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -493,8 +493,8 @@ msgid "Undo"
 msgstr "Angre"
 
 #: src/plugins/backup/gaudit-backup.c:635
-msgid "Put Back As It Was"
-msgstr "Sett tilbake som det var"
+msgid "Restore the Previous State"
+msgstr "Gjenopprett forrige tilstand"
 
 #: src/plugins/backup/gaudit-backup.c:637
 msgid "Apply"
@@ -505,7 +505,7 @@ msgid "Left out. The next backup does not fetch them."
 msgstr "Utelatt. Neste sikkerhetskopi henter dem ikke."
 
 #: src/plugins/backup/gaudit-backup.c:724
-msgid "Put back as it was: the folders are in the backup again."
+msgid "Restored: the folders are in the backup again."
 msgstr "Satt tilbake som det var: mappene er med i sikkerhetskopien igjen."
 
 #: src/plugins/backup/gaudit-backup.c:726
@@ -556,24 +556,45 @@ msgid "The settings could not be changed. Nothing was changed."
 msgstr "Innstillingene kunne ikke endres. Ingenting ble endret."
 
 #: src/plugins/backup/gaudit-backup.c:795
-msgid "These folders are added to what the program's own backup leaves out (~/.config/gaudit/borg-exclude); the backup reads it each time it runs:"
-msgstr "Disse mappene legges til det programmets egen sikkerhetskopi utelater (~/.config/gaudit/borg-exclude); sikkerhetskopien leser den hver gang den kjører:"
+msgid ""
+"These folders are added to what the program's own backup leaves out "
+"(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:"
+msgstr ""
+"Disse mappene legges til det programmets egen sikkerhetskopi utelater "
+"(~/.config/gaudit/borg-exclude); sikkerhetskopien leser den hver gang den "
+"kjører:"
 
 #: src/plugins/backup/gaudit-backup.c:799
-msgid "These folders are added to what Pika Backup leaves out, in each of its backups."
-msgstr "Disse mappene legges til det Pika Backup utelater, i hver av sikkerhetskopiene."
+msgid ""
+"These folders are added to what Pika Backup leaves out, in each of its "
+"backups."
+msgstr ""
+"Disse mappene legges til det Pika Backup utelater, i hver av "
+"sikkerhetskopiene."
 
 #: src/plugins/backup/gaudit-backup.c:800
-msgid "This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json): only its lists of what is left out are changed, a copy of it is kept beside it first, and you can take them out again in Pika."
-msgstr "Dette er Pika sin egen fil (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json): bare listene over hva som utelates, endres, en kopi av den legges ved siden av først, og du kan ta dem ut igjen i Pika."
+msgid ""
+"This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-"
+"backup/backup.json): only its lists of what is left out are changed, a copy "
+"of it is kept beside it first, and you can take them out again in Pika."
+msgstr ""
+"Dette er Pika sin egen fil (~/.var/app/org.gnome.World.PikaBackup/config/"
+"pika-backup/backup.json): bare listene over hva som utelates, endres, en "
+"kopi av den legges ved siden av først, og du kan ta dem ut igjen i Pika."
 
 #: src/plugins/backup/gaudit-backup.c:803
 msgid "Pika must be closed:"
 msgstr "Pika må være lukket:"
 
 #: src/plugins/backup/gaudit-backup.c:805
-msgid "These folders are added to Folders to Ignore in Déjà Dup's settings (~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); nothing else there is changed:"
-msgstr "Disse mappene legges til under Mapper som ignoreres i innstillingene til Déjà Dup (~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); ingenting annet der endres:"
+msgid ""
+"These folders are added to Folders to Ignore in Déjà Dup's settings (~/.var/"
+"app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); nothing else there "
+"is changed:"
+msgstr ""
+"Disse mappene legges til under Mapper som ignoreres i innstillingene til "
+"Déjà Dup (~/.var/app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); "
+"ingenting annet der endres:"
 
 #: src/plugins/backup/gaudit-backup.c:810
 msgid "Leave the Folders Out?"
@@ -729,12 +750,8 @@ msgstr ""
 "svarer ja på dine vegne."
 
 #: src/plugins/backup/gaudit-backup.c:1146
-msgid ""
-"borgbackup: Borg, which makes the copies. libsecret-tools: what the "
-"program's own backup keeps its passphrase in your keyring with."
-msgstr ""
-"borgbackup: Borg, som lager kopiene. libsecret-tools: det programmets egen "
-"sikkerhetskopi holder passordfrasen i nøkkelringen din med."
+msgid "borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, which the program's own backup uses to keep its passphrase in your keyring."
+msgstr "borgbackup: Borg, som lager kopiene. libsecret-tools: secret-tool, som programmets egen sikkerhetskopi bruker for å holde passordfrasen i nøkkelringen din."
 
 #: src/plugins/backup/gaudit-backup.c:1147
 msgid "Install Borg"
@@ -1251,15 +1268,8 @@ msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
 #: src/plugins/backup/gaudit-extstore-page.c:776
-msgid ""
-"Besides the backup on this computer, an extra copy on disks or USB sticks "
-"kept elsewhere: what a fire, a theft or a broken computer takes with it, a "
-"disk in a drawer does not."
-msgstr ""
-"I tillegg til sikkerhetskopien på denne datamaskinen, en ekstra kopi på "
-"disker eller USB-pinner som oppbevares et annet sted: det en brann, et "
-"tyveri eller en ødelagt datamaskin tar med seg, tar den ikke fra en disk i "
-"en skuff."
+msgid "Besides the backup on this computer, an extra copy on disks or USB sticks kept elsewhere. A disk in a drawer survives a fire, a theft or a broken computer."
+msgstr "I tillegg til sikkerhetskopien på denne datamaskinen, en ekstra kopi på disker eller USB-pinner som oppbevares et annet sted: det en brann, et tyveri eller en ødelagt datamaskin tar med seg, tar den ikke fra en disk i en skuff."
 
 #: src/plugins/backup/gaudit-extstore-page.c:778
 msgid ""
@@ -1569,12 +1579,8 @@ msgid "Secondary Copies"
 msgstr "Sekundærkopier"
 
 #: src/plugins/backup/rules/report.scm:345
-msgid ""
-"An extra copy on disks or USB sticks kept elsewhere, against what takes the "
-"computer and its backup with it."
-msgstr ""
-"En ekstra kopi på disker eller USB-pinner som oppbevares et annet sted, mot "
-"det som tar med seg både datamaskinen og sikkerhetskopien."
+msgid "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it."
+msgstr "En ekstra kopi på disker eller USB-pinner som oppbevares et annet sted, mot det som tar med seg både datamaskinen og sikkerhetskopien."
 
 #: src/plugins/backup/rules/report.scm:347
 msgid "No secondary copies are set up"
@@ -1697,6 +1703,9 @@ msgstr ""
 #: src/plugins/backup/rules/report.scm:459
 msgid "{folders} not backed up"
 msgstr "{folders} sikkerhetskopieres ikke"
+
+#~ msgid "Put Back As It Was"
+#~ msgstr "Sett tilbake som det var"
 
 #, c-format
 #~ msgid ""

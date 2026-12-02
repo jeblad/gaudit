@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-updates\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:27+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-15 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -237,8 +237,12 @@ msgstr "Versjon %s er ute; denne datamaskinen har %s."
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:372
 #, c-format
-msgid "%s does not sign its package, so the program cannot check who made it, and does not install it."
-msgstr "%s signerer ikke pakken sin, så programmet kan ikke sjekke hvem som har laget den, og installerer den ikke."
+msgid ""
+"%s does not sign its package, so the program cannot check who made it, and "
+"does not install it."
+msgstr ""
+"%s signerer ikke pakken sin, så programmet kan ikke sjekke hvem som har "
+"laget den, og installerer den ikke."
 
 #. Translators: who makes the program, then the address of their download page.
 #: src/plugins/updates/gaudit-updates.c:376
@@ -249,8 +253,10 @@ msgstr "Last den ned fra siden til %s: %s"
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:386
 #, c-format
-msgid "The program can download it from %s, check its signature, and install it."
-msgstr "Programmet kan laste den ned fra %s, sjekke signaturen og installere den."
+msgid ""
+"The program can download it from %s, check its signature, and install it."
+msgstr ""
+"Programmet kan laste den ned fra %s, sjekke signaturen og installere den."
 
 #: src/plugins/updates/gaudit-updates.c:395
 #, c-format
@@ -258,12 +264,8 @@ msgid "This computer has the newest version, %s."
 msgstr "Denne datamaskinen har den nyeste versjonen, %s."
 
 #: src/plugins/updates/gaudit-updates.c:399
-msgid ""
-"It could not be found out. The page may not answer, or this computer may "
-"have no connection."
-msgstr ""
-"Det kunne ikke finnes ut. Siden svarer kanskje ikke, eller datamaskinen har "
-"ikke nett."
+msgid "It could not be determined. The page may not answer, or this computer may have no connection."
+msgstr "Det kunne ikke fastslås. Siden svarer kanskje ikke, eller datamaskinen har ikke nett."
 
 #: src/plugins/updates/gaudit-updates.c:482
 msgid "Looking for the newest version…"
@@ -305,12 +307,20 @@ msgstr ""
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:510
 #, c-format
-msgid "The package is signed with a key the program does not know for %s, so it was not installed."
-msgstr "Pakken er signert med en nøkkel programmet ikke kjenner for %s, så den ble ikke installert."
+msgid ""
+"The package is signed with a key the program does not know for %s, so it was "
+"not installed."
+msgstr ""
+"Pakken er signert med en nøkkel programmet ikke kjenner for %s, så den ble "
+"ikke installert."
 
 #: src/plugins/updates/gaudit-updates.c:513
-msgid "If the key has changed, a newer version of the program will know it; until then, install it from the maker's page yourself."
-msgstr "Har nøkkelen blitt byttet, vil en nyere versjon av programmet kjenne den; inntil da kan du installere den fra produsentens side selv."
+msgid ""
+"If the key has changed, a newer version of the program will know it; until "
+"then, install it from the maker's page yourself."
+msgstr ""
+"Har nøkkelen blitt byttet, vil en nyere versjon av programmet kjenne den; "
+"inntil da kan du installere den fra produsentens side selv."
 
 #: src/plugins/updates/gaudit-updates.c:517
 msgid "The signature does not match the package. It was not installed."
@@ -345,12 +355,8 @@ msgstr ""
 "installert."
 
 #: src/plugins/updates/gaudit-updates.c:531
-msgid ""
-"The checked package is gone, for one when the administrator rights ended in "
-"between. Nothing was installed."
-msgstr ""
-"Den sjekkede pakken er borte, for eksempel fordi administratorrettighetene "
-"tok slutt i mellomtiden. Ingenting ble installert."
+msgid "The checked package is gone, for example because the administrator rights ended in between. Nothing was installed."
+msgstr "Den sjekkede pakken er borte, for eksempel fordi administratorrettighetene tok slutt i mellomtiden. Ingenting ble installert."
 
 #: src/plugins/updates/gaudit-updates.c:533
 #: src/plugins/updates/gaudit-updates.c:546
@@ -372,7 +378,7 @@ msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:569
 #: src/plugins/updates/gaudit-updates.c:637
-msgid "It is already under way."
+msgid "It is already in progress."
 msgstr "Den er allerede i gang."
 
 #. Translators: who makes it, then a hash method's name, e.g. SHA1.
@@ -431,12 +437,19 @@ msgstr ""
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:692
 #, c-format
-msgid "Look for one from %s itself, or from someone you trust; the key of a source decides what is installed on this computer, so the choice is yours."
-msgstr "Se etter en fra %s selv, eller fra noen du stoler på; nøkkelen til en kilde avgjør hva som installeres på datamaskinen, så valget er ditt."
+msgid ""
+"Look for one from %s itself, or from someone you trust; the key of a source "
+"decides what is installed on this computer, so the choice is yours."
+msgstr ""
+"Se etter en fra %s selv, eller fra noen du stoler på; nøkkelen til en kilde "
+"avgjør hva som installeres på datamaskinen, så valget er ditt."
 
 #: src/plugins/updates/gaudit-updates.c:695
-msgid "A software source is better: then the system updates it with everything else."
-msgstr "En programvarekilde er bedre: da oppdaterer systemet den sammen med alt annet."
+msgid ""
+"A software source is better: then the system updates it with everything else."
+msgstr ""
+"En programvarekilde er bedre: da oppdaterer systemet den sammen med alt "
+"annet."
 
 #. Translators: who makes it, then the address of their download page.
 #: src/plugins/updates/gaudit-updates.c:699
@@ -448,31 +461,47 @@ msgstr "Last ned nye versjoner fra siden til %s og installer dem: %s"
 #: src/plugins/updates/gaudit-updates.c:703
 #, c-format
 msgid "Or use it as a Flatpak instead (%s on Flathub), which gets updates."
-msgstr "Eller bruk den som Flatpak i stedet (%s hos Flathub), som får oppdateringer."
+msgstr ""
+"Eller bruk den som Flatpak i stedet (%s hos Flathub), som får oppdateringer."
 
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:708
 #, c-format
-msgid "Flathub marks it “Verified”: it is published by %s, or by an authorized party."
-msgstr "Flathub merker den «Verified»: den publiseres av %s, eller av en part som har fått lov."
+msgid ""
+"Flathub marks it “Verified”: it is published by %s, or by an authorized "
+"party."
+msgstr ""
+"Flathub merker den «Verified»: den publiseres av %s, eller av en part som "
+"har fått lov."
 
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:712
 #, c-format
-msgid "Flathub marks it “Unverified”: someone other than %s publishes it, so you trust them as well."
-msgstr "Flathub merker den «Unverified»: noen andre enn %s publiserer den, så du stoler også på dem."
+msgid ""
+"Flathub marks it “Unverified”: someone other than %s publishes it, so you "
+"trust them as well."
+msgstr ""
+"Flathub merker den «Unverified»: noen andre enn %s publiserer den, så du "
+"stoler også på dem."
 
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:716
 #, c-format
-msgid "On its page on Flathub, the mark “Verified” (a blue badge) means it is published by %s, or by an authorized party; where the page says “Unverified”, or has no mark, someone else publishes it."
-msgstr "På siden hos Flathub betyr merket «Verified» (et blått merke) at den publiseres av %s, eller av en part som har fått lov; der siden sier «Unverified», eller ikke har noe merke, er det noen andre som publiserer den."
+msgid ""
+"On its page on Flathub, the mark “Verified” (a blue badge) means it is "
+"published by %s, or by an authorized party; where the page says "
+"“Unverified”, or has no mark, someone else publishes it."
+msgstr ""
+"På siden hos Flathub betyr merket «Verified» (et blått merke) at den "
+"publiseres av %s, eller av en part som har fått lov; der siden sier "
+"«Unverified», eller ikke har noe merke, er det noen andre som publiserer den."
 
 #. Translators: %s is a snap's name.
 #: src/plugins/updates/gaudit-updates.c:724
 #, c-format
 msgid "Or use it as a snap instead (%s in the Snap Store), which gets updates."
-msgstr "Eller bruk den som snap i stedet (%s i Snap Store), som får oppdateringer."
+msgstr ""
+"Eller bruk den som snap i stedet (%s i Snap Store), som får oppdateringer."
 
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:727
@@ -555,8 +584,12 @@ msgstr[1] ""
 "sikkerhetsrettelser."
 
 #: src/plugins/updates/gaudit-updates.c:841
-msgid "The program does not recommend using a source made for another release: it was made and tested for that release, against the libraries it has."
-msgstr "Programmet anbefaler ikke å bruke en kilde laget for en annen utgave: den ble laget og testet for den utgaven, mot de bibliotekene den har."
+msgid ""
+"The program does not recommend using a source made for another release: it "
+"was made and tested for that release, against the libraries it has."
+msgstr ""
+"Programmet anbefaler ikke å bruke en kilde laget for en annen utgave: den "
+"ble laget og testet for den utgaven, mot de bibliotekene den har."
 
 #. Translators: %s is a release, e.g. "Ubuntu 26.10".
 #: src/plugins/updates/gaudit-updates.c:846
@@ -567,8 +600,12 @@ msgstr "Denne datamaskinen kjører %s."
 #. Translators: a version (13.3), then a package name (cuda-toolkit-13-3).
 #: src/plugins/updates/gaudit-updates.c:858
 #, c-format
-msgid "To stay on version %s, install the package %s: it keeps that version, and still gets its fixes."
-msgstr "For å bli på versjon %s, installer pakken %s: den holder den versjonen og får likevel rettelsene sine."
+msgid ""
+"To stay on version %s, install the package %s: it keeps that version, and "
+"still gets its fixes."
+msgstr ""
+"For å bli på versjon %s, installer pakken %s: den holder den versjonen og "
+"får likevel rettelsene sine."
 
 #. Translators: who makes it, then the release this computer runs.
 #: src/plugins/updates/gaudit-updates.c:862
@@ -580,8 +617,11 @@ msgstr "%s har en programvarekilde for denne utgaven (%s)."
 #. * their download page.
 #: src/plugins/updates/gaudit-updates.c:866
 #, c-format
-msgid "Set it up from %s's download page, choosing the network installer for %s: %s"
-msgstr "Sett den opp fra nedlastingssiden til %s, og velg nettverksinstallasjonen for %s: %s"
+msgid ""
+"Set it up from %s's download page, choosing the network installer for %s: %s"
+msgstr ""
+"Sett den opp fra nedlastingssiden til %s, og velg nettverksinstallasjonen "
+"for %s: %s"
 
 #. Translators: %s is a product, e.g. "CUDA".
 #: src/plugins/updates/gaudit-updates.c:870
@@ -627,8 +667,10 @@ msgstr "%s har en kilde for %s, utgaven før."
 #. Translators: who makes it, then the release before.
 #: src/plugins/updates/gaudit-updates.c:910
 #, c-format
-msgid "If you choose it anyway, set it up from %s's download page, choosing %s."
-msgstr "Velger du den likevel, sett den opp fra nedlastingssiden til %s, og velg %s."
+msgid ""
+"If you choose it anyway, set it up from %s's download page, choosing %s."
+msgstr ""
+"Velger du den likevel, sett den opp fra nedlastingssiden til %s, og velg %s."
 
 #: src/plugins/updates/gaudit-updates.c:984
 msgid ""
@@ -828,12 +870,8 @@ msgstr ""
 "mangler eller er utgått, eller en kilde som ikke finnes lenger."
 
 #: src/plugins/updates/gaudit-updates.c:1131
-msgid ""
-"It often happens after an upgrade of the release, or when a source is added "
-"without looking for updates since."
-msgstr ""
-"Det skjer ofte etter en oppgradering av utgaven, eller når en kilde legges "
-"til uten at det er sett etter oppdateringer siden."
+msgid "It often happens after an upgrade of the release, or when a source is added and updates have not been looked for since."
+msgstr "Det skjer ofte etter en oppgradering av utgaven, eller når en kilde legges til uten at det er sett etter oppdateringer siden."
 
 #: src/plugins/updates/gaudit-updates.c:1134
 #: src/plugins/updates/gaudit-updates.c:1136
@@ -974,7 +1012,7 @@ msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
 #: src/plugins/updates/rules/report.scm:111
-msgid "Could not be found out"
+msgid "Could not be determined"
 msgstr "Kunne ikke finnes ut"
 
 #: src/plugins/updates/rules/report.scm:117
@@ -1432,7 +1470,7 @@ msgstr[0] "{n} problem med oppdateringer"
 msgstr[1] "{n} problemer med oppdateringer"
 
 #: src/plugins/updates/rules/report.scm:584
-msgid "Not everything about updates could be found out"
+msgid "Not everything about updates could be determined"
 msgstr "Ikke alt om oppdateringer kunne finnes ut"
 
 #: src/plugins/updates/rules/report.scm:585

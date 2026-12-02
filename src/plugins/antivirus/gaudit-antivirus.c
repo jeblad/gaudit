@@ -398,15 +398,24 @@ static AdwNavigationPage *own_page(const gaudit_av_clamav *c)
         : c->own == 3 ? P_("A timer of the same name is there that the program did not write. The program leaves it "
                            "alone, and cannot set up its own beside it.")
                       : P_("Nothing scans your files on a schedule, so ClamAV finds something only when you ask it to.");
-    const char *how =
-        P_("Choose how, and how often. The program then writes a timer of your own that scans your home folder, at "
-           "the lowest priority, and the computer catches up a scan it missed while it was off. With clamscan, all "
-           "of ClamAV's signatures, about 1 GB, are loaded at each scan and let go afterwards, so the computer can be "
-           "slow while it runs, and nothing runs in between. With ClamAV's service, the service holds the same 1 GB "
-           "all the time, and a scan is quicker and lighter; the program installs or switches on the service when it "
-           "does not start with the computer, which takes the administrator password. This is the minimum scan: the "
-           "program sets up this one, not everything ClamAV can do. It only scans and reports what it finds; it "
-           "moves and removes nothing.");
+    /* Three paragraphs, each made of whole sentences. */
+    g_autofree char *how_clamscan_service = g_strjoin(
+        " ",
+        P_("With clamscan, all of ClamAV's signatures, about 1 GB, are loaded at each scan and "
+           "released afterwards, so the computer can be slow while it runs, and nothing runs in "
+           "between."),
+        P_("With ClamAV's service, the service holds the same 1 GB all the time, and a scan is "
+           "quicker and lighter."),
+        P_("The program installs or switches on the service when it does not start with the "
+           "computer, which takes the administrator password."), NULL);
+    g_autofree char *how = g_strjoin(
+        "\n\n",
+        P_("Choose how, and how often. The program then writes a timer of its own that scans your "
+           "home folder, at the lowest priority, and the computer catches up a scan it missed while "
+           "it was off."),
+        how_clamscan_service,
+        P_("This is the minimum scan: the program sets up this one, not everything ClamAV can do. "
+           "It only scans and reports what it finds; it moves and removes nothing."), NULL);
     const char *note =
         P_("A large home folder can take an hour or more. With clamscan, folders mounted from a network or a cloud "
            "service are not scanned; with ClamAV's service, its own settings decide. Undo and Never change only the "
@@ -483,7 +492,7 @@ static AdwNavigationPage *own_page(const gaudit_av_clamav *c)
 
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
-    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_tooltip_text(undo, P_("Restore the Previous State"));
     gtk_widget_set_halign(undo, GTK_ALIGN_START);
     GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
     gtk_widget_set_halign(act, GTK_ALIGN_END);
@@ -507,16 +516,17 @@ static AdwNavigationPage *own_page(const gaudit_av_clamav *c)
 static AdwNavigationPage *found_page(const gaudit_av_clamav *c)
 {
     g_autofree char *problem = g_strdup_printf(
-        PN_("In its last scan, ClamAV took %u file in your home folder for a known "
-                                             "harmful file.",
-                    "In its last scan, ClamAV took %u files in your home folder for known harmful files.",
+        PN_("In its last scan, ClamAV flagged %u file in your home folder as a known harmful file.",
+                    "In its last scan, ClamAV flagged %u files in your home folder as known "
+                    "harmful files.",
                     c->infected),
         c->infected);
     return gaudit_fix_page_new(
         P_("Files Found in the Last Scan"), problem,
-        P_("The command shows each file and what ClamAV took it for. Look at what each one is before you do anything: "
-           "a file you know, such as one you made yourself, can be a false alarm. One you do not know, downloaded or "
-           "come by mail, is best not opened. The program moves and removes nothing."),
+        P_("The command shows each file and what ClamAV flagged it as. Look at what each one is "
+           "before you do anything: a file you know, such as one you made yourself, can be a "
+           "false alarm. One you do not know, downloaded or received by email, is best not "
+           "opened. The program moves and removes nothing."),
         "grep FOUND ~/" GAUDIT_AV_SCAN_LOG,
         c->own == 1 || c->own == 2
             ? P_("After you have dealt with them, scan again with systemctl --user start gaudit-clamav-scan.service, "
@@ -531,12 +541,13 @@ static AdwNavigationPage *found_page(const gaudit_av_clamav *c)
 static AdwNavigationPage *file_page(const gaudit_av_found *f)
 {
     g_autofree char *problem =
-        g_strdup_printf(P_("In its last scan, ClamAV took %s for %s, a known harmful file."), f->path, f->signature);
+        g_strdup_printf(P_("In its last scan, ClamAV flagged %s as %s, a known harmful file."), f->path, f->signature);
     return gaudit_fix_page_new(
         P_("A File Found in the Last Scan"), problem,
-        P_("Look at what the file is before you do anything: a file you know, such as one you made yourself, can be "
-           "a false alarm, and the signature's name often says what ClamAV took it for. One you do not know, "
-           "downloaded or come by mail, is best not opened. The program moves and removes nothing."),
+        P_("Look at what the file is before you do anything: a file you know, such as one you "
+           "made yourself, can be a false alarm, and the signature's name often says what ClamAV "
+           "flagged it as. One you do not know, downloaded or received by email, is best not "
+           "opened. The program moves and removes nothing."),
         "grep FOUND ~/" GAUDIT_AV_SCAN_LOG,
         P_("The command shows every file the last scan found. After you have dealt with them, the next scan "
            "shows whether they are gone."),
@@ -1214,8 +1225,8 @@ static void except_groups(GtkWidget *box, GtkWidget *page, GPtrArray *lines)
     adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(list), P_("Never Asked About"));
     adw_preferences_group_set_description(
         ADW_PREFERENCES_GROUP(list),
-        P_("Disks that never leave the computer, apart from those inside it. A disk that is lent out, or taken "
-           "elsewhere, does not belong here: it may come back with more on it."));
+        P_("Besides the disks inside the computer, those that never leave it. A disk that is lent "
+           "out, or taken elsewhere, does not belong here: it may come back with more on it."));
     GtkWidget *add = gtk_button_new_from_icon_name("list-add-symbolic");
     gtk_widget_add_css_class(add, "flat");
     gtk_widget_set_valign(add, GTK_ALIGN_CENTER);
@@ -1271,7 +1282,7 @@ static AdwNavigationPage *disks_page(int state, int again, GPtrArray *lines)
     gtk_box_append(GTK_BOX(box), dd);
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
-    gtk_widget_set_tooltip_text(undo, P_("Put Back What the Page Opened With"));
+    gtk_widget_set_tooltip_text(undo, P_("Restore What the Page Opened With"));
     GtkWidget *spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_hexpand(spacer, TRUE);
     GtkWidget *apply = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);

@@ -241,12 +241,14 @@ static char *insert_body(const Insert *in)
 {
     int week = in->cfg.period == GAUDIT_XS_WEEK;
     if ((size_t)in->index == in->owner)
-        return g_strdup(week ? _("This week’s copy belongs on it. Write it now?")
-                             : _("Today’s copy belongs on it. Write it now?"));
+        return g_strdup(week ? _("This week's copy belongs on it. Write it now?")
+                             : _("Today's copy belongs on it. Write it now?"));
     const char *other = in->cfg.disks[in->owner].name;
     /* TRANSLATORS: %s is the name of the disk whose turn it is. */
-    return g_strdup_printf(week ? _("This week’s copy belongs on %s. Write it to this one all the same?")
-                                : _("Today’s copy belongs on %s. Write it to this one all the same?"),
+    return g_strdup_printf(week ? _("This week's copy belongs on %s. Write it to this one all the "
+                                    "same?")
+                                : _("Today's copy belongs on %s. Write it to this one all the "
+                                    "same?"),
                            other);
 }
 
@@ -275,7 +277,7 @@ static char *note_body(const Insert *in)
     }
     int week = in->cfg.period == GAUDIT_XS_WEEK;
     if ((size_t)in->index == in->owner)
-        return g_strdup(week ? _("This week’s copy belongs here.") : _("Today’s copy belongs here."));
+        return g_strdup(week ? _("This week's copy belongs here.") : _("Today's copy belongs here."));
     /* TRANSLATORS: %s is the name of the disk whose turn it is. */
     return g_strdup_printf(week ? _("This week belongs to %s.") : _("Today belongs to %s."),
                            in->cfg.disks[in->owner].name);
@@ -705,7 +707,7 @@ static void scan_finished(const GauditDisksScanResult *r, gpointer data)
         eject_button = TRUE;
     } else if (r->complete && r->found > 0) {
         title = g_strdup_printf(_("ClamAV found a harmful file on %s"), w->name);
-        body = g_strdup(_("Found before this scan went on · Nothing more is done with the disk."));
+        body = g_strdup(_("Found before this scan resumed · Nothing more is done with the disk."));
         eject_button = TRUE;
     } else if (r->complete) {
         title = g_strdup_printf(_("%s was scanned"), w->name);

@@ -44,6 +44,6 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
     .collection_line = gaudit_flatpak_line,
     .text_domain = GAUDIT_FLATPAK_DOMAIN,
     .fix_page = gaudit_flatpak_fix_page,
-    .run_waiting = N_("Looking at the Flatpak apps…"),
-    .run_running = N_("Looking at the Flatpak apps…"),
+    .run_waiting = N_("Checking the Flatpak apps…"),
+    .run_running = N_("Checking the Flatpak apps…"),
 };

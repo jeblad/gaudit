@@ -122,14 +122,14 @@ static void manifest_text(const gaudit_self_report *s, gaudit_verdict *verdict, 
                                "one."));
     } else if (is(s->manifest, "from-future")) {
         *title = _("The list is dated in the future");
-        *subtitle = g_strdup(_("Look at the computer's clock first. If it is right, the list "
-                               "was not made when the program was released."));
+        *subtitle = g_strdup(_("Check the computer's clock first. If it is right, the date on the "
+                               "list does not match the release."));
     } else if (is(s->manifest, "missing")) {
         *verdict = GAUDIT_VERDICT_UNKNOWN;
         *title = _("There is no signed list");
-        *subtitle = g_strdup(_("The program's files cannot be checked. A copy built by others "
-                               "than the program's own release, such as a distribution's "
-                               "package, has no such list."));
+        *subtitle = g_strdup(_("The program's files cannot be checked. A copy not built by the "
+                               "program's own release, such as a distribution's package, has no "
+                               "such list."));
     } else {
         *verdict = GAUDIT_VERDICT_UNKNOWN;
         *title = _("This build has no key to check with");
@@ -151,10 +151,10 @@ static const char *process_name(const char *which)
 
 static const char *process_problem(const char *problem)
 {
-    return is(problem, "exe") ? _("Runs another program than its own")
+    return is(problem, "exe") ? _("Runs a program other than its own")
          : is(problem, "env") ? _("Started with a setting that loads other code")
          : is(problem, "maps") ? _("Runs code from outside the system's folders, or from a file "
-                                   "others than the administrator can change")
+                                   "that someone other than the administrator can change")
          : _("Had ended before it could be checked");
 }
 

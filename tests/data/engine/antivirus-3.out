@@ -1,4 +1,4 @@
-(report (verdict warning) (title (msg "No antivirus program found")) (description (msg "An antivirus program finds known harmful files by their signatures, which it needs to get anew all the time. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))
+(report (verdict warning) (title (msg "No antivirus program found")) (description (msg "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))
 (section (title (msg "Scanning")) (description (msg "ClamAV finds something only in what it scans.")))
 (row (verdict warning) (title (msg "No antivirus program found")) (subtitle (msg "ClamAV is not installed")) (fix choose (item 0)))
 (note (msg "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found."))

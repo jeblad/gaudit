@@ -1,4 +1,4 @@
-(report (verdict ok) (title (msg "ClamAV is installed, and its signatures are kept up to date")) (description (msg "An antivirus program finds known harmful files by their signatures, which it needs to get anew all the time. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))
+(report (verdict ok) (title (msg "ClamAV is installed, and its signatures are kept up to date")) (description (msg "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))
 (section (title (msg "ClamAV's Service")) (description (msg "The part of ClamAV that runs all the time, keeping the signatures in memory.")))
 (row (verdict ok) (title (msg "ClamAV's service starts with the computer")) (subtitle (msg "It keeps the signatures in memory, and scans what it is asked to")))
 (section (title (msg "Scanning")) (description (msg "ClamAV finds something only in what it scans.")) (summary (msgn "{n} scheduled scan is set up" "{n} scheduled scans are set up" 1 (n 1))))

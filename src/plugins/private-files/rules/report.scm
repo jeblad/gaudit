@@ -69,7 +69,7 @@
 ;; What a reason id is called; unknown ids are shown as they are.
 (define reasons
   (list (cons "home-writable"       (G_ "Your home folder can be changed by others"))
-        (cons "tool-mode"           (G_ "Permissions SSH or GnuPG refuse"))
+        (cons "tool-mode"           (G_ "Permissions that SSH or GnuPG refuse"))
         (cons "known-secret"        (G_ "Stored passwords or keys"))
         (cons "openssh-private-key" (G_ "SSH private key"))
         (cons "pem-private-key"     (G_ "Private key"))
@@ -203,7 +203,7 @@
                 (else (msg (G_ "Your home folder could not be searched")))))
          (description
           (cond ((and quick (not (eq? v 'unknown)))
-                 (msg (G_ "Only the places where programs usually keep secrets were checked. The thorough report searches your whole home folder.")))
+                 (msg (G_ "Only the places where programs usually keep secrets were checked. The Thorough level searches your whole home folder.")))
                 ((eq? v 'ok)
                  (msg (G_ "Secrets only you can read are normal. This means none were found that others can read, not that every secret was found.")))
                 ((eq? v 'warning)

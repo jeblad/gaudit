@@ -95,8 +95,8 @@
 
 (define (own-how c)
   (if (equal? (field c 'own-method) "clamd")
-      (msg (G_ "With ClamAV's service, as you"))
-      (msg (G_ "With clamscan, as you"))))
+      (msg (G_ "With ClamAV's service, under your account"))
+      (msg (G_ "With clamscan, under your account"))))
 
 ;; The program's scan asks ClamAV's service, which does not start.
 (define (needs-daemon? c)
@@ -139,7 +139,7 @@
      (cond ((= own 1) (list (row 'ok (own-title p) (own-how c) (fix 'own n))))
            ((= own 2) (list (row 'advice (msg (G_ "The program's scan is switched off"))
                                  (msg (G_ "Its timer is there, but nothing starts it")) (fix 'own n))))
-           ((= own 3) (list (row 'advice (msg (G_ "A scan named as the program's is there"))
+           ((= own 3) (list (row 'advice (msg (G_ "A scan with the program's name is there"))
                                  (msg (G_ "It is not the program's own, so the program leaves it alone")))))
            (else '()))
      (cond ((and (= own 1) (= last 0))
@@ -151,7 +151,7 @@
             (list (row 'advice (msg (G_ "The last scan did not finish"))
                        (msg (G_ "It may have been stopped, or the computer switched off while it ran")) (fix 'own n))))
            ((= last 2)
-            (list (row 'ok (msg (G_ "A scan is under way")) (msg (G_ "Its result comes when it is done")))))
+            (list (row 'ok (msg (G_ "A scan is in progress")) (msg (G_ "Its result comes when it is done")))))
            (else '())))))
 
 ;; Findings (John, 2026-11-23): each file the last scan found, those the
@@ -169,7 +169,7 @@
     (append
      (map (lambda (e)
             (row 'warning (list 'text (field (cdr e) 'path))
-                 (msg (G_ "Taken for {signature}, {when}") (list 'signature (field (cdr e) 'signature))
+                 (msg (G_ "Flagged as {signature}, {when}") (list 'signature (field (cdr e) 'signature))
                       (list 'when (ago days)))
                  (fix 'file (car e)) count))
           found)
@@ -193,7 +193,7 @@
          (n (and ce (car ce)))
          (found-files (entries-of 'av-found entries)))
     (if (not c)
-        (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The antivirus could not be looked at")))
+        (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The antivirus could not be checked")))
                     (list 'description (msg (G_ "Nothing is known about the antivirus.")))))
         (let* ((installed (on? c 'installed))
                (none-sig (and installed (not (on? c 'signatures))))
@@ -218,7 +218,7 @@
                             (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
-                       (list 'description (msg (G_ "An antivirus program finds known harmful files by their signatures, which it needs to get anew all the time. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))))
+                       (list 'description (msg (G_ "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))))
            ;; One group per question, each one row on Home (John, 2026-11-29).
            ;; What of ClamAV starts with the computer, first (John, 2026-11-23).
            (if installed
@@ -284,7 +284,7 @@
            (if (and installed (or (> (field c 'last) 0) (pair? found-files)))
                (append
                 (list (section (G_ "Findings")
-                               (G_ "What ClamAV took for known harmful files in the last scan of your home folder.")
+                               (G_ "What ClamAV flagged as known harmful files in the last scan of your home folder.")
                                (cond ((and (= (field c 'last) 1) (= (field c 'infected) 0))
                                       (list 'summary (msg (G_ "The last scan found nothing · finished {when}")
                                                           (list 'when (ago (field c 'last-days))))))

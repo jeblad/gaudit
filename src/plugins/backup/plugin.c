@@ -39,6 +39,6 @@ const GauditTaskInfo gaudit_plugin_backup = {
     .setup = gaudit_backup_setup,
     .setup_fixes = gaudit_backup_setup_fixes,
     .actions = gaudit_backup_actions,
-    .run_waiting = N_("Looking at the backups…"),
-    .run_running = N_("Looking at the backups…"),
+    .run_waiting = N_("Checking the backups…"),
+    .run_running = N_("Checking the backups…"),
 };

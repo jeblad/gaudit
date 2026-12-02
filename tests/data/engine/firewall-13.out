@@ -6,4 +6,4 @@
 (row (verdict advice) (title (msg "{tool} is installed, but {program} is not" (tool "firewall-config") (program (text "firewalld")))) (subtitle (msg "It sets up that firewall only, so it is most likely left from before, and can be removed")))
 (section (title (msg "Network Services")) (description (msg "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")) (info))
 (row (verdict ok) (title (msg "Network services")) (subtitle (msg "Nothing listens for connections from the network right now")))
-(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: the full report does it, and Home at the Normal level."))
+(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: from the Normal level, the report does it."))

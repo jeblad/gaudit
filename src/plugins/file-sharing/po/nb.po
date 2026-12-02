@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-file-sharing\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:14+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -164,12 +164,8 @@ msgstr ""
 #. Translators: %s is a program, e.g. "cloudflared".
 #: src/plugins/file-sharing/gaudit-file-sharing.c:111
 #, c-format
-msgid ""
-"%s is a service of the system's, started with the computer, that makes a "
-"service here reachable from the internet."
-msgstr ""
-"%s er en tjeneste i systemet, startet med datamaskinen, som gjør en tjeneste "
-"her nåbar fra internett."
+msgid "%s is a system service, started with the computer, that makes a service here reachable from the internet."
+msgstr "%s er en tjeneste i systemet, startet med datamaskinen, som gjør en tjeneste her nåbar fra internett."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:113
 #, c-format
@@ -371,12 +367,8 @@ msgid "starts at login, so it listens all the time"
 msgstr "starter ved innlogging, så den lytter hele tiden"
 
 #: src/plugins/file-sharing/rules/report.scm:177
-msgid ""
-"A service of the system's, started with the computer, makes something here "
-"reachable from the internet"
-msgstr ""
-"En tjeneste i systemet, startet med datamaskinen, gjør noe her nåbart fra "
-"internett"
+msgid "A system service, started with the computer, makes something here reachable from the internet"
+msgstr "En tjeneste i systemet, startet med datamaskinen, gjør noe her nåbart fra internett"
 
 #: src/plugins/file-sharing/rules/report.scm:178
 msgid ""

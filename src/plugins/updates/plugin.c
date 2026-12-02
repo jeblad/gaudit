@@ -16,17 +16,15 @@ const GauditTaskInfo gaudit_plugin_updates = {
     .details = N_("Updates checks how updates reach this computer: how often it looks for them, "
                   "whether it installs them by itself, whether security updates are waiting, "
                   "where security updates come from, and whether installed software is left "
-                  "without any source of updates.\n\n"
-                  "It reads how the computer is set up, not what an update program shows, so "
-                  "it says the same whichever program you use for updates.\n\n"
-                  "The full report, and Home at Thorough, also check the package files: every "
-                  "program installed from a package comes with a checksum for each of its "
-                  "files, and every file is compared with it, so a changed or missing file "
-                  "shows up, whoever changed it. Your own settings in /etc are not counted. "
-                  "This reads tens of thousands of files, can take several minutes, and needs "
-                  "the administrator password. A clean result means no changes were found, not "
-                  "that the computer is proven clean: the checksums are not signed once "
-                  "installed.\n\n"
+                  "without any source of updates.\n\nIt reads how the computer is set up, not "
+                  "what an update program shows, so it says the same whichever program you use "
+                  "for updates.\n\nFrom the Thorough level, the report also checks the package "
+                  "files: every program installed from a package comes with a checksum for each "
+                  "of its files, and every file is compared with it, so a changed or missing file "
+                  "shows up, whoever changed it. Your own settings in /etc are not counted. This "
+                  "reads tens of thousands of files, can take several minutes, and needs the "
+                  "administrator password. A clean result means no changes were found, not that "
+                  "the computer is proven clean: the checksums are not signed once installed.\n\n"
                   "Updates changes nothing."),
     .why = N_("Most attacks use problems that already have a fix. A computer that does not "
               "install its updates keeps those problems open, often for weeks, and security "
@@ -34,9 +32,9 @@ const GauditTaskInfo gaudit_plugin_updates = {
     .about_parameters = NULL,
     .about_report = N_("The report is grouped by what can go wrong: looking for updates, "
                        "installing them, where security updates come from, software no source "
-                       "keeps up to date, package systems that are not checked, and, in the full "
-                       "report, package files that were changed. Each problem is marked with a "
-                       "warning and leads on to what to do about it."),
+                       "keeps up to date, package systems that are not checked, and, at the "
+                       "Thorough level, package files that were changed. Each problem is marked "
+                       "with a warning and leads on to what to do about it."),
     .icon = "gaudit-packages-symbolic",
     .capabilities = NULL,
     .params = NULL,

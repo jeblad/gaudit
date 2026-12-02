@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:48+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,8 +67,8 @@ msgstr[1] ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:222
 msgid ""
-"Something came in the way after the check, so it stopped. What was moved is "
-"in the folder in use; open this page again to see what is left."
+"Something changed after the check, so it stopped. What was moved is in the "
+"folder in use; open this page again to see what is left."
 msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:242
@@ -172,8 +172,8 @@ msgstr ""
 #: src/plugins/shared-folder/gaudit-shared-folder.c:365
 msgid ""
 "It was shared from the file manager. In Files, open the folder's Local "
-"Network Share from its menu, and take the tick off Guest access, and off "
-"Allow others to create and delete files, for what you did not mean."
+"Network Share from its menu, and clear Guest access or Allow others to "
+"create and delete files, whichever you did not mean."
 msgstr ""
 
 #. Translators: %s is the share's name, e.g. "media".
@@ -301,8 +301,8 @@ msgstr ""
 msgid ""
 "The NFS server shares the folders in /etc/exports with the computers named "
 "there. Without Kerberos it takes each computer's own word for who a user is, "
-"so any computer allowed can read, and where it may write, change, your files "
-"as you."
+"so any allowed computer can read your files as you, and change them where "
+"writing is allowed."
 msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
@@ -660,8 +660,8 @@ msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:230
 msgid ""
-"Settings starts it on no network, but another program can; locking it until "
-"you need it is recommended"
+"Settings has not switched it on for any network, but another program can "
+"start it; locking it until you need it is recommended"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:232
@@ -979,7 +979,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/plugins/shared-folder/rules/report.scm:502
-msgid "Your folders could not be looked at"
+msgid "Your folders could not be checked"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:503
@@ -1205,8 +1205,8 @@ msgstr[1] ""
 
 #: src/plugins/shared-folder/rules/report.scm:629
 msgid ""
-"Other folders a service shares are searched for secrets in the full report, "
-"and on Home at the Thorough level."
+"Other folders a service shares are searched for secrets from the Thorough "
+"level."
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:632

@@ -174,7 +174,7 @@
   (let ((n (car entry)) (t (cdr entry)))
     (row 'warning (list 'text (field t 'program))
          (if (on? t 'system)
-             (msg (G_ "A service of the system's, started with the computer, makes something here reachable from the internet"))
+             (msg (G_ "A system service, started with the computer, makes something here reachable from the internet"))
              (msg (G_ "Running now, it makes something on this computer reachable from the internet")))
          (list 'fix 'tunnel (list 'item n)))))
 

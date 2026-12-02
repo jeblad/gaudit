@@ -168,7 +168,7 @@
                      (msg (G_ "installed from a file: never updated, not signed by the store"))))
          '())
      (cond ((forever? a)
-            (list (cons (msg (G_ "Held from updates without end")) (msg (G_ "held from updates without end")))))
+            (list (cons (msg (G_ "Held from updates indefinitely")) (msg (G_ "held from updates indefinitely")))))
            ((= (field a 'held) 1)
             (list (cons (msg (G_ "Held from updates for now")) (msg (G_ "held from updates for now")))))
            (else '()))
@@ -234,7 +234,7 @@
        (list (list 'report (list 'verdict (if (equal? status "not-running") 'warning 'unknown))
                    (list 'title (if (equal? status "not-running")
                                     (msg (G_ "snapd does not answer"))
-                                    (msg (G_ "The snaps could not be looked at"))))
+                                    (msg (G_ "The snaps could not be checked"))))
                    (list 'description
                          (cond ((equal? status "not-running")
                                 (msg (G_ "snapd, which runs and updates the snaps, does not answer.")))

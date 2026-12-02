@@ -27,7 +27,7 @@ const GauditTaskInfo gaudit_plugin_snap = {
     .about_parameters = NULL,
     .about_report = N_("The report lists every installed snap with what it may reach. No sandbox, "
                        "developer mode, an interface out of the sandbox, a snap installed from a "
-                       "file or held from updates without end is a warning. Wide access (your "
+                       "file or held from updates indefinitely is a warning. Wide access (your "
                        "files, keys, X11, cameras and microphones, the network's or the "
                        "firewall's settings) is a warning when the store has not verified who "
                        "publishes the snap, since someone other than the developer is then one "
@@ -45,6 +45,6 @@ const GauditTaskInfo gaudit_plugin_snap = {
     .collection_line = gaudit_snap_line,
     .text_domain = GAUDIT_SNAP_DOMAIN,
     .fix_page = gaudit_snap_fix_page,
-    .run_waiting = N_("Looking at the snaps…"),
-    .run_running = N_("Looking at the snaps…"),
+    .run_waiting = N_("Checking the snaps…"),
+    .run_running = N_("Checking the snaps…"),
 };

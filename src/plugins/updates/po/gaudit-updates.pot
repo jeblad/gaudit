@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -210,7 +210,7 @@ msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:399
 msgid ""
-"It could not be found out. The page may not answer, or this computer may "
+"It could not be determined. The page may not answer, or this computer may "
 "have no connection."
 msgstr ""
 
@@ -286,8 +286,8 @@ msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:531
 msgid ""
-"The checked package is gone, for one when the administrator rights ended in "
-"between. Nothing was installed."
+"The checked package is gone, for example because the administrator rights "
+"ended in between. Nothing was installed."
 msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:533
@@ -307,7 +307,7 @@ msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:569
 #: src/plugins/updates/gaudit-updates.c:637
-msgid "It is already under way."
+msgid "It is already in progress."
 msgstr ""
 
 #. Translators: who makes it, then a hash method's name, e.g. SHA1.
@@ -714,7 +714,7 @@ msgstr ""
 #: src/plugins/updates/gaudit-updates.c:1131
 msgid ""
 "It often happens after an upgrade of the release, or when a source is added "
-"without looking for updates since."
+"and updates have not been looked for since."
 msgstr ""
 
 #: src/plugins/updates/gaudit-updates.c:1134
@@ -836,7 +836,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/plugins/updates/rules/report.scm:111
-msgid "Could not be found out"
+msgid "Could not be determined"
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:117
@@ -1273,7 +1273,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/plugins/updates/rules/report.scm:584
-msgid "Not everything about updates could be found out"
+msgid "Not everything about updates could be determined"
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:585

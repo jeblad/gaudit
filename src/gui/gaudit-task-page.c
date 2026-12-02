@@ -645,14 +645,17 @@ static void conf_page_unref(gpointer p)
 static const char *conf_result_text(const char *result)
 {
     static const struct { const char *name, *text; } texts[] = {
-        { "written",      N_("Done. The program's setting is written; it is checked again now.") },
+        { "written",      N_("Done. The setting is saved, and the program checks it again now.") },
         { "unchanged",    N_("It was already set up this way, so nothing was changed.") },
-        { "removed",      N_("Done. The program's setting is removed; it is checked again now.") },
+        { "removed",      N_("Done. The setting is removed, and the program checks it again now.") },
         { "not-there",    N_("The program had no setting there to remove.") },
-        { "foreign",      N_("A file of that name that the program did not write is already there, so nothing was changed.") },
+        { "foreign",      N_("A file with that name already exists, and the program did not write "
+                             "it, so nothing was changed.") },
         { "edited",       N_("The program's file has been changed since it was written, so it was left as it is.") },
-        { "precondition", N_("Something it needs is missing or not as expected, so nothing was written.") },
-        { "unsafe",       N_("A folder on the way can be changed by others, so nothing was written.") },
+        { "precondition", N_("Something the program needs is missing or not as expected, so "
+                             "nothing was written.") },
+        { "unsafe",       N_("A folder on the path can be changed by others, so nothing was "
+                             "written.") },
     };
     for (gsize i = 0; i < G_N_ELEMENTS(texts); i++)
         if (g_strcmp0(result, texts[i].name) == 0)
@@ -720,11 +723,12 @@ static void on_conf_answer(AdwAlertDialog *dialog, const char *response, gpointe
         c->refs++;
         if (c->buttons != NULL)
             gtk_widget_set_sensitive(c->buttons, FALSE);
-        conf_say(c, _("Under way. It needs administrator rights: use the switch in the header bar if asked."));
+        conf_say(c, _("In progress. It needs administrator rights: use the switch in the header "
+                      "bar if asked."));
         if (!gaudit_session_run(ask->action->command, NULL, on_conf_done, c)) {
             if (c->buttons != NULL)
                 gtk_widget_set_sensitive(c->buttons, TRUE);
-            conf_say(c, _("It is already under way."));
+            conf_say(c, _("It is already in progress."));
             conf_page_unref(c);
         }
     }
@@ -1055,7 +1059,8 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
     AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Read Files Up To"));
     adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
-        _("Smaller is faster on large disks. Larger files are recognised by name only."));
+        _("A lower limit is faster on large disks. Files above the limit are recognised by name "
+          "only."));
     adw_combo_row_set_model(row, G_LIST_MODEL(names));
     g_object_unref(names);
     adw_combo_row_set_selected(row, selected);
@@ -1065,7 +1070,8 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
         AdwSwitchRow *caches = ADW_SWITCH_ROW(adw_switch_row_new());
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(caches), _("Search Caches Too"));
         adw_action_row_set_subtitle(ADW_ACTION_ROW(caches),
-            _("Caches are rebuilt by programs and seldom hold secrets, but take long on large disks."));
+            _("Caches are rebuilt by programs and seldom hold secrets, but searching them takes "
+              "long on large disks."));
         adw_switch_row_set_active(caches, gaudit_task_with_caches(task));
         g_signal_connect(caches, "notify::active", G_CALLBACK(on_caches), (gpointer)task);
         adw_preferences_group_add(group, GTK_WIDGET(caches));
@@ -1193,7 +1199,7 @@ GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
     /* Undo at the far left, Update at the right: neither the default. */
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gtk_button_new_with_mnemonic(_("_Undo"));
-    gtk_widget_set_tooltip_text(undo, _("Put back the parameters the report below was made with"));
+    gtk_widget_set_tooltip_text(undo, _("Restore the parameters the report below was made with"));
     g_signal_connect(undo, "clicked", G_CALLBACK(on_params_undo), ps);
     gtk_box_append(GTK_BOX(row), undo);
     /* Which level the parameters are used at: the full run's. */
@@ -1270,8 +1276,8 @@ static void add_from(AdwPreferencesPage *page, const GauditTaskInfo *task, Gaudi
         ? _("This is the report at the level chosen in the header bar, the same as Home shows.")
         : from == GAUDIT_INFO_REPORT
         ? _("This is the report at the level chosen in the header bar, the same as Home shows, "
-            "made with the parameters above it. Each change to them is kept at once; Update "
-            "makes the report again with them, and Undo puts back what it was made with.")
+            "made with the parameters above it. Each change to them is kept at once. Update makes "
+            "the report again with them, and Undo restores what it was made with.")
         : NULL;
     const char *about_params = from == GAUDIT_INFO_REPORT ? task->about_parameters : NULL;
     for (int i = 0; i < 3; i++) {
@@ -1360,15 +1366,14 @@ AdwNavigationPage *gaudit_home_info_page_new(void)
                   "page shows whether the basics are in place, without you having to know where "
                   "to look. A check mark means no signs of trouble were found, not that the "
                   "computer is proven safe."),
-        .about_report = N_("Report Level, in the header bar, decides how thorough the reports are, "
-                           "here and on each check's own page: Quick is fast and runs every time "
-                           "the program opens; higher levels look further and take longer. A level "
-                           "picked again shows what was found at it before, until Reload looks "
-                           "again.\n\n"
-                           "The arrow in a group's title leads to that check's report. Checks "
-                           "that need administrator rights wait until you switch to administrator "
-                           "with the switch in the header bar; Home never asks for the "
-                           "password when it opens."),
+        .about_report = N_("Report Level, in the header bar, decides how thorough the reports "
+                           "are, here and on each check's own page: Quick is fast and runs every "
+                           "time the program opens; higher levels look further and take longer. "
+                           "Picking a level again shows what was found at it before, until Reload "
+                           "checks again.\n\nThe arrow in a group's title leads to that check's "
+                           "report. Checks that need administrator rights wait until you switch "
+                           "to administrator with the switch in the header bar; Home never asks "
+                           "for the password when it opens."),
     };
     AdwNavigationPage *page = gaudit_plugin_about_page_new(&home, GAUDIT_INFO_HOME);
     return page;
@@ -1593,12 +1598,13 @@ static void on_run_clicked(GtkButton *button, gpointer user_data)
         g_autofree char *command = g_strjoinv(" ", (char **)args + 1);
         if (r->result != NULL) {
             gtk_label_set_text(GTK_LABEL(r->result),
-                _("Under way. It needs administrator rights: use the switch in the header bar if asked."));
+                _("In progress. It needs administrator rights: use the switch in the header bar "
+                  "if asked."));
             gtk_widget_set_visible(r->result, TRUE);
         }
         if (!gaudit_session_run(command, NULL, on_session_fix_done, r)) {
             if (r->result != NULL)
-                gtk_label_set_text(GTK_LABEL(r->result), _("It is already under way."));
+                gtk_label_set_text(GTK_LABEL(r->result), _("It is already in progress."));
             ungrey_run(GTK_WIDGET(button));  /* it never started */
             fix_run_free(r);
         }

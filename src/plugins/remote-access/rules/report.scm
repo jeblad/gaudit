@@ -132,7 +132,7 @@
     (cond
      ((not end)
       (list (list 'report (list 'verdict 'unknown)
-                  (list 'title (msg (G_ "Remote access could not be looked at")))
+                  (list 'title (msg (G_ "Remote access could not be checked")))
                   (list 'description (msg (G_ "Nothing is known about how this computer can be reached from another one."))))))
      ((not desktop)
       ;; Nothing to say: no group on Home either.

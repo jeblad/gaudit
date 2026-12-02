@@ -43,6 +43,6 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
     .setup = gaudit_antivirus_setup,
     .setup_fixes = gaudit_antivirus_setup_fixes,
     .actions = gaudit_antivirus_actions,
-    .run_waiting = N_("Looking at the antivirus…"),
-    .run_running = N_("Looking at the antivirus…"),
+    .run_waiting = N_("Checking the antivirus…"),
+    .run_running = N_("Checking the antivirus…"),
 };

@@ -632,7 +632,7 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
 
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
-    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_tooltip_text(undo, P_("Restore the Previous State"));
     gtk_widget_set_halign(undo, GTK_ALIGN_START);
     GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
     gtk_widget_set_halign(act, GTK_ALIGN_END);
@@ -721,7 +721,7 @@ static void cloud_done(gboolean broken, gpointer data)
     const char *res = broken ? "" : r->result;
     gboolean ok = strcmp(res, "ok") == 0;
     const char *text = ok ? (c->adding ? P_("Left out. The next backup does not fetch them.")
-                                       : P_("Put back as it was: the folders are in the backup again."))
+                                       : P_("Restored: the folders are in the backup again."))
                      : strcmp(res, "old-unit") == 0
                          ? P_("The program's own backup was set up before it could leave folders out. Open its "
                               "page and press Apply once, then come back here.")
@@ -1143,8 +1143,8 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
 
     /* Borg. */
     GauditFixStep *borg_step = borg_there ? NULL : bk_step(a, "install-borgbackup", "borgbackup libsecret-tools",
-        P_("borgbackup: Borg, which makes the copies. libsecret-tools: what the program's own backup keeps "
-           "its passphrase in your keyring with."), debian, P_("Install Borg"));
+        P_("borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, which the "
+           "program's own backup uses to keep its passphrase in your keyring."), debian, P_("Install Borg"));
     GauditFixStep *pika_step = pika ? NULL : bk_flatpak(a, "org.gnome.World.PikaBackup", P_("Install Pika Backup"));
     GauditFixStep *vorta_step = vorta ? NULL : bk_step(a, "install-vorta", "vorta",
         P_("vorta: a graphical program for Borg."), debian, P_("Install Vorta"));

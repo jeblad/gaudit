@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -434,7 +434,7 @@ msgid "Undo"
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:594
-msgid "Put Back As It Was"
+msgid "Restore the Previous State"
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:596
@@ -743,7 +743,7 @@ msgid "There are no Flatpak apps on this computer."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:322
-msgid "The Flatpak apps could not be looked at"
+msgid "The Flatpak apps could not be checked"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:325
@@ -843,8 +843,8 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:386
 msgid ""
-"Apps on a runtime that no longer gets security updates, or no longer offered "
-"by their source."
+"Apps on a runtime that no longer gets security updates, or that are no "
+"longer offered by their source."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:388

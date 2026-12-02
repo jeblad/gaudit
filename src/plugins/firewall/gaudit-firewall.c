@@ -111,7 +111,7 @@ static gboolean fw_step(FwStep *a, const char *op, const char *net)
     const char *what = service_what(op);
     if (what != NULL) {
         a->explain[n++] = what;
-        a->explain[n++] = P_("allow from lets it in only from that network, one the computer is on "
+        a->explain[n++] = P_("allow from lets it in only from that network, one this computer is on "
                              "now, never from anywhere.");
     } else if (strcmp(op, "install-gufw") == 0 || strcmp(op, "install-firewall-config") == 0) {
         a->explain[n++] = strcmp(op, "install-gufw") == 0
@@ -446,7 +446,7 @@ static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
     if (f.nets->len == 0) {
         g_ptr_array_unref(f.nets);
         return gaudit_fix_page_new(
-            title, P_("This computer is on no network with a way out right now."),
+            title, P_("This computer is not connected to a network right now."),
             P_("Services are let in from the local network this computer is on. Connect to it, "
                "then check again so the program knows the network."),
             NULL, OUTSIDE_NOTE, NULL, NULL, NULL, NULL);

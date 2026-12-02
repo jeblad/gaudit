@@ -591,7 +591,7 @@ static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
 
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
-    gtk_widget_set_tooltip_text(undo, P_("Put Back As It Was"));
+    gtk_widget_set_tooltip_text(undo, P_("Restore the Previous State"));
     gtk_widget_set_halign(undo, GTK_ALIGN_START);
     GtkWidget *act = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
     gtk_widget_set_halign(act, GTK_ALIGN_END);

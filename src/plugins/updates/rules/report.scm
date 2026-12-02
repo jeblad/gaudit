@@ -108,7 +108,7 @@
           (else (msgn (N_ "{n} day ago" "{n} days ago") days (list 'n days))))))
 
 (define (unknown-row title)
-  (row 'unknown (msg title) (msg (G_ "Could not be found out")) #f))
+  (row 'unknown (msg title) (msg (G_ "Could not be determined")) #f))
 
 ;; Never left out: updates matter too much to disappear silently. Not the
 ;; same as unknown ("could not find out"), but not known either.
@@ -581,7 +581,7 @@
          (title (cond ((pair? warnings)
                        (msgn (N_ "{n} problem with updates" "{n} problems with updates")
                              (length warnings) (list 'n (length warnings))))
-                      ((pair? unknowns) (msg (G_ "Not everything about updates could be found out")))
+                      ((pair? unknowns) (msg (G_ "Not everything about updates could be determined")))
                       ((null? all) (msg (G_ "Updates cannot be checked on this system yet")))
                       (else ok-title)))
          (description

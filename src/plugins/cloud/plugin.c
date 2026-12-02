@@ -35,17 +35,16 @@ const GauditTaskInfo gaudit_plugin_cloud = {
               "Knowing which services are set up, and who can read what is sent there, is the "
               "first step to deciding whether that is what you want."),
     .about_parameters = N_("There is nothing to set yet."),
-    .about_report = N_("The report lists the cloud services found, with their folders and what "
-                       "is known about each. A service where the provider can read your files is a "
+    .about_report = N_("The report lists the cloud services found, with their folders and what is "
+                       "known about each. A service where the provider can read your files is a "
                        "warning, and so is a login that goes through someone else's web service, "
-                       "or one whose making is not documented. A program the system does not keep "
-                       "up to date is a recommendation.\n\n"
-                       "The full report, and Home at the Thorough level, also look in the cloud "
-                       "folders kept on this computer for files that look like secrets, such as "
-                       "keys and stored logins: one where the provider can read it is a warning, "
-                       "and so is one where that is unclear. A file that is encrypted with its own "
-                       "password, such as a KeePass database, is a recommendation to move it to "
-                       "the private disk."),
+                       "or a login whose origin is not documented. A program the system does not "
+                       "keep up to date is a recommendation.\n\nFrom the Thorough level, the "
+                       "report also looks in the cloud folders kept on this computer for files "
+                       "that look like secrets, such as keys and stored logins: one where the "
+                       "provider can read it is a warning, and so is one where that is unclear. A "
+                       "file that is encrypted with its own password, such as a KeePass database, "
+                       "is a recommendation to move it to the private disk."),
     .icon = "gaudit-cloud-service-symbolic",
     .capabilities = NULL,
     .params = NULL,

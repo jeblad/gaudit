@@ -6,4 +6,4 @@
 (section (title (msg "Network Services")) (description (msg "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")) (info))
 (row (verdict ok) (title (msg "Network services")) (subtitle (msg "{services} · {own} of them under your account" (services (msgn "{n} service listens for connections from the network" "{n} services listen for connections from the network" 2 (n 2))) (own 1))))
 (note (msg "This shows that a firewall is active, not that its rules suit you. Which ports the rules let in is not checked."))
-(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: the full report does it, and Home at the Normal level."))
+(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: from the Normal level, the report does it."))

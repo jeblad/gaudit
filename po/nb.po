@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #
-#: src/gui/gaudit-app.c:217 src/gui/gaudit-window.c:737
+#: src/gui/gaudit-app.c:217 src/gui/gaudit-window.c:738
 msgid "The program's self-check"
 msgstr "Programmets egenkontroll"
 
@@ -87,7 +87,7 @@ msgid "Private Files"
 msgstr "Private filer"
 
 #: src/gui/gaudit-window.c:30 src/plugins/updates/plugin.c:13
-#: src/plugins/updates/plugin.c:52
+#: src/plugins/updates/plugin.c:50
 msgid "Updates"
 msgstr "Oppdateringer"
 
@@ -116,15 +116,15 @@ msgstr "Antivirus"
 msgid "Backup"
 msgstr "Sikkerhetskopi"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1204
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1210
 msgid "Quick"
 msgstr "Rask"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1204
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1210
 msgid "Normal"
 msgstr "Vanlig"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1204
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1210
 msgid "Thorough"
 msgstr "Grundig"
 
@@ -134,8 +134,8 @@ msgid "Checking…"
 msgstr "Sjekker …"
 
 #: src/gui/gaudit-window.c:177
-msgid "Looking at the status of this computer."
-msgstr "Ser på tilstanden til denne datamaskinen."
+msgid "Checking the status of this computer."
+msgstr "Sjekker tilstanden til denne datamaskinen."
 
 #: src/gui/gaudit-window.c:182
 msgid "No signs of problems found"
@@ -167,7 +167,7 @@ msgid "No report at this level"
 msgstr "Ingen rapport på dette nivået"
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
-#: src/gui/gaudit-window.c:710 src/gui/gaudit-window.c:712
+#: src/gui/gaudit-window.c:711 src/gui/gaudit-window.c:713
 #: src/gui/gaudit-report.c:689 src/gui/gaudit-report.c:691
 msgid "Recommendation"
 msgstr "Anbefaling"
@@ -223,11 +223,11 @@ msgstr "Sjekket kl. %s"
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:524 src/gui/gaudit-task-page.c:1761
+#: src/gui/gaudit-window.c:524 src/gui/gaudit-task-page.c:1767
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:525 src/gui/gaudit-task-page.c:1720
+#: src/gui/gaudit-window.c:525 src/gui/gaudit-task-page.c:1726
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
@@ -278,38 +278,38 @@ msgstr "Programmet ble startet med innstillinger som laster inn annen kode"
 
 #: src/gui/gaudit-window.c:701
 msgid ""
-"They point only to folders the administrator controls. Removed before it "
-"opened."
+"They point only to folders the administrator controls. Removed before the "
+"program opened."
 msgstr ""
 "De peker bare til mapper administratoren styrer. Fjernet før programmet "
 "åpnet."
 
 #
-#: src/gui/gaudit-window.c:702
+#: src/gui/gaudit-window.c:703
 msgid ""
-"Some point to places others than the administrator can change. Removed "
-"before it opened."
+"Some point to places that someone other than the administrator can change. "
+"Removed before the program opened."
 msgstr ""
-"Noen peker til steder andre enn administratoren kan endre. Fjernet før "
+"Noen peker til steder som andre enn administratoren kan endre. Fjernet før "
 "programmet åpnet."
 
 #
-#: src/gui/gaudit-window.c:726
+#: src/gui/gaudit-window.c:727
 msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
-#: src/gui/gaudit-window.c:728
+#: src/gui/gaudit-window.c:729
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
-"gives no administrator rights, so checks and changes that need the password "
-"are not run."
+"cannot get administrator rights, so checks and changes that need the "
+"password are not run."
 msgstr ""
 "Det sjekker datamaskinen det kjører på, fra den datamaskinens eget "
 "skrivebord. Her gir det ingen administratorrettigheter, så sjekker og "
 "endringer som trenger passordet, kjøres ikke."
 
-#: src/gui/gaudit-window.c:773 src/gui/gaudit-window.c:846
-#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1350
+#: src/gui/gaudit-window.c:774 src/gui/gaudit-window.c:847
+#: src/gui/gaudit-window.c:1725 src/gui/gaudit-task-page.c:1356
 msgid "Home"
 msgstr "Hjem"
 
@@ -317,108 +317,108 @@ msgstr "Hjem"
 #. * e.g. "Private Files › Parameters". Turn the separator around for
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
-#: src/gui/gaudit-window.c:791 src/gui/gaudit-window.c:846
+#: src/gui/gaudit-window.c:792 src/gui/gaudit-window.c:847
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
 
-#: src/gui/gaudit-window.c:830
-msgid "The parameters are set back"
-msgstr "Parametrene er satt tilbake"
+#: src/gui/gaudit-window.c:831
+msgid "The parameters are reset"
+msgstr "Parametrene er tilbakestilt"
 
-#: src/gui/gaudit-window.c:846 src/gui/gaudit-window.c:1038
-#: src/gui/gaudit-window.c:1057 src/gui/gaudit-task-page.c:1341
+#: src/gui/gaudit-window.c:847 src/gui/gaudit-window.c:1039
+#: src/gui/gaudit-window.c:1058 src/gui/gaudit-task-page.c:1347
 msgid "Information"
 msgstr "Informasjon"
 
-#: src/gui/gaudit-window.c:959
+#: src/gui/gaudit-window.c:960
 msgid "Report Level: how thorough the reports are"
 msgstr "Rapportnivå: hvor grundige rapportene er"
 
-#: src/gui/gaudit-window.c:960
+#: src/gui/gaudit-window.c:961
 msgid "Report Level: this page has no report"
 msgstr "Rapportnivå: denne siden har ingen rapport"
 
-#: src/gui/gaudit-window.c:963
+#: src/gui/gaudit-window.c:964
 msgid "Report Level"
 msgstr "Rapportnivå"
 
-#: src/gui/gaudit-window.c:978 src/gui/gaudit-window.c:980
+#: src/gui/gaudit-window.c:979 src/gui/gaudit-window.c:981
 msgid "Show or Hide the Sidebar"
 msgstr "Vis eller skjul sidepanelet"
 
 #. Translators: the content's title while the sidebar is hidden,
 #. * "<the window's title> – <the page's title>", with an en dash.
-#: src/gui/gaudit-window.c:1002
+#: src/gui/gaudit-window.c:1003
 #, c-format
 msgid "%s – %s"
 msgstr "%s – %s"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1002 src/gui/gaudit-window.c:1585
-#: src/gui/gaudit-window.c:1714 src/gui/gaudit-window.c:1739
+#: src/gui/gaudit-window.c:1003 src/gui/gaudit-window.c:1586
+#: src/gui/gaudit-window.c:1715 src/gui/gaudit-window.c:1740
 msgid "Audit Center"
 msgstr "Auditsenter"
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1040 src/gui/gaudit-window.c:1056
+#: src/gui/gaudit-window.c:1041 src/gui/gaudit-window.c:1057
 #, c-format
 msgid "About %s"
 msgstr "Om %s"
 
-#: src/gui/gaudit-window.c:1045 src/gui/gaudit-window.c:1047
-#: src/gui/gaudit-window.c:1062 src/gui/gaudit-window.c:1064
+#: src/gui/gaudit-window.c:1046 src/gui/gaudit-window.c:1048
+#: src/gui/gaudit-window.c:1063 src/gui/gaudit-window.c:1065
 msgid "Menu for this page"
 msgstr "Meny for denne siden"
 
-#: src/gui/gaudit-window.c:1078
+#: src/gui/gaudit-window.c:1079
 msgid "Check again"
 msgstr "Sjekk på nytt"
 
-#: src/gui/gaudit-window.c:1079
-msgid "Set the parameters back"
-msgstr "Sett parametrene tilbake"
-
 #: src/gui/gaudit-window.c:1080
+msgid "Reset the parameters"
+msgstr "Tilbakestill parametrene"
+
+#: src/gui/gaudit-window.c:1081
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1197 src/gui/gaudit-window.c:1221
+#: src/gui/gaudit-window.c:1198 src/gui/gaudit-window.c:1222
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:501
 #: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:745
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1266 src/gui/gaudit-window.c:1267
+#: src/gui/gaudit-window.c:1267 src/gui/gaudit-window.c:1268
 msgid "Back"
 msgstr "Tilbake"
 
-#: src/gui/gaudit-window.c:1421
+#: src/gui/gaudit-window.c:1422
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1422
+#: src/gui/gaudit-window.c:1423
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1433
+#: src/gui/gaudit-window.c:1434
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1482
+#: src/gui/gaudit-window.c:1483
 msgid "No administrator rights in a remote session"
 msgstr "Ingen administratorrettigheter i en fjernøkt"
 
-#: src/gui/gaudit-window.c:1514 src/gui/gaudit-window.c:1516
-msgid "Running as you. Switch to administrator"
-msgstr "Kjører som deg. Bytt til administrator"
+#: src/gui/gaudit-window.c:1515 src/gui/gaudit-window.c:1517
+msgid "Running as you. Click to switch to administrator"
+msgstr "Kjører som deg. Klikk for å bytte til administrator"
 
-#: src/gui/gaudit-window.c:1521 src/gui/gaudit-window.c:1523
+#: src/gui/gaudit-window.c:1522 src/gui/gaudit-window.c:1524
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1531
+#: src/gui/gaudit-window.c:1532
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -427,15 +427,15 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1537
+#: src/gui/gaudit-window.c:1538
 msgid "Drop Administrator Rights"
 msgstr "Slipp administratorrettigheter"
 
-#: src/gui/gaudit-window.c:1621
+#: src/gui/gaudit-window.c:1622
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1622
+#: src/gui/gaudit-window.c:1623
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -443,36 +443,36 @@ msgstr ""
 "En sjekk kjører fortsatt. Lukker du, stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1623 src/gui/gaudit-task-page.c:743
+#: src/gui/gaudit-window.c:1624 src/gui/gaudit-task-page.c:747
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1624
+#: src/gui/gaudit-window.c:1625
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1351
+#: src/gui/gaudit-window.c:1725 src/gui/gaudit-task-page.c:1357
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:1915 src/gui/gaudit-window.c:1934
-msgid "Not checked: no password was given, or it was stopped"
+#: src/gui/gaudit-window.c:1916 src/gui/gaudit-window.c:1936
+msgid "Not checked: no password was given, or the check was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:1916 src/gui/gaudit-window.c:1935
+#: src/gui/gaudit-window.c:1918 src/gui/gaudit-window.c:1938
 msgid "Not checked: the password was not accepted"
 msgstr "Ikke sjekket: passordet ble ikke godtatt"
 
-#: src/gui/gaudit-window.c:1917 src/gui/gaudit-window.c:1936
+#: src/gui/gaudit-window.c:1919 src/gui/gaudit-window.c:1939
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:1918 src/gui/gaudit-window.c:1937
+#: src/gui/gaudit-window.c:1920 src/gui/gaudit-window.c:1940
 #: src/gui/gaudit-run-page.c:312
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:1933
+#: src/gui/gaudit-window.c:1935
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
@@ -526,7 +526,7 @@ msgstr "Ukjent"
 msgid "A question for you"
 msgstr "Et spørsmål til deg"
 
-#: src/gui/gaudit-task-page.c:498 src/gui/gaudit-environ-page.c:283
+#: src/gui/gaudit-task-page.c:498 src/gui/gaudit-environ-page.c:282
 msgid "Opens in your browser"
 msgstr "Åpnes i nettleseren"
 
@@ -538,8 +538,8 @@ msgstr "Trinn %u av %u"
 
 #
 #: src/gui/gaudit-task-page.c:648
-msgid "Done. The program's setting is written; it is checked again now."
-msgstr "Ferdig. Programmets innstilling er skrevet, og den sjekkes nå på nytt."
+msgid "Done. The setting is saved, and the program checks it again now."
+msgstr "Ferdig. Innstillingen er lagret, og programmet sjekker den nå på nytt."
 
 #: src/gui/gaudit-task-page.c:649
 msgid "It was already set up this way, so nothing was changed."
@@ -547,8 +547,9 @@ msgstr "Det var allerede satt opp slik, så ingenting ble endret."
 
 #
 #: src/gui/gaudit-task-page.c:650
-msgid "Done. The program's setting is removed; it is checked again now."
-msgstr "Ferdig. Programmets innstilling er fjernet, og det sjekkes nå på nytt."
+msgid "Done. The setting is removed, and the program checks it again now."
+msgstr ""
+"Ferdig. Innstillingen er fjernet, og programmet sjekker den nå på nytt."
 
 #
 #: src/gui/gaudit-task-page.c:651
@@ -558,14 +559,14 @@ msgstr "Programmet hadde ingen innstilling der å fjerne."
 #
 #: src/gui/gaudit-task-page.c:652
 msgid ""
-"A file of that name that the program did not write is already there, so "
+"A file with that name already exists, and the program did not write it, so "
 "nothing was changed."
 msgstr ""
 "Det finnes allerede en fil med det navnet som programmet ikke har skrevet, "
 "så ingenting ble endret."
 
 #
-#: src/gui/gaudit-task-page.c:653
+#: src/gui/gaudit-task-page.c:654
 msgid ""
 "The program's file has been changed since it was written, so it was left as "
 "it is."
@@ -573,155 +574,157 @@ msgstr ""
 "Programmets fil er endret etter at den ble skrevet, så den fikk være som den "
 "er."
 
-#: src/gui/gaudit-task-page.c:654
+#: src/gui/gaudit-task-page.c:655
 msgid ""
-"Something it needs is missing or not as expected, so nothing was written."
+"Something the program needs is missing or not as expected, so nothing was "
+"written."
 msgstr ""
 "Noe den trenger, mangler eller er ikke som ventet, så ingenting ble skrevet."
 
-#: src/gui/gaudit-task-page.c:655
-msgid "A folder on the way can be changed by others, so nothing was written."
+#: src/gui/gaudit-task-page.c:657
+msgid "A folder on the path can be changed by others, so nothing was written."
 msgstr "En mappe på veien kan endres av andre, så ingenting ble skrevet."
 
-#: src/gui/gaudit-task-page.c:660 src/gui/gaudit-task-page.c:694
+#: src/gui/gaudit-task-page.c:663 src/gui/gaudit-task-page.c:697
 msgid "It could not be done, so nothing was changed."
 msgstr "Det kunne ikke gjøres, så ingenting ble endret."
 
-#: src/gui/gaudit-task-page.c:690
+#: src/gui/gaudit-task-page.c:693
 msgid "Cancelled, so nothing was changed."
 msgstr "Avbrutt, så ingenting ble endret."
 
-#: src/gui/gaudit-task-page.c:692
+#: src/gui/gaudit-task-page.c:695
 msgid "The password was not accepted, so nothing was changed."
 msgstr "Passordet ble ikke godtatt, så ingenting ble endret."
 
 #
-#: src/gui/gaudit-task-page.c:723 src/gui/gaudit-task-page.c:1596
+#: src/gui/gaudit-task-page.c:726 src/gui/gaudit-task-page.c:1601
 msgid ""
-"Under way. It needs administrator rights: use the switch in the header bar "
+"In progress. It needs administrator rights: use the switch in the header bar "
 "if asked."
 msgstr ""
 "I gang. Det trengs administratorrettigheter: bruk bryteren i tittellinjen "
 "hvis du blir bedt om det."
 
-#: src/gui/gaudit-task-page.c:727 src/gui/gaudit-task-page.c:1601
-msgid "It is already under way."
+#: src/gui/gaudit-task-page.c:731 src/gui/gaudit-task-page.c:1607
+msgid "It is already in progress."
 msgstr "Den er allerede i gang."
 
-#: src/gui/gaudit-task-page.c:744 src/gui/gaudit-task-page.c:790
+#: src/gui/gaudit-task-page.c:748 src/gui/gaudit-task-page.c:794
 #: src/gui/gaudit-lock-page.c:178
 msgid "Undo"
 msgstr "Angre"
 
-#: src/gui/gaudit-task-page.c:864
+#: src/gui/gaudit-task-page.c:868
 msgid "Opens a new page"
 msgstr "Åpner en ny side"
 
-#: src/gui/gaudit-task-page.c:934
+#: src/gui/gaudit-task-page.c:938
 msgid "No more folders can be added"
 msgstr "Det kan ikke legges til flere mapper"
 
-#: src/gui/gaudit-task-page.c:937
+#: src/gui/gaudit-task-page.c:941
 msgid "Already checked with your home folder"
 msgstr "Sjekkes alt sammen med hjemmemappen"
 
-#: src/gui/gaudit-task-page.c:948 src/gui/gaudit-task-page.c:996
-#: src/gui/gaudit-task-page.c:998
+#: src/gui/gaudit-task-page.c:952 src/gui/gaudit-task-page.c:1000
+#: src/gui/gaudit-task-page.c:1002
 msgid "Add a Folder to Search"
 msgstr "Legg til en mappe"
 
-#: src/gui/gaudit-task-page.c:970
+#: src/gui/gaudit-task-page.c:974
 msgid "From the file manager"
 msgstr "Fra filbehandleren"
 
-#: src/gui/gaudit-task-page.c:976 src/gui/gaudit-task-page.c:978
+#: src/gui/gaudit-task-page.c:980 src/gui/gaudit-task-page.c:982
 msgid "Remove from the List"
 msgstr "Fjern fra lista"
 
-#: src/gui/gaudit-task-page.c:990
+#: src/gui/gaudit-task-page.c:994
 msgid "Folders to Search"
 msgstr "Mapper som sjekkes"
 
-#: src/gui/gaudit-task-page.c:992
+#: src/gui/gaudit-task-page.c:996
 msgid "Everything under each folder is searched, within its own disk."
 msgstr "Alt under hver mappe søkes gjennom, innenfor dens egen disk."
 
-#: src/gui/gaudit-task-page.c:1004
+#: src/gui/gaudit-task-page.c:1008
 msgid "Your Home Folder"
 msgstr "Hjemmemappen din"
 
-#: src/gui/gaudit-task-page.c:1005
+#: src/gui/gaudit-task-page.c:1009
 msgid "Always searched"
 msgstr "Sjekkes alltid"
 
-#: src/gui/gaudit-task-page.c:1049
+#: src/gui/gaudit-task-page.c:1053
 #, c-format
 msgid "%u MiB"
 msgstr "%u MiB"
 
-#: src/gui/gaudit-task-page.c:1050
+#: src/gui/gaudit-task-page.c:1054
 #, c-format
 msgid "%u KiB"
 msgstr "%u KiB"
 
-#: src/gui/gaudit-task-page.c:1056
+#: src/gui/gaudit-task-page.c:1060
 msgid "Read Files Up To"
 msgstr "Les filer opp til"
 
-#: src/gui/gaudit-task-page.c:1058
+#: src/gui/gaudit-task-page.c:1062
 msgid ""
-"Smaller is faster on large disks. Larger files are recognised by name only."
+"A lower limit is faster on large disks. Files above the limit are recognised "
+"by name only."
 msgstr ""
 "Mindre går raskere på store disker. Større filer kjennes bare igjen på "
 "navnet."
 
-#: src/gui/gaudit-task-page.c:1066
+#: src/gui/gaudit-task-page.c:1071
 msgid "Search Caches Too"
 msgstr "Søk også i cacher"
 
-#: src/gui/gaudit-task-page.c:1068
+#: src/gui/gaudit-task-page.c:1073
 msgid ""
-"Caches are rebuilt by programs and seldom hold secrets, but take long on "
-"large disks."
+"Caches are rebuilt by programs and seldom hold secrets, but searching them "
+"takes long on large disks."
 msgstr ""
 "Cacher bygges opp på nytt av programmene og har sjelden hemmeligheter, men "
 "tar lang tid på store disker."
 
-#: src/gui/gaudit-task-page.c:1195
+#: src/gui/gaudit-task-page.c:1201
 msgid "_Undo"
 msgstr "_Angre"
 
-#: src/gui/gaudit-task-page.c:1196
-msgid "Put back the parameters the report below was made with"
-msgstr "Sett tilbake parametrene rapporten under ble laget med"
+#: src/gui/gaudit-task-page.c:1202
+msgid "Restore the parameters the report below was made with"
+msgstr "Gjenopprett parametrene rapporten under ble laget med"
 
 #. Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above".
-#: src/gui/gaudit-task-page.c:1207
+#: src/gui/gaudit-task-page.c:1213
 #, c-format
 msgid "Used at the %s level and above"
 msgstr "Brukes på nivået %s og høyere"
 
-#: src/gui/gaudit-task-page.c:1215
+#: src/gui/gaudit-task-page.c:1221
 msgid "_Update"
 msgstr "_Oppdater"
 
-#: src/gui/gaudit-task-page.c:1216
+#: src/gui/gaudit-task-page.c:1222
 msgid "Make the report again with these parameters"
 msgstr "Lag rapporten på nytt med disse parametrene"
 
-#: src/gui/gaudit-task-page.c:1251
+#: src/gui/gaudit-task-page.c:1257
 msgid "How: the Parameters"
 msgstr "Hvordan: parametrene"
 
-#: src/gui/gaudit-task-page.c:1252
+#: src/gui/gaudit-task-page.c:1258
 msgid "How: Home"
 msgstr "Hvordan: Home"
 
-#: src/gui/gaudit-task-page.c:1252
+#: src/gui/gaudit-task-page.c:1258
 msgid "How: This Report"
 msgstr "Hvordan: denne rapporten"
 
-#: src/gui/gaudit-task-page.c:1270
+#: src/gui/gaudit-task-page.c:1276
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows."
@@ -729,28 +732,28 @@ msgstr ""
 "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Home "
 "viser."
 
-#: src/gui/gaudit-task-page.c:1272
+#: src/gui/gaudit-task-page.c:1278
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows, made with the parameters above it. Each change to them is kept at "
-"once; Update makes the report again with them, and Undo puts back what it "
-"was made with."
+"once. Update makes the report again with them, and Undo restores what it was "
+"made with."
 msgstr ""
 "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Home "
 "viser, laget med parametrene over den. Hver endring av dem lagres med én "
-"gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» setter tilbake "
+"gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter "
 "det den ble laget med."
 
-#: src/gui/gaudit-task-page.c:1323
+#: src/gui/gaudit-task-page.c:1329
 msgid "What It Does"
 msgstr "Hva den gjør"
 
-#: src/gui/gaudit-task-page.c:1334
+#: src/gui/gaudit-task-page.c:1340
 msgid "Why It Matters"
 msgstr "Hvorfor det betyr noe"
 
 #
-#: src/gui/gaudit-task-page.c:1353
+#: src/gui/gaudit-task-page.c:1359
 msgid ""
 "Home shows the state of this computer at a glance. At the top, which "
 "computer this is and how the program checks it. Below, one group for each "
@@ -764,7 +767,7 @@ msgstr ""
 "når alt er i orden, en advarsel der noe trenger oppmerksomheten din. "
 "Skjoldet øverst samler alt."
 
-#: src/gui/gaudit-task-page.c:1358
+#: src/gui/gaudit-task-page.c:1364
 msgid ""
 "Security problems are easy to miss when they are spread over many places: an "
 "update that never ran, a firewall that is off, a key others can read. One "
@@ -779,12 +782,12 @@ msgstr ""
 "ikke at datamaskinen er bevist trygg."
 
 #
-#: src/gui/gaudit-task-page.c:1363
+#: src/gui/gaudit-task-page.c:1369
 msgid ""
 "Report Level, in the header bar, decides how thorough the reports are, here "
 "and on each check's own page: Quick is fast and runs every time the program "
-"opens; higher levels look further and take longer. A level picked again "
-"shows what was found at it before, until Reload looks again.\n"
+"opens; higher levels look further and take longer. Picking a level again "
+"shows what was found at it before, until Reload checks again.\n"
 "\n"
 "The arrow in a group's title leads to that check's report. Checks that need "
 "administrator rights wait until you switch to administrator with the switch "
@@ -800,66 +803,66 @@ msgstr ""
 "som trenger administratorrettigheter, venter til du bytter til administrator "
 "med bryteren i tittellinjen; Home ber aldri om passord når den åpnes."
 
-#: src/gui/gaudit-task-page.c:1406
+#: src/gui/gaudit-task-page.c:1411
 msgid "What to check"
 msgstr "Hva som skal sjekkes"
 
-#: src/gui/gaudit-task-page.c:1427
+#: src/gui/gaudit-task-page.c:1432
 msgid "Start"
 msgstr "Start"
 
-#: src/gui/gaudit-task-page.c:1432
+#: src/gui/gaudit-task-page.c:1437
 msgid "Applies to the full report only, not to Home"
 msgstr "Gjelder bare den fulle rapporten, ikke Home"
 
-#: src/gui/gaudit-task-page.c:1464
+#: src/gui/gaudit-task-page.c:1469
 msgid "The text shown has changed, so it was not copied"
 msgstr "Teksten som vises, er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1465
+#: src/gui/gaudit-task-page.c:1470
 msgid "The command shown has changed, so it was not copied"
 msgstr "Kommandoen som vises er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1469
+#: src/gui/gaudit-task-page.c:1474
 msgid "Text copied"
 msgstr "Teksten er kopiert"
 
-#: src/gui/gaudit-task-page.c:1469
+#: src/gui/gaudit-task-page.c:1474
 msgid "Command copied"
 msgstr "Kommandoen er kopiert"
 
 #. Translators: %04o is the new permissions, e.g. 0600.
-#: src/gui/gaudit-task-page.c:1519
+#: src/gui/gaudit-task-page.c:1524
 #, c-format
 msgid "Done: the permissions are now %04o."
 msgstr "Ferdig: rettighetene er nå %04o."
 
-#: src/gui/gaudit-task-page.c:1521
+#: src/gui/gaudit-task-page.c:1526
 msgid "It could not be changed. Nothing was done."
 msgstr "Det kunne ikke endres. Ingenting ble gjort."
 
-#: src/gui/gaudit-task-page.c:1540
+#: src/gui/gaudit-task-page.c:1545
 msgid "Done. It is checked again now."
 msgstr "Ferdig. Det sjekkes nå på nytt."
 
-#: src/gui/gaudit-task-page.c:1542
+#: src/gui/gaudit-task-page.c:1547
 msgid "Cancelled, so nothing was run."
 msgstr "Avbrutt, så ingenting ble kjørt."
 
-#: src/gui/gaudit-task-page.c:1544
+#: src/gui/gaudit-task-page.c:1549
 msgid "The password was not accepted, so nothing was run."
 msgstr "Passordet ble ikke godtatt, så ingenting ble kjørt."
 
 #. Translators: %d is a program's exit code, then the step's
 #. * own explanation of what it most likely means.
-#: src/gui/gaudit-task-page.c:1549
+#: src/gui/gaudit-task-page.c:1554
 #, c-format
 msgid "It stopped with an error (exit code %d). %s"
 msgstr "Den stoppet med en feil (avslutningskode %d). %s"
 
 #. Translators: %d is a program's exit code. Unsigned packages,
 #. * for one, stop apt: it never installs them from here.
-#: src/gui/gaudit-task-page.c:1554
+#: src/gui/gaudit-task-page.c:1559
 #, c-format
 msgid ""
 "It stopped with an error (exit code %d). Run the command in a terminal to "
@@ -870,36 +873,36 @@ msgstr ""
 "for å se hva den sier; apt stopper for eksempel heller enn å installere "
 "pakker som ikke er signert."
 
-#: src/gui/gaudit-task-page.c:1558
+#: src/gui/gaudit-task-page.c:1563
 msgid "It could not be run."
 msgstr "Det kunne ikke kjøres."
 
-#: src/gui/gaudit-task-page.c:1576
+#: src/gui/gaudit-task-page.c:1581
 msgid "The command shown has changed, so it was not run"
 msgstr "Kommandoen som vises, er endret, så den ble ikke kjørt"
 
-#: src/gui/gaudit-task-page.c:1622 src/gui/gaudit-task-page.c:1624
+#: src/gui/gaudit-task-page.c:1628 src/gui/gaudit-task-page.c:1630
 msgid "Copy the text"
 msgstr "Kopier teksten"
 
-#: src/gui/gaudit-task-page.c:1660 src/gui/gaudit-task-page.c:1662
+#: src/gui/gaudit-task-page.c:1666 src/gui/gaudit-task-page.c:1668
 msgid "Copy command"
 msgstr "Kopier kommandoen"
 
-#: src/gui/gaudit-task-page.c:1674 src/gui/gaudit-task-page.c:1676
+#: src/gui/gaudit-task-page.c:1680 src/gui/gaudit-task-page.c:1682
 msgid "Run this command"
 msgstr "Kjør denne kommandoen"
 
-#: src/gui/gaudit-task-page.c:1706
+#: src/gui/gaudit-task-page.c:1712
 msgid "Installing is not implemented yet."
 msgstr "Installering er ikke implementert ennå."
 
-#: src/gui/gaudit-task-page.c:1723
+#: src/gui/gaudit-task-page.c:1729
 #, c-format
 msgid "This check needs software that is not installed: %s."
 msgstr "Denne sjekken trenger programvare som ikke er installert: %s."
 
-#: src/gui/gaudit-task-page.c:1729
+#: src/gui/gaudit-task-page.c:1735
 msgid ""
 "You can install it with the button below, or copy this command and run it in "
 "a terminal yourself:"
@@ -907,17 +910,17 @@ msgstr ""
 "Du kan installere den med knappen nedenfor, eller kopiere denne kommandoen "
 "og kjøre den i en terminal selv:"
 
-#: src/gui/gaudit-task-page.c:1734
+#: src/gui/gaudit-task-page.c:1740
 msgid "Install"
 msgstr "Installer"
 
-#: src/gui/gaudit-task-page.c:1742
+#: src/gui/gaudit-task-page.c:1748
 msgid ""
 "Installing uses the system's software service and asks for your password."
 msgstr ""
 "Installeringen bruker systemets programvaretjeneste og ber om passordet ditt."
 
-#: src/gui/gaudit-task-page.c:1763
+#: src/gui/gaudit-task-page.c:1769
 msgid "This check is not supported on this operating system yet."
 msgstr "Denne sjekken støttes ikke på dette operativsystemet ennå."
 
@@ -1066,7 +1069,7 @@ msgstr "Søket tar lang tid. Fortsette?"
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:377 src/disks/main.c:768
+#: src/gui/gaudit-run-page.c:377 src/disks/main.c:770
 msgid "Stop"
 msgstr "Stopp"
 
@@ -1079,8 +1082,8 @@ msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
 #: src/gui/gaudit-run-page.c:458
-msgid "In progress, processing…"
-msgstr "Pågår, behandler …"
+msgid "In progress…"
+msgstr "Pågår …"
 
 #: src/gui/gaudit-run-page.c:460
 msgid ""
@@ -1088,16 +1091,16 @@ msgid ""
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
 #: src/gui/gaudit-run-page.c:468
-msgid "In progress, restart?"
-msgstr "Pågår, starte på nytt?"
+msgid "Already in progress. Restart it?"
+msgstr "Pågår allerede. Starte den på nytt?"
 
 #: src/gui/gaudit-run-page.c:470
 msgid ""
-"Another check is still running. Stop it and start this one, or wait until it "
-"has finished; this one starts then."
+"Another check is still running. You can stop it and start this one, or wait: "
+"this one then starts when the other has finished."
 msgstr ""
-"En annen sjekk kjører fortsatt. Stopp den og start denne, eller vent til den "
-"er ferdig; denne starter da."
+"En annen sjekk kjører fortsatt. Du kan stoppe den og starte denne, eller "
+"vente: denne starter da når den andre er ferdig."
 
 #: src/gui/gaudit-run-page.c:476
 msgid "Stop and Restart"
@@ -1131,11 +1134,11 @@ msgstr "Les mer: på programmets wiki, i nettleseren"
 
 #: src/gui/gaudit-report.c:750
 msgid ""
-"Nothing to list: nothing was found that the report would show. What it rests "
-"on is said at the top of the page."
+"Nothing to list: nothing was found that the report would show. The note at "
+"the top says what the report is based on."
 msgstr ""
-"Ingenting å liste opp: ingenting ble funnet som rapporten ville vist. Hva "
-"den bygger på, står øverst på siden."
+"Ingenting å liste opp: ingenting ble funnet som rapporten ville vist. "
+"Merknaden øverst sier hva rapporten bygger på."
 
 #: src/plugins/firewall/plugin.c:14
 msgid "Checks that a firewall is actually filtering incoming network traffic."
@@ -1145,8 +1148,8 @@ msgstr "Sjekker at en brannmur faktisk filtrerer innkommende nettverkstrafikk."
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having a firewall program installed is not enough: it also has to be "
-"switched on. The quick check looks at how the firewall programs are set up; "
-"the full check looks at the rules the system is using right now, whichever "
+"switched on. The Quick level looks at how the firewall programs are set up; "
+"Normal and above look at the rules the system is using right now, whichever "
 "program set them up, for IPv4 and IPv6 each.\n"
 "\n"
 "Reading the rules needs the administrator password, because only the "
@@ -1154,9 +1157,9 @@ msgid ""
 msgstr ""
 "En brannmur bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå "
 "denne. Det er ikke nok å ha et brannmurprogram installert: det må også være "
-"slått på. Den raske sjekken ser på hvordan brannmurprogrammene er satt opp; "
-"den fullstendige sjekken ser på reglene systemet bruker akkurat nå, uansett "
-"hvilket program som satte dem opp, for IPv4 og IPv6 hver for seg.\n"
+"slått på. Nivået Rask ser på hvordan brannmurprogrammene er satt opp; Vanlig "
+"og over ser på reglene systemet bruker akkurat nå, uansett hvilket program "
+"som satte dem opp, for IPv4 og IPv6 hver for seg.\n"
 "\n"
 "For å lese reglene trengs administratorpassordet, fordi bare administratoren "
 "kan se dem. Brannmur bare leser; den endrer ingenting."
@@ -1260,8 +1263,8 @@ msgid "See what each Flatpak app may reach"
 msgstr "Se hva hver Flatpak-app kan nå"
 
 #: src/plugins/flatpak/plugin.c:47 src/plugins/flatpak/plugin.c:48
-msgid "Looking at the Flatpak apps…"
-msgstr "Ser på Flatpak-appene …"
+msgid "Checking the Flatpak apps…"
+msgstr "Sjekker Flatpak-appene …"
 
 #: src/plugins/snap/plugin.c:14
 msgid "Shows what each snap may reach beyond its sandbox."
@@ -1305,8 +1308,8 @@ msgstr ""
 msgid ""
 "The report lists every installed snap with what it may reach. No sandbox, "
 "developer mode, an interface out of the sandbox, a snap installed from a "
-"file or held from updates without end is a warning. Wide access (your files, "
-"keys, X11, cameras and microphones, the network's or the firewall's "
+"file or held from updates indefinitely is a warning. Wide access (your "
+"files, keys, X11, cameras and microphones, the network's or the firewall's "
 "settings) is a warning when the store has not verified who publishes the "
 "snap, since someone other than the developer is then one more who can change "
 "what runs, and a recommendation when it has. Each problem leads to what can "
@@ -1326,8 +1329,8 @@ msgid "See what each snap may reach"
 msgstr "Se hva hver snap kan nå"
 
 #: src/plugins/snap/plugin.c:48 src/plugins/snap/plugin.c:49
-msgid "Looking at the snaps…"
-msgstr "Ser på snapene …"
+msgid "Checking the snaps…"
+msgstr "Sjekker snapene …"
 
 #: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:43
 msgid "File Sharing"
@@ -1464,8 +1467,8 @@ msgid "See how the antivirus program is set up"
 msgstr "Se hvordan antivirusprogrammet er satt opp"
 
 #: src/plugins/antivirus/plugin.c:46 src/plugins/antivirus/plugin.c:47
-msgid "Looking at the antivirus…"
-msgstr "Ser på antivirus …"
+msgid "Checking the antivirus…"
+msgstr "Sjekker antivirus …"
 
 #: src/plugins/backup/plugin.c:14
 msgid "Checks that your files are backed up, to another disk, and recently."
@@ -1521,8 +1524,8 @@ msgid "See how your files are backed up"
 msgstr "Se hvordan filene dine er sikkerhetskopiert"
 
 #: src/plugins/backup/plugin.c:42 src/plugins/backup/plugin.c:43
-msgid "Looking at the backups…"
-msgstr "Ser på sikkerhetskopiene …"
+msgid "Checking the backups…"
+msgstr "Sjekker sikkerhetskopiene …"
 
 #: src/plugins/updates/plugin.c:14
 msgid ""
@@ -1542,7 +1545,7 @@ msgid ""
 "It reads how the computer is set up, not what an update program shows, so it "
 "says the same whichever program you use for updates.\n"
 "\n"
-"The full report, and Home at Thorough, also check the package files: every "
+"From the Thorough level, the report also checks the package files: every "
 "program installed from a package comes with a checksum for each of its "
 "files, and every file is compared with it, so a changed or missing file "
 "shows up, whoever changed it. Your own settings in /etc are not counted. "
@@ -1562,18 +1565,18 @@ msgstr ""
 "viser, så den sier det samme uansett hvilket program du bruker for "
 "oppdateringer.\n"
 "\n"
-"Den fullstendige rapporten, og Home på Grundig, sjekker også pakkefilene: "
-"hvert program som er installert fra en pakke, kommer med en sjekksum for "
-"hver av filene sine, og hver fil sammenlignes med den, så en endret eller "
-"manglende fil blir funnet, uansett hvem som endret den. Dine egne "
-"innstillinger i /etc telles ikke med. Dette leser titusenvis av filer, kan "
-"ta flere minutter og trenger administratorpassordet. Et rent resultat betyr "
-"at ingen endringer ble funnet, ikke at datamaskinen er bevist ren: "
-"sjekksummene er ikke signert etter installasjonen.\n"
+"Fra nivået Grundig sjekker rapporten også pakkefilene: hvert program som er "
+"installert fra en pakke, kommer med en sjekksum for hver av filene sine, og "
+"hver fil sammenlignes med den, så en endret eller manglende fil blir funnet, "
+"uansett hvem som endret den. Dine egne innstillinger i /etc telles ikke med. "
+"Dette leser titusenvis av filer, kan ta flere minutter og trenger "
+"administratorpassordet. Et rent resultat betyr at ingen endringer ble "
+"funnet, ikke at datamaskinen er bevist ren: sjekksummene er ikke signert "
+"etter installasjonen.\n"
 "\n"
 "Oppdateringer endrer ingenting."
 
-#: src/plugins/updates/plugin.c:31
+#: src/plugins/updates/plugin.c:29
 msgid ""
 "Most attacks use problems that already have a fix. A computer that does not "
 "install its updates keeps those problems open, often for weeks, and security "
@@ -1583,29 +1586,29 @@ msgstr ""
 "datamaskin som ikke installerer oppdateringene sine, holder disse problemene "
 "åpne, ofte i ukevis, og sikkerhetsoppdateringer betyr mest."
 
-#: src/plugins/updates/plugin.c:35
+#: src/plugins/updates/plugin.c:33
 msgid ""
 "The report is grouped by what can go wrong: looking for updates, installing "
 "them, where security updates come from, software no source keeps up to date, "
-"package systems that are not checked, and, in the full report, package files "
-"that were changed. Each problem is marked with a warning and leads on to "
-"what to do about it."
+"package systems that are not checked, and, at the Thorough level, package "
+"files that were changed. Each problem is marked with a warning and leads on "
+"to what to do about it."
 msgstr ""
 "Rapporten er delt inn etter hva som kan gå galt: å se etter oppdateringer, å "
 "installere dem, hvor sikkerhetsoppdateringer kommer fra, programvare ingen "
-"kilde holder oppdatert, pakkesystemer som ikke sjekkes, og, i den "
-"fullstendige rapporten, pakkefiler som er endret. Hvert problem er merket "
-"med en advarsel og fører videre til hva du kan gjøre med det."
+"kilde holder oppdatert, pakkesystemer som ikke sjekkes, og, på nivået "
+"Grundig, pakkefiler som er endret. Hvert problem er merket med en advarsel "
+"og fører videre til hva du kan gjøre med det."
 
-#: src/plugins/updates/plugin.c:48
+#: src/plugins/updates/plugin.c:46
 msgid "Check how updates reach this computer"
 msgstr "Sjekk hvordan oppdateringer når fram til datamaskinen"
 
-#: src/plugins/updates/plugin.c:58
+#: src/plugins/updates/plugin.c:56
 msgid "Checking the package files needs the administrator password."
 msgstr "Administratorpassordet trengs for å sjekke pakkefilene."
 
-#: src/plugins/updates/plugin.c:59
+#: src/plugins/updates/plugin.c:57
 msgid ""
 "Checking how updates reach this computer… The package files can take a few "
 "minutes."
@@ -1668,12 +1671,13 @@ msgid ""
 "within its own disk.\n"
 "\n"
 "Read Files Up To: files up to this size have their start read, to recognise "
-"a key in a file of any name. Larger files are recognised by name only. "
-"Smaller is faster on large disks; even the smallest holds every real key "
+"a key in a file of any name. Larger files are recognised by name only. A "
+"lower limit is faster on large disks; even the lowest covers every real key "
 "file.\n"
 "\n"
 "Search Caches Too: caches are left out unless this is on. Programs rebuild "
-"them and they seldom hold secrets, but they can take long on large disks."
+"them and they seldom hold secrets, but searching them can take long on large "
+"disks."
 msgstr ""
 "Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre "
 "steder på denne datamaskinen eller på et nettverk, for eksempel en disk med "
@@ -1690,7 +1694,7 @@ msgstr ""
 "bygger dem opp på nytt, og de har sjelden hemmeligheter, men de kan ta lang "
 "tid på store disker."
 
-#: src/plugins/private-files/plugin.c:42
+#: src/plugins/private-files/plugin.c:41
 msgid ""
 "The report lists the secrets found: private keys, password databases and "
 "stored logins, grouped by who besides you can read them. Each one others can "
@@ -1709,19 +1713,19 @@ msgstr ""
 "Merknadene nederst sier hvilke mapper som ble sjekket, hvor søket stoppet "
 "før det var ferdig, og hva det utelot."
 
-#: src/plugins/private-files/plugin.c:55
+#: src/plugins/private-files/plugin.c:54
 msgid "Search your whole home folder"
 msgstr "Søk gjennom hele hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:60
+#: src/plugins/private-files/plugin.c:59
 msgid "Secrets in your home folder"
 msgstr "Hemmeligheter i hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:67
+#: src/plugins/private-files/plugin.c:66
 msgid "Searching your home folder…"
 msgstr "Søker gjennom hjemmemappen …"
 
-#: src/plugins/private-files/plugin.c:68
+#: src/plugins/private-files/plugin.c:67
 msgid "Searching… Large folders can take a long time."
 msgstr "Søker … Store mapper kan ta lang tid."
 
@@ -1809,9 +1813,9 @@ msgid ""
 "It also looks in them for files that look like secrets, such as keys and "
 "stored logins, put there by mistake: in a folder shared on the local "
 "network, a warning; in a folder for sharing that nothing shares now, a "
-"recommendation. The full report, and Home at the Thorough level, also search "
-"every other folder a service shares. A folder on another disk, a network "
-"folder or a link is not searched."
+"recommendation. From the Thorough level, every other folder a service shares "
+"is searched too. A folder on another disk, a network folder or a link is not "
+"searched."
 msgstr ""
 "Rapporten viser mappa som brukes til deling, de andre mappene som ligner på "
 "den, og det som deler mapper på denne datamaskinen. En mappe som ligner på "
@@ -1820,23 +1824,23 @@ msgstr ""
 "Den ser også etter filer som ser ut som hemmeligheter, for eksempel nøkler "
 "og lagrede innlogginger, lagt der ved en feil: i en mappe som er delt på "
 "lokalnettet, en advarsel; i en mappe for deling som ingenting deler nå, en "
-"anbefaling. Den fullstendige rapporten, og Hjem på nivået Grundig, "
-"gjennomsøker også alle andre mapper en tjeneste deler. En mappe på en annen "
-"disk, en nettverksmappe eller en lenke gjennomsøkes ikke."
+"anbefaling. Fra nivået Grundig gjennomsøkes også alle andre mapper en "
+"tjeneste deler. En mappe på en annen disk, en nettverksmappe eller en lenke "
+"gjennomsøkes ikke."
 
 #
-#: src/plugins/shared-folder/plugin.c:61
+#: src/plugins/shared-folder/plugin.c:60
 msgid "Shared folders"
 msgstr "Delte mapper"
 
-#: src/plugins/shared-folder/plugin.c:62
+#: src/plugins/shared-folder/plugin.c:61
 msgid "See what shares folders, and the folder for sharing"
 msgstr "Se det som deler mapper, og mappa for deling"
 
 #
-#: src/plugins/shared-folder/plugin.c:66 src/plugins/shared-folder/plugin.c:67
-msgid "Looking at your folders…"
-msgstr "Ser på mappene dine …"
+#: src/plugins/shared-folder/plugin.c:65 src/plugins/shared-folder/plugin.c:66
+msgid "Checking your folders…"
+msgstr "Sjekker mappene dine …"
 
 #: src/plugins/remote-access/plugin.c:15
 msgid "Remote Access"
@@ -1985,15 +1989,14 @@ msgid ""
 "The report lists the cloud services found, with their folders and what is "
 "known about each. A service where the provider can read your files is a "
 "warning, and so is a login that goes through someone else's web service, or "
-"one whose making is not documented. A program the system does not keep up to "
-"date is a recommendation.\n"
+"a login whose origin is not documented. A program the system does not keep "
+"up to date is a recommendation.\n"
 "\n"
-"The full report, and Home at the Thorough level, also look in the cloud "
-"folders kept on this computer for files that look like secrets, such as keys "
-"and stored logins: one where the provider can read it is a warning, and so "
-"is one where that is unclear. A file that is encrypted with its own "
-"password, such as a KeePass database, is a recommendation to move it to the "
-"private disk."
+"From the Thorough level, the report also looks in the cloud folders kept on "
+"this computer for files that look like secrets, such as keys and stored "
+"logins: one where the provider can read it is a warning, and so is one where "
+"that is unclear. A file that is encrypted with its own password, such as a "
+"KeePass database, is a recommendation to move it to the private disk."
 msgstr ""
 "Rapporten viser skytjenestene som ble funnet, med mappene deres og det som "
 "er kjent om hver. En tjeneste der leverandøren kan lese filene dine, er en "
@@ -2001,30 +2004,30 @@ msgstr ""
 "nettjeneste, eller som det ikke er dokumentert hvordan lages. Et program "
 "systemet ikke holder oppdatert, er en anbefaling.\n"
 "\n"
-"Den fullstendige rapporten, og Hjem på nivået Grundig, ser også etter filer "
-"som ser ut som hemmeligheter, for eksempel nøkler og lagrede innlogginger, i "
-"skymappene som holdes på denne datamaskinen: en som leverandøren kan lese, "
-"er en advarsel, og det samme er en der det er uklart. En fil som er kryptert "
-"med sitt eget passord, for eksempel en KeePass-database, er en anbefaling om "
-"å flytte den til den private disken."
+"Fra nivået Grundig ser rapporten også etter filer som ser ut som "
+"hemmeligheter, for eksempel nøkler og lagrede innlogginger, i skymappene som "
+"holdes på denne datamaskinen: en som leverandøren kan lese, er en advarsel, "
+"og det samme er en der det er uklart. En fil som er kryptert med sitt eget "
+"passord, for eksempel en KeePass-database, er en anbefaling om å flytte den "
+"til den private disken."
 
 #
-#: src/plugins/cloud/plugin.c:58
+#: src/plugins/cloud/plugin.c:57
 msgid "Cloud services"
 msgstr "Skytjenester"
 
 #
-#: src/plugins/cloud/plugin.c:59
+#: src/plugins/cloud/plugin.c:58
 msgid "See the cloud services on this computer"
 msgstr "Se skytjenestene på denne datamaskinen"
 
-#: src/plugins/cloud/plugin.c:63
+#: src/plugins/cloud/plugin.c:62
 msgid "Set Up With rclone"
 msgstr "Sett opp med rclone"
 
 #
 #
-#: src/plugins/cloud/plugin.c:66 src/plugins/cloud/plugin.c:67
+#: src/plugins/cloud/plugin.c:65 src/plugins/cloud/plugin.c:66
 msgid "Looking for cloud services…"
 msgstr "Ser etter skytjenester …"
 
@@ -2105,12 +2108,8 @@ msgid "The program does not know how to install these on this system yet."
 msgstr "Programmet vet ikke ennå hvordan disse installeres på dette systemet."
 
 #: src/gui/gaudit-environ-page.c:90
-msgid ""
-"Loads these libraries into every program started with it, before the "
-"program's own."
-msgstr ""
-"Laster inn disse bibliotekene i hvert program som startes med den, før "
-"programmets egne."
+msgid "Loads these libraries into every program started with it, before the program's own libraries."
+msgstr "Laster inn disse bibliotekene i hvert program som startes med den, før programmets egne bibliotek."
 
 #: src/gui/gaudit-environ-page.c:93
 msgid ""
@@ -2242,8 +2241,8 @@ msgid ""
 "(NVIDIA's CUDA asks for LD_LIBRARY_PATH), let it point only to folders the "
 "administrator owns and only the administrator can change. If you did not set "
 "it and cannot find where it comes from, find out before you change anything: "
-"something on your account may have set it. Checking the computer from a USB "
-"stick you start it from is then the way to be sure."
+"something on your account may have set it. To be sure, start the computer "
+"from a USB stick and check it from there."
 msgstr ""
 "Har du satt den selv, eller ba en veiledning for et annet program deg om det "
 "(NVIDIAs CUDA ber om LD_LIBRARY_PATH), så la den peke bare til mapper som "
@@ -2252,7 +2251,7 @@ msgstr ""
 "på kontoen din kan ha satt den. Å sjekke datamaskinen fra en USB-pinne du "
 "starter den fra er da måten å være sikker."
 
-#: src/gui/gaudit-environ-page.c:268
+#: src/gui/gaudit-environ-page.c:267
 msgid ""
 "They point only to folders the administrator controls, so nothing on your "
 "account can have put code there. You can leave them as they are: the program "
@@ -2262,16 +2261,16 @@ msgstr ""
 "kan ha lagt kode der. Du kan la dem være som de er: programmet starter seg "
 "selv uten dem uansett."
 
-#: src/gui/gaudit-environ-page.c:279
+#: src/gui/gaudit-environ-page.c:278
 msgid "How to Change Them, File by File"
 msgstr "Slik endrer du dem, fil for fil"
 
 #
-#: src/gui/gaudit-environ-page.c:280
+#: src/gui/gaudit-environ-page.c:279
 msgid "On the program's wiki, in your browser"
 msgstr "I programmets wiki, i nettleseren"
 
-#: src/gui/gaudit-environ-page.c:291
+#: src/gui/gaudit-environ-page.c:290
 msgid "Settings That Load Code"
 msgstr "Innstillinger som laster inn kode"
 
@@ -2393,11 +2392,11 @@ msgstr "Lista er datert fram i tid"
 #
 #: src/gui/gaudit-self.c:125
 msgid ""
-"Look at the computer's clock first. If it is right, the list was not made "
-"when the program was released."
+"Check the computer's clock first. If it is right, the date on the list does "
+"not match the release."
 msgstr ""
-"Se først etter at klokka til datamaskinen går riktig. Gjør den det, ble ikke "
-"lista laget da programmet ble utgitt."
+"Se først etter at klokka til datamaskinen går riktig. Gjør den det, stemmer "
+"ikke datoen på lista med utgivelsen."
 
 #
 #: src/gui/gaudit-self.c:129
@@ -2407,8 +2406,8 @@ msgstr "Det finnes ingen signert liste"
 #
 #: src/gui/gaudit-self.c:130
 msgid ""
-"The program's files cannot be checked. A copy built by others than the "
-"program's own release, such as a distribution's package, has no such list."
+"The program's files cannot be checked. A copy not built by the program's own "
+"release, such as a distribution's package, has no such list."
 msgstr ""
 "Programmets filer kan ikke sjekkes. En kopi bygd av andre enn programmets "
 "egen utgivelse, for eksempel en distribusjons pakke, har ingen slik liste."
@@ -2447,7 +2446,7 @@ msgstr "Programmets bakgrunnsprosess"
 
 #
 #: src/gui/gaudit-self.c:154
-msgid "Runs another program than its own"
+msgid "Runs a program other than its own"
 msgstr "Kjører et annet program enn sitt eget"
 
 #
@@ -2457,11 +2456,11 @@ msgstr "Startet med en innstilling som laster inn annen kode"
 
 #: src/gui/gaudit-self.c:156
 msgid ""
-"Runs code from outside the system's folders, or from a file others than the "
-"administrator can change"
+"Runs code from outside the system's folders, or from a file that someone "
+"other than the administrator can change"
 msgstr ""
-"Kjører kode fra utenfor systemets mapper, eller fra en fil andre enn "
-"administratoren kan endre"
+"Kjører kode fra utenfor systemets mapper, eller fra en fil som noen andre "
+"enn administratoren kan endre"
 
 #: src/gui/gaudit-self.c:158
 msgid "Had ended before it could be checked"
@@ -2750,8 +2749,8 @@ msgid "Every package has a source"
 msgstr "Alle pakker har en kilde"
 
 #: src/gui/gaudit-sourceless-page.c:241
-msgid "Looking at the packages…"
-msgstr "Ser på pakkene …"
+msgid "Checking the packages…"
+msgstr "Sjekker pakkene …"
 
 #: src/gui/gaudit-sourceless-page.c:264
 msgid "Packages Without a Source"
@@ -2761,230 +2760,230 @@ msgstr "Pakker uten kilde"
 msgid "%-d %b at %H:%M"
 msgstr "%-d. %b kl. %H:%M"
 
-#: src/disks/main.c:237 src/disks/main.c:405 src/disks/main.c:833
+#: src/disks/main.c:237 src/disks/main.c:407 src/disks/main.c:835
 #, c-format
 msgid "%s is plugged in"
 msgstr "%s er satt inn"
 
 #: src/disks/main.c:244
-msgid "This week’s copy belongs on it. Write it now?"
+msgid "This week's copy belongs on it. Write it now?"
 msgstr "Denne ukas kopi hører hjemme på den. Skrive den nå?"
 
 #: src/disks/main.c:245
-msgid "Today’s copy belongs on it. Write it now?"
+msgid "Today's copy belongs on it. Write it now?"
 msgstr "Dagens kopi hører hjemme på den. Skrive den nå?"
 
 #: src/disks/main.c:248
 #, c-format
-msgid "This week’s copy belongs on %s. Write it to this one all the same?"
+msgid "This week's copy belongs on %s. Write it to this one all the same?"
 msgstr "Denne ukas kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:249
+#: src/disks/main.c:250
 #, c-format
-msgid "Today’s copy belongs on %s. Write it to this one all the same?"
+msgid "Today's copy belongs on %s. Write it to this one all the same?"
 msgstr "Dagens kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:260
+#: src/disks/main.c:262
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr "Fortsette kopien til %s?"
 
-#: src/disks/main.c:263
+#: src/disks/main.c:265
 #, c-format
 msgid "Write the copy to %s?"
 msgstr "Skrive kopien til %s?"
 
-#: src/disks/main.c:273
+#: src/disks/main.c:275
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr "Kopien av sikkerhetskopien fra %s ble ikke ferdig."
 
-#: src/disks/main.c:274
+#: src/disks/main.c:276
 msgid "A copy was not finished."
 msgstr "En kopi ble ikke ferdig."
 
-#: src/disks/main.c:278
-msgid "This week’s copy belongs here."
+#: src/disks/main.c:280
+msgid "This week's copy belongs here."
 msgstr "Denne ukas kopi hører hjemme her."
 
-#: src/disks/main.c:278
-msgid "Today’s copy belongs here."
+#: src/disks/main.c:280
+msgid "Today's copy belongs here."
 msgstr "Dagens kopi hører hjemme her."
 
-#: src/disks/main.c:280
+#: src/disks/main.c:282
 #, c-format
 msgid "This week belongs to %s."
 msgstr "Denne uka tilhører %s."
 
-#: src/disks/main.c:280
+#: src/disks/main.c:282
 #, c-format
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/disks/main.c:346
+#: src/disks/main.c:348
 msgid "Scan it for viruses, then write the copy?"
 msgstr "Skanne den for virus, og så skrive kopien?"
 
-#: src/disks/main.c:351 src/disks/main.c:409 src/disks/main.c:583
-#: src/disks/main.c:723 src/disks/main.c:769
+#: src/disks/main.c:353 src/disks/main.c:411 src/disks/main.c:585
+#: src/disks/main.c:725 src/disks/main.c:771
 msgid "Eject"
 msgstr "Løs ut"
 
-#: src/disks/main.c:353
+#: src/disks/main.c:355
 msgid "Scan and Write"
 msgstr "Skann og skriv"
 
-#: src/disks/main.c:355
+#: src/disks/main.c:357
 msgid "Write a New Copy"
 msgstr "Skriv en ny kopi"
 
-#: src/disks/main.c:356
+#: src/disks/main.c:358
 msgid "Continue"
 msgstr "Fortsett"
 
-#: src/disks/main.c:358
+#: src/disks/main.c:360
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
-#: src/disks/main.c:403 src/disks/main.c:832
+#: src/disks/main.c:405 src/disks/main.c:834
 msgid "A disk"
 msgstr "En disk"
 
-#: src/disks/main.c:407
+#: src/disks/main.c:409
 msgid "Scan it for viruses?"
 msgstr "Skanne den for virus?"
 
-#: src/disks/main.c:410
+#: src/disks/main.c:412
 msgid "Scan"
 msgstr "Skann"
 
-#: src/disks/main.c:459
+#: src/disks/main.c:461
 #, c-format
 msgid "%s can be taken out"
 msgstr "%s kan tas ut"
 
-#: src/disks/main.c:460
+#: src/disks/main.c:462
 #, c-format
 msgid "%s could not be ejected"
 msgstr "%s kunne ikke løses ut"
 
-#: src/disks/main.c:499 src/disks/main.c:677
+#: src/disks/main.c:501 src/disks/main.c:679
 msgid "The disk"
 msgstr "Disken"
 
-#: src/disks/main.c:512
+#: src/disks/main.c:514
 msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
-#: src/disks/main.c:557
+#: src/disks/main.c:559
 #, c-format
 msgid "%-d %b"
 msgstr "%-d. %b"
 
-#: src/disks/main.c:559
+#: src/disks/main.c:561
 #, c-format
 msgid "From %s"
 msgstr "Fra %s"
 
-#: src/disks/main.c:564
+#: src/disks/main.c:566
 #, c-format
 msgid "%s has the newest copy already"
 msgstr "%s har den nyeste kopien allerede"
 
-#: src/disks/main.c:565
+#: src/disks/main.c:567
 msgid "nothing written"
 msgstr "ingenting skrevet"
 
-#: src/disks/main.c:567
+#: src/disks/main.c:569
 #, c-format
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/disks/main.c:569
+#: src/disks/main.c:571
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
 
-#: src/disks/main.c:575
+#: src/disks/main.c:577
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] "%u eldre fjernet"
 msgstr[1] "%u eldre fjernet"
 
-#: src/disks/main.c:612
+#: src/disks/main.c:614
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#: src/disks/main.c:613 src/disks/main.c:754
+#: src/disks/main.c:615 src/disks/main.c:756
 msgid "The disk is not mounted."
 msgstr "Disken er ikke montert."
 
-#: src/disks/main.c:619
+#: src/disks/main.c:621
 #, c-format
 msgid "Writing the copy to %s"
 msgstr "Skriver kopien til %s"
 
-#: src/disks/main.c:621
+#: src/disks/main.c:623
 msgid "Do not take it out until the program says it is done."
 msgstr "Ikke ta den ut før programmet sier at den er ferdig."
 
-#: src/disks/main.c:701 src/disks/main.c:707
+#: src/disks/main.c:703 src/disks/main.c:709
 #, c-format
 msgid "ClamAV found a harmful file on %s"
 msgstr "ClamAV fant en skadelig fil på %s"
 
-#: src/disks/main.c:703
+#: src/disks/main.c:705
 #, c-format
 msgid "%s in %s · Nothing more is done with the disk."
 msgstr "%s i %s · Ingenting mer gjøres med disken."
 
-#: src/disks/main.c:708
-msgid "Found before this scan went on · Nothing more is done with the disk."
+#: src/disks/main.c:710
+msgid "Found before this scan resumed · Nothing more is done with the disk."
 msgstr "Funnet før skanningen fortsatte · Ingenting mer gjøres med disken."
 
-#: src/disks/main.c:711
+#: src/disks/main.c:713
 #, c-format
 msgid "%s was scanned"
 msgstr "%s er skannet"
 
-#: src/disks/main.c:712
+#: src/disks/main.c:714
 msgid "Nothing was found."
 msgstr "Ingenting ble funnet."
 
-#: src/disks/main.c:714
+#: src/disks/main.c:716
 #, c-format
 msgid "The scan of %s was stopped"
 msgstr "Skanningen av %s ble stoppet"
 
-#: src/disks/main.c:715
+#: src/disks/main.c:717
 msgid "It goes on from there the next time the disk is plugged in."
 msgstr "Den fortsetter derfra neste gang disken settes inn."
 
-#: src/disks/main.c:717
+#: src/disks/main.c:719
 #, c-format
 msgid "The scan of %s failed"
 msgstr "Skanningen av %s mislyktes"
 
-#: src/disks/main.c:753
+#: src/disks/main.c:755
 msgid "The disk was not scanned"
 msgstr "Disken ble ikke skannet"
 
-#: src/disks/main.c:765
+#: src/disks/main.c:767
 #, c-format
 msgid "Scanning %s"
 msgstr "Skanner %s"
 
-#: src/disks/main.c:767
+#: src/disks/main.c:769
 msgid "You can use the disk meanwhile. Ejecting it stops the scan."
 msgstr "Du kan bruke disken imens. Å løse den ut stopper skanningen."
 
-#: src/disks/main.c:835 src/disks/main.c:881
+#: src/disks/main.c:837 src/disks/main.c:883
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/disks/main.c:837
+#: src/disks/main.c:839
 msgid ""
 "A disk that has been elsewhere may have more on it than you put there. The "
 "scan runs at the lowest priority, so you can use the disk meanwhile, and "
@@ -2994,35 +2993,35 @@ msgstr ""
 "Skanningen kjører med laveste prioritet, så du kan bruke disken imens, og "
 "den stopper når du løser ut disken."
 
-#: src/disks/main.c:845 src/disks/main.c:893
+#: src/disks/main.c:847 src/disks/main.c:895
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/disks/main.c:848
+#: src/disks/main.c:850
 msgid "_Scan"
 msgstr "_Skann"
 
-#: src/disks/main.c:882
+#: src/disks/main.c:884
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/disks/main.c:899
+#: src/disks/main.c:901
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/disks/main.c:904
+#: src/disks/main.c:906
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/disks/main.c:904
+#: src/disks/main.c:906
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/disks/main.c:938
+#: src/disks/main.c:940
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/disks/main.c:940
+#: src/disks/main.c:942
 msgid ""
 "When one of your external disks is plugged in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -3030,7 +3029,7 @@ msgstr ""
 "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en "
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
 
-#: src/disks/main.c:966 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:968 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr "Eksterne disker"
 
@@ -3242,7 +3241,8 @@ msgid "security;audit;antivirus;firewall;updates;"
 msgstr "sikkerhet;revisjon;antivirus;brannmur;oppdateringer;security;audit;firewall;updates;"
 
 #: data/gaudit-disks.desktop.in:4
-msgid "Offers a copy to an external disk, or a scan of it, when it is put in"
+msgid ""
+"Offers a copy to an external disk, or a scan of it, when it is plugged in"
 msgstr ""
 "Tilbyr en kopi til en ekstern disk, eller å skanne den, når den settes inn"
 
@@ -3255,6 +3255,11 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#
+#~ msgid "Done. The program's setting is written; it is checked again now."
+#~ msgstr ""
+#~ "Ferdig. Programmets innstilling er skrevet, og den sjekkes nå på nytt."
 
 #~ msgid "The shared folder"
 #~ msgstr "Den delte mappa"

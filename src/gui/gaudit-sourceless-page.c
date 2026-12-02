@@ -238,7 +238,7 @@ static AdwNavigationPage *page_new(int only)
     gaudit_status_page_top(loading);
     /* Not known yet: the question-mark shield (John, 2026-11-28). */
     adw_status_page_set_icon_name(loading, "gaudit-status-unknown-symbolic");
-    adw_status_page_set_title(loading, _("Looking at the packages…"));
+    adw_status_page_set_title(loading, _("Checking the packages…"));
 
     AdwPreferencesPage *page = ADW_PREFERENCES_PAGE(adw_preferences_page_new());
     GtkStack *stack = GTK_STACK(gtk_stack_new());

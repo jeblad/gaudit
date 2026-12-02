@@ -5,7 +5,7 @@
 (section (title (msg "Snaps That May Leave the Sandbox")) (description (msg "No sandbox, developer mode, or an interface out of it: such a snap can do much of what you can.")))
 (row (verdict warning) (title (text "Code")) (subtitle (msg "Has no sandbox (classic)")) (fix classic (item 3)))
 (row (verdict warning) (title (text "Notes App")) (subtitle (msg "{a} · {b}" (a (msg "May leave its sandbox: {ifaces}" (ifaces "personal-files"))) (b (msg "{a} · {b}" (a (msg "wide access: {ifaces}" (ifaces "home"))) (b (msg "{a} · {b}" (a (msg "connected by hand: {ifaces}" (ifaces "home"))) (b (msg "its publisher is not verified by the store")))))))) (fix reach (item 4)))
-(row (verdict warning) (title (text "Dockerish")) (subtitle (msg "{a} · {b}" (a (msg "May leave its sandbox: {ifaces}" (ifaces "docker-support"))) (b (msg "{a} · {b}" (a (msg "connected by hand: {ifaces}" (ifaces "docker-support"))) (b (msg "held from updates without end")))))) (fix reach (item 6)))
+(row (verdict warning) (title (text "Dockerish")) (subtitle (msg "{a} · {b}" (a (msg "May leave its sandbox: {ifaces}" (ifaces "docker-support"))) (b (msg "{a} · {b}" (a (msg "connected by hand: {ifaces}" (ifaces "docker-support"))) (b (msg "held from updates indefinitely")))))) (fix reach (item 6)))
 (section (title (msg "Snaps Without Updates")) (description (msg "Installed from a file, so never refreshed, or held from updates.")))
 (row (verdict warning) (title (text "Tool")) (subtitle (msg "Installed from a file: never updated, not signed by the store")) (fix local (item 5)))
 (section (title (msg "Snaps With Wide Access")) (description (msg "Interfaces that reach your files, keys, camera, microphone or the network's settings. A warning when the store has not verified who publishes the snap.")))

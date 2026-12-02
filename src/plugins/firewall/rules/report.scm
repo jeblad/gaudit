@@ -150,8 +150,8 @@
                      short))))
 
 (define (listening-text l)
-  (cond ((not l) (msg (G_ "Which services listen could not be found out")))
-        ((= (field l 'status) 1) (msg (G_ "Which services listen could not be found out")))
+  (cond ((not l) (msg (G_ "It could not be determined which services are listening")))
+        ((= (field l 'status) 1) (msg (G_ "It could not be determined which services are listening")))
         ((= (field l 'services) 0)
          (msg (G_ "Nothing listens for connections from the network right now")))
         (else
@@ -234,7 +234,7 @@
                 ((not (null? on)) 'unknown)   ; nftables by hand: only its rules tell
                 (else 'warning)))
          (title
-          (cond ((not end) (msg (G_ "The firewall could not be looked at")))
+          (cond ((not end) (msg (G_ "The firewall could not be checked")))
                 (two (msg (G_ "Two firewalls are switched on")))
                 (fw (cond ((eq? verdict 'ok) (msg (G_ "The firewall is filtering incoming traffic")))
                           ((eq? verdict 'unknown) (msg (G_ "The firewall could not be checked fully")))
@@ -359,5 +359,5 @@
              (list (list 'note (msg (G_ "There are more firewall chains than the program can judge, so some were not looked at."))))
              '())
          (if (not fw)
-             (list (list 'note (msg (G_ "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: the full report does it, and Home at the Normal level."))))
+             (list (list 'note (msg (G_ "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: from the Normal level, the report does it."))))
              '())))))

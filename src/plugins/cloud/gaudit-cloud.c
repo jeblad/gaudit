@@ -1219,7 +1219,7 @@ static void on_plain_done(gboolean broken, gpointer data)
     gaudit_cloud_plain_line p = { .status = 1 };
     gboolean got = !broken && pl->line != NULL && gaudit_cloud_parse_plain(pl->line, &p) == 0;
     if (!got || p.status == 1) {
-        plain_say(pl, P_("It could not be found out. The service may not answer, this computer "
+        plain_say(pl, P_("It could not be determined. The service may not answer, this computer "
                          "may have no connection, or rclone's login may need to be renewed: "
                          "rclone config reconnect and the setup's name does that."));
     } else if (p.status == 2) {
@@ -1492,9 +1492,9 @@ static void on_names_done(gboolean broken, gpointer data)
     if (!broken && n->ended && n->got->len > 0)
         gaudit_cloud_parse_names(g_ptr_array_index(n->got, n->got->len - 1), &nl);
     if (broken || !n->ended || nl.status == 1) {
-        names_say(n, P_("It could not be found out. The service may not answer, this computer "
-                        "may have no connection, or rclone's login may need to be renewed: "
-                        "rclone config reconnect and the setup's name does that."));
+        names_say(n, P_("It could not be determined. The service may not answer, this computer "
+                        "may have no connection, or rclone's login may need to be renewed: rclone "
+                        "config reconnect and the setup's name does that."));
     } else if (nl.found == 0) {
         g_autofree char *text = g_strdup_printf(
             PN_("None of the %u name looked at looks like a secret.",

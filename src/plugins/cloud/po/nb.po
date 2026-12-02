@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -692,14 +692,8 @@ msgid "Next"
 msgstr "Neste"
 
 #: src/plugins/cloud/gaudit-cloud.c:1222 src/plugins/cloud/gaudit-cloud.c:1495
-msgid ""
-"It could not be found out. The service may not answer, this computer may "
-"have no connection, or rclone's login may need to be renewed: rclone config "
-"reconnect and the setup's name does that."
-msgstr ""
-"Det kunne ikke finnes ut. Tjenesten svarer kanskje ikke, datamaskinen har "
-"kanskje ingen forbindelse, eller rclones innlogging må fornyes: det gjør "
-"rclone config reconnect med navnet på oppsettet."
+msgid "It could not be determined. The service may not answer, this computer may have no connection, or rclone's login may need to be renewed: rclone config reconnect and the setup's name does that."
+msgstr "Det kunne ikke fastslås. Tjenesten svarer kanskje ikke, datamaskinen har kanskje ingen forbindelse, eller rclones innlogging må fornyes: det gjør rclone config reconnect med navnet på oppsettet."
 
 #: src/plugins/cloud/gaudit-cloud.c:1226
 msgid ""
@@ -904,10 +898,17 @@ msgstr[1] "Ingen av de %u navnene som ble sett på, ser ut som hemmeligheter."
 
 #: src/plugins/cloud/gaudit-cloud.c:1505
 #, c-format
-msgid "%u name looks like a secret. It is listed in the report, with what to do."
-msgid_plural "%u names look like secrets. They are listed in the report, each with what to do."
-msgstr[0] "%u navn ser ut som en hemmelighet. Det står i rapporten, med hva du kan gjøre."
-msgstr[1] "%u navn ser ut som hemmeligheter. De står i rapporten, hvert med hva du kan gjøre."
+msgid ""
+"%u name looks like a secret. It is listed in the report, with what to do."
+msgid_plural ""
+"%u names look like secrets. They are listed in the report, each with what to "
+"do."
+msgstr[0] ""
+"%u navn ser ut som en hemmelighet. Det står i rapporten, med hva du kan "
+"gjøre."
+msgstr[1] ""
+"%u navn ser ut som hemmeligheter. De står i rapporten, hvert med hva du kan "
+"gjøre."
 
 #: src/plugins/cloud/gaudit-cloud.c:1511
 msgid ""
@@ -1135,8 +1136,8 @@ msgid "Everything at {service} is under the encryption"
 msgstr "Alt hos {service} er dekket av krypteringen"
 
 #: src/plugins/cloud/rules/report.scm:273
-msgid "Whether {service} has unencrypted files could not be found out"
-msgstr "Om {service} har ukrypterte filer, kunne ikke finnes ut"
+msgid "Whether {service} has unencrypted files could not be determined"
+msgstr "Om {service} har ukrypterte filer, kunne ikke fastslås"
 
 #: src/plugins/cloud/rules/report.scm:275
 msgid "More than {n} files and folders at {service} are not encrypted"
@@ -1342,8 +1343,8 @@ msgstr ""
 "bare når du ber om det"
 
 #: src/plugins/cloud/rules/report.scm:470
-msgid "Whether names at {service} look like secrets could not be found out"
-msgstr "Om navn hos {service} ser ut som hemmeligheter, kunne ikke finnes ut"
+msgid "Whether names at {service} look like secrets could not be determined"
+msgstr "Om navn hos {service} ser ut som hemmeligheter, kunne ikke fastslås"
 
 #: src/plugins/cloud/rules/report.scm:474
 #: src/plugins/cloud/rules/report.scm:480
@@ -1381,8 +1382,8 @@ msgid "Nothing is known about the cloud services on this computer."
 msgstr "Ingenting er kjent om skytjenestene på denne datamaskinen."
 
 #: src/plugins/cloud/rules/report.scm:538
-msgid "{n} cloud program logs in in a way that is not documented"
-msgid_plural "{n} cloud programs log in in a way that is not documented"
+msgid "{n} cloud program uses a login that is not documented"
+msgid_plural "{n} cloud programs use a login that is not documented"
 msgstr[0] "{n} skyprogram logger inn på en måte som ikke er dokumentert"
 msgstr[1] "{n} skyprogrammer logger inn på en måte som ikke er dokumentert"
 
@@ -1404,16 +1405,8 @@ msgstr[0] "{n} skytjeneste funnet"
 msgstr[1] "{n} skytjenester funnet"
 
 #: src/plugins/cloud/rules/report.scm:549
-msgid ""
-"What is in a cloud folder leaves the computer and is kept by someone else. "
-"Best is when it is encrypted before it leaves, so the provider cannot read "
-"it, under a law that protects privacy, with a program whose source code is "
-"open and that the system keeps up to date."
-msgstr ""
-"Det som ligger i en skymappe, forlater datamaskinen og tas vare på av noen "
-"andre. Best er det når det krypteres før det forlater maskinen, så "
-"leverandøren ikke kan lese det, under en lov som verner personvernet, med et "
-"program som har åpen kildekode og som systemet holder oppdatert."
+msgid "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it, under a law that protects privacy, with a program whose source code is open and that the system keeps up to date."
+msgstr "Det som ligger i en skymappe, forlater datamaskinen og tas vare på av noen andre. Best er det når det krypteres før det forlater maskinen, så leverandøren ikke kan lese det, under en lov som verner personvernet, med et program som har åpen kildekode og som systemet holder oppdatert."
 
 #: src/plugins/cloud/rules/report.scm:554
 msgid ""
@@ -1552,12 +1545,8 @@ msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
 #: src/plugins/cloud/rules/report.scm:628
-msgid ""
-"The cloud folders on this computer are searched for secrets in the full "
-"report, and on Home at the Thorough level."
-msgstr ""
-"Skymappene på denne datamaskinen gjennomsøkes etter hemmeligheter i den "
-"fullstendige rapporten, og på Hjem på nivået Grundig."
+msgid "The cloud folders on this computer are searched for secrets from the Thorough level."
+msgstr "Skymappene på denne datamaskinen gjennomsøkes etter hemmeligheter fra nivået Grundig."
 
 #: src/plugins/cloud/rules/report.scm:631
 msgid ""

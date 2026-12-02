@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 00:48+0100\n"
+"POT-Creation-Date: 2026-12-02 03:40+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -71,12 +71,8 @@ msgstr[0] "Flyttet %u ting til ~/%s."
 msgstr[1] "Flyttet %u ting til ~/%s."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:222
-msgid ""
-"Something came in the way after the check, so it stopped. What was moved is "
-"in the folder in use; open this page again to see what is left."
-msgstr ""
-"Noe kom i veien etter sjekken, så den stoppet. Det som ble flyttet, ligger i "
-"mappa som er i bruk; åpne denne siden igjen for å se hva som er igjen."
+msgid "Something changed after the check, so it stopped. What was moved is in the folder in use; open this page again to see what is left."
+msgstr "Noe endret seg etter sjekken, så den stoppet. Det som ble flyttet, ligger i mappa som er i bruk; åpne denne siden igjen for å se hva som er igjen."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:242
 msgid ""
@@ -203,14 +199,8 @@ msgid "%s is shared so that others can change and delete its files."
 msgstr "%s er delt slik at andre kan endre og slette filene i den."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:365
-msgid ""
-"It was shared from the file manager. In Files, open the folder's Local "
-"Network Share from its menu, and take the tick off Guest access, and off "
-"Allow others to create and delete files, for what you did not mean."
-msgstr ""
-"Den ble delt fra filbehandleren. Åpne mappens «Lokal nettverksdeling» fra "
-"menyen i Filer, og ta bort haken ved «Gjestetilgang» og ved «La andre "
-"opprette og slette filer» for det du ikke mente."
+msgid "It was shared from the file manager. In Files, open the folder's Local Network Share from its menu, and clear Guest access or Allow others to create and delete files, whichever you did not mean."
+msgstr "Den ble delt fra filbehandleren. Åpne mappens «Lokal nettverksdeling» fra menyen i Filer, og ta bort haken ved «Gjestetilgang» eller «La andre opprette og slette filer», den du ikke mente."
 
 #. Translators: %s is the share's name, e.g. "media".
 #: src/plugins/shared-folder/gaudit-shared-folder.c:369
@@ -367,16 +357,8 @@ msgstr ""
 "annet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:456
-msgid ""
-"The NFS server shares the folders in /etc/exports with the computers named "
-"there. Without Kerberos it takes each computer's own word for who a user is, "
-"so any computer allowed can read, and where it may write, change, your files "
-"as you."
-msgstr ""
-"NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt "
-"der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er, "
-"så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre "
-"dem der den får skrive."
+msgid "The NFS server shares the folders in /etc/exports with the computers named there. Without Kerberos it takes each computer's own word for who a user is, so any allowed computer can read your files as you, and change them where writing is allowed."
+msgstr "NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er, så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre dem der den får skrive."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
 msgid ""
@@ -773,12 +755,8 @@ msgid "Whether it shares, and with a password, is not known"
 msgstr "Om den deler, og med passord, er ikke kjent"
 
 #: src/plugins/shared-folder/rules/report.scm:230
-msgid ""
-"Settings starts it on no network, but another program can; locking it until "
-"you need it is recommended"
-msgstr ""
-"Innstillinger starter den ikke på noe nett, men et annet program kan; det "
-"anbefales å låse den til du trenger den"
+msgid "Settings has not switched it on for any network, but another program can start it; locking it until you need it is recommended"
+msgstr "Innstillinger har ikke slått den på for noe nett, men et annet program kan starte den; det anbefales å låse den til du trenger den"
 
 #: src/plugins/shared-folder/rules/report.scm:232
 #: src/plugins/shared-folder/rules/report.scm:235
@@ -1112,8 +1090,8 @@ msgstr[0] "{n} hemmelighet ligger i en mappe for deling"
 msgstr[1] "{n} hemmeligheter ligger i mapper for deling"
 
 #: src/plugins/shared-folder/rules/report.scm:502
-msgid "Your folders could not be looked at"
-msgstr "Mappene dine kunne ikke ses på"
+msgid "Your folders could not be checked"
+msgstr "Mappene dine kunne ikke undersøkes"
 
 #: src/plugins/shared-folder/rules/report.scm:503
 msgid "Nothing is known about the shared folder."
@@ -1378,12 +1356,8 @@ msgstr[1] ""
 "nettverksmapper eller lenker, og å se i dem kan hente dem over nettet."
 
 #: src/plugins/shared-folder/rules/report.scm:629
-msgid ""
-"Other folders a service shares are searched for secrets in the full report, "
-"and on Home at the Thorough level."
-msgstr ""
-"Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter i den "
-"fullstendige rapporten, og på Hjem på nivået Grundig."
+msgid "Other folders a service shares are searched for secrets from the Thorough level."
+msgstr "Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter fra nivået Grundig."
 
 #: src/plugins/shared-folder/rules/report.scm:632
 msgid ""

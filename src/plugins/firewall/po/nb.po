@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:24+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -40,12 +40,8 @@ msgid "GSConnect, the second of its two steps (UDP)."
 msgstr "GSConnect, det andre av de to trinnene (UDP)."
 
 #: src/plugins/firewall/gaudit-firewall.c:114
-msgid ""
-"allow from lets it in only from that network, one the computer is on now, "
-"never from anywhere."
-msgstr ""
-"allow from slipper den inn bare fra det nettet, et nett datamaskinen er på "
-"nå, aldri fra hvor som helst."
+msgid "allow from lets it in only from that network, one this computer is on now, never from anywhere."
+msgstr "allow from slipper den inn bare fra det nettet, et nett denne datamaskinen er på nå, aldri fra hvor som helst."
 
 #: src/plugins/firewall/gaudit-firewall.c:118
 msgid ""
@@ -83,12 +79,18 @@ msgstr ""
 "har med en ny, beholdes din versjon."
 
 #: src/plugins/firewall/gaudit-firewall.c:128
-msgid "enable --now starts ufw's service now, and at every start, so its rules are loaded again. ufw's own setting says on already."
-msgstr "enable --now starter ufws tjeneste nå, og ved hver start, så reglene lastes igjen. ufws egen innstilling sier på allerede."
+msgid ""
+"enable --now starts ufw's service now, and at every start, so its rules are "
+"loaded again. ufw's own setting says on already."
+msgstr ""
+"enable --now starter ufws tjeneste nå, og ved hver start, så reglene lastes "
+"igjen. ufws egen innstilling sier på allerede."
 
 #: src/plugins/firewall/gaudit-firewall.c:130
-msgid "If it says the unit is masked, run sudo systemctl unmask ufw.service first."
-msgstr "Sier den at enheten er maskert, kjør sudo systemctl unmask ufw.service først."
+msgid ""
+"If it says the unit is masked, run sudo systemctl unmask ufw.service first."
+msgstr ""
+"Sier den at enheten er maskert, kjør sudo systemctl unmask ufw.service først."
 
 #: src/plugins/firewall/gaudit-firewall.c:132
 msgid ""
@@ -129,28 +131,44 @@ msgstr "Start ufw med datamaskinen"
 
 #: src/plugins/firewall/gaudit-firewall.c:200
 #: src/plugins/firewall/gaudit-firewall.c:209
-msgid "ufw is switched on in its own setting, but its service does not start, so nothing loads its rules."
-msgstr "ufw er slått på i sin egen innstilling, men tjenesten starter ikke, så ingenting laster reglene."
+msgid ""
+"ufw is switched on in its own setting, but its service does not start, so "
+"nothing loads its rules."
+msgstr ""
+"ufw er slått på i sin egen innstilling, men tjenesten starter ikke, så "
+"ingenting laster reglene."
 
 #: src/plugins/firewall/gaudit-firewall.c:202
 msgid "Switch its service on, and check again here."
 msgstr "Slå på tjenesten, og sjekk igjen her."
 
 #: src/plugins/firewall/gaudit-firewall.c:211
-msgid "Someone or something switched its service off. Switch it on again; afterwards, the program checks the firewall again."
-msgstr "Noen eller noe har slått av tjenesten. Slå den på igjen; etterpå sjekker programmet brannmuren igjen."
+msgid ""
+"Someone or something switched its service off. Switch it on again; "
+"afterwards, the program checks the firewall again."
+msgstr ""
+"Noen eller noe har slått av tjenesten. Slå den på igjen; etterpå sjekker "
+"programmet brannmuren igjen."
 
 #: src/plugins/firewall/gaudit-firewall.c:234
 msgid "Two Firewalls"
 msgstr "To brannmurer"
 
 #: src/plugins/firewall/gaudit-firewall.c:235
-msgid "More than one firewall is switched on. They write over each other's rules, and which hold after a restart depends on which starts last."
-msgstr "Mer enn én brannmur er slått på. De skriver over hverandres regler, og hvilke som gjelder etter en omstart, avhenger av hvem som starter sist."
+msgid ""
+"More than one firewall is switched on. They write over each other's rules, "
+"and which hold after a restart depends on which starts last."
+msgstr ""
+"Mer enn én brannmur er slått på. De skriver over hverandres regler, og "
+"hvilke som gjelder etter en omstart, avhenger av hvem som starter sist."
 
 #: src/plugins/firewall/gaudit-firewall.c:237
-msgid "Keep the one you use, and switch the other off with its own command, below: one of them, not both. Afterwards, check again here."
-msgstr "Behold den du bruker, og slå av den andre med dens egen kommando, under: én av dem, ikke begge. Sjekk igjen her etterpå."
+msgid ""
+"Keep the one you use, and switch the other off with its own command, below: "
+"one of them, not both. Afterwards, check again here."
+msgstr ""
+"Behold den du bruker, og slå av den andre med dens egen kommando, under: én "
+"av dem, ikke begge. Sjekk igjen her etterpå."
 
 #: src/plugins/firewall/gaudit-firewall.c:239
 msgid "The program does not choose for you."
@@ -281,8 +299,8 @@ msgid "Let Syncthing In"
 msgstr "Slipp inn Syncthing"
 
 #: src/plugins/firewall/gaudit-firewall.c:449
-msgid "This computer is on no network with a way out right now."
-msgstr "Datamaskinen er ikke koblet til noe nett med vei ut akkurat nå."
+msgid "This computer is not connected to a network right now."
+msgstr "Datamaskinen er ikke koblet til et nett akkurat nå."
 
 #: src/plugins/firewall/gaudit-firewall.c:450
 msgid ""
@@ -428,8 +446,12 @@ msgid "nftables, set up by hand"
 msgstr "nftables, satt opp for hånd"
 
 #: src/plugins/firewall/rules/report.scm:107
-msgid "Switched on in its own setting, but its service does not start, so nothing loads its rules"
-msgstr "Slått på i sin egen innstilling, men tjenesten starter ikke, så ingenting laster reglene"
+msgid ""
+"Switched on in its own setting, but its service does not start, so nothing "
+"loads its rules"
+msgstr ""
+"Slått på i sin egen innstilling, men tjenesten starter ikke, så ingenting "
+"laster reglene"
 
 #: src/plugins/firewall/rules/report.scm:109
 #: src/plugins/firewall/rules/report.scm:251
@@ -514,8 +536,8 @@ msgstr "Innkommende tilkoblinger filtreres ikke"
 
 #: src/plugins/firewall/rules/report.scm:153
 #: src/plugins/firewall/rules/report.scm:154
-msgid "Which services listen could not be found out"
-msgstr "Det kunne ikke finnes ut hvilke tjenester som lytter"
+msgid "It could not be determined which services are listening"
+msgstr "Det kunne ikke fastslås hvilke tjenester som lytter"
 
 #: src/plugins/firewall/rules/report.scm:156
 msgid "Nothing listens for connections from the network right now"
@@ -538,7 +560,7 @@ msgid "{services} · {own} of them under your account"
 msgstr "{services} · {own} av dem under din konto"
 
 #: src/plugins/firewall/rules/report.scm:237
-msgid "The firewall could not be looked at"
+msgid "The firewall could not be checked"
 msgstr "Brannmuren kunne ikke undersøkes"
 
 #: src/plugins/firewall/rules/report.scm:238
@@ -670,8 +692,12 @@ msgid "Neither ufw nor firewalld is installed"
 msgstr "Verken ufw eller firewalld er installert"
 
 #: src/plugins/firewall/rules/report.scm:298
-msgid "{a} and {b} write over each other's rules, and which hold after a restart depends on which starts last; keep one"
-msgstr "{a} og {b} skriver over hverandres regler, og hvilke som gjelder etter en omstart, avhenger av hvem som starter sist; behold én"
+msgid ""
+"{a} and {b} write over each other's rules, and which hold after a restart "
+"depends on which starts last; keep one"
+msgstr ""
+"{a} og {b} skriver over hverandres regler, og hvilke som gjelder etter en "
+"omstart, avhenger av hvem som starter sist; behold én"
 
 #: src/plugins/firewall/rules/report.scm:319
 msgid "A program that shows what may come in, and changes it without commands."
@@ -699,8 +725,12 @@ msgid "{tool} is installed, but {program} is not"
 msgstr "{tool} er installert, men {program} er det ikke"
 
 #: src/plugins/firewall/rules/report.scm:331
-msgid "It sets up that firewall only, so it is most likely left from before, and can be removed"
-msgstr "Det setter bare opp den brannmuren, så det er mest sannsynlig igjen fra før, og kan fjernes"
+msgid ""
+"It sets up that firewall only, so it is most likely left from before, and "
+"can be removed"
+msgstr ""
+"Det setter bare opp den brannmuren, så det er mest sannsynlig igjen fra før, "
+"og kan fjernes"
 
 #: src/plugins/firewall/rules/report.scm:338
 msgid "Services to Let In"
@@ -759,12 +789,18 @@ msgstr ""
 #: src/plugins/firewall/rules/report.scm:362
 msgid ""
 "This report shows how the firewall programs are set up, not the rules the "
-"computer is using. Reading the rules needs the administrator password: the "
-"full report does it, and Home at the Normal level."
+"computer is using. Reading the rules needs the administrator password: from "
+"the Normal level, the report does it."
 msgstr ""
 "Denne rapporten viser hvordan brannmurprogrammene er satt opp, ikke reglene "
-"datamaskinen bruker. For å lese reglene trengs administratorpassordet: den "
-"fullstendige rapporten gjør det, og det gjør også Hjem på nivået Vanlig."
+"datamaskinen bruker. For å lese reglene trengs administratorpassordet: fra "
+"nivået Vanlig gjør rapporten det."
+
+#~ msgid "Which services listen could not be found out"
+#~ msgstr "Det kunne ikke finnes ut hvilke tjenester som lytter"
+
+#~ msgid "The firewall could not be looked at"
+#~ msgstr "Brannmuren kunne ikke undersøkes"
 
 #~ msgid "Firewall in System Settings (plasma-firewall)"
 #~ msgstr "Brannmur i Systeminnstillinger (plasma-firewall)"

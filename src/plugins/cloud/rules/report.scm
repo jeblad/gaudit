@@ -270,7 +270,7 @@
     (cond ((not p) (msg (G_ "Unencrypted files at {service} are not looked for") sv))
           ((= (field p 'status) 2) (msg (G_ "Everything at {service} is under the encryption") sv))
           ((= (field p 'status) 1)
-           (msg (G_ "Whether {service} has unencrypted files could not be found out") sv))
+           (msg (G_ "Whether {service} has unencrypted files could not be determined") sv))
           ((= (field p 'more) 1)
            (msg (G_ "More than {n} files and folders at {service} are not encrypted")
                 (list 'n (field p 'count)) sv))
@@ -467,7 +467,7 @@
                                    (row 'advice (msg (G_ "Names at {service} are not looked at for secrets") sv)
                                         (msg (G_ "To find out, the program must ask the service over the network, which it does only when you ask"))))
                                   ((= (field l 'status) 1)
-                                   (row 'unknown (msg (G_ "Whether names at {service} look like secrets could not be found out") sv)
+                                   (row 'unknown (msg (G_ "Whether names at {service} look like secrets could not be determined") sv)
                                         (msg (G_ "The service did not answer, or rclone could not reach it"))))
                                   ((= (field l 'truncated) 1)
                                    (row (if (> (field l 'found) 0) 'warning 'unknown)
@@ -535,8 +535,8 @@
                      (list 'verdict (if (> (+ nw (length unmounted) (length plain-warned) ns) 0) 'warning 'ok))
                      (list 'title
                            (cond ((> (length login-warned) 0)
-                                  (msgn (N_ "{n} cloud program logs in in a way that is not documented"
-                                            "{n} cloud programs log in in a way that is not documented")
+                                  (msgn (N_ "{n} cloud program uses a login that is not documented"
+                                            "{n} cloud programs use a login that is not documented")
                                         (length login-warned) (list 'n (length login-warned))))
                                  ((> nw 0)
                                   (msgn (N_ "{n} cloud service where the provider can read your files"
@@ -546,7 +546,7 @@
                                  (else (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                              n (list 'n n)))))
                      (list 'description
-                           (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. Best is when it is encrypted before it leaves, so the provider cannot read it, under a law that protects privacy, with a program whose source code is open and that the system keeps up to date.")))))
+                           (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it, under a law that protects privacy, with a program whose source code is open and that the system keeps up to date.")))))
          ;; Home has a row per group (John, 2026-11-29), made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules
@@ -625,7 +625,7 @@
                          rows))
                '()))
          (if (and (not scan) (> (length local-folders) 0))
-             (list (list 'note (msg (G_ "The cloud folders on this computer are searched for secrets in the full report, and on Home at the Thorough level."))))
+             (list (list 'note (msg (G_ "The cloud folders on this computer are searched for secrets from the Thorough level."))))
              '())
          (if (and scan (= (field scan 'truncated) 1))
              (list (list 'note (msg (G_ "The search for secrets stopped at its limit in a large cloud folder, so not every file was looked at."))))

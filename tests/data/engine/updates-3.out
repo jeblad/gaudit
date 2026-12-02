@@ -1,7 +1,7 @@
 (report (verdict warning) (title (msgn "{n} problem with updates" "{n} problems with updates" 1 (n 1))) (description (msg "Open each one marked with a warning to see what to do about it.")))
 (section (title (msg "Updates Waiting")) (description (msg "What is waiting to be installed on this computer.")) (summary (msg "Nothing is waiting")))
 (row (verdict ok) (title (msg "No updates are waiting")) (subtitle (msg "As far as the last look for updates knows")))
-(row (verdict unknown) (title (msg "When updates were last looked for")) (subtitle (msg "Could not be found out")))
+(row (verdict unknown) (title (msg "When updates were last looked for")) (subtitle (msg "Could not be determined")))
 (section (title (msg "Automatic Updates")) (description (msg "Whether this computer looks for updates and installs them by itself.")))
 (row (verdict unknown) (title (msg "How often updates are looked for")) (subtitle (msg "Not supported on this system yet")))
 (row (verdict unknown) (title (msg "Whether updates are installed automatically")) (subtitle (msg "Not supported on this system yet")))

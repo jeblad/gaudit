@@ -174,7 +174,7 @@ static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean st
          * (John, 2026-11-28). */
         icon = "gaudit-status-unknown-symbolic";
         title = _("Checking…");
-        description = _("Looking at the status of this computer.");
+        description = _("Checking the status of this computer.");
     } else {
         switch (worst) {
         case GAUDIT_VERDICT_OK:
@@ -698,9 +698,10 @@ static AdwNavigationPage *build_home(GauditWindow *self)
             adw_preferences_row_set_title(ADW_PREFERENCES_ROW(env_row),
                                           _("The program was started with settings that load other code"));
             adw_action_row_set_subtitle(env_row, env == GAUDIT_VERDICT_OK
-                ? _("They point only to folders the administrator controls. Removed before it opened.")
-                : _("Some point to places others than the administrator can change. Removed before "
-                    "it opened."));
+                ? _("They point only to folders the administrator controls. Removed before the "
+                    "program opened.")
+                : _("Some point to places that someone other than the administrator can change. "
+                    "Removed before the program opened."));
             adw_action_row_set_subtitle_lines(env_row, 0);
             if (env == GAUDIT_VERDICT_OK) {
                 /* Nothing on the account can have put code there: a
@@ -726,7 +727,7 @@ static AdwNavigationPage *build_home(GauditWindow *self)
                                           _("The program runs in a remote session"));
             adw_action_row_set_subtitle(remote_row,
                 _("It checks the computer it runs on, from that computer's own desktop. Here it "
-                  "gives no administrator rights, so checks and changes that need the password "
+                  "cannot get administrator rights, so checks and changes that need the password "
                   "are not run."));
             adw_action_row_set_subtitle_lines(remote_row, 0);
             adw_action_row_add_prefix(remote_row, gaudit_verdict_icon_new(GAUDIT_VERDICT_WARNING));
@@ -827,7 +828,7 @@ static void on_reload_clicked(GtkButton *button, gpointer user_data)
         GtkWidget *overlay = gtk_widget_get_ancestor(GTK_WIDGET(self->content), ADW_TYPE_TOAST_OVERLAY);
         if (overlay != NULL)
             adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay),
-                                        adw_toast_new(_("The parameters are set back")));
+                                        adw_toast_new(_("The parameters are reset")));
         return;
     }
     AdwNavigationPage *again = gaudit_run_page_again(&tasks[self->folder]);
@@ -1076,7 +1077,7 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
                           || all[self->folder].param_caches);
     if (home || params || g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0) {
         const char *tip = home ? _("Check again")
-                        : params ? _("Set the parameters back")
+                        : params ? _("Reset the parameters")
                         : _("Collect again with the same settings");
         GtkWidget *reload = gtk_button_new_from_icon_name("gaudit-reload-symbolic");
         gtk_widget_set_tooltip_text(reload, tip);
@@ -1511,9 +1512,9 @@ static GtkWidget *switch_new(GauditWindow *self, gboolean collapsed_only)
         g_object_set_data(G_OBJECT(box), "gaudit-collapsed-only", GINT_TO_POINTER(1));
     GtkWidget *as_user = gtk_button_new_from_icon_name("gaudit-user-symbolic");
     gtk_actionable_set_action_name(GTK_ACTIONABLE(as_user), "app.elevate");
-    gtk_widget_set_tooltip_text(as_user, _("Running as you. Switch to administrator"));
+    gtk_widget_set_tooltip_text(as_user, _("Running as you. Click to switch to administrator"));
     gtk_accessible_update_property(GTK_ACCESSIBLE(as_user), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                   _("Running as you. Switch to administrator"), -1);
+                                   _("Running as you. Click to switch to administrator"), -1);
     gtk_box_append(GTK_BOX(box), as_user);
 
     GtkWidget *marker = gtk_menu_button_new();
@@ -1912,7 +1913,8 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
         self->self_running = self->self_waiting = FALSE;
         g_clear_pointer(&self->self_behind, g_free);
         self->self_note =
-            status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or it was stopped")
+            status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or the check "
+                                               "was stopped")
             : status == GAUDIT_RUN_DENIED ? _("Not checked: the password was not accepted")
             : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
             : _("The check could not be completed");
@@ -1931,7 +1933,8 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
                      && gaudit_task_home_needs_admin(&tasks[task_index], home_level(self));
     self->results[task_index].note =
         status == GAUDIT_RUN_CANCELLED && !admin ? _("Not checked: it was stopped")
-        : status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or it was stopped")
+        : status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or the check "
+                                             "was stopped")
         : status == GAUDIT_RUN_DENIED ? _("Not checked: the password was not accepted")
         : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
         : _("The check could not be completed");

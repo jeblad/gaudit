@@ -12,13 +12,13 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     .id = "core.firewall",
     .title = N_("Firewall"),
     .summary = N_("Checks that a firewall is actually filtering incoming network traffic."),
-    .details = N_("A firewall decides which connections from other computers may reach "
-                  "this one. Having a firewall program installed is not enough: it also "
-                  "has to be switched on. The quick check looks at how the firewall programs "
-                  "are set up; the full check looks at the rules the system is using right "
-                  "now, whichever program set them up, for IPv4 and IPv6 each.\n\n"
-                  "Reading the rules needs the administrator password, because only the "
-                  "administrator may look at them. Firewall only reads; it changes nothing."),
+    .details = N_("A firewall decides which connections from other computers may reach this one. "
+                  "Having a firewall program installed is not enough: it also has to be switched "
+                  "on. The Quick level looks at how the firewall programs are set up; Normal and "
+                  "above look at the rules the system is using right now, whichever program set "
+                  "them up, for IPv4 and IPv6 each.\n\nReading the rules needs the administrator "
+                  "password, because only the administrator may look at them. Firewall only "
+                  "reads; it changes nothing."),
     .why = N_("Programs that wait for connections from other computers can be reached by "
               "anyone on the same network, at home or on a café's Wi-Fi. A firewall keeps "
               "out what you have not allowed, also from programs started later."),

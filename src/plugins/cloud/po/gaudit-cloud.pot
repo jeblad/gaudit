@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:32+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -545,7 +545,7 @@ msgstr ""
 
 #: src/plugins/cloud/gaudit-cloud.c:1222 src/plugins/cloud/gaudit-cloud.c:1495
 msgid ""
-"It could not be found out. The service may not answer, this computer may "
+"It could not be determined. The service may not answer, this computer may "
 "have no connection, or rclone's login may need to be renewed: rclone config "
 "reconnect and the setup's name does that."
 msgstr ""
@@ -911,7 +911,7 @@ msgid "Everything at {service} is under the encryption"
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:273
-msgid "Whether {service} has unencrypted files could not be found out"
+msgid "Whether {service} has unencrypted files could not be determined"
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:275
@@ -1108,7 +1108,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:470
-msgid "Whether names at {service} look like secrets could not be found out"
+msgid "Whether names at {service} look like secrets could not be determined"
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:474
@@ -1147,8 +1147,8 @@ msgid "Nothing is known about the cloud services on this computer."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:538
-msgid "{n} cloud program logs in in a way that is not documented"
-msgid_plural "{n} cloud programs log in in a way that is not documented"
+msgid "{n} cloud program uses a login that is not documented"
+msgid_plural "{n} cloud programs use a login that is not documented"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1172,9 +1172,9 @@ msgstr[1] ""
 #: src/plugins/cloud/rules/report.scm:549
 msgid ""
 "What is in a cloud folder leaves the computer and is kept by someone else. "
-"Best is when it is encrypted before it leaves, so the provider cannot read "
-"it, under a law that protects privacy, with a program whose source code is "
-"open and that the system keeps up to date."
+"It is best when it is encrypted before it leaves, so the provider cannot "
+"read it, under a law that protects privacy, with a program whose source code "
+"is open and that the system keeps up to date."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:554
@@ -1291,8 +1291,8 @@ msgstr[1] ""
 
 #: src/plugins/cloud/rules/report.scm:628
 msgid ""
-"The cloud folders on this computer are searched for secrets in the full "
-"report, and on Home at the Thorough level."
+"The cloud folders on this computer are searched for secrets from the "
+"Thorough level."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:631

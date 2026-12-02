@@ -227,7 +227,7 @@
                 (msg (G_ "Whether it shares, and with a password, is not known"))))
           ((= nets 0)
            (not-locked-row lock name
-                (msg (G_ "Settings starts it on no network, but another program can; locking it until you need it is recommended"))))
+                (msg (G_ "Settings has not switched it on for any network, but another program can start it; locking it until you need it is recommended"))))
           ((equal? pw "always")
            (apply row 'ok (msgn (N_ "Switched on for {n} network" "Switched on for {n} networks") nets (list 'n nets))
                   (msg (G_ "A password is needed to open it")) (lock-fix lock)))
@@ -499,7 +499,7 @@
          (n-shared-secrets (length (keep (lambda (e) (not (equal? (field (cdr e) 'by) ""))) secrets))))
     (if (or (not config) (not end))
         (list (list 'report (list 'verdict 'unknown)
-                    (list 'title (msg (G_ "Your folders could not be looked at")))
+                    (list 'title (msg (G_ "Your folders could not be checked")))
                     (list 'description (msg (G_ "Nothing is known about the shared folder.")))))
         (append
          (list (list 'report
@@ -626,7 +626,7 @@
                                      (field scan 'skipped) (list 'n (field scan 'skipped)))))
              '())
          (if (and scan (equal? level "quick") (> n-services 0))
-             (list (list 'note (msg (G_ "Other folders a service shares are searched for secrets in the full report, and on Home at the Thorough level."))))
+             (list (list 'note (msg (G_ "Other folders a service shares are searched for secrets from the Thorough level."))))
              '())
          (if (and scan (= (field scan 'truncated) 1))
              (list (list 'note (msg (G_ "The search for secrets stopped at its limit in a large folder, so not every file was looked at."))))

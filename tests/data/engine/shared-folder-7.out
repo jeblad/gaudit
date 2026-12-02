@@ -2,4 +2,4 @@
 (section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
 (row (verdict ok) (title (text "~/Public")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
 (section (title (msg "GNOME Sharing")) (description (msg "Shares the folder for sharing with others on the local network, on the networks it is switched on for, in Settings under Sharing.")))
-(row (verdict advice) (title (msg "{name} is not locked" (name (msg "GNOME Sharing")))) (subtitle (msg "Settings starts it on no network, but another program can; locking it until you need it is recommended")) (fix lock (item 2)))
+(row (verdict advice) (title (msg "{name} is not locked" (name (msg "GNOME Sharing")))) (subtitle (msg "Settings has not switched it on for any network, but another program can start it; locking it until you need it is recommended")) (fix lock (item 2)))

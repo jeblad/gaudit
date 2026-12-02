@@ -108,8 +108,8 @@ static AdwNavigationPage *tunnel_page(const gaudit_fs_tunnel_line *t)
 {
     g_autofree char *problem = t->system
         /* Translators: %s is a program, e.g. "cloudflared". */
-        ? g_strdup_printf(P_("%s is a service of the system's, started with the computer, that makes a service "
-                             "here reachable from the internet."), t->program)
+        ? g_strdup_printf(P_("%s is a system service, started with the computer, that makes a "
+                             "service here reachable from the internet."), t->program)
         : g_strdup_printf(P_("%s runs now, and makes a service on this computer reachable from the internet."),
                           t->program);
     g_autofree char *cmd = t->system ? g_strdup_printf("sudo systemctl disable --now %s.service", t->program)

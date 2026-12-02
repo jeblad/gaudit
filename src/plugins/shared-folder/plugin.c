@@ -43,13 +43,12 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
                            "mean to use for sharing, and whether the sharing found is meant."),
     .about_report = N_("The report shows the folder in use for sharing, the other folders that "
                        "look like it, and what shares folders on this computer. A folder that "
-                       "looks like it leads to a page that can tidy it.\n\n"
-                       "It also looks in them for files that look like secrets, such as keys and "
-                       "stored logins, put there by mistake: in a folder shared on the local "
-                       "network, a warning; in a folder for sharing that nothing shares now, a "
-                       "recommendation. The full report, and Home at the Thorough level, also "
-                       "search every other folder a service shares. A folder on another disk, a "
-                       "network folder or a link is not searched."),
+                       "looks like it leads to a page that can tidy it.\n\nIt also looks in them "
+                       "for files that look like secrets, such as keys and stored logins, put "
+                       "there by mistake: in a folder shared on the local network, a warning; in "
+                       "a folder for sharing that nothing shares now, a recommendation. From the "
+                       "Thorough level, every other folder a service shares is searched too. A "
+                       "folder on another disk, a network folder or a link is not searched."),
     .icon = "gaudit-publicshare-symbolic",
     .capabilities = NULL,
     .params = NULL,
@@ -63,6 +62,6 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
     .collection_line = gaudit_shared_folder_line,
     .text_domain = GAUDIT_SHARED_FOLDER_DOMAIN,
     .fix_page = gaudit_shared_folder_fix_page,
-    .run_waiting = N_("Looking at your folders…"),
-    .run_running = N_("Looking at your folders…"),
+    .run_waiting = N_("Checking your folders…"),
+    .run_running = N_("Checking your folders…"),
 };

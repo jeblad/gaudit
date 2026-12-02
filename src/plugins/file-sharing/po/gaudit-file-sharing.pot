@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:35+0100\n"
+"POT-Creation-Date: 2026-12-02 03:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -137,8 +137,8 @@ msgstr ""
 #: src/plugins/file-sharing/gaudit-file-sharing.c:111
 #, c-format
 msgid ""
-"%s is a service of the system's, started with the computer, that makes a "
-"service here reachable from the internet."
+"%s is a system service, started with the computer, that makes a service here "
+"reachable from the internet."
 msgstr ""
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:113
@@ -325,8 +325,8 @@ msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:177
 msgid ""
-"A service of the system's, started with the computer, makes something here "
-"reachable from the internet"
+"A system service, started with the computer, makes something here reachable "
+"from the internet"
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:178

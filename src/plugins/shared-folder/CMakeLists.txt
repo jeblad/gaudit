@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Shared Folder (core.shared-folder): the folder for sharing on the local
+# Shared Folders (core.shared-folder): the folder for sharing on the local
 # network, folders that look like it, and what shares folders. Everything
 # runs as the user. The finding itself is the shared known-folders code in
 # src/backend (public-share.c).

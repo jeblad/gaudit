@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:34+0100\n"
+"POT-Creation-Date: 2026-12-02 00:47+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -51,9 +51,7 @@ msgstr "Generelt"
 
 #: src/gui/gaudit-app.c:404 src/plugins/cloud/plugin.c:37
 msgid "There is nothing to set yet."
-msgstr ""
-"Det er ingenting å stille inn ennå. Senere blir du spurt om hvilken mappe du "
-"mener å bruke til deling, og om delingen som er funnet, er ment."
+msgstr "Det er ingenting å stille inn ennå."
 
 #: src/gui/gaudit-app.c:414
 msgid "Open Main Menu"
@@ -609,6 +607,7 @@ msgid "It is already under way."
 msgstr "Den er allerede i gang."
 
 #: src/gui/gaudit-task-page.c:744 src/gui/gaudit-task-page.c:790
+#: src/gui/gaudit-lock-page.c:178
 msgid "Undo"
 msgstr "Angre"
 
@@ -919,6 +918,38 @@ msgstr ""
 #: src/gui/gaudit-task-page.c:1763
 msgid "This check is not supported on this operating system yet."
 msgstr "Denne sjekken støttes ikke på dette operativsystemet ennå."
+
+#: src/gui/gaudit-lock-page.c:78
+msgid "Undone. The report is made again from a new look at the computer."
+msgstr "Angret. Rapporten lages på nytt etter en ny titt på datamaskinen."
+
+#: src/gui/gaudit-lock-page.c:79
+msgid "Done. The report is made again from a new look at the computer."
+msgstr "Gjort. Rapporten lages på nytt etter en ny titt på datamaskinen."
+
+#: src/gui/gaudit-lock-page.c:82
+msgid "The program does not do this here: the service is not as the report found it. Open the report again."
+msgstr "Programmet gjør ikke dette her: tjenesten er ikke slik rapporten fant den. Åpne rapporten på nytt."
+
+#: src/gui/gaudit-lock-page.c:85
+msgid "It did not go through. The command in a terminal shows why."
+msgstr "Det gikk ikke gjennom. Kommandoen i en terminal viser hvorfor."
+
+#: src/gui/gaudit-lock-page.c:179
+msgid "Lock Again"
+msgstr "Lås igjen"
+
+#: src/gui/gaudit-lock-page.c:179
+msgid "Unlock Again"
+msgstr "Lås opp igjen"
+
+#: src/gui/gaudit-lock-page.c:182
+msgid "Unlock"
+msgstr "Lås opp"
+
+#: src/gui/gaudit-lock-page.c:182
+msgid "Lock"
+msgstr "Lås"
 
 #: src/gui/gaudit-run-page.c:57
 msgid "Making the report…"
@@ -1685,63 +1716,19 @@ msgid "Searching… Large folders can take a long time."
 msgstr "Søker … Store mapper kan ta lang tid."
 
 #
-#: src/plugins/shared-folder/plugin.c:15
-msgid "Shared Folder"
-msgstr "Delt mappe"
-
-#: src/plugins/shared-folder/plugin.c:16
-msgid ""
-"Finds the folder meant for sharing on the local network, and other folders "
-"that look like it."
-msgstr ""
-"Finner mappa som er ment for deling på lokalnettet, og andre mapper som "
-"ligner på den."
+#: src/plugins/shared-folder/plugin.c:17
+msgid "Shared Folders"
+msgstr "Delte mapper"
 
 #: src/plugins/shared-folder/plugin.c:18
-msgid ""
-"Shared Folder is about sharing on the local network: folders and services "
-"that other computers on the same network can reach. Whether they can also be "
-"reached from outside depends on the router and any firewall beyond it, which "
-"the program does not see.\n"
-"\n"
-"A desktop that follows the usual standard has one folder for what you share "
-"with others on the local network, called Public in English. Its name follows "
-"the language you had when you first logged in, so after a change of language "
-"there can be two, such as Offentlig and Public, and it becomes unclear which "
-"one is shared.\n"
-"\n"
-"Shared Folder finds the folder in use and every other folder in your home "
-"folder with a name it could have had, in any language and from older "
-"versions. It also looks for what shares folders, and how: Samba, including "
-"the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
-"FTP, remote desktop, and web servers you have started yourself. It needs no "
-"password.\n"
-"\n"
-"It can tidy a duplicate: move what is in it into the folder in use, never "
-"replacing anything, and remove it once it is empty. It never deletes files, "
-"and changes nothing while something shares one of the folders."
-msgstr ""
-"Delt mappe handler om deling på lokalnettet: mapper og tjenester som andre "
-"datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av "
-"ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n"
-"\n"
-"Et skrivebord som følger den vanlige standarden, har én mappe for det du "
-"deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger "
-"språket du hadde da du logget inn første gang, så etter et bytte av språk "
-"kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som "
-"deles.\n"
-"\n"
-"Delt mappe finner mappa som er i bruk, og alle andre mapper i hjemmemappa "
-"med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser "
-"også etter det som deler mapper, og hvordan: Samba, også delingen du gjør "
-"fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP, fjernskrivebord og "
-"webtjenere du har startet selv. Den trenger ikke passord.\n"
-"\n"
-"Den kan rydde en dublett: flytte det som ligger i den over til mappa som er "
-"i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri "
-"filer, og endrer ingenting så lenge noe deler en av mappene."
+msgid "Finds what shares folders on the local network, and the folder meant for sharing."
+msgstr "Finner det som deler mapper på lokalnettet, og mappa som er ment for deling."
 
-#: src/plugins/shared-folder/plugin.c:36
+#: src/plugins/shared-folder/plugin.c:20
+msgid "Shared Folders is about sharing on the local network: folders and services that other computers on the same network can reach. Whether they can also be reached from outside depends on the router and any firewall beyond it, which the program does not see.\n\nA desktop that follows the usual standard has one folder for what you share with others on the local network, called Public in English. Its name follows the language you had when you first logged in, so after a change of language there can be two, such as Offentlig and Public, and it becomes unclear which one is shared.\n\nShared Folders finds the folder in use and every other folder in your home folder with a name it could have had, in any language and from older versions. It also looks for what shares folders, and how: Samba, including the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, FTP, and web servers you have started yourself. It needs no password.\n\nIt can tidy a duplicate: move what is in it into the folder in use, never replacing anything, and remove it once it is empty. It never deletes files, and changes nothing while something shares one of the folders."
+msgstr "Delte mapper handler om deling på lokalnettet: mapper og tjenester som andre datamaskiner i samme nett kan nå. Om de også kan nås utenfra, avhenger av ruteren og en eventuell brannmur utenfor den, som programmet ikke ser.\n\nEt skrivebord som følger den vanlige standarden, har én mappe for det du deler med andre på lokalnettet, på engelsk kalt Public. Navnet følger språket du hadde da du logget inn første gang, så etter et bytte av språk kan det bli to, som Offentlig og Public, og da blir det uklart hvilken som deles.\n\nDelte mapper finner mappa som er i bruk, og alle andre mapper i hjemmemappa med et navn den kunne hatt, på alle språk og fra eldre versjoner. Den ser også etter det som deler mapper, og hvordan: Samba, også delingen du gjør fra filbehandleren, GNOME Deling, mediedeling, NFS, FTP og webtjenere du har startet selv. Den trenger ikke passord.\n\nDen kan rydde en dublett: flytte det som ligger i den over til mappa som er i bruk, uten å erstatte noe, og fjerne den når den er tom. Den sletter aldri filer, og endrer ingenting så lenge noe deler en av mappene."
+
+#: src/plugins/shared-folder/plugin.c:38
 msgid ""
 "What is in a shared folder can be read by others on the same network, at "
 "home or on a café's Wi-Fi. With two folders for the same thing, it is easy "
@@ -1753,7 +1740,7 @@ msgstr ""
 "legge en fil i den som deles når du mente den andre, eller omvendt. Deling "
 "er ofte slått på uten at folk vet om det."
 
-#: src/plugins/shared-folder/plugin.c:40
+#: src/plugins/shared-folder/plugin.c:42
 msgid ""
 "There is nothing to set yet. Later you will be asked which folder you mean "
 "to use for sharing, and whether the sharing found is meant."
@@ -1761,7 +1748,7 @@ msgstr ""
 "Det er ingenting å stille inn ennå. Senere blir du spurt om hvilken mappe du "
 "mener å bruke til deling, og om delingen som er funnet, er ment."
 
-#: src/plugins/shared-folder/plugin.c:42
+#: src/plugins/shared-folder/plugin.c:44
 msgid ""
 "The report shows the folder in use for sharing, the other folders that look "
 "like it, and what shares folders on this computer. A folder that looks like "
@@ -1785,18 +1772,56 @@ msgstr ""
 "gjennomsøker også alle andre mapper en tjeneste deler. En mappe på en annen "
 "disk, en nettverksmappe eller en lenke gjennomsøkes ikke."
 
-#: src/plugins/shared-folder/plugin.c:59
-msgid "The shared folder"
-msgstr "Den delte mappa"
+#
+#: src/plugins/shared-folder/plugin.c:61
+msgid "Shared folders"
+msgstr "Delte mapper"
 
-#: src/plugins/shared-folder/plugin.c:60
-msgid "See the shared folder and what shares folders"
-msgstr "Se den delte mappa og det som deler mapper"
+#: src/plugins/shared-folder/plugin.c:62
+msgid "See what shares folders, and the folder for sharing"
+msgstr "Se det som deler mapper, og mappa for deling"
 
 #
-#: src/plugins/shared-folder/plugin.c:64 src/plugins/shared-folder/plugin.c:65
+#: src/plugins/shared-folder/plugin.c:66 src/plugins/shared-folder/plugin.c:67
 msgid "Looking at your folders…"
 msgstr "Ser på mappene dine …"
+
+#: src/plugins/remote-access/plugin.c:15
+msgid "Remote Access"
+msgstr "Fjerntilgang"
+
+#: src/plugins/remote-access/plugin.c:16
+msgid "Finds what lets another computer see, control or log in to this one."
+msgstr "Finner det som lar en annen datamaskin se, styre eller logge inn på denne."
+
+#: src/plugins/remote-access/plugin.c:17
+msgid "Remote Access is about reaching this computer from another one: seeing or controlling its desktop, or logging in to it over the network. Who can reach such a service at all is the firewall's business; how whoever reaches it proves who they are is this plugin's.\n\nIt looks at GNOME's Remote Desktop, which shares the session you are already logged in to, and Remote Login, which makes a new session for whoever logs in from the network. It needs no password.\n\nEach of them can be locked until you need it, so nothing can start it, not Settings nor another program. Locking changes nothing else, and unlocking starts nothing by itself."
+msgstr "Fjerntilgang handler om å nå datamaskinen fra en annen: se eller styre skrivebordet, eller logge inn over nettet. Hvem som i det hele tatt kan nå en slik tjeneste, er brannmurens sak; hvordan den som når den, viser hvem den er, er denne utvidelsens.\n\nDen ser på GNOMEs Fjernskrivebord, som deler økta du allerede er logget inn i, og Fjerninnlogging, som lager en ny økt for den som logger inn fra nettet. Den trenger ikke passord.\n\nHver av dem kan låses til du trenger den, så ingenting kan starte den, verken Innstillinger eller et annet program. Å låse endrer ingenting annet, og å låse opp starter ingenting av seg selv."
+
+#: src/plugins/remote-access/plugin.c:27
+msgid "Whoever is let in this way sees or does what you can, as you, with everything you are logged in to, or gets an account's desktop of their own. While someone is connected, this program cannot tell them from you. Such services are often switched on once, for a reason, and then forgotten."
+msgstr "Den som slippes inn på denne måten, ser eller gjør det du kan, som deg, med alt du er logget inn på, eller får et eget skrivebord for en konto. Mens noen er tilkoblet, kan ikke programmet skille dem fra deg. Slike tjenester blir ofte slått på én gang, av en grunn, og så glemt."
+
+#: src/plugins/remote-access/plugin.c:31
+msgid "There is nothing to set."
+msgstr "Det er ingenting å stille inn."
+
+#: src/plugins/remote-access/plugin.c:32
+msgid "The report shows, for each way in, whether it is switched on, can be started, or is locked. One switched on is a warning; one that can be started but is not locked, a recommendation to lock it until you need it. Each leads to a page that locks or unlocks it."
+msgstr "Rapporten viser for hver vei inn om den er slått på, kan startes eller er låst. En som er slått på, er en advarsel; en som kan startes, men ikke er låst, en anbefaling om å låse den til du trenger den. Hver av dem leder til en side som låser eller låser den opp."
+
+#: src/plugins/remote-access/plugin.c:42
+msgid "Remote access"
+msgstr "Fjerntilgang"
+
+#
+#: src/plugins/remote-access/plugin.c:43
+msgid "See what lets another computer in"
+msgstr "Se hva som slipper inn en annen datamaskin"
+
+#: src/plugins/remote-access/plugin.c:47 src/plugins/remote-access/plugin.c:48
+msgid "Looking for remote access…"
+msgstr "Ser etter fjerntilgang …"
 
 #
 #: src/plugins/cloud/plugin.c:15
@@ -3137,6 +3162,9 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid "The shared folder"
+#~ msgstr "Den delte mappa"
 
 #
 #~ msgid "This version of the program cannot scan it yet."

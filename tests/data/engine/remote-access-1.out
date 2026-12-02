@@ -1,0 +1,5 @@
+(report (verdict warning) (title (msg "Others can see this desktop and log in from the network")) (description (msg "Services that let another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you.")))
+(section (title (msg "Remote Desktop")) (description (msg "Lets another computer see your desktop, and where it is allowed, control it.")))
+(row (verdict warning) (title (msg "Another computer can see and control this desktop")) (subtitle (msg "{what} · {rest}" (what (msg "Shares the session you are already logged in to")) (rest (msg "as you, with everything you are logged in to")))) (fix lock (item 1)))
+(section (title (msg "Remote Login")) (description (msg "Lets someone log in from the network with a desktop of their own.")))
+(row (verdict warning) (title (msg "Others can log in from the network")) (subtitle (msg "{what} · {rest}" (what (msg "Makes a new session for whoever logs in from the network")) (rest (msg "with a desktop of their own, on this computer")))) (fix lock (item 2)))

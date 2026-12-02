@@ -37,6 +37,7 @@
 #include "antivirus-mode.h"
 #include "backup-mode.h"
 #include "extstore-mode.h"
+#include "remote-mode.h"
 #include "shared-mode.h"
 #include "cloud-mode.h"
 #include "updates-mode.h"
@@ -94,7 +95,7 @@ static const struct {
     { "run firewalld-enable",   "firewalld-enable\n",   5 * 60 * 1000L },
     { "run install-gufw",       "install-gufw\n",       50 * 60 * 1000L },
     { "run install-firewall-config", "install-firewall-config\n", 50 * 60 * 1000L },
-    /* Shared Folder's: MiniDLNA locked until needed, or unlocked. */
+    /* Shared Folders': MiniDLNA locked until needed, or unlocked. */
     { "run minidlna-lock",      "minidlna-lock\n",      5 * 60 * 1000L },
     { "run minidlna-unlock",    "minidlna-unlock\n",    5 * 60 * 1000L },
     { "run nfs-lock",           "nfs-lock\n",           5 * 60 * 1000L },
@@ -924,6 +925,8 @@ int main(int argc, char *argv[])
         return gaudit_extstore_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "shared") == 0)
         return gaudit_shared_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "remote") == 0)
+        return gaudit_remote_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "cloud") == 0)  /* the mode checks each command */
         return gaudit_cloud_mode(argc, argv);
     if (argc == 2 && strcmp(argv[1], "packages") == 0)
@@ -934,6 +937,6 @@ int main(int argc, char *argv[])
         return gaudit_updates_latest(argv[3]);
     if (argc == 5 && strcmp(argv[1], "updates") == 0 && strcmp(argv[2], "download") == 0)
         return gaudit_updates_download(argv[3], argv[4]);
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove|lock|unlock ... | remote quick|full|lock|unlock ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

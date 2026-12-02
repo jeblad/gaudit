@@ -1666,6 +1666,12 @@ static void read_remote(const gaudit_share_where *w, gaudit_share_services *out)
     out->rd_login_on = lstat(p, &sb) == 0 && !out->locked[GAUDIT_LOCK_REMOTE_LOGIN];
 }
 
+void gaudit_share_remote_find(const gaudit_share_where *where, gaudit_share_services *out)
+{
+    memset(out, 0, sizeof *out);
+    read_remote(where, out);
+}
+
 /* --- Web servers the user started (John, 2026-11-22) ------------------------- */
 
 /* A word's own name: after the last '/', without .js, .mjs or .cjs. */

@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Shared Folder: its line format round-trips and refuses what it should,
+/* Shared Folders: its line format round-trips and refuses what it should,
  * and the collection, on a home folder the test builds (never the real
  * one), gives lines the GUI accepts: the folder in use, a duplicate, and
  * the services from a smb.conf and usershares of the test's own. */
 #define _GNU_SOURCE
 #include "shared-folder.h"
 #include "shared-mode.h"
+#include "user-lock.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,6 +76,8 @@ int main(void)
     CHECK(gaudit_shared_format_lock(&lk, buf, sizeof buf) == 0 && gaudit_shared_parse_lock(buf, &lk2) == 0
           && strcmp(lk2.id, "webdav") == 0 && lk2.locked == 2);
     CHECK(gaudit_shared_parse_lock("(shared-lock (id \"sshd\") (locked 1))", &lk2) == -1);
+    /* Remote Desktop's lock is Remote Access' now. */
+    CHECK(gaudit_shared_parse_lock("(shared-lock (id \"remote-desktop\") (locked 0))", &lk2) == -1);
     gaudit_shared_samba sb = { .smb1 = 1 }, sb2;
     CHECK(gaudit_shared_format_samba(&sb, buf, sizeof buf) == 0 && gaudit_shared_parse_samba(buf, &sb2) == 0
           && sb2.smb1 == 1 && sb2.includes == 0);
@@ -171,7 +174,7 @@ int main(void)
         if (gaudit_shared_parse_media(line, NULL) == 0 || gaudit_shared_parse_lock(line, NULL) == 0
             || gaudit_shared_parse_server(line, NULL) == 0 || gaudit_shared_parse_ftp(line, NULL) == 0
             || gaudit_shared_parse_nfs_server(line, NULL, NULL) == 0 || gaudit_shared_parse_nfs(line, NULL) == 0
-            || gaudit_shared_parse_remote(line, NULL) == 0 || gaudit_shared_parse_bluetooth(line, NULL) == 0
+            || gaudit_shared_parse_bluetooth(line, NULL) == 0
             || gaudit_shared_parse_web(line, NULL) == 0)
             continue;
         gaudit_shared_samba sm;
@@ -229,14 +232,14 @@ int main(void)
         put(sctl, script);
         chmod(sctl, 0755);
         unsigned uid = (unsigned)getuid();
-        CHECK(gaudit_shared_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 0);
-        CHECK(gaudit_shared_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 2);  /* locked */
-        CHECK(gaudit_shared_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 0);
-        CHECK(gaudit_shared_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 2); /* not locked */
-        CHECK(gaudit_shared_lock_service(home, uid, "lock", "minidlna", sctl, fproc, etc) == 2); /* the system's */
-        CHECK(gaudit_shared_lock_service(home, uid, "lock", "sshd", sctl, fproc, etc) == 2);
-        CHECK(gaudit_shared_lock_service(home, uid, "lock", "webdav", sctl, fproc, etc) == 2);   /* not installed */
-        CHECK(gaudit_shared_lock_service(home, uid, "stop", "rygel", sctl, fproc, etc) == 2);
+        CHECK(gaudit_user_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 0);
+        CHECK(gaudit_user_lock_service(home, uid, "lock", "rygel", sctl, fproc, etc) == 2);  /* locked */
+        CHECK(gaudit_user_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 0);
+        CHECK(gaudit_user_lock_service(home, uid, "unlock", "rygel", sctl, fproc, etc) == 2); /* not locked */
+        CHECK(gaudit_user_lock_service(home, uid, "lock", "minidlna", sctl, fproc, etc) == 2); /* the system's */
+        CHECK(gaudit_user_lock_service(home, uid, "lock", "sshd", sctl, fproc, etc) == 2);
+        CHECK(gaudit_user_lock_service(home, uid, "lock", "webdav", sctl, fproc, etc) == 2);   /* not installed */
+        CHECK(gaudit_user_lock_service(home, uid, "stop", "rygel", sctl, fproc, etc) == 2);
         char want[256], got[2048] = "";
         FILE *lf = fopen(log, "r");
         if (lf != NULL) {

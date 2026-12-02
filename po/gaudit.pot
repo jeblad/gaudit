@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 14:34+0100\n"
+"POT-Creation-Date: 2026-12-02 00:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -568,6 +568,7 @@ msgid "It is already under way."
 msgstr ""
 
 #: src/gui/gaudit-task-page.c:744 src/gui/gaudit-task-page.c:790
+#: src/gui/gaudit-lock-page.c:178
 msgid "Undo"
 msgstr ""
 
@@ -840,6 +841,40 @@ msgstr ""
 
 #: src/gui/gaudit-task-page.c:1763
 msgid "This check is not supported on this operating system yet."
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:78
+msgid "Undone. The report is made again from a new look at the computer."
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:79
+msgid "Done. The report is made again from a new look at the computer."
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:82
+msgid ""
+"The program does not do this here: the service is not as the report found "
+"it. Open the report again."
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:85
+msgid "It did not go through. The command in a terminal shows why."
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:179
+msgid "Lock Again"
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:179
+msgid "Unlock Again"
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:182
+msgid "Unlock"
+msgstr ""
+
+#: src/gui/gaudit-lock-page.c:182
+msgid "Lock"
 msgstr ""
 
 #: src/gui/gaudit-run-page.c:57
@@ -1405,19 +1440,19 @@ msgstr ""
 msgid "Searching… Large folders can take a long time."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:15
-msgid "Shared Folder"
-msgstr ""
-
-#: src/plugins/shared-folder/plugin.c:16
-msgid ""
-"Finds the folder meant for sharing on the local network, and other folders "
-"that look like it."
+#: src/plugins/shared-folder/plugin.c:17
+msgid "Shared Folders"
 msgstr ""
 
 #: src/plugins/shared-folder/plugin.c:18
 msgid ""
-"Shared Folder is about sharing on the local network: folders and services "
+"Finds what shares folders on the local network, and the folder meant for "
+"sharing."
+msgstr ""
+
+#: src/plugins/shared-folder/plugin.c:20
+msgid ""
+"Shared Folders is about sharing on the local network: folders and services "
 "that other computers on the same network can reach. Whether they can also be "
 "reached from outside depends on the router and any firewall beyond it, which "
 "the program does not see.\n"
@@ -1428,19 +1463,18 @@ msgid ""
 "there can be two, such as Offentlig and Public, and it becomes unclear which "
 "one is shared.\n"
 "\n"
-"Shared Folder finds the folder in use and every other folder in your home "
+"Shared Folders finds the folder in use and every other folder in your home "
 "folder with a name it could have had, in any language and from older "
 "versions. It also looks for what shares folders, and how: Samba, including "
 "the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
-"FTP, remote desktop, and web servers you have started yourself. It needs no "
-"password.\n"
+"FTP, and web servers you have started yourself. It needs no password.\n"
 "\n"
 "It can tidy a duplicate: move what is in it into the folder in use, never "
 "replacing anything, and remove it once it is empty. It never deletes files, "
 "and changes nothing while something shares one of the folders."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:36
+#: src/plugins/shared-folder/plugin.c:38
 msgid ""
 "What is in a shared folder can be read by others on the same network, at "
 "home or on a café's Wi-Fi. With two folders for the same thing, it is easy "
@@ -1448,13 +1482,13 @@ msgid ""
 "other way round. Sharing is often switched on without people knowing it."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:40
+#: src/plugins/shared-folder/plugin.c:42
 msgid ""
 "There is nothing to set yet. Later you will be asked which folder you mean "
 "to use for sharing, and whether the sharing found is meant."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:42
+#: src/plugins/shared-folder/plugin.c:44
 msgid ""
 "The report shows the folder in use for sharing, the other folders that look "
 "like it, and what shares folders on this computer. A folder that looks like "
@@ -1468,16 +1502,72 @@ msgid ""
 "folder or a link is not searched."
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:59
-msgid "The shared folder"
+#: src/plugins/shared-folder/plugin.c:61
+msgid "Shared folders"
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:60
-msgid "See the shared folder and what shares folders"
+#: src/plugins/shared-folder/plugin.c:62
+msgid "See what shares folders, and the folder for sharing"
 msgstr ""
 
-#: src/plugins/shared-folder/plugin.c:64 src/plugins/shared-folder/plugin.c:65
+#: src/plugins/shared-folder/plugin.c:66 src/plugins/shared-folder/plugin.c:67
 msgid "Looking at your folders…"
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:15
+msgid "Remote Access"
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:16
+msgid "Finds what lets another computer see, control or log in to this one."
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:17
+msgid ""
+"Remote Access is about reaching this computer from another one: seeing or "
+"controlling its desktop, or logging in to it over the network. Who can reach "
+"such a service at all is the firewall's business; how whoever reaches it "
+"proves who they are is this plugin's.\n"
+"\n"
+"It looks at GNOME's Remote Desktop, which shares the session you are already "
+"logged in to, and Remote Login, which makes a new session for whoever logs "
+"in from the network. It needs no password.\n"
+"\n"
+"Each of them can be locked until you need it, so nothing can start it, not "
+"Settings nor another program. Locking changes nothing else, and unlocking "
+"starts nothing by itself."
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:27
+msgid ""
+"Whoever is let in this way sees or does what you can, as you, with "
+"everything you are logged in to, or gets an account's desktop of their own. "
+"While someone is connected, this program cannot tell them from you. Such "
+"services are often switched on once, for a reason, and then forgotten."
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:31
+msgid "There is nothing to set."
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:32
+msgid ""
+"The report shows, for each way in, whether it is switched on, can be "
+"started, or is locked. One switched on is a warning; one that can be started "
+"but is not locked, a recommendation to lock it until you need it. Each leads "
+"to a page that locks or unlocks it."
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:42
+msgid "Remote access"
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:43
+msgid "See what lets another computer in"
+msgstr ""
+
+#: src/plugins/remote-access/plugin.c:47 src/plugins/remote-access/plugin.c:48
+msgid "Looking for remote access…"
 msgstr ""
 
 #: src/plugins/cloud/plugin.c:15

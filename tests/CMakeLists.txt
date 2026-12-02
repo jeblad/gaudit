@@ -152,6 +152,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/updates/rules/report.scm
                ${TEST_RULES}/core.updates/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/rules/report.scm
                ${TEST_RULES}/core.shared-folder/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/remote-access/rules/report.scm
+               ${TEST_RULES}/core.remote-access/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/cloud/rules/report.scm
                ${TEST_RULES}/core.cloud/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/firewall/rules/report.scm
@@ -349,14 +351,30 @@ add_test(NAME firewall COMMAND test_firewall)
 
 # Shared Folder: its line format, and its collection on a home of the test's own.
 add_executable(test_shared_folder test_shared_folder.c
-               ${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/orchestrator/shared.c)
+               ${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/orchestrator/shared.c
+               ${PROJECT_SOURCE_DIR}/src/orchestrator/user-lock.c)
 target_include_directories(test_shared_folder PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/orchestrator
                            ${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/orchestrator
                            ${PROJECT_SOURCE_DIR}/src/plugins/shared-folder/common
                            ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe
                            ${PROJECT_SOURCE_DIR}/src/plugins/private-files/backend)
 target_link_libraries(test_shared_folder PRIVATE gaudit_probe gaudit_backend)
 add_test(NAME shared-folder COMMAND test_shared_folder)
+
+# Remote Access: its line format, and its collection on a tree of the test's own.
+add_executable(test_remote_access test_remote_access.c
+               ${PROJECT_SOURCE_DIR}/src/plugins/remote-access/orchestrator/remote-mode.c
+               ${PROJECT_SOURCE_DIR}/src/orchestrator/user-lock.c)
+target_include_directories(test_remote_access PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/orchestrator
+                           ${PROJECT_SOURCE_DIR}/src/plugins/remote-access/orchestrator
+                           ${PROJECT_SOURCE_DIR}/src/plugins/remote-access/common
+                           ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
+target_compile_definitions(test_remote_access PRIVATE
+    DCONF_USER_2="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-2")
+target_link_libraries(test_remote_access PRIVATE gaudit_probe gaudit_backend)
+add_test(NAME remote-access COMMAND test_remote_access)
 
 # Cloud folders: each client's files as documented, on a home of the test's own.
 add_executable(test_cloud_folders test_cloud_folders.c ${PROJECT_SOURCE_DIR}/src/backend/cloud-folders.c)

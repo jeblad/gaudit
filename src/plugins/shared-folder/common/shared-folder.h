@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The Shared Folder collection's lines, between orchestrator and GUI
+/* The Shared Folders collection's lines, between orchestrator and GUI
  * ("gaudit-orchestrator shared quick"), parsed strictly on the receiving
  * side:
  *
@@ -20,8 +20,6 @@
  *               (local A) (tls A))                     one per FTP server installed; A 0, 1, 2
  *   (shared-server (id "ksmbd"|"rsync"|"netatalk"|"apache2"|"nginx"|"lighttpd") (on 0|1) (userdir 0|1))
  *                                                     one per other server installed
- *   (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1) (networks N)
- *                  (desktop-on 0|1) (login-on 0|1))     when GNOME's remote desktop is installed
  *   (shared-bluetooth (blueman 0|1))                    when Bluetooth file transfer (obexd) is installed
  *   (shared-web (program "...") (port N))              one per web server the user started that serves
  *                                                     its own pages to the local network (John, 2026-11-22);
@@ -166,12 +164,6 @@ typedef struct {
     int on, userdir;
 } gaudit_shared_server;
 
-/* GNOME's remote desktop (see public-share.h). */
-typedef struct {
-    int read, rdp, vnc, control, prompt, desktop_on, login_on;
-    unsigned networks;
-} gaudit_shared_remote;
-
 int gaudit_shared_format_bluetooth(int blueman, char *buf, size_t len);
 
 typedef struct {
@@ -182,8 +174,6 @@ typedef struct {
 int gaudit_shared_format_web(const gaudit_shared_web *w, char *buf, size_t len);
 int gaudit_shared_parse_web(const char *line, gaudit_shared_web *out);
 int gaudit_shared_parse_bluetooth(const char *line, int *blueman);
-int gaudit_shared_format_remote(const gaudit_shared_remote *r, char *buf, size_t len);
-int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out);
 int gaudit_shared_format_server(const gaudit_shared_server *s, char *buf, size_t len);
 int gaudit_shared_parse_server(const char *line, gaudit_shared_server *out);
 int gaudit_shared_format_ftp(const gaudit_shared_ftp *f, char *buf, size_t len);

@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The Shared Folder plugin's description, in C until the plugin description
- * format exists; it then moves to it, marked core. A proof of concept for
- * the known folders: the public share folder only (cloud folders get a
- * plugin of their own). */
+/* The Shared Folders plugin's description, in C until the plugin description
+ * format exists; it then moves to it, marked core. Who on the network can
+ * read and write files here; began as the proof of concept for the known
+ * folders (the public share folder). Services that let another computer
+ * see, control or log in to this one are Remote Access' (John,
+ * 2026-12-01). */
 #include "config.h"
 
 #include "gaudit-plugins.h"
@@ -12,10 +14,10 @@
 
 const GauditTaskInfo gaudit_plugin_shared_folder = {
     .id = "core.shared-folder",
-    .title = N_("Shared Folder"),
-    .summary = N_("Finds the folder meant for sharing on the local network, and other folders "
-                  "that look like it."),
-    .details = N_("Shared Folder is about sharing on the local network: folders and services "
+    .title = N_("Shared Folders"),
+    .summary = N_("Finds what shares folders on the local network, and the folder meant for "
+                  "sharing."),
+    .details = N_("Shared Folders is about sharing on the local network: folders and services "
                   "that other computers on the same network can reach. Whether they can also be "
                   "reached from outside depends on the router and any firewall beyond it, which "
                   "the program does not see.\n\n"
@@ -24,11 +26,11 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
                   "the language you had when you first logged in, so after a change of language "
                   "there can be two, such as Offentlig and Public, and it becomes unclear which "
                   "one is shared.\n\n"
-                  "Shared Folder finds the folder in use and every other folder in your home "
+                  "Shared Folders finds the folder in use and every other folder in your home "
                   "folder with a name it could have had, in any language and from older "
                   "versions. It also looks for what shares folders, and how: Samba, including "
                   "the sharing you do from the file manager, GNOME Sharing, media sharing, NFS, "
-                  "FTP, remote desktop, and web servers you have started yourself. It needs no "
+                  "FTP, and web servers you have started yourself. It needs no "
                   "password.\n\n"
                   "It can tidy a duplicate: move what is in it into the folder in use, never "
                   "replacing anything, and remove it once it is empty. It never deletes files, "
@@ -56,8 +58,8 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
     /* Thorough also searches every folder a service shares for secrets. */
     .home_commands = { [GAUDIT_LEVEL_QUICK] = "user shared quick",
                        [GAUDIT_LEVEL_THOROUGH] = "user shared full" },
-    .home_title = N_("The shared folder"),
-    .home_tooltip = N_("See the shared folder and what shares folders"),
+    .home_title = N_("Shared folders"),
+    .home_tooltip = N_("See what shares folders, and the folder for sharing"),
     .collection_line = gaudit_shared_folder_line,
     .text_domain = GAUDIT_SHARED_FOLDER_DOMAIN,
     .fix_page = gaudit_shared_folder_fix_page,

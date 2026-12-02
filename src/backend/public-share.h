@@ -272,6 +272,8 @@ typedef struct {
 } gaudit_share_where;
 
 void gaudit_share_services_find(const gaudit_share_where *where, gaudit_share_services *out);
+/* GNOME's remote desktop only (rd_* and its two locks), for Remote Access. */
+void gaudit_share_remote_find(const gaudit_share_where *where, gaudit_share_services *out);
 
 /* What a running program is, from its arguments (NUL-separated, as in
  * /proc/<pid>/cmdline): 0 not a web server the table knows, 1 a program's

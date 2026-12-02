@@ -1,8 +1,0 @@
-(report (verdict ok) (title (msg "There is one folder for sharing")) (description (msg "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))
-(section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
-(row (verdict ok) (title (text "~/Public")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
-(section (title (msg "Media Sharing (DLNA)")) (description (msg "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see.")))
-(row (verdict advice) (title (msg "{name} is not locked" (name (msg "Media Sharing")))) (subtitle (msg "It is not switched on for any network, and was not running when checked, but another program can start it; locking it until you need it is recommended")) (fix lock (item 2)))
-(section (title (msg "Bluetooth")) (description (msg "Phones and other devices nearby can send files to this computer over Bluetooth.")))
-(row (verdict ok) (title (msg "Files are received only while the Bluetooth page in Settings is open")) (subtitle (msg "From a paired device without asking, into Downloads; from others only if you accept")))
-(row (verdict advice) (title (msg "Blueman can receive files whenever it runs")) (subtitle (msg "Its own settings decide whether it asks first")))

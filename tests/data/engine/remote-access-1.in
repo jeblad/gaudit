@@ -1,0 +1,7 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ra-desktop (read 1) (rdp 1) (vnc 0) (control 1) (prompt 1) (networks 1) (desktop-on 1) (login-on 1))
+  (ra-lock (id "remote-desktop") (locked 0))
+  (ra-lock (id "remote-login") (locked 0))
+  (ra-end (desktop 1))))

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Shared Folder in the GUI: checking its collection's lines, and the page
+/* Shared Folders in the GUI: checking its collection's lines, and the page
  * that tidies a duplicate. Texts are in the plugin's own text domain. */
 #pragma once
 

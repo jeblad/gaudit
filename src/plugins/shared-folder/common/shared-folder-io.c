@@ -395,8 +395,7 @@ static int known_lock(const char *id)
            || strcmp(id, "nfs") == 0 || strcmp(id, "vsftpd") == 0 || strcmp(id, "proftpd") == 0
            || strcmp(id, "pure-ftpd") == 0 || strcmp(id, "ksmbd") == 0 || strcmp(id, "rsync") == 0
            || strcmp(id, "netatalk") == 0 || strcmp(id, "apache2") == 0 || strcmp(id, "nginx") == 0
-           || strcmp(id, "lighttpd") == 0 || strcmp(id, "remote-desktop") == 0
-           || strcmp(id, "remote-login") == 0;
+           || strcmp(id, "lighttpd") == 0;
 }
 
 int gaudit_shared_format_lock(const gaudit_shared_lock *l, char *buf, size_t len)
@@ -560,40 +559,6 @@ int gaudit_shared_parse_server(const char *line, gaudit_shared_server *out)
     v.userdir = (int)b;
     if (out != NULL)
         *out = v;
-    return 0;
-}
-
-int gaudit_shared_format_remote(const gaudit_shared_remote *r, char *buf, size_t len)
-{
-    if (r->networks > 1000)
-        return -1;
-    return done(snprintf(buf, len,
-                         "(shared-remote (read %d) (rdp %d) (vnc %d) (control %d) (prompt %d) (networks %u)"
-                         " (desktop-on %d) (login-on %d))\n",
-                         r->read ? 1 : 0, r->rdp ? 1 : 0, r->vnc ? 1 : 0, r->control ? 1 : 0,
-                         r->prompt ? 1 : 0, r->networks, r->desktop_on ? 1 : 0, r->login_on ? 1 : 0), len);
-}
-
-int gaudit_shared_parse_remote(const char *line, gaudit_shared_remote *out)
-{
-    char copy[MAX_LINE];
-    long long v[8];
-    const gaudit_sexpr_field f[] = {
-        { .key = "read", .value = &v[0], .max = 1 },
-        { .key = "rdp", .value = &v[1], .max = 1 },
-        { .key = "vnc", .value = &v[2], .max = 1 },
-        { .key = "control", .value = &v[3], .max = 1 },
-        { .key = "prompt", .value = &v[4], .max = 1 },
-        { .key = "networks", .value = &v[5], .max = 1000 },
-        { .key = "desktop-on", .value = &v[6], .max = 1 },
-        { .key = "login-on", .value = &v[7], .max = 1 },
-    };
-    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "shared-remote", f, 8) != 0)
-        return -1;
-    if (out != NULL)
-        *out = (gaudit_shared_remote){ .read = (int)v[0], .rdp = (int)v[1], .vnc = (int)v[2],
-                                       .control = (int)v[3], .prompt = (int)v[4], .networks = (unsigned)v[5],
-                                       .desktop_on = (int)v[6], .login_on = (int)v[7] };
     return 0;
 }
 

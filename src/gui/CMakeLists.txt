@@ -38,6 +38,7 @@ add_executable(gaudit
   gaudit-window.c
   gaudit-task.c
   gaudit-task-page.c
+  gaudit-lock-page.c
 )
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/backend)
 target_link_libraries(gaudit PRIVATE PkgConfig::ADWAITA gaudit_model gaudit_backend gaudit_probe gaudit_config)

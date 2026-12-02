@@ -1,5 +1,5 @@
 ;; SPDX-License-Identifier: GPL-3.0-only
-;; Shared Folder: the report on the collection ("gaudit-orchestrator shared").
+;; Shared Folders: the report on the collection ("gaudit-orchestrator shared").
 ;;
 ;; Evaluated by gaudit-engine in (ice-9 sandbox): pure bindings only, no I/O.
 ;; The input is data, never code:
@@ -21,8 +21,6 @@
 ;;                      (shared-nfs-server (on 0|1) (exports N))
 ;;                      (shared-ftp (id "...") (on 0|1) (anonymous A) (anon-write A) (local A) (tls A)) ...
 ;;                      (shared-server (id "...") (on 0|1) (userdir 0|1)) ...
-;;                      (shared-remote (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1)
-;;                                     (networks N) (desktop-on 0|1) (login-on 0|1))
 ;;                      (shared-bluetooth (blueman 0|1))
 ;;                      (shared-web (program "...") (port N)) ...
 ;;                      (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1)
@@ -380,58 +378,6 @@
           (else (not-locked-row lock name
                      (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended")))))))
 
-;; --- Remote desktop (John, 2026-11-21) ---------------------------------------------
-;;
-;; This program is for the computer in front of the user; a desktop seen or
-;; controlled from elsewhere is said as who can reach what.
-
-(define (remote-sharing? r lock)
-  (and (= (field r 'read) 1) (or (= (field r 'rdp) 1) (= (field r 'vnc) 1))
-       (or (= (field r 'desktop-on) 1) (> (field r 'networks) 0))
-       (not (locked? lock))))
-
-(define (remote-rows r dl ll)
-  ;; What each is, in plain words, first in every subtitle (John,
-  ;; 2026-11-21): one shares the session already logged in to, the other
-  ;; makes a new session for whoever logs in.
-  (let* ((desktop-name (msg (G_ "Remote Desktop"))) (login-name (msg (G_ "Remote Login")))
-         (desktop-what (msg (G_ "Shares the session you are already logged in to")))
-         (login-what (msg (G_ "Makes a new session for whoever logs in from the network")))
-         (with (lambda (what rest) (msg (G_ "{what} · {rest}") (list 'what what) (list 'rest rest))))
-         (locked-text (msg (G_ "locked, so nothing can start it until it is unlocked")))
-         (not-locked-text (msg (G_ "not switched on, but it can be; locking it until you need it is recommended"))))
-    (list
-     (cond ((= (field r 'read) 0)
-            (row 'unknown desktop-name (with desktop-what (msg (G_ "its settings could not be read")))))
-           ((remote-sharing? r dl)
-            (apply row 'warning
-                   (if (= (field r 'control) 1)
-                       (msg (G_ "Another computer can see and control this desktop"))
-                       (msg (G_ "Another computer can see this desktop")))
-                   (with desktop-what
-                         (if (and (= (field r 'vnc) 1) (= (field r 'prompt) 1) (= (field r 'rdp) 0))
-                             (msg (G_ "as you, with everything you are logged in to; VNC asks you before each connection"))
-                             (msg (G_ "as you, with everything you are logged in to"))))
-                   (lock-fix dl)))
-           ((and dl (= (field (cdr dl) 'locked) 2))
-            (row 'ok (msg (G_ "{name} is locked by the administrator") (list 'name desktop-name)) desktop-what))
-           ((locked? dl)
-            (apply row 'ok (msg (G_ "{name} is locked") (list 'name desktop-name))
-                   (with desktop-what locked-text) (lock-fix dl)))
-           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name desktop-name))
-                        (with desktop-what not-locked-text) (lock-fix dl))))
-     (cond ((and (= (field r 'login-on) 1) (not (locked? ll)))
-            (apply row 'warning (msg (G_ "Others can log in from the network"))
-                   (with login-what (msg (G_ "with a desktop of their own, on this computer"))) (lock-fix ll)))
-           ((and ll (= (field (cdr ll) 'locked) 2))
-            (row 'ok (msg (G_ "{name} is locked by the administrator") (list 'name login-name)) login-what))
-           ((locked? ll)
-            (apply row 'ok (msg (G_ "{name} is locked") (list 'name login-name))
-                   (with login-what locked-text) (lock-fix ll)))
-           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name login-name))
-                        (with login-what not-locked-text) (lock-fix ll)))))))
-
-
 ;; --- Secrets in folders for sharing (John, 2026-11-19) ------------------------
 ;;
 ;; A file that looks like a secret, put by mistake in the folder for
@@ -533,11 +479,6 @@
          (webs (keep (lambda (e) (eq? (car (cdr e)) 'shared-web)) entries))
          (bluetooth (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-bluetooth)) entries)))
                       (if (null? e) #f (cdr (car e)))))
-         (remote (let ((e (keep (lambda (e) (eq? (car (cdr e)) 'shared-remote)) entries)))
-                   (if (null? e) #f (cdr (car e)))))
-         (remote-desktop-on (and remote (remote-sharing? remote (lock-of locks "remote-desktop"))))
-         (remote-login-on (and remote (= (field remote 'login-on) 1)
-                               (not (locked? (lock-of locks "remote-login")))))
          (ftp-open (keep (lambda (e) (and (= (field (cdr e) 'on) 1)
                                           (not (locked? (lock-of locks (field (cdr e) 'id))))
                                           (pair? (ftp-facts (cdr e)))))
@@ -563,7 +504,6 @@
         (append
          (list (list 'report
                      (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open) (pair? servers-on)
-                                              remote-desktop-on remote-login-on
                                               (> (+ n-services n-shared-secrets) 0)) 'warning)
                                           ((= (field config 'state) 3) 'unknown)
                                           (else 'ok)))
@@ -630,11 +570,6 @@
                         (list (row 'advice (msg (G_ "Blueman can receive files whenever it runs"))
                                    (msg (G_ "Its own settings decide whether it asks first"))))
                         '())))
-             '())
-         (if remote
-             (cons (list 'section (list 'title (msg (G_ "Remote Desktop")))
-                         (list 'description (msg (G_ "Lets another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you."))))
-                   (remote-rows remote (lock-of locks "remote-desktop") (lock-of locks "remote-login")))
              '())
          (if (pair? servers)
              (cons (list 'section (list 'title (msg (G_ "Other Servers")))

@@ -15,6 +15,7 @@ extern const GauditTaskInfo gaudit_plugin_antivirus;
 extern const GauditTaskInfo gaudit_plugin_backup;
 extern const GauditTaskInfo gaudit_plugin_private_files;
 extern const GauditTaskInfo gaudit_plugin_shared_folder;
+extern const GauditTaskInfo gaudit_plugin_remote_access;
 extern const GauditTaskInfo gaudit_plugin_cloud;
 
 G_END_DECLS

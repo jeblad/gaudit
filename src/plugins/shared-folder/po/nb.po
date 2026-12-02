@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 07:08+0100\n"
+"POT-Creation-Date: 2026-12-02 00:48+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -270,64 +270,36 @@ msgstr ""
 "Noe svært gammelt, for eksempel en skriver som skanner til en mappe, kan "
 "bare snakke SMB1; da slutter det å virke, og valget er ditt."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:451
-msgid "Undone. The report is made again from a new look at the computer."
-msgstr "Angret. Rapporten lages på nytt etter en ny titt på datamaskinen."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:452
-msgid "Done. The report is made again from a new look at the computer."
-msgstr "Gjort. Rapporten lages på nytt etter en ny titt på datamaskinen."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:455
-msgid ""
-"The program does not do this here: the service is not as the report found "
-"it. Open the report again."
-msgstr ""
-"Programmet gjør ikke dette her: tjenesten er ikke slik rapporten fant den. "
-"Åpne rapporten på nytt."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:458
-msgid "It did not go through. The command in a terminal shows why."
-msgstr "Det gikk ikke gjennom. Kommandoen i en terminal viser hvorfor."
-
 #. Translators: %s is an FTP server, e.g. "vsftpd".
-#: src/plugins/shared-folder/gaudit-shared-folder.c:548
+#: src/plugins/shared-folder/gaudit-shared-folder.c:423
 #, c-format
 msgid "Lock %s"
 msgstr "Lås %s"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:549
+#: src/plugins/shared-folder/gaudit-shared-folder.c:424
 msgid "Lock Media Sharing"
 msgstr "Lås mediedeling"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:550
+#: src/plugins/shared-folder/gaudit-shared-folder.c:425
 msgid "Lock GNOME Sharing"
 msgstr "Lås GNOME Deling"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:551
+#: src/plugins/shared-folder/gaudit-shared-folder.c:426
 msgid "Lock the NFS Server"
 msgstr "Lås NFS-tjeneren"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:552
-msgid "Lock Remote Desktop"
-msgstr "Lås fjernskrivebord"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:552
-msgid "Lock Remote Login"
-msgstr "Lås fjerninnlogging"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:553
+#: src/plugins/shared-folder/gaudit-shared-folder.c:427
 msgid "Lock MiniDLNA"
 msgstr "Lås MiniDLNA"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:556
+#: src/plugins/shared-folder/gaudit-shared-folder.c:430
 #, c-format
 msgid ""
 "%s is locked: it does not start, not with the computer nor by anything else."
 msgstr ""
 "%s er låst: den starter ikke, verken med datamaskinen eller av noe annet."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:557
+#: src/plugins/shared-folder/gaudit-shared-folder.c:431
 #, c-format
 msgid ""
 "%s is a server that shares files with other computers on the network. The "
@@ -336,7 +308,7 @@ msgstr ""
 "%s er en tjener som deler filer med andre datamaskiner på nettet. Programmet "
 "sjekker bare at den finnes og starter, ikke hvordan den er satt opp."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:559
+#: src/plugins/shared-folder/gaudit-shared-folder.c:433
 #, c-format
 msgid ""
 "%s is an FTP server: it lets other computers fetch, and maybe send, files. "
@@ -347,47 +319,7 @@ msgstr ""
 "filer. Uten at den krever TLS sender FTP passord og filer ukryptert, så "
 "andre på nettet kan se dem."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:564
-msgid ""
-"Remote Desktop shares the session you are already logged in to. It is "
-"locked: nothing can start it, not Settings nor another program, so no one "
-"can see or control this desktop from elsewhere."
-msgstr ""
-"Fjernskrivebord deler økta du allerede er logget inn i. Det er låst: "
-"ingenting kan starte det, verken Innstillinger eller et annet program, så "
-"ingen kan se eller styre dette skrivebordet fra et annet sted."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:567
-msgid ""
-"Remote Desktop shares the session you are already logged in to: another "
-"computer sees what is on your screen, and where it is allowed, controls it, "
-"as you, with everything you are logged in to."
-msgstr ""
-"Fjernskrivebord deler økta du allerede er logget inn i: en annen datamaskin "
-"ser det som er på skjermen din, og der det er tillatt, styrer den, som deg, "
-"med alt du er logget inn på."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:570
-msgid ""
-"Remote Login makes a new session for whoever logs in from the network. It is "
-"locked: no one can log in to this computer that way."
-msgstr ""
-"Fjerninnlogging lager en ny økt for den som logger inn fra nettet. Den er "
-"låst: ingen kan logge inn på datamaskinen på den måten."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:572
-msgid ""
-"Remote Login makes a new session for whoever logs in from the network: "
-"someone gives a user name and password, and gets a desktop of their own on "
-"this computer, one that does not show on your screen. This program is for "
-"the computer in front of you, not one run from elsewhere."
-msgstr ""
-"Fjerninnlogging lager en ny økt for den som logger inn fra nettet: noen "
-"oppgir brukernavn og passord, og får et eget skrivebord på datamaskinen, et "
-"som ikke vises på skjermen din. Dette programmet er for datamaskinen foran "
-"deg, ikke en som styres fra et annet sted."
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:578
+#: src/plugins/shared-folder/gaudit-shared-folder.c:440
 msgid ""
 "Media Sharing is locked: nothing can start it, not Settings nor another "
 "program."
@@ -395,7 +327,7 @@ msgstr ""
 "Mediedeling er låst: ingenting kan starte den, verken Innstillinger eller et "
 "annet program."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:580
+#: src/plugins/shared-folder/gaudit-shared-folder.c:442
 msgid ""
 "Media Sharing lets every device on the local network see and play the music, "
 "videos and pictures in the folders it shares, without a password: DLNA has "
@@ -407,7 +339,7 @@ msgstr ""
 "Innstillinger starter den på nettene som er valgt der, og andre programmer "
 "kan også starte den."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:585
+#: src/plugins/shared-folder/gaudit-shared-folder.c:447
 msgid ""
 "GNOME Sharing is locked: nothing can start it, not Settings nor another "
 "program."
@@ -415,7 +347,7 @@ msgstr ""
 "GNOME Deling er låst: ingenting kan starte den, verken Innstillinger eller "
 "et annet program."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:587
+#: src/plugins/shared-folder/gaudit-shared-folder.c:449
 msgid ""
 "GNOME Sharing shares the folder for sharing with others on the local "
 "network, on the networks Settings switches it on for, over plain HTTP. "
@@ -426,7 +358,7 @@ msgstr ""
 "Innstillinger slår den på for, over vanlig HTTP. Uten sin egen "
 "passordinnstilling kan alle der åpne den, og endre og slette filene i den."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:592
+#: src/plugins/shared-folder/gaudit-shared-folder.c:454
 msgid ""
 "The NFS server is locked: it does not start, not with the computer nor by "
 "anything else."
@@ -434,7 +366,7 @@ msgstr ""
 "NFS-tjeneren er låst: den starter ikke, verken med datamaskinen eller av noe "
 "annet."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:594
+#: src/plugins/shared-folder/gaudit-shared-folder.c:456
 msgid ""
 "The NFS server shares the folders in /etc/exports with the computers named "
 "there. Without Kerberos it takes each computer's own word for who a user is, "
@@ -446,7 +378,7 @@ msgstr ""
 "så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre "
 "dem der den får skrive."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:598
+#: src/plugins/shared-folder/gaudit-shared-folder.c:460
 msgid ""
 "MiniDLNA is locked: it does not start, not with the computer nor by anything "
 "else."
@@ -454,7 +386,7 @@ msgstr ""
 "MiniDLNA er låst: den starter ikke, verken med datamaskinen eller av noe "
 "annet."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:600
+#: src/plugins/shared-folder/gaudit-shared-folder.c:462
 msgid ""
 "MiniDLNA lets every device on the local network see and play what is in the "
 "folders it shares, without a password: DLNA has none."
@@ -462,7 +394,7 @@ msgstr ""
 "MiniDLNA lar alle enheter på lokalnettet se og spille av det som ligger i "
 "mappene den deler, uten passord: DLNA har ikke noe."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:603
+#: src/plugins/shared-folder/gaudit-shared-folder.c:465
 msgid ""
 "Unlocking lets Settings and other programs start it again; it starts nothing "
 "by itself."
@@ -470,7 +402,7 @@ msgstr ""
 "Å låse opp lar Innstillinger og andre programmer starte den igjen; det "
 "starter ingenting av seg selv."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:605
+#: src/plugins/shared-folder/gaudit-shared-folder.c:467
 msgid ""
 "Locking it until you have a clear need for it is recommended: it is then "
 "stopped, and nothing can start it, until it is unlocked here. Nothing else "
@@ -481,7 +413,7 @@ msgstr ""
 "og mappene blir som de er."
 
 #
-#: src/plugins/shared-folder/gaudit-shared-folder.c:609
+#: src/plugins/shared-folder/gaudit-shared-folder.c:471
 msgid ""
 "It is the system's service, so the switch in the header bar asks for the "
 "administrator password."
@@ -489,7 +421,7 @@ msgstr ""
 "Det er systemets tjeneste, så bryteren i tittellinjen ber om "
 "administratorpassordet."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:611
+#: src/plugins/shared-folder/gaudit-shared-folder.c:473
 msgid ""
 "The program runs systemctl --user for this service only, as you, with no "
 "password, and stops it if it was started some other way. Run by hand, its "
@@ -499,43 +431,23 @@ msgstr ""
 "passord, og stopper den hvis den ble startet på en annen måte. Programmet "
 "dens kan fortsatt startes for hånd."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:632
-msgid "Undo"
-msgstr "Angre"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:633
-msgid "Lock Again"
-msgstr "Lås igjen"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:633
-msgid "Unlock Again"
-msgstr "Lås opp igjen"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:636
-msgid "Unlock"
-msgstr "Lås opp"
-
-#: src/plugins/shared-folder/gaudit-shared-folder.c:636
-msgid "Lock"
-msgstr "Lås"
-
 #. Translators: the first %s is a program, e.g. "python http.server"; the second a folder.
-#: src/plugins/shared-folder/gaudit-shared-folder.c:661
+#: src/plugins/shared-folder/gaudit-shared-folder.c:499
 #, c-format
 msgid "%s serves %s to everyone on the local network, without a password."
 msgstr "%s viser %s for alle på lokalnettet, uten passord."
 
 #. Translators: %s is a program, e.g. "Vite"; %u a port number.
-#: src/plugins/shared-folder/gaudit-shared-folder.c:665
+#: src/plugins/shared-folder/gaudit-shared-folder.c:503
 #, c-format
 msgid "%s listens on port %u for everyone on the local network."
 msgstr "%s lytter på port %u for alle på lokalnettet."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:670
+#: src/plugins/shared-folder/gaudit-shared-folder.c:508
 msgid "A Web Server You Started"
 msgstr "En webtjener du har startet"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:671
+#: src/plugins/shared-folder/gaudit-shared-folder.c:509
 msgid ""
 "If only this computer is to reach it, start it again for this computer only, "
 "with its option for the address: python3 -m http.server --bind 127.0.0.1, "
@@ -549,7 +461,7 @@ msgstr ""
 "host 127.0.0.1, og for Vite og de fleste andre --host 127.0.0.1. Stopper du "
 "den, med Ctrl-C der den ble startet, slutter den med en gang."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:676
+#: src/plugins/shared-folder/gaudit-shared-folder.c:514
 msgid ""
 "It is shown only while it runs. If you started it to try a page on a phone "
 "or another computer, it is meant; stop it when you are done."
@@ -559,18 +471,18 @@ msgstr ""
 "ferdig."
 
 #. Translators: two folders, e.g. "~/Public" and "~/Offentlig".
-#: src/plugins/shared-folder/gaudit-shared-folder.c:726
+#: src/plugins/shared-folder/gaudit-shared-folder.c:564
 #, c-format
 msgid "~/%s looks like the shared folder, but the one in use is ~/%s."
 msgstr "~/%s ligner på den delte mappa, men den som er i bruk, er ~/%s."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:728
+#: src/plugins/shared-folder/gaudit-shared-folder.c:566
 #, c-format
 msgid "~/%s looks like the shared folder."
 msgstr "~/%s ligner på den delte mappa."
 
 #
-#: src/plugins/shared-folder/gaudit-shared-folder.c:732
+#: src/plugins/shared-folder/gaudit-shared-folder.c:570
 msgid ""
 "It is on another disk or a network folder, so it is not looked in here, and "
 "nothing is moved into or out of it. Whether to keep it is up to you."
@@ -579,7 +491,7 @@ msgstr ""
 "her, og ingenting flyttes inn i eller ut av den. Om den skal beholdes, er "
 "opp til deg."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:735
+#: src/plugins/shared-folder/gaudit-shared-folder.c:573
 msgid ""
 "It is a link, not a folder of its own, so there is nothing to tidy here. "
 "Whether to keep it is up to you."
@@ -587,7 +499,7 @@ msgstr ""
 "Det er en lenke, ikke en egen mappe, så det er ingenting å rydde her. Om den "
 "skal beholdes, er opp til deg."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:738
+#: src/plugins/shared-folder/gaudit-shared-folder.c:576
 msgid ""
 "Something shares one of the two folders, so nothing is moved or removed "
 "here: that would change what is shared without you seeing it. Decide first "
@@ -597,7 +509,7 @@ msgstr ""
 "ville endre hva som deles uten at du ser det. Avgjør først om delingen er "
 "ment."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:742
+#: src/plugins/shared-folder/gaudit-shared-folder.c:580
 msgid ""
 "No folder for sharing is set up in your user folder settings, so there is "
 "nothing to tidy it into."
@@ -605,7 +517,7 @@ msgstr ""
 "Ingen mappe for deling er satt opp i innstillingene for brukermappene dine, "
 "så det er ingenting å rydde den inn i."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:745
+#: src/plugins/shared-folder/gaudit-shared-folder.c:583
 msgid ""
 "Two folders for the same thing make it unclear which one is shared. The "
 "program can move what is in it into the folder in use, never replacing "
@@ -616,194 +528,194 @@ msgstr ""
 "noe, og så fjerne den når den er tom. Det sletter aldri filer."
 
 #. Translators: %s is a list of shares or programs.
-#: src/plugins/shared-folder/gaudit-shared-folder.c:752
+#: src/plugins/shared-folder/gaudit-shared-folder.c:590
 #, c-format
 msgid "Shared by: %s"
 msgstr "Delt av: %s"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:755
+#: src/plugins/shared-folder/gaudit-shared-folder.c:593
 msgid "Tidy the Shared Folder"
 msgstr "Rydd den delte mappa"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:773
+#: src/plugins/shared-folder/gaudit-shared-folder.c:611
 msgid "Check What Can Be Moved"
 msgstr "Sjekk hva som kan flyttes"
 
-#: src/plugins/shared-folder/rules/report.scm:83
+#: src/plugins/shared-folder/rules/report.scm:81
 msgid "English"
 msgstr "engelsk"
 
-#: src/plugins/shared-folder/rules/report.scm:84
+#: src/plugins/shared-folder/rules/report.scm:82
 msgid "Norwegian Bokmål"
 msgstr "bokmål"
 
-#: src/plugins/shared-folder/rules/report.scm:85
+#: src/plugins/shared-folder/rules/report.scm:83
 msgid "Norwegian Nynorsk"
 msgstr "nynorsk"
 
-#: src/plugins/shared-folder/rules/report.scm:86
+#: src/plugins/shared-folder/rules/report.scm:84
 msgid "Danish"
 msgstr "dansk"
 
-#: src/plugins/shared-folder/rules/report.scm:87
+#: src/plugins/shared-folder/rules/report.scm:85
 msgid "Swedish"
 msgstr "svensk"
 
-#: src/plugins/shared-folder/rules/report.scm:88
+#: src/plugins/shared-folder/rules/report.scm:86
 msgid "Finnish"
 msgstr "finsk"
 
-#: src/plugins/shared-folder/rules/report.scm:89
+#: src/plugins/shared-folder/rules/report.scm:87
 msgid "Icelandic"
 msgstr "islandsk"
 
-#: src/plugins/shared-folder/rules/report.scm:90
+#: src/plugins/shared-folder/rules/report.scm:88
 msgid "German"
 msgstr "tysk"
 
-#: src/plugins/shared-folder/rules/report.scm:91
+#: src/plugins/shared-folder/rules/report.scm:89
 msgid "Dutch"
 msgstr "nederlandsk"
 
-#: src/plugins/shared-folder/rules/report.scm:92
+#: src/plugins/shared-folder/rules/report.scm:90
 msgid "French"
 msgstr "fransk"
 
-#: src/plugins/shared-folder/rules/report.scm:93
+#: src/plugins/shared-folder/rules/report.scm:91
 msgid "Spanish"
 msgstr "spansk"
 
-#: src/plugins/shared-folder/rules/report.scm:94
+#: src/plugins/shared-folder/rules/report.scm:92
 msgid "Italian"
 msgstr "italiensk"
 
-#: src/plugins/shared-folder/rules/report.scm:95
+#: src/plugins/shared-folder/rules/report.scm:93
 msgid "Portuguese"
 msgstr "portugisisk"
 
-#: src/plugins/shared-folder/rules/report.scm:96
+#: src/plugins/shared-folder/rules/report.scm:94
 msgid "Polish"
 msgstr "polsk"
 
-#: src/plugins/shared-folder/rules/report.scm:97
+#: src/plugins/shared-folder/rules/report.scm:95
 msgid "Ukrainian"
 msgstr "ukrainsk"
 
-#: src/plugins/shared-folder/rules/report.scm:98
+#: src/plugins/shared-folder/rules/report.scm:96
 msgid "Russian"
 msgstr "russisk"
 
-#: src/plugins/shared-folder/rules/report.scm:123
+#: src/plugins/shared-folder/rules/report.scm:121
 msgid "The folder for sharing, set in your user folder settings"
 msgstr "Mappa for deling, satt i innstillingene for brukermappene dine"
 
-#: src/plugins/shared-folder/rules/report.scm:125
+#: src/plugins/shared-folder/rules/report.scm:123
 msgid "Set as the folder for sharing, but it is not there"
 msgstr "Satt som mappa for deling, men den finnes ikke"
 
-#: src/plugins/shared-folder/rules/report.scm:126
+#: src/plugins/shared-folder/rules/report.scm:124
 msgid "The folder for sharing is switched off"
 msgstr "Mappa for deling er slått av"
 
-#: src/plugins/shared-folder/rules/report.scm:127
+#: src/plugins/shared-folder/rules/report.scm:125
 msgid "Your user folder settings point it at the home folder itself"
 msgstr "Innstillingene for brukermappene dine peker den til selve hjemmemappa"
 
-#: src/plugins/shared-folder/rules/report.scm:128
+#: src/plugins/shared-folder/rules/report.scm:126
 msgid "No folder for sharing is set up"
 msgstr "Ingen mappe for deling er satt opp"
 
-#: src/plugins/shared-folder/rules/report.scm:129
+#: src/plugins/shared-folder/rules/report.scm:127
 msgid "Programs that share then choose a folder of their own"
 msgstr "Programmer som deler, velger da en mappe selv"
 
-#: src/plugins/shared-folder/rules/report.scm:130
+#: src/plugins/shared-folder/rules/report.scm:128
 msgid "Your user folder settings could not be read"
 msgstr "Innstillingene for brukermappene dine kunne ikke leses"
 
-#: src/plugins/shared-folder/rules/report.scm:131
+#: src/plugins/shared-folder/rules/report.scm:129
 msgid "They are not written the way the system writes them"
 msgstr "De er ikke skrevet slik systemet skriver dem"
 
-#: src/plugins/shared-folder/rules/report.scm:135
+#: src/plugins/shared-folder/rules/report.scm:133
 msgid "on another disk or a network folder, not looked in"
 msgstr "på en annen disk eller i en nettverksmappe, ikke sett i"
 
-#: src/plugins/shared-folder/rules/report.scm:136
+#: src/plugins/shared-folder/rules/report.scm:134
 msgid "could not be looked in"
 msgstr "kunne ikke ses i"
 
-#: src/plugins/shared-folder/rules/report.scm:137
+#: src/plugins/shared-folder/rules/report.scm:135
 msgid "empty"
 msgstr "tom"
 
-#: src/plugins/shared-folder/rules/report.scm:138
+#: src/plugins/shared-folder/rules/report.scm:136
 msgid "1000 items or more"
 msgstr "1000 ting eller flere"
 
-#: src/plugins/shared-folder/rules/report.scm:139
+#: src/plugins/shared-folder/rules/report.scm:137
 msgid "{n} item"
 msgid_plural "{n} items"
 msgstr[0] "{n} ting"
 msgstr[1] "{n} ting"
 
-#: src/plugins/shared-folder/rules/report.scm:144
+#: src/plugins/shared-folder/rules/report.scm:142
 msgid "A link to {target}"
 msgstr "En lenke til {target}"
 
-#: src/plugins/shared-folder/rules/report.scm:146
+#: src/plugins/shared-folder/rules/report.scm:144
 msgid "The {lang} name in other letters · {contents}"
 msgstr "Navnet på {lang} med andre bokstaver · {contents}"
 
-#: src/plugins/shared-folder/rules/report.scm:149
+#: src/plugins/shared-folder/rules/report.scm:147
 msgid "An older {lang} name · {contents}"
 msgstr "Et eldre navn på {lang} · {contents}"
 
-#: src/plugins/shared-folder/rules/report.scm:150
+#: src/plugins/shared-folder/rules/report.scm:148
 msgid "The {lang} name · {contents}"
 msgstr "Navnet på {lang} · {contents}"
 
-#: src/plugins/shared-folder/rules/report.scm:160
+#: src/plugins/shared-folder/rules/report.scm:158
 msgid "Shared from the file manager (Samba) as {name}"
 msgstr "Delt fra filbehandleren (Samba) som {name}"
 
-#: src/plugins/shared-folder/rules/report.scm:161
+#: src/plugins/shared-folder/rules/report.scm:159
 msgid "Shared by GNOME Sharing, which is running"
 msgstr "Delt av GNOME Deling, som kjører"
 
-#: src/plugins/shared-folder/rules/report.scm:162
+#: src/plugins/shared-folder/rules/report.scm:160
 msgid "Shared by Media Sharing (Rygel)"
 msgstr "Delt av Mediedeling (Rygel)"
 
-#: src/plugins/shared-folder/rules/report.scm:163
+#: src/plugins/shared-folder/rules/report.scm:161
 msgid "Shared by MiniDLNA, which starts at start-up"
 msgstr "Delt av MiniDLNA, som starter ved oppstart"
 
-#: src/plugins/shared-folder/rules/report.scm:164
+#: src/plugins/shared-folder/rules/report.scm:162
 msgid "Exported by the NFS server, which starts at start-up"
 msgstr "Eksportert av NFS-tjeneren, som starter ved oppstart"
 
-#: src/plugins/shared-folder/rules/report.scm:165
+#: src/plugins/shared-folder/rules/report.scm:163
 msgid "A module of rsync's server, which starts at start-up"
 msgstr "En modul i rsync-tjeneren, som starter ved oppstart"
 
-#: src/plugins/shared-folder/rules/report.scm:166
+#: src/plugins/shared-folder/rules/report.scm:164
 msgid "A Netatalk volume, shared with Macs"
 msgstr "Et Netatalk-volum, delt med Mac"
 
-#: src/plugins/shared-folder/rules/report.scm:167
+#: src/plugins/shared-folder/rules/report.scm:165
 msgid "Your public_html, which Apache serves to the network"
 msgstr "Din public_html, som Apache deler med nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:168
+#: src/plugins/shared-folder/rules/report.scm:166
 msgid "Served to the local network by {name}, which you started"
 msgstr "Vises for lokalnettet av {name}, som du startet"
 
-#: src/plugins/shared-folder/rules/report.scm:169
+#: src/plugins/shared-folder/rules/report.scm:167
 msgid "Shared by Samba as {name}"
 msgstr "Delt av Samba som {name}"
 
-#: src/plugins/shared-folder/rules/report.scm:179
+#: src/plugins/shared-folder/rules/report.scm:177
 msgid ""
 "anyone on the local network can open it without a password, and change and "
 "delete its files"
@@ -811,62 +723,56 @@ msgstr ""
 "alle på lokalnettet kan åpne den uten passord, og endre og slette filene i "
 "den"
 
-#: src/plugins/shared-folder/rules/report.scm:180
+#: src/plugins/shared-folder/rules/report.scm:178
 msgid "anyone on the local network can open it without a password"
 msgstr "alle på lokalnettet kan åpne den uten passord"
 
-#: src/plugins/shared-folder/rules/report.scm:181
+#: src/plugins/shared-folder/rules/report.scm:179
 msgid "others can change and delete its files"
 msgstr "andre kan endre og slette filene i den"
 
-#: src/plugins/shared-folder/rules/report.scm:188
+#: src/plugins/shared-folder/rules/report.scm:186
 msgid "{how} · {access}"
 msgstr "{how} · {access}"
 
-#: src/plugins/shared-folder/rules/report.scm:212
-#: src/plugins/shared-folder/rules/report.scm:417
-#: src/plugins/shared-folder/rules/report.scm:427
+#: src/plugins/shared-folder/rules/report.scm:210
 msgid "{name} is locked by the administrator"
 msgstr "{name} er låst av administratoren"
 
-#: src/plugins/shared-folder/rules/report.scm:213
+#: src/plugins/shared-folder/rules/report.scm:211
 msgid "For every account on this computer, until the administrator unlocks it"
 msgstr "For alle kontoer på datamaskinen, til administratoren låser den opp"
 
-#: src/plugins/shared-folder/rules/report.scm:215
-#: src/plugins/shared-folder/rules/report.scm:419
-#: src/plugins/shared-folder/rules/report.scm:429
+#: src/plugins/shared-folder/rules/report.scm:213
 msgid "{name} is locked"
 msgstr "{name} er låst"
 
-#: src/plugins/shared-folder/rules/report.scm:216
+#: src/plugins/shared-folder/rules/report.scm:214
 msgid ""
 "Nothing can start it, not Settings nor another program, until it is unlocked"
 msgstr ""
 "Ingenting kan starte den, verken Innstillinger eller et annet program, før "
 "den låses opp"
 
-#: src/plugins/shared-folder/rules/report.scm:221
-#: src/plugins/shared-folder/rules/report.scm:421
-#: src/plugins/shared-folder/rules/report.scm:431
+#: src/plugins/shared-folder/rules/report.scm:219
 msgid "{name} is not locked"
 msgstr "{name} er ikke låst"
 
-#: src/plugins/shared-folder/rules/report.scm:225
-#: src/plugins/shared-folder/rules/report.scm:611
+#: src/plugins/shared-folder/rules/report.scm:223
+#: src/plugins/shared-folder/rules/report.scm:551
 msgid "GNOME Sharing"
 msgstr "GNOME Deling"
 
-#: src/plugins/shared-folder/rules/report.scm:228
-#: src/plugins/shared-folder/rules/report.scm:273
+#: src/plugins/shared-folder/rules/report.scm:226
+#: src/plugins/shared-folder/rules/report.scm:271
 msgid "Its settings could not be read"
 msgstr "Innstillingene kunne ikke leses"
 
-#: src/plugins/shared-folder/rules/report.scm:229
+#: src/plugins/shared-folder/rules/report.scm:227
 msgid "Whether it shares, and with a password, is not known"
 msgstr "Om den deler, og med passord, er ikke kjent"
 
-#: src/plugins/shared-folder/rules/report.scm:232
+#: src/plugins/shared-folder/rules/report.scm:230
 msgid ""
 "Settings starts it on no network, but another program can; locking it until "
 "you need it is recommended"
@@ -874,26 +780,26 @@ msgstr ""
 "Innstillinger starter den ikke på noe nett, men et annet program kan; det "
 "anbefales å låse den til du trenger den"
 
-#: src/plugins/shared-folder/rules/report.scm:234
-#: src/plugins/shared-folder/rules/report.scm:237
+#: src/plugins/shared-folder/rules/report.scm:232
+#: src/plugins/shared-folder/rules/report.scm:235
 msgid "Switched on for {n} network"
 msgid_plural "Switched on for {n} networks"
 msgstr[0] "Slått på for {n} nett"
 msgstr[1] "Slått på for {n} nett"
 
-#: src/plugins/shared-folder/rules/report.scm:235
+#: src/plugins/shared-folder/rules/report.scm:233
 msgid "A password is needed to open it"
 msgstr "Det trengs passord for å åpne den"
 
-#: src/plugins/shared-folder/rules/report.scm:239
+#: src/plugins/shared-folder/rules/report.scm:237
 msgid "No password: anyone there can open it, and change and delete its files"
 msgstr "Uten passord: alle der kan åpne den, og endre og slette filene i den"
 
-#: src/plugins/shared-folder/rules/report.scm:240
+#: src/plugins/shared-folder/rules/report.scm:238
 msgid "A password only for changes: anyone there can open it"
 msgstr "Passord bare for endringer: alle der kan åpne den"
 
-#: src/plugins/shared-folder/rules/report.scm:257
+#: src/plugins/shared-folder/rules/report.scm:255
 msgid ""
 "Anyone on the local network can see and play what it shares; it has no "
 "password"
@@ -901,7 +807,7 @@ msgstr ""
 "Alle på lokalnettet kan se og spille av det den deler; den har ikke noe "
 "passord"
 
-#: src/plugins/shared-folder/rules/report.scm:258
+#: src/plugins/shared-folder/rules/report.scm:256
 msgid ""
 "It shares {folders}, outside the folder for sharing: anyone on the local "
 "network can see and play it, without a password"
@@ -915,21 +821,21 @@ msgstr[1] ""
 "Den deler {folders}, utenfor mappen for deling: alle på lokalnettet kan se "
 "og spille dem av, uten passord"
 
-#: src/plugins/shared-folder/rules/report.scm:265
+#: src/plugins/shared-folder/rules/report.scm:263
 msgid "Media Sharing"
 msgstr "Mediedeling"
 
-#: src/plugins/shared-folder/rules/report.scm:275
+#: src/plugins/shared-folder/rules/report.scm:273
 msgid "Media Sharing is running"
 msgstr "Mediedeling kjører"
 
-#: src/plugins/shared-folder/rules/report.scm:277
+#: src/plugins/shared-folder/rules/report.scm:275
 msgid "Media Sharing is switched on for {n} network"
 msgid_plural "Media Sharing is switched on for {n} networks"
 msgstr[0] "Mediedeling er slått på for {n} nett"
 msgstr[1] "Mediedeling er slått på for {n} nett"
 
-#: src/plugins/shared-folder/rules/report.scm:285
+#: src/plugins/shared-folder/rules/report.scm:283
 msgid ""
 "It is not switched on for any network, and was not running when checked, but "
 "another program can start it; locking it until you need it is recommended"
@@ -937,14 +843,14 @@ msgstr ""
 "Den er ikke slått på for noe nett, og kjørte ikke da det ble sjekket, men et "
 "annet program kan starte den; det anbefales å låse den til du trenger den"
 
-#: src/plugins/shared-folder/rules/report.scm:290
+#: src/plugins/shared-folder/rules/report.scm:288
 msgid "MiniDLNA starts at start-up"
 msgstr "MiniDLNA starter ved oppstart"
 
-#: src/plugins/shared-folder/rules/report.scm:293
-#: src/plugins/shared-folder/rules/report.scm:349
-#: src/plugins/shared-folder/rules/report.scm:381
-#: src/plugins/shared-folder/rules/report.scm:661
+#: src/plugins/shared-folder/rules/report.scm:291
+#: src/plugins/shared-folder/rules/report.scm:347
+#: src/plugins/shared-folder/rules/report.scm:379
+#: src/plugins/shared-folder/rules/report.scm:596
 msgid ""
 "It does not start with the computer, but can be started; locking it until "
 "you need it is recommended"
@@ -952,81 +858,81 @@ msgstr ""
 "Den starter ikke med datamaskinen, men kan startes; det anbefales å låse den "
 "til du trenger den"
 
-#: src/plugins/shared-folder/rules/report.scm:304
+#: src/plugins/shared-folder/rules/report.scm:302
 msgid "each computer's own word for who a user is"
 msgstr "hver datamaskins eget ord for hvem en bruker er"
 
-#: src/plugins/shared-folder/rules/report.scm:305
+#: src/plugins/shared-folder/rules/report.scm:303
 msgid "it can be changed"
 msgstr "den kan endres"
 
-#: src/plugins/shared-folder/rules/report.scm:306
+#: src/plugins/shared-folder/rules/report.scm:304
 msgid "root on such a computer is root on its files"
 msgstr "root på en slik datamaskin er root på filene i den"
 
-#: src/plugins/shared-folder/rules/report.scm:307
+#: src/plugins/shared-folder/rules/report.scm:305
 msgid "from any port, not only an administrator's"
 msgstr "fra hvilken som helst port, ikke bare en administrators"
 
-#: src/plugins/shared-folder/rules/report.scm:313
+#: src/plugins/shared-folder/rules/report.scm:311
 msgid "{a} · {b}"
 msgstr "{a} · {b}"
 
-#: src/plugins/shared-folder/rules/report.scm:318
+#: src/plugins/shared-folder/rules/report.scm:316
 msgid "To every computer that can reach it"
 msgstr "Til alle datamaskiner som kan nå den"
 
-#: src/plugins/shared-folder/rules/report.scm:319
+#: src/plugins/shared-folder/rules/report.scm:317
 msgid "To {clients}"
 msgstr "Til {clients}"
 
-#: src/plugins/shared-folder/rules/report.scm:321
+#: src/plugins/shared-folder/rules/report.scm:319
 msgid "{who} · {facts}"
 msgstr "{who} · {facts}"
 
-#: src/plugins/shared-folder/rules/report.scm:325
+#: src/plugins/shared-folder/rules/report.scm:323
 msgid "Exported, but the NFS server does not start · {what}"
 msgstr "Eksportert, men NFS-tjeneren starter ikke · {what}"
 
-#: src/plugins/shared-folder/rules/report.scm:335
+#: src/plugins/shared-folder/rules/report.scm:333
 msgid "anyone can log in without a password"
 msgstr "alle kan logge inn uten passord"
 
-#: src/plugins/shared-folder/rules/report.scm:336
+#: src/plugins/shared-folder/rules/report.scm:334
 msgid "and send files"
 msgstr "og sende filer"
 
-#: src/plugins/shared-folder/rules/report.scm:338
+#: src/plugins/shared-folder/rules/report.scm:336
 msgid "accounts log in with their own password, sent unencrypted"
 msgstr "kontoer logger inn med eget passord, sendt ukryptert"
 
-#: src/plugins/shared-folder/rules/report.scm:351
+#: src/plugins/shared-folder/rules/report.scm:349
 msgid "Starts with the computer · {facts}"
 msgstr "Starter med datamaskinen · {facts}"
 
-#: src/plugins/shared-folder/rules/report.scm:354
+#: src/plugins/shared-folder/rules/report.scm:352
 msgid "Starts with the computer · how it lets people in could not all be read"
 msgstr ""
 "Starter med datamaskinen · hvordan den slipper folk inn, kunne ikke leses "
 "helt"
 
-#: src/plugins/shared-folder/rules/report.scm:357
+#: src/plugins/shared-folder/rules/report.scm:355
 msgid "Starts with the computer · logins need a password, sent encrypted"
 msgstr "Starter med datamaskinen · innlogging krever passord, sendt kryptert"
 
-#: src/plugins/shared-folder/rules/report.scm:363
+#: src/plugins/shared-folder/rules/report.scm:361
 msgid "ksmbd, the kernel's SMB server"
 msgstr "ksmbd, kjernens SMB-tjener"
 
-#: src/plugins/shared-folder/rules/report.scm:364
+#: src/plugins/shared-folder/rules/report.scm:362
 msgid "rsync's server"
 msgstr "rsync-tjeneren"
 
-#: src/plugins/shared-folder/rules/report.scm:365
+#: src/plugins/shared-folder/rules/report.scm:363
 msgid "Netatalk, sharing with Macs (AFP)"
 msgstr "Netatalk, deling med Mac (AFP)"
 
-#: src/plugins/shared-folder/rules/report.scm:375
+#: src/plugins/shared-folder/rules/report.scm:373
 msgid ""
 "Starts with the computer · and serves every account's public_html folder to "
 "the network"
@@ -1034,14 +940,14 @@ msgstr ""
 "Starter med datamaskinen · og deler public_html-mappen til alle kontoer med "
 "nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:377
+#: src/plugins/shared-folder/rules/report.scm:375
 msgid ""
 "Starts with the computer · its folders are listed under Shared on the Local "
 "Network"
 msgstr ""
 "Starter med datamaskinen · mappene den deler, står under Delt på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:378
+#: src/plugins/shared-folder/rules/report.scm:376
 msgid ""
 "Starts with the computer · shares files on the network; how it is set up is "
 "not checked"
@@ -1049,249 +955,187 @@ msgstr ""
 "Starter med datamaskinen · deler filer på nettet; hvordan den er satt opp, "
 "sjekkes ikke"
 
-#: src/plugins/shared-folder/rules/report.scm:397
-#: src/plugins/shared-folder/rules/report.scm:635
-msgid "Remote Desktop"
-msgstr "Fjernskrivebord"
-
-#: src/plugins/shared-folder/rules/report.scm:397
-msgid "Remote Login"
-msgstr "Fjerninnlogging"
-
-#: src/plugins/shared-folder/rules/report.scm:398
-msgid "Shares the session you are already logged in to"
-msgstr "Deler økta du allerede er logget inn i"
-
-#: src/plugins/shared-folder/rules/report.scm:399
-msgid "Makes a new session for whoever logs in from the network"
-msgstr "Lager en ny økt for den som logger inn fra nettet"
-
-#: src/plugins/shared-folder/rules/report.scm:400
-msgid "{what} · {rest}"
-msgstr "{what} · {rest}"
-
-#: src/plugins/shared-folder/rules/report.scm:401
-msgid "locked, so nothing can start it until it is unlocked"
-msgstr "låst, så ingenting kan starte den før den låses opp"
-
-#: src/plugins/shared-folder/rules/report.scm:402
-msgid ""
-"not switched on, but it can be; locking it until you need it is recommended"
-msgstr ""
-"ikke slått på, men det kan den bli; det anbefales å låse den til du trenger "
-"den"
-
-#: src/plugins/shared-folder/rules/report.scm:405
-msgid "its settings could not be read"
-msgstr "innstillingene kunne ikke leses"
-
-#: src/plugins/shared-folder/rules/report.scm:409
-msgid "Another computer can see and control this desktop"
-msgstr "En annen datamaskin kan se og styre dette skrivebordet"
-
-#: src/plugins/shared-folder/rules/report.scm:410
-msgid "Another computer can see this desktop"
-msgstr "En annen datamaskin kan se dette skrivebordet"
-
-#: src/plugins/shared-folder/rules/report.scm:413
-msgid ""
-"as you, with everything you are logged in to; VNC asks you before each "
-"connection"
-msgstr "som deg, med alt du er logget inn på; VNC spør deg før hver tilkobling"
-
-#: src/plugins/shared-folder/rules/report.scm:414
-msgid "as you, with everything you are logged in to"
-msgstr "som deg, med alt du er logget inn på"
-
-#: src/plugins/shared-folder/rules/report.scm:424
-msgid "Others can log in from the network"
-msgstr "Andre kan logge inn fra nettet"
-
-#: src/plugins/shared-folder/rules/report.scm:425
-msgid "with a desktop of their own, on this computer"
-msgstr "med et eget skrivebord, på denne datamaskinen"
-
-#: src/plugins/shared-folder/rules/report.scm:445
+#: src/plugins/shared-folder/rules/report.scm:391
 msgid "SSH private key"
 msgstr "Privat SSH-nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:446
+#: src/plugins/shared-folder/rules/report.scm:392
 msgid "Private key"
 msgstr "Privat nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:447
+#: src/plugins/shared-folder/rules/report.scm:393
 msgid "PGP private key"
 msgstr "Privat PGP-nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:448
+#: src/plugins/shared-folder/rules/report.scm:394
 msgid "PuTTY private key"
 msgstr "Privat PuTTY-nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:449
+#: src/plugins/shared-folder/rules/report.scm:395
 msgid "GnuPG private key"
 msgstr "Privat GnuPG-nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:450
+#: src/plugins/shared-folder/rules/report.scm:396
 msgid "Old GnuPG secret keyring"
 msgstr "Gammel hemmelig GnuPG-nøkkelring"
 
-#: src/plugins/shared-folder/rules/report.scm:451
+#: src/plugins/shared-folder/rules/report.scm:397
 msgid "Certificate with private key"
 msgstr "Sertifikat med privat nøkkel"
 
-#: src/plugins/shared-folder/rules/report.scm:452
+#: src/plugins/shared-folder/rules/report.scm:398
 msgid "Java keystore"
 msgstr "Java-nøkkellager"
 
-#: src/plugins/shared-folder/rules/report.scm:453
+#: src/plugins/shared-folder/rules/report.scm:399
 msgid "KeePass password database"
 msgstr "KeePass-passorddatabase"
 
-#: src/plugins/shared-folder/rules/report.scm:454
+#: src/plugins/shared-folder/rules/report.scm:400
 msgid "Password store entry"
 msgstr "Oppføring i passordlager"
 
-#: src/plugins/shared-folder/rules/report.scm:455
+#: src/plugins/shared-folder/rules/report.scm:401
 msgid "GNOME keyring"
 msgstr "GNOME-nøkkelring"
 
-#: src/plugins/shared-folder/rules/report.scm:456
+#: src/plugins/shared-folder/rules/report.scm:402
 msgid "KDE wallet"
 msgstr "KDE-lommebok"
 
-#: src/plugins/shared-folder/rules/report.scm:457
+#: src/plugins/shared-folder/rules/report.scm:403
 msgid "Saved browser passwords"
 msgstr "Lagrede nettleserpassord"
 
-#: src/plugins/shared-folder/rules/report.scm:458
+#: src/plugins/shared-folder/rules/report.scm:404
 msgid "Cryptocurrency wallet"
 msgstr "Kryptovaluta-lommebok"
 
-#: src/plugins/shared-folder/rules/report.scm:459
+#: src/plugins/shared-folder/rules/report.scm:405
 msgid "Stored logins (.netrc)"
 msgstr "Lagrede innlogginger (.netrc)"
 
-#: src/plugins/shared-folder/rules/report.scm:460
+#: src/plugins/shared-folder/rules/report.scm:406
 msgid "PostgreSQL passwords"
 msgstr "PostgreSQL-passord"
 
-#: src/plugins/shared-folder/rules/report.scm:461
+#: src/plugins/shared-folder/rules/report.scm:407
 msgid "MySQL login"
 msgstr "MySQL-innlogging"
 
-#: src/plugins/shared-folder/rules/report.scm:462
+#: src/plugins/shared-folder/rules/report.scm:408
 msgid "Git passwords"
 msgstr "Git-passord"
 
-#: src/plugins/shared-folder/rules/report.scm:463
+#: src/plugins/shared-folder/rules/report.scm:409
 msgid "AWS keys"
 msgstr "AWS-nøkler"
 
-#: src/plugins/shared-folder/rules/report.scm:464
+#: src/plugins/shared-folder/rules/report.scm:410
 msgid "Kubernetes credentials"
 msgstr "Kubernetes-legitimasjon"
 
-#: src/plugins/shared-folder/rules/report.scm:465
+#: src/plugins/shared-folder/rules/report.scm:411
 msgid "Docker logins"
 msgstr "Docker-innlogginger"
 
-#: src/plugins/shared-folder/rules/report.scm:466
+#: src/plugins/shared-folder/rules/report.scm:412
 msgid "GitHub login"
 msgstr "GitHub-innlogging"
 
-#: src/plugins/shared-folder/rules/report.scm:467
+#: src/plugins/shared-folder/rules/report.scm:413
 msgid "Cloud storage logins (rclone)"
 msgstr "Innlogginger til skylagring (rclone)"
 
-#: src/plugins/shared-folder/rules/report.scm:471
+#: src/plugins/shared-folder/rules/report.scm:417
 msgid "Looks like a secret"
 msgstr "Ser ut som en hemmelighet"
 
-#: src/plugins/shared-folder/rules/report.scm:474
+#: src/plugins/shared-folder/rules/report.scm:420
 msgid "GNOME Sharing shares it on the local network"
 msgstr "GNOME Deling deler den på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:475
+#: src/plugins/shared-folder/rules/report.scm:421
 msgid "Media Sharing (Rygel) shares it on the local network"
 msgstr "Mediedeling (Rygel) deler den på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:476
+#: src/plugins/shared-folder/rules/report.scm:422
 msgid "MiniDLNA shares it on the local network"
 msgstr "MiniDLNA deler den på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:477
+#: src/plugins/shared-folder/rules/report.scm:423
 msgid "The NFS server shares it on the network"
 msgstr "NFS-tjeneren deler den på nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:478
+#: src/plugins/shared-folder/rules/report.scm:424
 msgid "rsync's server shares it on the network"
 msgstr "rsync-tjeneren deler den på nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:479
+#: src/plugins/shared-folder/rules/report.scm:425
 msgid "Netatalk shares it on the network"
 msgstr "Netatalk deler den på nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:480
+#: src/plugins/shared-folder/rules/report.scm:426
 msgid "Apache serves it to the network"
 msgstr "Apache deler den med nettet"
 
-#: src/plugins/shared-folder/rules/report.scm:481
+#: src/plugins/shared-folder/rules/report.scm:427
 msgid "A web server you started serves it to the local network"
 msgstr "En webtjener du har startet, viser den for lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:482
+#: src/plugins/shared-folder/rules/report.scm:428
 msgid "shared on the local network from the file manager (Samba)"
 msgstr "delt på lokalnettet fra filbehandleren (Samba)"
 
-#: src/plugins/shared-folder/rules/report.scm:483
+#: src/plugins/shared-folder/rules/report.scm:429
 msgid "Samba shares it on the local network"
 msgstr "Samba deler den på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:488
+#: src/plugins/shared-folder/rules/report.scm:434
 msgid "{kind} · {why}"
 msgstr "{kind} · {why}"
 
-#: src/plugins/shared-folder/rules/report.scm:491
+#: src/plugins/shared-folder/rules/report.scm:437
 msgid "in a folder for sharing, which nothing shares now"
 msgstr "i en mappe for deling, som ingenting deler nå"
 
-#: src/plugins/shared-folder/rules/report.scm:495
+#: src/plugins/shared-folder/rules/report.scm:441
 msgid "{n} secret is in a folder shared on the local network"
 msgid_plural "{n} secrets are in folders shared on the local network"
 msgstr[0] "{n} hemmelighet ligger i en mappe som er delt på lokalnettet"
 msgstr[1] "{n} hemmeligheter ligger i mapper som er delt på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:498
+#: src/plugins/shared-folder/rules/report.scm:444
 msgid "{n} secret is in a folder for sharing"
 msgid_plural "{n} secrets are in folders for sharing"
 msgstr[0] "{n} hemmelighet ligger i en mappe for deling"
 msgstr[1] "{n} hemmeligheter ligger i mapper for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:561
+#: src/plugins/shared-folder/rules/report.scm:502
 msgid "Your folders could not be looked at"
 msgstr "Mappene dine kunne ikke ses på"
 
-#: src/plugins/shared-folder/rules/report.scm:562
+#: src/plugins/shared-folder/rules/report.scm:503
 msgid "Nothing is known about the shared folder."
 msgstr "Ingenting er kjent om den delte mappa."
 
-#: src/plugins/shared-folder/rules/report.scm:572
+#: src/plugins/shared-folder/rules/report.scm:512
 msgid "{n} folder is shared on the local network"
 msgid_plural "{n} folders are shared on the local network"
 msgstr[0] "{n} mappe deles på lokalnettet"
 msgstr[1] "{n} mapper deles på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:576
+#: src/plugins/shared-folder/rules/report.scm:516
 msgid "{n} more folder looks like the shared folder"
 msgid_plural "{n} more folders look like the shared folder"
 msgstr[0] "{n} mappe til ligner på den delte mappa"
 msgstr[1] "{n} mapper til ligner på den delte mappa"
 
-#: src/plugins/shared-folder/rules/report.scm:579
+#: src/plugins/shared-folder/rules/report.scm:519
 msgid "There is one folder for sharing"
 msgstr "Det er én mappe for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:581
+#: src/plugins/shared-folder/rules/report.scm:521
 msgid ""
 "What is shared is best kept in one folder, so it is clear what others on the "
 "network can read. A folder that looks like the shared folder is a "
@@ -1301,22 +1145,22 @@ msgstr ""
 "kan lese. En mappe som ligner på den delte mappa, er en anbefaling: den kan "
 "være beholdt med vilje."
 
-#: src/plugins/shared-folder/rules/report.scm:584
+#: src/plugins/shared-folder/rules/report.scm:524
 msgid "The Folder for Sharing"
 msgstr "Mappa for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:585
+#: src/plugins/shared-folder/rules/report.scm:525
 msgid ""
 "The one your desktop uses for what you share with others on the local "
 "network."
 msgstr ""
 "Den skrivebordet ditt bruker for det du deler med andre på lokalnettet."
 
-#: src/plugins/shared-folder/rules/report.scm:588
+#: src/plugins/shared-folder/rules/report.scm:528
 msgid "Folders That Look Like It"
 msgstr "Mapper som ligner på den"
 
-#: src/plugins/shared-folder/rules/report.scm:589
+#: src/plugins/shared-folder/rules/report.scm:529
 msgid ""
 "Their names are ones the folder for sharing has had, in another language or "
 "an older version. Two such folders make it unclear which one is shared."
@@ -1324,11 +1168,11 @@ msgstr ""
 "Navnene deres er navn mappa for deling har hatt, på et annet språk eller i "
 "en eldre versjon. To slike mapper gjør det uklart hvilken som deles."
 
-#: src/plugins/shared-folder/rules/report.scm:593
+#: src/plugins/shared-folder/rules/report.scm:533
 msgid "Shared on the Local Network"
 msgstr "Delt på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:594
+#: src/plugins/shared-folder/rules/report.scm:534
 msgid ""
 "Others on the same network can read what is in these folders, at home or on "
 "a café's Wi-Fi."
@@ -1336,11 +1180,11 @@ msgstr ""
 "Andre på samme nett kan lese det som ligger i disse mappene, hjemme eller på "
 "kaféens trådløse nett."
 
-#: src/plugins/shared-folder/rules/report.scm:602
+#: src/plugins/shared-folder/rules/report.scm:542
 msgid "Web Servers You Started"
 msgstr "Webtjenere du har startet"
 
-#: src/plugins/shared-folder/rules/report.scm:603
+#: src/plugins/shared-folder/rules/report.scm:543
 msgid ""
 "Programs for making a site or an app, listening for the whole local network "
 "rather than this computer only. Shown only while they run."
@@ -1348,11 +1192,11 @@ msgstr ""
 "Programmer for å lage en nettside eller en app, som lytter for hele "
 "lokalnettet i stedet for bare denne datamaskinen. Vises bare mens de kjører."
 
-#: src/plugins/shared-folder/rules/report.scm:606
+#: src/plugins/shared-folder/rules/report.scm:546
 msgid "Listens on port {port} for the whole local network"
 msgstr "Lytter på port {port} for hele lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:612
+#: src/plugins/shared-folder/rules/report.scm:552
 msgid ""
 "Shares the folder for sharing with others on the local network, on the "
 "networks it is switched on for, in Settings under Sharing."
@@ -1360,11 +1204,11 @@ msgstr ""
 "Deler mappen for deling med andre på lokalnettet, på nettene den er slått på "
 "for, i Innstillinger under Deling."
 
-#: src/plugins/shared-folder/rules/report.scm:616
+#: src/plugins/shared-folder/rules/report.scm:556
 msgid "Media Sharing (DLNA)"
 msgstr "Mediedeling (DLNA)"
 
-#: src/plugins/shared-folder/rules/report.scm:617
+#: src/plugins/shared-folder/rules/report.scm:557
 msgid ""
 "Lets televisions, speakers and other devices on the local network play your "
 "music, videos and pictures. DLNA has no password at all: whatever is shared, "
@@ -1374,11 +1218,11 @@ msgstr ""
 "videoene og bildene dine. DLNA har ikke noe passord i det hele tatt: det som "
 "deles, kan alle på nettet se."
 
-#: src/plugins/shared-folder/rules/report.scm:624
+#: src/plugins/shared-folder/rules/report.scm:564
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/plugins/shared-folder/rules/report.scm:625
+#: src/plugins/shared-folder/rules/report.scm:565
 msgid ""
 "Phones and other devices nearby can send files to this computer over "
 "Bluetooth."
@@ -1386,11 +1230,11 @@ msgstr ""
 "Telefoner og andre enheter i nærheten kan sende filer til datamaskinen over "
 "Bluetooth."
 
-#: src/plugins/shared-folder/rules/report.scm:627
+#: src/plugins/shared-folder/rules/report.scm:567
 msgid "Files are received only while the Bluetooth page in Settings is open"
 msgstr "Filer tas imot bare mens Bluetooth-siden i Innstillinger er åpen"
 
-#: src/plugins/shared-folder/rules/report.scm:628
+#: src/plugins/shared-folder/rules/report.scm:568
 msgid ""
 "From a paired device without asking, into Downloads; from others only if you "
 "accept"
@@ -1398,28 +1242,19 @@ msgstr ""
 "Fra en paret enhet uten å spørre, til Nedlastinger; fra andre bare hvis du "
 "godtar"
 
-#: src/plugins/shared-folder/rules/report.scm:630
+#: src/plugins/shared-folder/rules/report.scm:570
 msgid "Blueman can receive files whenever it runs"
 msgstr "Blueman kan ta imot filer så lenge den kjører"
 
-#: src/plugins/shared-folder/rules/report.scm:631
+#: src/plugins/shared-folder/rules/report.scm:571
 msgid "Its own settings decide whether it asks first"
 msgstr "Dens egne innstillinger avgjør om den spør først"
 
-#: src/plugins/shared-folder/rules/report.scm:636
-msgid ""
-"Lets another computer see or control this desktop, or log in with one of its "
-"own. While someone is connected, this program cannot tell them from you."
-msgstr ""
-"Lar en annen datamaskin se eller styre dette skrivebordet, eller logge inn "
-"med et eget. Mens noen er koblet til, kan ikke dette programmet skille dem "
-"fra deg."
-
-#: src/plugins/shared-folder/rules/report.scm:640
+#: src/plugins/shared-folder/rules/report.scm:575
 msgid "Other Servers"
 msgstr "Andre tjenere"
 
-#: src/plugins/shared-folder/rules/report.scm:641
+#: src/plugins/shared-folder/rules/report.scm:576
 msgid ""
 "Servers that share files with other computers. The program checks only that "
 "they are there and start, not how they are set up."
@@ -1427,11 +1262,11 @@ msgstr ""
 "Tjenere som deler filer med andre datamaskiner. Programmet sjekker bare at "
 "de finnes og starter, ikke hvordan de er satt opp."
 
-#: src/plugins/shared-folder/rules/report.scm:645
+#: src/plugins/shared-folder/rules/report.scm:580
 msgid "FTP"
 msgstr "FTP"
 
-#: src/plugins/shared-folder/rules/report.scm:646
+#: src/plugins/shared-folder/rules/report.scm:581
 msgid ""
 "Lets other computers fetch, and maybe send, files. Unless TLS is required, "
 "FTP sends passwords and files unencrypted."
@@ -1439,17 +1274,17 @@ msgstr ""
 "Lar andre datamaskiner hente, og kanskje sende, filer. Uten at TLS kreves, "
 "sender FTP passord og filer ukryptert."
 
-#: src/plugins/shared-folder/rules/report.scm:651
-#: src/plugins/shared-folder/rules/report.scm:657
-#: src/plugins/shared-folder/rules/report.scm:660
+#: src/plugins/shared-folder/rules/report.scm:586
+#: src/plugins/shared-folder/rules/report.scm:592
+#: src/plugins/shared-folder/rules/report.scm:595
 msgid "The NFS server"
 msgstr "NFS-tjeneren"
 
-#: src/plugins/shared-folder/rules/report.scm:652
+#: src/plugins/shared-folder/rules/report.scm:587
 msgid "NFS"
 msgstr "NFS"
 
-#: src/plugins/shared-folder/rules/report.scm:653
+#: src/plugins/shared-folder/rules/report.scm:588
 msgid ""
 "Shares folders with other computers, mostly Linux and macOS, as /etc/exports "
 "names them."
@@ -1457,7 +1292,7 @@ msgstr ""
 "Deler mapper med andre datamaskiner, for det meste Linux og macOS, slik /etc/"
 "exports nevner dem."
 
-#: src/plugins/shared-folder/rules/report.scm:658
+#: src/plugins/shared-folder/rules/report.scm:593
 msgid ""
 "It is installed and exports nothing; locking it until you need it is "
 "recommended"
@@ -1465,7 +1300,7 @@ msgstr ""
 "Den er installert og eksporterer ingenting; det anbefales å låse den til du "
 "trenger den"
 
-#: src/plugins/shared-folder/rules/report.scm:666
+#: src/plugins/shared-folder/rules/report.scm:601
 msgid ""
 "GNOME Sharing sends files, and the password when one is set, unencrypted "
 "over the network, so others on it can see what is sent."
@@ -1473,22 +1308,22 @@ msgstr ""
 "GNOME Deling sender filer, og passordet når det er satt, ukryptert over "
 "nettet, så andre på det kan se hva som sendes."
 
-#: src/plugins/shared-folder/rules/report.scm:669
+#: src/plugins/shared-folder/rules/report.scm:604
 msgid "How Samba Is Set Up"
 msgstr "Slik er Samba satt opp"
 
-#: src/plugins/shared-folder/rules/report.scm:670
+#: src/plugins/shared-folder/rules/report.scm:605
 msgid ""
 "Samba shares folders with Windows, macOS and other computers on the local "
 "network."
 msgstr ""
 "Samba deler mapper med Windows, macOS og andre datamaskiner på lokalnettet."
 
-#: src/plugins/shared-folder/rules/report.scm:671
+#: src/plugins/shared-folder/rules/report.scm:606
 msgid "SMB1 is accepted"
 msgstr "SMB1 godtas"
 
-#: src/plugins/shared-folder/rules/report.scm:672
+#: src/plugins/shared-folder/rules/report.scm:607
 msgid ""
 "An old version of the protocol, with known weaknesses, which newer computers "
 "do not need"
@@ -1496,7 +1331,7 @@ msgstr ""
 "En gammel versjon av protokollen, med kjente svakheter, som nyere "
 "datamaskiner ikke trenger"
 
-#: src/plugins/shared-folder/rules/report.scm:676
+#: src/plugins/shared-folder/rules/report.scm:611
 msgid ""
 "Samba's settings include other files, which the program does not read, so "
 "what they set is not shown."
@@ -1504,11 +1339,11 @@ msgstr ""
 "Innstillingene til Samba tar med andre filer, som programmet ikke leser, så "
 "det de setter, vises ikke."
 
-#: src/plugins/shared-folder/rules/report.scm:679
+#: src/plugins/shared-folder/rules/report.scm:614
 msgid "Secrets in Folders for Sharing"
 msgstr "Hemmeligheter i mapper for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:680
+#: src/plugins/shared-folder/rules/report.scm:615
 msgid ""
 "Files that look like secrets, such as keys and stored logins, put in a "
 "folder for sharing, often by mistake. What a service shares, others on the "
@@ -1518,17 +1353,17 @@ msgstr ""
 "innlogginger, lagt i en mappe for deling, ofte ved en feil. Det en tjeneste "
 "deler, kan andre på lokalnettet hente."
 
-#: src/plugins/shared-folder/rules/report.scm:682
+#: src/plugins/shared-folder/rules/report.scm:617
 msgid "No secrets found in the folders for sharing"
 msgstr "Ingen hemmeligheter funnet i mappene for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:683
+#: src/plugins/shared-folder/rules/report.scm:618
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
-#: src/plugins/shared-folder/rules/report.scm:689
+#: src/plugins/shared-folder/rules/report.scm:624
 msgid ""
 "{n} folder was not searched: it is on another disk or a network folder, or a "
 "link, and looking in it may fetch it over the network."
@@ -1542,7 +1377,7 @@ msgstr[1] ""
 "{n} mapper ble ikke gjennomsøkt: de ligger på en annen disk eller er "
 "nettverksmapper eller lenker, og å se i dem kan hente dem over nettet."
 
-#: src/plugins/shared-folder/rules/report.scm:694
+#: src/plugins/shared-folder/rules/report.scm:629
 msgid ""
 "Other folders a service shares are searched for secrets in the full report, "
 "and on Home at the Thorough level."
@@ -1550,7 +1385,7 @@ msgstr ""
 "Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter i den "
 "fullstendige rapporten, og på Hjem på nivået Grundig."
 
-#: src/plugins/shared-folder/rules/report.scm:697
+#: src/plugins/shared-folder/rules/report.scm:632
 msgid ""
 "The search for secrets stopped at its limit in a large folder, so not every "
 "file was looked at."
@@ -1558,13 +1393,13 @@ msgstr ""
 "Søket etter hemmeligheter stoppet ved grensen sin i en stor mappe, så ikke "
 "alle filene ble sett på."
 
-#: src/plugins/shared-folder/rules/report.scm:700
+#: src/plugins/shared-folder/rules/report.scm:635
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 "Bare de første hemmelighetene som ble funnet, står på lista; det finnes "
 "flere."
 
-#: src/plugins/shared-folder/rules/report.scm:703
+#: src/plugins/shared-folder/rules/report.scm:638
 msgid ""
 "Folders shared from the file manager could not be read: your account may not "
 "read where Samba keeps them."
@@ -1572,9 +1407,140 @@ msgstr ""
 "Mapper delt fra filbehandleren kunne ikke leses: kontoen din får ikke lese "
 "der Samba holder dem."
 
-#: src/plugins/shared-folder/rules/report.scm:706
+#: src/plugins/shared-folder/rules/report.scm:641
 msgid "There were more than could be listed."
 msgstr "Det var flere enn det var plass til å vise."
+
+#~ msgid "Undone. The report is made again from a new look at the computer."
+#~ msgstr "Angret. Rapporten lages på nytt etter en ny titt på datamaskinen."
+
+#~ msgid "Done. The report is made again from a new look at the computer."
+#~ msgstr "Gjort. Rapporten lages på nytt etter en ny titt på datamaskinen."
+
+#~ msgid ""
+#~ "The program does not do this here: the service is not as the report found "
+#~ "it. Open the report again."
+#~ msgstr ""
+#~ "Programmet gjør ikke dette her: tjenesten er ikke slik rapporten fant "
+#~ "den. Åpne rapporten på nytt."
+
+#~ msgid "It did not go through. The command in a terminal shows why."
+#~ msgstr "Det gikk ikke gjennom. Kommandoen i en terminal viser hvorfor."
+
+#~ msgid "Lock Remote Desktop"
+#~ msgstr "Lås fjernskrivebord"
+
+#~ msgid "Lock Remote Login"
+#~ msgstr "Lås fjerninnlogging"
+
+#~ msgid ""
+#~ "Remote Desktop shares the session you are already logged in to. It is "
+#~ "locked: nothing can start it, not Settings nor another program, so no one "
+#~ "can see or control this desktop from elsewhere."
+#~ msgstr ""
+#~ "Fjernskrivebord deler økta du allerede er logget inn i. Det er låst: "
+#~ "ingenting kan starte det, verken Innstillinger eller et annet program, så "
+#~ "ingen kan se eller styre dette skrivebordet fra et annet sted."
+
+#~ msgid ""
+#~ "Remote Desktop shares the session you are already logged in to: another "
+#~ "computer sees what is on your screen, and where it is allowed, controls "
+#~ "it, as you, with everything you are logged in to."
+#~ msgstr ""
+#~ "Fjernskrivebord deler økta du allerede er logget inn i: en annen "
+#~ "datamaskin ser det som er på skjermen din, og der det er tillatt, styrer "
+#~ "den, som deg, med alt du er logget inn på."
+
+#~ msgid ""
+#~ "Remote Login makes a new session for whoever logs in from the network. It "
+#~ "is locked: no one can log in to this computer that way."
+#~ msgstr ""
+#~ "Fjerninnlogging lager en ny økt for den som logger inn fra nettet. Den er "
+#~ "låst: ingen kan logge inn på datamaskinen på den måten."
+
+#~ msgid ""
+#~ "Remote Login makes a new session for whoever logs in from the network: "
+#~ "someone gives a user name and password, and gets a desktop of their own "
+#~ "on this computer, one that does not show on your screen. This program is "
+#~ "for the computer in front of you, not one run from elsewhere."
+#~ msgstr ""
+#~ "Fjerninnlogging lager en ny økt for den som logger inn fra nettet: noen "
+#~ "oppgir brukernavn og passord, og får et eget skrivebord på datamaskinen, "
+#~ "et som ikke vises på skjermen din. Dette programmet er for datamaskinen "
+#~ "foran deg, ikke en som styres fra et annet sted."
+
+#~ msgid "Undo"
+#~ msgstr "Angre"
+
+#~ msgid "Lock Again"
+#~ msgstr "Lås igjen"
+
+#~ msgid "Unlock Again"
+#~ msgstr "Lås opp igjen"
+
+#~ msgid "Unlock"
+#~ msgstr "Lås opp"
+
+#~ msgid "Lock"
+#~ msgstr "Lås"
+
+#~ msgid "Remote Desktop"
+#~ msgstr "Fjernskrivebord"
+
+#~ msgid "Remote Login"
+#~ msgstr "Fjerninnlogging"
+
+#~ msgid "Shares the session you are already logged in to"
+#~ msgstr "Deler økta du allerede er logget inn i"
+
+#~ msgid "Makes a new session for whoever logs in from the network"
+#~ msgstr "Lager en ny økt for den som logger inn fra nettet"
+
+#~ msgid "{what} · {rest}"
+#~ msgstr "{what} · {rest}"
+
+#~ msgid "locked, so nothing can start it until it is unlocked"
+#~ msgstr "låst, så ingenting kan starte den før den låses opp"
+
+#~ msgid ""
+#~ "not switched on, but it can be; locking it until you need it is "
+#~ "recommended"
+#~ msgstr ""
+#~ "ikke slått på, men det kan den bli; det anbefales å låse den til du "
+#~ "trenger den"
+
+#~ msgid "its settings could not be read"
+#~ msgstr "innstillingene kunne ikke leses"
+
+#~ msgid "Another computer can see and control this desktop"
+#~ msgstr "En annen datamaskin kan se og styre dette skrivebordet"
+
+#~ msgid "Another computer can see this desktop"
+#~ msgstr "En annen datamaskin kan se dette skrivebordet"
+
+#~ msgid ""
+#~ "as you, with everything you are logged in to; VNC asks you before each "
+#~ "connection"
+#~ msgstr ""
+#~ "som deg, med alt du er logget inn på; VNC spør deg før hver tilkobling"
+
+#~ msgid "as you, with everything you are logged in to"
+#~ msgstr "som deg, med alt du er logget inn på"
+
+#~ msgid "Others can log in from the network"
+#~ msgstr "Andre kan logge inn fra nettet"
+
+#~ msgid "with a desktop of their own, on this computer"
+#~ msgstr "med et eget skrivebord, på denne datamaskinen"
+
+#~ msgid ""
+#~ "Lets another computer see or control this desktop, or log in with one of "
+#~ "its own. While someone is connected, this program cannot tell them from "
+#~ "you."
+#~ msgstr ""
+#~ "Lar en annen datamaskin se eller styre dette skrivebordet, eller logge "
+#~ "inn med et eget. Mens noen er koblet til, kan ikke dette programmet "
+#~ "skille dem fra deg."
 
 #~ msgid "Move them into a folder of your own"
 #~ msgstr "Flytt dem til en mappe som bare er din"

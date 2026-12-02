@@ -21,9 +21,3 @@ int gaudit_shared_mode(int argc, char *argv[]);
  * also every other folder a service shares. 0 on success. */
 int gaudit_shared_collect(const char *home, unsigned uid, const char *const *locale_dirs,
                           const char *smb_conf, const char *proc, int full, FILE *out);
-
-/* Locks or unlocks a user's sharing service ("rygel", "webdav"): 0 done,
- * 1 failed (or still running after it was locked), 2 refused. systemctl,
- * proc and etc may be given for tests (NULL for the usual ones). */
-int gaudit_shared_lock_service(const char *home, unsigned uid, const char *how, const char *id,
-                               const char *systemctl, const char *proc, const char *etc);

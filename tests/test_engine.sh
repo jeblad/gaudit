@@ -72,11 +72,18 @@ for n in 1 2 3; do
         echo "snap-$n: report differs:" >&2; diff "$data/snap-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in $(seq 1 19); do
+for n in $(seq 1 17); do
     if ! "$engine" report core.shared-folder < "$data/shared-folder-$n.in" > out.$$ 2>/dev/null; then
         echo "shared-folder-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/shared-folder-$n.out"; then
         echo "shared-folder-$n: report differs:" >&2; diff "$data/shared-folder-$n.out" out.$$ >&2; status=1
+    fi
+done
+for n in 1 2 3; do
+    if ! "$engine" report core.remote-access < "$data/remote-access-$n.in" > out.$$ 2>/dev/null; then
+        echo "remote-access-$n: no report" >&2; status=1
+    elif ! cmp -s out.$$ "$data/remote-access-$n.out"; then
+        echo "remote-access-$n: report differs:" >&2; diff "$data/remote-access-$n.out" out.$$ >&2; status=1
     fi
 done
 rm -f out.$$

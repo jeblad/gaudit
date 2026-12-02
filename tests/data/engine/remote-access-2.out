@@ -1,0 +1,5 @@
+(report (verdict ok) (title (msg "Nothing lets another computer in")) (description (msg "Services that let another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you.")))
+(section (title (msg "Remote Desktop")) (description (msg "Lets another computer see your desktop, and where it is allowed, control it.")))
+(row (verdict advice) (title (msg "{name} is not locked" (name (msg "Remote Desktop")))) (subtitle (msg "{what} · {rest}" (what (msg "Shares the session you are already logged in to")) (rest (msg "not switched on, but it can be; locking it until you need it is recommended")))) (fix lock (item 1)))
+(section (title (msg "Remote Login")) (description (msg "Lets someone log in from the network with a desktop of their own.")))
+(row (verdict ok) (title (msg "{name} is locked" (name (msg "Remote Login")))) (subtitle (msg "{what} · {rest}" (what (msg "Makes a new session for whoever logs in from the network")) (rest (msg "locked, so nothing can start it until it is unlocked")))) (fix lock (item 2)))

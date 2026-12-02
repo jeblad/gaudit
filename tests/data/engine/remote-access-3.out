@@ -1,0 +1,1 @@
+(report (verdict ok) (title (msg "No remote access found")) (description (msg "Nothing the program knows of lets another computer see, control or log in to this one.")) (applies 0))

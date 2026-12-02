@@ -1,6 +1,7 @@
 src/gui/gaudit-app.c
 src/gui/gaudit-window.c
 src/gui/gaudit-task-page.c
+src/gui/gaudit-lock-page.c
 src/gui/gaudit-task.c
 src/gui/gaudit-run-page.c
 src/gui/gaudit-report.c
@@ -13,6 +14,7 @@ src/plugins/backup/plugin.c
 src/plugins/updates/plugin.c
 src/plugins/private-files/plugin.c
 src/plugins/shared-folder/plugin.c
+src/plugins/remote-access/plugin.c
 src/plugins/cloud/plugin.c
 src/gui/gaudit-category.c
 src/gui/gaudit-environ-page.c

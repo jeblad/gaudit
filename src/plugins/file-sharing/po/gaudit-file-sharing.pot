@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-02 12:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,90 +20,91 @@ msgstr ""
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:40
 msgid ""
-"In qBittorrent, Tools › Options › Web UI: switch the Web UI off, or set its "
-"address to 127.0.0.1 so only this computer reaches it, and give it a "
-"password of your own."
+"In qBittorrent, open Tools › Options › Web UI. Switch the Web UI off. If you "
+"keep it, set its address to 127.0.0.1 so only this computer reaches it, and "
+"give it a password of your own."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:43
+#: src/plugins/file-sharing/gaudit-file-sharing.c:44
 msgid ""
-"In its Web UI, Options › Web UI: set the address to 127.0.0.1 so only this "
-"computer reaches it, and give it a password of your own; without one, it "
-"makes a new temporary password at each start."
+"In its Web UI, open Options › Web UI. Set the address to 127.0.0.1 so only "
+"this computer reaches it, and give it a password of your own. Without one, "
+"it makes a new temporary password at each start."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:47
+#: src/plugins/file-sharing/gaudit-file-sharing.c:48
 msgid ""
-"In Transmission, Edit › Preferences › Remote: switch remote access off, or "
-"allow only 127.0.0.1, and require a user name and password."
+"In Transmission, open Edit › Preferences › Remote. Switch remote access off, "
+"or allow only 127.0.0.1 and require a user name and password."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:50
+#: src/plugins/file-sharing/gaudit-file-sharing.c:51
 msgid ""
 "In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on rpc-"
 "authentication-required, but only with the daemon stopped. It writes the "
 "file again when it stops, so a change made while it runs is lost."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:54
-msgid "In Deluge, Preferences › Daemon: switch Allow Remote Connections off."
+#: src/plugins/file-sharing/gaudit-file-sharing.c:55
+msgid ""
+"In Deluge, open Preferences › Daemon and switch Allow Remote Connections off."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:56
+#: src/plugins/file-sharing/gaudit-file-sharing.c:57
 msgid ""
-"In Deluge's web page, Preferences › Interface: change the password. Its "
-"default, deluge, is in its own documentation for anyone to read. Or set "
-"interface to 127.0.0.1 in ~/.config/deluge/web.conf, with it stopped, so "
+"In Deluge's web page, open Preferences › Interface and change the password. "
+"The default, deluge, is in its own documentation for anyone to read. Or, "
+"with it stopped, set interface to 127.0.0.1 in ~/.config/deluge/web.conf so "
 "only this computer reaches it."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:59
+#: src/plugins/file-sharing/gaudit-file-sharing.c:61
 msgid ""
 "In the program's own settings, keep control to this computer only, and give "
 "it a password."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:67
+#: src/plugins/file-sharing/gaudit-file-sharing.c:69
 #, c-format
 msgid ""
 "%s can be controlled from the network, and its web page has the default "
 "password."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:69
+#: src/plugins/file-sharing/gaudit-file-sharing.c:71
 #, c-format
 msgid "%s can be controlled from the network by anyone, without a password."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:70
+#: src/plugins/file-sharing/gaudit-file-sharing.c:72
 #, c-format
 msgid ""
 "%s can be controlled from the network, with a password that is sent "
 "unencrypted."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:72
+#: src/plugins/file-sharing/gaudit-file-sharing.c:74
 msgid "Control From the Network"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:73
+#: src/plugins/file-sharing/gaudit-file-sharing.c:75
 msgid ""
 "Whoever controls it can make it fetch anything, and see and fetch what it "
 "has downloaded. Kept to this computer, it is controlled from here only."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:82
+#: src/plugins/file-sharing/gaudit-file-sharing.c:84
 #, c-format
 msgid ""
 "%s opens its port in the router by itself (UPnP or NAT-PMP), so strangers on "
 "the internet can connect to it."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:86
+#: src/plugins/file-sharing/gaudit-file-sharing.c:88
 msgid "A Port Opened in the Router"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:87
+#: src/plugins/file-sharing/gaudit-file-sharing.c:89
 msgid ""
 "That is how such programs find each other, and it is common. Switching it "
 "off in the program's network settings (Use UPnP / NAT-PMP port forwarding) "
@@ -111,21 +112,21 @@ msgid ""
 "open in the router yourself is a choice you make there."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:91
+#: src/plugins/file-sharing/gaudit-file-sharing.c:93
 msgid ""
 "The router decides whether it lets a program open ports; many do by default."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:99
+#: src/plugins/file-sharing/gaudit-file-sharing.c:101
 #, c-format
 msgid "%s is shared by %s with everyone on its network."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:101
+#: src/plugins/file-sharing/gaudit-file-sharing.c:103
 msgid "A Folder Chosen to Share"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:102
+#: src/plugins/file-sharing/gaudit-file-sharing.c:104
 msgid ""
 "Everyone there can browse it and fetch what is in it, also what is put there "
 "later. Check that it holds only what you mean to share; in Nicotine+, "
@@ -134,71 +135,71 @@ msgid ""
 msgstr ""
 
 #. Translators: %s is a program, e.g. "cloudflared".
-#: src/plugins/file-sharing/gaudit-file-sharing.c:112
+#: src/plugins/file-sharing/gaudit-file-sharing.c:114
 #, c-format
 msgid ""
 "%s is a system service, started with the computer, that makes a service here "
 "reachable from the internet."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:114
+#: src/plugins/file-sharing/gaudit-file-sharing.c:116
 #, c-format
 msgid ""
 "%s runs now, and makes a service on this computer reachable from the "
 "internet."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:119
+#: src/plugins/file-sharing/gaudit-file-sharing.c:121
 msgid "A Tunnel to the Internet"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:120
+#: src/plugins/file-sharing/gaudit-file-sharing.c:122
 msgid "If it is not meant, this stops it and keeps it from starting again."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:121
+#: src/plugins/file-sharing/gaudit-file-sharing.c:123
 msgid ""
 "If it is not meant, stop it where it was started (Ctrl-C), or end the "
 "program. A tunnel goes past the router and its firewall, so what it reaches "
 "can be reached by anyone who knows its address."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:124
+#: src/plugins/file-sharing/gaudit-file-sharing.c:126
 msgid ""
 "A tunnel is often set up on purpose, to show something to someone; then stop "
 "it when you are done."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:132
+#: src/plugins/file-sharing/gaudit-file-sharing.c:134
 #, c-format
 msgid ""
 "%s looks like a secret, and lies in what %s shares with strangers on the "
 "internet."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:135
+#: src/plugins/file-sharing/gaudit-file-sharing.c:137
 msgid "A Secret in What Is Shared"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:136
+#: src/plugins/file-sharing/gaudit-file-sharing.c:138
 msgid ""
 "Move it to a folder of your own, in the file manager. Whether someone "
 "fetched it cannot be seen from here, so the way to be sure is to replace it "
 "with a new key or a changed password."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:147
+#: src/plugins/file-sharing/gaudit-file-sharing.c:149
 #, c-format
 msgid ""
 "%s starts at login, so it listens on the local network all the time, not "
 "only when you send."
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:149
+#: src/plugins/file-sharing/gaudit-file-sharing.c:151
 msgid "Always Listening"
 msgstr ""
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:150
+#: src/plugins/file-sharing/gaudit-file-sharing.c:152
 msgid ""
 "Started when you want to send or receive, it listens only then. Switch off "
 "starting at login in its own settings, or in Startup Applications, and check "

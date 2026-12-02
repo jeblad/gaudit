@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-02 12:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -362,55 +362,59 @@ msgstr ""
 #: src/plugins/shared-folder/gaudit-shared-folder.c:509
 msgid ""
 "If only this computer is to reach it, start it again for this computer only, "
-"with its option for the address: python3 -m http.server --bind 127.0.0.1, "
-"php -S 127.0.0.1:8000, Django's runserver 127.0.0.1:8000, Flask's --host "
-"127.0.0.1, and for Vite and most others --host 127.0.0.1. Stopping it, with "
-"Ctrl-C where it was started, ends it at once."
+"with its option for the address:\n"
+"• python3 -m http.server --bind 127.0.0.1\n"
+"• php -S 127.0.0.1:8000\n"
+"• Django's runserver 127.0.0.1:8000\n"
+"• Flask's --host 127.0.0.1\n"
+"• Vite and most others: --host 127.0.0.1\n"
+"\n"
+"To stop it, press Ctrl-C where it was started. It then ends at once."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:514
+#: src/plugins/shared-folder/gaudit-shared-folder.c:519
 msgid ""
 "It is shown only while it runs. If you started it to try a page on a phone "
 "or another computer, it is meant; stop it when you are done."
 msgstr ""
 
 #. Translators: two folders, e.g. "~/Public" and "~/Offentlig".
-#: src/plugins/shared-folder/gaudit-shared-folder.c:564
+#: src/plugins/shared-folder/gaudit-shared-folder.c:569
 #, c-format
 msgid "~/%s looks like the shared folder, but the one in use is ~/%s."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:566
+#: src/plugins/shared-folder/gaudit-shared-folder.c:571
 #, c-format
 msgid "~/%s looks like the shared folder."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:570
+#: src/plugins/shared-folder/gaudit-shared-folder.c:575
 msgid ""
 "It is on another disk or a network folder, so it is not looked in here, and "
 "nothing is moved into or out of it. Whether to keep it is up to you."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:573
+#: src/plugins/shared-folder/gaudit-shared-folder.c:578
 msgid ""
 "It is a link, not a folder of its own, so there is nothing to tidy here. "
 "Whether to keep it is up to you."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:576
+#: src/plugins/shared-folder/gaudit-shared-folder.c:581
 msgid ""
 "Something shares one of the two folders, so nothing is moved or removed "
 "here: that would change what is shared without you seeing it. Decide first "
 "whether the sharing is meant."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:580
+#: src/plugins/shared-folder/gaudit-shared-folder.c:585
 msgid ""
 "No folder for sharing is set up in your user folder settings, so there is "
 "nothing to tidy it into."
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:583
+#: src/plugins/shared-folder/gaudit-shared-folder.c:588
 msgid ""
 "Two folders for the same thing make it unclear which one is shared. The "
 "program can move what is in it into the folder in use without replacing "
@@ -418,16 +422,16 @@ msgid ""
 msgstr ""
 
 #. Translators: %s is a list of shares or programs.
-#: src/plugins/shared-folder/gaudit-shared-folder.c:590
+#: src/plugins/shared-folder/gaudit-shared-folder.c:595
 #, c-format
 msgid "Shared by: %s"
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:593
+#: src/plugins/shared-folder/gaudit-shared-folder.c:598
 msgid "Tidy the Shared Folder"
 msgstr ""
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:611
+#: src/plugins/shared-folder/gaudit-shared-folder.c:616
 msgid "Check What Can Be Moved"
 msgstr ""
 

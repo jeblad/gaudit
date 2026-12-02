@@ -37,25 +37,27 @@ static const char *client_name(const char *id)
 static const char *remote_how(const char *id)
 {
     if (strcmp(id, "qbittorrent") == 0)
-        return P_("In qBittorrent, Tools › Options › Web UI: switch the Web UI off, or set its address to "
-                  "127.0.0.1 so only this computer reaches it, and give it a password of your own.");
+        return P_("In qBittorrent, open Tools › Options › Web UI. Switch the Web UI off. If you "
+                  "keep it, set its address to 127.0.0.1 so only this computer reaches it, and "
+                  "give it a password of your own.");
     if (strcmp(id, "qbittorrent-nox") == 0)
-        return P_("In its Web UI, Options › Web UI: set the address to 127.0.0.1 so only this computer reaches "
-                  "it, and give it a password of your own; without one, it makes a new temporary password at "
-                  "each start.");
+        return P_("In its Web UI, open Options › Web UI. Set the address to 127.0.0.1 so only "
+                  "this computer reaches it, and give it a password of your own. Without one, it "
+                  "makes a new temporary password at each start.");
     if (strcmp(id, "transmission") == 0)
-        return P_("In Transmission, Edit › Preferences › Remote: switch remote access off, or allow only "
-                  "127.0.0.1, and require a user name and password.");
+        return P_("In Transmission, open Edit › Preferences › Remote. Switch remote access off, "
+                  "or allow only 127.0.0.1 and require a user name and password.");
     if (strcmp(id, "transmission-daemon") == 0)
         return P_("In its settings.json, set rpc-whitelist to 127.0.0.1 and switch on "
                   "rpc-authentication-required, but only with the daemon stopped. It writes the "
                   "file again when it stops, so a change made while it runs is lost.");
     if (strcmp(id, "deluge") == 0)
-        return P_("In Deluge, Preferences › Daemon: switch Allow Remote Connections off.");
+        return P_("In Deluge, open Preferences › Daemon and switch Allow Remote Connections off.");
     if (strcmp(id, "deluge-web") == 0)
-        return P_("In Deluge's web page, Preferences › Interface: change the password. Its default, deluge, "
-                  "is in its own documentation for anyone to read. Or set interface to 127.0.0.1 in "
-                  "~/.config/deluge/web.conf, with it stopped, so only this computer reaches it.");
+        return P_("In Deluge's web page, open Preferences › Interface and change the password. "
+                  "The default, deluge, is in its own documentation for anyone to read. Or, with "
+                  "it stopped, set interface to 127.0.0.1 in ~/.config/deluge/web.conf so only "
+                  "this computer reaches it.");
     return P_("In the program's own settings, keep control to this computer only, and give it a password.");
 }
 

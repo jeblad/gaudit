@@ -17,24 +17,35 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
                   "programs such as qBittorrent, Transmission, Deluge and Nicotine+, which share "
                   "for as long as they run and often start at login. Tools for a single transfer, "
                   "such as Warp or LocalSend, are listed apart: they share nothing once the "
-                  "transfer is done.\n\nFor each program it says whether it runs and starts at "
-                  "login, whether it opens a port in the router by itself, who can control it "
-                  "from the network, and what it shares. It also finds tunnels that make "
-                  "something on this computer reachable from the internet. It reads their "
-                  "settings and what runs, and changes nothing. It never looks at what is "
-                  "downloaded or shared, only where."),
+                  "transfer is done.\n"
+                  "\n"
+                  "For each program it says:\n"
+                  "• whether it runs and starts at login\n"
+                  "• whether it opens a port in the router by itself\n"
+                  "• who can control it from the network\n"
+                  "• what it shares It also finds tunnels that make something on this computer "
+                  "reachable from the internet. It reads their settings and what runs, and "
+                  "changes nothing. It never looks at what is downloaded or shared, only where."),
     .why = N_("A program that shares with strangers is reachable by them. One that can be "
               "controlled from the network without a password can be made to do anything it can. "
               "Knowing which run, and how they are set up, is the first step to deciding whether "
               "that is what you want."),
     .about_parameters = NULL,
-    .about_report = N_("The report lists the programs found and how each is set up. These are "
-                       "warnings: control from the network without a password, or with one "
-                       "everyone can look up; a tunnel to the internet; and a secret in what is "
-                       "shared. These are recommendations: control with a password, a port opened "
-                       "in the router by the program, and folders chosen to share. At the "
-                       "Thorough level, what is shared is also searched for files that look like "
-                       "secrets."),
+    .about_report = N_("The report lists the programs found and how each is set up.\n"
+                       "\n"
+                       "These are warnings:\n"
+                       "• control from the network without a password, or with one everyone can "
+                       "look up\n"
+                       "• a tunnel to the internet\n"
+                       "• a secret in what is shared\n"
+                       "\n"
+                       "These are recommendations:\n"
+                       "• control with a password\n"
+                       "• a port opened in the router by the program\n"
+                       "• folders chosen to share\n"
+                       "\n"
+                       "At the Thorough level, what is shared is also searched for files that "
+                       "look like secrets."),
     .icon = "gaudit-fileshare-symbolic",
     .capabilities = NULL,
     .params = NULL,

@@ -13,28 +13,38 @@ const GauditTaskInfo gaudit_plugin_updates = {
     .title = N_("Updates"),
     .summary = N_("Checks that this computer looks for updates, installs them, and gets them "
                   "from the right place."),
-    .details = N_("Updates checks how updates reach this computer: how often it looks for them, "
-                  "whether it installs them by itself, whether security updates are waiting, "
-                  "where security updates come from, and whether installed software is left "
-                  "without any source of updates.\n\nIt reads how the computer is set up, not "
-                  "what an update program shows, so it says the same whichever program you use "
-                  "for updates.\n\nFrom the Thorough level, the report also checks the package "
-                  "files: every program installed from a package comes with a checksum for each "
-                  "of its files, and every file is compared with it, so a changed or missing file "
-                  "shows up, whoever changed it. Your own settings in /etc are not counted. This "
-                  "reads tens of thousands of files, can take several minutes, and needs the "
-                  "administrator password. A clean result means no changes were found, not that "
-                  "the computer is proven clean: the checksums are not signed once installed.\n\n"
+    .details = N_("Updates checks how updates reach this computer:\n"
+                  "• how often it looks for them\n"
+                  "• whether it installs them by itself\n"
+                  "• whether security updates are waiting\n"
+                  "• where security updates come from\n"
+                  "• whether installed software is left without any source of updates\n"
+                  "\n"
+                  "It reads how the computer is set up, not what an update program shows, so it "
+                  "says the same whichever program you use for updates.\n"
+                  "\n"
+                  "From the Thorough level, the report also checks the package files: every "
+                  "program installed from a package comes with a checksum for each of its files, "
+                  "and every file is compared with it, so a changed or missing file shows up, "
+                  "whoever changed it. Your own settings in /etc are not counted. This reads tens "
+                  "of thousands of files, can take several minutes, and needs the administrator "
+                  "password. A clean result means no changes were found, not that the computer is "
+                  "proven clean: the checksums are not signed once installed.\n"
+                  "\n"
                   "Updates changes nothing."),
     .why = N_("Most attacks use problems that already have a fix. A computer that does not "
               "install its updates keeps those problems open, often for weeks. Security updates "
               "matter most."),
     .about_parameters = NULL,
-    .about_report = N_("The report is grouped by what can go wrong: looking for updates, "
-                       "installing them, where security updates come from, software no source "
-                       "keeps up to date, and package systems that are not checked. At the "
-                       "Thorough level it also looks at package files that were changed. Each "
-                       "problem is marked with a warning and leads on to what to do about it."),
+    .about_report = N_("The report is grouped by what can go wrong:\n"
+                       "• looking for updates\n"
+                       "• installing them\n"
+                       "• where security updates come from\n"
+                       "• software no source keeps up to date\n"
+                       "• package systems that are not checked\n"
+                       "\n"
+                       "At the Thorough level it also looks at package files that were changed. "
+                       "Each problem is marked with a warning and leads on to what to do about it."),
     .icon = "gaudit-packages-symbolic",
     .capabilities = NULL,
     .params = NULL,

@@ -506,10 +506,15 @@ static AdwNavigationPage *web_page(GPtrArray *lines, guint item)
         return NULL;
     return gaudit_fix_page_new(
         P_("A Web Server You Started"), problem,
-        P_("If only this computer is to reach it, start it again for this computer only, with its option for "
-           "the address: python3 -m http.server --bind 127.0.0.1, php -S 127.0.0.1:8000, Django's runserver "
-           "127.0.0.1:8000, Flask's --host 127.0.0.1, and for Vite and most others --host 127.0.0.1. Stopping "
-           "it, with Ctrl-C where it was started, ends it at once."),
+        P_("If only this computer is to reach it, start it again for this computer only, with its "
+           "option for the address:\n"
+           "• python3 -m http.server --bind 127.0.0.1\n"
+           "• php -S 127.0.0.1:8000\n"
+           "• Django's runserver 127.0.0.1:8000\n"
+           "• Flask's --host 127.0.0.1\n"
+           "• Vite and most others: --host 127.0.0.1\n"
+           "\n"
+           "To stop it, press Ctrl-C where it was started. It then ends at once."),
         NULL,
         P_("It is shown only while it runs. If you started it to try a page on a phone or another computer, "
            "it is meant; stop it when you are done."),

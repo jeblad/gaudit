@@ -583,8 +583,9 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
     GtkWidget *keep = adw_combo_row_new();
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(keep), P_("Keep"));
     adw_action_row_set_subtitle(ADW_ACTION_ROW(keep),
-                                P_("Few: 7 daily, 4 weekly, 3 monthly. Normal: also 24 hourly, and 12 monthly. Many: "
-                                   "48 hourly, 14 daily, 8 weekly, 24 monthly, 5 yearly."));
+                                P_("Few: 7 daily, 4 weekly and 3 monthly. Normal: also 24 hourly "
+                                   "and 12 monthly. Many: 48 hourly, 14 daily, 8 weekly, 24 "
+                                   "monthly and 5 yearly."));
     adw_combo_row_set_model(ADW_COMBO_ROW(keep), G_LIST_MODEL(m));
     g_object_unref(m);
     adw_combo_row_set_selected(ADW_COMBO_ROW(keep), u->open_keep >= 0 ? (guint)u->open_keep : GAUDIT_BK_KEEP_NORMAL);

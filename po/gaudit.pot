@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-02 12:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -80,17 +80,17 @@ msgid "Private Files"
 msgstr ""
 
 #: src/gui/gaudit-window.c:30 src/plugins/updates/plugin.c:13
-#: src/plugins/updates/plugin.c:50
+#: src/plugins/updates/plugin.c:60
 msgid "Updates"
 msgstr ""
 
 #: src/gui/gaudit-window.c:32 src/plugins/flatpak/plugin.c:13
-#: src/plugins/flatpak/plugin.c:43
+#: src/plugins/flatpak/plugin.c:51
 msgid "Flatpak"
 msgstr ""
 
 #: src/gui/gaudit-window.c:33 src/plugins/snap/plugin.c:13
-#: src/plugins/snap/plugin.c:43
+#: src/plugins/snap/plugin.c:59
 msgid "Snap"
 msgstr ""
 
@@ -100,12 +100,12 @@ msgid "Firewall"
 msgstr ""
 
 #: src/gui/gaudit-window.c:35 src/plugins/antivirus/plugin.c:13
-#: src/plugins/antivirus/plugin.c:40
+#: src/plugins/antivirus/plugin.c:54
 msgid "Antivirus"
 msgstr ""
 
 #: src/gui/gaudit-window.c:36 src/plugins/backup/plugin.c:13
-#: src/plugins/backup/plugin.c:37
+#: src/plugins/backup/plugin.c:48
 msgid "Backup"
 msgstr ""
 
@@ -1120,22 +1120,30 @@ msgstr ""
 
 #: src/plugins/flatpak/plugin.c:26
 msgid ""
-"The report lists every installed app with what it may reach. These are "
-"warnings: a way out of the sandbox, the whole session or system bus, and an "
-"app that no longer gets updates. Wide access (the whole home folder or the "
-"computer, to read or change, X11 without Wayland, every device) is a warning "
-"when Flathub has not verified who publishes the app, and a recommendation "
-"when it has. Without verification, someone other than the developer is one "
-"more who can change what runs. A program downloaded from its vendor, and "
-"whether Flathub has verified who publishes it, are said as facts. Each "
-"problem leads to what can be done."
+"The report lists every installed app with what it may reach.\n"
+"\n"
+"These are warnings:\n"
+"• a way out of the sandbox\n"
+"• the whole session or system bus\n"
+"• an app that no longer gets updates\n"
+"\n"
+"These count as wide access:\n"
+"• the whole home folder or the computer, to read or change\n"
+"• X11 without Wayland\n"
+"• every device\n"
+"\n"
+"Wide access is a warning when Flathub has not verified who publishes the "
+"app, and a recommendation when it has. Without verification, someone other "
+"than the developer is one more who can change what runs. A program "
+"downloaded from its vendor, and whether Flathub has verified who publishes "
+"it, are said as facts. Each problem leads to what can be done."
 msgstr ""
 
-#: src/plugins/flatpak/plugin.c:41
+#: src/plugins/flatpak/plugin.c:49
 msgid "See what each Flatpak app may reach"
 msgstr ""
 
-#: src/plugins/flatpak/plugin.c:47 src/plugins/flatpak/plugin.c:48
+#: src/plugins/flatpak/plugin.c:55 src/plugins/flatpak/plugin.c:56
 msgid "Checking the Flatpak apps…"
 msgstr ""
 
@@ -1146,45 +1154,60 @@ msgstr ""
 #: src/plugins/snap/plugin.c:15
 msgid ""
 "A snap runs in a sandbox: a fence that keeps it apart from the rest of the "
-"computer. It reaches more only through interfaces that are connected: your "
-"files, your keys, the camera, the way out of the sandbox altogether. Some "
-"snaps have no sandbox at all. This plugin reads which interfaces every "
-"installed snap has connected, whether the store has verified who publishes "
-"it, and whether it is kept up to date.\n"
+"computer. It reaches more only through interfaces that are connected:\n"
+"• your files\n"
+"• your keys\n"
+"• the camera\n"
+"• the way out of the sandbox altogether Some snaps have no sandbox at all. "
+"This plugin reads which interfaces every installed snap has connected, "
+"whether the store has verified who publishes it, and whether it is kept up "
+"to date.\n"
 "\n"
 "It reads only what is on this computer, from snapd, and says who can reach "
 "what. It does not judge how well a snap is made. It changes nothing unless "
 "you ask it to."
 msgstr ""
 
-#: src/plugins/snap/plugin.c:23
+#: src/plugins/snap/plugin.c:27
 msgid ""
 "A snap that may read your SSH keys, or leave its sandbox, can do so as you "
 "if it is taken over. Knowing which snaps have that is the first step to "
 "deciding whether they should."
 msgstr ""
 
-#: src/plugins/snap/plugin.c:27
+#: src/plugins/snap/plugin.c:31
 msgid ""
-"The report lists every installed snap with what it may reach. These are "
-"warnings: no sandbox, developer mode, an interface out of the sandbox, a "
-"snap installed from a file, and a snap held from updates indefinitely. Wide "
-"access (your files, keys, X11, cameras and microphones, the network's or the "
-"firewall's settings) is a warning when the store has not verified who "
-"publishes the snap, and a recommendation when it has. Without verification, "
-"someone other than the developer is one more who can change what runs. Each "
-"problem leads to what can be done."
+"The report lists every installed snap with what it may reach.\n"
+"\n"
+"These are warnings:\n"
+"• no sandbox\n"
+"• developer mode\n"
+"• an interface out of the sandbox\n"
+"• a snap installed from a file\n"
+"• a snap held from updates indefinitely\n"
+"\n"
+"These count as wide access:\n"
+"• your files\n"
+"• your keys\n"
+"• X11\n"
+"• cameras and microphones\n"
+"• the network's or the firewall's settings\n"
+"\n"
+"Wide access is a warning when the store has not verified who publishes the "
+"snap, and a recommendation when it has. Without verification, someone other "
+"than the developer is one more who can change what runs. Each problem leads "
+"to what can be done."
 msgstr ""
 
-#: src/plugins/snap/plugin.c:41
+#: src/plugins/snap/plugin.c:57
 msgid "See what each snap may reach"
 msgstr ""
 
-#: src/plugins/snap/plugin.c:47 src/plugins/snap/plugin.c:48
+#: src/plugins/snap/plugin.c:63 src/plugins/snap/plugin.c:64
 msgid "Checking the snaps…"
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:46
+#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:57
 msgid "File Sharing"
 msgstr ""
 
@@ -1203,15 +1226,16 @@ msgid ""
 "transfer, such as Warp or LocalSend, are listed apart: they share nothing "
 "once the transfer is done.\n"
 "\n"
-"For each program it says whether it runs and starts at login, whether it "
-"opens a port in the router by itself, who can control it from the network, "
-"and what it shares. It also finds tunnels that make something on this "
-"computer reachable from the internet. It reads their settings and what runs, "
-"and changes nothing. It never looks at what is downloaded or shared, only "
-"where."
+"For each program it says:\n"
+"• whether it runs and starts at login\n"
+"• whether it opens a port in the router by itself\n"
+"• who can control it from the network\n"
+"• what it shares It also finds tunnels that make something on this computer "
+"reachable from the internet. It reads their settings and what runs, and "
+"changes nothing. It never looks at what is downloaded or shared, only where."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:26
+#: src/plugins/file-sharing/plugin.c:29
 msgid ""
 "A program that shares with strangers is reachable by them. One that can be "
 "controlled from the network without a password can be made to do anything it "
@@ -1219,21 +1243,30 @@ msgid ""
 "deciding whether that is what you want."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:31
+#: src/plugins/file-sharing/plugin.c:34
 msgid ""
-"The report lists the programs found and how each is set up. These are "
-"warnings: control from the network without a password, or with one everyone "
-"can look up; a tunnel to the internet; and a secret in what is shared. These "
-"are recommendations: control with a password, a port opened in the router by "
-"the program, and folders chosen to share. At the Thorough level, what is "
-"shared is also searched for files that look like secrets."
+"The report lists the programs found and how each is set up.\n"
+"\n"
+"These are warnings:\n"
+"• control from the network without a password, or with one everyone can look "
+"up\n"
+"• a tunnel to the internet\n"
+"• a secret in what is shared\n"
+"\n"
+"These are recommendations:\n"
+"• control with a password\n"
+"• a port opened in the router by the program\n"
+"• folders chosen to share\n"
+"\n"
+"At the Thorough level, what is shared is also searched for files that look "
+"like secrets."
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:44
+#: src/plugins/file-sharing/plugin.c:55
 msgid "See which programs share files, and how"
 msgstr ""
 
-#: src/plugins/file-sharing/plugin.c:50 src/plugins/file-sharing/plugin.c:51
+#: src/plugins/file-sharing/plugin.c:61 src/plugins/file-sharing/plugin.c:62
 msgid "Looking for file sharing programs…"
 msgstr ""
 
@@ -1244,38 +1277,50 @@ msgstr ""
 #: src/plugins/antivirus/plugin.c:15
 msgid ""
 "An antivirus program finds known harmful files by their signatures. This "
-"plugin checks that one is installed (ClamAV, which the distributions ship), "
-"that its signatures are kept up to date, whether files are scanned on a "
-"schedule or as they are opened, and whether a program to scan with is "
-"installed.\n"
+"plugin checks:\n"
+"• that one is installed (ClamAV, which the distributions ship)\n"
+"• that its signatures are kept up to date\n"
+"• whether files are scanned on a schedule or as they are opened\n"
+"• whether a program to scan with is installed\n"
 "\n"
 "It reads how ClamAV is set up, and changes nothing unless you ask it to. It "
 "never scans itself, but it can set up a scan of your home folder that ClamAV "
 "runs on a schedule, and shows what the last one found."
 msgstr ""
 
-#: src/plugins/antivirus/plugin.c:22
+#: src/plugins/antivirus/plugin.c:25
 msgid ""
 "Signatures that are not kept up to date leave new threats unknown. An "
 "antivirus program that never scans finds nothing. A green result means no "
 "signs were found, not that the computer is clean."
 msgstr ""
 
-#: src/plugins/antivirus/plugin.c:26
+#: src/plugins/antivirus/plugin.c:29
 msgid ""
-"The report says whether ClamAV is installed, how old its signatures are, "
-"what keeps them up to date, which scans are set up, and whether a program to "
-"scan with is there. These are warnings: no antivirus program, no signatures, "
-"signatures older than a week, nothing to keep them up to date, and files "
-"found in the last scan the program set up. These are recommendations: no "
-"scheduled scan and no program to scan with."
+"The report says:\n"
+"• whether ClamAV is installed\n"
+"• how old its signatures are\n"
+"• what keeps them up to date\n"
+"• which scans are set up\n"
+"• whether a program to scan with is there\n"
+"\n"
+"These are warnings:\n"
+"• no antivirus program\n"
+"• no signatures\n"
+"• signatures older than a week\n"
+"• nothing to keep them up to date\n"
+"• files found in the last scan the program set up\n"
+"\n"
+"These are recommendations:\n"
+"• no scheduled scan\n"
+"• no program to scan with"
 msgstr ""
 
-#: src/plugins/antivirus/plugin.c:38
+#: src/plugins/antivirus/plugin.c:52
 msgid "See how the antivirus program is set up"
 msgstr ""
 
-#: src/plugins/antivirus/plugin.c:47 src/plugins/antivirus/plugin.c:48
+#: src/plugins/antivirus/plugin.c:61 src/plugins/antivirus/plugin.c:62
 msgid "Checking the antivirus…"
 msgstr ""
 
@@ -1288,33 +1333,42 @@ msgid ""
 "A backup is a copy of your files somewhere else, made again and again. "
 "Programs such as Pika Backup and Déjà Dup set it up and run it; the copies "
 "themselves are made by Borg, duplicity or restic. This plugin reads what "
-"those programs have set up: where each backup goes, when it was last made, "
-"how the last run ended, and whether a schedule runs it.\n"
+"those programs have set up:\n"
+"• where each backup goes\n"
+"• when it was last made\n"
+"• how the last run ended\n"
+"• whether a schedule runs it\n"
 "\n"
 "It reads their settings and history only, never the backups, and changes "
 "nothing."
 msgstr ""
 
-#: src/plugins/backup/plugin.c:20
+#: src/plugins/backup/plugin.c:26
 msgid ""
 "A disk that fails, a file deleted by mistake or a program that encrypts your "
 "files for ransom: without a recent copy elsewhere, what is lost stays lost."
 msgstr ""
 
-#: src/plugins/backup/plugin.c:23
+#: src/plugins/backup/plugin.c:29
 msgid ""
 "The report lists each backup set up now, where it goes and when it was last "
-"made, then the programs for backups. These are warnings: no backup, no "
-"backup that is up to date, a backup on the same disk as your files, and a "
-"scheduled backup that failed or is overdue. A backup run by hand is a fact "
-"while another is up to date. No program for backups is a recommendation."
+"made, then the programs for backups.\n"
+"\n"
+"These are warnings:\n"
+"• no backup\n"
+"• no backup that is up to date\n"
+"• a backup on the same disk as your files\n"
+"• a scheduled backup that failed or is overdue\n"
+"\n"
+"A backup run by hand is a fact while another is up to date. No program for "
+"backups is a recommendation."
 msgstr ""
 
-#: src/plugins/backup/plugin.c:35
+#: src/plugins/backup/plugin.c:46
 msgid "See how your files are backed up"
 msgstr ""
 
-#: src/plugins/backup/plugin.c:44 src/plugins/backup/plugin.c:45
+#: src/plugins/backup/plugin.c:55 src/plugins/backup/plugin.c:56
 msgid "Checking the backups…"
 msgstr ""
 
@@ -1326,10 +1380,12 @@ msgstr ""
 
 #: src/plugins/updates/plugin.c:16
 msgid ""
-"Updates checks how updates reach this computer: how often it looks for them, "
-"whether it installs them by itself, whether security updates are waiting, "
-"where security updates come from, and whether installed software is left "
-"without any source of updates.\n"
+"Updates checks how updates reach this computer:\n"
+"• how often it looks for them\n"
+"• whether it installs them by itself\n"
+"• whether security updates are waiting\n"
+"• where security updates come from\n"
+"• whether installed software is left without any source of updates\n"
 "\n"
 "It reads how the computer is set up, not what an update program shows, so it "
 "says the same whichever program you use for updates.\n"
@@ -1346,31 +1402,35 @@ msgid ""
 "Updates changes nothing."
 msgstr ""
 
-#: src/plugins/updates/plugin.c:29
+#: src/plugins/updates/plugin.c:35
 msgid ""
 "Most attacks use problems that already have a fix. A computer that does not "
 "install its updates keeps those problems open, often for weeks. Security "
 "updates matter most."
 msgstr ""
 
-#: src/plugins/updates/plugin.c:33
+#: src/plugins/updates/plugin.c:39
 msgid ""
-"The report is grouped by what can go wrong: looking for updates, installing "
-"them, where security updates come from, software no source keeps up to date, "
-"and package systems that are not checked. At the Thorough level it also "
-"looks at package files that were changed. Each problem is marked with a "
-"warning and leads on to what to do about it."
-msgstr ""
-
-#: src/plugins/updates/plugin.c:46
-msgid "Check how updates reach this computer"
+"The report is grouped by what can go wrong:\n"
+"• looking for updates\n"
+"• installing them\n"
+"• where security updates come from\n"
+"• software no source keeps up to date\n"
+"• package systems that are not checked\n"
+"\n"
+"At the Thorough level it also looks at package files that were changed. Each "
+"problem is marked with a warning and leads on to what to do about it."
 msgstr ""
 
 #: src/plugins/updates/plugin.c:56
+msgid "Check how updates reach this computer"
+msgstr ""
+
+#: src/plugins/updates/plugin.c:66
 msgid "Checking the package files needs the administrator password."
 msgstr ""
 
-#: src/plugins/updates/plugin.c:57
+#: src/plugins/updates/plugin.c:67
 msgid ""
 "Checking how updates reach this computer… The package files can take a few "
 "minutes."
@@ -1623,10 +1683,14 @@ msgstr ""
 #: src/plugins/cloud/plugin.c:35
 msgid ""
 "The report lists the cloud services found, with their folders and what is "
-"known about each. These are warnings: a service where the provider can read "
-"your files, a login that goes through someone else's web service, and a "
-"login whose origin is not documented. A program the system does not keep up "
-"to date is a recommendation.\n"
+"known about each.\n"
+"\n"
+"These are warnings:\n"
+"• a service where the provider can read your files\n"
+"• a login that goes through someone else's web service\n"
+"• a login whose origin is not documented\n"
+"\n"
+"A program the system does not keep up to date is a recommendation.\n"
 "\n"
 "From the Thorough level, the report also looks in the cloud folders kept on "
 "this computer for files that look like secrets, such as keys and stored "
@@ -1635,19 +1699,19 @@ msgid ""
 "KeePass database, is a recommendation to move it to the private disk."
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:54
+#: src/plugins/cloud/plugin.c:60
 msgid "Cloud services"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:55
+#: src/plugins/cloud/plugin.c:61
 msgid "See the cloud services on this computer"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:59
+#: src/plugins/cloud/plugin.c:65
 msgid "Set Up With rclone"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:62 src/plugins/cloud/plugin.c:63
+#: src/plugins/cloud/plugin.c:68 src/plugins/cloud/plugin.c:69
 msgid "Looking for cloud services…"
 msgstr ""
 

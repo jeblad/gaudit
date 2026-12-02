@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-02 12:07+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -367,8 +367,16 @@ msgstr ""
 "annet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:456
-msgid "The NFS server shares the folders in /etc/exports with the computers named there. Without Kerberos it takes each computer's own word for who a user is. Any allowed computer can therefore read your files as you, and change them where writing is allowed."
-msgstr "NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er. Enhver datamaskin som slippes inn, kan derfor lese filene dine som deg, og endre dem der den får skrive."
+msgid ""
+"The NFS server shares the folders in /etc/exports with the computers named "
+"there. Without Kerberos it takes each computer's own word for who a user is. "
+"Any allowed computer can therefore read your files as you, and change them "
+"where writing is allowed."
+msgstr ""
+"NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt "
+"der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er. "
+"Enhver datamaskin som slippes inn, kan derfor lese filene dine som deg, og "
+"endre dem der den får skrive."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
 msgid ""
@@ -414,8 +422,14 @@ msgstr ""
 "administratorpassordet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:473
-msgid "The program runs systemctl --user for this service only, as you and with no password. It also stops the service if it was started some other way. Run by hand, its program can still be started."
-msgstr "Programmet kjører systemctl --user bare for denne tjenesten, som deg og uten passord. Det stopper også tjenesten hvis den ble startet på en annen måte. Programmet kan fortsatt startes for hånd."
+msgid ""
+"The program runs systemctl --user for this service only, as you and with no "
+"password. It also stops the service if it was started some other way. Run by "
+"hand, its program can still be started."
+msgstr ""
+"Programmet kjører systemctl --user bare for denne tjenesten, som deg og uten "
+"passord. Det stopper også tjenesten hvis den ble startet på en annen måte. "
+"Programmet kan fortsatt startes for hånd."
 
 #. Translators: the first %s is a program, e.g. "python http.server"; the second a folder.
 #: src/plugins/shared-folder/gaudit-shared-folder.c:499
@@ -434,20 +448,10 @@ msgid "A Web Server You Started"
 msgstr "En webtjener du har startet"
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:509
-msgid ""
-"If only this computer is to reach it, start it again for this computer only, "
-"with its option for the address: python3 -m http.server --bind 127.0.0.1, "
-"php -S 127.0.0.1:8000, Django's runserver 127.0.0.1:8000, Flask's --host "
-"127.0.0.1, and for Vite and most others --host 127.0.0.1. Stopping it, with "
-"Ctrl-C where it was started, ends it at once."
-msgstr ""
-"Skal bare denne datamaskinen nå den, så start den på nytt bare for denne "
-"datamaskinen, med valget for adressen: python3 -m http.server --bind "
-"127.0.0.1, php -S 127.0.0.1:8000, Djangos runserver 127.0.0.1:8000, Flasks --"
-"host 127.0.0.1, og for Vite og de fleste andre --host 127.0.0.1. Stopper du "
-"den, med Ctrl-C der den ble startet, slutter den med en gang."
+msgid "If only this computer is to reach it, start it again for this computer only, with its option for the address:\n• python3 -m http.server --bind 127.0.0.1\n• php -S 127.0.0.1:8000\n• Django's runserver 127.0.0.1:8000\n• Flask's --host 127.0.0.1\n• Vite and most others: --host 127.0.0.1\n\nTo stop it, press Ctrl-C where it was started. It then ends at once."
+msgstr "Skal bare denne datamaskinen nå den, så start den på nytt for denne datamaskinen alene, med valget for adressen:\n• python3 -m http.server --bind 127.0.0.1\n• php -S 127.0.0.1:8000\n• Djangos runserver 127.0.0.1:8000\n• Flasks --host 127.0.0.1\n• Vite og de fleste andre: --host 127.0.0.1\n\nFor å stoppe den trykker du Ctrl-C der den ble startet. Da slutter den med en gang."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:514
+#: src/plugins/shared-folder/gaudit-shared-folder.c:519
 msgid ""
 "It is shown only while it runs. If you started it to try a page on a phone "
 "or another computer, it is meant; stop it when you are done."
@@ -457,18 +461,18 @@ msgstr ""
 "ferdig."
 
 #. Translators: two folders, e.g. "~/Public" and "~/Offentlig".
-#: src/plugins/shared-folder/gaudit-shared-folder.c:564
+#: src/plugins/shared-folder/gaudit-shared-folder.c:569
 #, c-format
 msgid "~/%s looks like the shared folder, but the one in use is ~/%s."
 msgstr "~/%s ligner på den delte mappa, men den som er i bruk, er ~/%s."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:566
+#: src/plugins/shared-folder/gaudit-shared-folder.c:571
 #, c-format
 msgid "~/%s looks like the shared folder."
 msgstr "~/%s ligner på den delte mappa."
 
 #
-#: src/plugins/shared-folder/gaudit-shared-folder.c:570
+#: src/plugins/shared-folder/gaudit-shared-folder.c:575
 msgid ""
 "It is on another disk or a network folder, so it is not looked in here, and "
 "nothing is moved into or out of it. Whether to keep it is up to you."
@@ -477,7 +481,7 @@ msgstr ""
 "her, og ingenting flyttes inn i eller ut av den. Om den skal beholdes, er "
 "opp til deg."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:573
+#: src/plugins/shared-folder/gaudit-shared-folder.c:578
 msgid ""
 "It is a link, not a folder of its own, so there is nothing to tidy here. "
 "Whether to keep it is up to you."
@@ -485,7 +489,7 @@ msgstr ""
 "Det er en lenke, ikke en egen mappe, så det er ingenting å rydde her. Om den "
 "skal beholdes, er opp til deg."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:576
+#: src/plugins/shared-folder/gaudit-shared-folder.c:581
 msgid ""
 "Something shares one of the two folders, so nothing is moved or removed "
 "here: that would change what is shared without you seeing it. Decide first "
@@ -495,7 +499,7 @@ msgstr ""
 "ville endre hva som deles uten at du ser det. Avgjør først om delingen er "
 "ment."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:580
+#: src/plugins/shared-folder/gaudit-shared-folder.c:585
 msgid ""
 "No folder for sharing is set up in your user folder settings, so there is "
 "nothing to tidy it into."
@@ -503,21 +507,27 @@ msgstr ""
 "Ingen mappe for deling er satt opp i innstillingene for brukermappene dine, "
 "så det er ingenting å rydde den inn i."
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:583
-msgid "Two folders for the same thing make it unclear which one is shared. The program can move what is in it into the folder in use without replacing anything, and then remove it once it is empty. It never deletes files."
-msgstr "To mapper for det samme gjør det uklart hvilken som deles. Programmet kan flytte det som ligger i den over til mappa som er i bruk uten å erstatte noe, og så fjerne den når den er tom. Det sletter aldri filer."
+#: src/plugins/shared-folder/gaudit-shared-folder.c:588
+msgid ""
+"Two folders for the same thing make it unclear which one is shared. The "
+"program can move what is in it into the folder in use without replacing "
+"anything, and then remove it once it is empty. It never deletes files."
+msgstr ""
+"To mapper for det samme gjør det uklart hvilken som deles. Programmet kan "
+"flytte det som ligger i den over til mappa som er i bruk uten å erstatte "
+"noe, og så fjerne den når den er tom. Det sletter aldri filer."
 
 #. Translators: %s is a list of shares or programs.
-#: src/plugins/shared-folder/gaudit-shared-folder.c:590
+#: src/plugins/shared-folder/gaudit-shared-folder.c:595
 #, c-format
 msgid "Shared by: %s"
 msgstr "Delt av: %s"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:593
+#: src/plugins/shared-folder/gaudit-shared-folder.c:598
 msgid "Tidy the Shared Folder"
 msgstr "Rydd den delte mappa"
 
-#: src/plugins/shared-folder/gaudit-shared-folder.c:611
+#: src/plugins/shared-folder/gaudit-shared-folder.c:616
 msgid "Check What Can Be Moved"
 msgstr "Sjekk hva som kan flyttes"
 
@@ -1308,8 +1318,12 @@ msgstr ""
 "datamaskiner ikke trenger"
 
 #: src/plugins/shared-folder/rules/report.scm:611
-msgid "Samba's settings include other files. The program does not read them, so what they set is not shown."
-msgstr "Innstillingene til Samba tar med andre filer. Programmet leser dem ikke, så det de setter, vises ikke."
+msgid ""
+"Samba's settings include other files. The program does not read them, so "
+"what they set is not shown."
+msgstr ""
+"Innstillingene til Samba tar med andre filer. Programmet leser dem ikke, så "
+"det de setter, vises ikke."
 
 #: src/plugins/shared-folder/rules/report.scm:614
 msgid "Secrets in Folders for Sharing"

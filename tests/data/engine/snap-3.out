@@ -2,7 +2,7 @@
 (section (title (msg "Kept Up to Date")) (description (msg "Whether snapd refreshes the snaps by itself.")) (summary (msg "Updated automatically by snapd, last {when}" (when (msg "less than a day ago")))))
 (row (verdict ok) (title (msg "snapd refreshes the snaps by itself")) (subtitle (msg "Last {when}" (when (msg "less than a day ago")))))
 (section (title (msg "Snaps Without Updates")) (description (msg "Installed from a file, so never refreshed, or held from updates.")))
-(row (verdict advice) (title (text "Paint")) (subtitle (msg "Held from updates for now")) (fix held (item 2)))
+(row (verdict advice) (title (text "Paint")) (subtitle (upcase (msg "held from updates for now"))) (fix held (item 2)))
 (section (title (msg "Snaps Within Their Sandbox")) (description (msg "Snaps that reach nothing far beyond their sandbox.")) (summary (msgn "{n} snap stays within its sandbox" "{n} snaps stay within their sandbox" 1 (n 1))))
 (row (verdict ok) (title (text "Calculator")) (subtitle (msg "Stays within its sandbox")))
 (note (msg "What a snap may reach is what snapd has connected for it. Whether it uses that is not seen from here."))

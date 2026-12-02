@@ -101,41 +101,34 @@
 ;; Each fact twice: to start a subtitle (a capital) and to follow " · ".
 (define (facts a)
   (append
-   (if (on? a 'escape) (list (cons (msg (G_ "May leave its sandbox")) (msg (G_ "may leave its sandbox")))) '())
-   (if (on? a 'bus) (list (cons (msg (G_ "May use the whole session or system bus"))
-                                (msg (G_ "may use the whole session or system bus")))) '())
-   (cond ((changes? a 'host) (list (cons (msg (G_ "May read and change every file you can"))
-                                         (msg (G_ "may read and change every file you can")))))
-         ((reads? a 'host) (list (cons (msg (G_ "May read every file you can")) (msg (G_ "may read every file you can")))))
+   (if (on? a 'escape) (list (msg (G_ "may leave its sandbox"))) '())
+   (if (on? a 'bus) (list (msg (G_ "may use the whole session or system bus"))) '())
+   (cond ((changes? a 'host) (list (msg (G_ "may read and change every file you can"))))
+         ((reads? a 'host) (list (msg (G_ "may read every file you can"))))
          (else '()))
    (cond ((reads? a 'host) '())  ; the home folder is part of it
-         ((changes? a 'home) (list (cons (msg (G_ "May read and change your whole home folder"))
-                                         (msg (G_ "may read and change your whole home folder")))))
-         ((reads? a 'home) (list (cons (msg (G_ "May read your whole home folder"))
-                                       (msg (G_ "may read your whole home folder")))))
+         ((changes? a 'home) (list (msg (G_ "may read and change your whole home folder"))))
+         ((reads? a 'home) (list (msg (G_ "may read your whole home folder"))))
          (else '()))
-   (if (on? a 'devall) (list (cons (msg (G_ "May use every device")) (msg (G_ "may use every device")))) '())
-   (if (on? a 'x11) (list (cons (msg (G_ "Uses X11 without Wayland")) (msg (G_ "uses X11 without Wayland")))) '())
-   (if (gone? a) (list (cons (msg (G_ "No longer offered by its source, so it gets no updates"))
-                             (msg (G_ "no longer offered by its source, so it gets no updates")))) '())
-   (if (on? a 'eol) (list (cons (msg (G_ "No longer gets security updates")) (msg (G_ "no longer gets security updates")))) '())
-   (if (on? a 'extra) (list (cons (msg (G_ "Its program comes from the vendor")) (msg (G_ "its program comes from the vendor")))) '())
-   (cond ((= (field a 'verified) 0) (list (cons (msg (G_ "Not verified by Flathub")) (msg (G_ "not verified by Flathub")))))
+   (if (on? a 'devall) (list (msg (G_ "may use every device"))) '())
+   (if (on? a 'x11) (list (msg (G_ "uses X11 without Wayland"))) '())
+   (if (gone? a) (list (msg (G_ "no longer offered by its source, so it gets no updates"))) '())
+   (if (on? a 'eol) (list (msg (G_ "no longer gets security updates"))) '())
+   (if (on? a 'extra) (list (msg (G_ "its program comes from the vendor"))) '())
+   (cond ((= (field a 'verified) 0) (list (msg (G_ "not verified by Flathub"))))
          ;; Said only where it decides the warning.
          ((and (= (field a 'verified) 2) (wide? a))
-          (list (cons (msg (G_ "Not known whether Flathub has verified who publishes it"))
-                      (msg (G_ "not known whether Flathub has verified who publishes it")))))
+          (list (msg (G_ "not known whether Flathub has verified who publishes it"))))
          (else '()))))
 
-(define (join-rest parts)
-  (if (null? (cdr parts))
-      (cdr (car parts))
-      (msg (G_ "{a} · {b}") (list 'a (cdr (car parts))) (list 'b (join-rest (cdr parts))))))
+;; A fragment is kept once, in lower case; the one that comes first gets its
+;; capital from the GUI, after the translation (an `upcase` message).
+(define (cap m) (list 'upcase m))
 
 (define (join-msgs parts)
   (cond ((null? parts) (msg (G_ "Stays within its sandbox")))
-        ((null? (cdr parts)) (car (car parts)))
-        (else (msg (G_ "{a} · {b}") (list 'a (car (car parts))) (list 'b (join-rest (cdr parts)))))))
+        ((null? (cdr parts)) (cap (car parts)))
+        (else (cons 'join (cons (cap (car parts)) (cdr parts))))))
 
 (define (app-row entry)
   (let* ((n (car entry)) (a (cdr entry))
@@ -161,12 +154,12 @@
          (where (if (equal? (field st 'other) "")
                     (msg (G_ "no other source set up offers it"))
                     (msg (G_ "{other} offers it") (list 'other (field st 'other)))))
-         (text (msg (G_ "{a} · {b}") (list 'a gone) (list 'b where))))
+         (text (list 'join gone where)))
     (row (if (on? st 'used) 'warning 'advice)
          (list 'text (string-append (field st 'id) " " (field st 'branch)))
          (if (on? st 'used)
              text
-             (msg (G_ "{a} · {b}") (list 'a text) (list 'b (msg (G_ "no app uses it now")))))
+             (list 'join gone where (msg (G_ "no app uses it now"))))
          (list 'fix 'stale (list 'item n)))))
 
 ;; Kept up to date (John, 2026-11-22). What updates the apps: the
@@ -291,7 +284,7 @@
          (what (left-what l)))
     (row 'advice (list 'text (string-append (field l 'id) " " (field l 'branch)))
          (if (on? l 'eol)
-             (msg (G_ "{a} · {b}") (list 'a what) (list 'b (msg (G_ "no longer gets security updates"))))
+             (list 'join what (msg (G_ "no longer gets security updates")))
              what)
          (list 'fix 'left (list 'item n)))))
 

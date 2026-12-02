@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -217,7 +217,7 @@ msgid "It has reached its end of life and no longer gets security updates."
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:195
-#: src/plugins/flatpak/rules/report.scm:419
+#: src/plugins/flatpak/rules/report.scm:412
 msgid "Left Behind"
 msgstr ""
 
@@ -442,12 +442,8 @@ msgid "Apply"
 msgstr ""
 
 #: src/plugins/flatpak/gaudit-flatpak.c:627
-#: src/plugins/flatpak/rules/report.scm:329
+#: src/plugins/flatpak/rules/report.scm:322
 msgid "Software needed to check Flatpak apps is missing"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:104
-msgid "May leave its sandbox"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:104
@@ -455,260 +451,204 @@ msgid "may leave its sandbox"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:105
-msgid "May use the whole session or system bus"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:106
 msgid "may use the whole session or system bus"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:107
-msgid "May read and change every file you can"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:108
+#: src/plugins/flatpak/rules/report.scm:106
 msgid "may read and change every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:109
-msgid "May read every file you can"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:109
+#: src/plugins/flatpak/rules/report.scm:107
 msgid "may read every file you can"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:112
-msgid "May read and change your whole home folder"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:113
+#: src/plugins/flatpak/rules/report.scm:110
 msgid "may read and change your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:114
-msgid "May read your whole home folder"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:115
+#: src/plugins/flatpak/rules/report.scm:111
 msgid "may read your whole home folder"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:117
-msgid "May use every device"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:117
+#: src/plugins/flatpak/rules/report.scm:113
 msgid "may use every device"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:118
-msgid "Uses X11 without Wayland"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:118
+#: src/plugins/flatpak/rules/report.scm:114
 msgid "uses X11 without Wayland"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:119
-msgid "No longer offered by its source, so it gets no updates"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:120
+#: src/plugins/flatpak/rules/report.scm:115
 msgid "no longer offered by its source, so it gets no updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:121
-msgid "No longer gets security updates"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:121
-#: src/plugins/flatpak/rules/report.scm:294
+#: src/plugins/flatpak/rules/report.scm:116
+#: src/plugins/flatpak/rules/report.scm:287
 msgid "no longer gets security updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:122
-msgid "Its program comes from the vendor"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:122
+#: src/plugins/flatpak/rules/report.scm:117
 msgid "its program comes from the vendor"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:123
-msgid "Not verified by Flathub"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:123
+#: src/plugins/flatpak/rules/report.scm:118
 msgid "not verified by Flathub"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:126
-msgid "Not known whether Flathub has verified who publishes it"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:127
+#: src/plugins/flatpak/rules/report.scm:121
 msgid "not known whether Flathub has verified who publishes it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:133
-#: src/plugins/flatpak/rules/report.scm:138
-#: src/plugins/flatpak/rules/report.scm:164
-#: src/plugins/flatpak/rules/report.scm:169
-#: src/plugins/flatpak/rules/report.scm:294
-msgid "{a} · {b}"
-msgstr ""
-
-#: src/plugins/flatpak/rules/report.scm:136
+#: src/plugins/flatpak/rules/report.scm:129
 msgid "Stays within its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:160
+#: src/plugins/flatpak/rules/report.scm:153
 msgid "No longer offered by {origin}, so it gets no updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:162
+#: src/plugins/flatpak/rules/report.scm:155
 msgid "no other source set up offers it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:163
+#: src/plugins/flatpak/rules/report.scm:156
 msgid "{other} offers it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:169
+#: src/plugins/flatpak/rules/report.scm:162
 msgid "no app uses it now"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:182
+#: src/plugins/flatpak/rules/report.scm:175
 msgid "every day"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:183
+#: src/plugins/flatpak/rules/report.scm:176
 msgid "about every two days"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:184
+#: src/plugins/flatpak/rules/report.scm:177
 msgid "every week"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:185
+#: src/plugins/flatpak/rules/report.scm:178
 msgid "about every two weeks"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:202
-#: src/plugins/flatpak/rules/report.scm:205
+#: src/plugins/flatpak/rules/report.scm:195
+#: src/plugins/flatpak/rules/report.scm:198
 msgid "Updated automatically by the program's own timer, {when}"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:207
+#: src/plugins/flatpak/rules/report.scm:200
 msgid "Updated automatically by a timer set up on this computer"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:208
+#: src/plugins/flatpak/rules/report.scm:201
 msgid "Updated automatically by Discover, while it runs"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:209
+#: src/plugins/flatpak/rules/report.scm:202
 msgid "Updated automatically by GNOME Software, while it runs"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:221
+#: src/plugins/flatpak/rules/report.scm:214
 msgid "Apps installed for all users are updated automatically"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:222
-#: src/plugins/flatpak/rules/report.scm:227
+#: src/plugins/flatpak/rules/report.scm:215
+#: src/plugins/flatpak/rules/report.scm:220
 msgid "By the program's own timer, {when}"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:226
+#: src/plugins/flatpak/rules/report.scm:219
 msgid "Apps installed for you only are updated automatically"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:231
+#: src/plugins/flatpak/rules/report.scm:224
 msgid "The program's timer is switched off"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:232
+#: src/plugins/flatpak/rules/report.scm:225
 msgid "Its files are there, but nothing starts it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:235
+#: src/plugins/flatpak/rules/report.scm:228
 msgid "Another timer updates the apps"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:236
+#: src/plugins/flatpak/rules/report.scm:229
 msgid "A service set up on this computer runs flatpak update"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:239
+#: src/plugins/flatpak/rules/report.scm:232
 msgid "An app store can update them"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:241
+#: src/plugins/flatpak/rules/report.scm:234
 msgid "Discover updates Flatpak apps while it runs, as it is set up there"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:242
+#: src/plugins/flatpak/rules/report.scm:235
 msgid ""
 "GNOME Software updates Flatpak apps while it runs, as it is set up there"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:249
+#: src/plugins/flatpak/rules/report.scm:242
 msgid "Nothing updates the Flatpak apps automatically"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:250
+#: src/plugins/flatpak/rules/report.scm:243
 msgid ""
 "Neither the apps installed for you only nor those for all users: they are as "
 "new as the last time someone updated them"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:253
+#: src/plugins/flatpak/rules/report.scm:246
 msgid "Apps installed for you only are not updated automatically"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:254
+#: src/plugins/flatpak/rules/report.scm:247
 msgid "They are as new as the last time you updated them"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:256
+#: src/plugins/flatpak/rules/report.scm:249
 msgid "Apps installed for all users are not updated automatically"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:257
+#: src/plugins/flatpak/rules/report.scm:250
 msgid "They are as new as the last time someone updated them"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:262
+#: src/plugins/flatpak/rules/report.scm:255
 msgid "Whether updates are waiting is not known"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:263
+#: src/plugins/flatpak/rules/report.scm:256
 msgid "Flatpak has no list from its sources yet"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:265
+#: src/plugins/flatpak/rules/report.scm:258
 msgid "No updates were waiting"
 msgstr ""
 
+#: src/plugins/flatpak/rules/report.scm:259
 #: src/plugins/flatpak/rules/report.scm:266
-#: src/plugins/flatpak/rules/report.scm:273
 msgid "When Flatpak last looked for them"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:268
-#: src/plugins/flatpak/rules/report.scm:272
+#: src/plugins/flatpak/rules/report.scm:261
+#: src/plugins/flatpak/rules/report.scm:265
 msgid "{n} update is waiting"
 msgid_plural "{n} updates are waiting"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:269
+#: src/plugins/flatpak/rules/report.scm:262
 msgid "Nothing has been installed or updated for {days} days"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:281
+#: src/plugins/flatpak/rules/report.scm:274
 msgid ""
 "Used to build apps · {n} installed app was built on it, and does not need it "
 "to run"
@@ -718,210 +658,210 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:284
+#: src/plugins/flatpak/rules/report.scm:277
 msgid "Used to build apps · no installed app was built on it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:285
+#: src/plugins/flatpak/rules/report.scm:278
 msgid "Used to build apps · no installed app runs on it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:286
+#: src/plugins/flatpak/rules/report.scm:279
 msgid "Adds to an SDK for building apps · no installed app runs on that SDK"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:287
+#: src/plugins/flatpak/rules/report.scm:280
 msgid "No installed app runs on it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:317
+#: src/plugins/flatpak/rules/report.scm:310
 msgid "Flatpak is not installed"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:318
+#: src/plugins/flatpak/rules/report.scm:311
 msgid "There are no Flatpak apps on this computer."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:322
+#: src/plugins/flatpak/rules/report.scm:315
 msgid "The Flatpak apps could not be checked"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:325
+#: src/plugins/flatpak/rules/report.scm:318
 msgid ""
 "The library the program reads Flatpak with, libflatpak0, is not installed."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:326
+#: src/plugins/flatpak/rules/report.scm:319
 msgid "Nothing is known about the Flatpak apps."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:328
+#: src/plugins/flatpak/rules/report.scm:321
 msgid "Checking Flatpak"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:328
+#: src/plugins/flatpak/rules/report.scm:321
 msgid "What the program needs to look at the Flatpak apps."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:330
+#: src/plugins/flatpak/rules/report.scm:323
 msgid "libflatpak0, the library the program reads Flatpak with"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:338
+#: src/plugins/flatpak/rules/report.scm:331
 msgid "{n} app may reach beyond its sandbox"
 msgid_plural "{n} apps may reach beyond their sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:342
+#: src/plugins/flatpak/rules/report.scm:335
 msgid "{n} app no longer gets security updates"
 msgid_plural "{n} apps no longer get security updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:346
+#: src/plugins/flatpak/rules/report.scm:339
 msgid "{n} update has waited for more than two weeks"
 msgid_plural "{n} updates have waited for more than two weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:350
+#: src/plugins/flatpak/rules/report.scm:343
 msgid "{n} runtime the apps use gets no updates"
 msgid_plural "{n} runtimes the apps use get no updates"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:353
+#: src/plugins/flatpak/rules/report.scm:346
 msgid "No app reaches far beyond its sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:354
+#: src/plugins/flatpak/rules/report.scm:347
 msgid ""
 "What each installed app may reach, from its own permissions and the "
 "overrides that change them. It says nothing about how well an app is made."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:360
+#: src/plugins/flatpak/rules/report.scm:353
 msgid "Kept Up to Date"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:361
+#: src/plugins/flatpak/rules/report.scm:354
 msgid ""
 "What updates the Flatpak apps, and what was waiting the last time Flatpak "
 "looked for updates."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:379
+#: src/plugins/flatpak/rules/report.scm:372
 msgid "Apps"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:379
+#: src/plugins/flatpak/rules/report.scm:372
 msgid "Each app, and what it may reach beyond its sandbox."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:380
+#: src/plugins/flatpak/rules/report.scm:373
 msgid "No apps are installed"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:380
+#: src/plugins/flatpak/rules/report.scm:373
 msgid "Only runtimes, if anything"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:382
+#: src/plugins/flatpak/rules/report.scm:375
 msgid "Apps That May Leave the Sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:383
+#: src/plugins/flatpak/rules/report.scm:376
 msgid ""
 "A way out of the sandbox, or the whole session or system bus: such an app "
 "can do much of what you can."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:385
+#: src/plugins/flatpak/rules/report.scm:378
 msgid "Apps Without Updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:386
+#: src/plugins/flatpak/rules/report.scm:379
 msgid ""
 "Apps on a runtime that no longer gets security updates, or that are no "
 "longer offered by their source."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:388
+#: src/plugins/flatpak/rules/report.scm:381
 msgid "Apps With Wide Access"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:389
+#: src/plugins/flatpak/rules/report.scm:382
 msgid ""
 "Your whole home folder or the computer, X11 without Wayland, or every "
 "device. A warning when Flathub has not verified who publishes the app."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:391
+#: src/plugins/flatpak/rules/report.scm:384
 msgid "Apps Within Their Sandbox"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:392
+#: src/plugins/flatpak/rules/report.scm:385
 msgid "Apps that ask for nothing far beyond their sandbox."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:394
+#: src/plugins/flatpak/rules/report.scm:387
 msgid "{n} app stays within its sandbox"
 msgid_plural "{n} apps stay within their sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:401
+#: src/plugins/flatpak/rules/report.scm:394
 msgid "Runtimes Without Updates"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:402
+#: src/plugins/flatpak/rules/report.scm:395
 msgid ""
 "Runtimes and their extensions, what apps run on, that get no updates: no "
 "longer offered by the source they were installed from, or at their end of "
 "life."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:405
+#: src/plugins/flatpak/rules/report.scm:398
 msgid "{n} unused outdated runtime can be removed"
 msgid_plural "{n} unused outdated runtimes can be removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:408
+#: src/plugins/flatpak/rules/report.scm:401
 msgid ""
 "At its end of life, and no app uses it · flatpak uninstall --unused removes "
 "it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:411
+#: src/plugins/flatpak/rules/report.scm:404
 msgid "{n} outdated runtime is kept but not used by any app"
 msgid_plural "{n} outdated runtimes are kept but not used by any app"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/flatpak/rules/report.scm:414
+#: src/plugins/flatpak/rules/report.scm:407
 msgid "At its end of life, and pinned, so flatpak uninstall --unused keeps it"
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:420
+#: src/plugins/flatpak/rules/report.scm:413
 msgid ""
 "Not apps you use, but parts that came along when an app was installed, built "
 "or tried out, and that no installed app needs now. Flatpak's own cleanup "
 "does not always remove them."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:424
+#: src/plugins/flatpak/rules/report.scm:417
 msgid "There were more than can be listed; the first are shown."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:427
+#: src/plugins/flatpak/rules/report.scm:420
 msgid ""
 "Whether an app or a runtime is still offered is read from the list Flatpak "
 "kept the last time it looked for updates, never asked over the network."
 msgstr ""
 
-#: src/plugins/flatpak/rules/report.scm:429
+#: src/plugins/flatpak/rules/report.scm:422
 msgid ""
 "What an app may reach is what it asked for, and what overrides add or take "
 "away. Whether it uses that is not seen from here."

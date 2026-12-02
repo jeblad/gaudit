@@ -73,6 +73,29 @@ int main(int argc, char *argv[])
     CHECK(r != NULL && gaudit_report_verdict(r) == GAUDIT_VERDICT_UNKNOWN);
     gaudit_report_free(r);
 
+    /* A row with eight facts, joined flat. The chain it was before nested one
+     * level per fact, and a report was refused from the fifth fact on. */
+    snprintf(path, sizeof path, "%s/flatpak-8.out", argv[1]);
+    r = parse_file(path);
+    CHECK(r != NULL);
+    if (r != NULL)
+        gaudit_report_free(r);
+    {
+        /* The old chain, five facts deep, is refused: the limit is still there. */
+        GString *chain = g_string_new("(report (verdict ok) (title ");
+        for (int i = 0; i < 5; i++)
+            g_string_append(chain, "(msg \"{a}\" (a ");
+        g_string_append(chain, "(msg \"x\")");
+        for (int i = 0; i < 5; i++)
+            g_string_append(chain, "))");
+        g_string_append(chain, ") (description (text \"\")))");
+        r = parse_one(chain->str, NULL);
+        CHECK(r == NULL);
+        if (r != NULL)
+            gaudit_report_free(r);
+        g_string_free(chain, TRUE);
+    }
+
     /* Placeholders: known ones filled, unknown ones left, formats inert. */
     r = parse_one("(report (verdict ok) (title (msg \"{a} and {b} %s %n\" (a 1))) (description (text \"\")))", NULL);
     CHECK(r != NULL);
@@ -90,6 +113,121 @@ int main(int argc, char *argv[])
         CHECK(strcmp(t, "x many 3") == 0);
         g_free(t);
         gaudit_report_free(r);
+    }
+
+    /* (upcase MSG): the translated and filled in text, its first letter in
+     * capitals; also a letter outside ASCII, and a fragment among others. */
+    {
+        static const struct { const char *msg, *want; } up[] = {
+            { "(upcase (msg \"may use {x}\" (x \"it\")))", "May use it" },
+            { "(upcase (text \"\"))", "" },
+            { "(upcase (msg \"Already\"))", "Already" },
+            { "(upcase (msg \"1 file\"))", "1 file" },
+            { "(upcase (upcase (msg \"twice\")))", "Twice" },
+        };
+        for (size_t i = 0; i < sizeof up / sizeof up[0]; i++) {
+            char line[512];
+            snprintf(line, sizeof line, "(report (verdict ok) (title %s) (description (text \"\")))", up[i].msg);
+            r = parse_one(line, NULL);
+            CHECK(r != NULL);
+            if (r == NULL)
+                continue;
+            char *t = gaudit_report_title(r, "gaudit-test-none");
+            if (up[i].want != NULL)
+                CHECK(strcmp(t, up[i].want) == 0);
+            g_free(t);
+            gaudit_report_free(r);
+        }
+        /* A non-ASCII first letter, and a fragment that is not the first. */
+        r = parse_one("(report (verdict ok) (title (upcase (msg \"\xc3\xa5pen mappe\"))) (description (text \"\")))", NULL);
+        CHECK(r != NULL);
+        if (r != NULL) {
+            char *t = gaudit_report_title(r, "gaudit-test-none");
+            CHECK(strcmp(t, "\xc3\x85pen mappe") == 0);
+            g_free(t);
+            gaudit_report_free(r);
+        }
+        r = parse_one("(report (verdict ok) (title (msg \"{a} / {b}\" (a (upcase (msg \"first\"))) (b (msg \"second\")))) (description (text \"\")))", NULL);
+        CHECK(r != NULL);
+        if (r != NULL) {
+            char *t = gaudit_report_title(r, "gaudit-test-none");
+            CHECK(strcmp(t, "First / second") == 0);
+            g_free(t);
+            gaudit_report_free(r);
+        }
+        /* A fragment that starts with a name that must keep its spelling
+         * (gAudit, ufw) begins with U+200B ZERO WIDTH SPACE: it has no case, so
+         * nothing is capitalised. It stays in the text, and is invisible. */
+        r = parse_one("(report (verdict ok) (title (upcase (msg \"\xe2\x80\x8b" "ufw is on\"))) (description (text \"\")))", NULL);
+        CHECK(r != NULL);
+        if (r != NULL) {
+            char *t = gaudit_report_title(r, "gaudit-test-none");
+            CHECK(strcmp(t, "\xe2\x80\x8b" "ufw is on") == 0);
+            g_free(t);
+            gaudit_report_free(r);
+        }
+        /* (join MSG ...): flat, with the separator between, however many;
+         * the first may be an upcase. */
+        r = parse_one("(report (verdict ok) (title (join (upcase (msg \"a {x}\" (x \"1\"))) (msg \"b\") (text \"c\") (msg \"d\") (msg \"e\") (msg \"f\") (msg \"g\") (msg \"h\"))) (description (text \"\")))", NULL);
+        CHECK(r != NULL);
+        if (r != NULL) {
+            char *t = gaudit_report_title(r, "gaudit-test-none");
+            CHECK(strcmp(t, "A 1 \xc2\xb7 b \xc2\xb7 c \xc2\xb7 d \xc2\xb7 e \xc2\xb7 f \xc2\xb7 g \xc2\xb7 h") == 0);
+            g_free(t);
+            gaudit_report_free(r);
+        }
+        r = parse_one("(report (verdict ok) (title (join (msg \"only\"))) (description (text \"\")))", NULL);
+        CHECK(r != NULL);
+        if (r != NULL)
+            gaudit_report_free(r);
+        {
+            /* The most it takes: 24; 25 is refused. */
+            GString *many = g_string_new("(report (verdict ok) (title (join");
+            for (int i = 0; i < 24; i++)
+                g_string_append(many, " (msg \"x\")");
+            g_string_append(many, ")) (description (text \"\")))");
+            r = parse_one(many->str, NULL);
+            CHECK(r != NULL);
+            if (r != NULL)
+                gaudit_report_free(r);
+            g_string_insert(many, strlen("(report (verdict ok) (title (join"), " (msg \"x\")");
+            r = parse_one(many->str, NULL);
+            CHECK(r == NULL);
+            if (r != NULL)
+                gaudit_report_free(r);
+            g_string_free(many, TRUE);
+        }
+        static const char *const bad_join[] = {
+            "(join)",
+            "(join \"x\")",
+            "(join (msg \"a\") \"b\")",
+            "(join (msg \"a\") (note \"b\"))",
+            "(join (msg \"a\") 3)",
+        };
+        for (size_t i = 0; i < sizeof bad_join / sizeof bad_join[0]; i++) {
+            char line[256];
+            snprintf(line, sizeof line, "(report (verdict ok) (title %s) (description (text \"\")))", bad_join[i]);
+            r = parse_one(line, NULL);
+            CHECK(r == NULL);
+            if (r != NULL)
+                gaudit_report_free(r);
+        }
+        /* Only one message inside, and nothing else. */
+        static const char *const bad_up[] = {
+            "(upcase)",
+            "(upcase \"x\")",
+            "(upcase (msg \"a\") (msg \"b\"))",
+            "(upcase (text \"x\") 1)",
+            "(upcase (note \"x\"))",
+        };
+        for (size_t i = 0; i < sizeof bad_up / sizeof bad_up[0]; i++) {
+            char line[256];
+            snprintf(line, sizeof line, "(report (verdict ok) (title %s) (description (text \"\")))", bad_up[i]);
+            r = parse_one(line, NULL);
+            CHECK(r == NULL);
+            if (r != NULL)
+                gaudit_report_free(r);
+        }
     }
 
     static const char *const bad_heads[] = {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -159,7 +159,7 @@ msgstr ""
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
 #: src/gui/gaudit-window.c:711 src/gui/gaudit-window.c:713
-#: src/gui/gaudit-report.c:689 src/gui/gaudit-report.c:691
+#: src/gui/gaudit-report.c:741 src/gui/gaudit-report.c:743
 msgid "Recommendation"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 
 #: src/gui/gaudit-window.c:1198 src/gui/gaudit-window.c:1222
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:501
-#: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:745
+#: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:797
 msgid "Report"
 msgstr ""
 
@@ -1024,27 +1024,27 @@ msgid "Wait"
 msgstr ""
 
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:535
+#: src/gui/gaudit-report.c:438 src/gui/gaudit-report.c:587
 msgid " · "
 msgstr ""
 
 #. Translators: after the short titles on a row on Home.
-#: src/gui/gaudit-report.c:540
+#: src/gui/gaudit-report.c:592
 #, c-format
 msgid " · and %d more"
 msgid_plural " · and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-report.c:726
+#: src/gui/gaudit-report.c:778
 msgid "Read more"
 msgstr ""
 
-#: src/gui/gaudit-report.c:730
+#: src/gui/gaudit-report.c:782
 msgid "Read more: on the program's wiki, in your browser"
 msgstr ""
 
-#: src/gui/gaudit-report.c:750
+#: src/gui/gaudit-report.c:802
 msgid ""
 "Nothing to list: nothing was found that the report would show. The note at "
 "the top says what the report is based on."
@@ -2424,11 +2424,11 @@ msgstr ""
 
 #: src/disks/main.c:705
 #, c-format
-msgid "%s in %s · Nothing more is done with the disk."
+msgid "%s in %s. Nothing more is done with the disk."
 msgstr ""
 
 #: src/disks/main.c:710
-msgid "Found before this scan resumed · Nothing more is done with the disk."
+msgid "Found before this scan resumed. Nothing more is done with the disk."
 msgstr ""
 
 #: src/disks/main.c:713

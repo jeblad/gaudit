@@ -184,12 +184,28 @@ static gboolean valid_args(const Sx *sx, guint first, int depth)
     return TRUE;
 }
 
+/* The most messages one (join ...) holds. */
+#define JOIN_MAX 24
+
 static gboolean valid_msg(const Sx *sx, int depth)
 {
     if (depth > 3 || sx == NULL || sx->kind != SX_LIST)
         return FALSE;
     if (headed(sx, "text"))
         return sx->items->len == 2 && item(sx, 1)->kind == SX_STRING;
+    /* (upcase MSG): the message, then its first letter in capitals. */
+    if (headed(sx, "upcase"))
+        return sx->items->len == 2 && valid_msg(item(sx, 1), depth + 1);
+    /* (join MSG ...): the messages one after the other with the list
+     * separator between, flat however many there are (John, 2026-12-02). */
+    if (headed(sx, "join")) {
+        if (sx->items->len < 2 || sx->items->len > 1 + JOIN_MAX)
+            return FALSE;
+        for (guint i = 1; i < sx->items->len; i++)
+            if (!valid_msg(item(sx, i), depth + 1))
+                return FALSE;
+        return TRUE;
+    }
     if (headed(sx, "msg"))
         return sx->items->len >= 2 && item(sx, 1)->kind == SX_STRING && valid_args(sx, 2, depth);
     if (headed(sx, "msgn"))
@@ -381,6 +397,30 @@ static char *arg_text(const Sx *msg, guint first, const char *key, gsize key_len
     return NULL;
 }
 
+/* The text with its first letter in capitals: done after the translation
+ * and the filling in, so a fragment is kept once, in lower case, and gets
+ * its capital only where it starts a sentence (John, 2026-12-02). The rule
+ * never gives a fragment that starts with a name that has its own spelling
+ * (gAudit, ufw, rclone). Anything else is left as it is. */
+static char *upcase_first(char *text)
+{
+    if (text[0] == '\0')
+        return text;
+    gunichar c = g_utf8_get_char_validated(text, -1);
+    if (c == (gunichar)-1 || c == (gunichar)-2)
+        return text;
+    gunichar up = g_unichar_toupper(c);
+    if (up == c)
+        return text;
+    char buf[8];
+    int n = g_unichar_to_utf8(up, buf);
+    buf[n] = '\0';
+    char *rest = g_utf8_next_char(text);
+    char *out = g_strconcat(buf, rest, NULL);
+    g_free(text);
+    return out;
+}
+
 /* The translated text with its {key} placeholders filled in; an unknown
  * placeholder stays as it is. Plain text throughout. */
 static char *msg_text(const Sx *msg, const char *domain)
@@ -388,6 +428,18 @@ static char *msg_text(const Sx *msg, const char *domain)
     const char *kind = item(msg, 0)->text;
     if (strcmp(kind, "text") == 0)
         return g_strdup(item(msg, 1)->text);
+    if (strcmp(kind, "upcase") == 0)
+        return upcase_first(msg_text(item(msg, 1), domain));
+    if (strcmp(kind, "join") == 0) {
+        GString *all = g_string_new(NULL);
+        for (guint i = 1; i < msg->items->len; i++) {
+            g_autofree char *one = msg_text(item(msg, i), domain);
+            if (i > 1)
+                g_string_append(all, _(" · "));
+            g_string_append(all, one);
+        }
+        return g_string_free(all, FALSE);
+    }
     const char *text;
     guint first;
     if (strcmp(kind, "msgn") == 0) {

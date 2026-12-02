@@ -702,12 +702,12 @@ static void scan_finished(const GauditDisksScanResult *r, gpointer data)
         /* TRANSLATORS: %s is the disk's name. */
         title = g_strdup_printf(_("ClamAV found a harmful file on %s"), w->name);
         /* TRANSLATORS: the first %s is the signature's name, the second where the file is on the disk. */
-        body = g_strdup_printf(_("%s in %s · Nothing more is done with the disk."), parts[0],
+        body = g_strdup_printf(_("%s in %s. Nothing more is done with the disk."), parts[0],
                                parts[1] != NULL ? parts[1] : "");
         eject_button = TRUE;
     } else if (r->complete && r->found > 0) {
         title = g_strdup_printf(_("ClamAV found a harmful file on %s"), w->name);
-        body = g_strdup(_("Found before this scan resumed · Nothing more is done with the disk."));
+        body = g_strdup(_("Found before this scan resumed. Nothing more is done with the disk."));
         eject_button = TRUE;
     } else if (r->complete) {
         title = g_strdup_printf(_("%s was scanned"), w->name);

@@ -6,7 +6,7 @@
 (section (title (msg "Left Behind")) (description (msg "Not apps you use, but parts that came along when an app was installed, built or tried out, and that no installed app needs now. Flatpak's own cleanup does not always remove them.")))
 (row (verdict advice) (title (text "org.electronjs.Electron2.BaseApp 24.08")) (subtitle (msg "Used to build apps · no installed app was built on it")) (fix left (item 2)))
 (row (verdict advice) (title (text "org.electronjs.Electron2.BaseApp 26.08")) (subtitle (msgn "Used to build apps · {n} installed app was built on it, and does not need it to run" "Used to build apps · {n} installed apps were built on it, and do not need it to run" 1 (n 1))) (fix left (item 3)))
-(row (verdict advice) (title (text "org.freedesktop.Sdk 23.08")) (subtitle (msg "{a} · {b}" (a (msg "Used to build apps · no installed app runs on it")) (b (msg "no longer gets security updates")))) (fix left (item 4)))
+(row (verdict advice) (title (text "org.freedesktop.Sdk 23.08")) (subtitle (join (msg "Used to build apps · no installed app runs on it") (msg "no longer gets security updates"))) (fix left (item 4)))
 (row (verdict advice) (title (text "org.freedesktop.Sdk.Extension.node22 25.08")) (subtitle (msg "Adds to an SDK for building apps · no installed app runs on that SDK")) (fix left (item 5)))
 (row (verdict advice) (title (text "org.gnome.Platform 47")) (subtitle (msg "No installed app runs on it")) (fix left (item 6)))
 (note (msg "What an app may reach is what it asked for, and what overrides add or take away. Whether it uses that is not seen from here."))

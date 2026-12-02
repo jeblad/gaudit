@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:00+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -168,7 +168,7 @@ msgstr "Ingen rapport på dette nivået"
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
 #: src/gui/gaudit-window.c:711 src/gui/gaudit-window.c:713
-#: src/gui/gaudit-report.c:689 src/gui/gaudit-report.c:691
+#: src/gui/gaudit-report.c:741 src/gui/gaudit-report.c:743
 msgid "Recommendation"
 msgstr "Anbefaling"
 
@@ -385,7 +385,7 @@ msgstr "Samle inn på nytt med de samme innstillingene"
 
 #: src/gui/gaudit-window.c:1198 src/gui/gaudit-window.c:1222
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:501
-#: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:745
+#: src/gui/gaudit-run-page.c:533 src/gui/gaudit-report.c:797
 msgid "Report"
 msgstr "Rapport"
 
@@ -1111,28 +1111,28 @@ msgid "Wait"
 msgstr "Vent"
 
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:535
+#: src/gui/gaudit-report.c:438 src/gui/gaudit-report.c:587
 msgid " · "
 msgstr " · "
 
 #. Translators: after the short titles on a row on Home.
-#: src/gui/gaudit-report.c:540
+#: src/gui/gaudit-report.c:592
 #, c-format
 msgid " · and %d more"
 msgid_plural " · and %d more"
 msgstr[0] " · og %d til"
 msgstr[1] " · og %d til"
 
-#: src/gui/gaudit-report.c:726
+#: src/gui/gaudit-report.c:778
 msgid "Read more"
 msgstr "Les mer"
 
 #
-#: src/gui/gaudit-report.c:730
+#: src/gui/gaudit-report.c:782
 msgid "Read more: on the program's wiki, in your browser"
 msgstr "Les mer: på programmets wiki, i nettleseren"
 
-#: src/gui/gaudit-report.c:750
+#: src/gui/gaudit-report.c:802
 msgid ""
 "Nothing to list: nothing was found that the report would show. The note at "
 "the top says what the report is based on."
@@ -2108,8 +2108,12 @@ msgid "The program does not know how to install these on this system yet."
 msgstr "Programmet vet ikke ennå hvordan disse installeres på dette systemet."
 
 #: src/gui/gaudit-environ-page.c:90
-msgid "Loads these libraries into every program started with it, before the program's own libraries."
-msgstr "Laster inn disse bibliotekene i hvert program som startes med den, før programmets egne bibliotek."
+msgid ""
+"Loads these libraries into every program started with it, before the "
+"program's own libraries."
+msgstr ""
+"Laster inn disse bibliotekene i hvert program som startes med den, før "
+"programmets egne bibliotek."
 
 #: src/gui/gaudit-environ-page.c:93
 msgid ""
@@ -2935,12 +2939,12 @@ msgstr "ClamAV fant en skadelig fil på %s"
 
 #: src/disks/main.c:705
 #, c-format
-msgid "%s in %s · Nothing more is done with the disk."
-msgstr "%s i %s · Ingenting mer gjøres med disken."
+msgid "%s in %s. Nothing more is done with the disk."
+msgstr "%s i %s. Ingenting mer gjøres med disken."
 
 #: src/disks/main.c:710
-msgid "Found before this scan resumed · Nothing more is done with the disk."
-msgstr "Funnet før skanningen fortsatte · Ingenting mer gjøres med disken."
+msgid "Found before this scan resumed. Nothing more is done with the disk."
+msgstr "Funnet før skanningen fortsatte. Ingenting mer gjøres med disken."
 
 #: src/disks/main.c:713
 #, c-format

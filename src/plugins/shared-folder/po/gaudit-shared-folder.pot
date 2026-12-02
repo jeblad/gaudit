@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -748,10 +748,6 @@ msgstr ""
 msgid "from any port, not only an administrator's"
 msgstr ""
 
-#: src/plugins/shared-folder/rules/report.scm:311
-msgid "{a} · {b}"
-msgstr ""
-
 #: src/plugins/shared-folder/rules/report.scm:316
 msgid "To every computer that can reach it"
 msgstr ""
@@ -919,35 +915,35 @@ msgid "Looks like a secret"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:420
-msgid "GNOME Sharing shares it on the local network"
+msgid "shared on the local network by GNOME Sharing"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:421
-msgid "Media Sharing (Rygel) shares it on the local network"
+msgid "shared on the local network by Media Sharing (Rygel)"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:422
-msgid "MiniDLNA shares it on the local network"
+msgid "shared on the local network by MiniDLNA"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:423
-msgid "The NFS server shares it on the network"
+msgid "shared on the network by the NFS server"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:424
-msgid "rsync's server shares it on the network"
+msgid "shared on the network by rsync's server"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:425
-msgid "Netatalk shares it on the network"
+msgid "shared on the network by Netatalk"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:426
-msgid "Apache serves it to the network"
+msgid "served to the network by Apache"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:427
-msgid "A web server you started serves it to the local network"
+msgid "served to the local network by a web server you started"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:428
@@ -955,7 +951,7 @@ msgid "shared on the local network from the file manager (Samba)"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:429
-msgid "Samba shares it on the local network"
+msgid "shared on the local network by Samba"
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:434

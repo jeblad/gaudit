@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -206,16 +206,8 @@ msgid ""
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:93
-msgid "Running now"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:93
-#: src/plugins/file-sharing/rules/report.scm:170
+#: src/plugins/file-sharing/rules/report.scm:164
 msgid "running now"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:96
-msgid "Starts at login"
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:96
@@ -223,203 +215,162 @@ msgid "starts at login"
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:99
-msgid "Installed, not running"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:99
 msgid "installed, not running"
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:102
-msgid "Its web page has the default password, which everyone can look up"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:103
 msgid "its web page has the default password, which everyone can look up"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:105
-msgid "Anyone on the network can control it, without a password"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:106
+#: src/plugins/file-sharing/rules/report.scm:104
 msgid "anyone on the network can control it, without a password"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:108
-msgid "Can be controlled from the network, with a password sent unencrypted"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:109
+#: src/plugins/file-sharing/rules/report.scm:106
 msgid "can be controlled from the network, with a password sent unencrypted"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:112
-msgid ""
-"Opens its port in the router by itself, so it can be reached from the "
-"internet"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:113
+#: src/plugins/file-sharing/rules/report.scm:109
 msgid ""
 "opens its port in the router by itself, so it can be reached from the "
 "internet"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:116
-msgid "Shares what it has downloaded, from {folder}, while it seeds"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:117
+#: src/plugins/file-sharing/rules/report.scm:112
 msgid "shares what it has downloaded, from {folder}, while it seeds"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:120
-msgid "Its settings could not be read"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:120
+#: src/plugins/file-sharing/rules/report.scm:115
 msgid "its settings could not be read"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:122
-msgid "Its settings are not read"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:122
+#: src/plugins/file-sharing/rules/report.scm:117
 msgid "its settings are not read"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:128
-#: src/plugins/file-sharing/rules/report.scm:132
-#: src/plugins/file-sharing/rules/report.scm:166
-#: src/plugins/file-sharing/rules/report.scm:170
-msgid "{a} · {b}"
-msgstr ""
-
-#: src/plugins/file-sharing/rules/report.scm:146
+#: src/plugins/file-sharing/rules/report.scm:140
 msgid "{client} can be controlled by others"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:153
+#: src/plugins/file-sharing/rules/report.scm:147
 msgid "Shared by {client} with everyone on its network"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:159
-#: src/plugins/file-sharing/rules/report.scm:160
-#: src/plugins/file-sharing/rules/report.scm:161
+#: src/plugins/file-sharing/rules/report.scm:153
+#: src/plugins/file-sharing/rules/report.scm:154
+#: src/plugins/file-sharing/rules/report.scm:155
 msgid "Sends a file once, with a code you pass on"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:162
+#: src/plugins/file-sharing/rules/report.scm:156
 msgid "Shares over Tor while you share, then stops"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:163
+#: src/plugins/file-sharing/rules/report.scm:157
 msgid "Sends files on the local network while it runs"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:166
+#: src/plugins/file-sharing/rules/report.scm:160
 msgid "starts at login, so it listens all the time"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:177
+#: src/plugins/file-sharing/rules/report.scm:171
 msgid ""
 "A system service, started with the computer, makes something here reachable "
 "from the internet"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:178
+#: src/plugins/file-sharing/rules/report.scm:172
 msgid ""
 "Running now, it makes something on this computer reachable from the internet"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:184
+#: src/plugins/file-sharing/rules/report.scm:178
 msgid "Looks like a secret, in what {client} shares"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:187
+#: src/plugins/file-sharing/rules/report.scm:181
 msgid "{n} secret lies in what is shared"
 msgid_plural "{n} secrets lie in what is shared"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/file-sharing/rules/report.scm:203
+#: src/plugins/file-sharing/rules/report.scm:197
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/file-sharing/rules/report.scm:205
+#: src/plugins/file-sharing/rules/report.scm:199
 msgid "No file sharing programs found"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:206
-#: src/plugins/file-sharing/rules/report.scm:213
+#: src/plugins/file-sharing/rules/report.scm:200
+#: src/plugins/file-sharing/rules/report.scm:207
 msgid "No file sharing program can be controlled by others"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:207
+#: src/plugins/file-sharing/rules/report.scm:201
 msgid ""
 "Programs that share files straight with others on the internet for as long "
 "as they run, and what makes something on this computer reachable from there."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:209
+#: src/plugins/file-sharing/rules/report.scm:203
 msgid ""
 "The program looks for programs it knows, where they keep their settings. One "
 "it does not know, or one set up in an unusual way, is not found."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:211
+#: src/plugins/file-sharing/rules/report.scm:205
 msgid "Programs That Share"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:212
+#: src/plugins/file-sharing/rules/report.scm:206
 msgid ""
 "They share with strangers on the internet for as long as they run, and many "
 "start at login."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:217
+#: src/plugins/file-sharing/rules/report.scm:211
 msgid "Folders Chosen to Share"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:218
+#: src/plugins/file-sharing/rules/report.scm:212
 msgid ""
 "Everyone on the program's network can browse these folders and fetch what is "
 "in them."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:222
+#: src/plugins/file-sharing/rules/report.scm:216
 msgid "Secrets in What Is Shared"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:223
+#: src/plugins/file-sharing/rules/report.scm:217
 msgid ""
 "Files that look like keys or stored logins, in a folder a program shares."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:227
+#: src/plugins/file-sharing/rules/report.scm:221
 msgid "Tunnels"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:228
+#: src/plugins/file-sharing/rules/report.scm:222
 msgid ""
 "A tunnel makes a service on this computer reachable from the internet, past "
 "the router and its firewall."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:232
+#: src/plugins/file-sharing/rules/report.scm:226
 msgid "For Single Transfers"
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:233
+#: src/plugins/file-sharing/rules/report.scm:227
 msgid ""
 "Tools that send a file now and then. Once a transfer is done, they share "
 "nothing, unless they keep running."
 msgstr ""
 
-#: src/plugins/file-sharing/rules/report.scm:234
+#: src/plugins/file-sharing/rules/report.scm:228
 msgid "Once a transfer is done, they share nothing"
 msgstr ""

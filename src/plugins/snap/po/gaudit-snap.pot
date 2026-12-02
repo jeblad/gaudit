@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -286,7 +286,7 @@ msgid ""
 "uses it."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:307
+#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:299
 msgid "Left Behind"
 msgstr ""
 
@@ -301,7 +301,7 @@ msgstr ""
 msgid "snapd refuses to remove what something still needs."
 msgstr ""
 
-#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:250
+#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:242
 msgid "Software needed to check snaps is missing"
 msgstr ""
 
@@ -358,250 +358,202 @@ msgid "Updated automatically by snapd, last {when}"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:149
-msgid "Has no sandbox (classic)"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:149
 msgid "has no sandbox (classic)"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:151
-msgid "Its sandbox only logs (developer mode)"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:152
 msgid "its sandbox only logs (developer mode)"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:155
-msgid "May leave its sandbox: {ifaces}"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:156
+#: src/plugins/snap/rules/report.scm:154
 msgid "may leave its sandbox: {ifaces}"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:159
-msgid "Wide access: {ifaces}"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:160
+#: src/plugins/snap/rules/report.scm:157
 msgid "wide access: {ifaces}"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:163
-msgid "Connected by hand: {ifaces}"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:164
+#: src/plugins/snap/rules/report.scm:160
 msgid "connected by hand: {ifaces}"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:167
-msgid "Installed from a file: never updated, not signed by the store"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:168
+#: src/plugins/snap/rules/report.scm:163
 msgid "installed from a file: never updated, not signed by the store"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:171
-msgid "Held from updates indefinitely"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:171
+#: src/plugins/snap/rules/report.scm:166
 msgid "held from updates indefinitely"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:173
-msgid "Held from updates for now"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:173
+#: src/plugins/snap/rules/report.scm:168
 msgid "held from updates for now"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:176
-msgid "An update waits until it is closed"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:176
+#: src/plugins/snap/rules/report.scm:171
 msgid "an update waits until it is closed"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:179
-msgid "Its publisher is not verified by the store"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:180
+#: src/plugins/snap/rules/report.scm:174
 msgid "its publisher is not verified by the store"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:182
-msgid "Not known whether the store has verified its publisher"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:183
+#: src/plugins/snap/rules/report.scm:176
 msgid "not known whether the store has verified its publisher"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:189 src/plugins/snap/rules/report.scm:194
-msgid "{a} · {b}"
-msgstr ""
-
-#: src/plugins/snap/rules/report.scm:192
+#: src/plugins/snap/rules/report.scm:184
 msgid "Stays within its sandbox"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:211
+#: src/plugins/snap/rules/report.scm:203
 msgid "A base no installed snap uses"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:212
+#: src/plugins/snap/rules/report.scm:204
 msgid "Shared content no installed snap uses"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:229
+#: src/plugins/snap/rules/report.scm:221
 msgid "Snap is not installed"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:230
+#: src/plugins/snap/rules/report.scm:222
 msgid "There are no snaps on this computer."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:236 src/plugins/snap/rules/report.scm:246
+#: src/plugins/snap/rules/report.scm:228 src/plugins/snap/rules/report.scm:238
 msgid "snapd does not answer"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:237
+#: src/plugins/snap/rules/report.scm:229
 msgid "The snaps could not be checked"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:240
+#: src/plugins/snap/rules/report.scm:232
 msgid "snapd, which runs and updates the snaps, does not answer."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:242
+#: src/plugins/snap/rules/report.scm:234
 msgid "A library the program reads snapd with, json-glib, is not installed."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:243
+#: src/plugins/snap/rules/report.scm:235
 msgid "Nothing is known about the snaps."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:245 src/plugins/snap/rules/report.scm:283
+#: src/plugins/snap/rules/report.scm:237 src/plugins/snap/rules/report.scm:275
 msgid "Kept Up to Date"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:245 src/plugins/snap/rules/report.scm:283
+#: src/plugins/snap/rules/report.scm:237 src/plugins/snap/rules/report.scm:275
 msgid "Whether snapd refreshes the snaps by itself."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:247
+#: src/plugins/snap/rules/report.scm:239
 msgid "Nothing keeps the snaps up to date while it does not run"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:249
+#: src/plugins/snap/rules/report.scm:241
 msgid "Checking Snap"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:249
+#: src/plugins/snap/rules/report.scm:241
 msgid "What the program needs to look at the snaps."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:251
+#: src/plugins/snap/rules/report.scm:243
 msgid "json-glib, the library the program reads snapd with"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:277
+#: src/plugins/snap/rules/report.scm:269
 msgid "{n} snap needs attention"
 msgid_plural "{n} snaps need attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/snap/rules/report.scm:279
+#: src/plugins/snap/rules/report.scm:271
 msgid "The snaps are not kept up to date"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:280
+#: src/plugins/snap/rules/report.scm:272
 msgid "No snap reaches far beyond its sandbox"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:281
+#: src/plugins/snap/rules/report.scm:273
 msgid ""
 "What each installed snap may reach, from the interfaces snapd has connected. "
 "It says nothing about how well a snap is made."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:287
+#: src/plugins/snap/rules/report.scm:279
 msgid "Snaps"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:287
+#: src/plugins/snap/rules/report.scm:279
 msgid "Each snap, and what it may reach beyond its sandbox."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:288
+#: src/plugins/snap/rules/report.scm:280
 msgid "No snaps with programs are installed"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:288
+#: src/plugins/snap/rules/report.scm:280
 msgid "Only the system's own, if anything"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:290
+#: src/plugins/snap/rules/report.scm:282
 msgid "Snaps That May Leave the Sandbox"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:291
+#: src/plugins/snap/rules/report.scm:283
 msgid ""
 "No sandbox, developer mode, or an interface out of it: such a snap can do "
 "much of what you can."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:293
+#: src/plugins/snap/rules/report.scm:285
 msgid "Snaps Without Updates"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:294
+#: src/plugins/snap/rules/report.scm:286
 msgid "Installed from a file, so never refreshed, or held from updates."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:296
+#: src/plugins/snap/rules/report.scm:288
 msgid "Snaps With Wide Access"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:297
+#: src/plugins/snap/rules/report.scm:289
 msgid ""
 "Interfaces that reach your files, keys, camera, microphone or the network's "
 "settings. A warning when the store has not verified who publishes the snap."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:299
+#: src/plugins/snap/rules/report.scm:291
 msgid "Snaps Within Their Sandbox"
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:300
+#: src/plugins/snap/rules/report.scm:292
 msgid "Snaps that reach nothing far beyond their sandbox."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:302
+#: src/plugins/snap/rules/report.scm:294
 msgid "{n} snap stays within its sandbox"
 msgid_plural "{n} snaps stay within their sandbox"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/snap/rules/report.scm:308
+#: src/plugins/snap/rules/report.scm:300
 msgid ""
 "Not snaps you use, but parts that came along when a snap was installed, and "
 "that no installed snap needs now."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:312
+#: src/plugins/snap/rules/report.scm:304
 msgid "There were more than can be listed; the first are shown."
 msgstr ""
 
-#: src/plugins/snap/rules/report.scm:314
+#: src/plugins/snap/rules/report.scm:306
 msgid ""
 "What a snap may reach is what snapd has connected for it. Whether it uses "
 "that is not seen from here."

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:40+0100\n"
+"POT-Creation-Date: 2026-12-02 04:01+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -71,8 +71,12 @@ msgstr[0] "Flyttet %u ting til ~/%s."
 msgstr[1] "Flyttet %u ting til ~/%s."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:222
-msgid "Something changed after the check, so it stopped. What was moved is in the folder in use; open this page again to see what is left."
-msgstr "Noe endret seg etter sjekken, så den stoppet. Det som ble flyttet, ligger i mappa som er i bruk; åpne denne siden igjen for å se hva som er igjen."
+msgid ""
+"Something changed after the check, so it stopped. What was moved is in the "
+"folder in use; open this page again to see what is left."
+msgstr ""
+"Noe endret seg etter sjekken, så den stoppet. Det som ble flyttet, ligger i "
+"mappa som er i bruk; åpne denne siden igjen for å se hva som er igjen."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:242
 msgid ""
@@ -199,8 +203,14 @@ msgid "%s is shared so that others can change and delete its files."
 msgstr "%s er delt slik at andre kan endre og slette filene i den."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:365
-msgid "It was shared from the file manager. In Files, open the folder's Local Network Share from its menu, and clear Guest access or Allow others to create and delete files, whichever you did not mean."
-msgstr "Den ble delt fra filbehandleren. Åpne mappens «Lokal nettverksdeling» fra menyen i Filer, og ta bort haken ved «Gjestetilgang» eller «La andre opprette og slette filer», den du ikke mente."
+msgid ""
+"It was shared from the file manager. In Files, open the folder's Local "
+"Network Share from its menu, and clear Guest access or Allow others to "
+"create and delete files, whichever you did not mean."
+msgstr ""
+"Den ble delt fra filbehandleren. Åpne mappens «Lokal nettverksdeling» fra "
+"menyen i Filer, og ta bort haken ved «Gjestetilgang» eller «La andre "
+"opprette og slette filer», den du ikke mente."
 
 #. Translators: %s is the share's name, e.g. "media".
 #: src/plugins/shared-folder/gaudit-shared-folder.c:369
@@ -357,8 +367,16 @@ msgstr ""
 "annet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:456
-msgid "The NFS server shares the folders in /etc/exports with the computers named there. Without Kerberos it takes each computer's own word for who a user is, so any allowed computer can read your files as you, and change them where writing is allowed."
-msgstr "NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er, så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre dem der den får skrive."
+msgid ""
+"The NFS server shares the folders in /etc/exports with the computers named "
+"there. Without Kerberos it takes each computer's own word for who a user is, "
+"so any allowed computer can read your files as you, and change them where "
+"writing is allowed."
+msgstr ""
+"NFS-tjeneren deler mappene i /etc/exports med datamaskinene som er nevnt "
+"der. Uten Kerberos tar den hver datamaskins eget ord for hvem en bruker er, "
+"så enhver datamaskin som slippes inn, kan lese filene dine som deg, og endre "
+"dem der den får skrive."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:460
 msgid ""
@@ -755,8 +773,12 @@ msgid "Whether it shares, and with a password, is not known"
 msgstr "Om den deler, og med passord, er ikke kjent"
 
 #: src/plugins/shared-folder/rules/report.scm:230
-msgid "Settings has not switched it on for any network, but another program can start it; locking it until you need it is recommended"
-msgstr "Innstillinger har ikke slått den på for noe nett, men et annet program kan starte den; det anbefales å låse den til du trenger den"
+msgid ""
+"Settings has not switched it on for any network, but another program can "
+"start it; locking it until you need it is recommended"
+msgstr ""
+"Innstillinger har ikke slått den på for noe nett, men et annet program kan "
+"starte den; det anbefales å låse den til du trenger den"
 
 #: src/plugins/shared-folder/rules/report.scm:232
 #: src/plugins/shared-folder/rules/report.scm:235
@@ -851,10 +873,6 @@ msgstr "root på en slik datamaskin er root på filene i den"
 #: src/plugins/shared-folder/rules/report.scm:305
 msgid "from any port, not only an administrator's"
 msgstr "fra hvilken som helst port, ikke bare en administrators"
-
-#: src/plugins/shared-folder/rules/report.scm:311
-msgid "{a} · {b}"
-msgstr "{a} · {b}"
 
 #: src/plugins/shared-folder/rules/report.scm:316
 msgid "To every computer that can reach it"
@@ -1030,44 +1048,44 @@ msgid "Looks like a secret"
 msgstr "Ser ut som en hemmelighet"
 
 #: src/plugins/shared-folder/rules/report.scm:420
-msgid "GNOME Sharing shares it on the local network"
-msgstr "GNOME Deling deler den på lokalnettet"
+msgid "shared on the local network by GNOME Sharing"
+msgstr "delt på lokalnettet av GNOME Deling"
 
 #: src/plugins/shared-folder/rules/report.scm:421
-msgid "Media Sharing (Rygel) shares it on the local network"
-msgstr "Mediedeling (Rygel) deler den på lokalnettet"
+msgid "shared on the local network by Media Sharing (Rygel)"
+msgstr "delt på lokalnettet av Mediedeling (Rygel)"
 
 #: src/plugins/shared-folder/rules/report.scm:422
-msgid "MiniDLNA shares it on the local network"
-msgstr "MiniDLNA deler den på lokalnettet"
+msgid "shared on the local network by MiniDLNA"
+msgstr "delt på lokalnettet av MiniDLNA"
 
 #: src/plugins/shared-folder/rules/report.scm:423
-msgid "The NFS server shares it on the network"
-msgstr "NFS-tjeneren deler den på nettet"
+msgid "shared on the network by the NFS server"
+msgstr "delt på nettet av NFS-tjeneren"
 
 #: src/plugins/shared-folder/rules/report.scm:424
-msgid "rsync's server shares it on the network"
-msgstr "rsync-tjeneren deler den på nettet"
+msgid "shared on the network by rsync's server"
+msgstr "delt på nettet av rsync-tjeneren"
 
 #: src/plugins/shared-folder/rules/report.scm:425
-msgid "Netatalk shares it on the network"
-msgstr "Netatalk deler den på nettet"
+msgid "shared on the network by Netatalk"
+msgstr "delt på nettet av Netatalk"
 
 #: src/plugins/shared-folder/rules/report.scm:426
-msgid "Apache serves it to the network"
-msgstr "Apache deler den med nettet"
+msgid "served to the network by Apache"
+msgstr "levert til nettet av Apache"
 
 #: src/plugins/shared-folder/rules/report.scm:427
-msgid "A web server you started serves it to the local network"
-msgstr "En webtjener du har startet, viser den for lokalnettet"
+msgid "served to the local network by a web server you started"
+msgstr "levert til lokalnettet av en webtjener du har startet"
 
 #: src/plugins/shared-folder/rules/report.scm:428
 msgid "shared on the local network from the file manager (Samba)"
 msgstr "delt på lokalnettet fra filbehandleren (Samba)"
 
 #: src/plugins/shared-folder/rules/report.scm:429
-msgid "Samba shares it on the local network"
-msgstr "Samba deler den på lokalnettet"
+msgid "shared on the local network by Samba"
+msgstr "delt på lokalnettet av Samba"
 
 #: src/plugins/shared-folder/rules/report.scm:434
 msgid "{kind} · {why}"
@@ -1356,8 +1374,12 @@ msgstr[1] ""
 "nettverksmapper eller lenker, og å se i dem kan hente dem over nettet."
 
 #: src/plugins/shared-folder/rules/report.scm:629
-msgid "Other folders a service shares are searched for secrets from the Thorough level."
-msgstr "Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter fra nivået Grundig."
+msgid ""
+"Other folders a service shares are searched for secrets from the Thorough "
+"level."
+msgstr ""
+"Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter fra nivået "
+"Grundig."
 
 #: src/plugins/shared-folder/rules/report.scm:632
 msgid ""
@@ -1384,6 +1406,33 @@ msgstr ""
 #: src/plugins/shared-folder/rules/report.scm:641
 msgid "There were more than could be listed."
 msgstr "Det var flere enn det var plass til å vise."
+
+#~ msgid "{a} · {b}"
+#~ msgstr "{a} · {b}"
+
+#~ msgid "GNOME Sharing shares it on the local network"
+#~ msgstr "GNOME Deling deler den på lokalnettet"
+
+#~ msgid "Media Sharing (Rygel) shares it on the local network"
+#~ msgstr "Mediedeling (Rygel) deler den på lokalnettet"
+
+#~ msgid "MiniDLNA shares it on the local network"
+#~ msgstr "MiniDLNA deler den på lokalnettet"
+
+#~ msgid "The NFS server shares it on the network"
+#~ msgstr "NFS-tjeneren deler den på nettet"
+
+#~ msgid "rsync's server shares it on the network"
+#~ msgstr "rsync-tjeneren deler den på nettet"
+
+#~ msgid "Netatalk shares it on the network"
+#~ msgstr "Netatalk deler den på nettet"
+
+#~ msgid "A web server you started serves it to the local network"
+#~ msgstr "En webtjener du har startet, viser den for lokalnettet"
+
+#~ msgid "Samba shares it on the local network"
+#~ msgstr "Samba deler den på lokalnettet"
 
 #~ msgid "Undone. The report is made again from a new look at the computer."
 #~ msgstr "Angret. Rapporten lages på nytt etter en ny titt på datamaskinen."

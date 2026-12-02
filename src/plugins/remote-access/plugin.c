@@ -33,7 +33,7 @@ const GauditTaskInfo gaudit_plugin_remote_access = {
                        "started, or is locked. One switched on is a warning; one that can be "
                        "started but is not locked, a recommendation to lock it until you need it. "
                        "Each leads to a page that locks or unlocks it."),
-    .icon = "gaudit-remote-access-symbolic",
+    .icon = "gaudit-shared-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

@@ -99,7 +99,7 @@
     <file preprocess="xml-stripblanks" alias="gaudit-packages-symbolic.svg">icons/scalable/actions/gaudit-packages-symbolic.svg</file>
     <!-- The Remote Access plugin's sidebar icon: adwaita-icon-theme's
          screen-shared-symbolic (LGPL-3.0, as above), renamed. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-remote-access-symbolic.svg">icons/scalable/actions/gaudit-remote-access-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-shared-symbolic.svg">icons/scalable/actions/gaudit-shared-symbolic.svg</file>
     <!-- A plugin's reports in its sidebar folder: the Yaru icon theme's
          emblem-documents-symbolic, (c) 2018 Sam Hewitt, CC-BY-SA-4.0
          (https://github.com/ubuntu/yaru), renamed so no theme can change it. -->

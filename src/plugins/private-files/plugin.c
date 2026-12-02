@@ -13,16 +13,15 @@ const GauditTaskInfo gaudit_plugin_private_files = {
     .title = N_("Private Files"),
     .summary = N_("Searches your whole home folder for keys, passwords and other secrets that "
                   "others could read."),
-    .details = N_("Private Files looks for secrets in your home folder, and in other folders you "
-                  "add: private keys, password databases and stored logins, wherever they are, "
-                  "for example a key copied to the desktop. For each one it looks at who besides "
+    .details = N_("Private Files looks for secrets in your home folder and in other folders you "
+                  "add: private keys, password databases and stored logins, wherever they are. An "
+                  "example is a key copied to the desktop. For each one it looks at who besides "
                   "you can read it, taking every folder on the way into account. A secret only "
                   "you can read is normal, such as your SSH keys; one others can read is a "
-                  "warning.\n\n"
-                  "It reads only the start of small files to recognise them, never shows their "
-                  "content, and keeps nothing: the list lives on screen only. It needs no "
-                  "password. It changes nothing unless you ask it to fix a file, and then only "
-                  "takes others' access away."),
+                  "warning.\n\nIt reads only the start of small files to recognise them, never "
+                  "shows their content, and keeps nothing: the list lives on screen only. It "
+                  "needs no password. It changes nothing unless you ask it to fix a file, and "
+                  "then only takes others' access away."),
     .why = N_("A key or password file others can read can be copied without you noticing, and "
               "gives access to what it protects: servers you log in to, your accounts, your "
               "passwords. Old copies count too: a key from a machine you no longer use may still "

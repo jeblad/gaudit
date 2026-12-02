@@ -23,15 +23,15 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
               "passwords included. One that may leave its sandbox can do anything you can. "
               "Knowing which apps have that is the first step to deciding whether they should."),
     .about_parameters = NULL,
-    .about_report = N_("The report lists every installed app with what it may reach. A way out of "
-                       "the sandbox, the whole session or system bus, or an app that no longer "
-                       "gets updates is a warning. Wide access (the whole home folder or the "
-                       "computer, to read or change, X11 without Wayland, every device) is a "
-                       "warning when Flathub has not verified who publishes the app, since someone "
-                       "other than the developer is then one more who can change what runs, and a "
-                       "recommendation when it has. A program "
-                       "downloaded from its vendor, and whether Flathub has verified who publishes "
-                       "it, are said as facts. Each problem leads to what can be done."),
+    .about_report = N_("The report lists every installed app with what it may reach. These are "
+                       "warnings: a way out of the sandbox, the whole session or system bus, and "
+                       "an app that no longer gets updates. Wide access (the whole home folder or "
+                       "the computer, to read or change, X11 without Wayland, every device) is a "
+                       "warning when Flathub has not verified who publishes the app, and a "
+                       "recommendation when it has. Without verification, someone other than the "
+                       "developer is one more who can change what runs. A program downloaded from "
+                       "its vendor, and whether Flathub has verified who publishes it, are said "
+                       "as facts. Each problem leads to what can be done."),
     .icon = "gaudit-flatpak-symbolic",
     .capabilities = NULL,
     .params = NULL,

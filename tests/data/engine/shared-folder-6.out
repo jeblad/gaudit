@@ -5,4 +5,4 @@
 (row (verdict warning) (title (text "/home/u/Public")) (subtitle (msg "{how} · {access}" (how (msg "Shared by GNOME Sharing, which is running")) (access (msg "anyone on the local network can open it without a password, and change and delete its files")))))
 (section (title (msg "GNOME Sharing")) (description (msg "Shares the folder for sharing with others on the local network, on the networks it is switched on for, in Settings under Sharing.")))
 (row (verdict warning) (title (msgn "Switched on for {n} network" "Switched on for {n} networks" 2 (n 2))) (subtitle (msg "No password: anyone there can open it, and change and delete its files")) (fix lock (item 3)))
-(note (msg "GNOME Sharing sends files, and the password when one is set, unencrypted over the network, so others on it can see what is sent."))
+(note (msg "GNOME Sharing sends files unencrypted over the network, and the password too when one is set, so others on it can see what is sent."))

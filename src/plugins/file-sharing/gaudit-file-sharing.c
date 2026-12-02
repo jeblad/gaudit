@@ -84,9 +84,10 @@ static AdwNavigationPage *forward_page(const gaudit_fs_client_line *c)
         client_name(c->id));
     return gaudit_fix_page_new(
         P_("A Port Opened in the Router"), problem,
-        P_("That is how such programs find each other, and it is common. Switching it off in the program's "
-           "network settings (Use UPnP / NAT-PMP port forwarding) keeps the router closed: downloads still "
-           "work, often more slowly, and a port you open in the router yourself is a choice you make there."),
+        P_("That is how such programs find each other, and it is common. Switching it off in the "
+           "program's network settings (Use UPnP / NAT-PMP port forwarding) keeps the router "
+           "closed. Downloads still work, often more slowly. A port you open in the router "
+           "yourself is a choice you make there."),
         NULL, P_("The router decides whether it lets a program open ports; many do by default."),
         NULL, NULL, NULL, NULL);
 }
@@ -132,8 +133,9 @@ static AdwNavigationPage *secret_page(const gaudit_fs_secret_line *s)
         client_name(s->client));
     return gaudit_fix_page_new(
         P_("A Secret in What Is Shared"), problem,
-        P_("Move it to a folder of your own, in the file manager. Whether someone fetched it cannot be seen "
-           "from here, so replacing it, a new key or a changed password, is the way to be sure."),
+        P_("Move it to a folder of your own, in the file manager. Whether someone fetched it "
+           "cannot be seen from here, so the way to be sure is to replace it with a new key or a "
+           "changed password."),
         NULL, NULL, NULL, NULL, NULL, NULL);
 }
 

@@ -683,9 +683,10 @@ static void on_set_up(GtkButton *b, Setup *s)
 static void one_disk_note(Setup *s)
 {
     if (s->cfg.n_disks == 1)
-        say(s, P_("One disk works, with two things to know: it needs room for two copies, since the old one is "
-                  "removed only once the new one is written; and while a copy is written, the only one stands by "
-                  "the computer. A second disk that takes turns keeps one away at all times."));
+        say(s, P_("One disk works, but there are two things to know. It needs room for two "
+                  "copies, since the old one is removed only once the new one is written. And "
+                  "while a copy is written, the only one stands by the computer. A second disk "
+                  "that takes turns keeps one away at all times."));
 }
 
 static void ask_period(Setup *s)

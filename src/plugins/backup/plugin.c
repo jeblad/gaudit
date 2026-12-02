@@ -20,10 +20,12 @@ const GauditTaskInfo gaudit_plugin_backup = {
     .why = N_("A disk that fails, a file deleted by mistake or a program that encrypts your files for ransom: "
               "without a recent copy elsewhere, what is lost stays lost."),
     .about_parameters = NULL,
-    .about_report = N_("The report lists each backup set up now, where it goes and when it was last made, then the "
-                       "programs for backups. No backup, none up to date, a backup on the same disk as your files, "
-                       "and a scheduled one that failed or is overdue are warnings; a backup run by hand is a fact "
-                       "while another is up to date; no program for backups is a recommendation."),
+    .about_report = N_("The report lists each backup set up now, where it goes and when it was "
+                       "last made, then the programs for backups. These are warnings: no backup, "
+                       "no backup that is up to date, a backup on the same disk as your files, "
+                       "and a scheduled backup that failed or is overdue. A backup run by hand is "
+                       "a fact while another is up to date. No program for backups is a "
+                       "recommendation."),
     .icon = "gaudit-backup-symbolic",
     .capabilities = NULL,
     .params = NULL,

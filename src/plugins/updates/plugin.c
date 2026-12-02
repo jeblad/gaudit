@@ -27,14 +27,14 @@ const GauditTaskInfo gaudit_plugin_updates = {
                   "the computer is proven clean: the checksums are not signed once installed.\n\n"
                   "Updates changes nothing."),
     .why = N_("Most attacks use problems that already have a fix. A computer that does not "
-              "install its updates keeps those problems open, often for weeks, and security "
-              "updates matter most."),
+              "install its updates keeps those problems open, often for weeks. Security updates "
+              "matter most."),
     .about_parameters = NULL,
     .about_report = N_("The report is grouped by what can go wrong: looking for updates, "
                        "installing them, where security updates come from, software no source "
-                       "keeps up to date, package systems that are not checked, and, at the "
-                       "Thorough level, package files that were changed. Each problem is marked "
-                       "with a warning and leads on to what to do about it."),
+                       "keeps up to date, and package systems that are not checked. At the "
+                       "Thorough level it also looks at package files that were changed. Each "
+                       "problem is marked with a warning and leads on to what to do about it."),
     .icon = "gaudit-packages-symbolic",
     .capabilities = NULL,
     .params = NULL,

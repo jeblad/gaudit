@@ -392,7 +392,7 @@
          (if (or (pair? stale) (> eol-unused 0) (> eol-pinned 0))
              (append
               (list (section (G_ "Runtimes Without Updates")
-                             (G_ "Runtimes and their extensions, what apps run on, that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
+                             (G_ "Runtimes and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
               (map stale-row stale)
               (if (> eol-unused 0)
                   (list (row 'warning (msgn (N_ "{n} unused outdated runtime can be removed"

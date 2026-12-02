@@ -615,7 +615,7 @@
                   (G_ "Every installed package should come from a software source, so it gets updates.")
                   sourceless)
          (section (G_ "Programs You Update Yourself")
-                  (G_ "Their makers offer them only as a download, or as a copy of a software source that never changes, so the system never updates them: new versions come from the maker.")
+                  (G_ "Their makers offer them only as a download or as a copy of a software source that never changes. The system therefore never updates them: new versions come from the maker.")
                   vendors)
          (section (G_ "Package Files")
                   (G_ "Every file a package installed, compared with the checksum it came with. Your own settings in /etc are not counted.")

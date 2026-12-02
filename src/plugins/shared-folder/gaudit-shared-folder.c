@@ -328,8 +328,8 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
                          "the file manager. The program moves nothing itself.");
     const char *note =
         shared ? P_("Whether someone has fetched it already cannot be seen from here. Where the "
-                    "file holds a key or a password, replacing it, with a new key or a changed "
-                    "password, is the way to be sure.")
+                    "file holds a key or a password, the way to be sure is to replace it with a "
+                    "new key or a changed password.")
                : NULL;
     return gaudit_fix_page_new(P_("A Secret in a Folder for Sharing"), what, how, NULL, note,
                                NULL, NULL, NULL, NULL);
@@ -391,7 +391,7 @@ static AdwNavigationPage *samba_smb1_page(GPtrArray *lines, guint item)
            "protocol to SMB2_02, or take the line away, since that is Samba's own default. Then "
            "have Samba read its settings again with this command."),
         "sudo smbcontrol smbd reload-config",
-        P_("Something very old, such as a printer that scans to a folder, may only speak SMB1; it "
+        P_("Something very old may only speak SMB1, such as a printer that scans to a folder. It "
            "then stops working, and the choice is yours."),
         NULL, NULL, NULL, NULL);
 }

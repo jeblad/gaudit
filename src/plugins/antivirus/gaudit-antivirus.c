@@ -148,9 +148,10 @@ static AdwNavigationPage *daemon_page(const gaudit_av_clamav *c)
     const char *problem = c->daemon == 0 ? P_("ClamAV's service is not installed, so nothing of ClamAV runs all the time.")
                                          : P_("ClamAV's service is installed, but does not start with the computer.");
     const char *how =
-        P_("ClamAV's service keeps the virus signatures in memory, so a scan does not have to load them first, and "
-           "programs can ask it to scan: the program's own scan with ClamAV's service, and scanning files as they "
-           "are opened. It holds about 1 GB of memory all the time. Afterwards, the program looks again.");
+        P_("ClamAV's service keeps the virus signatures in memory, so a scan does not have to "
+           "load them first. Programs can ask it to scan: the program's own scan with ClamAV's "
+           "service, and scanning files as they are opened. It holds about 1 GB of memory all the "
+           "time. Afterwards, the program looks again.");
     const char *note = P_("This is a recommendation: on a computer with little memory, scans with clamscan on a "
                           "schedule are a choice too.");
     if (av_step(&st, op))
@@ -1441,8 +1442,9 @@ GtkWidget *gaudit_antivirus_setup(GPtrArray *lines)
     }
     a->fronts[nf++] = (GauditSetupOption){
         .title = "ClamUI",
-        .about = P_("Scans files and folders, and sets up scheduled scans, as a Flatpak from Flathub, which "
-                    "keeps it up to date. It is being written anew, and is developed actively."),
+        .about = P_("Scans files and folders and sets up scheduled scans. It is a Flatpak from "
+                    "Flathub, which keeps it up to date. It is being rewritten and is under "
+                    "active development."),
         .steps = clamui, .step_titles = clamui != NULL ? a->titles[clamui - a->fix] : NULL,
         .n_steps = clamui != NULL ? 1 : 0,
         .then = scheduled ? NULL : P_("Set up a scheduled scan in ClamUI") };
@@ -1460,8 +1462,9 @@ GtkWidget *gaudit_antivirus_setup(GPtrArray *lines)
             pick = nf;
         a->fronts[nf++] = (GauditSetupOption){
             .title = "ClamTk",
-            .about = P_("Scans files and folders, and sets up a scan at a time each day, from the software "
-                        "sources, so the system keeps it up to date. It has not been maintained for years."),
+            .about = P_("Scans files and folders and sets up a scan at a time each day. It comes "
+                        "from the software sources, so the system keeps it up to date. It has not "
+                        "been maintained for years."),
             .steps = clamtk, .step_titles = clamtk != NULL ? a->titles[clamtk - a->fix] : NULL,
             .n_steps = clamtk != NULL ? 1 : 0,
             .then = scheduled ? NULL : P_("Set up a scheduled scan in ClamTk's Scheduler") };

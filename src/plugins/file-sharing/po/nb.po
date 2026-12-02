@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-file-sharing\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:01+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -122,34 +122,26 @@ msgid "A Port Opened in the Router"
 msgstr "En port åpnet i ruteren"
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:87
-msgid ""
-"That is how such programs find each other, and it is common. Switching it "
-"off in the program's network settings (Use UPnP / NAT-PMP port forwarding) "
-"keeps the router closed: downloads still work, often more slowly, and a port "
-"you open in the router yourself is a choice you make there."
-msgstr ""
-"Slik finner slike programmer hverandre, og det er vanlig. Slår du det av i "
-"programmets nettverksinnstillinger (UPnP / NAT-PMP-portvideresending), "
-"holdes ruteren lukket: nedlastinger virker fortsatt, ofte saktere, og en "
-"port du åpner i ruteren selv, er et valg du tar der."
+msgid "That is how such programs find each other, and it is common. Switching it off in the program's network settings (Use UPnP / NAT-PMP port forwarding) keeps the router closed. Downloads still work, often more slowly. A port you open in the router yourself is a choice you make there."
+msgstr "Slik finner slike programmer hverandre, og det er vanlig. Slår du det av i programmets nettverksinnstillinger (UPnP / NAT-PMP-portvideresending), holdes ruteren lukket. Nedlastinger virker fortsatt, ofte saktere. En port du åpner i ruteren selv, er et valg du tar der."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:90
+#: src/plugins/file-sharing/gaudit-file-sharing.c:91
 msgid ""
 "The router decides whether it lets a program open ports; many do by default."
 msgstr ""
 "Ruteren avgjør om den lar et program åpne porter; mange gjør det som "
 "standard."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:98
+#: src/plugins/file-sharing/gaudit-file-sharing.c:99
 #, c-format
 msgid "%s is shared by %s with everyone on its network."
 msgstr "%s deles av %s med alle på nettverket dens."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:100
+#: src/plugins/file-sharing/gaudit-file-sharing.c:101
 msgid "A Folder Chosen to Share"
 msgstr "En mappe valgt for deling"
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:101
+#: src/plugins/file-sharing/gaudit-file-sharing.c:102
 msgid ""
 "Everyone there can browse it and fetch what is in it, also what is put there "
 "later. Check that it holds only what you mean to share; in Nicotine+, "
@@ -162,7 +154,7 @@ msgstr ""
 "kan se det."
 
 #. Translators: %s is a program, e.g. "cloudflared".
-#: src/plugins/file-sharing/gaudit-file-sharing.c:111
+#: src/plugins/file-sharing/gaudit-file-sharing.c:112
 #, c-format
 msgid ""
 "%s is a system service, started with the computer, that makes a service here "
@@ -171,7 +163,7 @@ msgstr ""
 "%s er en tjeneste i systemet, startet med datamaskinen, som gjør en tjeneste "
 "her nåbar fra internett."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:113
+#: src/plugins/file-sharing/gaudit-file-sharing.c:114
 #, c-format
 msgid ""
 "%s runs now, and makes a service on this computer reachable from the "
@@ -179,16 +171,16 @@ msgid ""
 msgstr ""
 "%s kjører nå, og gjør en tjeneste på denne datamaskinen nåbar fra internett."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:118
+#: src/plugins/file-sharing/gaudit-file-sharing.c:119
 msgid "A Tunnel to the Internet"
 msgstr "En tunnel til internett"
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:119
+#: src/plugins/file-sharing/gaudit-file-sharing.c:120
 msgid "If it is not meant, this stops it and keeps it from starting again."
 msgstr ""
 "Er det ikke meningen, stopper dette den og hindrer at den starter igjen."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:120
+#: src/plugins/file-sharing/gaudit-file-sharing.c:121
 msgid ""
 "If it is not meant, stop it where it was started (Ctrl-C), or end the "
 "program. A tunnel goes past the router and its firewall, so what it reaches "
@@ -198,7 +190,7 @@ msgstr ""
 "avslutt programmet. En tunnel går forbi ruteren og brannmuren dens, så det "
 "den når, kan nås av alle som kjenner adressen."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:123
+#: src/plugins/file-sharing/gaudit-file-sharing.c:124
 msgid ""
 "A tunnel is often set up on purpose, to show something to someone; then stop "
 "it when you are done."
@@ -206,7 +198,7 @@ msgstr ""
 "En tunnel settes ofte opp med vilje, for å vise noe til noen; stopp den da "
 "når du er ferdig."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:131
+#: src/plugins/file-sharing/gaudit-file-sharing.c:132
 #, c-format
 msgid ""
 "%s looks like a secret, and lies in what %s shares with strangers on the "
@@ -215,21 +207,15 @@ msgstr ""
 "%s ser ut som en hemmelighet, og ligger i det %s deler med fremmede på "
 "internett."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:134
+#: src/plugins/file-sharing/gaudit-file-sharing.c:135
 msgid "A Secret in What Is Shared"
 msgstr "En hemmelighet i det som deles"
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:135
-msgid ""
-"Move it to a folder of your own, in the file manager. Whether someone "
-"fetched it cannot be seen from here, so replacing it, a new key or a changed "
-"password, is the way to be sure."
-msgstr ""
-"Flytt den til en mappe av dine egne, i filbehandleren. Om noen har hentet "
-"den, kan ikke ses herfra, så å erstatte den, en ny nøkkel eller et endret "
-"passord, er måten å være sikker på."
+#: src/plugins/file-sharing/gaudit-file-sharing.c:136
+msgid "Move it to a folder of your own, in the file manager. Whether someone fetched it cannot be seen from here, so the way to be sure is to replace it with a new key or a changed password."
+msgstr "Flytt den til en mappe av dine egne, i filbehandleren. Det kan ikke ses herfra om noen har hentet den, så den sikre måten er å bytte den ut med en ny nøkkel eller et endret passord."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:145
+#: src/plugins/file-sharing/gaudit-file-sharing.c:147
 #, c-format
 msgid ""
 "%s starts at login, so it listens on the local network all the time, not "
@@ -238,11 +224,11 @@ msgstr ""
 "%s starter ved innlogging, så den lytter på lokalnettet hele tiden, ikke "
 "bare når du sender."
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:147
+#: src/plugins/file-sharing/gaudit-file-sharing.c:149
 msgid "Always Listening"
 msgstr "Lytter hele tiden"
 
-#: src/plugins/file-sharing/gaudit-file-sharing.c:148
+#: src/plugins/file-sharing/gaudit-file-sharing.c:150
 msgid ""
 "Started when you want to send or receive, it listens only then. Switch off "
 "starting at login in its own settings, or in Startup Applications, and check "

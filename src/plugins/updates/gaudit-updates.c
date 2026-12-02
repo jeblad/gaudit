@@ -193,11 +193,11 @@ static gboolean apt_step(AptStep *a, const char *op, const char *const *packages
     if (strcmp(op, "add-ppa") == 0)
         /* The PPA is then set up, but has nothing for this release: every
          * look for updates gives the same error until it is off again. */
-        a->step.failed = P_("The PPA was set up, but could not be read for this release, so it "
-                            "most likely has no packages for it yet. It now gives the same error "
-                            "every time updates are looked for, so switch it off again: in "
-                            "Software & Updates, under Other Software, take the tick off its "
-                            "line for this release.");
+        a->step.failed = P_("The PPA was set up, but could not be read for this release. It most "
+                            "likely has no packages for it yet. It now gives the same error every "
+                            "time updates are looked for, so switch it off again: in Software & "
+                            "Updates, under Other Software, take the tick off its line for this "
+                            "release.");
     return TRUE;
 }
 
@@ -714,7 +714,7 @@ static AdwNavigationPage *vendor_page(const char *line, GPtrArray *lines)
         : g_strdup_printf(
             /* Translators: %s is who makes the program. */
             P_("On its page on Flathub, the mark “Verified” (a blue badge) means it is published "
-               "by %s, or by an authorized party; where the page says “Unverified”, or has no "
+               "by %s, or by an authorized party. Where the page says “Unverified” or has no "
                "mark, someone else publishes it."), p->vendor);
     g_autofree char *flatpak = p->flatpak == NULL ? g_strdup("")
                                                   : g_strjoin(" ", flatpak_lead, flatpak_mark, NULL);
@@ -1126,8 +1126,9 @@ AdwNavigationPage *gaudit_updates_fix_page(const char *fix_id, GPtrArray *lines,
             P_("The software source %s is set up, but its lists of packages have never been "
                "fetched, so nothing from it gets updates."), f.text[0] != '\0' ? f.text : "?");
         const char *how = P_("Look for updates: that fetches the lists from every source. If it "
-                             "still cannot be read, the command shows why, often a signing key "
-                             "that is missing or has expired, or a source that no longer exists.");
+                             "still cannot be read, the command shows why. Often it is a signing "
+                             "key that is missing or has expired, or a source that no longer "
+                             "exists.");
         const char *note = P_("It often happens after an upgrade of the release, or when a source "
                               "is added and updates have not been looked for since.");
         if (debian && apt_step(&steps[0], "apt-update", NULL, 0))

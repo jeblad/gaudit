@@ -23,11 +23,12 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
               "program that never scans finds nothing. A green result means no signs were found, not "
               "that the computer is clean."),
     .about_parameters = NULL,
-    .about_report = N_("The report says whether ClamAV is installed, how old its signatures are, what keeps "
-                       "them up to date, which scans are set up, and whether a program to scan with is "
-                       "there. No antivirus program, no signatures, signatures older than a week, or nothing "
-                       "to keep them up to date are warnings, and so are files found in the last scan the "
-                       "program set up; no scheduled scan and no program to scan with are recommendations."),
+    .about_report = N_("The report says whether ClamAV is installed, how old its signatures are, "
+                       "what keeps them up to date, which scans are set up, and whether a program "
+                       "to scan with is there. These are warnings: no antivirus program, no "
+                       "signatures, signatures older than a week, nothing to keep them up to "
+                       "date, and files found in the last scan the program set up. These are "
+                       "recommendations: no scheduled scan and no program to scan with."),
     .icon = "gaudit-bug-symbolic",
     .capabilities = NULL,
     .params = NULL,

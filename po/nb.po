@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:00+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "General"
 msgstr "Generelt"
 
-#: src/gui/gaudit-app.c:404 src/plugins/cloud/plugin.c:37
+#: src/gui/gaudit-app.c:404 src/plugins/cloud/plugin.c:34
 msgid "There is nothing to set yet."
 msgstr "Det er ingenting å stille inn ennå."
 
@@ -97,7 +97,7 @@ msgid "Flatpak"
 msgstr "Flatpak"
 
 #: src/gui/gaudit-window.c:33 src/plugins/snap/plugin.c:13
-#: src/plugins/snap/plugin.c:44
+#: src/plugins/snap/plugin.c:43
 msgid "Snap"
 msgstr "Snap"
 
@@ -107,12 +107,12 @@ msgid "Firewall"
 msgstr "Brannmur"
 
 #: src/gui/gaudit-window.c:35 src/plugins/antivirus/plugin.c:13
-#: src/plugins/antivirus/plugin.c:39
+#: src/plugins/antivirus/plugin.c:40
 msgid "Antivirus"
 msgstr "Antivirus"
 
 #: src/gui/gaudit-window.c:36 src/plugins/backup/plugin.c:13
-#: src/plugins/backup/plugin.c:35
+#: src/plugins/backup/plugin.c:37
 msgid "Backup"
 msgstr "Sikkerhetskopi"
 
@@ -299,8 +299,14 @@ msgid "The program runs in a remote session"
 msgstr "Programmet kjører i en fjernøkt"
 
 #: src/gui/gaudit-window.c:729
-msgid "It checks the computer it runs on, from that computer's own desktop. Here it cannot get administrator rights, so checks and changes that need the password are not run."
-msgstr "Det sjekker datamaskinen det kjører på, fra den datamaskinens eget skrivebord. Her får det ikke administratorrettigheter, så sjekker og endringer som trenger passordet, kjøres ikke."
+msgid ""
+"It checks the computer it runs on, from that computer's own desktop. Here it "
+"cannot get administrator rights, so checks and changes that need the "
+"password are not run."
+msgstr ""
+"Det sjekker datamaskinen det kjører på, fra den datamaskinens eget "
+"skrivebord. Her får det ikke administratorrettigheter, så sjekker og "
+"endringer som trenger passordet, kjøres ikke."
 
 #: src/gui/gaudit-window.c:774 src/gui/gaudit-window.c:847
 #: src/gui/gaudit-window.c:1725 src/gui/gaudit-task-page.c:1356
@@ -552,8 +558,12 @@ msgstr "Programmet hadde ingen innstilling der å fjerne."
 
 #
 #: src/gui/gaudit-task-page.c:652
-msgid "A file with that name already exists, and the program did not write it, so nothing was changed."
-msgstr "Det finnes allerede en fil med det navnet, og programmet har ikke skrevet den, så ingenting ble endret."
+msgid ""
+"A file with that name already exists, and the program did not write it, so "
+"nothing was changed."
+msgstr ""
+"Det finnes allerede en fil med det navnet, og programmet har ikke skrevet "
+"den, så ingenting ble endret."
 
 #
 #: src/gui/gaudit-task-page.c:654
@@ -673,8 +683,12 @@ msgid "Search Caches Too"
 msgstr "Søk også i hurtiglagre"
 
 #: src/gui/gaudit-task-page.c:1073
-msgid "Caches are rebuilt by programs and seldom hold secrets, but searching them takes long on large disks."
-msgstr "Hurtiglagre bygges opp på nytt av programmene og har sjelden hemmeligheter, men det tar lang tid å søke i dem på store disker."
+msgid ""
+"Caches are rebuilt by programs and seldom hold secrets, but searching them "
+"takes long on large disks."
+msgstr ""
+"Hurtiglagre bygges opp på nytt av programmene og har sjelden hemmeligheter, "
+"men det tar lang tid å søke i dem på store disker."
 
 #: src/gui/gaudit-task-page.c:1201
 msgid "_Undo"
@@ -711,12 +725,24 @@ msgid "How: This Report"
 msgstr "Hvordan: denne rapporten"
 
 #: src/gui/gaudit-task-page.c:1276
-msgid "This is the report at the level chosen in the header bar, the same as Home shows."
-msgstr "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem viser."
+msgid ""
+"This is the report at the level chosen in the header bar, the same as Home "
+"shows."
+msgstr ""
+"Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem "
+"viser."
 
 #: src/gui/gaudit-task-page.c:1278
-msgid "This is the report at the level chosen in the header bar, the same as Home shows, made with the parameters above it. Each change to them is kept at once. Update makes the report again with them, and Undo restores what it was made with."
-msgstr "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem viser, laget med parametrene over den. Hver endring av dem lagres med én gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter det den ble laget med."
+msgid ""
+"This is the report at the level chosen in the header bar, the same as Home "
+"shows, made with the parameters above it. Each change to them is kept at "
+"once. Update makes the report again with them, and Undo restores what it was "
+"made with."
+msgstr ""
+"Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem "
+"viser, laget med parametrene over den. Hver endring av dem lagres med én "
+"gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter "
+"det den ble laget med."
 
 #: src/gui/gaudit-task-page.c:1329
 msgid "What It Does"
@@ -728,8 +754,18 @@ msgstr "Hvorfor det betyr noe"
 
 #
 #: src/gui/gaudit-task-page.c:1359
-msgid "Home shows the state of this computer at a glance. At the top, which computer this is and how the program checks it. Below, one group for each check, with a short summary of what it found: a check mark when all is well, a warning where something needs your attention. The shield at the top sums them all up."
-msgstr "Hjem viser tilstanden til denne datamaskinen med ett blikk. Øverst står hvilken datamaskin dette er, og hvordan programmet sjekker den. Under kommer én gruppe for hver sjekk, med et kort sammendrag av det den fant: en hake når alt er i orden, en advarsel der noe trenger oppmerksomheten din. Skjoldet øverst samler alt."
+msgid ""
+"Home shows the state of this computer at a glance. At the top, which "
+"computer this is and how the program checks it. Below, one group for each "
+"check, with a short summary of what it found: a check mark when all is well, "
+"a warning where something needs your attention. The shield at the top sums "
+"them all up."
+msgstr ""
+"Hjem viser tilstanden til denne datamaskinen med ett blikk. Øverst står "
+"hvilken datamaskin dette er, og hvordan programmet sjekker den. Under kommer "
+"én gruppe for hver sjekk, med et kort sammendrag av det den fant: en hake "
+"når alt er i orden, en advarsel der noe trenger oppmerksomheten din. "
+"Skjoldet øverst samler alt."
 
 #: src/gui/gaudit-task-page.c:1364
 msgid ""
@@ -747,8 +783,25 @@ msgstr ""
 
 #
 #: src/gui/gaudit-task-page.c:1369
-msgid "Report Level, in the header bar, decides how thorough the reports are, here and on each check's own page: Quick is fast and runs every time the program opens; higher levels look further and take longer. Picking a level again shows what was found at it before, until Reload checks again.\n\nThe arrow in a group's title leads to that check's report. Checks that need administrator rights wait until you switch to administrator with the switch in the header bar; Home never asks for the password when it opens."
-msgstr "Rapportnivå, i tittellinjen, bestemmer hvor grundige rapportene er, her og på hver sjekks egen side: Rask går fort og kjører hver gang programmet åpnes; høyere nivåer ser lenger og tar lengre tid. Velger du et nivå på nytt, vises det som ble funnet på det nivået sist, til Last inn på nytt sjekker igjen.\n\nPilen i tittelen til en gruppe fører til rapporten for den sjekken. Sjekker som trenger administratorrettigheter, venter til du bytter til administrator med bryteren i tittellinjen; Hjem ber aldri om passord når den åpnes."
+msgid ""
+"Report Level, in the header bar, decides how thorough the reports are, here "
+"and on each check's own page: Quick is fast and runs every time the program "
+"opens; higher levels look further and take longer. Picking a level again "
+"shows what was found at it before, until Reload checks again.\n"
+"\n"
+"The arrow in a group's title leads to that check's report. Checks that need "
+"administrator rights wait until you switch to administrator with the switch "
+"in the header bar; Home never asks for the password when it opens."
+msgstr ""
+"Rapportnivå, i tittellinjen, bestemmer hvor grundige rapportene er, her og "
+"på hver sjekks egen side: Rask går fort og kjører hver gang programmet "
+"åpnes; høyere nivåer ser lenger og tar lengre tid. Velger du et nivå på "
+"nytt, vises det som ble funnet på det nivået sist, til Last inn på nytt "
+"sjekker igjen.\n"
+"\n"
+"Pilen i tittelen til en gruppe fører til rapporten for den sjekken. Sjekker "
+"som trenger administratorrettigheter, venter til du bytter til administrator "
+"med bryteren i tittellinjen; Hjem ber aldri om passord når den åpnes."
 
 #: src/gui/gaudit-task-page.c:1411
 msgid "What to check"
@@ -1184,26 +1237,8 @@ msgstr ""
 "det."
 
 #: src/plugins/flatpak/plugin.c:26
-msgid ""
-"The report lists every installed app with what it may reach. A way out of "
-"the sandbox, the whole session or system bus, or an app that no longer gets "
-"updates is a warning. Wide access (the whole home folder or the computer, to "
-"read or change, X11 without Wayland, every device) is a warning when Flathub "
-"has not verified who publishes the app, since someone other than the "
-"developer is then one more who can change what runs, and a recommendation "
-"when it has. A program downloaded from its vendor, and whether Flathub has "
-"verified who publishes it, are said as facts. Each problem leads to what can "
-"be done."
-msgstr ""
-"Rapporten viser hver installert app med det den kan nå. En vei ut av "
-"sandkassen, hele sesjons- eller systembussen, eller en app som ikke lenger "
-"får oppdateringer, er en advarsel. Bred tilgang (hele hjemmemappen eller "
-"hele datamaskinen, for å lese eller endre, X11 uten Wayland, alle enheter) "
-"er en advarsel når Flathub ikke har verifisert hvem som gir ut appen, siden "
-"noen andre enn utvikleren da er én til som kan endre det som kjører, og en "
-"anbefaling når den har det. Et program lastet ned fra leverandøren, og om "
-"Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem "
-"leder til hva som kan gjøres."
+msgid "The report lists every installed app with what it may reach. These are warnings: a way out of the sandbox, the whole session or system bus, and an app that no longer gets updates. Wide access (the whole home folder or the computer, to read or change, X11 without Wayland, every device) is a warning when Flathub has not verified who publishes the app, and a recommendation when it has. Without verification, someone other than the developer is one more who can change what runs. A program downloaded from its vendor, and whether Flathub has verified who publishes it, are said as facts. Each problem leads to what can be done."
+msgstr "Rapporten viser hver installert app med det den kan nå. Dette er advarsler: en vei ut av sandkassen, hele sesjons- eller systembussen, og en app som ikke lenger får oppdateringer. Bred tilgang (hele hjemmemappen eller hele datamaskinen, for å lese eller endre, X11 uten Wayland, alle enheter) er en advarsel når Flathub ikke har verifisert hvem som gir ut appen, og en anbefaling når den har det. Uten verifisering er noen andre enn utvikleren én til som kan endre det som kjører. Et program lastet ned fra leverandøren, og om Flathub har verifisert hvem som gir det ut, sies som fakta. Hvert problem leder til hva som kan gjøres."
 
 #: src/plugins/flatpak/plugin.c:41
 msgid "See what each Flatpak app may reach"
@@ -1218,30 +1253,10 @@ msgid "Shows what each snap may reach beyond its sandbox."
 msgstr "Viser hva hver snap kan nå utenfor sandkassen sin."
 
 #: src/plugins/snap/plugin.c:15
-msgid ""
-"A snap runs in a sandbox, a fence that keeps it from the rest of the "
-"computer, and reaches more only through interfaces that are connected: your "
-"files, your keys, the camera, the way out of the sandbox altogether. Some "
-"snaps have no sandbox at all. This plugin reads which interfaces every "
-"installed snap has connected, whether the store has verified who publishes "
-"it, and whether it is kept up to date.\n"
-"\n"
-"It reads only what is on this computer, from snapd, and says who can reach "
-"what. It does not judge how well a snap is made. It changes nothing unless "
-"you ask it to."
-msgstr ""
-"En snap kjører i en sandkasse, et gjerde som holder den unna resten av "
-"datamaskinen, og når mer bare gjennom interfaces som er koblet til: filene "
-"dine, nøklene dine, kameraet, veien helt ut av sandkassen. Noen snaps har "
-"ingen sandkasse i det hele tatt. Denne pluginen leser hvilke interfaces hver "
-"installert snap har koblet til, om butikken har verifisert hvem som gir den "
-"ut, og om den holdes oppdatert.\n"
-"\n"
-"Den leser bare det som ligger på datamaskinen, fra snapd, og sier hvem som "
-"kan nå hva. Den vurderer ikke hvor godt en snap er laget. Den endrer "
-"ingenting med mindre du ber om det."
+msgid "A snap runs in a sandbox: a fence that keeps it apart from the rest of the computer. It reaches more only through interfaces that are connected: your files, your keys, the camera, the way out of the sandbox altogether. Some snaps have no sandbox at all. This plugin reads which interfaces every installed snap has connected, whether the store has verified who publishes it, and whether it is kept up to date.\n\nIt reads only what is on this computer, from snapd, and says who can reach what. It does not judge how well a snap is made. It changes nothing unless you ask it to."
+msgstr "En snap kjører i en sandkasse: et gjerde som holder den unna resten av datamaskinen. Den når mer bare gjennom interfaces som er koblet til: filene dine, nøklene dine, kameraet, veien helt ut av sandkassen. Noen snaps har ingen sandkasse i det hele tatt. Denne pluginen leser hvilke interfaces hver installert snap har koblet til, om butikken har verifisert hvem som gir den ut, og om den holdes oppdatert.\n\nDen leser bare det som ligger på datamaskinen, fra snapd, og sier hvem som kan nå hva. Den vurderer ikke hvor godt en snap er laget. Den endrer ingenting med mindre du ber om det."
 
-#: src/plugins/snap/plugin.c:24
+#: src/plugins/snap/plugin.c:23
 msgid ""
 "A snap that may read your SSH keys, or leave its sandbox, can do so as you "
 "if it is taken over. Knowing which snaps have that is the first step to "
@@ -1251,35 +1266,19 @@ msgstr ""
 "det som deg hvis den blir tatt over. Å vite hvilke snaps som har det, er "
 "første steg mot å avgjøre om de skal ha det."
 
-#: src/plugins/snap/plugin.c:28
-msgid ""
-"The report lists every installed snap with what it may reach. No sandbox, "
-"developer mode, an interface out of the sandbox, a snap installed from a "
-"file or held from updates indefinitely is a warning. Wide access (your "
-"files, keys, X11, cameras and microphones, the network's or the firewall's "
-"settings) is a warning when the store has not verified who publishes the "
-"snap, since someone other than the developer is then one more who can change "
-"what runs, and a recommendation when it has. Each problem leads to what can "
-"be done."
-msgstr ""
-"Rapporten viser hver installert snap med det den kan nå. Ingen sandkasse, "
-"utviklermodus, et interface ut av sandkassen, en snap installert fra en fil "
-"eller holdt igjen fra oppdateringer på ubestemt tid, er en advarsel. Bred "
-"tilgang (filene dine, nøkler, X11, kameraer og mikrofoner, nettverkets eller "
-"brannmurens innstillinger) er en advarsel når butikken ikke har verifisert "
-"hvem som gir ut snapen, siden noen andre enn utvikleren da er én til som kan "
-"endre det som kjører, og en anbefaling når den har det. Hvert problem leder "
-"til hva som kan gjøres."
+#: src/plugins/snap/plugin.c:27
+msgid "The report lists every installed snap with what it may reach. These are warnings: no sandbox, developer mode, an interface out of the sandbox, a snap installed from a file, and a snap held from updates indefinitely. Wide access (your files, keys, X11, cameras and microphones, the network's or the firewall's settings) is a warning when the store has not verified who publishes the snap, and a recommendation when it has. Without verification, someone other than the developer is one more who can change what runs. Each problem leads to what can be done."
+msgstr "Rapporten viser hver installert snap med det den kan nå. Dette er advarsler: ingen sandkasse, utviklermodus, et interface ut av sandkassen, en snap installert fra en fil og en snap som holdes igjen fra oppdateringer på ubestemt tid. Bred tilgang (filene dine, nøkler, X11, kameraer og mikrofoner, nettverkets eller brannmurens innstillinger) er en advarsel når butikken ikke har verifisert hvem som gir ut snapen, og en anbefaling når den har det. Uten verifisering er noen andre enn utvikleren én til som kan endre det som kjører. Hvert problem leder til hva som kan gjøres."
 
-#: src/plugins/snap/plugin.c:42
+#: src/plugins/snap/plugin.c:41
 msgid "See what each snap may reach"
 msgstr "Se hva hver snap kan nå"
 
-#: src/plugins/snap/plugin.c:48 src/plugins/snap/plugin.c:49
+#: src/plugins/snap/plugin.c:47 src/plugins/snap/plugin.c:48
 msgid "Checking the snaps…"
 msgstr "Sjekker snapene …"
 
-#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:43
+#: src/plugins/file-sharing/plugin.c:13 src/plugins/file-sharing/plugin.c:44
 msgid "File Sharing"
 msgstr "Fildeling"
 
@@ -1292,32 +1291,8 @@ msgstr ""
 "styre dem."
 
 #: src/plugins/file-sharing/plugin.c:15
-msgid ""
-"File Sharing is about standing sharing straight with others on the internet, "
-"peer to peer, with no service in between: programs such as qBittorrent, "
-"Transmission, Deluge and Nicotine+, which share for as long as they run, and "
-"often start at login. Tools for a single transfer, such as Warp or "
-"LocalSend, are listed apart: they share nothing once the transfer is done.\n"
-"\n"
-"For each program it says whether it runs and starts at login, whether it "
-"opens a port in the router by itself, who can control it from the network, "
-"and what it shares. It also finds tunnels that make something on this "
-"computer reachable from the internet. It reads their settings and what runs, "
-"and changes nothing. It never looks at what is downloaded or shared, only "
-"where."
-msgstr ""
-"Fildeling handler om deling som står på hele tiden, direkte med andre på "
-"internett, fra maskin til maskin, uten en tjeneste imellom: programmer som "
-"qBittorrent, Transmission, Deluge og Nicotine+, som deler så lenge de "
-"kjører, og ofte starter ved innlogging. Verktøy for én overføring, som Warp "
-"eller LocalSend, vises for seg: de deler ingenting når overføringen er "
-"ferdig.\n"
-"\n"
-"For hvert program sier den om det kjører og starter ved innlogging, om det "
-"åpner en port i ruteren selv, hvem som kan styre det fra nettet, og hva det "
-"deler. Den finner også tunneler som gjør noe på denne datamaskinen nåbart "
-"fra internett. Den leser innstillingene deres og hva som kjører, og endrer "
-"ingenting. Den ser aldri på hva som lastes ned eller deles, bare hvor."
+msgid "File Sharing is about standing sharing straight with others on the internet, peer to peer, with no service in between. It covers programs such as qBittorrent, Transmission, Deluge and Nicotine+, which share for as long as they run and often start at login. Tools for a single transfer, such as Warp or LocalSend, are listed apart: they share nothing once the transfer is done.\n\nFor each program it says whether it runs and starts at login, whether it opens a port in the router by itself, who can control it from the network, and what it shares. It also finds tunnels that make something on this computer reachable from the internet. It reads their settings and what runs, and changes nothing. It never looks at what is downloaded or shared, only where."
+msgstr "Fildeling handler om deling som står på hele tiden, direkte med andre på internett, fra maskin til maskin, uten en tjeneste imellom. Den omfatter programmer som qBittorrent, Transmission, Deluge og Nicotine+, som deler så lenge de kjører og ofte starter ved innlogging. Verktøy for én overføring, som Warp eller LocalSend, vises for seg: de deler ingenting når overføringen er ferdig.\n\nFor hvert program sier den om det kjører og starter ved innlogging, om det åpner en port i ruteren selv, hvem som kan styre det fra nettet, og hva det deler. Den finner også tunneler som gjør noe på denne datamaskinen nåbart fra internett. Den leser innstillingene deres og hva som kjører, og endrer ingenting. Den ser aldri på hva som lastes ned eller deles, bare hvor."
 
 #: src/plugins/file-sharing/plugin.c:25
 msgid ""
@@ -1332,28 +1307,16 @@ msgstr ""
 "det du vil."
 
 #: src/plugins/file-sharing/plugin.c:29
-msgid ""
-"The report lists the programs found and how each is set up. Control from the "
-"network without a password, or with one everyone can look up, a tunnel to "
-"the internet, and a secret in what is shared are warnings. Control with a "
-"password, a port opened in the router by the program, and folders chosen to "
-"share are recommendations. At the thorough level, what is shared is also "
-"searched for files that look like secrets."
-msgstr ""
-"Rapporten viser programmene som ble funnet, og hvordan hvert er satt opp. "
-"Styring fra nettet uten passord, eller med et som alle kan slå opp, en "
-"tunnel til internett og en hemmelighet i det som deles, er advarsler. "
-"Styring med passord, en port åpnet i ruteren av programmet og mapper valgt "
-"for deling er anbefalinger. På grundig nivå søkes det som deles også etter "
-"filer som ser ut som hemmeligheter."
+msgid "The report lists the programs found and how each is set up. These are warnings: control from the network without a password, or with one everyone can look up; a tunnel to the internet; and a secret in what is shared. These are recommendations: control with a password, a port opened in the router by the program, and folders chosen to share. At the Thorough level, what is shared is also searched for files that look like secrets."
+msgstr "Rapporten viser programmene som ble funnet, og hvordan hvert er satt opp. Dette er advarsler: styring fra nettet uten passord, eller med et som alle kan slå opp; en tunnel til internett; og en hemmelighet i det som deles. Dette er anbefalinger: styring med passord, en port åpnet i ruteren av programmet og mapper valgt for deling. På nivået Grundig søkes det som deles også etter filer som ser ut som hemmeligheter."
 
-#: src/plugins/file-sharing/plugin.c:41
+#: src/plugins/file-sharing/plugin.c:42
 msgid "See which programs share files, and how"
 msgstr "Se hvilke programmer som deler filer, og hvordan"
 
 #
 #
-#: src/plugins/file-sharing/plugin.c:47 src/plugins/file-sharing/plugin.c:48
+#: src/plugins/file-sharing/plugin.c:48 src/plugins/file-sharing/plugin.c:49
 msgid "Looking for file sharing programs…"
 msgstr "Ser etter fildelingsprogrammer …"
 
@@ -1394,14 +1357,14 @@ msgstr ""
 "betyr at ingen tegn ble funnet, ikke at datamaskinen er ren."
 
 #: src/plugins/antivirus/plugin.c:26
-msgid "The report says whether ClamAV is installed, how old its signatures are, what keeps them up to date, which scans are set up, and whether a program to scan with is there. No antivirus program, no signatures, signatures older than a week, or nothing to keep them up to date are warnings, and so are files found in the last scan the program set up; no scheduled scan and no program to scan with are recommendations."
-msgstr "Rapporten sier om ClamAV er installert, hvor gamle signaturene er, hva som holder dem oppdatert, hvilke skanninger som er satt opp, og om et program å skanne med er der. Ingen antivirusprogram, ingen signaturer, signaturer eldre enn en uke eller ingenting som holder dem oppdatert, er advarsler, og det er også filer funnet ved siste skanning programmet satte opp; ingen planlagt skanning og intet program å skanne med er anbefalinger."
+msgid "The report says whether ClamAV is installed, how old its signatures are, what keeps them up to date, which scans are set up, and whether a program to scan with is there. These are warnings: no antivirus program, no signatures, signatures older than a week, nothing to keep them up to date, and files found in the last scan the program set up. These are recommendations: no scheduled scan and no program to scan with."
+msgstr "Rapporten sier om ClamAV er installert, hvor gamle signaturene er, hva som holder dem oppdatert, hvilke skanninger som er satt opp, og om et program å skanne med er der. Dette er advarsler: intet antivirusprogram, ingen signaturer, signaturer eldre enn en uke, ingenting som holder dem oppdatert, og filer funnet ved siste skanning programmet satte opp. Dette er anbefalinger: ingen planlagt skanning og intet program å skanne med."
 
-#: src/plugins/antivirus/plugin.c:37
+#: src/plugins/antivirus/plugin.c:38
 msgid "See how the antivirus program is set up"
 msgstr "Se hvordan antivirusprogrammet er satt opp"
 
-#: src/plugins/antivirus/plugin.c:46 src/plugins/antivirus/plugin.c:47
+#: src/plugins/antivirus/plugin.c:47 src/plugins/antivirus/plugin.c:48
 msgid "Checking the antivirus…"
 msgstr "Sjekker antivirus …"
 
@@ -1440,14 +1403,14 @@ msgstr ""
 "det som går tapt, borte."
 
 #: src/plugins/backup/plugin.c:23
-msgid "The report lists each backup set up now, where it goes and when it was last made, then the programs for backups. No backup, none up to date, a backup on the same disk as your files, and a scheduled one that failed or is overdue are warnings; a backup run by hand is a fact while another is up to date; no program for backups is a recommendation."
-msgstr "Rapporten viser hver sikkerhetskopi som er satt opp nå, hvor den går og når den sist ble laget, og så programmene for sikkerhetskopier. Ingen sikkerhetskopi, ingen oppdatert, en sikkerhetskopi på samme disk som filene dine, og en planlagt som mislyktes eller er forsinket, er advarsler; en sikkerhetskopi som kjøres for hånd, er et faktum så lenge en annen er oppdatert; intet program for sikkerhetskopier er en anbefaling."
+msgid "The report lists each backup set up now, where it goes and when it was last made, then the programs for backups. These are warnings: no backup, no backup that is up to date, a backup on the same disk as your files, and a scheduled backup that failed or is overdue. A backup run by hand is a fact while another is up to date. No program for backups is a recommendation."
+msgstr "Rapporten viser hver sikkerhetskopi som er satt opp nå, hvor den går og når den sist ble laget, og så programmene for sikkerhetskopier. Dette er advarsler: ingen sikkerhetskopi, ingen oppdatert sikkerhetskopi, en sikkerhetskopi på samme disk som filene dine, og en planlagt sikkerhetskopi som mislyktes eller er forsinket. En sikkerhetskopi som kjøres for hånd, er et faktum så lenge en annen er oppdatert. At det ikke finnes noe program for sikkerhetskopier, er en anbefaling."
 
-#: src/plugins/backup/plugin.c:33
+#: src/plugins/backup/plugin.c:35
 msgid "See how your files are backed up"
 msgstr "Se hvordan filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/plugin.c:42 src/plugins/backup/plugin.c:43
+#: src/plugins/backup/plugin.c:44 src/plugins/backup/plugin.c:45
 msgid "Checking the backups…"
 msgstr "Sjekker sikkerhetskopiene …"
 
@@ -1501,28 +1464,12 @@ msgstr ""
 "Oppdateringer endrer ingenting."
 
 #: src/plugins/updates/plugin.c:29
-msgid ""
-"Most attacks use problems that already have a fix. A computer that does not "
-"install its updates keeps those problems open, often for weeks, and security "
-"updates matter most."
-msgstr ""
-"De fleste angrep utnytter problemer som allerede har en rettelse. En "
-"datamaskin som ikke installerer oppdateringene sine, holder disse problemene "
-"åpne, ofte i ukevis, og sikkerhetsoppdateringer betyr mest."
+msgid "Most attacks use problems that already have a fix. A computer that does not install its updates keeps those problems open, often for weeks. Security updates matter most."
+msgstr "De fleste angrep utnytter problemer som allerede har en rettelse. En datamaskin som ikke installerer oppdateringene sine, holder disse problemene åpne, ofte i ukevis. Sikkerhetsoppdateringer betyr mest."
 
 #: src/plugins/updates/plugin.c:33
-msgid ""
-"The report is grouped by what can go wrong: looking for updates, installing "
-"them, where security updates come from, software no source keeps up to date, "
-"package systems that are not checked, and, at the Thorough level, package "
-"files that were changed. Each problem is marked with a warning and leads on "
-"to what to do about it."
-msgstr ""
-"Rapporten er delt inn etter hva som kan gå galt: å se etter oppdateringer, å "
-"installere dem, hvor sikkerhetsoppdateringer kommer fra, programvare ingen "
-"kilde holder oppdatert, pakkesystemer som ikke sjekkes, og, på nivået "
-"Grundig, pakkefiler som er endret. Hvert problem er merket med en advarsel "
-"og fører videre til hva du kan gjøre med det."
+msgid "The report is grouped by what can go wrong: looking for updates, installing them, where security updates come from, software no source keeps up to date, and package systems that are not checked. At the Thorough level it also looks at package files that were changed. Each problem is marked with a warning and leads on to what to do about it."
+msgstr "Rapporten er delt inn etter hva som kan gå galt: å se etter oppdateringer, å installere dem, hvor sikkerhetsoppdateringer kommer fra, programvare ingen kilde holder oppdatert, og pakkesystemer som ikke sjekkes. På nivået Grundig ser den også på pakkefiler som er endret. Hvert problem er merket med en advarsel og fører videre til hva du kan gjøre med det."
 
 #: src/plugins/updates/plugin.c:46
 msgid "Check how updates reach this computer"
@@ -1549,32 +1496,10 @@ msgstr ""
 "hemmeligheter som andre kan lese."
 
 #: src/plugins/private-files/plugin.c:16
-msgid ""
-"Private Files looks for secrets in your home folder, and in other folders "
-"you add: private keys, password databases and stored logins, wherever they "
-"are, for example a key copied to the desktop. For each one it looks at who "
-"besides you can read it, taking every folder on the way into account. A "
-"secret only you can read is normal, such as your SSH keys; one others can "
-"read is a warning.\n"
-"\n"
-"It reads only the start of small files to recognise them, never shows their "
-"content, and keeps nothing: the list lives on screen only. It needs no "
-"password. It changes nothing unless you ask it to fix a file, and then only "
-"takes others' access away."
-msgstr ""
-"Private filer ser etter hemmeligheter i hjemmemappen din, og i andre mapper "
-"du legger til: private nøkler, passorddatabaser og lagrede innlogginger, "
-"uansett hvor de ligger, for eksempel en nøkkel som er kopiert til "
-"skrivebordet. For hver av dem ser den på hvem andre enn deg som kan lese "
-"den, med alle mappene på veien tatt med. En hemmelighet bare du kan lese, er "
-"normalt, som SSH-nøklene dine; en som andre kan lese, er en advarsel.\n"
-"\n"
-"Den leser bare starten av små filer for å kjenne dem igjen, viser aldri "
-"innholdet og tar ikke vare på noe: lista finnes bare på skjermen. Den "
-"trenger ikke passord. Den endrer ingenting med mindre du ber den rette en "
-"fil, og da tar den bare bort andres tilgang."
+msgid "Private Files looks for secrets in your home folder and in other folders you add: private keys, password databases and stored logins, wherever they are. An example is a key copied to the desktop. For each one it looks at who besides you can read it, taking every folder on the way into account. A secret only you can read is normal, such as your SSH keys; one others can read is a warning.\n\nIt reads only the start of small files to recognise them, never shows their content, and keeps nothing: the list lives on screen only. It needs no password. It changes nothing unless you ask it to fix a file, and then only takes others' access away."
+msgstr "Private filer ser etter hemmeligheter i hjemmemappen din og i andre mapper du legger til: private nøkler, passorddatabaser og lagrede innlogginger, uansett hvor de ligger. Et eksempel er en nøkkel som er kopiert til skrivebordet. For hver av dem ser den på hvem andre enn deg som kan lese den, med alle mappene på veien tatt med. En hemmelighet bare du kan lese, er normalt, som SSH-nøklene dine; en som andre kan lese, er en advarsel.\n\nDen leser bare starten av små filer for å kjenne dem igjen, viser aldri innholdet og tar ikke vare på noe: lista finnes bare på skjermen. Den trenger ikke passord. Den endrer ingenting med mindre du ber den rette en fil, og da tar den bare bort andres tilgang."
 
-#: src/plugins/private-files/plugin.c:26
+#: src/plugins/private-files/plugin.c:25
 msgid ""
 "A key or password file others can read can be copied without you noticing, "
 "and gives access to what it protects: servers you log in to, your accounts, "
@@ -1586,11 +1511,39 @@ msgstr ""
 "kontoene dine, passordene dine. Gamle kopier teller også: en nøkkel fra en "
 "maskin du ikke bruker lenger, kan fortsatt åpne en server i dag."
 
-#: src/plugins/private-files/plugin.c:30
-msgid "Folders to Search: your home folder is always searched. Add folders elsewhere on this computer or on a network, such as a disk with old backups; the file manager's places outside your home folder are listed too, and each can be removed from the list. Everything under each folder is searched, within its own disk.\n\nRead Files Up To: files up to this size have their start read, to recognise a key in a file of any name. Larger files are recognised by name only. A lower limit is faster on large disks; even the lowest covers every real key file.\n\nSearch Caches Too: caches are left out unless this is on. Programs rebuild them and they seldom hold secrets, but searching them can take long on large disks."
-msgstr "Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre steder på denne datamaskinen eller på et nettverk, for eksempel en disk med gamle sikkerhetskopier; stedene i filbehandleren utenfor hjemmemappen står også i lista, og hver av dem kan fjernes. Alt under hver mappe sjekkes, innenfor mappas egen disk.\n\nLes filer opp til: filer opp til denne størrelsen får starten lest, så en nøkkel kjennes igjen uansett hva fila heter. Større filer kjennes bare igjen på navnet. Mindre går raskere på store disker; selv det minste valget rommer alle ekte nøkkelfiler.\n\nSøk også i hurtiglagre: hurtiglagre utelates med mindre dette er slått på. Programmene bygger dem opp på nytt, og de har sjelden hemmeligheter, men de kan ta lang tid på store disker."
+#: src/plugins/private-files/plugin.c:29
+msgid ""
+"Folders to Search: your home folder is always searched. Add folders "
+"elsewhere on this computer or on a network, such as a disk with old backups; "
+"the file manager's places outside your home folder are listed too, and each "
+"can be removed from the list. Everything under each folder is searched, "
+"within its own disk.\n"
+"\n"
+"Read Files Up To: files up to this size have their start read, to recognise "
+"a key in a file of any name. Larger files are recognised by name only. A "
+"lower limit is faster on large disks; even the lowest covers every real key "
+"file.\n"
+"\n"
+"Search Caches Too: caches are left out unless this is on. Programs rebuild "
+"them and they seldom hold secrets, but searching them can take long on large "
+"disks."
+msgstr ""
+"Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre "
+"steder på denne datamaskinen eller på et nettverk, for eksempel en disk med "
+"gamle sikkerhetskopier; stedene i filbehandleren utenfor hjemmemappen står "
+"også i lista, og hver av dem kan fjernes. Alt under hver mappe sjekkes, "
+"innenfor mappas egen disk.\n"
+"\n"
+"Les filer opp til: filer opp til denne størrelsen får starten lest, så en "
+"nøkkel kjennes igjen uansett hva fila heter. Større filer kjennes bare igjen "
+"på navnet. Mindre går raskere på store disker; selv det minste valget rommer "
+"alle ekte nøkkelfiler.\n"
+"\n"
+"Søk også i hurtiglagre: hurtiglagre utelates med mindre dette er slått på. "
+"Programmene bygger dem opp på nytt, og de har sjelden hemmeligheter, men de "
+"kan ta lang tid på store disker."
 
-#: src/plugins/private-files/plugin.c:41
+#: src/plugins/private-files/plugin.c:40
 msgid ""
 "The report lists the secrets found: private keys, password databases and "
 "stored logins, grouped by who besides you can read them. Each one others can "
@@ -1609,19 +1562,19 @@ msgstr ""
 "Merknadene nederst sier hvilke mapper som ble sjekket, hvor søket stoppet "
 "før det var ferdig, og hva det utelot."
 
-#: src/plugins/private-files/plugin.c:54
+#: src/plugins/private-files/plugin.c:53
 msgid "Search your whole home folder"
 msgstr "Søk gjennom hele hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:59
+#: src/plugins/private-files/plugin.c:58
 msgid "Secrets in your home folder"
 msgstr "Hemmeligheter i hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:66
+#: src/plugins/private-files/plugin.c:65
 msgid "Searching your home folder…"
 msgstr "Søker gjennom hjemmemappen …"
 
-#: src/plugins/private-files/plugin.c:67
+#: src/plugins/private-files/plugin.c:66
 msgid "Searching… Large folders can take a long time."
 msgstr "Søker … Store mapper kan ta lang tid."
 
@@ -1776,16 +1729,8 @@ msgstr ""
 "og å låse opp starter ingenting av seg selv."
 
 #: src/plugins/remote-access/plugin.c:27
-msgid ""
-"Whoever is let in this way sees or does what you can, as you, with "
-"everything you are logged in to, or gets an account's desktop of their own. "
-"While someone is connected, this program cannot tell them from you. Such "
-"services are often switched on once, for a reason, and then forgotten."
-msgstr ""
-"Den som slippes inn på denne måten, ser eller gjør det du kan, som deg, med "
-"alt du er logget inn på, eller får et eget skrivebord for en konto. Mens "
-"noen er tilkoblet, kan ikke programmet skille dem fra deg. Slike tjenester "
-"blir ofte slått på én gang, av en grunn, og så glemt."
+msgid "Whoever is let in this way sees or does what you can: as you, with everything you are logged in to. Or they get an account's desktop of their own. While someone is connected, this program cannot tell them from you. Such services are often switched on once, for a reason, and then forgotten."
+msgstr "Den som slippes inn på denne måten, ser eller gjør det du kan: som deg, med alt du er logget inn på. Eller vedkommende får et eget skrivebord for en konto. Mens noen er tilkoblet, kan ikke programmet skille dem fra deg. Slike tjenester blir ofte slått på én gang, av en grunn, og så glemt."
 
 #: src/plugins/remote-access/plugin.c:31
 msgid "There is nothing to set."
@@ -1830,47 +1775,10 @@ msgstr ""
 "sier hvem som kan lese det som sendes dit."
 
 #: src/plugins/cloud/plugin.c:18
-msgid ""
-"Cloud Services is about files stored with a provider, on other people's "
-"computers, and kept in step with this one. Who can read them there depends "
-"on the service.\n"
-"\n"
-"Cloud Services looks for programs that synchronise a folder with a cloud "
-"service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
-"Jottacloud, and finds where their folders are. For each service it says what "
-"is known: whether files are encrypted before they leave the computer, so the "
-"provider cannot read them; which country's law the provider is under; "
-"whether the program's source code is open; and whether the system keeps it "
-"up to date.\n"
-"\n"
-"It also says where a program in between logs in to the service for you: if "
-"that login goes through the program maker's own web service, they can reach "
-"your files too.\n"
-"\n"
-"It only finds out. It never moves a cloud folder: that is done in each "
-"program's own settings, since moving it any other way can make the program "
-"think your files were deleted."
-msgstr ""
-"Skytjenester handler om filer som lagres hos en leverandør, på andres "
-"datamaskiner, og holdes i takt med denne. Hvem som kan lese dem der, "
-"avhenger av tjenesten.\n"
-"\n"
-"Skytjenester ser etter programmer som synkroniserer en mappe med en "
-"skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller "
-"Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den "
-"det som er kjent: om filene krypteres før de forlater datamaskinen, så "
-"leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om "
-"programmets kildekode er åpen; og om systemet holder det oppdatert.\n"
-"\n"
-"Den sier også hvor et program i mellom logger inn på tjenesten for deg: går "
-"påloggingen gjennom nettjenesten til den som lager programmet, kan også de "
-"nå filene dine.\n"
-"\n"
-"Den bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert "
-"programs egne innstillinger, siden flytting på annen måte kan få programmet "
-"til å tro at filene dine er slettet."
+msgid "Cloud Services is about files that a provider stores on its own computers and keeps in step with this one. Who can read them there depends on the service.\n\nCloud Services looks for programs that synchronise a folder with a cloud service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or Jottacloud, and finds where their folders are. For each service it says what is known: whether files are encrypted before they leave the computer, so the provider cannot read them; which country's law the provider is under; whether the program's source code is open; and whether the system keeps it up to date.\n\nIt also says where a program in between logs in to the service for you: if that login goes through the program maker's own web service, they can reach your files too.\n\nIt only finds out. It never moves a cloud folder: that is done in each program's own settings, since moving it any other way can make the program think your files were deleted."
+msgstr "Skytjenester handler om filer som en leverandør lagrer på sine egne datamaskiner og holder i takt med denne. Hvem som kan lese dem der, avhenger av tjenesten.\n\nSkytjenester ser etter programmer som synkroniserer en mappe med en skytjeneste, som Dropbox, Nextcloud, OneDrive, Google Drive, MEGA eller Jottacloud, og finner hvor mappene deres ligger. For hver tjeneste sier den det som er kjent: om filene krypteres før de forlater datamaskinen, så leverandøren ikke kan lese dem; hvilket lands lov leverandøren er under; om programmets kildekode er åpen; og om systemet holder det oppdatert.\n\nDen sier også hvor et program i mellom logger inn på tjenesten for deg: går påloggingen gjennom nettjenesten til den som lager programmet, kan også de nå filene dine.\n\nDen bare finner ut. Den flytter aldri en skymappe: det gjøres i hvert programs egne innstillinger, siden flytting på annen måte kan få programmet til å tro at filene dine er slettet."
 
-#: src/plugins/cloud/plugin.c:34
+#: src/plugins/cloud/plugin.c:31
 msgid ""
 "What is in a cloud folder leaves the computer and is kept by someone else. "
 "Knowing which services are set up, and who can read what is sent there, is "
@@ -1880,7 +1788,7 @@ msgstr ""
 "andre. Å vite hvilke tjenester som er satt opp, og hvem som kan lese det som "
 "sendes dit, er første steg for å avgjøre om det er det du vil."
 
-#: src/plugins/cloud/plugin.c:38
+#: src/plugins/cloud/plugin.c:35
 msgid ""
 "The report lists the cloud services found, with their folders and what is "
 "known about each. A service where the provider can read your files is a "
@@ -1908,22 +1816,22 @@ msgstr ""
 "til den private disken."
 
 #
-#: src/plugins/cloud/plugin.c:57
+#: src/plugins/cloud/plugin.c:54
 msgid "Cloud services"
 msgstr "Skytjenester"
 
 #
-#: src/plugins/cloud/plugin.c:58
+#: src/plugins/cloud/plugin.c:55
 msgid "See the cloud services on this computer"
 msgstr "Se skytjenestene på denne datamaskinen"
 
-#: src/plugins/cloud/plugin.c:62
+#: src/plugins/cloud/plugin.c:59
 msgid "Set Up With rclone"
 msgstr "Sett opp med rclone"
 
 #
 #
-#: src/plugins/cloud/plugin.c:65 src/plugins/cloud/plugin.c:66
+#: src/plugins/cloud/plugin.c:62 src/plugins/cloud/plugin.c:63
 msgid "Looking for cloud services…"
 msgstr "Ser etter skytjenester …"
 
@@ -2305,8 +2213,12 @@ msgstr "Det finnes ingen signert liste"
 
 #
 #: src/gui/gaudit-self.c:130
-msgid "The program's files cannot be checked. A copy not built by the program's own release, such as a distribution's package, has no such list."
-msgstr "Programmets filer kan ikke sjekkes. En kopi som ikke er bygd av programmets egen utgivelse, for eksempel en distribusjons pakke, har ingen slik liste."
+msgid ""
+"The program's files cannot be checked. A copy not built by the program's own "
+"release, such as a distribution's package, has no such list."
+msgstr ""
+"Programmets filer kan ikke sjekkes. En kopi som ikke er bygd av programmets "
+"egen utgivelse, for eksempel en distribusjons pakke, har ingen slik liste."
 
 #: src/gui/gaudit-self.c:135
 msgid "This build has no key to check with"
@@ -2351,8 +2263,12 @@ msgid "Started with a setting that loads other code"
 msgstr "Startet med en innstilling som laster inn annen kode"
 
 #: src/gui/gaudit-self.c:156
-msgid "Runs code from outside the system's folders, or from a file that someone other than the administrator can change"
-msgstr "Kjører kode fra steder utenfor systemets mapper, eller fra en fil som noen andre enn administratoren kan endre"
+msgid ""
+"Runs code from outside the system's folders, or from a file that someone "
+"other than the administrator can change"
+msgstr ""
+"Kjører kode fra steder utenfor systemets mapper, eller fra en fil som noen "
+"andre enn administratoren kan endre"
 
 #: src/gui/gaudit-self.c:158
 msgid "Had ended before it could be checked"
@@ -2509,14 +2425,8 @@ msgid "From other places"
 msgstr "Fra andre steder"
 
 #: src/gui/gaudit-sourceless-page.c:41
-msgid ""
-"No software source this computer has fetched lists from offers these. They "
-"may be downloaded packages, or come from a source that is set up but cannot "
-"be read, so no update reaches them for now."
-msgstr ""
-"Ingen programvarekilde denne datamaskinen har hentet lister fra, tilbyr "
-"disse. Det kan være nedlastede pakker, eller pakker fra en kilde som er satt "
-"opp, men ikke kan leses, så ingen oppdatering når dem foreløpig."
+msgid "No software source this computer has fetched lists from offers these. They may be downloaded packages. They may also come from a source that is set up but cannot be read. Either way, no update reaches them for now."
+msgstr "Ingen programvarekilde denne datamaskinen har hentet lister fra, tilbyr disse. Det kan være nedlastede pakker. De kan også komme fra en kilde som er satt opp, men ikke kan leses. Uansett når ingen oppdatering dem foreløpig."
 
 #: src/gui/gaudit-sourceless-page.c:46
 msgid "Updates kept from the release before"

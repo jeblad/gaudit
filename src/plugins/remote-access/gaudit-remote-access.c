@@ -35,9 +35,9 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
         !login ? (locked ? P_("Remote Desktop shares the session you are already logged in to. It is "
                               "locked: nothing can start it, not Settings nor another program, so no one "
                               "can see or control this desktop from elsewhere.")
-                         : P_("Remote Desktop shares the session you are already logged in to: another "
-                              "computer sees what is on your screen, and where it is allowed, controls it, "
-                              "as you, with everything you are logged in to."))
+                         : P_("Remote Desktop shares the session you are already logged in to. "
+                              "Another computer sees what is on your screen. Where it is allowed, "
+                              "it also controls it, as you, with everything you are logged in to."))
                : (locked ? P_("Remote Login makes a new session for whoever logs in from the network. It "
                               "is locked: no one can log in to this computer that way.")
                          : P_("Remote Login makes a new session for whoever logs in from the network: "

@@ -24,8 +24,8 @@ const GauditTaskInfo gaudit_plugin_remote_access = {
                   "Each of them can be locked until you need it, so nothing can start it, not "
                   "Settings nor another program. Locking changes nothing else, and unlocking starts "
                   "nothing by itself."),
-    .why = N_("Whoever is let in this way sees or does what you can, as you, with everything you "
-              "are logged in to, or gets an account's desktop of their own. While someone is "
+    .why = N_("Whoever is let in this way sees or does what you can: as you, with everything you "
+              "are logged in to. Or they get an account's desktop of their own. While someone is "
               "connected, this program cannot tell them from you. Such services are often "
               "switched on once, for a reason, and then forgotten."),
     .about_parameters = N_("There is nothing to set."),

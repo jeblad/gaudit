@@ -546,7 +546,7 @@
                                  (else (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                              n (list 'n n)))))
                      (list 'description
-                           (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it, under a law that protects privacy, with a program whose source code is open and that the system keeps up to date.")))))
+                           (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it. It is also better when the provider is under a law that protects privacy, and the program's source code is open and the system keeps it up to date.")))))
          ;; Home has a row per group (John, 2026-11-29), made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules

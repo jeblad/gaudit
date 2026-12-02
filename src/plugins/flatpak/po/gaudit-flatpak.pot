@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:01+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -243,118 +243,118 @@ msgstr ""
 #: src/plugins/flatpak/gaudit-flatpak.c:220
 #, c-format
 msgid ""
-"%s offers the very same. Installing it again from there moves it, so it gets "
-"updates from that source from then on; the apps that use it go on as before."
+"%s offers this very one. Installing it again from there moves it, so it gets "
+"updates from that source from then on. The apps that use it go on as before."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:224
+#: src/plugins/flatpak/gaudit-flatpak.c:225
 msgid ""
 "No other source set up offers it. Look for updates for the apps that use it: "
 "a newer version may run on a newer runtime, and this one is then no longer "
 "needed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:228
+#: src/plugins/flatpak/gaudit-flatpak.c:229
 msgid ""
 "No other source set up offers it, and no app uses it now. If you no longer "
 "need it, this removes it. Removing it is your choice; the program never "
 "removes anything."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:232
+#: src/plugins/flatpak/gaudit-flatpak.c:233
 msgid "Not Updated"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:233
+#: src/plugins/flatpak/gaudit-flatpak.c:234
 msgid ""
 "This is read from the list Flatpak kept the last time it looked for updates. "
 "If no app comes from that source any longer, the source itself can be "
 "removed: flatpak remote-delete and its name."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:245
+#: src/plugins/flatpak/gaudit-flatpak.c:246
 msgid "The App on Flathub"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:246
+#: src/plugins/flatpak/gaudit-flatpak.c:247
 msgid "Its description, and who publishes it"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:356
+#: src/plugins/flatpak/gaudit-flatpak.c:357
 msgid ""
 "Removed: the program's timer and its service, the files listed above. "
 "Nothing else is changed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:358
+#: src/plugins/flatpak/gaudit-flatpak.c:359
 msgid "Nothing is written: there is no timer of the program's to remove."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:377
+#: src/plugins/flatpak/gaudit-flatpak.c:378
 msgid "For all users: the timer is in place."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:377
+#: src/plugins/flatpak/gaudit-flatpak.c:378
 msgid "For you only: the timer is in place."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:379
+#: src/plugins/flatpak/gaudit-flatpak.c:380
 msgid "For all users: the timer is removed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:379
+#: src/plugins/flatpak/gaudit-flatpak.c:380
 msgid "For you only: the timer is removed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:381
+#: src/plugins/flatpak/gaudit-flatpak.c:382
 msgid ""
 "For all users: a file of the same name is there that the program did not "
 "write, so nothing was changed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:382
+#: src/plugins/flatpak/gaudit-flatpak.c:383
 msgid ""
 "For you only: a file of the same name is there that the program did not "
 "write, so nothing was changed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:384
+#: src/plugins/flatpak/gaudit-flatpak.c:385
 msgid ""
 "For all users: the program's files have been changed since it wrote them, so "
 "nothing was changed."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:385
+#: src/plugins/flatpak/gaudit-flatpak.c:386
 msgid "For all users: it did not work."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:385
+#: src/plugins/flatpak/gaudit-flatpak.c:386
 msgid "For you only: it did not work."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:416
+#: src/plugins/flatpak/gaudit-flatpak.c:417
 msgid ""
 "For all users: nothing was changed, since the administrator password was not "
 "given."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:431
+#: src/plugins/flatpak/gaudit-flatpak.c:432
 msgid ""
 "For all users: waiting for administrator rights. Use the switch in the "
 "header bar; the program then goes on by itself."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:514
+#: src/plugins/flatpak/gaudit-flatpak.c:515
 msgid "The program's timer updates the Flatpak apps."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:515
+#: src/plugins/flatpak/gaudit-flatpak.c:516
 msgid ""
 "Nothing the program knows of updates the Flatpak apps by itself, so they are "
 "as new as the last time someone updated them."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:518
+#: src/plugins/flatpak/gaudit-flatpak.c:519
 msgid ""
 "Choose how often, as in Software Updater. The program then writes a timer of "
 "its own that runs flatpak update, and the computer catches up a run it "
@@ -364,84 +364,84 @@ msgid ""
 "it now and then."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:526
+#: src/plugins/flatpak/gaudit-flatpak.c:527
 msgid ""
 "Discover also updates Flatpak apps while it runs, as it is set up there."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:527
+#: src/plugins/flatpak/gaudit-flatpak.c:528
 msgid ""
 "GNOME Software also updates Flatpak apps while it runs, as it is set up "
 "there."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:531
+#: src/plugins/flatpak/gaudit-flatpak.c:532
 msgid ""
 "Apps installed for all users need a timer of the system's, so the switch in "
 "the header bar asks for the administrator password."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:534
+#: src/plugins/flatpak/gaudit-flatpak.c:535
 msgid "For you only: the timer is yours, written as you, with no password."
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:535
+#: src/plugins/flatpak/gaudit-flatpak.c:536
 msgid "Update Flatpak Apps Automatically"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Never"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Every day"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "About every two days"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Every week"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:555
+#: src/plugins/flatpak/gaudit-flatpak.c:556
 msgid "About every two weeks"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:558
+#: src/plugins/flatpak/gaudit-flatpak.c:559
 msgid "Update Flatpak Apps"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:560
+#: src/plugins/flatpak/gaudit-flatpak.c:561
 msgid "Apps installed for you only and for all users"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:561
+#: src/plugins/flatpak/gaudit-flatpak.c:562
 msgid "Apps installed for all users"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:562
+#: src/plugins/flatpak/gaudit-flatpak.c:563
 msgid "Apps installed for you only"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:573
+#: src/plugins/flatpak/gaudit-flatpak.c:574
 msgid "Written, as the program's own files:"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:593
+#: src/plugins/flatpak/gaudit-flatpak.c:594
 msgid "Undo"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:594
+#: src/plugins/flatpak/gaudit-flatpak.c:595
 msgid "Restore the Previous State"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:596
+#: src/plugins/flatpak/gaudit-flatpak.c:597
 msgid "Apply"
 msgstr ""
 
-#: src/plugins/flatpak/gaudit-flatpak.c:627
+#: src/plugins/flatpak/gaudit-flatpak.c:628
 #: src/plugins/flatpak/rules/report.scm:322
 msgid "Software needed to check Flatpak apps is missing"
 msgstr ""
@@ -817,7 +817,7 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:395
 msgid ""
-"Runtimes and their extensions, what apps run on, that get no updates: no "
+"Runtimes and their extensions (what apps run on) that get no updates: no "
 "longer offered by the source they were installed from, or at their end of "
 "life."
 msgstr ""

@@ -598,7 +598,7 @@
                       (map (lambda (e) (nfs-row e on lock)) nfs-exports))))
              '())
          (if gnome-on
-             (list (list 'note (msg (G_ "GNOME Sharing sends files, and the password when one is set, unencrypted over the network, so others on it can see what is sent."))))
+             (list (list 'note (msg (G_ "GNOME Sharing sends files unencrypted over the network, and the password too when one is set, so others on it can see what is sent."))))
              '())
          (if smb1
              (list (list 'section (list 'title (msg (G_ "How Samba Is Set Up")))

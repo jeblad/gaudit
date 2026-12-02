@@ -39,8 +39,8 @@ static const struct {
     [GAUDIT_SOURCELESS_OTHER_SOURCE] = {
         N_("From other places"),
         N_("No software source this computer has fetched lists from offers these. They may be "
-           "downloaded packages, or come from a source that is set up but cannot be read, so "
-           "no update reaches them for now."),
+           "downloaded packages. They may also come from a source that is set up but cannot be "
+           "read. Either way, no update reaches them for now."),
     },
     [GAUDIT_SOURCELESS_KEPT] = {
         N_("Updates kept from the release before"),

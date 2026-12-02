@@ -71,8 +71,8 @@ static AdwNavigationPage *set_page(const gaudit_bk_set *s)
         g_autofree char *problem = g_strdup_printf(P_("The last time %s ran its backup to %s, it failed."), tool, where);
         return gaudit_fix_page_new(
             P_("A Backup That Failed"), problem,
-            P_("Open the program: it says why, often that the disk was not there, was full, or that the password "
-               "was not given. Until a run goes through, the newest copy grows older."),
+            P_("Open the program: it says why. Often the disk was not there, or was full, or the "
+               "password was not given. Until a run succeeds, the newest copy grows older."),
             NULL, NULL, NULL, NULL, NULL, NULL);
     }
     g_autofree char *problem =
@@ -455,10 +455,11 @@ static void own_start(OwnUi *u, gboolean undoing, GtkWidget *from)
     if (!undoing && u->target_every >= 0 && u->target_disk == 1) {
         AdwDialog *dialog = adw_alert_dialog_new(
             P_("Back Up to the Same Disk?"),
-            P_("The backups would be on the same disk as your files. They help when a file is deleted or "
-               "overwritten by mistake, but they are lost with the disk: when it fails, when the computer is stolen "
-               "or lost, and when the disk is wiped, by a reinstall, a new partitioning or another disk cloned onto "
-               "it, which is just when a backup is needed."));
+            P_("The backups would be on the same disk as your files. They help when a file is "
+               "deleted or overwritten by mistake, but they are lost with the disk: when it "
+               "fails, when the computer is stolen or lost, and when the disk is wiped. A "
+               "reinstall, a new partitioning or another disk cloned onto it wipes the disk, and "
+               "that is just when a backup is needed."));
         adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "apply",
                                        P_("Back Up to the Same Disk"), NULL);
         adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "apply", ADW_RESPONSE_DESTRUCTIVE);
@@ -530,10 +531,11 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
                         : P_("Nothing the program knows of backs up your files. It can set up a minimum backup of your "
                              "home folder with Borg itself.");
     const char *how =
-        P_("Choose where the backups go, how often, and how many to keep. The program then makes a Borg repository "
-           "there, encrypted with a passphrase it makes and keeps in your keyring, and writes a timer of your own. "
-           "The home folder is backed up without caches, the Trash, installed Flatpak apps, containers and virtual "
-           "machines, and nothing on another disk, such as a cloud or network folder; a run waits until the "
+        P_("Choose where the backups go, how often, and how many to keep. The program then makes "
+           "a Borg repository there, encrypted with a passphrase it makes and keeps in your "
+           "keyring, and writes a timer of its own. The home folder is backed up without caches, "
+           "the Trash, installed Flatpak apps, containers and virtual machines. Nothing on "
+           "another disk is backed up, such as a cloud or network folder. A run waits until the "
            "computer is plugged in, and is skipped while the disk is not there.");
     const char *note =
         P_("Without the passphrase and the repository's key nothing can be restored, so keep a copy of both "
@@ -606,9 +608,10 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
     g_signal_connect(choose, "clicked", G_CALLBACK(on_choose_folder), u);
     gtk_box_append(GTK_BOX(box), choose);
     GtkWidget *warn = gtk_label_new(
-        P_("This is on the same disk as your files. The backups help when a file is deleted or overwritten by "
-           "mistake, but they are lost with the disk: when it fails, when the computer is stolen or lost, and when "
-           "the disk is wiped by a reinstall, a new partitioning or another disk cloned onto it."));
+        P_("This is on the same disk as your files. The backups help when a file is deleted or "
+           "overwritten by mistake, but they are lost with the disk: when it fails, when the "
+           "computer is stolen or lost, and when the disk is wiped. A reinstall, a new "
+           "partitioning or another disk cloned onto it wipes the disk."));
     gtk_label_set_wrap(GTK_LABEL(warn), TRUE);
     gtk_label_set_xalign(GTK_LABEL(warn), 0.0f);
     gtk_widget_add_css_class(warn, "warning");
@@ -797,9 +800,10 @@ static void on_cloud_apply(GtkButton *b, gpointer data)
     else if (c->pika)
         intro = g_strjoin(
             " ", P_("These folders are added to what Pika Backup leaves out, in each of its backups."),
-            P_("This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/"
-               "backup.json): only its lists of what is left out are changed, a copy of it is kept "
-               "beside it first, and you can take them out again in Pika."),
+            P_("This is Pika's own file "
+               "(~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json). Only its "
+               "lists of what is left out are changed. A copy of it is kept beside it first, and "
+               "you can take them out again in Pika."),
             P_("Pika must be closed:"), NULL);
     else
         intro = g_strdup(P_("These folders are added to Folders to Ignore in Déjà Dup's settings "
@@ -1158,8 +1162,8 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
         if (vorta && !pika)
             borg_pick = nb;
         a->fronts[0][nb++] = bk_option(a, "Vorta",
-            P_("A program for Borg with more settings, made with Qt, from your software sources, so the "
-               "system keeps it up to date."), vorta_step,
+            P_("A program for Borg with more settings, made with Qt. It comes from your software "
+               "sources, so the system keeps it up to date."), vorta_step,
             set_borg ? P_("Make a backup in Vorta, and see that it finishes")
                      : P_("Set up a backup in Vorta, on a schedule"));
     }
@@ -1189,8 +1193,9 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
     GauditFixStep *restic = bk_step(a, "install-restic", "restic",
         P_("restic: the backup program alone."), debian, P_("Install restic"));
     a->fronts[1][0] = bk_option(a, "Déjà Dup",
-        P_("GNOME's backup program, often installed with Ubuntu: simple to set up, to a disk, a server or "
-           "a cloud service, and files brought back from Files. It brings restic with it."), deja,
+        P_("GNOME's backup program, often installed with Ubuntu. It is simple to set up, backs up "
+           "to a disk, a server or a cloud service, and files can be brought back from Files. It "
+           "brings restic with it."), deja,
         set_restic ? P_("Make a backup in Déjà Dup, and see that it finishes")
                    : P_("Set up a backup in Déjà Dup, on a schedule"));
     a->fronts[1][1] = bk_option(a, P_("No graphical program"),

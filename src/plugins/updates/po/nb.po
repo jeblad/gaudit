@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-updates\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:40+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: 2026-11-15 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -114,16 +114,8 @@ msgstr ""
 "pakkene, og ikke alt kan vites på forhånd."
 
 #: src/plugins/updates/gaudit-updates.c:196
-msgid ""
-"The PPA was set up, but could not be read for this release, so it most "
-"likely has no packages for it yet. It now gives the same error every time "
-"updates are looked for, so switch it off again: in Software & Updates, under "
-"Other Software, take the tick off its line for this release."
-msgstr ""
-"PPA-en ble satt opp, men kunne ikke leses for denne utgaven, så den har "
-"trolig ingen pakker for den ennå. Nå gir den samme feil hver gang det ses "
-"etter oppdateringer, så slå den av igjen: i Programvare og oppdateringer, "
-"under Annen programvare, fjern haken ved linjen for denne utgaven."
+msgid "The PPA was set up, but could not be read for this release. It most likely has no packages for it yet. It now gives the same error every time updates are looked for, so switch it off again: in Software & Updates, under Other Software, take the tick off its line for this release."
+msgstr "PPA-en ble satt opp, men kunne ikke leses for denne utgaven. Den har trolig ingen pakker for den ennå. Nå gir den samme feil hver gang det ses etter oppdateringer, så slå den av igjen: i Programvare og oppdateringer, under Annen programvare, fjern haken ved linjen for denne utgaven."
 
 #: src/plugins/updates/gaudit-updates.c:227
 msgid "Switch On"
@@ -264,8 +256,12 @@ msgid "This computer has the newest version, %s."
 msgstr "Denne datamaskinen har den nyeste versjonen, %s."
 
 #: src/plugins/updates/gaudit-updates.c:399
-msgid "It could not be determined. The page may not answer, or this computer may have no connection."
-msgstr "Det kunne ikke fastslås. Siden svarer kanskje ikke, eller datamaskinen har ikke nett."
+msgid ""
+"It could not be determined. The page may not answer, or this computer may "
+"have no connection."
+msgstr ""
+"Det kunne ikke fastslås. Siden svarer kanskje ikke, eller datamaskinen har "
+"ikke nett."
 
 #: src/plugins/updates/gaudit-updates.c:482
 msgid "Looking for the newest version…"
@@ -355,8 +351,12 @@ msgstr ""
 "installert."
 
 #: src/plugins/updates/gaudit-updates.c:531
-msgid "The checked package is gone, for example because the administrator rights ended in between. Nothing was installed."
-msgstr "Den sjekkede pakken er borte, for eksempel fordi administratorrettighetene tok slutt i mellomtiden. Ingenting ble installert."
+msgid ""
+"The checked package is gone, for example because the administrator rights "
+"ended in between. Nothing was installed."
+msgstr ""
+"Den sjekkede pakken er borte, for eksempel fordi administratorrettighetene "
+"tok slutt i mellomtiden. Ingenting ble installert."
 
 #: src/plugins/updates/gaudit-updates.c:533
 #: src/plugins/updates/gaudit-updates.c:546
@@ -487,14 +487,8 @@ msgstr ""
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:716
 #, c-format
-msgid ""
-"On its page on Flathub, the mark “Verified” (a blue badge) means it is "
-"published by %s, or by an authorized party; where the page says "
-"“Unverified”, or has no mark, someone else publishes it."
-msgstr ""
-"På siden hos Flathub betyr merket «Verified» (et blått merke) at den "
-"publiseres av %s, eller av en part som har fått lov; der siden sier "
-"«Unverified», eller ikke har noe merke, er det noen andre som publiserer den."
+msgid "On its page on Flathub, the mark “Verified” (a blue badge) means it is published by %s, or by an authorized party. Where the page says “Unverified” or has no mark, someone else publishes it."
+msgstr "På siden hos Flathub betyr merket «Verified» (et blått merke) at den publiseres av %s, eller av en part som har fått lov. Der siden sier «Unverified» eller ikke har noe merke, er det noen andre som publiserer den."
 
 #. Translators: %s is a snap's name.
 #: src/plugins/updates/gaudit-updates.c:724
@@ -860,31 +854,29 @@ msgstr ""
 "hentet, så ingenting fra den får oppdateringer."
 
 #: src/plugins/updates/gaudit-updates.c:1128
+msgid "Look for updates: that fetches the lists from every source. If it still cannot be read, the command shows why. Often it is a signing key that is missing or has expired, or a source that no longer exists."
+msgstr "Se etter oppdateringer: det henter listene fra alle kildene. Kan den fortsatt ikke leses, viser kommandoen hvorfor. Ofte er det en signeringsnøkkel som mangler eller er utgått, eller en kilde som ikke finnes lenger."
+
+#: src/plugins/updates/gaudit-updates.c:1132
 msgid ""
-"Look for updates: that fetches the lists from every source. If it still "
-"cannot be read, the command shows why, often a signing key that is missing "
-"or has expired, or a source that no longer exists."
+"It often happens after an upgrade of the release, or when a source is added "
+"and updates have not been looked for since."
 msgstr ""
-"Se etter oppdateringer: det henter listene fra alle kildene. Kan den "
-"fortsatt ikke leses, viser kommandoen hvorfor, ofte en signeringsnøkkel som "
-"mangler eller er utgått, eller en kilde som ikke finnes lenger."
+"Det skjer ofte etter en oppgradering av utgaven, eller når en kilde legges "
+"til uten at det er sett etter oppdateringer siden."
 
-#: src/plugins/updates/gaudit-updates.c:1131
-msgid "It often happens after an upgrade of the release, or when a source is added and updates have not been looked for since."
-msgstr "Det skjer ofte etter en oppgradering av utgaven, eller når en kilde legges til uten at det er sett etter oppdateringer siden."
-
-#: src/plugins/updates/gaudit-updates.c:1134
-#: src/plugins/updates/gaudit-updates.c:1136
+#: src/plugins/updates/gaudit-updates.c:1135
+#: src/plugins/updates/gaudit-updates.c:1137
 msgid "Read the Software Source"
 msgstr "Les programvarekilden"
 
-#: src/plugins/updates/gaudit-updates.c:1143
-#: src/plugins/updates/gaudit-updates.c:1152
+#: src/plugins/updates/gaudit-updates.c:1144
+#: src/plugins/updates/gaudit-updates.c:1153
 msgid "Look for Updates Now"
 msgstr "Se etter oppdateringer nå"
 
-#: src/plugins/updates/gaudit-updates.c:1144
-#: src/plugins/updates/gaudit-updates.c:1153
+#: src/plugins/updates/gaudit-updates.c:1145
+#: src/plugins/updates/gaudit-updates.c:1154
 msgid ""
 "This computer has not looked for updates for a long time, so it does not "
 "know about updates published since."
@@ -892,7 +884,7 @@ msgstr ""
 "Denne datamaskinen har ikke sett etter oppdateringer på lenge, så den "
 "kjenner ikke til oppdateringer som er kommet siden."
 
-#: src/plugins/updates/gaudit-updates.c:1146
+#: src/plugins/updates/gaudit-updates.c:1147
 msgid ""
 "Look for them now. If it keeps happening, check that the computer looks for "
 "updates by itself."
@@ -900,7 +892,7 @@ msgstr ""
 "Se etter dem nå. Skjer det igjen, sjekk at datamaskinen ser etter "
 "oppdateringer selv."
 
-#: src/plugins/updates/gaudit-updates.c:1156
+#: src/plugins/updates/gaudit-updates.c:1157
 msgid ""
 "Run this command in a terminal. If it keeps happening, check that the "
 "computer looks for updates by itself."
@@ -908,19 +900,19 @@ msgstr ""
 "Kjør denne kommandoen i en terminal. Skjer det igjen, sjekk at datamaskinen "
 "ser etter oppdateringer selv."
 
-#: src/plugins/updates/gaudit-updates.c:1158
+#: src/plugins/updates/gaudit-updates.c:1159
 msgid ""
 "Install the updates with the command below; it looks for new ones first."
 msgstr ""
 "Installer oppdateringene med kommandoen nedenfor; den ser etter nye først."
 
-#: src/plugins/updates/gaudit-updates.c:1175
-#: src/plugins/updates/gaudit-updates.c:1189
+#: src/plugins/updates/gaudit-updates.c:1176
+#: src/plugins/updates/gaudit-updates.c:1190
 msgid "Install the Updates"
 msgstr "Installer oppdateringene"
 
-#: src/plugins/updates/gaudit-updates.c:1177
-#: src/plugins/updates/gaudit-updates.c:1191
+#: src/plugins/updates/gaudit-updates.c:1178
+#: src/plugins/updates/gaudit-updates.c:1192
 msgid ""
 "Security updates are waiting. Until they are installed, the problems they "
 "fix stay open on this computer."
@@ -928,21 +920,21 @@ msgstr ""
 "Sikkerhetsoppdateringer venter. Til de er installert, står problemene de "
 "retter, åpne på denne datamaskinen."
 
-#: src/plugins/updates/gaudit-updates.c:1179
-#: src/plugins/updates/gaudit-updates.c:1193
+#: src/plugins/updates/gaudit-updates.c:1180
+#: src/plugins/updates/gaudit-updates.c:1194
 msgid "Updates are waiting, and some of them may be security updates."
 msgstr "Oppdateringer venter, og noen av dem kan være sikkerhetsoppdateringer."
 
-#: src/plugins/updates/gaudit-updates.c:1180
+#: src/plugins/updates/gaudit-updates.c:1181
 msgid "Install them with your system's software updater, or here:"
 msgstr "Installer dem med systemets program for oppdateringer, eller her:"
 
-#: src/plugins/updates/gaudit-updates.c:1182
-#: src/plugins/updates/gaudit-updates.c:1197
+#: src/plugins/updates/gaudit-updates.c:1183
+#: src/plugins/updates/gaudit-updates.c:1198
 msgid "Installing updates automatically keeps this from building up again."
 msgstr "Installeres oppdateringene automatisk, hoper de seg ikke opp igjen."
 
-#: src/plugins/updates/gaudit-updates.c:1194
+#: src/plugins/updates/gaudit-updates.c:1195
 msgid ""
 "Install them with your system's software updater, or run this command in a "
 "terminal."
@@ -951,7 +943,7 @@ msgstr ""
 "kommandoen i en terminal."
 
 #. Translators: %s is a host name, e.g. no.archive.ubuntu.com.
-#: src/plugins/updates/gaudit-updates.c:1203
+#: src/plugins/updates/gaudit-updates.c:1204
 #, c-format
 msgid ""
 "Security updates come from %s, a mirror. A mirror may lag behind, and "
@@ -960,11 +952,11 @@ msgstr ""
 "Sikkerhetsoppdateringer kommer fra %s, en speiling. En speiling kan henge "
 "etter, og sikkerhetsoppdateringer bør ikke vente."
 
-#: src/plugins/updates/gaudit-updates.c:1206
+#: src/plugins/updates/gaudit-updates.c:1207
 msgid "Get Security Updates from the Source"
 msgstr "Hent sikkerhetsoppdateringer fra kilden"
 
-#: src/plugins/updates/gaudit-updates.c:1207
+#: src/plugins/updates/gaudit-updates.c:1208
 msgid ""
 "In your system's settings for software sources, let security updates come "
 "from the distribution's own server. Mirrors are fine for the other updates."
@@ -974,7 +966,7 @@ msgstr ""
 "andre oppdateringene."
 
 #. Translators: %s is a list of package systems, e.g. "rpm, Nix".
-#: src/plugins/updates/gaudit-updates.c:1215
+#: src/plugins/updates/gaudit-updates.c:1216
 #, c-format
 msgid ""
 "Packages managed by %s are on this computer. The program does not check "
@@ -983,11 +975,11 @@ msgstr ""
 "Denne datamaskinen har pakker som styres av %s. Programmet sjekker dem ikke, "
 "så det kan ikke si om de får oppdateringer."
 
-#: src/plugins/updates/gaudit-updates.c:1218
+#: src/plugins/updates/gaudit-updates.c:1219
 msgid "Other Package Systems"
 msgstr "Andre pakkesystemer"
 
-#: src/plugins/updates/gaudit-updates.c:1219
+#: src/plugins/updates/gaudit-updates.c:1220
 msgid ""
 "Keep them up to date with their own tools. If they are left over and nothing "
 "uses them any more, they still need updates as long as they are installed."
@@ -1561,14 +1553,8 @@ msgid "Programs You Update Yourself"
 msgstr "Programmer du oppdaterer selv"
 
 #: src/plugins/updates/rules/report.scm:618
-msgid ""
-"Their makers offer them only as a download, or as a copy of a software "
-"source that never changes, so the system never updates them: new versions "
-"come from the maker."
-msgstr ""
-"De som lager dem, tilbyr dem bare til nedlasting, eller som en kopi av en "
-"programvarekilde som aldri endres, så systemet oppdaterer dem aldri: nye "
-"versjoner kommer fra den som lager dem."
+msgid "Their makers offer them only as a download or as a copy of a software source that never changes. The system therefore never updates them: new versions come from the maker."
+msgstr "De som lager dem, tilbyr dem bare til nedlasting eller som en kopi av en programvarekilde som aldri endres. Systemet oppdaterer dem derfor aldri: nye versjoner kommer fra den som lager dem."
 
 #: src/plugins/updates/rules/report.scm:620
 msgid "Package Files"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-flatpak\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:01+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -303,15 +303,10 @@ msgstr ""
 #. Translators: %s is a source's name, e.g. "flathub".
 #: src/plugins/flatpak/gaudit-flatpak.c:220
 #, c-format
-msgid ""
-"%s offers the very same. Installing it again from there moves it, so it gets "
-"updates from that source from then on; the apps that use it go on as before."
-msgstr ""
-"%s tilbyr akkurat den samme. Installerer du den på nytt derfra, flyttes den, "
-"så den får oppdateringer fra den kilden fra da av; appene som bruker den, "
-"virker som før."
+msgid "%s offers this very one. Installing it again from there moves it, so it gets updates from that source from then on. The apps that use it go on as before."
+msgstr "%s tilbyr akkurat denne. Installerer du den på nytt derfra, flyttes den, så den får oppdateringer fra den kilden fra da av. Appene som bruker den, virker som før."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:224
+#: src/plugins/flatpak/gaudit-flatpak.c:225
 msgid ""
 "No other source set up offers it. Look for updates for the apps that use it: "
 "a newer version may run on a newer runtime, and this one is then no longer "
@@ -321,7 +316,7 @@ msgstr ""
 "appene som bruker den: en nyere versjon kan kjøre på en nyere runtime, og da "
 "trengs ikke denne lenger."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:228
+#: src/plugins/flatpak/gaudit-flatpak.c:229
 msgid ""
 "No other source set up offers it, and no app uses it now. If you no longer "
 "need it, this removes it. Removing it is your choice; the program never "
@@ -331,11 +326,11 @@ msgstr ""
 "Trenger du den ikke lenger, fjerner dette den. Å fjerne den er ditt valg; "
 "programmet fjerner aldri noe."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:232
+#: src/plugins/flatpak/gaudit-flatpak.c:233
 msgid "Not Updated"
 msgstr "Oppdateres ikke"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:233
+#: src/plugins/flatpak/gaudit-flatpak.c:234
 msgid ""
 "This is read from the list Flatpak kept the last time it looked for updates. "
 "If no app comes from that source any longer, the source itself can be "
@@ -345,15 +340,15 @@ msgstr ""
 "Kommer ingen app fra den kilden lenger, kan selve kilden fjernes: flatpak "
 "remote-delete og navnet dens."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:245
+#: src/plugins/flatpak/gaudit-flatpak.c:246
 msgid "The App on Flathub"
 msgstr "Appen på Flathub"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:246
+#: src/plugins/flatpak/gaudit-flatpak.c:247
 msgid "Its description, and who publishes it"
 msgstr "Beskrivelsen av den, og hvem som gir den ut"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:356
+#: src/plugins/flatpak/gaudit-flatpak.c:357
 msgid ""
 "Removed: the program's timer and its service, the files listed above. "
 "Nothing else is changed."
@@ -361,27 +356,27 @@ msgstr ""
 "Fjernes: programmets timer og tjenesten dens, filene som står over. "
 "Ingenting annet endres."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:358
+#: src/plugins/flatpak/gaudit-flatpak.c:359
 msgid "Nothing is written: there is no timer of the program's to remove."
 msgstr "Ingenting skrives: det finnes ingen timer fra programmet å fjerne."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:377
+#: src/plugins/flatpak/gaudit-flatpak.c:378
 msgid "For all users: the timer is in place."
 msgstr "De felles appene: timeren er på plass."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:377
+#: src/plugins/flatpak/gaudit-flatpak.c:378
 msgid "For you only: the timer is in place."
 msgstr "Dine egne apper: timeren er på plass."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:379
+#: src/plugins/flatpak/gaudit-flatpak.c:380
 msgid "For all users: the timer is removed."
 msgstr "De felles appene: timeren er fjernet."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:379
+#: src/plugins/flatpak/gaudit-flatpak.c:380
 msgid "For you only: the timer is removed."
 msgstr "Dine egne apper: timeren er fjernet."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:381
+#: src/plugins/flatpak/gaudit-flatpak.c:382
 msgid ""
 "For all users: a file of the same name is there that the program did not "
 "write, so nothing was changed."
@@ -389,7 +384,7 @@ msgstr ""
 "De felles appene: det ligger en fil med samme navn som programmet ikke har "
 "skrevet, så ingenting ble endret."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:382
+#: src/plugins/flatpak/gaudit-flatpak.c:383
 msgid ""
 "For you only: a file of the same name is there that the program did not "
 "write, so nothing was changed."
@@ -397,7 +392,7 @@ msgstr ""
 "Dine egne apper: det ligger en fil med samme navn som programmet ikke har "
 "skrevet, så ingenting ble endret."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:384
+#: src/plugins/flatpak/gaudit-flatpak.c:385
 msgid ""
 "For all users: the program's files have been changed since it wrote them, so "
 "nothing was changed."
@@ -405,15 +400,15 @@ msgstr ""
 "De felles appene: programmets filer er endret siden det skrev dem, så "
 "ingenting ble endret."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:385
+#: src/plugins/flatpak/gaudit-flatpak.c:386
 msgid "For all users: it did not work."
 msgstr "De felles appene: det gikk ikke."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:385
+#: src/plugins/flatpak/gaudit-flatpak.c:386
 msgid "For you only: it did not work."
 msgstr "Dine egne apper: det gikk ikke."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:416
+#: src/plugins/flatpak/gaudit-flatpak.c:417
 msgid ""
 "For all users: nothing was changed, since the administrator password was not "
 "given."
@@ -422,7 +417,7 @@ msgstr ""
 "ble gitt."
 
 #
-#: src/plugins/flatpak/gaudit-flatpak.c:431
+#: src/plugins/flatpak/gaudit-flatpak.c:432
 msgid ""
 "For all users: waiting for administrator rights. Use the switch in the "
 "header bar; the program then goes on by itself."
@@ -430,11 +425,11 @@ msgstr ""
 "De felles appene: venter på administratorrettigheter. Bruk bryteren i "
 "tittellinjen; programmet fortsetter da av seg selv."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:514
+#: src/plugins/flatpak/gaudit-flatpak.c:515
 msgid "The program's timer updates the Flatpak apps."
 msgstr "Programmets timer oppdaterer Flatpak-appene."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:515
+#: src/plugins/flatpak/gaudit-flatpak.c:516
 msgid ""
 "Nothing the program knows of updates the Flatpak apps by itself, so they are "
 "as new as the last time someone updated them."
@@ -442,7 +437,7 @@ msgstr ""
 "Ingenting programmet kjenner til oppdaterer Flatpak-appene av seg selv, så "
 "de er like nye som sist noen oppdaterte dem."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:518
+#: src/plugins/flatpak/gaudit-flatpak.c:519
 msgid ""
 "Choose how often, as in Software Updater. The program then writes a timer of "
 "its own that runs flatpak update, and the computer catches up a run it "
@@ -458,14 +453,14 @@ msgstr ""
 "ikke om noe når den kjører av seg selv. Rapporten viser hva hver app kan nå, "
 "så se på den av og til."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:526
+#: src/plugins/flatpak/gaudit-flatpak.c:527
 msgid ""
 "Discover also updates Flatpak apps while it runs, as it is set up there."
 msgstr ""
 "Discover oppdaterer også Flatpak-apper mens den kjører, slik den er satt opp "
 "der."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:527
+#: src/plugins/flatpak/gaudit-flatpak.c:528
 msgid ""
 "GNOME Software also updates Flatpak apps while it runs, as it is set up "
 "there."
@@ -474,7 +469,7 @@ msgstr ""
 "satt opp der."
 
 #
-#: src/plugins/flatpak/gaudit-flatpak.c:531
+#: src/plugins/flatpak/gaudit-flatpak.c:532
 msgid ""
 "Apps installed for all users need a timer of the system's, so the switch in "
 "the header bar asks for the administrator password."
@@ -482,67 +477,67 @@ msgstr ""
 "De felles appene trenger en timer i systemet, så bryteren i tittellinjen ber "
 "om administratorpassordet."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:534
+#: src/plugins/flatpak/gaudit-flatpak.c:535
 msgid "For you only: the timer is yours, written as you, with no password."
 msgstr "Dine egne apper: timeren er din, skrevet som deg, uten passord."
 
-#: src/plugins/flatpak/gaudit-flatpak.c:535
+#: src/plugins/flatpak/gaudit-flatpak.c:536
 msgid "Update Flatpak Apps Automatically"
 msgstr "Oppdater Flatpak-apper automatisk"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Never"
 msgstr "Aldri"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Every day"
 msgstr "Hver dag"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "About every two days"
 msgstr "Omtrent annenhver dag"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:554
+#: src/plugins/flatpak/gaudit-flatpak.c:555
 msgid "Every week"
 msgstr "Hver uke"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:555
+#: src/plugins/flatpak/gaudit-flatpak.c:556
 msgid "About every two weeks"
 msgstr "Omtrent annenhver uke"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:558
+#: src/plugins/flatpak/gaudit-flatpak.c:559
 msgid "Update Flatpak Apps"
 msgstr "Oppdater Flatpak-apper"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:560
+#: src/plugins/flatpak/gaudit-flatpak.c:561
 msgid "Apps installed for you only and for all users"
 msgstr "Dine egne apper og de felles appene"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:561
+#: src/plugins/flatpak/gaudit-flatpak.c:562
 msgid "Apps installed for all users"
 msgstr "De felles appene"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:562
+#: src/plugins/flatpak/gaudit-flatpak.c:563
 msgid "Apps installed for you only"
 msgstr "Dine egne apper"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:573
+#: src/plugins/flatpak/gaudit-flatpak.c:574
 msgid "Written, as the program's own files:"
 msgstr "Skrives, som programmets egne filer:"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:593
+#: src/plugins/flatpak/gaudit-flatpak.c:594
 msgid "Undo"
 msgstr "Angre"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:594
+#: src/plugins/flatpak/gaudit-flatpak.c:595
 msgid "Restore the Previous State"
 msgstr "Gjenopprett forrige tilstand"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:596
+#: src/plugins/flatpak/gaudit-flatpak.c:597
 msgid "Apply"
 msgstr "Bruk"
 
-#: src/plugins/flatpak/gaudit-flatpak.c:627
+#: src/plugins/flatpak/gaudit-flatpak.c:628
 #: src/plugins/flatpak/rules/report.scm:322
 msgid "Software needed to check Flatpak apps is missing"
 msgstr "Programvare som trengs for å sjekke Flatpak-apper, mangler"
@@ -939,14 +934,8 @@ msgid "Runtimes Without Updates"
 msgstr "Runtimes uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:395
-msgid ""
-"Runtimes and their extensions, what apps run on, that get no updates: no "
-"longer offered by the source they were installed from, or at their end of "
-"life."
-msgstr ""
-"Runtimes og utvidelsene deres, det apper kjører på, som ikke får "
-"oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller "
-"de har nådd slutten av levetiden."
+msgid "Runtimes and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their end of life."
+msgstr "Runtimes og utvidelsene deres (det apper kjører på) som ikke får oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller de har nådd slutten av levetiden."
 
 #: src/plugins/flatpak/rules/report.scm:398
 msgid "{n} unused outdated runtime can be removed"

@@ -217,8 +217,9 @@ static AdwNavigationPage *stale_page(const gaudit_fp_stale *st)
         command = g_strdup_printf("flatpak install %s --reinstall %s runtime/%s/%s/%s", scope, st->other, st->id,
                                   st->arch, st->branch);
         /* Translators: %s is a source's name, e.g. "flathub". */
-        how = g_strdup_printf(P_("%s offers the very same. Installing it again from there moves it, so it gets "
-                                 "updates from that source from then on; the apps that use it go on as before."),
+        how = g_strdup_printf(P_("%s offers this very one. Installing it again from there moves "
+                                 "it, so it gets updates from that source from then on. The apps "
+                                 "that use it go on as before."),
                               st->other);
     } else if (st->used) {
         how = g_strdup(P_("No other source set up offers it. Look for updates for the apps that use it: a newer "

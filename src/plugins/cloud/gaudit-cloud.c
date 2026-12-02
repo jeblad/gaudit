@@ -485,18 +485,17 @@ static void step_mount(Setup *s)
          * second the shareable one, e.g. "Dropbox (shared folder)". */
         g_autofree char *two = g_strdup_printf(
             P_("The account is then two disks. %s is private: what you put there is encrypted "
-               "before it leaves the computer, and the key is never shared. %s is shareable: "
-               "the account as it was, without the encrypted folder. The provider can read what "
-               "is there, it can be shared with others, and what others share with you shows "
-               "there."),
+               "before it leaves the computer, and the key is never shared. %s is shareable: the "
+               "account as it was, without the encrypted folder. The provider can read what is "
+               "there. It can be shared with others, and what others share with you shows there."),
             priv, shared);
         say(s, two);
     } else if (disks[0] == GAUDIT_CLOUD_DISK_SHARED) {
         /* Translators: %s is the shareable folder, e.g. "Dropbox (shared folder)". */
         g_autofree char *one = g_strdup_printf(
-            P_("%s is shareable: the account as it is, without the encrypted folder. The "
-               "provider can read what is there, it can be shared with others, and what others "
-               "share with you shows there."),
+            P_("%s is shareable: the account as it is, without the encrypted folder. The provider "
+               "can read what is there. It can be shared with others, and what others share with "
+               "you shows there."),
             shared);
         say(s, one);
     } else {
@@ -505,7 +504,7 @@ static void step_mount(Setup *s)
                   "The report can look for them, when you ask."));
     }
     if (s->model & MODEL_PRIVATE)
-        say(s, P_("The service's own sharing, a link or a shared folder on its website, still "
+        say(s, P_("The service's own sharing (a link or a shared folder on its website) still "
                   "works on what is on the private disk, but what it shares is encrypted: names "
                   "and contents are unreadable to anyone without the passwords. To share a file "
                   "with others, put it on the shareable disk."));
@@ -516,8 +515,8 @@ static void step_mount(Setup *s)
                   "program moves nothing itself: what was shared with you, or what others may "
                   "use, stays where it is until you move it."));
     if (s->model & MODEL_SHARED)
-        say(s, P_("--exclude leaves the encrypted folder out of the shareable disk, so what "
-                  "is there is not shown twice, once as unreadable names."));
+        say(s, P_("--exclude leaves the encrypted folder out of the shareable disk. Otherwise its "
+                  "contents would show up there too, as unreadable names."));
     step_login(s);
 }
 
@@ -656,15 +655,15 @@ static void step_login(Setup *s)
         gaudit_cloud_unit_name(&services[s->service], disks[i], names[i], sizeof names[i]);
     }
     say(s, n == 1 ? P_("Optional: mount it at each login. A mount started by hand ends when you "
-                       "log out, and until it is mounted again, the folder is an ordinary empty "
+                       "log out. Until it is mounted again, the folder is an ordinary empty "
                        "folder: what is put there stays on this computer, and is not encrypted. A "
                        "small service file makes it mount by itself. This is the file, and where "
                        "it goes:")
-                  : P_("Optional: mount them at each login. A mount started by hand ends when "
-                       "you log out, and until it is mounted again, the folder is an ordinary "
-                       "empty folder: what is put there stays on this computer, and is not "
-                       "encrypted. A small service file for each disk makes them mount by "
-                       "themselves. These are the files, and where they go:"));
+                  : P_("Optional: mount them at each login. A mount started by hand ends when you "
+                       "log out. Until it is mounted again, the folder is an ordinary empty "
+                       "folder: what is put there stays on this computer, and is not encrypted. A "
+                       "small service file for each disk makes them mount by themselves. These "
+                       "are the files, and where they go:"));
     for (int i = 0; i < n; i++) {
         g_autofree char *where = g_strdup_printf("~/.config/systemd/user/%s", names[i]);
         say(s, where);
@@ -767,8 +766,8 @@ static void step_model(Setup *s)
               "sees how large each file is, when it was changed and uploaded, and how many "
               "files and folders there are, and that they are encrypted. So it keeps the "
               "files private, but does not hide that they are there."));
-    say(s, P_("Shareable: the account as it is. The provider can read what is there, it can "
-              "be shared with others, and what others share with you shows there."));
+    say(s, P_("Shareable: the account as it is. The provider can read what is there. It can be "
+              "shared with others, and what others share with you shows there."));
     say(s, P_("Both: two folders side by side, one of each. Choose it when the account has "
               "files already, or you share with others: you then move what is to be private "
               "yourself."));
@@ -1120,8 +1119,8 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
     say(s, P_("rclone is one way among several. A service's own program, a program made by "
               "others, or what the desktop has built in can keep a folder in step too, and the "
               "report finds those as well. This page sets up rclone because its source code is "
-              "open, the system keeps it up to date, it logs in on this computer only, and it "
-              "can encrypt the files before they leave; whether that suits you is your choice."));
+              "open and the system keeps it up to date. It logs in on this computer only, and it "
+              "can encrypt the files before they leave. Whether that suits you is your choice."));
     say(s, P_("Which cloud service?"));
     GtkWidget *dd = gtk_drop_down_new_from_strings(names);
     for (gsize i = 0; i < nn; i++)
@@ -1370,9 +1369,9 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
      * service, e.g. "Dropbox". */
     g_autofree char *what = g_strdup_printf(
         own ? P_("%s looks like a file encrypted with its own password, such as a password "
-                 "database. It is where %s gets it. It holds as well as its password does: whoever "
-                 "has the file, the provider included, can try passwords against it as many "
-                 "times as they like, without anyone noticing.")
+                 "database. It is where %s gets it. It holds only as well as its password does. "
+                 "Whoever has the file, the provider included, can try passwords against it as "
+                 "many times as they like, without anyone noticing.")
         : unclear ? P_("%s looks like a key, a password or a stored login, and it is where %s "
                        "gets it. Whether the provider can read it depends on whether it is "
                        "encrypted before it leaves this computer, which cannot be seen from here.")
@@ -1384,17 +1383,17 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
                  "comes on top of its own, so the provider has nothing to try passwords against. "
                  "A private disk is set up with Set Up With rclone. The program moves nothing "
                  "itself.")
-        : unclear ? P_("Find out first, in the service's own settings, whether this folder is "
-                       "encrypted before it leaves. If it is not, move the file out of the cloud "
-                       "folder, or to the private disk, in the file manager. The program moves "
-                       "nothing itself.")
+        : unclear ? P_("In the service's own settings, find out first whether this folder is "
+                       "encrypted before it leaves. If it is not, use the file manager to move "
+                       "the file out of the cloud folder or to the private disk. The program "
+                       "moves nothing itself.")
                   : P_("Move it out of the cloud folder, or to the private disk, in the file "
                        "manager. The program moves nothing itself.");
     const char *note =
         own ? NULL
             : P_("The provider often keeps earlier versions and deleted files for a while, so it "
-                 "may have this one already. Where the file holds a key or a password, replacing "
-                 "it, with a new key or a changed password, is the way to be sure.");
+                 "may have this one already. Where the file holds a key or a password, the way to "
+                 "be sure is to replace it with a new key or a changed password.");
     /* Translators: the page's title. */
     return gaudit_fix_page_new(own ? P_("An Encrypted File in a Cloud Folder")
                                    : P_("A Secret in a Cloud Folder"),

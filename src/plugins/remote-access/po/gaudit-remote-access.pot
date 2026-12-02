@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 03:42+0100\n"
+"POT-Creation-Date: 2026-12-02 04:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,9 +26,9 @@ msgstr ""
 
 #: src/plugins/remote-access/gaudit-remote-access.c:38
 msgid ""
-"Remote Desktop shares the session you are already logged in to: another "
-"computer sees what is on your screen, and where it is allowed, controls it, "
-"as you, with everything you are logged in to."
+"Remote Desktop shares the session you are already logged in to. Another "
+"computer sees what is on your screen. Where it is allowed, it also controls "
+"it, as you, with everything you are logged in to."
 msgstr ""
 
 #: src/plugins/remote-access/gaudit-remote-access.c:41

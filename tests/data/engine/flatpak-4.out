@@ -1,7 +1,7 @@
 (report (verdict ok) (title (msg "No app reaches far beyond its sandbox")) (description (msg "What each installed app may reach, from its own permissions and the overrides that change them. It says nothing about how well an app is made.")))
 (section (title (msg "Apps Within Their Sandbox")) (description (msg "Apps that ask for nothing far beyond their sandbox.")) (summary (msgn "{n} app stays within its sandbox" "{n} apps stay within their sandbox" 1 (n 1))))
 (row (verdict ok) (title (text "Obsidian")) (subtitle (msg "Stays within its sandbox")))
-(section (title (msg "Runtimes Without Updates")) (description (msg "Runtimes and their extensions, what apps run on, that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
+(section (title (msg "Runtimes Without Updates")) (description (msg "Runtimes and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
 (row (verdict warning) (title (msgn "{n} outdated runtime is kept but not used by any app" "{n} outdated runtimes are kept but not used by any app" 1 (n 1))) (subtitle (msg "At its end of life, and pinned, so flatpak uninstall --unused keeps it")))
 (section (title (msg "Left Behind")) (description (msg "Not apps you use, but parts that came along when an app was installed, built or tried out, and that no installed app needs now. Flatpak's own cleanup does not always remove them.")))
 (row (verdict advice) (title (text "org.electronjs.Electron2.BaseApp 24.08")) (subtitle (msg "Used to build apps · no installed app was built on it")) (fix left (item 2)))

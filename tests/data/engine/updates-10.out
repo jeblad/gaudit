@@ -8,5 +8,5 @@
 (row (verdict ok) (title (msg "Security updates come from the distribution itself")) (subtitle (msg "Not from a mirror that may lag behind")))
 (section (title (msg "Packages Without Updates")) (description (msg "Every installed package should come from a software source, so it gets updates.")))
 (row (verdict ok) (title (msg "Every other installed package comes from a software source")) (subtitle (msg "So they get updates")))
-(section (title (msg "Programs You Update Yourself")) (description (msg "Their makers offer them only as a download, or as a copy of a software source that never changes, so the system never updates them: new versions come from the maker.")))
+(section (title (msg "Programs You Update Yourself")) (description (msg "Their makers offer them only as a download or as a copy of a software source that never changes. The system therefore never updates them: new versions come from the maker.")))
 (row (verdict warning) (title (msg "A newer version of {title} is out" (title "Zoom"))) (subtitle (msg "Version {latest} is out; this computer has {version}" (latest "7.2.5.6661") (version "7.1.5.4332"))) (fix vendor (item 19)))

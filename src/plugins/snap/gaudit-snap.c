@@ -239,7 +239,7 @@ static AdwNavigationPage *left_page(const gaudit_sn_left *l)
         cmd, P_("snapd refuses to remove what something still needs."), NULL, NULL, NULL, NULL);
 }
 
-AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, guint item)
+static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
         return NULL;
@@ -269,4 +269,23 @@ AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, gu
     if (strcmp(fix_id, "held") == 0 && a.held > 0)
         return held_page(&a);
     return NULL;
+}
+
+/* Each page names the wiki page of the problem it is about, one page per
+ * kind of problem, never from the rule (John, 2026-12-02). */
+AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, guint item)
+{
+    static const struct { const char *id, *wiki; } pages[] = {
+        { "library", "Software-That-Is-Missing" },
+        { "left", "Left-Behind" },
+        { "reach", "What-a-Sandbox-Lets-Through" },
+        { "classic", "What-a-Sandbox-Lets-Through" },
+        { "local", "Software-That-Lost-Its-Source-of-Updates" },
+        { "held", "Software-That-Lost-Its-Source-of-Updates" },
+    };
+    AdwNavigationPage *page = fix_page_inner(fix_id, lines, item);
+    for (gsize i = 0; page != NULL && fix_id != NULL && i < G_N_ELEMENTS(pages); i++)
+        if (strcmp(fix_id, pages[i].id) == 0)
+            gaudit_fix_page_set_more(page, pages[i].wiki);
+    return page;
 }

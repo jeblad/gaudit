@@ -1,0 +1,12 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Applications") (name "both.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 1) (stem "both"))
+  (ai-file (where "~/Applications") (name "nosig-upd.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 1) (update-kind "zsync") (update "zsync|https://example.org/a.zsync") (signed 0) (key 0) (stem "nosig-upd"))
+  (ai-file (where "~/Applications") (name "sig-noupd.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 0) (update-kind "") (update "") (signed 1) (key 0) (stem "sig-noupd"))
+  (ai-file (where "~/Applications") (name "neither.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "neither"))
+  (ai-file (where "~/Applications") (name "hub.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 1) (update-kind "pling-v1-zsync") (update "pling-v1-zsync|1623134|*-x86_64.AppImage") (signed 2) (key 0) (stem "hub"))
+  (ai-file (where "~/Applications") (name "odd.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 1) (update-kind "other") (update "bintray-zsync|a|b|c|d") (signed 1) (key 0) (stem "odd"))
+  (ai-file (where "~/.local/bin") (name "iso.AppImage") (type 1) (size 12345678) (touched 1795854000) (built -1) (built-status 3) (compression 0) (update-state 0) (update-kind "") (update "") (signed 2) (key 0) (stem "iso"))
+  (ai-end (files 7) (skipped 0) (more 0) (now 1796286000))))

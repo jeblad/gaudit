@@ -8,6 +8,7 @@
 #include "gaudit-run-page.h"
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
+#include "gaudit-report.h"
 
 /* The first vertical box under w that AdwStatusPage centres. */
 static GtkWidget *centred_box(GtkWidget *w, int depth)
@@ -462,9 +463,19 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
     AdwNavigationPage *page = gaudit_page_wrap(scroller, title, "fix");
     /* For pages that add their own steps or buttons: after how and the
      * note, so they come last. */
+    g_object_set_data(G_OBJECT(page), "gaudit-fix-what", what);
     g_object_set_data(G_OBJECT(page), "gaudit-fix-box", box);
     g_object_set_data(G_OBJECT(page), "gaudit-fix-how", anchor);
     return page;
+}
+
+void gaudit_fix_page_set_more(AdwNavigationPage *page, const char *wiki_page)
+{
+    GtkWidget *what = page != NULL ? g_object_get_data(G_OBJECT(page), "gaudit-fix-what") : NULL;
+    if (what == NULL || wiki_page == NULL)
+        return;
+    g_autofree char *markup = gaudit_wiki_link_markup(gtk_label_get_text(GTK_LABEL(what)), wiki_page);
+    gtk_label_set_markup(GTK_LABEL(what), markup);
 }
 
 static void on_fix_link(AdwActionRow *row, gpointer user_data)

@@ -1774,14 +1774,25 @@ AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, g
 {
     if (fix_id == NULL)
         return NULL;
-    if (strcmp(fix_id, "unit") == 0)
-        return unit_page(lines, item);
-    if (strcmp(fix_id, "plain") == 0)
-        return plain_page(lines, item);
-    if (strcmp(fix_id, "names") == 0)
-        return names_page(lines, item);
-    if (strcmp(fix_id, "secret-readable") == 0 || strcmp(fix_id, "secret-unclear") == 0
-        || strcmp(fix_id, "secret-own") == 0)
-        return secret_page(fix_id, lines, item);
-    return NULL;
+    /* Each page names the wiki page of the problem it is about, never the
+     * rule (John, 2026-12-02). */
+    AdwNavigationPage *page = NULL;
+    const char *wiki = NULL;
+    if (strcmp(fix_id, "unit") == 0) {
+        page = unit_page(lines, item);
+        wiki = "Cloud-Services-Mounted-at-Login";
+    } else if (strcmp(fix_id, "plain") == 0) {
+        page = plain_page(lines, item);
+        wiki = "Cloud-Services-Files-Not-Encrypted";
+    } else if (strcmp(fix_id, "names") == 0) {
+        page = names_page(lines, item);
+        wiki = "Cloud-Services-Files-Not-Encrypted";
+    } else if (strcmp(fix_id, "secret-readable") == 0 || strcmp(fix_id, "secret-unclear") == 0
+               || strcmp(fix_id, "secret-own") == 0) {
+        page = secret_page(fix_id, lines, item);
+        wiki = "A-Secret-Where-Others-Can-Fetch-It";
+    }
+    if (page != NULL && wiki != NULL)
+        gaudit_fix_page_set_more(page, wiki);
+    return page;
 }

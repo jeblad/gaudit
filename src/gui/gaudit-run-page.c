@@ -264,7 +264,7 @@ static void on_report(GauditReport *report, gpointer user_data)
         FixData *d = g_new0(FixData, 1);
         d->task = job->task;
         d->lines = g_ptr_array_ref(rj->lines);
-        gaudit_report_show(job->status, report, job->task->text_domain, fix_page, d, fix_data_free);
+        gaudit_report_show(job->status, report, job->task->text_domain, _(job->task->title), fix_page, d, fix_data_free);
         if (setup != NULL)
             adw_status_page_set_icon_name(job->status, "gaudit-status-unknown-symbolic");
         follow(job->status, job->task);

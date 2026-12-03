@@ -65,6 +65,10 @@ typedef AdwNavigationPage *(*GauditReportFixFn)(const char *fix_id, guint item, 
  * title and description, then a group per section with its rows, each
  * row with its verdict as a symbol; a row naming a fix leads on to it. */
 void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const char *domain,
-                        GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free);
+                        const char *page_title, GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free);
+
+/* The text escaped, followed by a "Read more" link to the wiki page (a plain
+ * name; the address is the program's own). Free with g_free. */
+char *gaudit_wiki_link_markup(const char *text, const char *page);
 
 G_END_DECLS

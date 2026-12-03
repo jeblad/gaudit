@@ -11,6 +11,7 @@
 add_subdirectory(firewall)
 add_subdirectory(flatpak)
 add_subdirectory(snap)
+add_subdirectory(appimage)
 add_subdirectory(file-sharing)
 add_subdirectory(antivirus)
 add_subdirectory(backup)

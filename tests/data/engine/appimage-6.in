@@ -1,0 +1,12 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Applications") (name "Tool-2.0.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1794558000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "tool"))
+  (ai-file (where "~/Downloads") (name "Tool-1.5.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1785918000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "tool"))
+  (ai-file (where "~/Downloads") (name "Tool-1.0.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1753086000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "tool"))
+  (ai-file (where "~/Downloads") (name "Other-1.0.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1761726000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "other"))
+  (ai-file (where "~/.local/bin") (name "Same-1.0.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1793694000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "same"))
+  (ai-file (where "~/Downloads") (name "Same-1.0 (copy).AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1793694000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "same"))
+  (ai-file (where "~/Downloads") (name "Tool-0.1.AppImage") (type 2) (size 12345678) (touched 1795854000) (built -1) (built-status 2) (compression 4) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "tool"))
+  (ai-end (files 7) (skipped 0) (more 0) (now 1796286000))))

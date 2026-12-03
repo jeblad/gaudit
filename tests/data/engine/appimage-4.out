@@ -1,0 +1,3 @@
+(report (verdict unknown) (title (msg "The AppImages could not be checked")) (description (msg "A library the program reads AppImages with, libzstd or zlib, is not installed.")))
+(section (title (msg "Checking AppImages")) (description (msg "What the program needs to look at the AppImages.")) (more "Software-That-Is-Missing"))
+(row (verdict unknown) (title (msg "Software needed to check AppImages is missing")) (subtitle (msg "libzstd and zlib, the libraries the program reads them with")))

@@ -18,6 +18,7 @@ static const GauditTaskInfo *const tasks[] = {
     &gaudit_plugin_updates,
     &gaudit_plugin_flatpak,
     &gaudit_plugin_snap,
+    &gaudit_plugin_appimage,
     &gaudit_plugin_firewall,
     &gaudit_plugin_remote_access,
     &gaudit_plugin_antivirus,

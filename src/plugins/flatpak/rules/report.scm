@@ -64,9 +64,23 @@
 (define (row verdict title subtitle . more)
   (append (list 'row (list 'verdict verdict) (list 'title title) (list 'subtitle subtitle)) more))
 
+;; The wiki page of the problem each group is about, by the group's title:
+;; one page per kind of problem, shared by the plugins that have it.
+(define wiki-pages
+  (list (cons "Kept Up to Date" "Automatic-Updates")
+        (cons "Apps That May Leave the Sandbox" "What-a-Sandbox-Lets-Through")
+        (cons "Apps With Wide Access" "What-a-Sandbox-Lets-Through")
+        (cons "Apps Within Their Sandbox" "What-a-Sandbox-Lets-Through")
+        (cons "Apps Without Updates" "Software-That-Lost-Its-Source-of-Updates")
+        (cons "Runtimes Without Updates" "Software-That-Lost-Its-Source-of-Updates")
+        (cons "Left Behind" "Left-Behind")
+        (cons "Checking Flatpak" "Software-That-Is-Missing")))
+
 (define (section title description . extra)
   ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
   (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+          (let ((page (assoc title wiki-pages)))
+            (if page (list (list 'more (cdr page))) '()))
           (keep (lambda (x) x) extra)))
 
 (define (on? a key) (= (field a key) 1))
@@ -344,7 +358,8 @@
                                                  "{n} runtimes the apps use get no updates")
                                              (length stale-used) (list 'n (length stale-used))))
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
-                   (list 'description (msg (G_ "What each installed app may reach, from its own permissions and the overrides that change them. It says nothing about how well an app is made.")))))
+                   (list 'description (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")))))
+       (list (list 'note (msg (G_ "Flatpak runs each app in a sandbox, so a flaw in an app reaches only what the sandbox lets through. That holds only while the permissions stay narrow and the apps keep getting updates.")) (list 'more "Flatpak")))
        ;; One group per question, each one row on Home (John, 2026-11-29:
        ;; rows summed over several groups were hard to make sense of). Each
        ;; app in one group only, the heaviest it has; its row says all of it.

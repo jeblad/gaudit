@@ -164,7 +164,14 @@ gaudit_backend_status gaudit_collector_run(const char *probe_path, int timeout_m
 gaudit_backend_status gaudit_collector_run_arg(const char *probe_path, const char *arg,
                                                int timeout_ms, char *buf, size_t buf_len)
 {
-    if (probe_path == NULL || buf == NULL || buf_len < 2 || timeout_ms <= 0)
+    return gaudit_collector_run_args(probe_path, &arg, arg != NULL ? 1 : 0, timeout_ms, buf, buf_len);
+}
+
+gaudit_backend_status gaudit_collector_run_args(const char *probe_path, const char *const *args, size_t n_args,
+                                                int timeout_ms, char *buf, size_t buf_len)
+{
+    if (probe_path == NULL || buf == NULL || buf_len < 2 || timeout_ms <= 0 || n_args > 6
+        || (n_args > 0 && args == NULL))
         return GAUDIT_BACKEND_ERROR;
     buf[0] = '\0';
     if (access(probe_path, X_OK) != 0)
@@ -178,7 +185,11 @@ gaudit_backend_status gaudit_collector_run_arg(const char *probe_path, const cha
     if (hn < 0 || (size_t)hn >= sizeof home)
         return GAUDIT_BACKEND_ERROR;
     char *const envp[] = { home, NULL };
-    char *const argv[] = { (char *)probe_path, (char *)arg, NULL };
+    char *argv[8];
+    argv[0] = (char *)probe_path;
+    for (size_t i = 0; i < n_args; i++)
+        argv[1 + i] = (char *)args[i];
+    argv[1 + n_args] = NULL;
 
     int fds[2];
     if (pipe2(fds, O_CLOEXEC) != 0)

@@ -1,0 +1,6 @@
+(report (verdict ok) (title (msgn "{n} AppImage found" "{n} AppImages found" 2 (n 2))) (description (msg "The program looks for AppImages in the places they are usually kept, reads when each was built, and says which are old. It never runs one.")))
+(note (msg "An AppImage is a single file that nothing updates and nothing checks for you, and it runs with all your rights. The older it is, the more fixes it has missed.") (more "AppImage"))
+(section (title (msg "Recent AppImages")) (description (msg "Built within the last six months.")) (more "AppImage") (summary (msgn "{n} AppImage was built within six months" "{n} AppImages were built within six months" 2 (n 2))))
+(row (verdict ok) (title (text "new.AppImage")) (subtitle (join (upcase (text "~/Applications")) (msg "built {when}" (when (msg "less than a month ago"))) (msg "its update information points to GitHub releases") (msg "it has a signature, which this program does not check"))))
+(row (verdict ok) (title (text "newer.AppImage")) (subtitle (join (upcase (text "~/Applications")) (msg "built {when}" (when (msgn "{n} month ago" "{n} months ago" 1 (n 1)))) (msg "its update information points to a web address") (msg "it has a signature, which this program does not check"))))
+(note (msg "The program looks in ~/Applications, ~/.local/bin, ~/Downloads and /opt. An AppImage kept anywhere else is not found."))

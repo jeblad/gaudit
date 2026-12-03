@@ -326,10 +326,13 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
              * group of facts only, never a row on Home. */
             /* [(fix ID (item N))]: one chevron in the group's header, for a
              * group whose rows share one setup (John, 2026-12-01). */
-            static const char *const keys[] = { "title", "description", "summary", "info", "fix", NULL };
-            Sx *h[5];
+            static const char *const keys[] = { "title", "description", "summary", "info", "fix", "more", NULL };
+            Sx *h[6];
             ok = fields(sx, keys, 2, h) && msg_field(h[0]) && msg_field(h[1])
-                 && (h[2] == NULL || msg_field(h[2])) && (h[3] == NULL || h[3]->items->len == 1);
+                 && (h[2] == NULL || msg_field(h[2])) && (h[3] == NULL || h[3]->items->len == 1)
+                 && (h[5] == NULL
+                     || (h[5]->items->len == 2 && item(h[5], 1)->kind == SX_STRING
+                         && wiki_page_name(item(h[5], 1)->text)));
             if (ok && h[4] != NULL) {
                 const Sx *at = item(h[4], 2);
                 ok = h[4]->items->len == 3 && is_symbol(item(h[4], 1), NULL) && headed(at, "item")
@@ -663,6 +666,16 @@ static void on_header_clicked(GtkButton *button, gpointer user_data)
         adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
 }
 
+/* The text escaped, then "Read more" as a link to the wiki page: the
+ * address is the program's own, the page a plain name (John, 2026-12-02). */
+char *gaudit_wiki_link_markup(const char *text, const char *page)
+{
+    g_autofree char *uri = g_strdup_printf("%s/wiki/%s", GAUDIT_WEBSITE, page);
+    g_autofree char *esc = g_markup_escape_text(text != NULL ? text : "", -1);
+    g_autofree char *read = g_markup_escape_text(_("Read more"), -1);
+    return g_strdup_printf("%s%s<a href=\"%s\">%s</a>", esc, esc[0] != '\0' ? " " : "", uri, read);
+}
+
 static GtkWidget *small_note(const char *text)
 {
     GtkWidget *label = gtk_label_new(text);
@@ -674,7 +687,7 @@ static GtkWidget *small_note(const char *text)
 }
 
 void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const char *domain,
-                        GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free)
+                        const char *page_title, GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free)
 {
     const char *icon = report->verdict == GAUDIT_VERDICT_OK ? "gaudit-status-high-symbolic"
                      : report->verdict == GAUDIT_VERDICT_WARNING ? "gaudit-status-medium-symbolic"
@@ -684,8 +697,20 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     g_autofree char *description = field_text(report->head, "description", domain);
     adw_status_page_set_paintable(status, NULL);
     adw_status_page_set_icon_name(status, icon);
-    adw_status_page_set_title(status, title);
-    adw_status_page_set_description(status, description);
+    /* The page is named for what it is, never for its main finding, which
+     * would frighten before anything is read; the finding stands under the
+     * title, and the report's own description is an ordinary paragraph
+     * (John, 2026-12-02). */
+    adw_status_page_set_title(status, page_title != NULL ? page_title : title);
+    adw_status_page_set_description(status, page_title != NULL ? title : description);
+    GtkWidget *intro = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gboolean started = FALSE;  /* a section or row has been seen */
+    if (page_title != NULL && description != NULL && description[0] != '\0') {
+        GtkWidget *para = gtk_label_new(description);
+        gtk_label_set_wrap(GTK_LABEL(para), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(para), 0.0f);
+        gtk_box_append(GTK_BOX(intro), para);
+    }
 
     FixCtx *ctx = g_new0(FixCtx, 1);
     ctx->fn = fix_fn;
@@ -697,12 +722,20 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     AdwPreferencesGroup *group = NULL;
     for (guint i = 0; i < report->elements->len; i++) {
         const Sx *e = g_ptr_array_index(report->elements, i);
+        if (headed(e, "section") || headed(e, "row"))
+            started = TRUE;
         if (headed(e, "section")) {
             group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
             g_autofree char *t = field_text(e, "title", domain);
             g_autofree char *d = field_text(e, "description", domain);
             adw_preferences_group_set_title(group, t);
-            adw_preferences_group_set_description(group, d);
+            const Sx *gmore = field(e, "more");
+            if (gmore != NULL) {
+                g_autofree char *md = gaudit_wiki_link_markup(d, item(gmore, 1)->text);
+                adw_preferences_group_set_description(group, md);
+            } else {
+                adw_preferences_group_set_description(group, d);
+            }
             const Sx *gfix = field(e, "fix");
             if (gfix != NULL && fix_fn != NULL) {
                 GtkWidget *go = gtk_button_new_from_icon_name("go-next-symbolic");
@@ -772,17 +805,19 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                  * 2026-11-20): the rule's text escaped, the address the
                  * program's own fixed one with a plain page name, opened in
                  * the browser on a click. */
-                g_autofree char *uri = g_strdup_printf("%s/wiki/%s", GAUDIT_WEBSITE,
-                                                       item(item(e, 2), 1)->text);
-                g_autofree char *esc = g_markup_escape_text(t != NULL ? t : "", -1);
-                g_autofree char *read = g_markup_escape_text(_("Read more"), -1);
-                g_autofree char *markup = g_strdup_printf("%s <a href=\"%s\">%s</a>", esc, uri,
-                                                          read);
+                g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
                 gtk_label_set_markup(GTK_LABEL(note), markup);
                 gtk_widget_set_tooltip_text(note, _("Read more: on the program's wiki, in your "
                                                     "browser"));
             }
-            gtk_box_append(GTK_BOX(box), note);
+            if (!started) {
+                /* The note before the first group belongs to the intro. */
+                gtk_widget_remove_css_class(note, "dim-label");
+                gtk_widget_remove_css_class(note, "caption");
+                gtk_box_append(GTK_BOX(intro), note);
+            } else {
+                gtk_box_append(GTK_BOX(box), note);
+            }
             group = NULL;
         }
     }
@@ -813,6 +848,12 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                 gtk_box_remove(GTK_BOX(parent), parts[k]);
             gtk_box_prepend(GTK_BOX(box), parts[k]);
         }
+    }
+    if (gtk_widget_get_first_child(intro) != NULL) {
+        gtk_box_prepend(GTK_BOX(box), intro);
+    } else {
+        g_object_ref_sink(intro);
+        g_object_unref(intro);
     }
     if (gtk_widget_get_first_child(box) == NULL) {
         g_object_ref_sink(box);

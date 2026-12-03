@@ -611,7 +611,7 @@ static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
     return page;
 }
 
-AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines, guint item)
+static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, guint item)
 {
     gaudit_fp_app a;
     if (fix_id == NULL || lines == NULL || item >= lines->len)
@@ -649,4 +649,26 @@ AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines,
     if (strcmp(fix_id, "unverified") == 0 && a.verified == 0)
         return with_flathub(unverified_page(&a), &a);
     return NULL;
+}
+
+/* Each page names the wiki page of the problem it is about, one page per
+ * kind of problem, never from the rule (John, 2026-12-02). */
+AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines, guint item)
+{
+    static const struct { const char *id, *wiki; } pages[] = {
+        { "auto", "Automatic-Updates" },
+        { "library", "Software-That-Is-Missing" },
+        { "stale", "Software-That-Lost-Its-Source-of-Updates" },
+        { "gone", "Software-That-Lost-Its-Source-of-Updates" },
+        { "eol", "Software-That-Lost-Its-Source-of-Updates" },
+        { "left", "Left-Behind" },
+        { "reach", "What-a-Sandbox-Lets-Through" },
+        { "extra", "Flatpak-Who-Published-the-App" },
+        { "unverified", "Flatpak-Who-Published-the-App" },
+    };
+    AdwNavigationPage *page = fix_page_inner(fix_id, lines, item);
+    for (gsize i = 0; page != NULL && fix_id != NULL && i < G_N_ELEMENTS(pages); i++)
+        if (strcmp(fix_id, pages[i].id) == 0)
+            gaudit_fix_page_set_more(page, pages[i].wiki);
+    return page;
 }

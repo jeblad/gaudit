@@ -1,0 +1,7 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Applications") (name "new.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1795422000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "new"))
+  (ai-file (where "~/Applications") (name "newer.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1792830000) (built-status 0) (compression 6) (update-state 1) (update-kind "zsync") (update "zsync|https://example.org/a.zsync") (signed 1) (key 0) (stem "newer"))
+  (ai-end (files 2) (skipped 0) (more 0) (now 1796286000))))

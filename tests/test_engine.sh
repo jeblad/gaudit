@@ -65,6 +65,13 @@ for n in 1 2; do
         echo "file-sharing-$n: report differs:" >&2; diff "$data/file-sharing-$n.out" out.$$ >&2; status=1
     fi
 done
+for n in 1 2 3 4 5 6 7 8; do
+    if ! "$engine" report core.appimage < "$data/appimage-$n.in" > out.$$ 2>/dev/null; then
+        echo "appimage-$n: no report" >&2; status=1
+    elif ! cmp -s out.$$ "$data/appimage-$n.out"; then
+        echo "appimage-$n: report differs:" >&2; diff "$data/appimage-$n.out" out.$$ >&2; status=1
+    fi
+done
 for n in 1 2 3; do
     if ! "$engine" report core.snap < "$data/snap-$n.in" > out.$$ 2>/dev/null; then
         echo "snap-$n: no report" >&2; status=1

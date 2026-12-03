@@ -139,6 +139,11 @@ GtkWidget *gaudit_setup_new(const char *intro, const GauditSetupChoice *choices,
 /* A row at the end of a fix page that opens uri in the browser on a
  * click, with the external-link icon. uri is the caller's own fixed
  * address, never text from a collection or a rule. */
+/* Adds "Read more" at the end of the page's lead, a link to the wiki page
+ * of the problem the page is about (a plain page name; the address is the
+ * program's own). Does nothing for a page that is not a fix page. */
+void gaudit_fix_page_set_more(AdwNavigationPage *page, const char *wiki_page);
+
 void gaudit_fix_page_add_link(AdwNavigationPage *page, const char *title, const char *subtitle,
                               const char *uri);
 

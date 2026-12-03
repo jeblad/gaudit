@@ -162,6 +162,8 @@ configure_file(${PROJECT_SOURCE_DIR}/src/plugins/flatpak/rules/report.scm
                ${TEST_RULES}/core.flatpak/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/snap/rules/report.scm
                ${TEST_RULES}/core.snap/report.scm COPYONLY)
+configure_file(${PROJECT_SOURCE_DIR}/src/plugins/appimage/rules/report.scm
+               ${TEST_RULES}/core.appimage/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/file-sharing/rules/report.scm
                ${TEST_RULES}/core.file-sharing/report.scm COPYONLY)
 configure_file(${PROJECT_SOURCE_DIR}/src/plugins/antivirus/rules/report.scm
@@ -404,3 +406,28 @@ target_include_directories(test_disks_notes PRIVATE ${PROJECT_SOURCE_DIR}/src/di
                                                     ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
 target_link_libraries(test_disks_notes PRIVATE PkgConfig::DISKS_GLIB gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME disks-notes COMMAND test_disks_notes)
+
+# The AppImage reader, on images made by the test itself.
+if(TARGET gaudit_appimage_read)
+  add_executable(test_appimage_read test_appimage_read.c)
+  target_compile_definitions(test_appimage_read PRIVATE _GNU_SOURCE)
+  target_include_directories(test_appimage_read PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  target_link_libraries(test_appimage_read PRIVATE gaudit_appimage_read)
+  add_test(NAME appimage-read COMMAND test_appimage_read)
+
+  add_executable(test_appimage_plugin test_appimage_plugin.c
+                 ${PROJECT_SOURCE_DIR}/src/plugins/appimage/orchestrator/appimage-mode.c)
+  target_compile_definitions(test_appimage_plugin PRIVATE _GNU_SOURCE)
+  target_include_directories(test_appimage_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
+                             ${PROJECT_SOURCE_DIR}/src/plugins/appimage/orchestrator
+                             ${PROJECT_SOURCE_DIR}/src/plugins/appimage/common
+                             ${PROJECT_SOURCE_DIR}/src/backend)
+  target_link_libraries(test_appimage_plugin PRIVATE gaudit_probe gaudit_backend gaudit_config gaudit_appimage_read)
+  add_test(NAME appimage-plugin COMMAND test_appimage_plugin $<TARGET_FILE:gaudit-appimage-probe>)
+
+  add_executable(test_appimage_verify test_appimage_verify.c)
+  target_compile_definitions(test_appimage_verify PRIVATE _GNU_SOURCE)
+  target_include_directories(test_appimage_verify PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  target_link_libraries(test_appimage_verify PRIVATE gaudit_appimage_read)
+  add_test(NAME appimage-verify COMMAND test_appimage_verify)
+endif()

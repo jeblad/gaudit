@@ -264,13 +264,20 @@ int main(int argc, char *argv[])
     CHECK(r != NULL);
     if (r != NULL)
         gaudit_report_free(r);
+    /* A group's too (John, 2026-12-02). */
+    r = parse_one(HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (more \"Cloud-Services-Found\"))");
+    CHECK(r != NULL);
+    if (r != NULL)
+        gaudit_report_free(r);
     const char *bad_more[] = {
         "(note (msg \"N\") (more \"https://example.com\"))",
         "(note (msg \"N\") (more \"../Home\"))",
         "(note (msg \"N\") (more \"\"))",
         "(note (msg \"N\") (more Page))",
         "(note (msg \"N\") (link \"Cloud-Services\"))",
-        "(section (title (msg \"T\")) (description (msg \"D\")) (more \"Cloud-Services\"))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (more \"https://example.com\"))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (more \"../Home\"))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (more Page))",
     };
     for (size_t i = 0; i < sizeof bad_more / sizeof bad_more[0]; i++) {
         r = parse_one(HEAD, bad_more[i]);

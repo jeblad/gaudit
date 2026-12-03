@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Downloads") (name "appimagetool-x86_64.1.9.0.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1723076337) (built-status 0) (compression 6) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "appimagetool"))
+  (ai-file (where "~/Downloads") (name "appimagetool-x86_64.1.9.1.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1764870968) (built-status 0) (compression 6) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "appimagetool"))
+  (ai-file (where "~/Applications") (name "continuous.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1793926047) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 0) (key 0) (stem "continuous"))
+  (ai-file (where "/opt/tool") (name "tool.AppImage") (type 2) (size 12345678) (touched 1795854000) (built -1) (built-status 2) (compression 4) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "tool"))
+  (ai-file (where "~/.local/bin") (name "old-iso.AppImage") (type 1) (size 12345678) (touched 1795854000) (built -1) (built-status 3) (compression 0) (update-state 0) (update-kind "") (update "") (signed 2) (key 0) (stem "old-iso"))
+  (ai-end (files 5) (skipped 1) (more 0) (now 1796286000))))

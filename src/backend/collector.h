@@ -23,6 +23,11 @@ gaudit_backend_status gaudit_collector_run(const char *probe_path, int timeout_m
 gaudit_backend_status gaudit_collector_run_arg(const char *probe_path, const char *arg,
                                                int timeout_ms, char *buf, size_t buf_len);
 
+/* The same with up to six arguments, each passed as it is (no shell): for a
+ * collector that takes a file to look at. */
+gaudit_backend_status gaudit_collector_run_args(const char *probe_path, const char *const *args, size_t n_args,
+                                                int timeout_ms, char *buf, size_t buf_len);
+
 /* A collector's list of packages without a source, one line each, then
  * the count, strictly:
  *

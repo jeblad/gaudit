@@ -10,6 +10,7 @@ extern const GauditTaskInfo gaudit_plugin_firewall;
 extern const GauditTaskInfo gaudit_plugin_updates;
 extern const GauditTaskInfo gaudit_plugin_flatpak;
 extern const GauditTaskInfo gaudit_plugin_snap;
+extern const GauditTaskInfo gaudit_plugin_appimage;
 extern const GauditTaskInfo gaudit_plugin_file_sharing;
 extern const GauditTaskInfo gaudit_plugin_antivirus;
 extern const GauditTaskInfo gaudit_plugin_backup;

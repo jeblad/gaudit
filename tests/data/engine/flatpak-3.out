@@ -1,3 +1,3 @@
 (report (verdict unknown) (title (msg "The Flatpak apps could not be checked")) (description (msg "The library the program reads Flatpak with, libflatpak0, is not installed.")))
-(section (title (msg "Checking Flatpak")) (description (msg "What the program needs to look at the Flatpak apps.")))
+(section (title (msg "Checking Flatpak")) (description (msg "What the program needs to look at the Flatpak apps.")) (more "Software-That-Is-Missing"))
 (row (verdict unknown) (title (msg "Software needed to check Flatpak apps is missing")) (subtitle (msg "libflatpak0, the library the program reads Flatpak with")) (fix library (item 0)))

@@ -1,3 +1,3 @@
 (report (verdict warning) (title (msg "snapd does not answer")) (description (msg "snapd, which runs and updates the snaps, does not answer.")))
-(section (title (msg "Kept Up to Date")) (description (msg "Whether snapd refreshes the snaps by itself.")))
+(section (title (msg "Kept Up to Date")) (description (msg "Whether snapd refreshes the snaps by itself.")) (more "Automatic-Updates"))
 (row (verdict warning) (title (msg "snapd does not answer")) (subtitle (msg "Nothing keeps the snaps up to date while it does not run")))

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-snap\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:01+0100\n"
+"POT-Creation-Date: 2026-12-02 13:33+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -336,7 +336,7 @@ msgstr ""
 "%s har delt innhold, for eksempel temaer eller biblioteker, og ingen "
 "installert snap bruker det."
 
-#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:299
+#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:314
 msgid "Left Behind"
 msgstr "Ligger igjen"
 
@@ -354,214 +354,214 @@ msgstr ""
 msgid "snapd refuses to remove what something still needs."
 msgstr "snapd nekter å fjerne det noe fortsatt trenger."
 
-#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:242
+#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:256
 msgid "Software needed to check snaps is missing"
 msgstr "Programvare som trengs for å sjekke snaps, mangler"
 
-#: src/plugins/snap/rules/report.scm:72
+#: src/plugins/snap/rules/report.scm:86
 msgid "less than a day ago"
 msgstr "for mindre enn et døgn siden"
 
-#: src/plugins/snap/rules/report.scm:73
+#: src/plugins/snap/rules/report.scm:87
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
-#: src/plugins/snap/rules/report.scm:81
+#: src/plugins/snap/rules/report.scm:95
 msgid "When the snaps were last refreshed is not known"
 msgstr "Når snapene sist ble oppdatert, er ikke kjent"
 
-#: src/plugins/snap/rules/report.scm:82
+#: src/plugins/snap/rules/report.scm:96
 msgid "snapd did not say"
 msgstr "snapd sa det ikke"
 
-#: src/plugins/snap/rules/report.scm:84
+#: src/plugins/snap/rules/report.scm:98
 msgid "The snaps were last refreshed {when}"
 msgstr "Snapene ble sist oppdatert {when}"
 
-#: src/plugins/snap/rules/report.scm:85
+#: src/plugins/snap/rules/report.scm:99
 msgid "snapd refreshes them by itself, but has not done so for a week"
 msgstr "snapd oppdaterer dem selv, men har ikke gjort det på en uke"
 
-#: src/plugins/snap/rules/report.scm:87 src/plugins/snap/rules/report.scm:90
+#: src/plugins/snap/rules/report.scm:101 src/plugins/snap/rules/report.scm:104
 msgid "snapd refreshes the snaps by itself"
 msgstr "snapd oppdaterer snapene selv"
 
-#: src/plugins/snap/rules/report.scm:88
+#: src/plugins/snap/rules/report.scm:102
 msgid "Last {when}"
 msgstr "Sist {when}"
 
-#: src/plugins/snap/rules/report.scm:91
+#: src/plugins/snap/rules/report.scm:105
 msgid "It has not said when it last did"
 msgstr "Den har ikke sagt når den sist gjorde det"
 
-#: src/plugins/snap/rules/report.scm:93
+#: src/plugins/snap/rules/report.scm:107
 msgid "Refreshes are held for every snap"
 msgstr "Oppdateringer holdes igjen for alle snaps"
 
-#: src/plugins/snap/rules/report.scm:94
+#: src/plugins/snap/rules/report.scm:108
 msgid "For {n} more day · until then, no snap gets fixes"
 msgid_plural "For {n} more days · until then, no snap gets fixes"
 msgstr[0] "I {n} dag til · til da får ingen snap rettelser"
 msgstr[1] "I {n} dager til · til da får ingen snap rettelser"
 
-#: src/plugins/snap/rules/report.scm:100
+#: src/plugins/snap/rules/report.scm:114
 msgid "Updated automatically by snapd, last {when}"
 msgstr "Oppdateres automatisk av snapd, sist {when}"
 
-#: src/plugins/snap/rules/report.scm:149
+#: src/plugins/snap/rules/report.scm:163
 msgid "has no sandbox (classic)"
 msgstr "har ingen sandkasse (classic)"
 
-#: src/plugins/snap/rules/report.scm:151
+#: src/plugins/snap/rules/report.scm:165
 msgid "its sandbox only logs (developer mode)"
 msgstr "sandkassen logger bare (utviklermodus)"
 
-#: src/plugins/snap/rules/report.scm:154
+#: src/plugins/snap/rules/report.scm:168
 msgid "may leave its sandbox: {ifaces}"
 msgstr "kan forlate sandkassen: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:157
+#: src/plugins/snap/rules/report.scm:171
 msgid "wide access: {ifaces}"
 msgstr "bred tilgang: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:160
+#: src/plugins/snap/rules/report.scm:174
 msgid "connected by hand: {ifaces}"
 msgstr "koblet til for hånd: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:163
+#: src/plugins/snap/rules/report.scm:177
 msgid "installed from a file: never updated, not signed by the store"
 msgstr "installert fra en fil: oppdateres aldri, ikke signert av butikken"
 
-#: src/plugins/snap/rules/report.scm:166
+#: src/plugins/snap/rules/report.scm:180
 msgid "held from updates indefinitely"
 msgstr "holdt igjen fra oppdateringer på ubestemt tid"
 
-#: src/plugins/snap/rules/report.scm:168
+#: src/plugins/snap/rules/report.scm:182
 msgid "held from updates for now"
 msgstr "holdt igjen fra oppdateringer for nå"
 
-#: src/plugins/snap/rules/report.scm:171
+#: src/plugins/snap/rules/report.scm:185
 msgid "an update waits until it is closed"
 msgstr "en oppdatering venter til den lukkes"
 
-#: src/plugins/snap/rules/report.scm:174
+#: src/plugins/snap/rules/report.scm:188
 msgid "its publisher is not verified by the store"
 msgstr "butikken har ikke verifisert utgiveren"
 
-#: src/plugins/snap/rules/report.scm:176
+#: src/plugins/snap/rules/report.scm:190
 msgid "not known whether the store has verified its publisher"
 msgstr "ikke kjent om butikken har verifisert utgiveren"
 
-#: src/plugins/snap/rules/report.scm:184
+#: src/plugins/snap/rules/report.scm:198
 msgid "Stays within its sandbox"
 msgstr "Holder seg i sandkassen"
 
-#: src/plugins/snap/rules/report.scm:203
+#: src/plugins/snap/rules/report.scm:217
 msgid "A base no installed snap uses"
 msgstr "Et grunnlag ingen installert snap bruker"
 
-#: src/plugins/snap/rules/report.scm:204
+#: src/plugins/snap/rules/report.scm:218
 msgid "Shared content no installed snap uses"
 msgstr "Delt innhold ingen installert snap bruker"
 
-#: src/plugins/snap/rules/report.scm:221
+#: src/plugins/snap/rules/report.scm:235
 msgid "Snap is not installed"
 msgstr "Snap er ikke installert"
 
-#: src/plugins/snap/rules/report.scm:222
+#: src/plugins/snap/rules/report.scm:236
 msgid "There are no snaps on this computer."
 msgstr "Det er ingen snaps på denne datamaskinen."
 
-#: src/plugins/snap/rules/report.scm:228 src/plugins/snap/rules/report.scm:238
+#: src/plugins/snap/rules/report.scm:242 src/plugins/snap/rules/report.scm:252
 msgid "snapd does not answer"
 msgstr "snapd svarer ikke"
 
-#: src/plugins/snap/rules/report.scm:229
+#: src/plugins/snap/rules/report.scm:243
 msgid "The snaps could not be checked"
 msgstr "Snapene kunne ikke undersøkes"
 
-#: src/plugins/snap/rules/report.scm:232
+#: src/plugins/snap/rules/report.scm:246
 msgid "snapd, which runs and updates the snaps, does not answer."
 msgstr "snapd, som kjører og oppdaterer snapene, svarer ikke."
 
-#: src/plugins/snap/rules/report.scm:234
+#: src/plugins/snap/rules/report.scm:248
 msgid "A library the program reads snapd with, json-glib, is not installed."
 msgstr ""
 "Et bibliotek programmet leser snapd med, json-glib, er ikke installert."
 
-#: src/plugins/snap/rules/report.scm:235
+#: src/plugins/snap/rules/report.scm:249
 msgid "Nothing is known about the snaps."
 msgstr "Ingenting er kjent om snapene."
 
-#: src/plugins/snap/rules/report.scm:237 src/plugins/snap/rules/report.scm:275
+#: src/plugins/snap/rules/report.scm:251 src/plugins/snap/rules/report.scm:290
 msgid "Kept Up to Date"
 msgstr "Holdes oppdatert"
 
-#: src/plugins/snap/rules/report.scm:237 src/plugins/snap/rules/report.scm:275
+#: src/plugins/snap/rules/report.scm:251 src/plugins/snap/rules/report.scm:290
 msgid "Whether snapd refreshes the snaps by itself."
 msgstr "Om snapd oppdaterer snapene selv."
 
-#: src/plugins/snap/rules/report.scm:239
+#: src/plugins/snap/rules/report.scm:253
 msgid "Nothing keeps the snaps up to date while it does not run"
 msgstr "Ingenting holder snapene oppdatert mens den ikke kjører"
 
-#: src/plugins/snap/rules/report.scm:241
+#: src/plugins/snap/rules/report.scm:255
 msgid "Checking Snap"
 msgstr "Sjekke Snap"
 
-#: src/plugins/snap/rules/report.scm:241
+#: src/plugins/snap/rules/report.scm:255
 msgid "What the program needs to look at the snaps."
 msgstr "Det programmet trenger for å se på snapene."
 
-#: src/plugins/snap/rules/report.scm:243
+#: src/plugins/snap/rules/report.scm:257
 msgid "json-glib, the library the program reads snapd with"
 msgstr "json-glib, biblioteket programmet leser snapd med"
 
-#: src/plugins/snap/rules/report.scm:269
+#: src/plugins/snap/rules/report.scm:283
 msgid "{n} snap needs attention"
 msgid_plural "{n} snaps need attention"
 msgstr[0] "{n} snap trenger oppmerksomhet"
 msgstr[1] "{n} snaps trenger oppmerksomhet"
 
-#: src/plugins/snap/rules/report.scm:271
+#: src/plugins/snap/rules/report.scm:285
 msgid "The snaps are not kept up to date"
 msgstr "Snapene holdes ikke oppdatert"
 
-#: src/plugins/snap/rules/report.scm:272
+#: src/plugins/snap/rules/report.scm:286
 msgid "No snap reaches far beyond its sandbox"
 msgstr "Ingen snap når langt utenfor sandkassen"
 
-#: src/plugins/snap/rules/report.scm:273
-msgid ""
-"What each installed snap may reach, from the interfaces snapd has connected. "
-"It says nothing about how well a snap is made."
-msgstr ""
-"Hva hver installert snap kan nå, ut fra de interfacene snapd har koblet til. "
-"Den sier ingenting om hvor godt en snap er laget."
+#: src/plugins/snap/rules/report.scm:287
+msgid "The program reads what each snap may reach, from the interfaces snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made."
+msgstr "Programmet leser hva hver snap kan nå, ut fra grensesnittene snapd har koblet til, og om snappene holdes oppdatert. Det sier ingenting om hvor godt en snap er laget."
 
-#: src/plugins/snap/rules/report.scm:279
+#: src/plugins/snap/rules/report.scm:288
+msgid "Snaps run in a sandbox, so a flaw in a snap reaches only what the sandbox lets through. That holds only while the interfaces stay narrow and snapd keeps the snaps updated."
+msgstr "Snapper kjøres i en sandkasse, så en feil i en snap når bare det sandkassen slipper gjennom. Det gjelder bare så lenge grensesnittene er snevre og snapd holder snappene oppdatert."
+
+#: src/plugins/snap/rules/report.scm:294
 msgid "Snaps"
 msgstr "Snaps"
 
-#: src/plugins/snap/rules/report.scm:279
+#: src/plugins/snap/rules/report.scm:294
 msgid "Each snap, and what it may reach beyond its sandbox."
 msgstr "Hver snap, og hva den kan nå utenfor sandkassen."
 
-#: src/plugins/snap/rules/report.scm:280
+#: src/plugins/snap/rules/report.scm:295
 msgid "No snaps with programs are installed"
 msgstr "Ingen snaps med programmer er installert"
 
-#: src/plugins/snap/rules/report.scm:280
+#: src/plugins/snap/rules/report.scm:295
 msgid "Only the system's own, if anything"
 msgstr "Bare systemets egne, om noen"
 
-#: src/plugins/snap/rules/report.scm:282
+#: src/plugins/snap/rules/report.scm:297
 msgid "Snaps That May Leave the Sandbox"
 msgstr "Snaps som kan forlate sandkassen"
 
-#: src/plugins/snap/rules/report.scm:283
+#: src/plugins/snap/rules/report.scm:298
 msgid ""
 "No sandbox, developer mode, or an interface out of it: such a snap can do "
 "much of what you can."
@@ -569,21 +569,21 @@ msgstr ""
 "Ingen sandkasse, utviklermodus, eller et interface ut av den: en slik snap "
 "kan gjøre mye av det du kan."
 
-#: src/plugins/snap/rules/report.scm:285
+#: src/plugins/snap/rules/report.scm:300
 msgid "Snaps Without Updates"
 msgstr "Snaps uten oppdateringer"
 
-#: src/plugins/snap/rules/report.scm:286
+#: src/plugins/snap/rules/report.scm:301
 msgid "Installed from a file, so never refreshed, or held from updates."
 msgstr ""
 "Installert fra en fil, så den oppdateres aldri, eller holdt igjen fra "
 "oppdateringer."
 
-#: src/plugins/snap/rules/report.scm:288
+#: src/plugins/snap/rules/report.scm:303
 msgid "Snaps With Wide Access"
 msgstr "Snaps med bred tilgang"
 
-#: src/plugins/snap/rules/report.scm:289
+#: src/plugins/snap/rules/report.scm:304
 msgid ""
 "Interfaces that reach your files, keys, camera, microphone or the network's "
 "settings. A warning when the store has not verified who publishes the snap."
@@ -592,21 +592,21 @@ msgstr ""
 "nettverksinnstillingene. En advarsel når butikken ikke har verifisert hvem "
 "som gir ut snapen."
 
-#: src/plugins/snap/rules/report.scm:291
+#: src/plugins/snap/rules/report.scm:306
 msgid "Snaps Within Their Sandbox"
 msgstr "Snaps innenfor sandkassen"
 
-#: src/plugins/snap/rules/report.scm:292
+#: src/plugins/snap/rules/report.scm:307
 msgid "Snaps that reach nothing far beyond their sandbox."
 msgstr "Snaps som ikke når noe langt utenfor sandkassen."
 
-#: src/plugins/snap/rules/report.scm:294
+#: src/plugins/snap/rules/report.scm:309
 msgid "{n} snap stays within its sandbox"
 msgid_plural "{n} snaps stay within their sandbox"
 msgstr[0] "{n} snap holder seg innenfor sandkassen"
 msgstr[1] "{n} snaps holder seg innenfor sandkassen"
 
-#: src/plugins/snap/rules/report.scm:300
+#: src/plugins/snap/rules/report.scm:315
 msgid ""
 "Not snaps you use, but parts that came along when a snap was installed, and "
 "that no installed snap needs now."
@@ -614,11 +614,11 @@ msgstr ""
 "Ikke snaps du bruker, men deler som kom med da en snap ble installert, og "
 "som ingen installert snap trenger nå."
 
-#: src/plugins/snap/rules/report.scm:304
+#: src/plugins/snap/rules/report.scm:319
 msgid "There were more than can be listed; the first are shown."
 msgstr "Det var flere enn det er plass til; de første vises."
 
-#: src/plugins/snap/rules/report.scm:306
+#: src/plugins/snap/rules/report.scm:321
 msgid ""
 "What a snap may reach is what snapd has connected for it. Whether it uses "
 "that is not seen from here."

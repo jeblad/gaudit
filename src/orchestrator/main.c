@@ -33,6 +33,7 @@
 #include "firewall-mode.h"
 #include "flatpak-mode.h"
 #include "snap-mode.h"
+#include "appimage-mode.h"
 #include "p2p-mode.h"
 #include "antivirus-mode.h"
 #include "backup-mode.h"
@@ -915,6 +916,8 @@ int main(int argc, char *argv[])
         return gaudit_flatpak_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "snap") == 0)
         return gaudit_snap_mode(argc, argv);
+    if (argc >= 3 && strcmp(argv[1], "appimage") == 0)
+        return gaudit_appimage_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "p2p") == 0)
         return gaudit_p2p_mode(argc, argv);
     if (argc >= 3 && strcmp(argv[1], "antivirus") == 0)
@@ -937,6 +940,6 @@ int main(int argc, char *argv[])
         return gaudit_updates_latest(argv[3]);
     if (argc == 5 && strcmp(argv[1], "updates") == 0 && strcmp(argv[2], "download") == 0)
         return gaudit_updates_download(argv[3], argv[4]);
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove|lock|unlock ... | remote quick|full|lock|unlock ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | appimage quick|verify <file> [fingerprint] | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove|lock|unlock ... | remote quick|full|lock|unlock ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

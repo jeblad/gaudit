@@ -1,0 +1,570 @@
+# Norwegian Bokmål translation for gaudit-appimage.
+# This file is distributed under the same license as the gaudit package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: gaudit-appimage\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 12:42+0100\n"
+"PO-Revision-Date: 2026-12-03 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: Norwegian Bokmål\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/plugins/appimage/gaudit-appimage.c:44
+#: src/plugins/appimage/rules/report.scm:104
+msgid "less than a month ago"
+msgstr "for under en måned siden"
+
+#. Translators: %d is a number of months, at least one.
+#: src/plugins/appimage/gaudit-appimage.c:46
+#, c-format
+msgid "%d month ago"
+msgid_plural "%d months ago"
+msgstr[0] "for %d måned siden"
+msgstr[1] "for %d måneder siden"
+
+#: src/plugins/appimage/gaudit-appimage.c:69
+msgid "The check gave no answer."
+msgstr "Sjekken ga ikke noe svar."
+
+#. Translators: %s is a fingerprint in groups of four hexadecimal digits.
+#: src/plugins/appimage/gaudit-appimage.c:74
+#, c-format
+msgid "The signature is valid. It was made by the key with the fingerprint %s, which is the one you gave. The file is unchanged since it was signed with that key."
+msgstr "Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, som er det du oppga. Filen er uendret siden den ble signert med den nøkkelen."
+
+#. Translators: %s is a fingerprint in groups of four hexadecimal digits.
+#: src/plugins/appimage/gaudit-appimage.c:79
+#, c-format
+msgid "The signature is valid, but it was made by the key with the fingerprint %s, which is not the one you gave. The file was not signed by the key you expected."
+msgstr "Signaturen er gyldig, men den ble laget av nøkkelen med fingeravtrykket %s, som ikke er det du oppga. Filen er ikke signert av nøkkelen du ventet."
+
+#. Translators: %s is a fingerprint in groups of four hexadecimal digits.
+#: src/plugins/appimage/gaudit-appimage.c:84
+#, c-format
+msgid "What you entered is not a fingerprint, which is 40 or 64 hexadecimal digits. The signature is valid, and it was made by the key with the fingerprint %s."
+msgstr "Det du skrev inn er ikke et fingeravtrykk, som er 40 eller 64 heksadesimale sifre. Signaturen er gyldig, og den ble laget av nøkkelen med fingeravtrykket %s."
+
+#. Translators: %s is a fingerprint in groups of four hexadecimal digits.
+#: src/plugins/appimage/gaudit-appimage.c:88
+#, c-format
+msgid "The signature is valid. It was made by the key with the fingerprint %s, and the file is unchanged since it was signed. That does not show who holds the key. To tie it to the project, compare the fingerprint with one the project gives, or enter that one above and check again."
+msgstr "Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, og filen er uendret siden den ble signert. Det viser ikke hvem som eier nøkkelen. For å knytte den til prosjektet kan du sammenligne fingeravtrykket med et som prosjektet oppgir, eller skrive inn det over og sjekke på nytt."
+
+#: src/plugins/appimage/gaudit-appimage.c:94
+msgid "The signature does not match. The file has changed since it was signed, it was not signed by the key stored in the file, or the signature uses a method that is no longer accepted. Do not take the file for the project's."
+msgstr "Signaturen stemmer ikke. Filen er endret siden den ble signert, den er ikke signert av nøkkelen som ligger i filen, eller signaturen bruker en metode som ikke lenger godtas. Ta ikke filen for å være prosjektets."
+
+#: src/plugins/appimage/gaudit-appimage.c:98
+msgid "The file has no signature, so there is nothing to check."
+msgstr "Filen har ingen signatur, så det er ingenting å sjekke."
+
+#: src/plugins/appimage/gaudit-appimage.c:100
+msgid "The file has a signature, but no key to check it against."
+msgstr "Filen har en signatur, men ingen nøkkel å sjekke den mot."
+
+#: src/plugins/appimage/gaudit-appimage.c:102
+msgid "sqv, the program that checks signatures, is not installed."
+msgstr "sqv, programmet som sjekker signaturer, er ikke installert."
+
+#: src/plugins/appimage/gaudit-appimage.c:104
+msgid "This is not an AppImage the program can read."
+msgstr "Dette er ikke en AppImage programmet kan lese."
+
+#: src/plugins/appimage/gaudit-appimage.c:105
+msgid "The program could not read the signature of this file."
+msgstr "Programmet kunne ikke lese signaturen i denne filen."
+
+#: src/plugins/appimage/gaudit-appimage.c:160
+msgid "Checking…"
+msgstr "Sjekker …"
+
+#: src/plugins/appimage/gaudit-appimage.c:177
+msgid "Choose the Downloaded File"
+msgstr "Velg den nedlastede filen"
+
+#: src/plugins/appimage/gaudit-appimage.c:190
+msgid "After You Have Downloaded a Newer Version"
+msgstr "Etter at du har lastet ned en nyere versjon"
+
+#: src/plugins/appimage/gaudit-appimage.c:195
+msgid "Choose the file here. The program checks the signature the file carries, if it has one. It does not run the file."
+msgstr "Velg filen her. Programmet sjekker signaturen filen har, hvis den har en. Det kjører ikke filen."
+
+#: src/plugins/appimage/gaudit-appimage.c:204
+msgid "Fingerprint From the Project (Optional)"
+msgstr "Fingeravtrykk fra prosjektet (valgfritt)"
+
+#: src/plugins/appimage/gaudit-appimage.c:208
+msgid "Choose the Downloaded File…"
+msgstr "Velg den nedlastede filen …"
+
+#: src/plugins/appimage/gaudit-appimage.c:274
+msgid "Home Page"
+msgstr "Hjemmeside"
+
+#: src/plugins/appimage/gaudit-appimage.c:297
+msgid "Releases on GitHub"
+msgstr "Utgivelser på GitHub"
+
+#: src/plugins/appimage/gaudit-appimage.c:302
+msgid "Page on appimagehub.com"
+msgstr "Side på appimagehub.com"
+
+#: src/plugins/appimage/gaudit-appimage.c:309
+msgid ""
+"The file names no place to look. These open a search in your browser. The "
+"program cannot tell which result is the project's, so that is for you to "
+"judge."
+msgstr ""
+"Filen sier ikke hvor du kan lete. Disse åpner et søk i nettleseren din. "
+"Programmet kan ikke avgjøre hvilket treff som er prosjektets, så det er opp "
+"til deg å vurdere."
+
+#: src/plugins/appimage/gaudit-appimage.c:321
+msgid "Search the AppImage Catalogue"
+msgstr "Søk i AppImage-katalogen"
+
+#: src/plugins/appimage/gaudit-appimage.c:322
+msgid "Search the Web"
+msgstr "Søk på nettet"
+
+#. Translators: the first %s is a file name, the second a folder, the third "14 months ago".
+#: src/plugins/appimage/gaudit-appimage.c:332
+#, c-format
+msgid ""
+"%s in %s was built %s, and nothing updates it. The program may be abandoned, "
+"or this may only be an old copy of a program that is still maintained."
+msgstr ""
+"%s i %s ble bygd %s, og ingenting oppdaterer den. Programmet kan være "
+"forlatt. Det kan også være en gammel kopi av et program som fortsatt "
+"vedlikeholdes."
+
+#. Translators: the first %s is a file name, the second a folder, the third "7 months ago".
+#: src/plugins/appimage/gaudit-appimage.c:338
+#, c-format
+msgid ""
+"%s in %s was built %s. A new version should be out by now, and nothing "
+"updates this one for you."
+msgstr ""
+"%s i %s ble bygd %s. En ny versjon bør finnes nå, og ingenting oppdaterer "
+"denne for deg."
+
+#: src/plugins/appimage/gaudit-appimage.c:343
+msgid ""
+"Look for a newer version. A package from your distribution or its own "
+"software source, or a Flatpak or a snap, is best, since the system then "
+"keeps it updated for you. Otherwise, download the newest AppImage from the "
+"program's own site. An AppImage you download is still one that nothing "
+"updates."
+msgstr ""
+"Se etter en nyere versjon. En pakke fra distribusjonen din eller en egen "
+"programkilde, eller en Flatpak eller en snap, er best, siden systemet da "
+"holder den oppdatert for deg. Ellers kan du laste ned den nyeste AppImagen "
+"fra programmets egen nettside. En AppImage du laster ned er likevel en som "
+"ingenting oppdaterer."
+
+#: src/plugins/appimage/gaudit-appimage.c:353
+msgid ""
+"This file has its own update information, so it can be updated with "
+"AppImageUpdate, a tool from the AppImage project. Download the tool from "
+"github.com/AppImage/AppImageUpdate/releases and make it executable. Then run "
+"the tool on this file with the command below. The project's documentation "
+"says the tool saves the new version beside this one and leaves this one "
+"untouched. The tool checks that the download is intact. It does not check "
+"who made it, so use it only for a program you trust. The program never runs "
+"the tool for you."
+msgstr ""
+"Denne filen har egen oppdateringsinformasjon, så den kan oppdateres med "
+"AppImageUpdate, et verktøy fra AppImage-prosjektet. Last ned verktøyet fra "
+"github.com/AppImage/AppImageUpdate/releases og gjør det kjørbart. Kjør så "
+"verktøyet på denne filen med kommandoen under. Prosjektets dokumentasjon "
+"sier at verktøyet lagrer den nye versjonen ved siden av denne og lar denne "
+"være urørt. Verktøyet sjekker at nedlastingen er hel. Det sjekker ikke hvem "
+"som har laget den, så bruk det bare for et program du stoler på. Programmet "
+"kjører aldri verktøyet for deg."
+
+#: src/plugins/appimage/gaudit-appimage.c:367
+#, c-format
+msgid "The update information in this file reads: %s"
+msgstr "Oppdateringsinformasjonen i denne filen lyder: %s"
+
+#: src/plugins/appimage/gaudit-appimage.c:369
+msgid "An Old AppImage"
+msgstr "En gammel AppImage"
+
+#: src/plugins/appimage/gaudit-appimage.c:402
+#, c-format
+msgid ""
+"%s in %s was built %s. %s in %s was built %s and looks like a newer copy of "
+"the same program. It is easy to start the old one by mistake."
+msgstr ""
+"%s i %s ble bygd %s. %s i %s ble bygd %s og ser ut som en nyere kopi av det "
+"samme programmet. Det er lett å starte den gamle ved en feiltakelse."
+
+#: src/plugins/appimage/gaudit-appimage.c:406
+msgid "An Older Copy of an AppImage"
+msgstr "En eldre kopi av en AppImage"
+
+#: src/plugins/appimage/gaudit-appimage.c:407
+msgid ""
+"Use the newer copy. If a shortcut or a menu entry still starts the old one, "
+"change it to start the new one. Whether the two are the same program is a "
+"guess from their names. The program removes nothing and does not tell you "
+"to, so whether to keep the old copy is your choice."
+msgstr ""
+"Bruk den nyere kopien. Hvis en snarvei eller en menyoppføring fortsatt "
+"starter den gamle, endrer du den slik at den starter den nye. Om de to er "
+"det samme programmet, er en gjetning ut fra navnene. Programmet fjerner "
+"ingenting og sier ikke at du skal det, så det er ditt valg om du beholder "
+"den gamle kopien."
+
+#: src/plugins/appimage/gaudit-appimage.c:417
+#, c-format
+msgid ""
+"%s in %s has no signature, so nothing shows who made it, or that it is "
+"unchanged since it was made."
+msgstr ""
+"%s i %s har ingen signatur, så ingenting viser hvem som har laget den, eller "
+"at den er uendret siden den ble laget."
+
+#: src/plugins/appimage/gaudit-appimage.c:423
+msgid "An AppImage Without a Signature"
+msgstr "En AppImage uten signatur"
+
+#: src/plugins/appimage/gaudit-appimage.c:424
+msgid ""
+"Ask the project for a signed version. Or get the program as a package from "
+"your distribution or its own software source, or as a Flatpak or a snap, "
+"where the system checks where it comes from. If the project publishes a "
+"checksum for the file, the command below prints this file's, so you can "
+"compare the two. They match only if this is the file the project published, "
+"and only if you got the checksum from a place you trust."
+msgstr ""
+"Be prosjektet om en signert versjon. Eller skaff programmet som en pakke fra "
+"distribusjonen din eller en egen programkilde, eller som en Flatpak eller en "
+"snap, der systemet sjekker hvor det kommer fra. Hvis prosjektet oppgir en "
+"sjekksum for filen, skriver kommandoen under ut sjekksummen til denne filen, "
+"så du kan sammenligne de to. De er like bare hvis dette er filen prosjektet "
+"ga ut, og bare hvis du har sjekksummen fra et sted du stoler på."
+
+#: src/plugins/appimage/gaudit-appimage.c:438
+#, c-format
+msgid "%s in %s has no update information, so no tool can update it for you."
+msgstr ""
+"%s i %s har ingen oppdateringsinformasjon, så ingen verktøy kan oppdatere "
+"den for deg."
+
+#: src/plugins/appimage/gaudit-appimage.c:440
+msgid "An AppImage Without Update Information"
+msgstr "En AppImage uten oppdateringsinformasjon"
+
+#: src/plugins/appimage/gaudit-appimage.c:441
+msgid ""
+"Look for a newer version yourself. A package from your distribution or its "
+"own software source, or a Flatpak or a snap, is best, since the system then "
+"keeps it updated for you. Otherwise, look on the program's own site. You can "
+"also ask the project to add update information to its AppImages."
+msgstr ""
+"Se etter en nyere versjon selv. En pakke fra distribusjonen din eller en "
+"egen programkilde, eller en Flatpak eller en snap, er best, siden systemet "
+"da holder den oppdatert for deg. Ellers kan du lete på programmets egen "
+"nettside. Du kan også be prosjektet legge inn oppdateringsinformasjon i "
+"AppImagene sine."
+
+#: src/plugins/appimage/rules/report.scm:105
+msgid "{n} month ago"
+msgid_plural "{n} months ago"
+msgstr[0] "for {n} måned siden"
+msgstr[1] "for {n} måneder siden"
+
+#: src/plugins/appimage/rules/report.scm:110
+msgid "Found in a known place"
+msgstr "Funnet på et kjent sted"
+
+#: src/plugins/appimage/rules/report.scm:118
+msgid "its update information points to GitHub releases"
+msgstr "oppdateringsinformasjonen peker til GitHub-utgivelser"
+
+#: src/plugins/appimage/rules/report.scm:120
+msgid "its update information points to AppImageHub"
+msgstr "oppdateringsinformasjonen peker til AppImageHub"
+
+#: src/plugins/appimage/rules/report.scm:122
+msgid "its update information points to a web address"
+msgstr "oppdateringsinformasjonen peker til en nettadresse"
+
+#: src/plugins/appimage/rules/report.scm:124
+msgid "it has update information of a kind this program does not know"
+msgstr "den har oppdateringsinformasjon av en type programmet ikke kjenner"
+
+#: src/plugins/appimage/rules/report.scm:126
+msgid "it has update information this program cannot read"
+msgstr "den har oppdateringsinformasjon som programmet ikke kan lese"
+
+#: src/plugins/appimage/rules/report.scm:142
+msgid "it names GitHub as the source of its own updates"
+msgstr "den oppgir GitHub som kilde for sine egne oppdateringer"
+
+#: src/plugins/appimage/rules/report.scm:146
+msgid "it has a signature, which this program does not check"
+msgstr "den har en signatur, som programmet ikke sjekker"
+
+#: src/plugins/appimage/rules/report.scm:150
+msgid "the file has no build date"
+msgstr "filen har ingen byggedato"
+
+#: src/plugins/appimage/rules/report.scm:151
+msgid "it is packed in a way this program does not read"
+msgstr "den er pakket på en måte programmet ikke leser"
+
+#: src/plugins/appimage/rules/report.scm:152
+msgid "its build date could not be read"
+msgstr "byggedatoen kunne ikke leses"
+
+#: src/plugins/appimage/rules/report.scm:164
+#: src/plugins/appimage/rules/report.scm:207
+#: src/plugins/appimage/rules/report.scm:216
+msgid "built {when}"
+msgstr "bygd {when}"
+
+#: src/plugins/appimage/rules/report.scm:169
+msgid "nothing newer is known here"
+msgstr "ingen nyere versjon er kjent her"
+
+#: src/plugins/appimage/rules/report.scm:175
+msgid "an update should be out by now"
+msgstr "en oppdatering burde finnes nå"
+
+#: src/plugins/appimage/rules/report.scm:208
+msgid "a newer copy is {name} in {where}"
+msgstr "en nyere kopi er {name} i {where}"
+
+#: src/plugins/appimage/rules/report.scm:223
+msgid "it has no signature, so nothing shows who made it"
+msgstr "den har ingen signatur, så ingenting viser hvem som har laget den"
+
+#: src/plugins/appimage/rules/report.scm:231
+msgid "it has no update information, so no tool can update it"
+msgstr ""
+"den har ingen oppdateringsinformasjon, så ingen verktøy kan oppdatere den"
+
+#: src/plugins/appimage/rules/report.scm:236
+msgid ""
+"The program looks for AppImages in the places they are usually kept, reads "
+"when each was built, and says which are old. It never runs one."
+msgstr ""
+"Programmet leter etter AppImager på stedene de vanligvis ligger, leser når "
+"hver ble bygd og sier hvilke som er gamle. Det kjører aldri noen av dem."
+
+#: src/plugins/appimage/rules/report.scm:238
+msgid ""
+"An AppImage is a single file that nothing updates and nothing checks for "
+"you, and it runs with all your rights. The older it is, the more fixes it "
+"has missed."
+msgstr ""
+"En AppImage er én enkelt fil som ingenting oppdaterer og ingenting "
+"kontrollerer for deg, og den kjører med alle rettighetene dine. Jo eldre den "
+"er, desto flere rettinger har den gått glipp av."
+
+#: src/plugins/appimage/rules/report.scm:251
+msgid "The AppImages could not be checked"
+msgstr "AppImagene kunne ikke sjekkes"
+
+#: src/plugins/appimage/rules/report.scm:254
+msgid ""
+"A library the program reads AppImages with, libzstd or zlib, is not "
+"installed."
+msgstr ""
+"Et bibliotek programmet leser AppImager med (libzstd eller zlib) er ikke "
+"installert."
+
+#: src/plugins/appimage/rules/report.scm:255
+msgid "Nothing is known about the AppImages."
+msgstr "Ingenting er kjent om AppImagene."
+
+#: src/plugins/appimage/rules/report.scm:257
+msgid "Checking AppImages"
+msgstr "Sjekk av AppImager"
+
+#: src/plugins/appimage/rules/report.scm:257
+msgid "What the program needs to look at the AppImages."
+msgstr "Det programmet trenger for å se på AppImagene."
+
+#: src/plugins/appimage/rules/report.scm:259
+msgid "Software needed to check AppImages is missing"
+msgstr "Programvare som trengs for å sjekke AppImager mangler"
+
+#: src/plugins/appimage/rules/report.scm:260
+msgid "libzstd and zlib, the libraries the program reads them with"
+msgstr "libzstd og zlib, bibliotekene programmet leser dem med"
+
+#: src/plugins/appimage/rules/report.scm:264
+msgid "No AppImages found"
+msgstr "Ingen AppImager funnet"
+
+#: src/plugins/appimage/rules/report.scm:265
+msgid "There are no AppImages in the places the program looks."
+msgstr "Det finnes ingen AppImager på stedene programmet leter."
+
+#: src/plugins/appimage/rules/report.scm:297
+msgid "{n} AppImage seems abandoned"
+msgid_plural "{n} AppImages seem abandoned"
+msgstr[0] "{n} AppImage ser forlatt ut"
+msgstr[1] "{n} AppImager ser forlatt ut"
+
+#: src/plugins/appimage/rules/report.scm:300
+msgid "{n} AppImage has no signature"
+msgid_plural "{n} AppImages have no signature"
+msgstr[0] "{n} AppImage har ingen signatur"
+msgstr[1] "{n} AppImager har ingen signatur"
+
+#: src/plugins/appimage/rules/report.scm:303
+msgid "{n} AppImage has no update information"
+msgid_plural "{n} AppImages have no update information"
+msgstr[0] "{n} AppImage har ingen oppdateringsinformasjon"
+msgstr[1] "{n} AppImager har ingen oppdateringsinformasjon"
+
+#: src/plugins/appimage/rules/report.scm:308
+msgid "{n} AppImage is overdue for an update"
+msgid_plural "{n} AppImages are overdue for an update"
+msgstr[0] "{n} AppImage burde vært oppdatert"
+msgstr[1] "{n} AppImager burde vært oppdatert"
+
+#: src/plugins/appimage/rules/report.scm:312
+msgid "{n} AppImage looks like an older copy left behind"
+msgid_plural "{n} AppImages look like older copies left behind"
+msgstr[0] "{n} AppImage ser ut som en eldre kopi som er blitt liggende"
+msgstr[1] "{n} AppImager ser ut som eldre kopier som er blitt liggende"
+
+#: src/plugins/appimage/rules/report.scm:316
+msgid "The age of {n} AppImage is not known"
+msgid_plural "The age of {n} AppImages is not known"
+msgstr[0] "Alderen på {n} AppImage er ukjent"
+msgstr[1] "Alderen på {n} AppImager er ukjent"
+
+#: src/plugins/appimage/rules/report.scm:320
+msgid "{n} AppImage found"
+msgid_plural "{n} AppImages found"
+msgstr[0] "{n} AppImage funnet"
+msgstr[1] "{n} AppImager funnet"
+
+#: src/plugins/appimage/rules/report.scm:323
+msgid "AppImages That Seem Abandoned"
+msgstr "AppImager som ser forlatt ut"
+
+#: src/plugins/appimage/rules/report.scm:324
+msgid ""
+"Built a year ago or more, with nothing newer known here. The program may be "
+"abandoned. It may also be an old copy of a program that is still maintained."
+msgstr ""
+"Bygd for et år siden eller mer, uten at noe nyere er kjent her. Programmet "
+"kan være forlatt. Det kan også være en gammel kopi av et program som "
+"fortsatt vedlikeholdes."
+
+#: src/plugins/appimage/rules/report.scm:326
+msgid "AppImages Overdue for an Update"
+msgstr "AppImager som burde vært oppdatert"
+
+#: src/plugins/appimage/rules/report.scm:327
+msgid ""
+"Built six months ago or more. The programs an AppImage is made from tend to "
+"release about every six months, so a new version should be out."
+msgstr ""
+"Bygd for seks måneder siden eller mer. Programmene en AppImage lages av gir "
+"gjerne ut noe nytt omtrent hvert halvår, så en oppdatering bør finnes."
+
+#: src/plugins/appimage/rules/report.scm:329
+msgid "Older Copies Left Behind"
+msgstr "Eldre kopier som er blitt liggende"
+
+#: src/plugins/appimage/rules/report.scm:330
+msgid ""
+"AppImages that look like older copies of a program with a newer copy on this "
+"computer. It is easy to start the old one by mistake."
+msgstr ""
+"AppImager som ser ut som eldre kopier av et program som har en nyere kopi på "
+"denne datamaskinen. Det er lett å starte den gamle ved en feiltakelse."
+
+#: src/plugins/appimage/rules/report.scm:332
+msgid "AppImages With an Unknown Age"
+msgstr "AppImager med ukjent alder"
+
+#: src/plugins/appimage/rules/report.scm:333
+msgid "AppImages whose build date the program could not read."
+msgstr "AppImager der programmet ikke kunne lese byggedatoen."
+
+#: src/plugins/appimage/rules/report.scm:341
+msgid "AppImages Without a Signature"
+msgstr "AppImager uten signatur"
+
+#: src/plugins/appimage/rules/report.scm:342
+msgid ""
+"AppImages with no signature. Nothing then shows who made the file, or that "
+"it is unchanged since it was made. A signature that is there is not checked "
+"by the program."
+msgstr ""
+"AppImager uten signatur. Ingenting viser da hvem som har laget filen, eller "
+"at den er uendret siden den ble laget. En signatur som finnes, blir ikke "
+"sjekket av programmet."
+
+#: src/plugins/appimage/rules/report.scm:344
+msgid "AppImages Without Update Information"
+msgstr "AppImager uten oppdateringsinformasjon"
+
+#: src/plugins/appimage/rules/report.scm:345
+msgid ""
+"AppImages with no update information. No tool can then update them for you."
+msgstr ""
+"AppImager uten oppdateringsinformasjon. Ingen verktøy kan da oppdatere dem "
+"for deg."
+
+#: src/plugins/appimage/rules/report.scm:347
+msgid "Recent AppImages"
+msgstr "Nye AppImager"
+
+#: src/plugins/appimage/rules/report.scm:348
+msgid "Built within the last six months."
+msgstr "Bygd de siste seks månedene."
+
+#: src/plugins/appimage/rules/report.scm:350
+msgid "{n} AppImage was built within six months"
+msgid_plural "{n} AppImages were built within six months"
+msgstr[0] "{n} AppImage ble bygd de siste seks månedene"
+msgstr[1] "{n} AppImager ble bygd de siste seks månedene"
+
+#: src/plugins/appimage/rules/report.scm:354
+msgid "{n} file looked like an AppImage but could not be read."
+msgid_plural "{n} files looked like AppImages but could not be read."
+msgstr[0] "{n} fil så ut som en AppImage, men kunne ikke leses."
+msgstr[1] "{n} filer så ut som AppImager, men kunne ikke leses."
+
+#: src/plugins/appimage/rules/report.scm:359
+msgid "There were more than can be listed; the first are shown."
+msgstr "Det var flere enn det er plass til i listen. De første vises."
+
+#: src/plugins/appimage/rules/report.scm:361
+#, scheme-format
+msgid ""
+"The program looks in ~/Applications, ~/.local/bin, ~/Downloads and /opt. An "
+"AppImage kept anywhere else is not found."
+msgstr ""
+"Programmet leter i ~/Applications, ~/.local/bin, ~/Downloads og /opt. En "
+"AppImage som ligger et annet sted, blir ikke funnet."
+
+#~ msgid "it has its own update information, which this program never runs"
+#~ msgstr "den har egen oppdateringsinformasjon, som programmet aldri kjører"
+
+#~ msgid ""
+#~ "This AppImage has its own update information. The program never runs it: "
+#~ "it knows nothing about the program, and there is nothing to check who "
+#~ "made the update, so running it is your own responsibility."
+#~ msgstr ""
+#~ "Denne AppImagen har egen oppdateringsinformasjon. Programmet kjører den "
+#~ "aldri. Det vet ikke noe om programmet, og det er ingenting som sjekker "
+#~ "hvem som har laget oppdateringen, så å kjøre den er ditt eget ansvar."

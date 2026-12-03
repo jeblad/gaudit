@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-02 13:33+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -115,8 +115,21 @@ msgstr ""
 #
 #
 #: src/plugins/cloud/gaudit-cloud.c:473
-msgid "--vfs-cache-mode full keeps a copy of what is used on this computer, and --dir-cache-time remembers the lists of files for an hour: without them, Files fetches every file to show the folder, which can take minutes. --umask 077 shows what is there as yours alone, as it is: other accounts cannot reach a mount like this. --daemon lets it run in the background until you log out. To mount it each time you log in, rclone's own documentation shows how."
-msgstr "--vfs-cache-mode full holder en kopi på denne datamaskinen av det som brukes, og --dir-cache-time husker fillistene i en time. Uten dem henter Filer hver fil for å vise mappa, og det kan ta minutter. --umask 077 viser det som ligger der som bare ditt, slik det er: andre kontoer kommer ikke inn i en slik montering. --daemon lar den gå i bakgrunnen til du logger ut. Hvordan den monteres hver gang du logger inn, viser rclones egen dokumentasjon."
+msgid ""
+"--vfs-cache-mode full keeps a copy of what is used on this computer, and --"
+"dir-cache-time remembers the lists of files for an hour: without them, Files "
+"fetches every file to show the folder, which can take minutes. --umask 077 "
+"shows what is there as yours alone, as it is: other accounts cannot reach a "
+"mount like this. --daemon lets it run in the background until you log out. "
+"To mount it each time you log in, rclone's own documentation shows how."
+msgstr ""
+"--vfs-cache-mode full holder en kopi på denne datamaskinen av det som "
+"brukes, og --dir-cache-time husker fillistene i en time. Uten dem henter "
+"Filer hver fil for å vise mappa, og det kan ta minutter. --umask 077 viser "
+"det som ligger der som bare ditt, slik det er: andre kontoer kommer ikke inn "
+"i en slik montering. --daemon lar den gå i bakgrunnen til du logger ut. "
+"Hvordan den monteres hver gang du logger inn, viser rclones egen "
+"dokumentasjon."
 
 #: src/plugins/cloud/gaudit-cloud.c:487
 #, c-format
@@ -144,8 +157,14 @@ msgstr ""
 "deg, vises der."
 
 #: src/plugins/cloud/gaudit-cloud.c:502
-msgid "Only the private disk is mounted. Files that were at the service before and lie outside the encrypted folder are not shown here, and the provider can read them. The report can look for them, when you ask."
-msgstr "Bare den private disken monteres. Filer som lå hos tjenesten fra før og ligger utenfor den krypterte mappa, vises ikke her, og leverandøren kan lese dem. Rapporten kan se etter dem når du ber om det."
+msgid ""
+"Only the private disk is mounted. Files that were at the service before and "
+"lie outside the encrypted folder are not shown here, and the provider can "
+"read them. The report can look for them, when you ask."
+msgstr ""
+"Bare den private disken monteres. Filer som lå hos tjenesten fra før og "
+"ligger utenfor den krypterte mappa, vises ikke her, og leverandøren kan lese "
+"dem. Rapporten kan se etter dem når du ber om det."
 
 #: src/plugins/cloud/gaudit-cloud.c:507
 msgid ""
@@ -371,8 +390,14 @@ msgstr ""
 "igjen."
 
 #: src/plugins/cloud/gaudit-cloud.c:722
-msgid "rclone shows both passwords in the terminal. Do not share what it printed with anyone, also not when asking for help: whoever has the passwords and the account can read the encrypted files."
-msgstr "rclone viser begge passordene i terminalen. Ikke del det den skrev ut med noen, heller ikke når du ber om hjelp. Den som har passordene og kontoen, kan lese de krypterte filene."
+msgid ""
+"rclone shows both passwords in the terminal. Do not share what it printed "
+"with anyone, also not when asking for help: whoever has the passwords and "
+"the account can read the encrypted files."
+msgstr ""
+"rclone viser begge passordene i terminalen. Ikke del det den skrev ut med "
+"noen, heller ikke når du ber om hjelp. Den som har passordene og kontoen, "
+"kan lese de krypterte filene."
 
 #: src/plugins/cloud/gaudit-cloud.c:761
 msgid "How will you use it? It is your choice:"
@@ -603,8 +628,14 @@ msgid "Set Up a Cloud Service With rclone"
 msgstr "Sett opp en skytjeneste med rclone"
 
 #: src/plugins/cloud/gaudit-cloud.c:1026
-msgid "rclone is a program that keeps a folder in step with a cloud service. Its source code is open and the system keeps it up to date. It logs in on this computer only, and it can encrypt your files before they leave."
-msgstr "rclone er et program som holder en mappe i takt med en skytjeneste. Kildekoden er åpen, og systemet holder det oppdatert. Det logger inn bare på denne datamaskinen, og det kan kryptere filene dine før de forlater den."
+msgid ""
+"rclone is a program that keeps a folder in step with a cloud service. Its "
+"source code is open and the system keeps it up to date. It logs in on this "
+"computer only, and it can encrypt your files before they leave."
+msgstr ""
+"rclone er et program som holder en mappe i takt med en skytjeneste. "
+"Kildekoden er åpen, og systemet holder det oppdatert. Det logger inn bare på "
+"denne datamaskinen, og det kan kryptere filene dine før de forlater den."
 
 #: src/plugins/cloud/gaudit-cloud.c:1029
 msgid ""
@@ -636,8 +667,20 @@ msgstr ""
 "monteres ved hver innlogging. De står i rapporten."
 
 #: src/plugins/cloud/gaudit-cloud.c:1119
-msgid "rclone is one way among several. A service's own program, a program made by others, or what the desktop has built in can keep a folder in step too. The report finds those as well. This page sets up rclone because its source code is open and the system keeps it up to date. It logs in on this computer only, and it can encrypt the files before they leave. Whether that suits you is your choice."
-msgstr "rclone er én av flere måter. En tjenestes eget program, et program laget av andre eller det som er innebygd i skrivebordet kan også holde en mappe i takt. Rapporten finner også dem. Denne siden setter opp rclone fordi kildekoden er åpen og systemet holder den oppdatert. Den logger inn bare på denne datamaskinen, og den kan kryptere filene før de forlater den. Om det passer for deg, velger du selv."
+msgid ""
+"rclone is one way among several. A service's own program, a program made by "
+"others, or what the desktop has built in can keep a folder in step too. The "
+"report finds those as well. This page sets up rclone because its source code "
+"is open and the system keeps it up to date. It logs in on this computer "
+"only, and it can encrypt the files before they leave. Whether that suits you "
+"is your choice."
+msgstr ""
+"rclone er én av flere måter. En tjenestes eget program, et program laget av "
+"andre eller det som er innebygd i skrivebordet kan også holde en mappe i "
+"takt. Rapporten finner også dem. Denne siden setter opp rclone fordi "
+"kildekoden er åpen og systemet holder den oppdatert. Den logger inn bare på "
+"denne datamaskinen, og den kan kryptere filene før de forlater den. Om det "
+"passer for deg, velger du selv."
 
 #
 #: src/plugins/cloud/gaudit-cloud.c:1124
@@ -769,8 +812,16 @@ msgstr "Se etter hos %s"
 
 #: src/plugins/cloud/gaudit-cloud.c:1371
 #, c-format
-msgid "%s looks like a file encrypted with its own password, such as a password database. It is where %s gets it. It holds only as well as its password does. Whoever has the file, the provider included, can try passwords against it as many times as they like. Nobody notices."
-msgstr "%s ser ut som en fil kryptert med sitt eget passord, for eksempel en passorddatabase. Den ligger der %s får den. Den holder bare så godt som passordet gjør. Den som har fila, også leverandøren, kan prøve passord mot den så mange ganger de vil. Ingen merker det."
+msgid ""
+"%s looks like a file encrypted with its own password, such as a password "
+"database. It is where %s gets it. It holds only as well as its password "
+"does. Whoever has the file, the provider included, can try passwords against "
+"it as many times as they like. Nobody notices."
+msgstr ""
+"%s ser ut som en fil kryptert med sitt eget passord, for eksempel en "
+"passorddatabase. Den ligger der %s får den. Den holder bare så godt som "
+"passordet gjør. Den som har fila, også leverandøren, kan prøve passord mot "
+"den så mange ganger de vil. Ingen merker det."
 
 #: src/plugins/cloud/gaudit-cloud.c:1375
 #, c-format
@@ -1353,7 +1404,7 @@ msgid "No cloud services found"
 msgstr "Ingen skytjenester funnet"
 
 #: src/plugins/cloud/rules/report.scm:546
-#: src/plugins/cloud/rules/report.scm:559
+#: src/plugins/cloud/rules/report.scm:560
 msgid "{n} cloud service found"
 msgid_plural "{n} cloud services found"
 msgstr[0] "{n} skytjeneste funnet"
@@ -1361,36 +1412,30 @@ msgstr[1] "{n} skytjenester funnet"
 
 #: src/plugins/cloud/rules/report.scm:549
 msgid ""
-"What is in a cloud folder leaves the computer and is kept by someone else. "
-"It is best when it is encrypted before it leaves, so the provider cannot "
-"read it. It is also better when the provider is under a law that protects "
-"privacy, and the program's source code is open and the system keeps it up to "
-"date."
+"The program looks for cloud programs it knows, and says who can read what "
+"they send away. One it does not know, or one set up in an unusual way, is "
+"not found, so a report with nothing found does not mean there is none."
 msgstr ""
-"Det som ligger i en skymappe, forlater datamaskinen og tas vare på av noen "
-"andre. Best er det når det krypteres før det forlater maskinen, så "
-"leverandøren ikke kan lese det. Det er også bedre når leverandøren er under "
-"en lov som verner personvernet, og programmet har åpen kildekode og holdes "
-"oppdatert av systemet."
+"Programmet leter etter skyprogrammer det kjenner, og sier hvem som kan lese "
+"det de sender fra seg. Et ukjent program, eller et som er satt opp på en "
+"uvanlig måte, blir ikke funnet. En rapport uten funn betyr derfor ikke at "
+"det ikke finnes noe."
 
 #: src/plugins/cloud/rules/report.scm:554
 msgid ""
-"The program looks for known programs, in places it knows of, typically where "
-"they keep their settings and folders. A program it does not know, or one set "
-"up in an unusual way, is not found. A report with nothing found only means "
-"that the program found nothing; a cloud storage program may still be there."
+"A cloud service keeps your files on someone else's computers. That is "
+"practical, but whoever runs the service may be able to read them, unless "
+"they are encrypted before they leave."
 msgstr ""
-"Programmet leter etter kjente programmer, på steder det kjenner til, typisk "
-"der de har innstillingene og mappene sine. Et ukjent program, eller et som "
-"er satt opp på en uvanlig måte, blir ikke funnet. En rapport uten funn betyr "
-"bare at programmet ikke fant noe; et program for skylagring kan likevel "
-"finnes."
+"En skytjeneste har filene dine på andres datamaskiner. Det er praktisk, men "
+"den som driver tjenesten, kan kanskje lese dem hvis de ikke er kryptert før "
+"de forlater maskinen."
 
 #: src/plugins/cloud/rules/report.scm:557
 msgid "Cloud Services on This Computer"
 msgstr "Skytjenester på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:558
+#: src/plugins/cloud/rules/report.scm:559
 msgid ""
 "Programs that keep a copy of your files in a cloud service, and what is "
 "known about each."
@@ -1399,51 +1444,55 @@ msgstr ""
 "kjent om hver."
 
 #
-#: src/plugins/cloud/rules/report.scm:566
+#: src/plugins/cloud/rules/report.scm:567
 msgid "Mounted at Login"
 msgstr "Montert ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:567
+#: src/plugins/cloud/rules/report.scm:569
 msgid "Services that mount a cloud folder each time you log in."
 msgstr "Tjenester som monterer en skymappe hver gang du logger inn."
 
-#: src/plugins/cloud/rules/report.scm:577
+#: src/plugins/cloud/rules/report.scm:579
 msgid "{path} is switched off"
 msgstr "{path} er slått av"
 
-#: src/plugins/cloud/rules/report.scm:578
+#: src/plugins/cloud/rules/report.scm:580
 msgid "Its service {file} does not mount it at login"
 msgstr "Tjenesten {file} monterer den ikke ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:582
+#: src/plugins/cloud/rules/report.scm:584
 msgid "{path} is not mounted"
 msgstr "{path} er ikke montert"
 
-#: src/plugins/cloud/rules/report.scm:583
-msgid "Until it is, anything put there stays on this computer, unencrypted. Its service is {file}."
-msgstr "Til den er det, blir alt som legges der, liggende ukryptert på denne datamaskinen. Tjenesten er {file}."
+#: src/plugins/cloud/rules/report.scm:585
+msgid ""
+"Until it is, anything put there stays on this computer, unencrypted. Its "
+"service is {file}."
+msgstr ""
+"Til den er det, blir alt som legges der, liggende ukryptert på denne "
+"datamaskinen. Tjenesten er {file}."
 
-#: src/plugins/cloud/rules/report.scm:587
+#: src/plugins/cloud/rules/report.scm:589
 msgid "{path} is mounted, but not at the next login"
 msgstr "{path} er montert, men ikke ved neste innlogging"
 
-#: src/plugins/cloud/rules/report.scm:588
+#: src/plugins/cloud/rules/report.scm:590
 msgid "Its service {file} is not switched on"
 msgstr "Tjenesten {file} er ikke slått på"
 
-#: src/plugins/cloud/rules/report.scm:592
+#: src/plugins/cloud/rules/report.scm:594
 msgid "{path} is mounted at each login"
 msgstr "{path} monteres ved hver innlogging"
 
-#: src/plugins/cloud/rules/report.scm:593
+#: src/plugins/cloud/rules/report.scm:595
 msgid "Mounted by the service {file}"
 msgstr "Montert av tjenesten {file}"
 
-#: src/plugins/cloud/rules/report.scm:598
+#: src/plugins/cloud/rules/report.scm:600
 msgid "Nothing mounts {service} at login"
 msgstr "Ingenting monterer {service} ved innlogging"
 
-#: src/plugins/cloud/rules/report.scm:602
+#: src/plugins/cloud/rules/report.scm:604
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1455,7 +1504,7 @@ msgstr ""
 "liggende på denne datamaskinen. Sett opp med rclone kan lage en tjeneste som "
 "monterer den ved hver innlogging."
 
-#: src/plugins/cloud/rules/report.scm:604
+#: src/plugins/cloud/rules/report.scm:606
 msgid ""
 "rclone reaches it as {name}. Mounted by hand, the folder is empty after each "
 "login until it is mounted again, and what is put there meanwhile stays on "
@@ -1465,11 +1514,11 @@ msgstr ""
 "innlogging til den monteres igjen, og det som legges der i mellomtiden, blir "
 "liggende på denne datamaskinen."
 
-#: src/plugins/cloud/rules/report.scm:610
+#: src/plugins/cloud/rules/report.scm:612
 msgid "Files Not Encrypted"
 msgstr "Filer som ikke er kryptert"
 
-#: src/plugins/cloud/rules/report.scm:611
+#: src/plugins/cloud/rules/report.scm:614
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
 "read. To find them, the program must ask the service over the network, which "
@@ -1479,11 +1528,11 @@ msgstr ""
 "lese. For å finne dem må programmet spørre tjenesten over nettet, og det "
 "skjer bare når du ber om det, på siden for tjenesten."
 
-#: src/plugins/cloud/rules/report.scm:617
+#: src/plugins/cloud/rules/report.scm:620
 msgid "Secrets in Cloud Folders"
 msgstr "Hemmeligheter i skymapper"
 
-#: src/plugins/cloud/rules/report.scm:618
+#: src/plugins/cloud/rules/report.scm:622
 msgid ""
 "Files that look like secrets, such as keys and stored logins, where a cloud "
 "service gets them. The program searches the cloud folders on this computer; "
@@ -1495,17 +1544,17 @@ msgstr ""
 "skymappene på denne datamaskinen; hos en tjeneste rclone kobler til, ser det "
 "bare på navnene, og bare når du ber om det."
 
-#: src/plugins/cloud/rules/report.scm:621
+#: src/plugins/cloud/rules/report.scm:625
 msgid "No secrets found in the cloud folders on this computer"
 msgstr "Ingen hemmeligheter funnet i skymappene på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:622
+#: src/plugins/cloud/rules/report.scm:626
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
-#: src/plugins/cloud/rules/report.scm:628
+#: src/plugins/cloud/rules/report.scm:632
 msgid ""
 "The cloud folders on this computer are searched for secrets from the "
 "Thorough level."
@@ -1513,7 +1562,7 @@ msgstr ""
 "Skymappene på denne datamaskinen gjennomsøkes etter hemmeligheter fra nivået "
 "Grundig."
 
-#: src/plugins/cloud/rules/report.scm:631
+#: src/plugins/cloud/rules/report.scm:635
 msgid ""
 "The search for secrets stopped at its limit in a large cloud folder, so not "
 "every file was looked at."
@@ -1521,13 +1570,13 @@ msgstr ""
 "Søket etter hemmeligheter stoppet ved grensen sin i en stor skymappe, så "
 "ikke alle filene ble sett på."
 
-#: src/plugins/cloud/rules/report.scm:634
+#: src/plugins/cloud/rules/report.scm:638
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 "Bare de første hemmelighetene som ble funnet, står på lista; det finnes "
 "flere."
 
-#: src/plugins/cloud/rules/report.scm:637
+#: src/plugins/cloud/rules/report.scm:641
 msgid ""
 "A file known by its name alone may not be what its name says: an id_ed25519 "
 "may be empty, and a .pem may hold only a certificate. Only its content can "
@@ -1537,11 +1586,11 @@ msgstr ""
 "id_ed25519 kan være tom, og en .pem kan inneholde bare et sertifikat. Bare "
 "innholdet kan avgjøre det."
 
-#: src/plugins/cloud/rules/report.scm:641
+#: src/plugins/cloud/rules/report.scm:645
 msgid "Where the Cloud Folders Are"
 msgstr "Hvor skymappene ligger"
 
-#: src/plugins/cloud/rules/report.scm:642
+#: src/plugins/cloud/rules/report.scm:647
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
@@ -1550,28 +1599,28 @@ msgstr ""
 "Skymapper samlet under én mappe, som ~/Cloud, gir ett sted å se hva som "
 "forlater datamaskinen."
 
-#: src/plugins/cloud/rules/report.scm:645
+#: src/plugins/cloud/rules/report.scm:650
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] "{n} mappe for å samle skymapper"
 msgstr[1] "{n} mapper for å samle skymapper"
 
-#: src/plugins/cloud/rules/report.scm:648
+#: src/plugins/cloud/rules/report.scm:653
 msgid "One is enough; the others make it unclear where they belong"
 msgstr "Én holder; de andre gjør det uklart hvor de hører hjemme"
 
-#: src/plugins/cloud/rules/report.scm:650
+#: src/plugins/cloud/rules/report.scm:655
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] "{n} skymappe er ikke samlet med de andre"
 msgstr[1] "{n} skymapper er ikke samlet med de andre"
 
-#: src/plugins/cloud/rules/report.scm:653
+#: src/plugins/cloud/rules/report.scm:658
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""
 "Flytt hver av dem i programmets egne innstillinger, aldri i filbehandleren"
 
-#: src/plugins/cloud/rules/report.scm:656
+#: src/plugins/cloud/rules/report.scm:661
 msgid ""
 "A cloud folder is moved in its own program's settings. Moved in the file "
 "manager, the program may take your files as deleted, and delete them from "
@@ -1581,7 +1630,7 @@ msgstr ""
 "filbehandleren, kan programmet tro at filene dine er slettet, og slette dem "
 "fra tjenesten og fra alle datamaskiner som synkroniserer den."
 
-#: src/plugins/cloud/rules/report.scm:660
+#: src/plugins/cloud/rules/report.scm:665
 msgid ""
 "Encryption with rclone keeps what is in the files, and what they are called, "
 "private. The service still sees how large each file is, when it was changed "
@@ -1594,11 +1643,11 @@ msgstr ""
 "opp, og hvor mange filer og mapper det er. Den ser også at de er kryptert: "
 "krypteringen holder filene private, men skjuler ikke at de finnes."
 
-#: src/plugins/cloud/rules/report.scm:663
+#: src/plugins/cloud/rules/report.scm:668
 msgid "rclone's settings are encrypted, so its setups were not read."
 msgstr "Innstillingene til rclone er kryptert, så oppsettene ble ikke lest."
 
-#: src/plugins/cloud/rules/report.scm:666
+#: src/plugins/cloud/rules/report.scm:671
 msgid "There were more than could be listed."
 msgstr "Det var flere enn det var plass til å vise."
 

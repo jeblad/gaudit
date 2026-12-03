@@ -546,15 +546,16 @@
                                  (else (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                              n (list 'n n)))))
                      (list 'description
-                           (msg (G_ "What is in a cloud folder leaves the computer and is kept by someone else. It is best when it is encrypted before it leaves, so the provider cannot read it. It is also better when the provider is under a law that protects privacy, and the program's source code is open and the system keeps it up to date.")))))
+                           (msg (G_ "The program looks for cloud programs it knows, and says who can read what they send away. One it does not know, or one set up in an unusual way, is not found, so a report with nothing found does not mean there is none.")))))
          ;; Home has a row per group (John, 2026-11-29), made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules
          ;; (John, 2026-11-20).
-         (list (list 'note (msg (G_ "The program looks for known programs, in places it knows of, typically where they keep their settings and folders. A program it does not know, or one set up in an unusual way, is not found. A report with nothing found only means that the program found nothing; a cloud storage program may still be there."))
+         (list (list 'note (msg (G_ "A cloud service keeps your files on someone else's computers. That is practical, but whoever runs the service may be able to read them, unless they are encrypted before they leave."))
                      (list 'more "Cloud-Services")))
          (if (> n 0)
              (cons (list 'section (list 'title (msg (G_ "Cloud Services on This Computer")))
+                         (list 'more "Cloud-Services-Found")
                          (list 'description (msg (G_ "Programs that keep a copy of your files in a cloud service, and what is known about each.")))
                          (list 'summary (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                               n (list 'n n))))
@@ -564,6 +565,7 @@
          ;; service rclone reaches that nothing mounts at login.
          (if (> (+ (length units) (length no-login)) 0)
              (cons (list 'section (list 'title (msg (G_ "Mounted at Login")))
+                         (list 'more "Cloud-Services-Mounted-at-Login")
                          (list 'description (msg (G_ "Services that mount a cloud folder each time you log in."))))
                    (append
                    ;; Each row leads to its unit's page, which switches it on or
@@ -608,6 +610,7 @@
          ;; Files outside the encrypted folder, looked for on a click.
          (if (> (length plain) 0)
              (cons (list 'section (list 'title (msg (G_ "Files Not Encrypted")))
+                         (list 'more "Cloud-Services-Files-Not-Encrypted")
                          (list 'description (msg (G_ "Files at a service outside its encrypted folder, which the provider can read. To find them, the program must ask the service over the network, which it does only when you ask, on the service's page."))))
                    plain)
              '())
@@ -615,6 +618,7 @@
          (let ((rows (append (secret-rows items) names)))
            (if (or (> (length rows) 0) scan)
                (cons (list 'section (list 'title (msg (G_ "Secrets in Cloud Folders")))
+                         (list 'more "A-Secret-Where-Others-Can-Fetch-It")
                            (list 'description (msg (G_ "Files that look like secrets, such as keys and stored logins, where a cloud service gets them. The program searches the cloud folders on this computer; at a service rclone connects to, it looks only at the names, and only when you ask."))))
                      (if (and scan (= (length (secret-rows items)) 0))
                          (cons (list 'row (list 'verdict 'ok)
@@ -639,6 +643,7 @@
          ;; Gathering them: one place to see what leaves the computer.
          (if (or (> (length scattered) 0) (> (field end 'gatherings) 1))
              (list (list 'section (list 'title (msg (G_ "Where the Cloud Folders Are")))
+                         (list 'more "Cloud-Services-Where-the-Folders-Are")
                          (list 'description (msg (G_ "Cloud folders gathered under one folder, such as ~/Cloud, give one place to see what leaves the computer."))))
                    (if (> (field end 'gatherings) 1)
                        (list 'row (list 'verdict 'advice)

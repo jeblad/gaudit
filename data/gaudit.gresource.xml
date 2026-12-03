@@ -21,8 +21,19 @@
          with 1.5 px lines like the bug and the fire, by John Erling Blad (that icon's source and license to be
          confirmed). -->
     <file preprocess="xml-stripblanks" alias="gaudit-cloud-service-symbolic.svg">icons/scalable/actions/gaudit-cloud-service-symbolic.svg</file>
-    <!-- Flatpak's sidebar icon: package-flatpak-symbolic under its own name,
-         so no theme replaces it. Source and license to be confirmed. -->
+    <!-- The AppImages plugin's sidebar icon, under its own name so no theme
+         replaces it: the AppImage logo (an arrow above a gear), with the
+         rounded square around it taken away and the arrow and gear filled,
+         changed by John Erling Blad. The logo is a simplified version of the
+         one shown at appimage.org; the copy it was made from was marked CC0
+         (John, 2026-12-03), which is not known to hold for the logo itself. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-appimage-symbolic.svg">icons/scalable/actions/gaudit-appimage-symbolic.svg</file>
+    <!-- Flatpak's sidebar icon, under its own name so no theme replaces it:
+         the Flatpak logo, licensed CC-BY-3.0, changed by John Erling Blad
+         (John, 2026-12-03). CC-BY-3.0 asks that the creator is named, the
+         license and the source are given, and that a change is stated; the
+         logo comes from the press page at flatpak.org/press, which gives no
+         more about how to credit it, so the README names it and the page. -->
     <file preprocess="xml-stripblanks" alias="gaudit-flatpak-symbolic.svg">icons/scalable/actions/gaudit-flatpak-symbolic.svg</file>
     <!-- Antivirus' sidebar icon: bug-symbolic from the GNOME icon library,
          Jakub Steiner, CC0 (its own metadata), under its own name, its line

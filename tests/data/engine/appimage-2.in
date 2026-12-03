@@ -1,0 +1,5 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-end (files 0) (skipped 0) (more 0) (now 1796286000))))

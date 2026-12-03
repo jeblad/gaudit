@@ -1,0 +1,8 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Downloads") (name "servicebus-browser-linux.AppImage") (type 2) (size 160734996) (touched 1795854000) (built 1771352800) (built-status 0) (compression 1) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "servicebus-browser") (app-name "Servicebus Browser") (app-version "1.3.1") (homepage "") (gh-owner "mligtenberg") (gh-repo "ServicebusBrowser"))
+  (ai-file (where "~/Downloads") (name "appimagetool-x86_64.1.9.1.AppImage") (type 2) (size 160734996) (touched 1795854000) (built 1764870968) (built-status 0) (compression 1) (update-state 0) (update-kind "") (update "") (signed 0) (key 0) (stem "appimagetool") (app-name "appimagetool") (app-version "") (homepage "https://github.com/AppImage/AppImageKit") (gh-owner "") (gh-repo ""))
+  (ai-file (where "~/Applications") (name "plain.AppImage") (type 2) (size 160734996) (touched 1795854000) (built 1795422000) (built-status 0) (compression 1) (update-state 1) (update-kind "pling-v1-zsync") (update "pling-v1-zsync|1623134|*-x86_64.AppImage") (signed 1) (key 0) (stem "plain") (app-name "") (app-version "") (homepage "") (gh-owner "") (gh-repo ""))
+  (ai-end (files 3) (skipped 0) (more 0) (now 1796286000))))

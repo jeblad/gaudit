@@ -1,0 +1,1 @@
+(report (verdict ok) (title (msg "No AppImages found")) (description (msg "There are no AppImages in the places the program looks.")) (applies 0))

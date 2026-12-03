@@ -8,6 +8,7 @@ src/gui/gaudit-report.c
 src/plugins/firewall/plugin.c
 src/plugins/flatpak/plugin.c
 src/plugins/snap/plugin.c
+src/plugins/appimage/plugin.c
 src/plugins/file-sharing/plugin.c
 src/plugins/antivirus/plugin.c
 src/plugins/backup/plugin.c

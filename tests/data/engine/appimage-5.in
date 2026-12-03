@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ai-state (status "ok"))
+  (ai-file (where "~/Downloads") (name "a-182.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1780561200) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "a"))
+  (ai-file (where "~/Downloads") (name "b-183.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1780474800) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "b"))
+  (ai-file (where "~/Downloads") (name "c-364.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1764836400) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "c"))
+  (ai-file (where "~/Downloads") (name "d-365.AppImage") (type 2) (size 12345678) (touched 1795854000) (built 1764750000) (built-status 0) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "d"))
+  (ai-file (where "~/Downloads") (name "e-nodate.AppImage") (type 2) (size 12345678) (touched 1795854000) (built -1) (built-status 1) (compression 6) (update-state 1) (update-kind "gh-releases-zsync") (update "gh-releases-zsync|Owner|Repo|latest|Tool-*x86_64.AppImage.zsync") (signed 1) (key 0) (stem "e"))
+  (ai-end (files 5) (skipped 0) (more 1) (now 1796286000))))

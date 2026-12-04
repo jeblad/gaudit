@@ -2,63 +2,72 @@
 
 **A security check-up for your GNOME desktop, written for people who are not security experts.**
 
-gAudit looks at the security state of a Linux computer and explains in plain language what is fine and what needs attention. It does not change anything itself. It checks that the right things are in place and are actually being used. When something is missing, it shows the exact command to fix it, for you to copy or run.
+gAudit inspects the security state of a Linux computer and explains in plain language what is in order and what needs attention. It never takes over your system or makes changes on its own. Instead, it checks that the basics are in place and running, and when something needs fixing, it either points you to the right tool or shows the exact command to copy or run.
 
 > [!WARNING]
-> gAudit is in early development. The framework and the first status checks work, but the privileged checks, the plugin system and the rule engine are still stubs. Do not rely on it to judge the security of a machine yet.
+> gAudit is in active development (pre-1.0). External third-party plugin loading and release signing workflows are still in progress. Do not rely on it alone to judge the security of a computer yet.
 
 ## Overview
 
-Most security tools for Linux are written for administrators. gAudit is for the person who has heard the terms "firewall" and "updates", wants to do the right thing, and needs a clear answer: *is this computer looked after?*
+Most security tools for Linux are written for system administrators. gAudit is for the person who has heard terms like "firewall" and "updates," wants to do the right thing, and wants a clear answer: *is this computer looked after?*
 
-- **Read-only.** gAudit inspects and reports. Updating, scanning and configuring are left to the tools that do the job, such as apt and ClamAV.
-- **Honest results.** A green result means "no signs of problems found", never "this computer is safe". When a check cannot tell, it says *unknown* instead of guessing.
-- **Defensive by design.** gAudit assumes a compromised machine may try to give misleading answers. It reads system files directly instead of parsing other tools' output, runs each check with the least privileges it needs, and treats everything from child processes as untrusted.
+- **Read-only by default.** gAudit inspects and reports. Updating, virus scanning, and day-to-day management stay with the tools built for those jobs, such as `apt` and ClamAV. Changes happen only when you ask for them on a fix page, showing the exact command or file to be written beforehand.
+- **Honest results.** A green check mark means "no signs of problems found," never "this computer is safe." When a check cannot determine something, it reports *unknown* instead of guessing.
+- **Defensive by design.** gAudit assumes a compromised user account may try to mislead it. It reads system files directly instead of parsing other tools' output where possible, runs each check with the least privileges needed, uses a privileged helper via `pkexec` only when administrator rights are required, and treats all output from child processes as untrusted.
 
-## What it checks today
+## What it checks
 
-The Home page gives a quick status that never asks for a password:
+gAudit groups its checks on **Home** by area and lets you choose a **report level** (*Quick*, *Normal*, *Thorough*, *Extra thorough*) from the header bar. *Quick* runs without a password; checks that need administrator rights wait until you press the switch in the header bar.
 
 | Check | What it looks at |
 |---|---|
-| Antivirus | Whether a known antivirus program is installed |
-| Firewall | Whether a known firewall is installed |
-| Automatic updates | Whether security updates are installed automatically |
-| Checking for updates | When the package lists were last refreshed |
-| Source of security updates | Whether security updates come straight from the distribution, not from a mirror that may lag behind (Debian family) |
-| Pending updates | Updates waiting to be installed, following apt's own candidate selection (pinning, backports, phased updates) |
-| Packages without a source | Installed packages that no software source offers any more, so they never get security fixes |
-| Snap apps | Snaps held back or paused from updating, not updated for a week, or running in developer mode; classic snaps are shown for information (shown only if Snap is installed) |
-| Flatpak apps | Apps on runtimes that no longer get security updates, and unused outdated runtimes that can be removed (shown only if Flatpak is installed) |
+| **This computer** | System identification, dangerous code-loading environment variables (`LD_LIBRARY_PATH`, `LD_PRELOAD`, etc.), and gAudit's own self-check (*Thorough*) |
+| **Private Files** | Keys, passwords, and credentials that other accounts can reach (known places at *Quick*; full home folder and selected folders at *Thorough*) |
+| **Updates** | Automatic updates, when updates were last checked for, pending updates, source of security updates, packages without a source, downloaded software (Zoom, Discord, CUDA), and package file checksums (*Thorough*) |
+| **Flatpak** | Automatic updates, sandbox permissions, unverified publishers, end-of-life or removed apps and runtimes, and unused parts left behind (shown when Flatpak is installed) |
+| **Snap** | Automatic refreshes, confinement (`strict`, `classic`, `devmode`), connected interfaces, local or held snaps, and unused bases or content snaps (shown when Snap is installed) |
+| **AppImage** | Standalone `.AppImage` files in common folders—build age, older duplicate copies, missing signatures, and missing update information (shown when AppImages are found) |
+| **Firewall** | Enabled firewall (`ufw`, `firewalld`, `nftables`), listening network services, and active `nftables` input rules (*Normal*, requires administrator rights) |
+| **Remote Access** | GNOME Remote Desktop and Remote Login status, with the option to lock or unlock access |
+| **Antivirus** | Whether ClamAV is installed, whether its virus signatures are up to date, and whether scheduled scans are configured |
+| **Backup** | Configured backups (Pika Backup, Déjà Dup, Borg, restic, duplicity), when they last ran, and whether they are stored on another disk |
+| **Shared Folders** | Local network file sharing (Samba, GNOME Sharing, media sharing, NFS, FTP, local web servers) and duplicate `Public` folders |
+| **File Sharing** | Continuous peer-to-peer file sharing (qBittorrent, Transmission, Deluge, Nicotine+, etc.), internet tunnels, and remote control settings |
+| **Cloud Services** | Desktop cloud sync clients (Dropbox, Nextcloud, ownCloud, OneDrive, Insync, pCloud, MEGA, Tresorit, Jottacloud, `rclone`), encryption status, and secrets inside synced folders (*Thorough*) |
 
-Deeper checks, such as whether the firewall is actually active or whether virus scans run regularly, will come as plugins with their own options and reports.
+User-facing explanations of each check and finding live in the [gAudit Wiki](https://github.com/jeblad/gaudit/wiki).
 
 > [!NOTE]
-> Supported so far: the Debian family (Ubuntu, Debian and derivatives), Fedora, and Arch with its derivatives. gAudit detects the package system and says which checks it does not support there yet. SUSE is planned next.
+> Supported distributions so far: the Debian family (Ubuntu, Debian, and derivatives), Fedora, and Arch with its derivatives. gAudit detects which package system is present and marks unsupported checks as *Not supported on this system yet*. SUSE is planned next.
 
 ## What to expect from the results
 
-**Expect findings, even on a computer you look after well.** An automatic audit turns up the dust every system collects: packages left from an older release, a folder that got a second name when the language was changed, a service that came switched on with something you installed. Even a fresh installation can give warnings, because a distribution's defaults are not always the good practice gAudit checks against. A finding is not a mark against you. It is how things look when every corner is checked, and each one comes with an explanation of what it is and what can be done.
+**Expect findings, even on a well-maintained computer.** An automated check turns up the dust every system collects over time: packages left over from an older release, a folder that got a second name when the system language changed, or a service switched on by something you installed. Even a fresh installation can raise warnings, because distribution defaults do not always match good security practice. A finding is not a mark against you—each one includes an explanation of what was found and what you can do.
 
-**Your own choices may differ from the good practice, and that is fine.** gAudit compares the computer with a good practice, but it cannot know your reasons. You may install updates by hand on purpose, keep a program on an older version for a project, or share a folder because you mean to. Where a setup is often chosen on purpose, gAudit gives a *recommendation* rather than a warning, says why, and leaves it there; recommendations never show on the Home page. Where it gives a warning, it explains what it found, so you can judge whether it was meant.
+**Your own choices may differ, and that is fine.** gAudit compares your system with good practice, though it cannot know your reasons. You might install updates manually on purpose, pin a package version for a project, or share a folder intentionally. For setups that are often deliberate, gAudit shows a *recommendation* rather than a warning and never brings it up on Home.
 
-**It says what it found, not how likely an attack is.** gAudit tells you who can reach what: which files others can read, what is shared on the network, what gets no updates. It does not rate how dangerous that is, because that depends on your computer and its users, which only you know.
+**Facts, not threat levels.** gAudit tells you who can reach what: which files others can read, what is exposed on the network, or what gets no updates. It does not try to score how likely an attack is, because that depends on your computer and how you use it.
 
 ## Getting started
 
 ### Requirements
 
-- Ubuntu with GNOME (the current development target)
-- CMake 3.25 or newer, a C17/C++20 compiler and `pkg-config`
-- GTK 4 and libadwaita 1.4 or newer
-- gettext
+- Ubuntu with GNOME (the primary development target)
+- CMake 3.25 or newer, a C17/C++20 compiler, and `pkg-config`
+- GTK 4 and libadwaita 1.5 or newer
+- `gettext`, `desktop-file-utils`, `guile-3.0`, `libcap`, `libseccomp`, and `libsodium`
 
 ```sh
 sudo apt install build-essential cmake pkg-config libgtk-4-dev libadwaita-1-dev gettext desktop-file-utils \
-  zlib1g-dev liblz4-dev liblzma-dev libzstd-dev
+  guile-3.0-dev libcap-dev libseccomp-dev libsodium-dev zlib1g-dev liblz4-dev liblzma-dev libzstd-dev
 ```
 
-The Flatpak check is optional. Install `libflatpak-dev` to build it. On Fedora, the package checks need `libdnf5-devel`.
+Optional collectors at build time:
+
+- **Flatpak check:** `libflatpak-dev`
+- **Snap check:** `libjson-glib-dev`
+- **Fedora package checks:** `libdnf5-devel` (on Fedora)
+- **Arch package checks:** `libalpm` via `pacman` (on Arch and derivatives)
 
 ### Build and run
 
@@ -68,10 +77,10 @@ cmake --build --preset dev
 build/dev/src/gui/gaudit
 ```
 
-The `dev` preset runs everything from the build tree, translations included. Use `release` for a build with the installed paths.
+The `dev` preset runs everything from the build tree, including translations, collectors, schemas, and rules. Use `release` for a build with installed system paths.
 
 > [!TIP]
-> On a machine with little memory, limit parallel jobs with `cmake --build --preset dev -j 4`, or define your own presets in a `CMakeUserPresets.json` (ignored by git).
+> On a machine with limited memory, cap parallel jobs with `cmake --build --preset dev -j 4`, or define your own presets in `CMakeUserPresets.json` (ignored by git).
 
 ### Run the tests
 
@@ -79,9 +88,9 @@ The `dev` preset runs everything from the build tree, translations included. Use
 ctest --preset dev
 ```
 
-The tests are small, hand-written programs that use fixtures in `tests/data/`. They cover the model, the status probes, the apt configuration reader and the dpkg/apt package scan.
+The tests are small, hand-written programs using fixtures in `tests/data/`. They cover the model, status probes, `apt` configuration and package scanning, the sandbox and rule engine, and plugin collectors and parsers.
 
-Developer builds also include `build/dev/tools/gaudit-probe-dump`. It runs the status checks on your machine and prints the raw results, so you can compare them with apt.
+Developer builds also build tools in `build/dev/tools/` (`gaudit-probe-dump` and `gaudit-secret-scan`) to inspect raw probe output locally, and `tools/distro-test.sh` runs container-based tests for other distributions using rootless `podman`.
 
 ## How it is built
 
@@ -89,36 +98,40 @@ Developer builds also include `build/dev/tools/gaudit-probe-dump`. It runs the s
 GUI (user)  ──>  orchestrator (user)
                    ├─ privileged helper (pkexec, minimal)
                    │     └─ check processes, privileges dropped per check
-                   └─ rule engine (Guile, sandboxed, no privileges)
+                   └─ rule engine (Guile, playpen, no privileges)
 ```
 
 | Directory | Contents |
 |---|---|
-| `src/gui/` | GTK4/libadwaita interface in C |
+| `src/gui/` | GTK 4 / libadwaita interface in C |
 | `src/model/` | Model in C++ behind a plain C API |
-| `src/probe/` | Unprivileged status probes for Home |
-| `src/collectors/` | Separate collector programs, such as the Flatpak collector |
-| `src/backend/` | Distro backend interface and the Ubuntu implementation |
-| `src/helper/`, `src/orchestrator/`, `src/engine/` | Privileged helper, orchestrator and rule engine (stubs) |
-| `data/` | Desktop file and polkit policy |
-| `po/` | Translations |
-| `tests/` | Tests and fixtures |
+| `src/probe/` | Unprivileged status probes, no GTK |
+| `src/backend/` | Distro backend interface (`debian/`, `fedora/`, `arch/`, `generic/`) |
+| `src/collectors/` | Separate collector programs (Flatpak, Snap, dnf, pacman) |
+| `src/plugins/` | Built-in core plugins (one folder per plugin) |
+| `src/helper/` | Privileged `pkexec` helper, seccomp sandbox, lease, self-check, and safe config writer |
+| `src/orchestrator/` | Unprivileged session and collection coordinator |
+| `src/engine/` | Guile 3.0 rule engine confined in a playpen |
+| `data/` | Desktop file, polkit policy, GSettings schema, and bundled icons |
+| `po/` | Translations and polkit ITS rules |
+| `tests/` | Hand-written tests and fixtures |
+| `tools/` | Developer inspection tools and container test script |
 
-Design decisions, the threat model and the plugin and trust model are described in [AGENTS.md](AGENTS.md).
+Design decisions, the threat model, and the plugin and trust model are documented in [AGENTS.md](AGENTS.md).
 
 ## Translations
 
-gAudit uses gettext and ships with a Norwegian Bokmål translation. After changing user-facing text, run:
+gAudit uses `gettext` and ships with a Norwegian Bokmål (`nb`) translation. After changing user-facing text, run:
 
 ```sh
 cmake --build --preset dev --target update-po
 ```
 
-Then translate the new strings in `po/<language>.po`. Translations affect security too: a wrong word can make a warning read as harmless. New languages therefore need a native speaker to review them before they ship.
+Then translate the updated strings in `po/<language>.po` (and plugin `.po` files where applicable). Because a mistranslation can make a security warning read as harmless, new languages require review by a native speaker before shipping.
 
 ## Acknowledgements
 
-Icons: most are from [adwaita-icon-theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) by the GNOME Project, used under the LGPL-3.0 (dual-licensed LGPL-3.0 or CC-BY-SA-3.0); `gaudit-fire-symbolic` is `fire-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed, its line thinned from 2 to 1.5 px; `gaudit-home-symbolic` is adwaita-icon-theme's `go-home-symbolic`, renamed (LGPL-3.0). The `gaudit-status-*` shields are adwaita-icon-theme's `security-*` icons, renamed, and two added on the same shield outline with a check mark and a question mark (LGPL-3.0). `gaudit-packages-symbolic`, `gaudit-private-files-symbolic`, `gaudit-reload-symbolic`, `gaudit-information-symbolic` and `gaudit-shared-symbolic` are adwaita-icon-theme's `package-x-generic-symbolic`, `dialog-password-symbolic`, `view-refresh-symbolic`, `dialog-information-symbolic` and `screen-shared-symbolic`, renamed (LGPL-3.0). `gaudit-remove-symbolic`, `gaudit-run-symbolic` and `gaudit-questionmark-symbolic` are `⨯-button-symbolic`, `pegged-wheels-symbolic` and `questionmark-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed. `gaudit-exclamationmark-symbolic` is `questionmark-symbolic` with an exclamation mark in place of the question mark (CC0). `gaudit-bug-symbolic` and `gaudit-fileshare-symbolic` are `bug-symbolic` and `manage-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed, their lines thinned from 2 to 1.5 px. `gaudit-user-symbolic` and `gaudit-superuser-symbolic` are from the GNOME icon library by Jakub Steiner (CC0), renamed, the second with its front figure set apart for the accent colour. `gaudit-documents-symbolic`, `gaudit-context-menu-symbolic`, `gaudit-backup-symbolic`, `gaudit-snap-symbolic` and `gaudit-publicshare-symbolic` are `emblem-documents-symbolic`, `view-more-symbolic`, `backups-app-symbolic`, `package-snap-symbolic` and `folder-publicshare-symbolic` from the [Yaru](https://github.com/ubuntu/yaru) icon theme, © 2018 Sam Hewitt, used under the CC-BY-SA-4.0, renamed; `gaudit-backup-symbolic` with its frame made heavier, `gaudit-publicshare-symbolic` drawn again with heavier lines. `gaudit-flatpak-symbolic` is the Flatpak logo from [flatpak.org/press](https://flatpak.org/press), used under the [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/), renamed and changed. `gaudit-appimage-symbolic` is a simplified version of the AppImage logo shown at [appimage.org](https://appimage.org/), from a copy marked CC0, with the rounded square around it taken away and the arrow and gear filled. `gaudit-external-link-symbolic` and `sidebar-show-symbolic` were drawn for gAudit (GPL-3.0-only). The changes to icons (lines thinned or made heavier, the cloud drawn again after another icon's shape) are by John Erling Blad. They are bundled in `data/icons/`, listed in `data/gaudit.gresource.xml`.
+Icons: most are from [adwaita-icon-theme](https://gitlab.gnome.org/GNOME/adwaita-icon-theme) by the GNOME Project, used under the LGPL-3.0 (dual-licensed LGPL-3.0 or CC-BY-SA-3.0); `gaudit-fire-symbolic` is `fire-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed, its line thinned from 2 to 1.5 px; `gaudit-home-symbolic` is adwaita-icon-theme's `go-home-symbolic`, renamed (LGPL-3.0). The `gaudit-status-*` shields are adwaita-icon-theme's `security-*` icons, renamed, and two added on the same shield outline with a check mark and a question mark (LGPL-3.0). `gaudit-packages-symbolic`, `gaudit-private-files-symbolic`, `gaudit-reload-symbolic`, `gaudit-information-symbolic` and `gaudit-shared-symbolic` are adwaita-icon-theme's `package-x-generic-symbolic`, `dialog-password-symbolic`, `view-refresh-symbolic`, `dialog-information-symbolic` and `screen-shared-symbolic`, renamed (LGPL-3.0). `gaudit-remove-symbolic`, `gaudit-run-symbolic` and `gaudit-questionmark-symbolic` are `⨯-button-symbolic`, `pegged-wheels-symbolic` and `questionmark-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed. `gaudit-exclamationmark-symbolic` is `questionmark-symbolic` with an exclamation mark in place of the question mark (CC0). `gaudit-bug-symbolic` and `gaudit-fileshare-symbolic` are `bug-symbolic` and `manage-symbolic` from the GNOME icon library by Jakub Steiner (CC0), renamed, their lines thinned from 2 to 1.5 px. `gaudit-user-symbolic` and `gaudit-superuser-symbolic` are from the GNOME icon library by Jakub Steiner (CC0), renamed, the second with its front figure set apart for the accent color. `gaudit-documents-symbolic`, `gaudit-context-menu-symbolic`, `gaudit-backup-symbolic`, `gaudit-snap-symbolic` and `gaudit-publicshare-symbolic` are `emblem-documents-symbolic`, `view-more-symbolic`, `backups-app-symbolic`, `package-snap-symbolic` and `folder-publicshare-symbolic` from the [Yaru](https://github.com/ubuntu/yaru) icon theme, © 2018 Sam Hewitt, used under the CC-BY-SA-4.0, renamed; `gaudit-backup-symbolic` with its frame made heavier, `gaudit-publicshare-symbolic` drawn again with heavier lines. `gaudit-flatpak-symbolic` is the Flatpak logo from [flatpak.org/press](https://flatpak.org/press), used under the [CC-BY-3.0](https://creativecommons.org/licenses/by/3.0/), renamed and changed. `gaudit-appimage-symbolic` is a simplified version of the AppImage logo shown at [appimage.org](https://appimage.org/), from a copy marked CC0, with the rounded square around it taken away and the arrow and gear filled. `gaudit-external-link-symbolic` and `sidebar-show-symbolic` were drawn for gAudit (GPL-3.0-only). The changes to icons (lines thinned or made heavier, the cloud drawn again after another icon's shape) are by John Erling Blad. They are bundled in `data/icons/`, listed in `data/gaudit.gresource.xml`.
 
 Created with assistance from AI tools (Claude Opus) across all parts of this work.
 

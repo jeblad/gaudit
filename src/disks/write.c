@@ -497,7 +497,7 @@ int gaudit_xs_unfinished(const char *mount, char **archive, gint64 *made)
 #define README_MARK "<!-- written by gAudit: copies to external disks -->"
 
 /* What the copies are and how to unpack one, readable without the
- * program: the last line of defence. In the user's language; the
+ * program: the last line of defense. In the user's language; the
  * commands as they are. */
 static char *readme_text(void)
 {

@@ -89,8 +89,8 @@ gboolean gaudit_session_waiting_for(const char *command);
 gboolean gaudit_session_any_waiting(void);
 
 /* The switch: every waiting run goes on; the first asks for the password,
- * the others follow within the lease. FALSE when none waits. A cancelled
- * or refused password ends all of them as cancelled. */
+ * the others follow within the lease. FALSE when none waits. A canceled
+ * or refused password ends all of them as canceled. */
 gboolean gaudit_session_resume(void);
 
 /* Runs of one task are one at a time; runs of different tasks go side by

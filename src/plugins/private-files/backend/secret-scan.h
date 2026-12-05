@@ -51,7 +51,7 @@ int gaudit_secret_scan(const char *home, uid_t uid, gaudit_secret_fn fn, void *c
  * within its filesystem; reach also takes the folders above it into
  * account, from "/" down (looked at with stat, never listed). rel is then
  * relative to root. */
-/* The files whose start is read to recognise a key: up to this size (one
+/* The files whose start is read to recognize a key: up to this size (one
  * of GAUDIT_SECRET_READ_LIMITS; the smallest still holds every real key
  * file). Larger files are judged by name only. */
 #define GAUDIT_SECRET_READ_LIMITS { 16384, 65536, 262144, 1048576 }

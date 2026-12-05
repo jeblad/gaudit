@@ -5,7 +5,7 @@
  * The user starts a change; the change itself is automatic, but only
  * when every precondition holds at the moment of writing. gAudit keeps a
  * register of the files it wrote (path, SHA-256, template and values,
- * modelled on ucf). A target that does not exist may be created; one in
+ * modeled on ucf). A target that does not exist may be created; one in
  * the register whose content is still what gAudit wrote may be replaced;
  * anything else is left alone and the caller describes the problem
  * instead. Nothing here edits a file someone else wrote.
@@ -18,7 +18,7 @@
  * Only the owner of those folders could change anything in between. The
  * register is updated after the file: a crash between the two leaves a
  * file the register does not know, which then counts as foreign, so the
- * failure is to stop, never to overwrite. One lock serialises it all.
+ * failure is to stop, never to overwrite. One lock serializes it all.
  *
  * Paths are relative to the root and may only hold [A-Za-z0-9._-] and
  * '/', no empty or dot-led components; template ids and values only

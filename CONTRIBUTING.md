@@ -34,7 +34,7 @@ Read [AGENTS.md](AGENTS.md). It records the design decisions, the threat model a
    - Every new code or build file starts with `SPDX-License-Identifier: GPL-3.0-only`.
    - Read system state directly from files. Never parse the output of other tools.
    - When a check cannot tell, its result is *unknown*. It never guesses.
-   - Add targeted tests with fixtures for new behaviour. There is no test framework, and none is wanted.
+   - Add targeted tests with fixtures for new behavior. There is no test framework, and none is wanted.
 4. Write commit messages in the [Conventional Commits](https://www.conventionalcommits.org/) format (`feat:`, `fix:`, `docs:`, `build:` …). The changelog and version numbers are generated from them.
 5. Open a pull request that describes what changed and why.
 

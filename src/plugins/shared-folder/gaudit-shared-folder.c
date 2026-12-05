@@ -57,7 +57,7 @@ static void recollect(void)
  *
  * Each step a text and its button; under the button nothing until it is
  * pressed, then its result, and when it went well the next step under
- * that. A button whose step is over stays grey; opening the page again
+ * that. A button whose step is over stays gray; opening the page again
  * starts anew. */
 
 typedef struct {

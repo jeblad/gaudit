@@ -93,7 +93,7 @@
 ;; A warning: a way out of the sandbox, or the whole bus; and files to
 ;; change in the whole home folder or anywhere when Flathub has not
 ;; verified who publishes it, or that is not known (John, 2026-11-22). The
-;; threat is the app taken over, so defence in depth: one that may change
+;; threat is the app taken over, so defense in depth: one that may change
 ;; every file, the ones that start programs at login included, is a way
 ;; out, and someone other than its developer publishing it is one more
 ;; who can change what runs. Verified, it is a recommendation: an app not

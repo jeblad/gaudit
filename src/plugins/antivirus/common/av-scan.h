@@ -5,7 +5,7 @@
  * ClamAV: the user's home folder, with clamscan, by a systemd timer of the
  * user's, on one of a few profiles, never a free setting. The same text is
  * shown on the page, written by the orchestrator as the user, and
- * recognised again in the collection, so the three cannot drift apart.
+ * recognized again in the collection, so the three cannot drift apart.
  * Plain C, no GLib.
  *
  * Checked in an Ubuntu 26.04 container (clamav 1.5.4, 2026-11-23):

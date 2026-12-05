@@ -10,7 +10,7 @@
 #include "gaudit-task-page.h"
 #include "gaudit-report.h"
 
-/* The first vertical box under w that AdwStatusPage centres. */
+/* The first vertical box under w that AdwStatusPage centers. */
 static GtkWidget *centred_box(GtkWidget *w, int depth)
 {
     if (w == NULL || depth > 8)
@@ -576,7 +576,7 @@ AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *prob
     }
     /* Run buttons that do the very same thing (the same arguments, not
      * just the same words) know each other: once one has run, the others
-     * go grey too, so the same operation is never run twice from one page
+     * go gray too, so the same operation is never run twice from one page
      * and left in a state that conflicts. */
     for (guint i = 0; i < runs->len; i++) {
         GtkWidget *b = g_ptr_array_index(runs, i);
@@ -610,7 +610,7 @@ static void ungrey_run(GtkWidget *button)
         gtk_widget_set_sensitive(g_ptr_array_index(peers, i), TRUE);
 }
 
-/* Greys a run button whose run is over, and those that do the very same. */
+/* Grays a run button whose run is over, and those that do the very same. */
 static void grey_run(GtkWidget *button)
 {
     if (button == NULL)
@@ -675,7 +675,7 @@ static const char *conf_result_text(const char *result)
 }
 
 /* Both always in view, apart, so undoing takes moving the pointer, and
- * Undo being there promises that it can be undone; each greyed out while
+ * Undo being there promises that it can be undone; each grayed out while
  * there is nothing for it to do: apply once it is in place, undo until
  * then and again once it has been undone. */
 static void conf_show(ConfPage *c, gboolean applied)
@@ -701,7 +701,7 @@ static void on_conf_done(gaudit_run_status status, const GauditRunResult *result
     if (c->buttons != NULL)
         gtk_widget_set_sensitive(c->buttons, TRUE);
     if (status == GAUDIT_RUN_CANCELLED)
-        conf_say(c, _("Cancelled, so nothing was changed."));
+        conf_say(c, _("Canceled, so nothing was changed."));
     else if (status == GAUDIT_RUN_DENIED)
         conf_say(c, _("The password was not accepted, so nothing was changed."));
     else if (status != GAUDIT_RUN_OK || result == NULL || result->kind != GAUDIT_RESULT_CONF)
@@ -840,7 +840,7 @@ static void on_teaser_expanded(GObject *object, GParamSpec *pspec, gpointer user
     (void)pspec; (void)user_data;
     AdwExpanderRow *row = ADW_EXPANDER_ROW(object);
     gboolean open = adw_expander_row_get_expanded(row);
-    /* The row centres its arrow, so it moves down as the text grows.
+    /* The row centers its arrow, so it moves down as the text grows.
      * Accepted: pinning it reached into libadwaita and looked odd. */
     /* Closed: one line of the first paragraph, ending in "…". Open: the
      * whole text in place, so the reader goes on from where it was cut. */
@@ -1070,7 +1070,7 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
     AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Read Files Up To"));
     adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
-        _("A lower limit is faster on large disks. Files above the limit are recognised by name "
+        _("A lower limit is faster on large disks. Files above the limit are recognized by name "
           "only."));
     adw_combo_row_set_model(row, G_LIST_MODEL(names));
     g_object_unref(names);
@@ -1094,7 +1094,7 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
  *
  * Above the report they make (John, 2026-11-29): edited in place, each
  * change kept in the plugin's settings at once. Update makes the report
- * again with them, so it is not the default and stays grey until a
+ * again with them, so it is not the default and stays gray until a
  * parameter changes; Undo, at the far left, puts back what the report
  * below was made with. */
 
@@ -1537,7 +1537,7 @@ static void on_fix_done(gboolean broken, gpointer user_data)
                            text != NULL ? text : _("It could not be changed. Nothing was done."));
         gtk_widget_set_visible(r->result, TRUE);
     }
-    /* The step is over, whatever came of it: grey until the page is opened again. */
+    /* The step is over, whatever came of it: gray until the page is opened again. */
     grey_run(r->button);
     if (!broken && r->fixed && r->on_fixed != NULL && r->button != NULL)
         r->on_fixed(r->data);
@@ -1555,7 +1555,7 @@ static void on_session_fix_done(gaudit_run_status status, const GauditRunResult 
         if (done)
             text = g_strdup(_("Done. It is checked again now."));
         else if (status == GAUDIT_RUN_CANCELLED)
-            text = g_strdup(_("Cancelled, so nothing was run."));
+            text = g_strdup(_("Canceled, so nothing was run."));
         else if (status == GAUDIT_RUN_DENIED)
             text = g_strdup(_("The password was not accepted, so nothing was run."));
         else if (status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_EXEC
@@ -1575,7 +1575,7 @@ static void on_session_fix_done(gaudit_run_status status, const GauditRunResult 
         gtk_label_set_text(GTK_LABEL(r->result), text);
         gtk_widget_set_visible(r->result, TRUE);
     }
-    /* The step is over, whatever came of it: grey until the page is opened again. */
+    /* The step is over, whatever came of it: gray until the page is opened again. */
     grey_run(r->button);
     if (done && r->on_fixed != NULL && r->button != NULL)
         r->on_fixed(r->data);

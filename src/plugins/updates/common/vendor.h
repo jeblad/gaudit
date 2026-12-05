@@ -84,7 +84,7 @@ int gaudit_vendor_verify_args_ok(const char *id, const char *version, const char
  * A vendor's "local" installer puts a copy of its software source on the
  * disk (a folder in /var with a Packages index) and sets it up as a file:
  * source. The copy never changes, so what came from it never gets updates.
- * Recognised by the folder's name; what it made for and which version are
+ * Recognized by the folder's name; what it made for and which version are
  * read from the name, the packages from its own index. */
 typedef struct {
     const char *id;             /* e.g. "cuda" */

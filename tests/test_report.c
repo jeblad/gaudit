@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
         }
         /* A fragment that starts with a name that must keep its spelling
          * (gAudit, ufw) begins with U+200B ZERO WIDTH SPACE: it has no case, so
-         * nothing is capitalised. It stays in the text, and is invisible. */
+         * nothing is capitalized. It stays in the text, and is invisible. */
         r = parse_one("(report (verdict ok) (title (upcase (msg \"\xe2\x80\x8b" "ufw is on\"))) (description (text \"\")))", NULL);
         CHECK(r != NULL);
         if (r != NULL) {

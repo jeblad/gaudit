@@ -100,8 +100,8 @@ AdwNavigationPage *gaudit_category_page_new(const GauditCategory *category,
             if (pass == 0) {
                 /* Icon then text in reading order; the box mirrors itself
                  * in right-to-left languages. No filled background or
-                 * accent colour: those read as a button, and this is not
-                 * one. The icon carries the signal, not colour. */
+                 * accent color: those read as a button, and this is not
+                 * one. The icon carries the signal, not color. */
                 GtkWidget *tag = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
                 gtk_widget_set_valign(tag, GTK_ALIGN_CENTER);
                 gtk_box_append(GTK_BOX(tag), gtk_image_new_from_icon_name("gaudit-information-symbolic"));

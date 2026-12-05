@@ -364,7 +364,7 @@ msgid "It could not be checked or installed."
 msgstr "Den kunne ikke sjekkes eller installeres."
 
 #: src/plugins/updates/gaudit-updates.c:540
-msgid "Cancelled, so nothing was installed."
+msgid "Canceled, so nothing was installed."
 msgstr "Avbrutt, så ingenting ble installert."
 
 #

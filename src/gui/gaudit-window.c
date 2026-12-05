@@ -149,8 +149,8 @@ static gboolean strict_passed(GauditWindow *self)
 }
 
 /* The shields have gAudit's own names, so no icon theme can replace them:
- * their shapes carry the meaning, not only their colour (Yaru, for one,
- * draws every level as the same shield in different colours). */
+ * their shapes carry the meaning, not only their color (Yaru, for one,
+ * draws every level as the same shield in different colors). */
 /* The fade is over: the shield it ended on, as a plain icon, unless another
  * status has come since (its own fade then ends the same way). */
 static gboolean after_fade(gpointer data)
@@ -223,7 +223,7 @@ static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean st
 }
 
 /* Icon for a verdict. The meaning is also given as an accessible label,
- * so it never depends on colour alone. */
+ * so it never depends on color alone. */
 static GtkWidget *verdict_icon(gaudit_verdict verdict)
 {
     return gaudit_verdict_icon_new(verdict);
@@ -896,7 +896,7 @@ static void select_folder_row(GauditWindow *self, int entry);
 /* --- The report level, in the content's header bar (John, 2026-11-28) -------
  *
  * One level for Home and every plugin's report, between Reload and the
- * context menu on every page, greyed where there is nothing to collect (a
+ * context menu on every page, grayed where there is nothing to collect (a
  * fix page, information, Parameters), so the level is always in view: it
  * is a setting the account can change. Picking one is an explicit act:
  * Home's reports at that level, and the report shown, are collected, or
@@ -1388,7 +1388,7 @@ static GtkWidget *sidebar_row(const char *icon, const char *title, const char *s
     gtk_widget_set_margin_bottom(box, 6);
     GtkWidget *image = gtk_image_new_from_icon_name(icon);
     gtk_widget_add_css_class(image, "sidebar-icon");
-    /* Centre in both directions so the circle is never stretched to the
+    /* Center in both directions so the circle is never stretched to the
      * row height. */
     gtk_widget_set_valign(image, GTK_ALIGN_CENTER);
     gtk_widget_set_halign(image, GTK_ALIGN_CENTER);
@@ -1486,7 +1486,7 @@ static void switch_update(GauditWindow *self, GtkWidget *box)
     gboolean collapsed = self->split != NULL && adw_overlay_split_view_get_collapsed(self->split);
     gtk_widget_set_visible(box, g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL
                                 || collapsed);
-    /* A disc in the accent colour behind it while a check waits for the
+    /* A disc in the accent color behind it while a check waits for the
      * rights: not an error, it shows where the switch is. */
     if (self->attention)
         gtk_widget_add_css_class(as_user, "gaudit-attention");
@@ -1504,7 +1504,7 @@ static void switch_gone(gpointer data, GObject *box)
 /* The switch: as the user a button (one click asks for the password, or
  * lets checks waiting for it go on), with administrator rights a menu
  * button that explains the lease and lets the rights go. The two icons
- * differ in shape (one person, two), not in colour only. */
+ * differ in shape (one person, two), not in color only. */
 static GtkWidget *switch_new(GauditWindow *self, gboolean collapsed_only)
 {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
@@ -1897,7 +1897,7 @@ void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean w
     fill_check_row(self, task_index);
 }
 
-/* A disc in the accent colour behind the switch while a check waits for
+/* A disc in the accent color behind the switch while a check waits for
  * administrator rights: not an error, it shows where the switch is. */
 void gaudit_window_set_attention(GauditWindow *self, gboolean on)
 {

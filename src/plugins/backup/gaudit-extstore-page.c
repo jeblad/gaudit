@@ -118,7 +118,7 @@ static GtkWidget *button(Setup *s, const char *label, gboolean is_default, GCall
     return b;
 }
 
-/* A step's button goes grey once used, whatever came of it. */
+/* A step's button goes gray once used, whatever came of it. */
 static void used(GtkWidget *b)
 {
     gtk_widget_set_sensitive(b, FALSE);

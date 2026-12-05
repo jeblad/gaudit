@@ -309,7 +309,7 @@ int main(void)
     CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 0);
     w.pretend = NULL;
 
-    /* The program's own backup: its texts, written, recognised, read. */
+    /* The program's own backup: its texts, written, recognized, read. */
     const char *token = "0123456789abcdef0123456789abcdef";
     char repo[1300];
     snprintf(repo, sizeof repo, "/media/u/My Disk/gaudit-borg");  /* within the tree, as Pika's mount_path */

@@ -239,7 +239,7 @@ int main(void)
     CHECK_R(gaudit_conf_write(&env, &plan), GAUDIT_CONF_ERROR);
 
     /* Every account's Flatpak apps (fp-auto-system.h): written, changed to
-     * another profile, the same again, recognised, removed, and never over
+     * another profile, the same again, recognized, removed, and never over
      * a file the program did not write. systemctl is not run here. */
     mkdir(at("etc/systemd"), 0755);
     mkdir(at("etc/systemd/system"), 0755);

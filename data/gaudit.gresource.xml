@@ -140,7 +140,7 @@
     <file preprocess="xml-stripblanks" alias="gaudit-private-files-symbolic.svg">icons/scalable/actions/gaudit-private-files-symbolic.svg</file>
     <!-- The user/administrator switch: from the GNOME icon library, Jakub
          Steiner, CC0 (one person, and two, the front one in the accent
-         colour), under own names so no theme can change or hide them. -->
+         color), under own names so no theme can change or hide them. -->
     <file preprocess="xml-stripblanks" alias="gaudit-user-symbolic.svg">icons/scalable/actions/gaudit-user-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-superuser-symbolic.svg">icons/scalable/actions/gaudit-superuser-symbolic.svg</file>
     <!-- A Home row that cannot run until the user switches to administrator:

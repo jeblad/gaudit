@@ -3,7 +3,7 @@
  * user who does not choose a front end, as the program's own scan for
  * ClamAV: the home folder, by a user timer, to a target the user chooses,
  * on a few fixed profiles, never a free setting. The same text is shown on
- * the page, written by the orchestrator as the user, and recognised again
+ * the page, written by the orchestrator as the user, and recognized again
  * in the collection. Plain C, no GLib.
  *
  * Checked in an Ubuntu 26.04 container (borgbackup 1.4.4, 2026-11-23): the
@@ -84,7 +84,7 @@ typedef struct {
 int gaudit_bk_own_exclude(const char *text, const char *home, const char *const *rels, unsigned n, int add,
                           char *out, size_t size);
 
-/* The program's units in the user's unit folder dir, recognised by their
+/* The program's units in the user's unit folder dir, recognized by their
  * exact text. */
 int gaudit_bk_own_find(const char *dir, gaudit_bk_own *out);
 

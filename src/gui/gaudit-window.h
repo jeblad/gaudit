@@ -48,7 +48,7 @@ void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean w
  * turn has come. */
 void gaudit_window_task_queued(GauditWindow *self, gsize task_index, const char *behind);
 
-/* The switch's disc in the accent colour, while any check waits for it. */
+/* The switch's disc in the accent color, while any check waits for it. */
 void gaudit_window_set_attention(GauditWindow *self, gboolean on);
 
 /* A result of a task shown on Home, kept for the rest of the session: its

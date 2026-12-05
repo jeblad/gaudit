@@ -102,7 +102,7 @@ static AdwNavigationPage *battery_page(const gaudit_bk_set *s)
  *
  * For a user who does not choose a front end: the home folder with Borg, to
  * a target the user chooses, how often and how many to keep in dropdowns,
- * Never first; Apply to the right, in the accent colour; Undo, to the far
+ * Never first; Apply to the right, in the accent color; Undo, to the far
  * left, puts back what the page opened with. A target on the home folder's
  * disk is allowed, since it is sometimes the only way while work goes on,
  * but with a warning under it and a confirmation on Apply. Written by the
@@ -744,7 +744,7 @@ static void cloud_done(gboolean broken, gpointer data)
                          : P_("The settings could not be changed. Nothing was changed.");
     if (c->result != NULL)
         gtk_label_set_text(GTK_LABEL(c->result), text);
-    /* The one just used goes grey, the other can be used. A run that did
+    /* The one just used goes gray, the other can be used. A run that did
      * not go through leaves both as they were. */
     if (ok && c->apply != NULL && c->undo != NULL) {
         gtk_widget_set_sensitive(c->apply, !c->adding);

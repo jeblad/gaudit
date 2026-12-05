@@ -262,7 +262,7 @@ static void buttons3(Setup *s, const char *l1, GCallback c1, const char *l2, GCa
     append(s, row);
 }
 
-/* A step is over: its button, and those beside it, go grey. */
+/* A step is over: its button, and those beside it, go gray. */
 static void done(GtkButton *b)
 {
     gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
@@ -1270,7 +1270,7 @@ static void on_plain_done(gboolean broken, gpointer data)
 static void on_plain_look(GtkButton *b, gpointer data)
 {
     Plain *pl = data;
-    /* Grey whatever comes of it; opening the page again starts anew. */
+    /* Gray whatever comes of it; opening the page again starts anew. */
     gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
     plain_say(pl, P_("Asking the service…"));
     pl->refs++;
@@ -1592,7 +1592,7 @@ static AdwNavigationPage *names_page(GPtrArray *lines, guint item)
  * change from the state the unit is in when the page opens: Switch Off when
  * it is on, Switch On when it is off, to the right as the default, with the
  * command it runs shown. Undo, the opposite, is plain and to the far left,
- * away from it, grey until the action is done and again once it is undone,
+ * away from it, gray until the action is done and again once it is undone,
  * when the action can be used again. Pressed, the orchestrator runs
  * systemctl --user for this file only, as the user; then the collection
  * runs again, so the report and Home follow. */
@@ -1672,7 +1672,7 @@ static void on_switched(gboolean broken, gpointer data)
         unit_say(u, P_("It did not work. systemctl --user status and the file's name "
                        "show why."));
     }
-    /* Done: the action grey, Undo ready; undone: the other way round; it
+    /* Done: the action gray, Undo ready; undone: the other way round; it
      * did not go through: as before it was pressed. */
     gboolean act_done = u->undoing ? !ok : ok;
     if (u->act != NULL)

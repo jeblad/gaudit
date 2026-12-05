@@ -332,7 +332,7 @@ msgstr[1] ""
 "søket."
 
 #: src/plugins/private-files/rules/report.scm:295
-msgid "Files over {size} KiB were recognised by name only."
+msgid "Files over {size} KiB were recognized by name only."
 msgstr "Filer over {size} KiB ble bare kjent igjen på navnet."
 
 #: src/plugins/private-files/rules/report.scm:308

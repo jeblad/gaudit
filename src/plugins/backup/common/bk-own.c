@@ -86,7 +86,7 @@ int gaudit_bk_plain_token(const char *t)
 }
 
 /* v2 reads the exclusion file (John, 2026-12-01); v1, the text written
- * before it, is still recognised as the program's own. */
+ * before it, is still recognized as the program's own. */
 static int service_text(const char *repo, const char *token, int keep, int v2, char *buf, size_t len);
 
 int gaudit_bk_own_service_text(const char *repo, const char *token, int keep, char *buf, size_t len)

@@ -242,7 +242,7 @@
 
 ;; How each folder's search went (full collection): the one where it
 ;; stopped at the limit is named, and so is a large or slow one, which the
-;; user may want off the list. The thresholds are a judgement, so here.
+;; user may want off the list. The thresholds are a judgment, so here.
 (define large-entries 250000)
 (define slow-seconds 600)
 
@@ -292,7 +292,7 @@
 (define (read-limit-notes entries)
   (let ((r (first-with 'read-limit entries)))
     (if (and r (not (= (field r 'bytes) default-read-limit)))
-        (list (list 'note (msg (G_ "Files over {size} KiB were recognised by name only.")
+        (list (list 'note (msg (G_ "Files over {size} KiB were recognized by name only.")
                                (list 'size (quotient (field r 'bytes) 1024)))))
         '())))
 

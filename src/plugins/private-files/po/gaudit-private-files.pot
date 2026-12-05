@@ -314,7 +314,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/plugins/private-files/rules/report.scm:295
-msgid "Files over {size} KiB were recognised by name only."
+msgid "Files over {size} KiB were recognized by name only."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:308

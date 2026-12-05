@@ -3,7 +3,7 @@
  * (John, 2026-11-22): one profile of a few, as Software Updater offers for
  * apt, never a free setting. The same text is shown on the page, written
  * by the orchestrator (the user's own apps) or the helper (every
- * account's), and recognised again in the collection, so the three cannot
+ * account's), and recognized again in the collection, so the three cannot
  * drift apart. Plain C, no GLib.
  *
  * Flatpak has no timer of its own, and polkit lets a user update the

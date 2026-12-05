@@ -152,7 +152,7 @@ static void one_uri(unread_ctx *ctx, const char *uri)
     char prefix[512];
     if (!list_prefix(uri, prefix, sizeof prefix) || fetched(ctx, prefix))
         return;
-    /* The host is what a person recognises. */
+    /* The host is what a person recognizes. */
     char host[256];
     snprintf(host, sizeof host, "%.*s", (int)strcspn(prefix, "_"), prefix);
     if (strstr(ctx->names, host) == NULL) {
@@ -313,7 +313,7 @@ gaudit_backend_status gaudit_apt_unread_sources(const char *sources_file, const 
 
 /* --- Sources switched off when the release was upgraded ------------------ */
 
-/* What a person recognises: "ppa:owner/name" for a Launchpad PPA, else the
+/* What a person recognizes: "ppa:owner/name" for a Launchpad PPA, else the
  * host. */
 static void source_label(const char *uri, char *out, size_t len)
 {

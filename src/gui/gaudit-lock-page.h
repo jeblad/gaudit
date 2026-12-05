@@ -3,7 +3,7 @@
  * every plugin that locks one (Shared Folders, Remote Access). The service
  * is masked, so nothing starts it: not Settings, not a program over D-Bus,
  * not the computer. The action is the change from the state the page
- * opened with (Lock, or Unlock), to the right, in the accent colour, as the
+ * opened with (Lock, or Unlock), to the right, in the accent color, as the
  * default; Undo, its opposite, plain, to the far left. The user's own
  * services by the orchestrator as the user, no password; the system's
  * through the helper and the switch. Then the plugin's collection runs

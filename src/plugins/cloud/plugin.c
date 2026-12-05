@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The Cloud Services plugin's description, in C until the plugin
  * description format exists; it then moves to it, marked core. It finds
- * file synchronisation clients and their folders, and says what each
+ * file synchronization clients and their folders, and says what each
  * service's properties are; it never moves, writes or runs anything. */
 #include "config.h"
 
@@ -17,7 +17,7 @@ const GauditTaskInfo gaudit_plugin_cloud = {
                   "says who can read what is sent there."),
     .details = N_("Cloud Services is about files that a provider stores on its own computers and "
                   "keeps in step with this one. Who can read them there depends on the "
-                  "service.\n\nCloud Services looks for programs that synchronise a folder with a "
+                  "service.\n\nCloud Services looks for programs that synchronize a folder with a "
                   "cloud service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
                   "Jottacloud, and finds where their folders are. For each service it says what "
                   "is known: whether files are encrypted before they leave the computer, so the "

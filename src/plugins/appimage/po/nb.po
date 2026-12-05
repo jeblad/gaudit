@@ -127,7 +127,7 @@ msgstr ""
 "til deg å vurdere."
 
 #: src/plugins/appimage/gaudit-appimage.c:321
-msgid "Search the AppImage Catalogue"
+msgid "Search the AppImage Catalog"
 msgstr "Søk i AppImage-katalogen"
 
 #: src/plugins/appimage/gaudit-appimage.c:322

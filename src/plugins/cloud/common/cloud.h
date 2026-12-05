@@ -82,7 +82,7 @@ int gaudit_cloud_plain_remote(const char *name);
  * mappe)"), also when it is the only one, so the name says what it is
  * wherever a file is saved, and adding the other never renames it (John,
  * 2026-11-19). Units made before, named rclone-<id>.service, are still
- * recognised. */
+ * recognized. */
 
 typedef enum {
     GAUDIT_CLOUD_DISK_PRIVATE = 0,

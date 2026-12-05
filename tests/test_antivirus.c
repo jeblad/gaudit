@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Antivirus: what is found on a tree of the test's own, in the forms
  * Ubuntu 26.04's clamav packages leave, the program's own scan (its files,
- * written and recognised, and the last scan's log), the developer switch,
+ * written and recognized, and the last scan's log), the developer switch,
  * and the collection's lines. */
 #define _GNU_SOURCE
 #include "antivirus.h"

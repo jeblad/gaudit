@@ -18,6 +18,6 @@ gaudit_backend_status gaudit_dnf_cache_time(const char *cache_dir, int64_t *out_
 /* Updates are installed automatically: dnf5-automatic.timer (or its alias
  * dnf-automatic.timer) is enabled and apply_updates is on. The override
  * files /etc/dnf/automatic.conf and /etc/dnf/dnf5-plugins/automatic.conf
- * are both honoured; if they disagree the answer is unknown (ERROR). Else
+ * are both honored; if they disagree the answer is unknown (ERROR). Else
  * the packaged default applies. A timer that only downloads counts as off. */
 gaudit_backend_status gaudit_dnf_automatic(const char *root, int *out_enabled);

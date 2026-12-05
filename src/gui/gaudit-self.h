@@ -19,7 +19,7 @@ G_BEGIN_DECLS
  * shown as unknown. Always FALSE outside developer builds. */
 gboolean gaudit_self_not_applicable(const GauditRunResult *r);
 
-/* Its icon: information, labelled "Does not apply". */
+/* Its icon: information, labeled "Does not apply". */
 GtkWidget *gaudit_self_not_applicable_icon_new(void);
 
 /* What was found, in a few words, for Home's row. */

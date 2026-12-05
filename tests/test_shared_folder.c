@@ -208,7 +208,7 @@ int main(void)
 
     /* Locking a sharing service: a systemctl of the test's own writes down
      * what it was asked and masks as systemctl does; nothing in this /proc
-     * runs Rygel, so nothing is signalled. */
+     * runs Rygel, so nothing is signaled. */
     {
         char etc[1200], home[1200], fproc[1200], sctl[1200], log[1200];
         snprintf(etc, sizeof etc, "%s/lk", dir);

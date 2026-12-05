@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Cloud folders: which file synchronisation clients are set up, and where
+/* Cloud folders: which file synchronization clients are set up, and where
  * their folders are, found as the user from their own files, /proc and
  * known places only, never by running them. Only what the project's table
  * knows (AGENTS.md, the cloud plugin): Dropbox, Nextcloud, ownCloud,

@@ -21,7 +21,7 @@ typedef enum {
 } gaudit_backend_status;
 
 
-/* Package systems gAudit can recognise on disk (not necessarily check). */
+/* Package systems gAudit can recognize on disk (not necessarily check). */
 typedef enum {
     GAUDIT_PKGSYS_DPKG = 0,
     GAUDIT_PKGSYS_RPM,
@@ -79,7 +79,7 @@ typedef struct {
 } gaudit_update_settings;
 
 /* What can be told about an installed package without a source, to help
- * judge it; nothing here is a judgement. */
+ * judge it; nothing here is a judgment. */
 typedef struct {
     char replaced[96];      /* "flatpak <app id>" or "snap <name>" when the same program is
                                installed that way too (probably replaced); "" otherwise */

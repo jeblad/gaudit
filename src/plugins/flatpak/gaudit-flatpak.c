@@ -253,7 +253,7 @@ static AdwNavigationPage *with_flathub(AdwNavigationPage *page, const gaudit_fp_
  *
  * One of a few profiles, as Software Updater offers for apt, in a dropdown
  * with Never first; the action applies the choice, to the right, in the
- * accent colour; Undo, to the far left, puts back what the page opened
+ * accent color; Undo, to the far left, puts back what the page opened
  * with. The user's own apps by the orchestrator as the user, no password;
  * every account's through the helper and the switch. Then the collection
  * runs again. */

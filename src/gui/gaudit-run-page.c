@@ -303,7 +303,7 @@ static void on_run_done(gaudit_run_status status, const GauditRunResult *result,
         show(job, "dialog-information-symbolic", _("The search was stopped"),
              _("Nothing is known from this run. Run it again, perhaps with fewer folders."));
     } else if (status == GAUDIT_RUN_CANCELLED) {
-        show(job, "dialog-information-symbolic", _("The check was cancelled"),
+        show(job, "dialog-information-symbolic", _("The check was canceled"),
              _("No password was given, so nothing was checked."));
     } else if (status == GAUDIT_RUN_DENIED) {
         show(job, "dialog-password-symbolic", _("Not authorized"),

@@ -553,7 +553,7 @@ msgid "It could not be done, so nothing was changed."
 msgstr ""
 
 #: src/gui/gaudit-task-page.c:704
-msgid "Cancelled, so nothing was changed."
+msgid "Canceled, so nothing was changed."
 msgstr ""
 
 #: src/gui/gaudit-task-page.c:706
@@ -632,7 +632,7 @@ msgstr ""
 
 #: src/gui/gaudit-task-page.c:1073
 msgid ""
-"A lower limit is faster on large disks. Files above the limit are recognised "
+"A lower limit is faster on large disks. Files above the limit are recognized "
 "by name only."
 msgstr ""
 
@@ -775,7 +775,7 @@ msgid "Done. It is checked again now."
 msgstr ""
 
 #: src/gui/gaudit-task-page.c:1558
-msgid "Cancelled, so nothing was run."
+msgid "Canceled, so nothing was run."
 msgstr ""
 
 #: src/gui/gaudit-task-page.c:1560
@@ -940,7 +940,7 @@ msgid ""
 msgstr ""
 
 #: src/gui/gaudit-run-page.c:306
-msgid "The check was cancelled"
+msgid "The check was canceled"
 msgstr ""
 
 #: src/gui/gaudit-run-page.c:307
@@ -1502,7 +1502,7 @@ msgid ""
 "secret only you can read is normal: your SSH keys are an example. One others "
 "can read is a warning.\n"
 "\n"
-"It reads only the start of small files to recognise them, never shows their "
+"It reads only the start of small files to recognize them, never shows their "
 "content, and keeps nothing: the list lives on screen only. It needs no "
 "password. It changes nothing unless you ask it to fix a file, and then only "
 "takes others' access away."
@@ -1524,8 +1524,8 @@ msgid ""
 "can be removed from the list. Everything under each folder is searched, "
 "within its own disk.\n"
 "\n"
-"Read Files Up To: files up to this size have their start read, to recognise "
-"a key in a file of any name. Larger files are recognised by name only. A "
+"Read Files Up To: files up to this size have their start read, to recognize "
+"a key in a file of any name. Larger files are recognized by name only. A "
 "lower limit is faster on large disks; even the lowest covers every real key "
 "file.\n"
 "\n"
@@ -1707,7 +1707,7 @@ msgid ""
 "and keeps in step with this one. Who can read them there depends on the "
 "service.\n"
 "\n"
-"Cloud Services looks for programs that synchronise a folder with a cloud "
+"Cloud Services looks for programs that synchronize a folder with a cloud "
 "service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
 "Jottacloud, and finds where their folders are. For each service it says what "
 "is known: whether files are encrypted before they leave the computer, so the "

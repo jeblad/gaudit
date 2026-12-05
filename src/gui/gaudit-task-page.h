@@ -11,7 +11,7 @@ G_BEGIN_DECLS
 
 /* Wrap content in a navigation page with its own header bar. */
 /* The status page filled from the top, the shield fixed there, never
- * centred (John, 2026-11-28): AdwStatusPage centres its content, with no
+ * centered (John, 2026-11-28): AdwStatusPage centers its content, with no
  * setting for it, so its box is set to start at the top. */
 void gaudit_status_page_top(AdwStatusPage *status);
 
@@ -63,12 +63,12 @@ GtkWidget *gaudit_teaser_row_new(const char *text);
 /* A button that starts something, shaped like a dialog's buttons. It has
  * a chevron when it opens a new page (even one that asks for a password
  * at once), none when it acts in place (e.g. opens a dialog). Accent
- * colour only when it is the page's one obvious default. */
+ * color only when it is the page's one obvious default. */
 GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboolean is_default);
 
 /* A verdict as an icon with its own shape (check mark, warning, error,
  * question mark), a tooltip and an accessible label, so it never depends
- * on colour alone. */
+ * on color alone. */
 GtkWidget *gaudit_verdict_icon_new(gaudit_verdict verdict);
 
 /* A page that fixes one problem a report found, reached through the
@@ -124,7 +124,7 @@ typedef struct {
 } GauditSetupChoice;
 
 /* The Set Up section of a plugin's page (John, 2026-11-29): intro, the
- * product in a dropdown (greyed when there is one), what speaks for and
+ * product in a dropdown (grayed when there is one), what speaks for and
  * against it, its steps; then the graphical program the same way; then
  * Check Again, which makes the report again. The steps are numbered
  * through. choices and what they point to must live as long as the
@@ -167,7 +167,7 @@ typedef struct {
  * problem and how as on any fix page, then the buttons for undo and apply
  * (either may be NULL), each confirmed with its summary first. Both stay
  * in view, apart; applied: gAudit's setting is in place, so apply is
- * greyed out and undo can be used, and the other way round; after either
+ * grayed out and undo can be used, and the other way round; after either
  * has run, they swap. The run waits for administrator rights like any
  * other (the switch); the page then says what happened. after (may be
  * NULL) is called once something was written or removed, to check again.

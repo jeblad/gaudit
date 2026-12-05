@@ -38,8 +38,8 @@ static void refresh_status(GauditApp *self, GauditWindow *view)
     gaudit_window_finish_status(view, gaudit_model_summary(self->model));
 }
 
-/* Sidebar icons sit on a filled circle. It is grey, like the row
- * highlight, for pages that exist but are not shown, and accent-coloured
+/* Sidebar icons sit on a filled circle. It is gray, like the row
+ * highlight, for pages that exist but are not shown, and accent-colored
  * for the page that is open. Row backgrounds (hover, selected) come from
  * the "navigation-sidebar" style. */
 static const char app_css[] =
@@ -57,14 +57,14 @@ static const char app_css[] =
     "  color: var(--accent-fg-color);\n"
     "}\n"
     /* The switch while a check waits for administrator rights: a round
-     * disc in the accent colour, which shows where it is. */
+     * disc in the accent color, which shows where it is. */
     "button.gaudit-attention {\n"
     "  border-radius: 9999px;\n"
     "  background-color: var(--accent-bg-color);\n"
     "  color: var(--accent-fg-color);\n"
     "}\n"
     /* A default button that has nothing to do looks like any button that
-     * has nothing to do: the accent says "this is the way on", and a grey
+     * has nothing to do: the accent says "this is the way on", and a gray
      * one is not (John, 2026-11-16). */
     "button.suggested-action:disabled {\n"
     "  background-color: alpha(currentColor, 0.1);\n"
@@ -95,7 +95,7 @@ static const char app_css[] =
  * something to work with while the heaviest go on. Those that need
  * administrator rights go one after another, started at the same time as
  * the others: the helper takes one at a time, the first waits for the
- * switch, and within the lease one password covers all. A cancelled or
+ * switch, and within the lease one password covers all. A canceled or
  * refused password stops the rest of them: asking again at once would
  * only annoy. Results themselves, from here or from a task's own page,
  * arrive through on_session_result. */
@@ -328,7 +328,7 @@ static void on_run_level(GSimpleAction *action, GVariant *param, gpointer app)
  * Checks waiting for administrator rights go on (the first asks); with
  * none waiting, it only gets the rights, which then cover what comes next
  * within the lease. The switch itself follows the helper
- * (on_elevated_changed), so a cancelled or refused password leaves it as
+ * (on_elevated_changed), so a canceled or refused password leaves it as
  * it was, and ends the checks that waited. */
 static void on_elevate_done(gaudit_run_status status, const GauditRunResult *result,
                             gpointer app)

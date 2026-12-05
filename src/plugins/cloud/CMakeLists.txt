@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Cloud Services (core.cloud): file synchronisation clients and their
+# Cloud Services (core.cloud): file synchronization clients and their
 # folders, and what is known about each service. Everything runs as the
 # user, and it only finds out. The finding itself is src/backend's
 # cloud-folders.c.

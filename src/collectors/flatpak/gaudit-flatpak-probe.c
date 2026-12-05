@@ -14,7 +14,7 @@
  *               of another installed runtime (.Locale, .Debug, .GL.*)
  *
  * This is the only part of gAudit linked against libflatpak, so gAudit runs
- * without the library; the caller recognises exit status 127 (the dynamic
+ * without the library; the caller recognizes exit status 127 (the dynamic
  * loader failing) as "library missing". Any other failure exits with 1 and
  * prints nothing. */
 #include <flatpak.h>
@@ -700,7 +700,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    /* Names of all installed runtimes, to recognise extensions. */
+    /* Names of all installed runtimes, to recognize extensions. */
     g_autoptr(GHashTable) runtime_names = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     for (guint i = 0; i < all_refs->len; i++) {
         GPtrArray *refs = all_refs->pdata[i];

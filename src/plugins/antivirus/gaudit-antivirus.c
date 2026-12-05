@@ -166,7 +166,7 @@ static AdwNavigationPage *daemon_page(const gaudit_av_clamav *c)
  * the program sets up the one scan that matters itself, not a front end
  * for ClamAV: the home folder, by one of two methods (clamscan, the
  * default, or ClamAV's service), on one of a few profiles, in dropdowns,
- * how often with Never first; Apply to the right, in the accent colour;
+ * how often with Never first; Apply to the right, in the accent color;
  * Undo, to the far left, puts back what the page opened with. The timer
  * is written by the orchestrator as the user, no password; ClamAV's
  * service, when the method needs it and it does not start, is installed or

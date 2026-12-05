@@ -82,7 +82,7 @@ static const char *const no_sniff[] = {
     "*.json", "*.sqlite", "*.db", "*.ttf", "*.otf", "*.woff", "*.woff2", "*.cmake", "*.log",
 };
 
-/* Recognised by name (whatever the size). Patterns are matched against the
+/* Recognized by name (whatever the size). Patterns are matched against the
  * base name, or against the path relative to home when they contain '/'. */
 static const struct { const char *pattern; const char *reason; } by_name[] = {
     { "*.kdbx",              "keepass" },
@@ -112,11 +112,11 @@ static const struct { const char *pattern; const char *reason; } by_name[] = {
     { "Login Data",          "browser-passwords" },
 };
 
-/* Recognised by content in the first MAX_SNIFF bytes: an armored private
+/* Recognized by content in the first MAX_SNIFF bytes: an armored private
  * key (PEM, OpenSSH, PGP) as a key file has it, with the BEGIN line at the
  * start of a line, a body of base64, and the matching END line, so source
  * code and documentation that only mention the markers do not count. PuTTY
- * and GnuPG key files are recognised by their first bytes. */
+ * and GnuPG key files are recognized by their first bytes. */
 static const struct { const char *prefix; const char *reason; } by_start[] = {
     { "PuTTY-User-Key-File-",      "putty-private-key" },
     { "(21:protected-private-key", "gnupg-private-key" },

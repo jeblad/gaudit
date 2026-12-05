@@ -50,7 +50,7 @@
 ;; Advanced, Enterprise only); Google Workspace's client-side encryption
 ;; (some Workspace editions only, not personal accounts); OneDrive's
 ;; Personal Vault (a second login, Microsoft holds the keys); MEGA's
-;; licence (MEGA Limited Code Review Licence: for review only; the SDK is
+;; license (MEGA Limited Code Review Licence: for review only; the SDK is
 ;; BSD); pCloud's Crypto folder (paid); Tresorit (zero-knowledge, Swiss
 ;; Post); Nextcloud's end-to-end encryption (per folder, optional); ownCloud
 ;; (none of its own found); Jottacloud (its encryption not confirmed);

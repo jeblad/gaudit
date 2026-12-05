@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The Updates collection: facts about how updates reach this system,
- * never judgements (those are in rules/report.scm). One line per fact,
+ * never judgments (those are in rules/report.scm). One line per fact,
  * each key at most once, then a closing line with the count:
  *
  *   (fact (key "check-days") (status S) (value N) (text "..."))

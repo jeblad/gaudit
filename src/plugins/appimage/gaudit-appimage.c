@@ -148,7 +148,7 @@ static void on_file_chosen(GObject *source, GAsyncResult *res, gpointer data)
     Verify *r = data;
     g_autoptr(GFile) file = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(source), res, NULL);
     g_autofree char *path = file != NULL ? g_file_get_path(file) : NULL;
-    if (path == NULL || path[0] != '/') {            /* cancelled, or not a file on this computer */
+    if (path == NULL || path[0] != '/') {            /* canceled, or not a file on this computer */
         if (r->button != NULL)
             gtk_widget_set_sensitive(r->button, TRUE);
         verify_free(r);
@@ -318,7 +318,7 @@ static void add_where_to_look(AdwNavigationPage *page, const gaudit_ai_file *f)
     g_autofree char *name = search_name(f);
     g_autofree char *q1 = g_strdup_printf("\"%s\" AppImage", name);
     g_autofree char *q2 = g_strdup_printf("\"%s\" site:appimage.github.io", name);
-    add_search(page, P_("Search the AppImage Catalogue"), q2);
+    add_search(page, P_("Search the AppImage Catalog"), q2);
     add_search(page, P_("Search the Web"), q1);
 }
 

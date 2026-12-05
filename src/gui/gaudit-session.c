@@ -178,7 +178,7 @@ static void end_run(Run *run, gaudit_run_status status)
     }
     free_run(run);
 
-    /* The password cancelled or refused: everything waiting for it ends
+    /* The password canceled or refused: everything waiting for it ends
      * too, so the dialog's Cancel is the way to give up on them. */
     if (was_helper && !S.elevated
         && (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)) {

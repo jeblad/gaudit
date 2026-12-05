@@ -356,7 +356,7 @@ static void grey(GtkWidget *button)
 }
 
 /* What the page says once a newer version is known (or not), and the
- * Install button with it: Check for a New Version then goes grey. */
+ * Install button with it: Check for a New Version then goes gray. */
 static void show_latest(VendorUi *ui, const gaudit_update_latest *l)
 {
     const gaudit_vendor_package *p = gaudit_vendor_find(ui->id);
@@ -451,7 +451,7 @@ static void on_latest_done(gboolean broken, gpointer user_data)
     VendorUi *ui = r->ui;
     gaudit_update_latest l = { .status = 1 };
     gboolean got = !broken && r->line != NULL && gaudit_update_parse_latest(r->line, &l) == 0;
-    /* The button stays grey whatever came of it: its sequence is over. A
+    /* The button stays gray whatever came of it: its sequence is over. A
      * new one starts when the page is opened again. */
     show_latest(ui, &l);
     /* Into the cached collection, so the report and Home follow. */
@@ -537,7 +537,7 @@ static void ended(VendorUi *ui, gaudit_run_status status, const GauditRunResult 
 {
     const gaudit_vendor_package *p = gaudit_vendor_find(ui->id);
     if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED) {
-        say(ui->status, P_("Cancelled, so nothing was installed."));
+        say(ui->status, P_("Canceled, so nothing was installed."));
     } else if (status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_VENDOR
                && p != NULL) {
         g_autofree char *text = vendor_outcome_text(p, &result->vendor);
@@ -753,7 +753,7 @@ static AdwNavigationPage *vendor_page(const char *line, GPtrArray *lines)
     g_object_set_data_full(G_OBJECT(page), "gaudit-vendor-ui", ui, ui_unref);
 
     /* A sequence, as in a dialog: the buttons at the end, the last one
-     * shown the default; each goes grey once its step is over. */
+     * shown the default; each goes gray once its step is over. */
     GtkWidget *check = gaudit_action_button_new(P_("Check for a New Version"), FALSE, TRUE);
     gtk_widget_set_halign(check, GTK_ALIGN_END);
     gtk_widget_set_tooltip_text(check, P_("Asks the maker's page which version is the newest. "

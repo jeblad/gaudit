@@ -436,7 +436,7 @@ tests/             hand-written tests
 - Releases use **commit-and-tag-version** (configured in `.versionrc.json`). It bumps `VERSION`, updates `CHANGELOG.md`, commits and tags `vX.Y.Z`. The maintainer runs it, because it writes git history.
 - Commit messages follow **Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:` …; `!` or `BREAKING CHANGE:` for breaking changes), since the changelog and the version bump are derived from them. Below 1.0.0, breaking changes bump the minor version.
 - The project stays on 0.x until it is reasonably functional. 1.0.0 is a deliberate step (`--release-as 1.0.0`); the tool never reaches it by itself.
-- Run the tool with a pinned version (`npx commit-and-tag-version@<exact version>`), never an unpinned `npx` download.
+- Run the globally installed `commit-and-tag-version` (version 13.1.2 on the maintainer's machine, 2026-12-05; `npm ls -g commit-and-tag-version` shows it, `--version` only says `unknown`), never an unpinned `npx` download. Update it by hand, after looking at the release, and change the version noted here when it is.
 
 ## Build and test
 

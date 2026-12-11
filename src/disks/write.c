@@ -5,6 +5,8 @@
 
 #include "write.h"
 
+#include "part.h"
+
 #include <errno.h>
 #include <fcntl.h>
 #include <gio/gio.h>
@@ -46,6 +48,7 @@ static void job_free(Job *job)
     g_free(job->mount);
     g_free(job->result.message);
     g_free(job->result.archive);
+    g_free(job->result.missing);
     for (size_t i = 0; i < G_N_ELEMENTS(job->env); i++)
         g_free(job->env[i]);
     g_free(job);
@@ -64,12 +67,15 @@ static void job_env(Job *job)
     job->env[4] = g_strdup_printf("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%u/bus", uid);
     job->env[5] = g_strdup_printf("BORG_PASSCOMMAND=%s lookup gaudit-borg %s", SECRET_TOOL,
                                   job->cfg.secret);
-    job->env[6] = NULL;
+    /* A warning of its own code for each kind (1.4; before it, 1 for all). */
+    job->env[6] = g_strdup("BORG_EXIT_CODES=modern");
+    job->env[7] = NULL;
 }
 
-/* Starts argv with stdin and stdout as given (-1: /dev/null). Returns the
+/* Starts argv with stdin and stdout as given (-1: /dev/null), and stderr
+ * (-1: this program's own, the journal with the service's). Returns the
  * pid, or -1. */
-static pid_t spawn(Job *job, char *const argv[], int in, int out)
+static pid_t spawn_err(Job *job, char *const argv[], int in, int out, int err)
 {
     pid_t pid = fork();
     if (pid != 0)
@@ -77,10 +83,16 @@ static pid_t spawn(Job *job, char *const argv[], int in, int out)
     int null = open("/dev/null", O_RDWR);
     dup2(in >= 0 ? in : null, 0);
     dup2(out >= 0 ? out : null, 1);
-    /* stderr is kept: it goes to the journal with the service's. */
+    if (err >= 0)
+        dup2(err, 2);
     signal(SIGPIPE, SIG_DFL);
     execve(argv[0], argv, job->env);
     _exit(127);
+}
+
+static pid_t spawn(Job *job, char *const argv[], int in, int out)
+{
+    return spawn_err(job, argv, in, out, -1);
 }
 
 static int wait_for(pid_t pid)
@@ -140,39 +152,6 @@ static void fail(Job *job, char *message)
     job->result.ok = FALSE;
     g_free(job->result.message);
     job->result.message = message;
-}
-
-/* A part read back from the disk: its size and SHA-256, so the stick is
- * known to hold what was written. */
-static int part_checksum(const char *path, guint64 *size, char **sha)
-{
-    int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
-    if (fd < 0)
-        return -1;
-    GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
-    char *buf = g_malloc(BUF_BYTES);
-    ssize_t n;
-    *size = 0;
-    while ((n = read(fd, buf, BUF_BYTES)) > 0 || (n < 0 && errno == EINTR))
-        if (n > 0) {
-            g_checksum_update(sum, (const guchar *)buf, n);
-            *size += (guint64)n;
-        }
-    close(fd);
-    g_free(buf);
-    *sha = n < 0 ? NULL : g_strdup(g_checksum_get_string(sum));
-    g_checksum_free(sum);
-    return n < 0 ? -1 : 0;
-}
-
-static int fsync_path(const char *path, int flags)
-{
-    int fd = open(path, flags | O_CLOEXEC);
-    if (fd < 0)
-        return -1;
-    int rc = fsync(fd);
-    close(fd);
-    return rc;
 }
 
 /* --- What is noted on the disk ------------------------------------------- */
@@ -756,9 +735,6 @@ static void write_copy(Job *job)
         }
     }
     close(topfd);
-    /* The folder by its path, for age, which is a process of its own. */
-    g_autofree char *dir = g_build_filename(top, job->result.archive, NULL);
-
     g_autofree char *head = g_strdup_printf("archive %s\nmade %" G_GINT64_FORMAT "\nselection %s\n",
                                             job->result.archive, job->result.made, selection);
 
@@ -778,15 +754,17 @@ static void write_copy(Job *job)
     g_ptr_array_add(exp, NULL);
     char *zstd[] = { ZSTD, "-q", "-3", "-T1", "-c", NULL };
 
-    int a[2], b[2];
-    if (pipe2(a, O_CLOEXEC) != 0 || pipe2(b, O_CLOEXEC) != 0) {
+    int a[2], b[2], e[2];
+    if (pipe2(a, O_CLOEXEC) != 0 || pipe2(b, O_CLOEXEC) != 0 || pipe2(e, O_CLOEXEC) != 0) {
         g_ptr_array_unref(exp);
         fail(job, g_strdup(g_strerror(errno)));
         close(dirfd_);
         return;
     }
-    pid_t borg = spawn(job, (char *const *)exp->pdata, -1, a[1]);
+    pid_t borg = spawn_err(job, (char *const *)exp->pdata, -1, a[1], e[1]);
     close(a[1]);
+    close(e[1]);
+    GauditXsSaid *borg_said = gaudit_xs_said_start(e[0]);
     pid_t zst = spawn(job, zstd, a[0], b[1]);
     close(a[0]);
     close(b[1]);
@@ -794,14 +772,22 @@ static void write_copy(Job *job)
 
     char *buf = g_malloc(BUF_BYTES);
     gboolean broken = borg < 0 || zst < 0;
-    gboolean mismatch = FALSE;
+    gboolean mismatch = FALSE, stored_wrong = FALSE;
     int eof = 0;
     int write_errno = 0;
 
-    /* Resuming: the parts written already are read from the stream again
-     * and checked, not written. */
+    /* Resuming: the parts written already are read back from the disk, which
+     * was perhaps taken out while it was written, and read from the stream
+     * again; both checked, neither written. */
     for (guint i = 0; !broken && i < done->len; i++) {
         const Part *p = &g_array_index(done, Part, i);
+        guint64 size;
+        char on_disk[65];
+        if (gaudit_xs_read_back(dirfd_, p->name, &size, on_disk) != 0 || size != p->enc ||
+            strcmp(on_disk, p->enc_sha) != 0) {
+            stored_wrong = broken = TRUE;
+            break;
+        }
         GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
         guint64 left = p->plain;
         while (left > 0) {
@@ -827,15 +813,18 @@ static void write_copy(Job *job)
         Part p = { 0 };
         part_name(done->len, p.name, sizeof p.name);
         g_autofree char *tmp = g_strconcat(p.name, ".partial", NULL);
-        g_autofree char *tmp_path = g_build_filename(dir, tmp, NULL);
-        int c[2];
-        if (pipe2(c, O_CLOEXEC) != 0) {
+        int c[2], d[2], file = openat(dirfd_, tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+        if (file < 0 || pipe2(c, O_CLOEXEC) != 0 || pipe2(d, O_CLOEXEC) != 0) {
+            write_errno = errno;
             broken = TRUE;
             break;
         }
-        char *age[] = { AGE, "-r", job->cfg.recipient, "-o", tmp_path, NULL };
-        pid_t ag = spawn(job, age, c[0], -1);
+        /* age gives it here, not to the disk, so what it gave is known. */
+        char *age[] = { AGE, "-r", job->cfg.recipient, NULL };
+        pid_t ag = spawn(job, age, c[0], d[1]);
         close(c[0]);
+        close(d[1]);
+        GauditXsTee *tee = gaudit_xs_tee_start(d[0], file);
         GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
         while (p.plain < GAUDIT_XS_PART_BYTES) {
             guint64 room = GAUDIT_XS_PART_BYTES - p.plain;
@@ -851,8 +840,7 @@ static void write_copy(Job *job)
                 break;
             }
             if (write_all(c[1], buf, (size_t)n) != 0) {
-                write_errno = errno;
-                broken = TRUE;
+                broken = TRUE;   /* why is the tee's to say */
                 break;
             }
             g_checksum_update(sum, (const guchar *)buf, n);
@@ -864,7 +852,9 @@ static void write_copy(Job *job)
         g_strlcpy(p.plain_sha, g_checksum_get_string(sum), sizeof p.plain_sha);
         g_checksum_free(sum);
         int rc = ag < 0 ? -1 : wait_for(ag);
-        if (broken || rc != 0) {
+        int not_stored = gaudit_xs_tee_finish(tee, &p.enc, p.enc_sha);
+        if (broken || rc != 0 || not_stored != 0) {
+            write_errno = not_stored;
             broken = TRUE;
             break;
         }
@@ -872,14 +862,20 @@ static void write_copy(Job *job)
             unlinkat(dirfd_, tmp, 0);
             break;
         }
-        g_autofree char *sha = NULL;
-        if (fsync_path(tmp_path, O_RDONLY) != 0 || part_checksum(tmp_path, &p.enc, &sha) != 0 ||
-            renameat(dirfd_, tmp, dirfd_, p.name) != 0) {
+        /* Read back from the disk itself: it must hold what age gave. */
+        guint64 size;
+        char on_disk[65];
+        write_errno = gaudit_xs_read_back(dirfd_, tmp, &size, on_disk);
+        if (write_errno == 0 && (size != p.enc || strcmp(on_disk, p.enc_sha) != 0)) {
+            unlinkat(dirfd_, tmp, 0);
+            stored_wrong = TRUE;
+        }
+        if (write_errno == 0 && !stored_wrong && renameat(dirfd_, tmp, dirfd_, p.name) != 0)
             write_errno = errno;
+        if (write_errno != 0 || stored_wrong) {
             broken = TRUE;
             break;
         }
-        g_strlcpy(p.enc_sha, sha, sizeof p.enc_sha);
         g_array_append_val(done, p);
         job->result.bytes += p.enc;
         job->finished = job->handed_over = job->result.bytes;
@@ -897,7 +893,16 @@ static void write_copy(Job *job)
     close(b[0]);
     int zrc = zst < 0 ? -1 : wait_for(zst);
     int brc = borg < 0 ? -1 : wait_for(borg);
+    g_autofree char *said = gaudit_xs_said_finish(borg_said);
+    g_autoptr(GPtrArray) missing = gaudit_xs_borg_missing(brc, said);
     job->result.parts = done->len;
+
+    if (stored_wrong) {
+        fail(job, g_strdup(_("What was read back from the disk is not what was written to it. The disk may be worn "
+                             "out, or hold less than it says. Do not rely on it, nor on older copies on it.")));
+        close(dirfd_);
+        return;
+    }
 
     if (mismatch) {
         fail(job, g_strdup(_("The unfinished copy does not match the backup any longer. Write a new copy instead.")));
@@ -919,8 +924,17 @@ static void write_copy(Job *job)
         close(dirfd_);
         return;
     }
-    if (brc != 0 && brc != 1) {   /* Borg exits 1 on warnings */
-        fail(job, g_strdup_printf(_("Borg could not export the archive (exit code %d)."), brc));
+    if (missing == NULL) {
+        /* A warning too: a copy said to be finished is whole. */
+        g_strchomp(said);
+        const char *last = strrchr(said, '\n');
+        g_autofree char *why = g_strdup_printf(_("Borg could not export the archive (exit code %d)."), brc);
+        fail(job, g_strdup_printf("%s\n%s", why, last != NULL ? last + 1 : said));
+        close(dirfd_);
+        return;
+    }
+    if (missing->len > 0 && missing->len >= job->cfg.n_includes) {
+        fail(job, g_strdup(_("None of the folders chosen for the copies are in the backup.")));
         close(dirfd_);
         return;
     }
@@ -950,6 +964,15 @@ static void write_copy(Job *job)
     fsync(dirfd_);
     close(dirfd_);
     job->result.ok = TRUE;
+    if (missing->len > 0) {
+        for (guint i = 0; i < missing->len; i++) {
+            char *name = g_path_get_basename(g_ptr_array_index(missing, i));
+            g_free(g_ptr_array_index(missing, i));
+            g_ptr_array_index(missing, i) = name;
+        }
+        g_ptr_array_add(missing, NULL);
+        job->result.missing = g_strjoinv(", ", (char **)missing->pdata);
+    }
 }
 
 static void thread_func(GTask *task, G_GNUC_UNUSED gpointer source, gpointer data,

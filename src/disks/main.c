@@ -684,6 +684,10 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
             g_ptr_array_add(parts, g_strdup_printf(_("From %s"), day));
         }
     }
+    /* First: the copy is whole, but the backup lacks what was chosen. */
+    if (r->ok && r->missing != NULL)
+        /* TRANSLATORS: %s is one or more folders' names. */
+        g_ptr_array_insert(parts, 0, g_strdup_printf(_("Not in the backup: %s"), r->missing));
     if (r->ok && r->already) {
         /* TRANSLATORS: %s is the name the user gave the disk. */
         title = g_strdup_printf(_("%s has the newest copy already"), w->name);

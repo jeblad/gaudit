@@ -184,6 +184,13 @@ target_include_directories(test_report PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 target_link_libraries(test_report PRIVATE PkgConfig::TEST_ADW gaudit_backend gaudit_model gaudit_config)
 add_test(NAME report COMMAND test_report ${CMAKE_CURRENT_SOURCE_DIR}/data/engine)
 
+# Copies to external disks: parts hashed on the way, read back, Borg's warnings.
+add_executable(test_disk_part test_disk_part.c ${PROJECT_SOURCE_DIR}/src/disks/part.c)
+target_compile_definitions(test_disk_part PRIVATE _GNU_SOURCE)
+target_include_directories(test_disk_part PRIVATE ${PROJECT_SOURCE_DIR}/src/disks)
+target_link_libraries(test_disk_part PRIVATE PkgConfig::TEST_ADW)
+add_test(NAME disk-part COMMAND test_disk_part)
+
 # Which programs use a disk that could not be ejected.
 add_executable(test_disk_holders test_disk_holders.c ${PROJECT_SOURCE_DIR}/src/disks/holders.c)
 target_compile_definitions(test_disk_holders PRIVATE _GNU_SOURCE)

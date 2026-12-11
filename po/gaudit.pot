@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:56+0100\n"
+"POT-Creation-Date: 2026-12-11 16:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1007,7 +1007,7 @@ msgstr ""
 msgid "Keep Going"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:386 src/disks/main.c:908
+#: src/gui/gaudit-run-page.c:386 src/disks/main.c:912
 msgid "Stop"
 msgstr ""
 
@@ -2388,7 +2388,7 @@ msgstr ""
 msgid "%-d %b at %H:%M"
 msgstr ""
 
-#: src/disks/main.c:237 src/disks/main.c:422 src/disks/main.c:974
+#: src/disks/main.c:237 src/disks/main.c:422 src/disks/main.c:978
 #, c-format
 msgid "%s is plugged in"
 msgstr ""
@@ -2453,7 +2453,7 @@ msgid "Scan it for viruses, then write the copy?"
 msgstr ""
 
 #: src/disks/main.c:355 src/disks/main.c:426 src/disks/main.c:521
-#: src/disks/main.c:708 src/disks/main.c:863 src/disks/main.c:909
+#: src/disks/main.c:712 src/disks/main.c:867 src/disks/main.c:913
 msgid "Eject"
 msgstr ""
 
@@ -2473,7 +2473,7 @@ msgstr ""
 msgid "Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:420 src/disks/main.c:973
+#: src/disks/main.c:420 src/disks/main.c:977
 msgid "A disk"
 msgstr ""
 
@@ -2512,7 +2512,7 @@ msgstr ""
 msgid "%s could not be ejected"
 msgstr ""
 
-#: src/disks/main.c:563 src/disks/main.c:806
+#: src/disks/main.c:563 src/disks/main.c:810
 msgid "The disk"
 msgstr ""
 
@@ -2544,11 +2544,11 @@ msgstr ""
 msgid "about %d h %d min left"
 msgstr ""
 
-#: src/disks/main.c:652 src/disks/main.c:746
+#: src/disks/main.c:652 src/disks/main.c:750
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/disks/main.c:655 src/disks/main.c:744
+#: src/disks/main.c:655 src/disks/main.c:748
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
@@ -2563,158 +2563,163 @@ msgstr ""
 msgid "From %s"
 msgstr ""
 
-#: src/disks/main.c:689
+#: src/disks/main.c:690
+#, c-format
+msgid "Not in the backup: %s"
+msgstr ""
+
+#: src/disks/main.c:693
 #, c-format
 msgid "%s has the newest copy already"
 msgstr ""
 
-#: src/disks/main.c:690
+#: src/disks/main.c:694
 msgid "nothing written"
 msgstr ""
 
-#: src/disks/main.c:692
+#: src/disks/main.c:696
 #, c-format
 msgid "The copy is written to %s"
 msgstr ""
 
-#: src/disks/main.c:694
+#: src/disks/main.c:698
 #, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/disks/main.c:700
+#: src/disks/main.c:704
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/disks/main.c:737
+#: src/disks/main.c:741
 msgid "The copy was not written"
 msgstr ""
 
-#: src/disks/main.c:738 src/disks/main.c:894
+#: src/disks/main.c:742 src/disks/main.c:898
 msgid "The disk is not mounted."
 msgstr ""
 
-#: src/disks/main.c:841 src/disks/main.c:847
+#: src/disks/main.c:845 src/disks/main.c:851
 #, c-format
 msgid "ClamAV found a harmful file on %s"
 msgstr ""
 
-#: src/disks/main.c:843
+#: src/disks/main.c:847
 #, c-format
 msgid "%s in %s. Nothing more is done with the disk."
 msgstr ""
 
-#: src/disks/main.c:848
+#: src/disks/main.c:852
 msgid "Found before this scan resumed. Nothing more is done with the disk."
 msgstr ""
 
-#: src/disks/main.c:851
+#: src/disks/main.c:855
 #, c-format
 msgid "%s was scanned"
 msgstr ""
 
-#: src/disks/main.c:852
+#: src/disks/main.c:856
 msgid "Nothing was found."
 msgstr ""
 
-#: src/disks/main.c:854
+#: src/disks/main.c:858
 #, c-format
 msgid "The scan of %s was stopped"
 msgstr ""
 
-#: src/disks/main.c:855
+#: src/disks/main.c:859
 msgid "It goes on from there the next time the disk is plugged in."
 msgstr ""
 
-#: src/disks/main.c:857
+#: src/disks/main.c:861
 #, c-format
 msgid "The scan of %s failed"
 msgstr ""
 
-#: src/disks/main.c:893
+#: src/disks/main.c:897
 msgid "The disk was not scanned"
 msgstr ""
 
-#: src/disks/main.c:905
+#: src/disks/main.c:909
 #, c-format
 msgid "Scanning %s"
 msgstr ""
 
-#: src/disks/main.c:907
+#: src/disks/main.c:911
 msgid "You can use the disk meanwhile. Ejecting it stops the scan."
 msgstr ""
 
-#: src/disks/main.c:976 src/disks/main.c:1022
+#: src/disks/main.c:980 src/disks/main.c:1026
 #, c-format
 msgid "Mounted at %s."
 msgstr ""
 
-#: src/disks/main.c:978
+#: src/disks/main.c:982
 msgid ""
 "A disk that has been elsewhere may have more on it than you put there. The "
 "scan runs at the lowest priority, so you can use the disk meanwhile, and "
 "stops when you eject it."
 msgstr ""
 
-#: src/disks/main.c:986 src/disks/main.c:1034
+#: src/disks/main.c:990 src/disks/main.c:1038
 msgid "_Eject"
 msgstr ""
 
-#: src/disks/main.c:989
+#: src/disks/main.c:993
 msgid "_Scan"
 msgstr ""
 
-#: src/disks/main.c:1023
+#: src/disks/main.c:1027
 msgid "It is not mounted now."
 msgstr ""
 
-#: src/disks/main.c:1040
+#: src/disks/main.c:1044
 msgid "Write a _New Copy"
 msgstr ""
 
-#: src/disks/main.c:1045
+#: src/disks/main.c:1049
 msgid "_Continue"
 msgstr ""
 
-#: src/disks/main.c:1045
+#: src/disks/main.c:1049
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/disks/main.c:1079
+#: src/disks/main.c:1083
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/disks/main.c:1081
+#: src/disks/main.c:1085
 msgid ""
 "When one of your external disks is plugged in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
 msgstr ""
 
-#: src/disks/main.c:1107 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:1111 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr ""
 
-#: src/disks/write.c:391
+#: src/disks/write.c:370
 msgid ""
 "The disk is set to read only, often because it was taken out while it was "
 "written. Repair it in Disks (Repair Filesystem), then put it in again."
 msgstr ""
 
-#: src/disks/write.c:437
+#: src/disks/write.c:416
 #, c-format
 msgid ""
 "There is not room for a new copy (about %s) beside the one already on the "
 "disk. Choose fewer folders, or a larger disk."
 msgstr ""
 
-#: src/disks/write.c:527
+#: src/disks/write.c:506
 msgid "Copies of your backup"
 msgstr ""
 
-#: src/disks/write.c:529
+#: src/disks/write.c:508
 msgid ""
 "This disk holds encrypted copies of your backup, written by gAudit. Each "
 "copy is a folder in gaudit-extstore/, named after the Borg archive it was "
@@ -2723,114 +2728,125 @@ msgid ""
 "finished."
 msgstr ""
 
-#: src/disks/write.c:533
+#: src/disks/write.c:512
 msgid "What you need"
 msgstr ""
 
-#: src/disks/write.c:534
+#: src/disks/write.c:513
 msgid ""
 "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it "
 "you cannot read the copies. The key must be kept in a safe place. Write it "
 "down, or store it so you can reach it when it is needed."
 msgstr ""
 
-#: src/disks/write.c:538
+#: src/disks/write.c:517
 msgid ""
 "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age "
 "zstd"
 msgstr ""
 
-#: src/disks/write.c:540
+#: src/disks/write.c:519
 msgid ""
 "You do not need the passphrase of the backup program (Borg): the copies on "
 "this disk are opened with the age key alone."
 msgstr ""
 
-#: src/disks/write.c:542
+#: src/disks/write.c:521
 msgid "Unpack a copy"
 msgstr ""
 
-#: src/disks/write.c:543
+#: src/disks/write.c:522
 msgid ""
 "Put the private key in a file (key.txt below), go into the copy's folder, "
 "and run this. Each part is encrypted on its own, so each is decrypted in "
 "turn and the results joined:"
 msgstr ""
 
-#: src/disks/write.c:549
+#: src/disks/write.c:528
 msgid ""
 "To see what a copy holds without unpacking it, end the line with tar -t "
 "instead. Delete key.txt afterwards."
 msgstr ""
 
-#: src/disks/write.c:551
+#: src/disks/write.c:530
 msgid "Check a copy"
 msgstr ""
 
-#: src/disks/write.c:552
+#: src/disks/write.c:531
 msgid ""
 "The manifest names each part with its size and checksum before and after "
 "encryption. This checks the parts on the disk, without the key:"
 msgstr ""
 
-#: src/disks/write.c:555
+#: src/disks/write.c:534
 msgid ""
 "The line “made” in the manifest is when the backup was made, in seconds "
 "since 1970; date -d @<number> shows it as a date."
 msgstr ""
 
-#: src/disks/write.c:595
+#: src/disks/write.c:574
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
 msgstr ""
 
-#: src/disks/write.c:615
+#: src/disks/write.c:594
 msgid "The backup repository has no archive to copy."
 msgstr ""
 
-#: src/disks/write.c:667
+#: src/disks/write.c:646
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr ""
 
-#: src/disks/write.c:671
+#: src/disks/write.c:650
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr ""
 
-#: src/disks/write.c:681 src/disks/write.c:686 src/disks/write.c:753
+#: src/disks/write.c:660 src/disks/write.c:665 src/disks/write.c:732
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr ""
 
-#: src/disks/write.c:705
+#: src/disks/write.c:684
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
 msgstr ""
 
-#: src/disks/write.c:903
+#: src/disks/write.c:901
+msgid ""
+"What was read back from the disk is not what was written to it. The disk may "
+"be worn out, or hold less than it says. Do not rely on it, nor on older "
+"copies on it."
+msgstr ""
+
+#: src/disks/write.c:908
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
 msgstr ""
 
-#: src/disks/write.c:908
+#: src/disks/write.c:913
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
 msgstr ""
 
-#: src/disks/write.c:917 src/disks/write.c:945
+#: src/disks/write.c:922 src/disks/write.c:959
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr ""
 
-#: src/disks/write.c:923
+#: src/disks/write.c:931
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr ""
 
-#: src/disks/write.c:928
+#: src/disks/write.c:937
+msgid "None of the folders chosen for the copies are in the backup."
+msgstr ""
+
+#: src/disks/write.c:942
 msgid "The copy could not be compressed (zstd failed)."
 msgstr ""
 

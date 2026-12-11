@@ -43,6 +43,7 @@
 #include "cloud-mode.h"
 #include "updates-mode.h"
 #include "apt-ops.h"
+#include "netguard.h"
 #include "sandbox.h"
 #include "vendor.h"
 
@@ -130,6 +131,18 @@ static const struct {
     { "run flatpak-auto-weekly", "flatpak-auto-weekly\n", 5 * 60 * 1000L },
     { "run flatpak-auto-2weeks", "flatpak-auto-2weeks\n", 5 * 60 * 1000L },
     { "run flatpak-auto-off",    "flatpak-auto-off\n",    5 * 60 * 1000L },
+    { "run ssh-brake-standard",  "ssh-brake-standard\n",  5 * 60 * 1000L },
+    { "run ssh-brake-strict",    "ssh-brake-strict\n",    5 * 60 * 1000L },
+    { "run ssh-brake-off",       "ssh-brake-off\n",       5 * 60 * 1000L },
+    /* The Firewall's places (netguard-set.h). */
+    { "run netguard-on",         "netguard-on\n",         5 * 60 * 1000L },
+    { "run netguard-off",        "netguard-off\n",        5 * 60 * 1000L },
+    { "run netguard-restore",    "netguard-restore\n",    5 * 60 * 1000L },
+    /* "run netguard-place-add home|known open|closed", "run netguard-place-remove
+     * <id>", "run netguard-place-set <id> open|closed" (netguard.h). */
+    { "run netguard-place-add",    NULL,                   5 * 60 * 1000L },
+    { "run netguard-place-remove", NULL,                   5 * 60 * 1000L },
+    { "run netguard-place-set",    NULL,                   5 * 60 * 1000L },
     /* Snap's: "run snap-disconnect <snap>:<plug>" takes one access away. */
     { "run snap-disconnect",     NULL,                     5 * 60 * 1000L },
     /* Antivirus's (common/apt-ops.h of Updates). */
@@ -157,7 +170,9 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_PUREFTPD_UNLOCK, RUN_UFW_ALLOW_SSH, RUN_SERVICE_LOCK, RUN_SERVICE_UNLOCK, RUN_UFW_ALLOW_KDECONNECT,
        RUN_UFW_ALLOW_SYNCTHING, RUN_UFW_ALLOW_GSCONNECT_TCP, RUN_UFW_ALLOW_GSCONNECT_UDP, RUN_REINSTALL,
        RUN_ADD_PPA, RUN_VENDOR_VERIFY, RUN_VENDOR_INSTALL, RUN_SELF_CHECK, RUN_FP_AUTO_DAILY,
-       RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SNAP_DISCONNECT,
+       RUN_FP_AUTO_2DAYS, RUN_FP_AUTO_WEEKLY, RUN_FP_AUTO_2WEEKS, RUN_FP_AUTO_OFF, RUN_SSH_BRAKE_STANDARD, RUN_SSH_BRAKE_STRICT,
+       RUN_SSH_BRAKE_OFF, RUN_NETGUARD_ON, RUN_NETGUARD_OFF, RUN_NETGUARD_RESTORE, RUN_NG_PLACE_ADD, RUN_NG_PLACE_REMOVE,
+       RUN_NG_PLACE_SET, RUN_SNAP_DISCONNECT,
        RUN_FRESHCLAM_ENABLE, RUN_INSTALL_CLAMTK,
        RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_INSTALL_CLAMAV, RUN_INSTALL_UFW,
        RUN_UFW_UNIT_ENABLE,
@@ -173,13 +188,18 @@ static int is_exec_kind(int kind)
            || (kind >= RUN_INSTALL_CLAMAV && kind <= RUN_INSTALL_DEJA_DUP_DUPLICITY);
 }
 
+static int is_place_kind(int kind)
+{
+    return kind == RUN_NG_PLACE_ADD || kind == RUN_NG_PLACE_REMOVE || kind == RUN_NG_PLACE_SET;
+}
+
 /* The runs whose request carries arguments after its words. */
 static int takes_args(int kind)
 {
     return kind == RUN_REINSTALL || kind == RUN_ADD_PPA || kind == RUN_VENDOR_VERIFY
            || kind == RUN_VENDOR_INSTALL
            || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP)  /* service-lock among them */
-           || kind == RUN_SNAP_DISCONNECT;
+           || kind == RUN_SNAP_DISCONNECT || is_place_kind(kind);
 }
 
 static int is_vendor_kind(int kind)
@@ -449,7 +469,7 @@ static int on_helper_line(char *line, void *ctx)
     if (st->helper_bytes > MAX_HELPER_OUT)
         return -1;
     long long version, caller, idle, cap, ok, failed;
-    long long tables, chains, ichains, idrop, irules, rules, legacy, ip4, ip6, ip6used, unread;
+    long long tables, chains, ichains, idrop, irules, rules, legacy, ip4, ip6, ip6used, unread, dnat;
     char reason[16];
     const gaudit_sexpr_field start[] = {
         { .key = "version", .value = &version, .min = 1, .max = 1 },
@@ -475,6 +495,7 @@ static int on_helper_line(char *line, void *ctx)
         { .key = "ipv6",         .value = &ip6,     .max = 1 },
         { .key = "ipv6-used",    .value = &ip6used, .max = 1 },
         { .key = "unread",       .value = &unread,  .max = 100000000 },
+        { .key = "dnat",         .value = &dnat,    .max = 100000000 },
     };
     const gaudit_sexpr_field end[] = {
         { .key = "reason", .text = reason, .text_len = sizeof reason },
@@ -541,13 +562,20 @@ static int on_helper_line(char *line, void *ctx)
         }
         return emit_end(GAUDIT_RUN_FAILED);
     }
-    int conf_on = st->kind == RUN_CONF_ON || (st->kind >= RUN_FP_AUTO_DAILY && st->kind <= RUN_FP_AUTO_2WEEKS);
-    int conf_remove = st->kind == RUN_CONF_REMOVE || st->kind == RUN_FP_AUTO_OFF;
-    if (conf_on || conf_remove) {
+    int conf_on = st->kind == RUN_CONF_ON || (st->kind >= RUN_FP_AUTO_DAILY && st->kind <= RUN_FP_AUTO_2WEEKS)
+                  || st->kind == RUN_SSH_BRAKE_STANDARD || st->kind == RUN_SSH_BRAKE_STRICT
+                  || st->kind == RUN_NETGUARD_ON || st->kind == RUN_NETGUARD_RESTORE;
+    int conf_remove = st->kind == RUN_CONF_REMOVE || st->kind == RUN_FP_AUTO_OFF || st->kind == RUN_SSH_BRAKE_OFF
+                      || st->kind == RUN_NETGUARD_OFF;
+    const char *place_action = st->kind == RUN_NG_PLACE_ADD ? "add"
+                             : st->kind == RUN_NG_PLACE_REMOVE ? "remove"
+                             : st->kind == RUN_NG_PLACE_SET ? "set" : NULL;
+    if (conf_on || conf_remove || place_action != NULL) {
+        const char *want = place_action != NULL ? place_action : conf_on ? "on" : "remove";
         gaudit_run_event ev;
         if (!st->have_result && gaudit_run_parse_line(line, &ev) == 0
             && ev.type == GAUDIT_RUN_EVENT_CONF
-            && strcmp(ev.conf.action, conf_on ? "on" : "remove") == 0) {
+            && strcmp(ev.conf.action, want) == 0) {
             st->have_result = 1;
             st->conf = ev.conf;
             return 0;
@@ -570,7 +598,7 @@ static int on_helper_line(char *line, void *ctx)
             .input_drop = (unsigned)idrop, .input_rules = (unsigned)irules,
             .rules = (unsigned)rules, .legacy = (unsigned)legacy,
             .ipv4 = (unsigned)ip4, .ipv6 = (unsigned)ip6, .ipv6_used = (unsigned)ip6used,
-            .unread = (unsigned)unread,
+            .unread = (unsigned)unread, .dnat = (unsigned)dnat,
         };
         /* The plugin's rule decides; this line only carries the facts. */
         st->fw.verdict = GAUDIT_VERDICT_UNKNOWN;
@@ -673,12 +701,12 @@ static int on_gui_line(char *line, void *ctx)
         if (!takes_args(i) || strncmp(line, runs[i].request, rl) != 0 || line[rl] != ' ')
             continue;
         const char *op_name = runs[i].request + 4;  /* after "run " */
-        const gaudit_apt_op *op = is_vendor_kind(i) ? NULL : gaudit_apt_op_find(op_name);
+        const gaudit_apt_op *op = is_vendor_kind(i) || is_place_kind(i) ? NULL : gaudit_apt_op_find(op_name);
         char copy[sizeof st->helper_line];
         snprintf(copy, sizeof copy, "%s", line + rl + 1);
         const char *args[GAUDIT_APT_MAX_PACKAGES];
         size_t n = 0;
-        int ok = op != NULL || is_vendor_kind(i);
+        int ok = op != NULL || is_vendor_kind(i) || is_place_kind(i);
         char *save = NULL;
         for (char *p = strtok_r(copy, " ", &save); ok && p != NULL; p = strtok_r(NULL, " ", &save))
             ok = n < GAUDIT_APT_MAX_PACKAGES && (args[n++] = p) != NULL;
@@ -687,6 +715,8 @@ static int on_gui_line(char *line, void *ctx)
         else if (ok && i == RUN_VENDOR_INSTALL)
             ok = (n == 1 || (n == 2 && strcmp(args[1], "anyway") == 0))
                  && gaudit_vendor_find(args[0]) != NULL;
+        else if (ok && is_place_kind(i))
+            ok = gaudit_ng_place_args_ok(op_name, args, n);
         else if (ok)
             ok = gaudit_apt_op_args_ok(op, args, n);
         if (!ok)
@@ -940,6 +970,6 @@ int main(int argc, char *argv[])
         return gaudit_updates_latest(argv[3]);
     if (argc == 5 && strcmp(argv[1], "updates") == 0 && strcmp(argv[2], "download") == 0)
         return gaudit_updates_download(argv[3], argv[4]);
-    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick | flatpak quick|auto ... | snap quick | appimage quick|verify <file> [fingerprint] | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove|lock|unlock ... | remote quick|full|lock|unlock ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
+    fputs("usage: gaudit-orchestrator [session | packages | updates quick | firewall quick|places | flatpak quick|auto ... | snap quick | appimage quick|verify <file> [fingerprint] | p2p quick|full | antivirus quick|scan ... | backup quick | secrets quick|full [folder ...] | shared quick|full|check|merge|remove|lock|unlock ... | remote quick|full|lock|unlock ... | cloud quick|full|names|plain|unit ... | report <plugin-id> | fix <id> <root> [path]]\n", stderr);
     return 2;
 }

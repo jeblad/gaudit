@@ -186,6 +186,37 @@ static int rule_decides(const char *p, const char *end)
     return decided;
 }
 
+/* Whether a rule rewrites the destination (a nat expression of type
+ * DNAT): what Docker and other container programs set up to publish a
+ * port, and what never passes the input hook. */
+static int rule_dnat(const char *p, const char *end)
+{
+    for (const struct nlattr *e = (const struct nlattr *)p; ATTR_OK(e, end); e = ATTR_NEXT(e)) {
+        if (ATTR_TYPE(e) != NFTA_LIST_ELEM)
+            continue;
+        char name[32] = "";
+        const char *data = NULL, *dend = NULL;
+        const char *eend = (const char *)e + e->nla_len;
+        for (const struct nlattr *a = (const struct nlattr *)ATTR_DATA(e); ATTR_OK(a, eend);
+             a = ATTR_NEXT(a)) {
+            if (ATTR_TYPE(a) == NFTA_EXPR_NAME && attr_str(a, name, sizeof name) != 0)
+                return 0;
+            if (ATTR_TYPE(a) == NFTA_EXPR_DATA) {
+                data = ATTR_DATA(a);
+                dend = (const char *)a + a->nla_len;
+            }
+        }
+        if (strcmp(name, "nat") != 0 || data == NULL)
+            continue;
+        for (const struct nlattr *a = (const struct nlattr *)data; ATTR_OK(a, dend); a = ATTR_NEXT(a)) {
+            unsigned t;
+            if (ATTR_TYPE(a) == NFTA_NAT_TYPE && attr_u32(a, &t) == 0 && t == NFT_NAT_DNAT)
+                return 1;
+        }
+    }
+    return 0;
+}
+
 static int on_rule(gaudit_nft_collect *c, unsigned family, const char *p, const char *end)
 {
     char table[GAUDIT_NFT_NAME_MAX] = "", chain[GAUDIT_NFT_NAME_MAX] = "";
@@ -201,6 +232,9 @@ static int on_rule(gaudit_nft_collect *c, unsigned family, const char *p, const 
         }
     }
     c->sum.rules++;
+    if ((family == NFPROTO_IPV4 || family == NFPROTO_IPV6 || family == NFPROTO_INET) && exprs != NULL
+        && rule_dnat(exprs, eend))
+        c->sum.dnat++;
     for (unsigned i = 0; i < c->n_input; i++)
         if (c->input[i].family == family && strcmp(c->input[i].table, table) == 0
             && strcmp(c->input[i].chain, chain) == 0) {

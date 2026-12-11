@@ -2,7 +2,7 @@
 /* The orchestrator's "p2p" mode, as the user (John, 2026-11-22):
  *
  *   p2p quick    the file sharing programs there, how each is set up, the
- *                tools for single transfers, and tunnels
+ *                interactive tools between two parties, and tunnels
  *   p2p full     the same, and files that look like secrets in what the
  *                programs share (their download folders and the folders
  *                chosen to share)

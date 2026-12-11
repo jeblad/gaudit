@@ -16,6 +16,13 @@ gaudit_i18n_merge(desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop)
 configure_file(gaudit-disks.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service @ONLY)
 
+# The companion that tells what Places decided: the same, for the same reason.
+configure_file(gaudit-places-notify.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-places-notify.desktop.in @ONLY)
+gaudit_i18n_merge(desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-places-notify.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop)
+configure_file(gaudit-places-notify.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.service @ONLY)
+
 # polkit action for the helper.
 configure_file(gaudit.policy.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit.policy.in @ONLY)
 gaudit_i18n_merge(xml
@@ -38,6 +45,7 @@ add_custom_target(data ALL DEPENDS
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled)
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/schemas/${GAUDIT_APP_ID}.gschema.xml
@@ -50,4 +58,8 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)

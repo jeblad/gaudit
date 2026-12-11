@@ -30,7 +30,7 @@ for n in 1 2 3 4 5 6 7 8; do
         echo "cloud-$n: report differs:" >&2; diff "$data/cloud-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     if ! "$engine" report core.firewall < "$data/firewall-$n.in" > out.$$ 2>/dev/null; then
         echo "firewall-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/firewall-$n.out"; then
@@ -86,7 +86,7 @@ for n in $(seq 1 17); do
         echo "shared-folder-$n: report differs:" >&2; diff "$data/shared-folder-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2 3; do
+for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     if ! "$engine" report core.remote-access < "$data/remote-access-$n.in" > out.$$ 2>/dev/null; then
         echo "remote-access-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/remote-access-$n.out"; then

@@ -9,6 +9,11 @@
 ;;          (collection (ra-desktop (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1)
 ;;                                  (networks N) (desktop-on 0|1) (login-on 0|1))
 ;;                      (ra-lock (id "remote-desktop"|"remote-login") (locked 0|1|2)) ...
+;;                      (ra-ssh (installed 0|1) (enabled 0|1) (read 0|1) (incomplete 0|1) (match 0|1)
+;;                              (password 0|1) (kbd 0|1) (pam 0|1) (pubkey 0|1) (empty 0|1)
+;;                              (root 0..3) (methods 0..4) (sk-only 0|1) (verify 0|1)
+;;                              (penalties 0|1) (version N) (own -2..1) (port N))
+;;                      (ra-ssh-keys (read 0|1|2) (security N) (verify N) (files N) (unknown N))
 ;;                      (ra-end (desktop 0|1))))
 ;;
 ;; Services that let another computer see, control or log in to this one
@@ -46,6 +51,11 @@
   (cond ((null? entries) #f)
         ((eq? (car (cdar entries)) head) (cdar entries))
         (else (first-with head (cdr entries)))))
+
+(define (entry-number head entries)
+  (cond ((null? entries) #f)
+        ((eq? (car (cdar entries)) head) (caar entries))
+        (else (entry-number head (cdr entries)))))
 
 (define (msg text . args) (cons 'msg (cons text args)))
 
@@ -118,11 +128,143 @@
           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name name))
                        (with what not-locked-text) (lock-fix ll))))))
 
+;; --- SSH (John, 2026-12-05) -----------------------------------------------------
+;;
+;; The kind of access is a choice, not a judgment: a computer reached from
+;; elsewhere has a pattern of use that decides what is reasonable. So the
+;; kinds are said as what the server requires to log in, and only what is
+;; below every kind is a warning: logging in with an empty password. A
+;; setup that proves less than a security key is a recommendation, never a
+;; warning. What the server reads from a Match block (exceptions for some
+;; users or addresses) is not read here, so a setup that looks strict with
+;; one is unknown, not fine.
+
+(define (msgn forms n . args) (cons 'msgn (append forms (cons n args))))
+
+(define (password-possible? s)
+  (or (= (field s 'password) 1) (and (= (field s 'kbd) 1) (= (field s 'pam) 1))))
+
+;; Whether repeated failed logins slow a source down: PerSourcePenalties is
+;; on by default from OpenSSH 9.8 (version 908) and off with "no". 'unknown
+;; when the version could not be read (John, 2026-12-05).
+(define (slows? s)
+  (cond ((= (field s 'penalties) 0) #f)
+        ((= (field s 'version) 0) 'unknown)
+        (else (>= (field s 'version) 908))))
+
+(define (port-text s)
+  (if (= (field s 'port) 0)
+      (list 'upcase (msg (G_ "on several ports")))
+      (list 'upcase (msg (G_ "on port {port}") (list 'port (field s 'port))))))
+
+(define (ssh-kind s)
+  (cond ((and (= (field s 'empty) 1) (password-possible? s)) 'empty)
+        ((= (field s 'methods) 4) 'unclear)
+        ((and (= (field s 'pubkey) 0) (not (password-possible? s))) 'closed)
+        ((and (= (field s 'sk-only) 1) (= (field s 'verify) 1) (not (password-possible? s))
+              (not (= (field s 'methods) 3))) 'security-key)
+        ((= (field s 'methods) 1) 'key-and-password)
+        ((password-possible? s) 'password)
+        (else 'key)))
+
+(define (ssh-row s item)
+  (let* ((kind (ssh-kind s))
+         (port (port-text s))
+         (exceptions (= (field s 'match) 1))
+         (sub (lambda (what) (with port what)))
+         (brake (list (list 'fix 'brake (list 'item item)))))
+    (cond
+     ((or (= (field s 'read) 0) (= (field s 'incomplete) 1))
+      (row 'unknown (msg (G_ "The SSH setup could not be read completely"))
+           (with port (msg (G_ "a file it includes could not be read, so what is shown may be incomplete")))))
+     ((eq? kind 'empty)
+      (row 'warning (msg (G_ "SSH accepts a login with an empty password"))
+           (with port (msg (G_ "anyone who can reach the server can log in to an account without a password")))))
+     ((eq? kind 'unclear)
+      (row 'unknown (msg (G_ "How SSH logs people in could not be told"))
+           (with port (msg (G_ "the setting for which ways of logging in are required is not one the program understands")))))
+     ((eq? kind 'closed)
+      (row 'ok (msg (G_ "SSH lets nobody log in")) (sub (msg (G_ "neither keys nor a password are accepted")))))
+     (exceptions
+      (row 'unknown (msg (G_ "SSH has exceptions the program does not read"))
+           (with port (msg (G_ "a Match block in the setup gives other rules for some users or addresses")))))
+     ((eq? kind 'security-key)
+      (row 'ok (msg (G_ "SSH requires a security key"))
+           (sub (msg (G_ "only security keys are accepted, with a PIN or fingerprint, and no password")))))
+     ((eq? kind 'key-and-password)
+      (row 'ok (msg (G_ "SSH requires a key and a password"))
+           (sub (msg (G_ "both are required, one after the other")))))
+     ((eq? kind 'key)
+      (row 'ok (msg (G_ "SSH requires a key"))
+           (sub (msg (G_ "no password is accepted; a key file can be copied, so keep it on a machine you trust")))))
+     ((eq? (slows? s) #f)
+      (apply row 'warning (msg (G_ "SSH accepts a password, and nothing slows guessing"))
+           (sub (msg (G_ "a password can be tried again and again from the same address; the server refuses an address that keeps failing only from OpenSSH 9.8, and only while that is not switched off")))
+           brake))
+     (else
+      (apply row 'advice (msg (G_ "SSH accepts a password"))
+           (sub (msg (G_ "a password can be tried again and again from anywhere the server can be reached; keys, a security key best, are recommended")))
+           brake)))))
+
+;; The program's own brake (a drop-in it wrote), when it is in place, so it
+;; can be changed or taken away; and when something else overrides it.
+(define (brake-rows s item)
+  (let ((own (field s 'own)))
+    (cond
+     ((= own -2)
+      (list (row 'advice (msg (G_ "A file named like the program's SSH setting is there"))
+                 (with (port-text s) (msg (G_ "the program did not write it, so it leaves it alone")))
+                 (list 'fix 'brake (list 'item item)))))
+     ((< own 0) '())
+     ((= (field s 'penalties) 0)
+      (list (row 'warning (msg (G_ "Another setting switches off what the program set up for SSH"))
+                 (with (port-text s) (msg (G_ "the server refuses no address that keeps failing, whatever the program's file says")))
+                 (list 'fix 'brake (list 'item item)))))
+     (else
+      (list (row 'ok (if (= own 1)
+                         (msg (G_ "SSH refuses an address that keeps failing: strict"))
+                         (msg (G_ "SSH refuses an address that keeps failing: standard")))
+                 (with (port-text s) (msg (G_ "set up by the program")))
+                 (list 'fix 'brake (list 'item item))))))))
+
+(define (root-rows s)
+  (if (and (= (field s 'root) 3) (not (eq? (ssh-kind s) 'empty)))
+      (list (row 'advice (msg (G_ "SSH lets root log in directly"))
+                 (with (port-text s) (msg (G_ "logging in as yourself and becoming administrator afterwards shows who did what")))))
+      '()))
+
+(define (keys-rows k)
+  (if (not k)
+      '()
+      (let ((read (field k 'read)))
+        (cond
+         ((= read 0)
+          (list (row 'ok (msg (G_ "No keys are set up to log in to your account")) (msg (G_ "there is no authorized_keys file")))))
+         ((= read 2)
+          (list (row 'unknown (msg (G_ "The keys for your account could not be read"))
+                     (msg (G_ "the file is a link, not yours, or too large")))))
+         (else
+          (let ((sec (field k 'security)) (ver (field k 'verify)) (files (field k 'files)) (unk (field k 'unknown)))
+            (let ((parts (append
+                          (if (> sec 0) (list (msgn (N_ "{n} security key" "{n} security keys") sec (list 'n sec))) '())
+                          (if (> ver 0) (list (msgn (N_ "{n} of them asks for a PIN or fingerprint" "{n} of them ask for a PIN or fingerprint") ver (list 'n ver))) '())
+                          (if (> files 0) (list (msgn (N_ "{n} key file" "{n} key files") files (list 'n files))) '())
+                          (if (> unk 0) (list (msgn (N_ "{n} line not understood" "{n} lines not understood") unk (list 'n unk))) '()))))
+              (list (row (if (> unk 0) 'unknown 'ok) (msg (G_ "Keys that may log in to your account"))
+                         (if (null? parts)
+                             (msg (G_ "the file holds no keys"))
+                             (cons 'join (cons (list 'upcase (car parts)) (cdr parts)))))))))))))
+
 ;; --- The report --------------------------------------------------------------
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (end (first-with 'ra-end entries))
+         (ssh (first-with 'ra-ssh entries))
+         (ssh-keys (first-with 'ra-ssh-keys entries))
+         (ssh-item (entry-number 'ra-ssh entries))
+         (ssh-row-now (and ssh (= (field ssh 'enabled) 1) (ssh-row ssh ssh-item)))
+         (ssh-warn (and ssh-row-now (eq? (cadr (cadr ssh-row-now)) 'warning)))
          (desktop (first-with 'ra-desktop entries))
          (locks (keep (lambda (e) (eq? (car (cdr e)) 'ra-lock)) entries))
          (dl (lock-of locks "remote-desktop"))
@@ -134,27 +276,48 @@
       (list (list 'report (list 'verdict 'unknown)
                   (list 'title (msg (G_ "Remote access could not be checked")))
                   (list 'description (msg (G_ "Nothing is known about how this computer can be reached from another one."))))))
-     ((not desktop)
+     ((and (not desktop) (not ssh))
       ;; Nothing to say: no group on Home either.
       (list (list 'report (list 'verdict 'ok)
                   (list 'title (msg (G_ "No remote access found")))
                   (list 'description (msg (G_ "Nothing the program knows of lets another computer see, control or log in to this one.")))
                   (list 'applies 0))))
      (else
-      (list
+      (cons
        (list 'report
-             (list 'verdict (if (or desktop-on login-on) 'warning 'ok))
-             (list 'title (cond ((and desktop-on login-on)
+             (list 'verdict (if (or desktop-on login-on ssh-warn) 'warning 'ok))
+             (list 'title (cond (ssh-warn (cadr (caddr ssh-row-now)))
+                                ((and desktop-on login-on)
                                  (msg (G_ "Others can see this desktop and log in from the network")))
                                 (desktop-on (msg (G_ "Another computer can see this desktop")))
                                 (login-on (msg (G_ "Others can log in from the network")))
+                                ((and ssh (= (field ssh 'enabled) 1)) (msg (G_ "Another computer can log in over SSH")))
                                 (else (msg (G_ "Nothing lets another computer in")))))
-             (list 'description (msg (G_ "Services that let another computer see or control this desktop, or log in with one of its own. While someone is connected, this program cannot tell them from you."))))
-       ;; Home has a row per group (John, 2026-11-29), made from the
-       ;; groups below.
-       (list 'section (list 'title (msg (G_ "Remote Desktop")))
-             (list 'description (msg (G_ "Lets another computer see your desktop, and where it is allowed, control it."))))
-       (desktop-row desktop dl)
-       (list 'section (list 'title (msg (G_ "Remote Login")))
-             (list 'description (msg (G_ "Lets someone log in from the network with a desktop of their own."))))
-       (login-row desktop ll))))))
+             (list 'description (msg (G_ "Services that let another computer see or control this computer, or log in to it. While someone is connected, this program cannot tell them from you."))))
+       (append
+        (if desktop
+            (list
+             ;; Home has a row per group (John, 2026-11-29), made from the
+             ;; groups below.
+             (list 'section (list 'title (msg (G_ "Remote Desktop")))
+                   (list 'description (msg (G_ "Lets another computer see your desktop, and where it is allowed, control it."))))
+             (desktop-row desktop dl)
+             (list 'section (list 'title (msg (G_ "Remote Login")))
+                   (list 'description (msg (G_ "Lets someone log in from the network with a desktop of their own."))))
+             (login-row desktop ll))
+            '())
+        (if ssh
+            (append
+             (list (list 'section (list 'title (msg (G_ "SSH")))
+                         (list 'description (msg (G_ "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's."))))
+                   (if (= (field ssh 'enabled) 1)
+                       (ssh-row ssh ssh-item)
+                       (row 'ok (msg (G_ "The SSH server is not started with the computer"))
+                            (msg (G_ "it is installed, but nothing starts it")))))
+             (if (= (field ssh 'enabled) 1) (append (brake-rows ssh ssh-item) (root-rows ssh)) '())
+             (if (= (field ssh 'enabled) 1)
+                 (cons (list 'section (list 'title (msg (G_ "Keys for Your Account")))
+                             (list 'description (msg (G_ "Which keys may log in to your own account over SSH. Only counted, never shown."))) (list 'info))
+                       (keys-rows ssh-keys))
+                 '()))
+            (quote ()))))))))

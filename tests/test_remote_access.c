@@ -44,6 +44,21 @@ int main(void)
     CHECK(gaudit_ra_format_end(1, buf, sizeof buf) == 0 && gaudit_ra_parse_end(buf, &desktop) == 0 && desktop == 1);
     CHECK(gaudit_ra_parse_end("(ra-end (desktop 1) (more 0))", NULL) == -1);
 
+    gaudit_ra_ssh sh = { .installed = 1, .enabled = 1, .read = 1, .password = 1, .pubkey = 1, .root = 3,
+                         .methods = 1, .penalties = 1, .version = 1000, .port = 2222 }, sh2;
+    CHECK(gaudit_ra_format_ssh(&sh, buf, sizeof buf) == 0 && gaudit_ra_parse_ssh(buf, &sh2) == 0
+          && sh2.root == 3 && sh2.methods == 1 && sh2.port == 2222 && sh2.password == 1 && sh2.kbd == 0 && sh2.penalties == 1 && sh2.version == 1000);
+    sh.root = 4;
+    CHECK(gaudit_ra_format_ssh(&sh, buf, sizeof buf) == -1);
+    CHECK(gaudit_ra_parse_ssh("(ra-ssh (installed 1) (enabled 1) (read 1) (incomplete 0) (match 0) (password 1)"
+                              " (kbd 0) (pam 0) (pubkey 1) (empty 0) (root 1) (methods 0) (sk-only 0) (verify 0)"
+                              " (penalties 1) (version 1000) (port 70000))", NULL) == -1);
+    gaudit_ra_ssh_keys ky = { .read = 1, .security = 2, .verify = 1, .files = 3 }, ky2;
+    CHECK(gaudit_ra_format_ssh_keys(&ky, buf, sizeof buf) == 0 && gaudit_ra_parse_ssh_keys(buf, &ky2) == 0
+          && ky2.security == 2 && ky2.verify == 1 && ky2.files == 3);
+    ky.verify = 3;  /* more than there are security keys */
+    CHECK(gaudit_ra_format_ssh_keys(&ky, buf, sizeof buf) == -1);
+
     char dir[] = "/tmp/gaudit-ra-XXXXXX";
     if (mkdtemp(dir) == NULL)
         return 1;

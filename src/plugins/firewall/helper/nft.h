@@ -19,6 +19,7 @@ typedef struct {
     unsigned ipv4;          /* 1 when filtered */
     unsigned ipv6;          /* 1 when filtered */
     unsigned unread;
+    unsigned dnat;          /* rules that rewrite the destination (ip, ip6, inet), in any chain */
 } gaudit_nft_summary;
 
 /* 0 on success, -1 if the ruleset could not be read. */

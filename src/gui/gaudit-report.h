@@ -6,16 +6,24 @@
  * collection item, and the plugin builds the fix from the cached data).
  *
  *   (report (verdict V) (title MSG) (description MSG) [(applies 0)])   first, once
- *   (section (title MSG) (description MSG) [(summary MSG)] [(info)] [(fix ID (item N))])
- *   (row (verdict V) (title MSG) (subtitle MSG) [(fix ID (item N))] [(short MSG)])
- *   (note MSG)
+ *   (section (title MSG) (description MSG) [(summary MSG)] [(info)] [(fix ID (item N))]
+ *            [(more "Wiki-Page")] [(edit ID)])
+ *   (row (verdict V) (title MSG) (subtitle MSG) [(fix ID (item N))] [(short MSG)] [(item N)])
+ *   (note MSG [(more "Wiki-Page")])
  *
  *   V    ok | warning | critical | unknown; a row may also be advice (a
- *        recommendation: counts as fine, never on Home)
+ *        recommendation: counts as fine)
  *   MSG  (msg "text" (key VALUE) ...) | (msgn "one" "many" N (key VALUE) ...) | (text "plain")
+ *        | (upcase MSG): its first letter in capitals, after the translation
+ *        | (join MSG ...): one or more, with the list separator between them
  *   VALUE  "string" | integer | MSG
  *
  * Texts carry {key} placeholders, never printf formats.
+ *
+ * A section with edit is changed on the page itself (John, 2026-12-11, an
+ * attempt): its rows with an item can be selected, and the plugin gives
+ * the rows at the end of the group that change the one selected. Only for what
+ * needs no steps and no Undo; everything else has a page behind a chevron.
  *
  * Home has one row per group (John, 2026-11-29), made here, never by the
  * rule: the group's title, the worst verdict in it, and as subtitle the
@@ -61,11 +69,33 @@ GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domai
  * the fix is about. */
 typedef AdwNavigationPage *(*GauditReportFixFn)(const char *fix_id, guint item, gpointer user_data);
 
+/* The plugin's own rows at the end of a group that is changed on the page
+ * itself (John, 2026-12-11): edit_id the rule's symbol, rows the report's
+ * rows that can be selected (GtkWidget *, each with its collection line's
+ * position as "gaudit-item"), keep the page, for what is to be kept from
+ * one report to the next. The first time for a group it adds its rows to
+ * it; later, for the same group, it changes them. Gives any one of them, or
+ * NULL for none. While the rows are being changed, keep has
+ * "gaudit-updating" set: what the list says then is not the user's doing. */
+typedef GtkWidget *(*GauditReportEditFn)(const char *edit_id, GPtrArray *rows, GObject *keep,
+                                         AdwPreferencesGroup *group, gpointer user_data);
+
+/* A row whose change waits for administrator rights (John, 2026-12-11: a row
+ * asked to be removed stayed as it was, and looked forgotten): the question
+ * mark in place of its verdict, as on every row that waits for them, and
+ * text in place of its subtitle. NULL: as the report has it again. A report
+ * made again sets its rows as they are, so it is then to be said anew. */
+void gaudit_report_row_wait(GtkWidget *row, const char *text);
+
 /* Fills page 2 (status) with the report: the verdict as the shield, the
  * title and description, then a group per section with its rows, each
- * row with its verdict as a symbol; a row naming a fix leads on to it. */
+ * row with its verdict as a symbol; a row naming a fix leads on to it.
+ * Called again with a newer report, the rows that stand there are changed,
+ * and the page is built anew only when the groups are others.
+ * edit_fn (may be NULL) gets fix_data too. */
 void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const char *domain,
-                        const char *page_title, GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free);
+                        const char *page_title, GauditReportFixFn fix_fn, GauditReportEditFn edit_fn,
+                        gpointer fix_data, GDestroyNotify fix_data_free);
 
 /* The text escaped, followed by a "Read more" link to the wiki page (a plain
  * name; the address is the program's own). Free with g_free. */

@@ -1,0 +1,6 @@
+(report (verdict ok) (title (msg "Another computer can log in over SSH")) (description (msg "Services that let another computer see or control this computer, or log in to it. While someone is connected, this program cannot tell them from you.")))
+(section (title (msg "SSH")) (description (msg "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's.")))
+(row (verdict ok) (title (msg "SSH requires a key and a password")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "both are required, one after the other")))))
+(row (verdict advice) (title (msg "SSH lets root log in directly")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "logging in as yourself and becoming administrator afterwards shows who did what")))))
+(section (title (msg "Keys for Your Account")) (description (msg "Which keys may log in to your own account over SSH. Only counted, never shown.")) (info))
+(row (verdict ok) (title (msg "No keys are set up to log in to your account")) (subtitle (msg "there is no authorized_keys file")))

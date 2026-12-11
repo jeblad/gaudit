@@ -23,7 +23,7 @@ msgstr "Det kunne ikke gjøres."
 #: src/plugins/shared-folder/gaudit-shared-folder.c:175
 #, c-format
 msgid "Done: ~/%s is gone, and ~/%s is the one folder for what you share."
-msgstr "Ferdig: ~/%s er borte, og ~/%s er den ene mappa for det du deler."
+msgstr "Ferdig: ~/%s er borte, og ~/%s er den ene mappen for det du deler."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:180
 msgid ""
@@ -53,7 +53,7 @@ msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:196
 msgid "Remove the Empty Folder"
-msgstr "Fjern den tomme mappa"
+msgstr "Fjern den tomme mappen"
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:212
 msgid ""
@@ -76,7 +76,7 @@ msgid ""
 "folder in use; open this page again to see what is left."
 msgstr ""
 "Noe endret seg etter sjekken, så den stoppet. Det som ble flyttet, ligger i "
-"mappa som er i bruk; åpne denne siden igjen for å se hva som er igjen."
+"mappen som er i bruk; åpne denne siden igjen for å se hva som er igjen."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:242
 msgid ""
@@ -171,7 +171,7 @@ msgid ""
 "file holds a key or a password, the way to be sure is to replace it with a "
 "new key or a changed password."
 msgstr ""
-"Det kan ikke ses herfra om noen allerede har hentet den. Inneholder fila en "
+"Det kan ikke ses herfra om noen allerede har hentet den. Inneholder filen en "
 "nøkkel eller et passord, er det sikrest å bytte det ut med en ny nøkkel "
 "eller et endret passord."
 
@@ -464,12 +464,12 @@ msgstr ""
 #: src/plugins/shared-folder/gaudit-shared-folder.c:569
 #, c-format
 msgid "~/%s looks like the shared folder, but the one in use is ~/%s."
-msgstr "~/%s ligner på den delte mappa, men den som er i bruk, er ~/%s."
+msgstr "~/%s ligner på den delte mappen, men den som er i bruk, er ~/%s."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:571
 #, c-format
 msgid "~/%s looks like the shared folder."
-msgstr "~/%s ligner på den delte mappa."
+msgstr "~/%s ligner på den delte mappen."
 
 #
 #: src/plugins/shared-folder/gaudit-shared-folder.c:575
@@ -514,7 +514,7 @@ msgid ""
 "anything, and then remove it once it is empty. It never deletes files."
 msgstr ""
 "To mapper for det samme gjør det uklart hvilken som deles. Programmet kan "
-"flytte det som ligger i den over til mappa som er i bruk uten å erstatte "
+"flytte det som ligger i den over til mappen som er i bruk uten å erstatte "
 "noe, og så fjerne den når den er tom. Det sletter aldri filer."
 
 #. Translators: %s is a list of shares or programs.
@@ -525,7 +525,7 @@ msgstr "Delt av: %s"
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:598
 msgid "Tidy the Shared Folder"
-msgstr "Rydd den delte mappa"
+msgstr "Rydd den delte mappen"
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:616
 msgid "Check What Can Be Moved"
@@ -601,7 +601,7 @@ msgstr "Mappa for deling, satt i innstillingene for brukermappene dine"
 
 #: src/plugins/shared-folder/rules/report.scm:123
 msgid "Set as the folder for sharing, but it is not there"
-msgstr "Satt som mappa for deling, men den finnes ikke"
+msgstr "Satt som mappen for deling, men den finnes ikke"
 
 #: src/plugins/shared-folder/rules/report.scm:124
 msgid "The folder for sharing is switched off"
@@ -1103,7 +1103,7 @@ msgstr "Mappene dine kunne ikke undersøkes"
 
 #: src/plugins/shared-folder/rules/report.scm:503
 msgid "Nothing is known about the shared folder."
-msgstr "Ingenting er kjent om den delte mappa."
+msgstr "Ingenting er kjent om den delte mappen."
 
 #: src/plugins/shared-folder/rules/report.scm:512
 msgid "{n} folder is shared on the local network"
@@ -1114,8 +1114,8 @@ msgstr[1] "{n} mapper deles på lokalnettet"
 #: src/plugins/shared-folder/rules/report.scm:516
 msgid "{n} more folder looks like the shared folder"
 msgid_plural "{n} more folders look like the shared folder"
-msgstr[0] "{n} mappe til ligner på den delte mappa"
-msgstr[1] "{n} mapper til ligner på den delte mappa"
+msgstr[0] "{n} mappe til ligner på den delte mappen"
+msgstr[1] "{n} mapper til ligner på den delte mappen"
 
 #: src/plugins/shared-folder/rules/report.scm:519
 msgid "There is one folder for sharing"
@@ -1128,7 +1128,7 @@ msgid ""
 "recommendation: it may be kept on purpose."
 msgstr ""
 "Det som deles, holdes best i én mappe, så det er klart hva andre på nettet "
-"kan lese. En mappe som ligner på den delte mappa, er en anbefaling: den kan "
+"kan lese. En mappe som ligner på den delte mappen, er en anbefaling: den kan "
 "være beholdt med vilje."
 
 #: src/plugins/shared-folder/rules/report.scm:524
@@ -1151,7 +1151,7 @@ msgid ""
 "Their names are ones the folder for sharing has had, in another language or "
 "an older version. Two such folders make it unclear which one is shared."
 msgstr ""
-"Navnene deres er navn mappa for deling har hatt, på et annet språk eller i "
+"Navnene deres er navn mappen for deling har hatt, på et annet språk eller i "
 "en eldre versjon. To slike mapper gjør det uklart hvilken som deles."
 
 #: src/plugins/shared-folder/rules/report.scm:533
@@ -1382,7 +1382,7 @@ msgstr ""
 #: src/plugins/shared-folder/rules/report.scm:635
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
-"Bare de første hemmelighetene som ble funnet, står på lista; det finnes "
+"Bare de første hemmelighetene som ble funnet, står på listen; det finnes "
 "flere."
 
 #: src/plugins/shared-folder/rules/report.scm:638
@@ -1638,7 +1638,7 @@ msgstr "Det var flere enn det var plass til å vise."
 #~ msgstr "Sjekk at delingen er ment"
 
 #~ msgid "{folder} is the folder for sharing"
-#~ msgstr "{folder} er mappa for deling"
+#~ msgstr "{folder} er mappen for deling"
 
 #~ msgid "No folder is shared"
 #~ msgstr "Ingen mappe deles"

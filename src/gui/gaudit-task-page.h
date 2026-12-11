@@ -153,6 +153,14 @@ AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *prob
                                              GauditFixedFn on_fixed, gpointer data,
                                              GDestroyNotify data_free);
 
+/* The same, each step with a title (titles[i], may be NULL or hold NULLs):
+ * "Step 1 of 3: <title>". */
+AdwNavigationPage *gaudit_fix_page_new_steps_titled(const char *title, const char *problem,
+                                                    const char *how, const GauditFixStep *steps,
+                                                    const char *const *titles, gsize n_steps,
+                                                    const char *note, GauditFixedFn on_fixed,
+                                                    gpointer data, GDestroyNotify data_free);
+
 /* One way of writing gAudit's own configuration, through the helper:
  * label for the button and the confirmation, summary in plain language
  * (what is written where, what it does), command the session's run
@@ -173,8 +181,8 @@ typedef struct {
  * NULL) is called once something was written or removed, to check again.
  * Only gAudit's own operations have an undo: what a system tool changes
  * cannot be known in full. The standard for such pages: apply carries its
- * label and the accent, as the default, at the end; undo, to its left, is
- * a plain "Undo", never the default, with undo->label (e.g. "Remove
+ * label and the accent, as the default, at the far right; undo, at the far
+ * left, is a plain "Undo", never the default, with undo->label (e.g. "Remove
  * gAudit's Setting") as its tooltip and as the confirmation's heading. */
 AdwNavigationPage *gaudit_fix_page_new_conf(const char *title, const char *problem,
                                             const char *how, const char *note,

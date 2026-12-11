@@ -11,6 +11,9 @@
 #include "fp-auto-system.h"
 #include "conf-write.h"
 #include "sha256.h"
+#include "ssh-brake-set.h"
+#include "netguard-set.h"
+#include "ssh-brake.h"
 
 #include <fcntl.h>
 #include <ftw.h>
@@ -259,6 +262,214 @@ int main(void)
     CHECK_R(gaudit_fp_auto_system_set(&env, GAUDIT_FP_AUTO_WEEKLY, NULL), GAUDIT_CONF_FOREIGN);
     CHECK(gaudit_fp_auto_find(base, base, &fl) == 0 && fl.system == 3 && fl.system_profile[0] == '\0');
     CHECK(strcmp(get("etc/systemd/system/" GAUDIT_FP_AUTO_TIMER), "[Timer]\nOnCalendar=hourly\n") == 0);
+
+    /* The SSH server's brake (ssh-brake-set.h): the text is each profile's
+     * own, recognized again; an sshd older than 9.8 (or not known) gets
+     * nothing written, since it would refuse the file; and only a file of
+     * the program's own is replaced or removed. */
+    mkdir(at("etc/ssh"), 0755);
+    mkdir(at("etc/ssh/sshd_config.d"), 0755);
+    mkdir(at("usr/sbin"), 0755);
+    mkdir(at("var/lib/dpkg"), 0755);
+    put("usr/sbin/sshd", "#!/bin/sh\n");
+    CHECK(gaudit_ssh_version(base) == 0 && gaudit_ssh_brake_find(base) == -1);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STANDARD, NULL), GAUDIT_CONF_PRECONDITION);
+    put("var/lib/dpkg/status",
+        "Package: openssh-client\nStatus: install ok installed\nVersion: 1:9.6p1-3\n\n"
+        "Package: openssh-server\nStatus: install ok installed\nVersion: 1:8.9p1-3ubuntu0.1\n\n");
+    CHECK(gaudit_ssh_version(base) == 809);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STANDARD, NULL), GAUDIT_CONF_PRECONDITION);
+    CHECK(!exists("etc/ssh/sshd_config.d/10-gaudit-brake.conf"));
+    put("var/lib/dpkg/status", "Package: openssh-server\nStatus: deinstall ok config-files\nVersion: 1:10.0p1-5\n\n");
+    CHECK(gaudit_ssh_version(base) == 0);
+    put("var/lib/dpkg/status", "Package: openssh-server\nStatus: install ok installed\nVersion: 1:10.0p1-5ubuntu5\n\n");
+    CHECK(gaudit_ssh_version(base) == 1000);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STANDARD, NULL), GAUDIT_CONF_WRITTEN);
+    CHECK(gaudit_ssh_brake_find(base) == GAUDIT_SSH_BRAKE_STANDARD);
+    CHECK(strcmp(get("etc/ssh/sshd_config.d/10-gaudit-brake.conf"), gaudit_ssh_brake_text(GAUDIT_SSH_BRAKE_STANDARD)) == 0);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STANDARD, NULL), GAUDIT_CONF_UNCHANGED);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STRICT, NULL), GAUDIT_CONF_WRITTEN);
+    CHECK(gaudit_ssh_brake_find(base) == GAUDIT_SSH_BRAKE_STRICT);
+    /* The server reads them as the program's own reader does. */
+    {
+        char t[2048];
+        snprintf(t, sizeof t, "%s", gaudit_ssh_brake_text(GAUDIT_SSH_BRAKE_STRICT));
+        CHECK(strstr(t, "MaxAuthTries 3") != NULL && strstr(t, "PerSourcePenalties ") != NULL);
+        CHECK(strstr(gaudit_ssh_brake_text(GAUDIT_SSH_BRAKE_STANDARD), "refuseconnection") == NULL);
+    }
+    CHECK_R(gaudit_ssh_brake_set(&env, -1, NULL), GAUDIT_CONF_REMOVED);
+    CHECK(!exists("etc/ssh/sshd_config.d/10-gaudit-brake.conf") && gaudit_ssh_brake_find(base) == -1);
+    CHECK_R(gaudit_ssh_brake_set(&env, -1, NULL), GAUDIT_CONF_NOT_THERE);
+    /* A file of that name that is not the program's is left alone, also by remove. */
+    put("etc/ssh/sshd_config.d/10-gaudit-brake.conf", "MaxAuthTries 1\n");
+    CHECK(gaudit_ssh_brake_find(base) == -2);
+    CHECK_R(gaudit_ssh_brake_set(&env, GAUDIT_SSH_BRAKE_STANDARD, NULL), GAUDIT_CONF_FOREIGN);
+    CHECK_R(gaudit_ssh_brake_set(&env, -1, NULL), GAUDIT_CONF_FOREIGN);
+    CHECK(strcmp(get("etc/ssh/sshd_config.d/10-gaudit-brake.conf"), "MaxAuthTries 1\n") == 0);
+    CHECK(gaudit_ssh_brake_from_id("standard") == GAUDIT_SSH_BRAKE_STANDARD && gaudit_ssh_brake_from_id("../x") == -1);
+
+    /* Symbolic links (gaudit-netguard's links in NetworkManager's
+     * dispatcher folders): registered like files, never followed. */
+    {
+        const char *dl = "etc/NetworkManager/dispatcher.d/90-gaudit-netguard";
+        const char *prog = "/usr/libexec/gaudit/gaudit-netguard";
+        mkdir(at("etc/NetworkManager"), 0755);
+        /* The folder must be there already. */
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"),
+                GAUDIT_CONF_PRECONDITION);
+        mkdir(at("etc/NetworkManager/dispatcher.d"), 0755);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_WRITTEN);
+        char t[256] = { 0 };
+        CHECK(readlink(at(dl), t, sizeof t - 1) > 0 && strcmp(t, prog) == 0);
+        CHECK(!exists("etc/NetworkManager/dispatcher.d/.gaudit-new.90-gaudit-netguard"));
+        CHECK(gaudit_conf_owned(&env, dl, NULL, NULL) == 1);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_UNCHANGED);
+        /* Its own link, pointed elsewhere by the program: replaced. */
+        CHECK_R(gaudit_conf_link(&env, dl, "/usr/local/libexec/gaudit/gaudit-netguard",
+                                 "core.firewall.netguard", "on"), GAUDIT_CONF_WRITTEN);
+        CHECK(readlink(at(dl), t, sizeof t - 1) > 0);
+        /* Pointed elsewhere by someone else: edited, left alone, not removed. */
+        unlink(at(dl));
+        CHECK(symlink("/bin/sh", at(dl)) == 0);
+        CHECK(gaudit_conf_owned(&env, dl, NULL, NULL) == 0);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_EDITED);
+        CHECK_R(gaudit_conf_remove(&env, dl), GAUDIT_CONF_EDITED);
+        memset(t, 0, sizeof t);
+        CHECK(readlink(at(dl), t, sizeof t - 1) > 0 && strcmp(t, "/bin/sh") == 0);
+        /* Put back as the program made it: removed, and gone from the register. */
+        unlink(at(dl));
+        CHECK(symlink("/usr/local/libexec/gaudit/gaudit-netguard", at(dl)) == 0);
+        CHECK_R(gaudit_conf_remove(&env, dl), GAUDIT_CONF_REMOVED);
+        CHECK(!exists(dl));
+        CHECK(strstr(get("var/lib/gaudit/written"), dl) == NULL);
+        CHECK_R(gaudit_conf_remove(&env, dl), GAUDIT_CONF_NOT_THERE);
+        /* A link nobody registered, a file, a folder: foreign. */
+        CHECK(symlink(prog, at(dl)) == 0);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_FOREIGN);
+        CHECK_R(gaudit_conf_remove(&env, dl), GAUDIT_CONF_FOREIGN);
+        CHECK(exists(dl));
+        unlink(at(dl));
+        put(dl, "#!/bin/sh\n");
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_FOREIGN);
+        unlink(at(dl));
+        /* A link whose target no plan could name is foreign, not ours. */
+        CHECK(symlink("../../usr/bin/x", at(dl)) == 0);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_FOREIGN);
+        unlink(at(dl));
+        /* Targets and paths are checked. */
+        CHECK_R(gaudit_conf_link(&env, dl, "relative/x", "core.firewall.netguard", "on"), GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_conf_link(&env, dl, "/usr/../bin/sh", "core.firewall.netguard", "on"), GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_conf_link(&env, dl, "/a b", "core.firewall.netguard", "on"), GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_conf_link(&env, "etc/../x", prog, "core.firewall.netguard", "on"), GAUDIT_CONF_ERROR);
+        /* Never written through a link on the way. */
+        CHECK(symlink(at("etc/NetworkManager/dispatcher.d"), at("etc/NetworkManager/linked")) == 0);
+        CHECK_R(gaudit_conf_link(&env, "etc/NetworkManager/linked/90-gaudit-netguard", prog,
+                                 "core.firewall.netguard", "on"), GAUDIT_CONF_UNSAFE);
+        CHECK(!exists(dl));
+        /* A folder others can write: unsafe. */
+        chmod(at("etc/NetworkManager/dispatcher.d"), 0777);
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_UNSAFE);
+        chmod(at("etc/NetworkManager/dispatcher.d"), 0755);
+        /* Back to safe: written, and removed again. */
+        CHECK_R(gaudit_conf_link(&env, dl, prog, "core.firewall.netguard", "on"), GAUDIT_CONF_WRITTEN);
+        CHECK_R(gaudit_conf_remove(&env, dl), GAUDIT_CONF_REMOVED);
+    }
+
+    /* gaudit-netguard switched on and off (netguard-set.h). */
+    {
+        const char *prog = "/usr/libexec/gaudit/gaudit-netguard";
+        mkdir(at("etc/systemd"), 0755);
+        mkdir(at("etc/systemd/system"), 0755);
+        mkdir(at("etc/NetworkManager/dispatcher.d/pre-up.d"), 0755);
+        mkdir(at("etc/NetworkManager/dispatcher.d/pre-down.d"), 0755);
+        mkdir(at("usr/sbin"), 0755);
+        mkdir(at("usr/libexec"), 0755);
+        mkdir(at("usr/libexec/gaudit"), 0755);
+        /* Without the program, nothing is written. */
+        put("usr/sbin/nft", "");
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        CHECK(!exists("etc/systemd/system/gaudit-netguard-boot.service"));
+        CHECK(!exists("etc/NetworkManager/dispatcher.d/90-gaudit-netguard"));
+        put("usr/libexec/gaudit/gaudit-netguard", "");
+        /* Not a plain absolute path. */
+        CHECK_R(gaudit_ng_set(&env, 1, "gaudit-netguard", NULL, NULL), GAUDIT_CONF_ERROR);
+
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(get("etc/gaudit/places") != NULL && get("etc/gaudit/places")[0] == '\0');
+        struct stat ls;
+        CHECK(stat(at("etc/gaudit/places"), &ls) == 0 && (ls.st_mode & 07777) == 0600);
+        CHECK(stat(at("etc/gaudit/places.public"), &ls) == 0 && (ls.st_mode & 07777) == 0644);
+        CHECK(get("etc/gaudit/places.public") != NULL && get("etc/gaudit/places.public")[0] == '\0');
+        CHECK(stat(at("etc/gaudit"), &ls) == 0 && (ls.st_mode & 07777) == 0755);
+        CHECK(get("etc/systemd/system/gaudit-netguard-boot.service") != NULL
+              && strstr(get("etc/systemd/system/gaudit-netguard-boot.service"),
+                        "ExecStart=/usr/libexec/gaudit/gaudit-netguard boot\n") != NULL);
+        CHECK(exists("etc/systemd/system/gaudit-netguard-sleep.service"));
+        CHECK(exists("etc/systemd/system/gaudit-netguard-wake.service"));
+        char t[256] = { 0 };
+        CHECK(readlink(at("etc/NetworkManager/dispatcher.d/90-gaudit-netguard"), t, sizeof t - 1) > 0
+              && strcmp(t, prog) == 0);
+        CHECK(exists("etc/NetworkManager/dispatcher.d/pre-up.d/90-gaudit-netguard"));
+        CHECK(exists("etc/NetworkManager/dispatcher.d/pre-down.d/90-gaudit-netguard"));
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_UNCHANGED);
+
+        /* A place added later (through the register) is kept by switching on again. */
+        const char *line = "(place (id \"a3f9c2d1\") (home 1) (open 1) (medium 2) (added 5) (gateway \"10.0.0.138\") "
+                           "(mac \"00:00:5e:00:53:27\") (range \"10.0.0.0/24\") (ssid \"\"))\n";
+        gaudit_conf_plan lp = { .path = GAUDIT_NG_LIST_PATH, .template_id = GAUDIT_NG_LIST_TEMPLATE,
+                                .values = "list", .content = line, .len = strlen(line), .mode = 0600 };
+        CHECK_R(gaudit_conf_write(&env, &lp), GAUDIT_CONF_WRITTEN);
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_UNCHANGED);
+        CHECK(strcmp(get("etc/gaudit/places"), line) == 0);
+
+        /* Off: everything the program wrote goes, and its folder. */
+        mkdir(at("run"), 0755);
+        mkdir(at("run/gaudit"), 0755);
+        put("run/gaudit/netguard", "(netguard (ok 1) (open 0))\n");
+        CHECK_R(gaudit_ng_set(&env, 0, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
+        CHECK(!exists("etc/gaudit/places") && !exists("etc/gaudit/places.public") && !exists("etc/gaudit"));
+        CHECK(!exists("etc/systemd/system/gaudit-netguard-boot.service"));
+        CHECK(!exists("etc/systemd/system/gaudit-netguard-wake.service"));
+        CHECK(!exists("etc/NetworkManager/dispatcher.d/90-gaudit-netguard"));
+        CHECK(!exists("etc/NetworkManager/dispatcher.d/pre-up.d/90-gaudit-netguard"));
+        CHECK(!exists("run/gaudit/netguard") && !exists("run/gaudit"));
+        CHECK(strstr(get("var/lib/gaudit/written"), "netguard") == NULL);
+        CHECK(strstr(get("var/lib/gaudit/written"), "places") == NULL);
+        /* Off once more leaves what was set aside for undoing the first. */
+        CHECK_R(gaudit_ng_set(&env, 0, NULL, NULL, NULL), GAUDIT_CONF_NOT_THERE);
+
+        /* Undone: the places are back, byte for byte, and what was set
+         * aside is gone, so it cannot be done twice. */
+        CHECK(stat(at("run/gaudit-undo"), &ls) == 0 && (ls.st_mode & 07777) == 0700);
+        CHECK(stat(at("run/gaudit-undo/places"), &ls) == 0 && (ls.st_mode & 07777) == 0600);
+        CHECK_R(gaudit_ng_set(&env, GAUDIT_NG_SET_RESTORE, prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(get("etc/gaudit/places") != NULL && strcmp(get("etc/gaudit/places"), line) == 0);
+        CHECK(stat(at("etc/gaudit/places"), &ls) == 0 && (ls.st_mode & 07777) == 0600);
+        CHECK(stat(at("etc/gaudit/places.public"), &ls) == 0 && (ls.st_mode & 07777) == 0644);
+        CHECK(exists("etc/systemd/system/gaudit-netguard-boot.service") && !exists("run/gaudit-undo"));
+        CHECK_R(gaudit_ng_set(&env, 0, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
+        /* Switched on without them: an empty list, and no undo after. */
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(get("etc/gaudit/places")[0] == '\0' && !exists("run/gaudit-undo"));
+        CHECK_R(gaudit_ng_set(&env, 0, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
+        /* Not root's alone, or gone: nothing is written. */
+        chmod(at("run/gaudit-undo/places"), 0666);
+        CHECK_R(gaudit_ng_set(&env, GAUDIT_NG_SET_RESTORE, prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        unlink(at("run/gaudit-undo/places"));
+        CHECK_R(gaudit_ng_set(&env, GAUDIT_NG_SET_RESTORE, prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        CHECK(!exists("etc/gaudit/places") && !exists("etc/systemd/system/gaudit-netguard-boot.service"));
+
+        /* A unit of that name that is not the program's: switching on stops
+         * there, and off removes what it did write and leaves that unit. */
+        put("etc/systemd/system/gaudit-netguard-sleep.service", "[Unit]\n");
+        CHECK_R(gaudit_ng_set(&env, 1, prog, NULL, NULL), GAUDIT_CONF_FOREIGN);
+        CHECK(!exists("etc/NetworkManager/dispatcher.d/90-gaudit-netguard"));
+        CHECK_R(gaudit_ng_set(&env, 0, NULL, NULL, NULL), GAUDIT_CONF_FOREIGN);
+        CHECK(strcmp(get("etc/systemd/system/gaudit-netguard-sleep.service"), "[Unit]\n") == 0);
+        CHECK(!exists("etc/systemd/system/gaudit-netguard-boot.service"));
+        CHECK(!exists("etc/gaudit"));
+        unlink(at("etc/systemd/system/gaudit-netguard-sleep.service"));
+    }
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);
     if (failures == 0)

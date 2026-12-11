@@ -11,6 +11,6 @@
 (row (verdict warning) (title (text "~/Downloads/id_ed25519")) (subtitle (msg "Looks like a secret, in what {client} shares" (client "qBittorrent"))) (fix secret (item 8)) (short (msgn "{n} secret lies in what is shared" "{n} secrets lie in what is shared" 1 (n 1))))
 (section (title (msg "Tunnels")) (description (msg "A tunnel makes a service on this computer reachable from the internet, past the router and its firewall.")))
 (row (verdict warning) (title (text "ssh")) (subtitle (msg "Running now, it makes something on this computer reachable from the internet")) (fix tunnel (item 7)))
-(section (title (msg "For Single Transfers")) (description (msg "Tools that send a file now and then. Once a transfer is done, they share nothing, unless they keep running.")) (summary (msg "Once a transfer is done, they share nothing")))
-(row (verdict ok) (title (text "Warp")) (subtitle (msg "Sends a file once, with a code you pass on")))
+(section (title (msg "Interactive Transfers")) (description (msg "Tools that send files interactively between two parties. The two meet through a rendezvous, and what they do then is up to them. The tools share nothing on their own, unless they keep running.")) (summary (msg "They share nothing on their own")))
+(row (verdict ok) (title (text "Warp")) (subtitle (msg "Sends files to someone you give a code")))
 (row (verdict advice) (title (text "Warpinator")) (subtitle (join (msg "Sends files on the local network while it runs") (msg "starts at login, so it listens all the time"))) (fix adhoc (item 6)))

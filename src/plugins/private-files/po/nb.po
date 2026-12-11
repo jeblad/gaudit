@@ -309,7 +309,7 @@ msgid ""
 "{path} is large: {entries} files and folders, {minutes} min. Take it off the "
 "list if it need not be checked every time."
 msgstr ""
-"{path} er stor: {entries} filer og mapper, {minutes} min. Ta den ut av lista "
+"{path} er stor: {entries} filer og mapper, {minutes} min. Ta den ut av listen "
 "hvis den ikke trenger å sjekkes hver gang."
 
 #: src/plugins/private-files/rules/report.scm:276

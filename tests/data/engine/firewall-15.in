@@ -1,0 +1,11 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fw-program (id "ufw") (installed 1) (on 1) (ipv6 1) (unit 1))
+  (fw-bridge (name "br0") (physical 1) (guests 1) (nf 1))
+  (fw-bridge (name "br1") (physical 1) (guests 0) (nf 0))
+  (fw-bridge (name "virbr0") (physical 0) (guests 0) (nf 0))
+  (fw-forward (v4 0) (v6 0))
+  (fw-listening (status 0) (services 0) (own 0) (ssh 0))
+  (fw-end (programs 1) (ipv6-used 0))
+ ))

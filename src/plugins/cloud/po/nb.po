@@ -45,7 +45,7 @@ msgstr "Sjekk igjen"
 
 #: src/plugins/cloud/gaudit-cloud.c:342
 msgid "Found: the service is switched on, and the folder is mounted."
-msgstr "Funnet: tjenesten er slått på, og mappa er montert."
+msgstr "Funnet: tjenesten er slått på, og mappen er montert."
 
 #: src/plugins/cloud/gaudit-cloud.c:343
 msgid "Found: the services are switched on, and both folders are mounted."
@@ -125,7 +125,7 @@ msgid ""
 msgstr ""
 "--vfs-cache-mode full holder en kopi på denne datamaskinen av det som "
 "brukes, og --dir-cache-time husker fillistene i en time. Uten dem henter "
-"Filer hver fil for å vise mappa, og det kan ta minutter. --umask 077 viser "
+"Filer hver fil for å vise mappen, og det kan ta minutter. --umask 077 viser "
 "det som ligger der som bare ditt, slik det er: andre kontoer kommer ikke inn "
 "i en slik montering. --daemon lar den gå i bakgrunnen til du logger ut. "
 "Hvordan den monteres hver gang du logger inn, viser rclones egen "
@@ -142,7 +142,7 @@ msgid ""
 msgstr ""
 "Kontoen blir da to disker. %s er privat: det du legger der, krypteres før "
 "det forlater datamaskinen, og nøkkelen deles aldri. %s er delbar: kontoen "
-"slik den var, uten den krypterte mappa. Leverandøren kan lese det som ligger "
+"slik den var, uten den krypterte mappen. Leverandøren kan lese det som ligger "
 "der. Det kan deles med andre, og det andre deler med deg, vises der."
 
 #: src/plugins/cloud/gaudit-cloud.c:496
@@ -152,7 +152,7 @@ msgid ""
 "provider can read what is there. It can be shared with others, and what "
 "others share with you shows there."
 msgstr ""
-"%s er delbar: kontoen slik den er, uten den krypterte mappa. Leverandøren "
+"%s er delbar: kontoen slik den er, uten den krypterte mappen. Leverandøren "
 "kan lese det som ligger der. Det kan deles med andre, og det andre deler med "
 "deg, vises der."
 
@@ -163,7 +163,7 @@ msgid ""
 "read them. The report can look for them, when you ask."
 msgstr ""
 "Bare den private disken monteres. Filer som lå hos tjenesten fra før og "
-"ligger utenfor den krypterte mappa, vises ikke her, og leverandøren kan lese "
+"ligger utenfor den krypterte mappen, vises ikke her, og leverandøren kan lese "
 "dem. Rapporten kan se etter dem når du ber om det."
 
 #: src/plugins/cloud/gaudit-cloud.c:507
@@ -197,7 +197,7 @@ msgid ""
 "--exclude leaves the encrypted folder out of the shareable disk. Otherwise "
 "its contents would show up there too, as unreadable names."
 msgstr ""
-"--exclude holder den krypterte mappa utenfor den delbare disken. Ellers "
+"--exclude holder den krypterte mappen utenfor den delbare disken. Ellers "
 "ville innholdet også vist seg der, som uleselige navn."
 
 #: src/plugins/cloud/gaudit-cloud.c:571
@@ -250,7 +250,7 @@ msgstr ""
 msgid ""
 "It then mounts the folder at each login, and starts it again if it stops."
 msgstr ""
-"Den monterer da mappa ved hver innlogging, og starter den igjen hvis den "
+"Den monterer da mappen ved hver innlogging, og starter den igjen hvis den "
 "stopper."
 
 #: src/plugins/cloud/gaudit-cloud.c:605
@@ -273,7 +273,7 @@ msgid ""
 "put there stays here, and is not encrypted."
 msgstr ""
 "Monter den da for hånd etter hver innlogging, med kommandoen over. Til den "
-"er montert, er mappa en vanlig tom mappe på denne datamaskinen: det som "
+"er montert, er mappen en vanlig tom mappe på denne datamaskinen: det som "
 "legges der, blir liggende her og er ikke kryptert."
 
 #: src/plugins/cloud/gaudit-cloud.c:657
@@ -284,10 +284,10 @@ msgid ""
 "file makes it mount by itself. This is the file, and where it goes:"
 msgstr ""
 "Valgfritt: monter den ved hver innlogging. En montering startet for hånd "
-"slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom "
+"slutter når du logger ut. Til den er montert igjen, er mappen en vanlig tom "
 "mappe: det som legges der, blir liggende på denne datamaskinen og er ikke "
 "kryptert. En liten tjenestefil gjør at den monteres av seg selv. Dette er "
-"fila, og hvor den legges:"
+"filen, og hvor den legges:"
 
 #: src/plugins/cloud/gaudit-cloud.c:662
 msgid ""
@@ -298,7 +298,7 @@ msgid ""
 "files, and where they go:"
 msgstr ""
 "Valgfritt: monter dem ved hver innlogging. En montering startet for hånd "
-"slutter når du logger ut. Til den er montert igjen, er mappa en vanlig tom "
+"slutter når du logger ut. Til den er montert igjen, er mappen en vanlig tom "
 "mappe: det som legges der, blir liggende på denne datamaskinen og er ikke "
 "kryptert. En liten tjenestefil for hver disk gjør at de monteres av seg "
 "selv. Dette er filene, og hvor de legges:"
@@ -309,7 +309,7 @@ msgid ""
 "so nothing can be saved in it by mistake and stay on this computer "
 "unencrypted. While it is mounted, you can use it as any other folder."
 msgstr ""
-"Fila gjør også mappa skrivebeskyttet når ingenting er montert der, så "
+"Fila gjør også mappen skrivebeskyttet når ingenting er montert der, så "
 "ingenting kan lagres i den ved et uhell og bli liggende ukryptert på denne "
 "datamaskinen. Mens den er montert, kan du bruke den som en hvilken som helst "
 "annen mappe."
@@ -319,7 +319,7 @@ msgid ""
 "The program writes this file and nothing else, only when you press the "
 "button. It never writes over another file of that name."
 msgstr ""
-"Programmet skriver denne fila og ingenting annet, bare når du trykker på "
+"Programmet skriver denne filen og ingenting annet, bare når du trykker på "
 "knappen. Det skriver aldri over en annen fil med samme navn."
 
 #: src/plugins/cloud/gaudit-cloud.c:677
@@ -336,7 +336,7 @@ msgstr "Hopp over"
 
 #: src/plugins/cloud/gaudit-cloud.c:680
 msgid "Write the File"
-msgstr "Skriv fila"
+msgstr "Skriv filen"
 
 #: src/plugins/cloud/gaudit-cloud.c:680
 msgid "Write the Files"
@@ -471,7 +471,7 @@ msgid ""
 "Type the name, not the number: the numbers in the list change between "
 "versions of rclone."
 msgstr ""
-"Skriv navnet, ikke tallet: tallene i lista endrer seg mellom versjoner av "
+"Skriv navnet, ikke tallet: tallene i listen endrer seg mellom versjoner av "
 "rclone."
 
 #: src/plugins/cloud/gaudit-cloud.c:800 src/plugins/cloud/gaudit-cloud.c:835
@@ -714,7 +714,7 @@ msgid ""
 "Everything there is in the encrypted folder. The provider sees only that "
 "encrypted files are there."
 msgstr ""
-"Alt der ligger i den krypterte mappa. Leverandøren ser bare at det ligger "
+"Alt der ligger i den krypterte mappen. Leverandøren ser bare at det ligger "
 "krypterte filer der."
 
 #. Translators: %u is a number, at most 1000.
@@ -800,7 +800,7 @@ msgid ""
 "or shown."
 msgstr ""
 "Programmet kan spørre %s hvor mange filer og mapper som ligger utenfor den "
-"krypterte mappa. Det spør over nettet, med rclone og rclones egen "
+"krypterte mappen. Det spør over nettet, med rclone og rclones egen "
 "innlogging, og bare når du trykker på knappen. Bare antallet kommer tilbake: "
 "ingen navn tas vare på eller vises."
 
@@ -820,7 +820,7 @@ msgid ""
 msgstr ""
 "%s ser ut som en fil kryptert med sitt eget passord, for eksempel en "
 "passorddatabase. Den ligger der %s får den. Den holder bare så godt som "
-"passordet gjør. Den som har fila, også leverandøren, kan prøve passord mot "
+"passordet gjør. Den som har filen, også leverandøren, kan prøve passord mot "
 "den så mange ganger de vil. Ingen merker det."
 
 #: src/plugins/cloud/gaudit-cloud.c:1375
@@ -851,7 +851,7 @@ msgid ""
 "nothing itself."
 msgstr ""
 "Flytt den til den private disken i filbehandleren: da kommer diskens "
-"kryptering i tillegg til fila sin egen, så leverandøren ikke har noe å prøve "
+"kryptering i tillegg til filen sin egen, så leverandøren ikke har noe å prøve "
 "passord mot. En privat disk settes opp med Sett opp med rclone. Programmet "
 "flytter ingenting selv."
 
@@ -862,9 +862,9 @@ msgid ""
 "file out of the cloud folder or to the private disk. The program moves "
 "nothing itself."
 msgstr ""
-"Finn først ut i tjenestens egne innstillinger om denne mappa krypteres før "
+"Finn først ut i tjenestens egne innstillinger om denne mappen krypteres før "
 "den forlater datamaskinen. Gjør den ikke det, bruker du filbehandleren til å "
-"flytte fila ut av skymappa eller til den private disken. Programmet flytter "
+"flytte filen ut av skymappa eller til den private disken. Programmet flytter "
 "ingenting selv."
 
 #: src/plugins/cloud/gaudit-cloud.c:1390
@@ -882,7 +882,7 @@ msgid ""
 "way to be sure is to replace it with a new key or a changed password."
 msgstr ""
 "Leverandøren tar ofte vare på tidligere versjoner og slettede filer en "
-"stund, så den kan ha denne allerede. Inneholder fila en nøkkel eller et "
+"stund, så den kan ha denne allerede. Inneholder filen en nøkkel eller et "
 "passord, er det sikrest å bytte det ut med en ny nøkkel eller et endret "
 "passord."
 
@@ -941,7 +941,7 @@ msgid ""
 "Anything outside it, the provider can read, and a key or a stored login "
 "there would be in its reach."
 msgstr ""
-"Det som ligger i den krypterte mappa hos %s, krypteres før det forlater "
+"Det som ligger i den krypterte mappen hos %s, krypteres før det forlater "
 "datamaskinen. Alt utenfor den kan leverandøren lese, og en nøkkel eller en "
 "lagret innlogging der ville være innen rekkevidde for den."
 
@@ -963,7 +963,7 @@ msgid ""
 "network, with rclone and rclone's own login, and only when you press the "
 "button. No name is kept but those that look like secrets."
 msgstr ""
-"Programmet kan be %s om navnene på filene utenfor den krypterte mappa, og se "
+"Programmet kan be %s om navnene på filene utenfor den krypterte mappen, og se "
 "om noen ser ut som hemmeligheter. Bare navnene ses på, aldri innholdet, "
 "siden det å lese det ville hente hver eneste fil. Det spør over nettet, med "
 "rclone og rclones egen innlogging, og bare når du trykker på knappen. Ingen "
@@ -982,13 +982,13 @@ msgid ""
 "The program does not switch this file: it is not one of its kind, or not "
 "where it should be."
 msgstr ""
-"Programmet slår ikke av eller på denne fila: den er ikke av typen programmet "
+"Programmet slår ikke av eller på denne filen: den er ikke av typen programmet "
 "lager, eller ligger ikke der den skal."
 
 #: src/plugins/cloud/gaudit-cloud.c:1672
 msgid "It did not work. systemctl --user status and the file's name show why."
 msgstr ""
-"Det gikk ikke. systemctl --user status med navnet på fila viser hvorfor."
+"Det gikk ikke. systemctl --user status med navnet på filen viser hvorfor."
 
 #: src/plugins/cloud/gaudit-cloud.c:1721
 #, c-format
@@ -1006,17 +1006,17 @@ msgid ""
 "service stays there. The program runs systemctl --user for this file only, "
 "as you, and asks for no password."
 msgstr ""
-"Slår du den av, kobles mappa fra nå og ved hver innlogging; det som ligger "
+"Slår du den av, kobles mappen fra nå og ved hver innlogging; det som ligger "
 "hos tjenesten, blir liggende der. Programmet kjører systemctl --user for "
-"bare denne fila, som deg, og spør ikke etter passord."
+"bare denne filen, som deg, og spør ikke etter passord."
 
 #: src/plugins/cloud/gaudit-cloud.c:1728
 msgid ""
 "Switching it on mounts the folder now and at each login. The program runs "
 "systemctl --user for this file only, as you, and asks for no password."
 msgstr ""
-"Slår du den på, monteres mappa nå og ved hver innlogging. Programmet kjører "
-"systemctl --user for bare denne fila, som deg, og spør ikke etter passord."
+"Slår du den på, monteres mappen nå og ved hver innlogging. Programmet kjører "
+"systemctl --user for bare denne filen, som deg, og spør ikke etter passord."
 
 #: src/plugins/cloud/gaudit-cloud.c:1732
 msgid ""
@@ -1024,8 +1024,8 @@ msgid ""
 "saved there by mistake. Close windows that show the folder before switching "
 "it off: a folder in use is let go only once nothing uses it."
 msgstr ""
-"Mens ingenting er montert, er mappa skrivebeskyttet og tom, så ingenting "
-"lagres der ved en feil. Lukk vinduer som viser mappa, før du slår den av: en "
+"Mens ingenting er montert, er mappen skrivebeskyttet og tom, så ingenting "
+"lagres der ved en feil. Lukk vinduer som viser mappen, før du slår den av: en "
 "mappe som er i bruk, slippes først når ingenting bruker den."
 
 #
@@ -1105,7 +1105,7 @@ msgstr "{path}"
 
 #: src/plugins/cloud/rules/report.scm:144
 msgid "Probably {path}, its usual folder"
-msgstr "Trolig {path}, den vanlige mappa"
+msgstr "Trolig {path}, den vanlige mappen"
 
 #: src/plugins/cloud/rules/report.scm:145
 msgid "Mounted at {path}"
@@ -1117,7 +1117,7 @@ msgstr "Satt opp som {name}, uten egen mappe"
 
 #: src/plugins/cloud/rules/report.scm:147
 msgid "Installed; where its folder is cannot be seen"
-msgstr "Installert; hvor mappa ligger, kan ikke ses"
+msgstr "Installert; hvor mappen ligger, kan ikke ses"
 
 #: src/plugins/cloud/rules/report.scm:169
 msgid "{service} through {client}"
@@ -1157,7 +1157,7 @@ msgstr[1] "{n} filer og mapper hos {service} er ikke kryptert"
 
 #: src/plugins/cloud/rules/report.scm:281
 msgid "Everything at {service} is in the encrypted folder"
-msgstr "Alt hos {service} ligger i den krypterte mappa"
+msgstr "Alt hos {service} ligger i den krypterte mappen"
 
 #: src/plugins/cloud/rules/report.scm:291
 msgid ""
@@ -1366,8 +1366,8 @@ msgstr "Sjekken stoppet etter {n} navn, så ikke alle ble sett"
 #: src/plugins/cloud/rules/report.scm:483
 msgid "Of {n} name looked at, outside the encrypted folder"
 msgid_plural "Of {n} names looked at, outside the encrypted folder"
-msgstr[0] "Av {n} navn som ble sett på, utenfor den krypterte mappa"
-msgstr[1] "Av {n} navn som ble sett på, utenfor den krypterte mappa"
+msgstr[0] "Av {n} navn som ble sett på, utenfor den krypterte mappen"
+msgstr[1] "Av {n} navn som ble sett på, utenfor den krypterte mappen"
 
 #: src/plugins/cloud/rules/report.scm:487
 msgid "No names at {service} look like secrets"
@@ -1376,8 +1376,8 @@ msgstr "Ingen navn hos {service} ser ut som hemmeligheter"
 #: src/plugins/cloud/rules/report.scm:488
 msgid "{n} name looked at, outside the encrypted folder"
 msgid_plural "{n} names looked at, outside the encrypted folder"
-msgstr[0] "{n} navn sett på, utenfor den krypterte mappa"
-msgstr[1] "{n} navn sett på, utenfor den krypterte mappa"
+msgstr[0] "{n} navn sett på, utenfor den krypterte mappen"
+msgstr[1] "{n} navn sett på, utenfor den krypterte mappen"
 
 #: src/plugins/cloud/rules/report.scm:531
 msgid "Cloud services could not be looked for"
@@ -1499,7 +1499,7 @@ msgid ""
 "this computer. Set Up With rclone can make a service that mounts it at each "
 "login."
 msgstr ""
-"rclone når den som {name}. Montert for hånd er mappa tom etter hver "
+"rclone når den som {name}. Montert for hånd er mappen tom etter hver "
 "innlogging til den monteres igjen, og det som legges der i mellomtiden, blir "
 "liggende på denne datamaskinen. Sett opp med rclone kan lage en tjeneste som "
 "monterer den ved hver innlogging."
@@ -1510,7 +1510,7 @@ msgid ""
 "login until it is mounted again, and what is put there meanwhile stays on "
 "this computer."
 msgstr ""
-"rclone når den som {name}. Montert for hånd er mappa tom etter hver "
+"rclone når den som {name}. Montert for hånd er mappen tom etter hver "
 "innlogging til den monteres igjen, og det som legges der i mellomtiden, blir "
 "liggende på denne datamaskinen."
 
@@ -1524,7 +1524,7 @@ msgid ""
 "read. To find them, the program must ask the service over the network, which "
 "it does only when you ask, on the service's page."
 msgstr ""
-"Filer hos en tjeneste, utenfor den krypterte mappa, som leverandøren kan "
+"Filer hos en tjeneste, utenfor den krypterte mappen, som leverandøren kan "
 "lese. For å finne dem må programmet spørre tjenesten over nettet, og det "
 "skjer bare når du ber om det, på siden for tjenesten."
 
@@ -1573,7 +1573,7 @@ msgstr ""
 #: src/plugins/cloud/rules/report.scm:638
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
-"Bare de første hemmelighetene som ble funnet, står på lista; det finnes "
+"Bare de første hemmelighetene som ble funnet, står på listen; det finnes "
 "flere."
 
 #: src/plugins/cloud/rules/report.scm:641
@@ -1660,7 +1660,7 @@ msgstr "Det var flere enn det var plass til å vise."
 
 #
 #~ msgid "Find out whether the folder is encrypted before it leaves"
-#~ msgstr "Finn ut om mappa krypteres før den forlater datamaskinen"
+#~ msgstr "Finn ut om mappen krypteres før den forlater datamaskinen"
 
 #~ msgid "The provider can read what is sent there"
 #~ msgstr "Leverandøren kan lese det som sendes dit"

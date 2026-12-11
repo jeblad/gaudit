@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@GAUDIT_APP_ID@.Places
+Exec=@GAUDIT_PLACES_NOTIFY_PATH@ --gapplication-service

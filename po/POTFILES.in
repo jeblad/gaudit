@@ -27,4 +27,6 @@ src/disks/scan.c
 src/disks/scan-run.c
 data/gaudit.desktop.in
 data/gaudit-disks.desktop.in
+src/places-notify/main.c
+data/gaudit-places-notify.desktop.in
 data/gaudit.policy.in

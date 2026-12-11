@@ -78,7 +78,18 @@ const char *gaudit_conf_result_name(gaudit_conf_result r);
 
 gaudit_conf_result gaudit_conf_write(const gaudit_conf_env *env, const gaudit_conf_plan *plan);
 
-/* Removes path if the register lists it and it is still what gAudit wrote. */
+/* A symbolic link at path pointing to target (absolute: "/" and a valid
+ * path), registered as gAudit's like a file (its digest is of "link " and
+ * the target). The same rules as a file: created where nothing is, replaced
+ * only when it is still the link gAudit made, anything else left alone.
+ * The folder must exist; the link is made beside it and renamed over, and
+ * never followed. Removed with gaudit_conf_remove. */
+gaudit_conf_result gaudit_conf_link(const gaudit_conf_env *env, const char *path,
+                                    const char *target, const char *template_id,
+                                    const char *values);
+
+/* Removes path (a file, or a link made by gaudit_conf_link) if the register
+ * lists it and it is still what gAudit wrote. */
 gaudit_conf_result gaudit_conf_remove(const gaudit_conf_env *env, const char *path);
 
 /* Whether the register lists path with its current content: 1 yes, 0 no,

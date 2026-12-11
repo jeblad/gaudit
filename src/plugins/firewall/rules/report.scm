@@ -11,6 +11,10 @@
 ;;                                  (on 0|1|2) (ipv6 0|1|2)) ...
 ;;                      (fw-tool (id "gufw"|"firewall-config"|"plasma-firewall")) ...
 ;;                      (fw-service (id "...")) ...  (fw-lan (net "...")) ...
+;;                      (fw-netguard (on 0|1) (battery 0|1) (state 0|1) (ok 0|1) (open 0|1)
+;;                                   (pending 0|1) (place 0..3) (id "..."))
+;;                      (fw-place (id "...") (home 0|1) (open 0|1) (medium 0|1|2) (here 0|1)
+;;                                (days N)) ...
 ;;                      (fw-listening (status 0|1) (services N) (own N) (ssh 0|1))
 ;;                      (fw-end (programs N) (ipv6-used 0|1))
 ;;                      [(firewall (verdict V) (tables N) (input-chains N) (input-drop N)
@@ -171,6 +175,204 @@
                      (list 'services text)
                      (list 'own (field l 'own))))))))
 
+;; --- Virtual machines and containers (John, 2026-12-07) ----------------------
+
+;; A bridge joined to a network card puts what sits on it on the network
+;; directly, and a bridge of its own is routed to, which Docker and libvirt
+;; set up with rules beside the firewall's. Both are read from /sys and
+;; /proc as the user; the nat rules themselves are not read yet.
+
+(define (bridge-name b) (list 'text (field b 'name)))
+
+(define (join-names names)
+  (cond ((null? names) "")
+        ((null? (cdr names)) (car names))
+        (else (string-append (car names) ", " (join-names (cdr names))))))
+
+(define (bridge-guests? b) (> (field b 'guests) 0))
+(define (bridge-physical? b) (> (field b 'physical) 0))
+
+;; A bridge with a network card and something virtual on it.
+(define (bridge-exposed b) (and (bridge-physical? b) (bridge-guests? b)))
+
+;; The verdict of one bridge: only with the traffic outside the firewall's
+;; rules (nf 0) is it a warning; through the forwarding rules, which are not
+;; read, a recommendation.
+(define (bridge-verdict b)
+  (let ((nf (field b 'nf)))
+    (cond ((= nf 0) 'warning) ((= nf 1) 'advice) (else 'unknown))))
+
+(define (bridge-row b)
+  (let ((nf (field b 'nf)) (g (field b 'guests)))
+    (if (bridge-guests? b)
+        (with-short
+         (row (bridge-verdict b)
+              (bridge-name b)
+              (list 'join
+                    (msgn (N_ "{n} virtual machine or container sits directly on the local network"
+                              "{n} virtual machines or containers sit directly on the local network")
+                          g (list 'n g))
+                    (cond ((= nf 0) (msg (G_ "traffic to and from them does not pass the firewall's rules")))
+                          ((= nf 1) (msg (G_ "traffic to and from them passes the firewall's forwarding rules, which the program does not read")))
+                          (else (msg (G_ "whether the firewall sees traffic to and from them could not be read"))))))
+         (msg (G_ "{bridge} puts virtual machines or containers directly on the network")
+              (list 'bridge (bridge-name b))))
+        (row 'ok (bridge-name b)
+             (msg (G_ "Joined to a network card; no virtual machine or container is on it right now"))))))
+
+;; Published ports (John, 2026-12-07): rules in the nat tables that send
+;; traffic for a port on to a container. Such traffic is forwarded, so it
+;; never meets the input rules, and what the firewall says of incoming
+;; traffic does not cover it. Counted, not listed: which ports and
+;; whether they are open to the network or only to this computer is not
+;; read from the rules here.
+(define (dnat-row n)
+  (with-short
+   (row 'warning (msg (G_ "Ports are published outside the firewall's rules"))
+        (msgn (N_ "{n} rule sends incoming traffic on to a virtual machine or a container, past the firewall's input rules"
+                  "{n} rules send incoming traffic on to virtual machines or containers, past the firewall's input rules")
+              n (list 'n n)))
+   (msgn (N_ "{n} published port rule" "{n} published port rules") n (list 'n n))))
+
+;; The bridges of their own, in one row: the computer routes for them when
+;; forwarding is on.
+(define (routed-row bridges fwd)
+  (let* ((names (list 'text (join-names (map (lambda (b) (field b 'name)) bridges))))
+         (title (msg (G_ "Virtual machines and containers with a network of their own")))
+         (v4 (and fwd (field fwd 'v4)))
+         (v6 (and fwd (field fwd 'v6))))
+    (cond ((or (eqv? v4 1) (eqv? v6 1))
+           (with-short
+            (row 'advice title
+                 (msg (G_ "{bridges} · the computer routes for them, and the ports they publish are set up beside the firewall's rules")
+                      (list 'bridges names)))
+            (msg (G_ "Ports they publish are set up beside the firewall's rules"))))
+          ((or (not fwd) (eqv? v4 2) (eqv? v6 2))
+           (row 'unknown title
+                (msg (G_ "{bridges} · whether the computer routes for them could not be read")
+                     (list 'bridges names))))
+          (else
+           (row 'ok title
+                (msg (G_ "{bridges} · the computer does not route for them, so nothing outside reaches them through it")
+                     (list 'bridges names)))))))
+
+;; One row per listening port (John, 2026-12-07): the program when it is the
+;; user's own, else the name the port usually has, said as a convention.
+(define (port-row p)
+  (let ((program (field p 'program)) (service (field p 'service)) (own (= (field p 'own) 1)))
+    (row 'ok (msg (G_ "Port {port}") (list 'port (field p 'port)))
+         (cond ((and own (not (equal? program "")))
+                (msg (G_ "{program}, started by your account") (list 'program (list 'text program))))
+               (own (msg (G_ "Started by your account; the program could not be found")))
+               ((not (equal? service ""))
+                (msg (G_ "Usually {service}; which program it is cannot be seen from your account")
+                     (list 'service (list 'text service))))
+               (else (msg (G_ "Which program it is cannot be seen from your account")))))))
+
+;; --- Places (John, 2026-12-07) -----------------------------------------------
+
+;; Which networks the local network is opened on (gaudit-netguard). Read
+;; from the public list and the state file only: no router, address, range
+;; or SSID reaches this side, so a place is said by what it is (home or
+;; another), how it is reached, whether it is open, and when it was added.
+;; place: 0 unsure, 1 unknown, 2 known, 3 lookalike.
+
+(define (medium-text m)
+  (cond ((= m 1) (msg (G_ "by cable")))
+        ((= m 2) (msg (G_ "wireless")))
+        (else (msg (G_ "another kind of network")))))
+
+(define (added-text days)
+  (if (= days 0)
+      (msg (G_ "added today"))
+      (msgn (N_ "added {n} day ago" "added {n} days ago") days (list 'n days))))
+
+;; One place on the list, as the page shows it: trusted or not, said in
+;; words (John, 2026-12-10), never which is home. The rows have no chevron:
+;; the group's header leads to the page.
+(define (given? s) (and (string? s) (> (string-length s) 0)))
+
+(define (place-row entry)
+  ;; Its title the user's name for it, else the network's own over the air;
+  ;; with neither, what it is. All the rest is in the subtitle, and the row
+  ;; is only selected: what changes it is the group's last row (John,
+  ;; 2026-12-11).
+  (let* ((p (cdr entry)) (open (= (field p 'open) 1)) (here (= (field p 'here) 1))
+         (name (field p 'name)) (ssid (field p 'ssid))
+         ;; By cable and unnamed: what the title then says is not said twice.
+         (cable (and (= (field p 'medium) 1) (not (given? name)))))
+    (row 'ok (cond ((given? name) (list 'text name))
+                   ((given? ssid) (list 'text ssid))
+                   (cable (msg (G_ "A network by cable")))
+                   (else (msg (G_ "A place you know"))))
+         (cons 'join
+               (keep (lambda (x) x)
+                     (list (list 'upcase (if open (msg (G_ "trusted")) (msg (G_ "not trusted"))))
+                           ;; Not said twice, when it is the title.
+                           (and (given? ssid) (given? name) (not (equal? name ssid))
+                                (msg (G_ "the network “{ssid}”") (list 'ssid ssid)))
+                           (and (not cable) (medium-text (field p 'medium)))
+                           (added-text (field p 'days))
+                           (and here (msg (G_ "the computer is here now"))))))
+         (list 'item (car entry)))))
+
+;; What is wrong now, as gaudit-netguard last decided: a row only for a
+;; finding. Where the computer is goes in the group's summary, not a row
+;; (John, 2026-12-10: the group shows the places themselves).
+(define (places-findings g)
+  (cond ((and (= (field g 'state) 1) (= (field g 'ok) 0))
+         (list (with-short
+                (row 'warning (msg (G_ "The local network could not be closed"))
+                     (msg (G_ "The program meant to close it, but the firewall's own tool refused; new connections may come in from the local network")))
+                (msg (G_ "The local network could not be closed")))))
+        ((and (= (field g 'state) 1) (= (field g 'place) 3))
+         (list (with-short
+                (row 'warning
+                     (msg (G_ "The network the computer is on now looks like a place you know, but does not add up"))
+                     (msg (G_ "Its name or router matches a place on your list while the rest differs. It may be harmless, such as a replaced router. It may also be a network made to look like yours. It is kept closed.")))
+                (msg (G_ "A network that looks like a place you know")))))
+        (else '())))
+
+(define (places-summary g)
+  (let ((place (field g 'place)) (open (= (field g 'open) 1)))
+    (cond ((= (field g 'state) 0) (msg (G_ "The network has not been looked at yet")))
+          ((and (= place 2) open) (msg (G_ "At a trusted place: the firewall's own rules decide")))
+          ((= place 2) (msg (G_ "At a place that is not trusted: kept closed")))
+          ((= place 1) (msg (G_ "At a place not on your list: kept closed")))
+          ((= place 3) (msg (G_ "At a network that does not add up: kept closed")))
+          ((= (field g 'pending) 1) (msg (G_ "Waiting to recognize the network: kept closed")))
+          (else (msg (G_ "No network to recognize: kept closed"))))))
+
+(define (places-group g places n)
+  ;; places: the fw-place lines with their positions; n: the (fw-netguard ...) line's item, for
+  ;; the chevron in the group's header, the one way to the page.
+  (cond ((= (field g 'on) 0)
+         ;; Off is the user's choice, so a recommendation, never a warning.
+         (list (section (G_ "Places")
+                        (if (= (field g 'battery) 1)
+                            (G_ "A laptop meets many networks. The program can keep the local network closed to new connections except at places you know and trust.")
+                            (G_ "The program can keep the local network closed to new connections except at places you know and trust."))
+                        (fix 'places n))
+               (with-short
+                (row 'advice (msg (G_ "Not switched on"))
+                     (if (= (field g 'battery) 1)
+                         (msg (G_ "Services on this computer can be reached from any network it joins, a café's as much as your home's"))
+                         (msg (G_ "Services on this computer can be reached from the network it is on"))))
+                (msg (G_ "Closing unknown networks is not switched on")))))
+        (else
+         (append
+          (list (section (G_ "Places")
+                         (G_ "At a place you trust, the firewall's own rules decide. Anywhere else, new connections from the local network are turned away.")
+                         (list 'summary (places-summary g))
+                         (fix 'places n)
+                         (list 'edit 'places)))
+          (places-findings g)
+          (map place-row places)
+          (if (null? places)
+              (list (row 'ok (msg (G_ "No places on your list"))
+                         (msg (G_ "Every network is kept closed until you add one"))))
+              '())))))
+
 ;; --- The report ------------------------------------------------------------
 
 ;; The services the collection knows, as their makers call them.
@@ -252,12 +454,44 @@
                 ((not (null? switchable))
                  (msg (G_ "{program} is installed, but switched off")
                       (list 'program (program-name (cdr (car switchable))))))
-                (else (msg (G_ "No firewall program found"))))))
+                (else (msg (G_ "No firewall program found")))))
+         ;; Virtual machines and containers on the network directly (John,
+         ;; 2026-12-07): outside the firewall's rules, so it also makes the
+         ;; report's verdict a warning, as a finding does elsewhere.
+         (bridges (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'fw-bridge)) entries)))
+         (ports (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'fw-port)) entries)))
+         (fwd-entry (first-with 'fw-forward entries))
+         (fwd (and fwd-entry (cdr fwd-entry)))
+         (routed (keep (lambda (b) (not (bridge-physical? b))) bridges))
+         ;; Rules that rewrite the destination, read only with the rules (Normal):
+         ;; what Docker and the like set up to publish a port, which never
+         ;; passes the input hook the firewall's rules are read from.
+         (dnat (or (and fw (field fw 'dnat)) 0))
+         (shown-group (or (pair? bridges) (> dnat 0)))
+         (ng-entry (first-with 'fw-netguard entries))
+         (ng (and ng-entry (cdr ng-entry)))
+         (places (keep (lambda (e) (eq? (car (cdr e)) 'fw-place)) entries))
+         ;; A network that looks like a known place, or a closing that failed,
+         ;; is a finding of the whole report too.
+         (places-warn (and ng (= (field ng 'on) 1) (= (field ng 'state) 1)
+                           (or (= (field ng 'ok) 0) (= (field ng 'place) 3))))
+         (bridged-warn (or (> dnat 0) (pair? (keep (lambda (b) (and (bridge-exposed b) (eq? (bridge-verdict b) 'warning)))
+                                    bridges))))
+         (shown-verdict (if (and (or bridged-warn places-warn) (eq? verdict 'ok)) 'warning verdict))
+         (shown-title (cond ((and bridged-warn (eq? verdict 'ok))
+                             (if (> dnat 0)
+                                 (msg (G_ "Ports are published to the network outside the firewall's rules"))
+                                 (msg (G_ "Virtual machines or containers sit directly on the network"))))
+                            ((and places-warn (eq? verdict 'ok))
+                             (if (= (field ng 'ok) 0)
+                                 (msg (G_ "The local network could not be closed"))
+                                 (msg (G_ "The network the computer is on now looks like a place you know, but does not add up"))))
+                            (else title))))
     (if (not end)
         (list (list 'report (list 'verdict 'unknown) (list 'title title)
                     (list 'description (msg (G_ "Nothing is known about the firewall.")))))
         (append
-         (list (list 'report (list 'verdict verdict) (list 'title title)
+         (list (list 'report (list 'verdict shown-verdict) (list 'title shown-title)
                      (list 'description
                            (msg (G_ "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))))
          ;; One group per question, each one row on Home (John, 2026-11-29).
@@ -344,13 +578,25 @@
                                (fix 'service (car e))))
                         services))
              '())
+         (if shown-group
+             (cons (section (G_ "Virtual Machines and Containers")
+                            (G_ "Bridges that connect virtual machines or containers to the network. What sits on a bridge joined to a network card may be reachable without passing the firewall's rules.")
+                            (list 'summary (msg (G_ "Nothing here puts virtual machines or containers directly on the network"))))
+                   (append (if (> dnat 0) (list (dnat-row dnat)) '())
+                           (map bridge-row (keep bridge-physical? bridges))
+                           (if (pair? routed) (list (routed-row routed fwd)) '())))
+             '())
+         (if ng (places-group ng places (car ng-entry)) '())
          ;; Facts only: a firewall decides whether they can be reached.
          (list (section (G_ "Network Services")
                         (G_ "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")
                         (list 'info)))
-         (list (listening-row l))
+         (cons (listening-row l) (map port-row ports))
          (if (eq? verdict 'ok)
              (list (list 'note (msg (G_ "This shows that a firewall is active, not that its rules suit you. Which ports the rules let in is not checked."))))
+             '())
+         (if shown-group
+             (list (list 'note (msg (G_ "Ports that a container publishes (with Docker, for example) are set up beside the firewall's rules. The firewall may therefore not stop them. Setting up containers and virtual machines safely is outside what this program does."))))
              '())
          (if (and fw hidden (> (field fw 'legacy) 0))
              (list (list 'note (msg (G_ "This system also uses the older iptables, whose rules the program cannot read yet."))))

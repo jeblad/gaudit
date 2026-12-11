@@ -18,6 +18,10 @@ gboolean gaudit_firewall_line(const char *line, gboolean *last);
  * "choose" (item: the end line) for choosing a firewall. */
 AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
+/* The rows at the end of the report's Places group, to change the list there. */
+GtkWidget *gaudit_firewall_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                                     AdwPreferencesGroup *group);
+
 /* The Set Up section until a firewall is switched on; NULL then. */
 GtkWidget *gaudit_firewall_setup(GPtrArray *lines);
 extern const char *const gaudit_firewall_setup_fixes[];

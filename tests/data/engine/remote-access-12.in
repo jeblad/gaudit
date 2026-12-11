@@ -1,0 +1,6 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (ra-ssh (installed 1) (enabled 1) (read 1) (incomplete 0) (match 0) (password 1) (kbd 1) (pam 1) (pubkey 1) (empty 0) (root 1) (methods 0) (sk-only 0) (verify 0) (penalties 1) (version 0) (own -1) (port 22))
+  (ra-ssh-keys (read 1) (security 2) (verify 1) (files 3) (unknown 0))
+  (ra-end (desktop 0))))

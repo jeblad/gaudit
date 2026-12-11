@@ -524,6 +524,16 @@ AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *prob
                                              GauditFixedFn on_fixed, gpointer data,
                                              GDestroyNotify data_free)
 {
+    return gaudit_fix_page_new_steps_titled(title, problem, how, steps, NULL, n_steps, note, on_fixed,
+                                            data, data_free);
+}
+
+AdwNavigationPage *gaudit_fix_page_new_steps_titled(const char *title, const char *problem,
+                                                    const char *how, const GauditFixStep *steps,
+                                                    const char *const *titles, gsize n_steps,
+                                                    const char *note, GauditFixedFn on_fixed,
+                                                    gpointer data, GDestroyNotify data_free)
+{
     AdwNavigationPage *page = gaudit_fix_page_new(title, problem, how, NULL, note, NULL,
                                                   NULL, NULL, NULL);
     GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
@@ -546,8 +556,12 @@ AdwNavigationPage *gaudit_fix_page_new_steps(const char *title, const char *prob
         GtkWidget *step = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
         if (n_steps > 1) {
             /* Translators: "Step 1 of 2". */
-            g_autofree char *heading = g_strdup_printf(_("Step %u of %u"), (unsigned)i + 1,
-                                                       (unsigned)n_steps);
+            g_autofree char *heading =
+                titles != NULL && titles[i] != NULL
+                    /* Translators: "Step 1 of 3: Local network with IPv4". */
+                    ? g_strdup_printf(_("Step %u of %u: %s"), (unsigned)i + 1, (unsigned)n_steps,
+                                      titles[i])
+                    : g_strdup_printf(_("Step %u of %u"), (unsigned)i + 1, (unsigned)n_steps);
             GtkWidget *h = wrapped_label(heading);
             gtk_widget_add_css_class(h, "heading");
             gtk_box_append(GTK_BOX(step), h);
@@ -791,9 +805,9 @@ AdwNavigationPage *gaudit_fix_page_new_conf(const char *title, const char *probl
     if (undo != NULL)
         c->undo = *undo;
 
-    /* At the end, as a dialog's buttons: Undo first, apply at the end. */
+    /* Undo at the far left, the action at the far right (John, 2026-11-20):
+     * undoing takes moving the pointer. */
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
-    gtk_widget_set_halign(buttons, GTK_ALIGN_END);
     const GauditConfAction *which[] = { undo != NULL ? &c->undo : NULL,
                                         apply != NULL ? &c->apply : NULL };
     for (gsize i = 0; i < G_N_ELEMENTS(which); i++) {
@@ -805,6 +819,8 @@ AdwNavigationPage *gaudit_fix_page_new_conf(const char *title, const char *probl
         GtkWidget *b = gtk_button_new_with_label(i == 1 ? which[i]->label : _("Undo"));
         if (i == 1) {
             gtk_widget_add_css_class(b, "suggested-action");
+            gtk_widget_set_hexpand(b, TRUE);
+            gtk_widget_set_halign(b, GTK_ALIGN_END);
         } else {
             gtk_widget_set_tooltip_text(b, which[i]->label);
             gtk_accessible_update_property(GTK_ACCESSIBLE(b), GTK_ACCESSIBLE_PROPERTY_LABEL,

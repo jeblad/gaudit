@@ -21,6 +21,17 @@
  *             updates (root without any capability: the folders are
  *             root's own), only as conf-write.h allows: one
  *             (conf (template ...) (action ...) (result ...)) line
+ *   ssh-brake-standard, -strict, ssh-brake-off: the SSH server's brake on repeated
+ *             failed logins, as the program's own drop-in: one (conf ...) line
+ *   netguard-on, netguard-off: switch gaudit-netguard on (its units, the
+ *             dispatcher's links and an empty list of places, the network
+ *             closed at once) or off again (netguard-set.h): one (conf ...) line
+ *   netguard-restore: on again with the places as they were when it was
+ *             switched off, its undo
+ *   netguard-place-add home|known open|closed, netguard-place-remove <id>,
+ *   netguard-place-set <id> open|closed: the installed gaudit-netguard,
+ *             which reads the place itself, changes its list (in a session
+ *             only, since they take arguments): one (conf ...) line
  *   flatpak-auto-daily, -2days, -weekly, -2weeks, flatpak-auto-off
  *             set up, change or remove gAudit's own timer that updates
  *             every account's Flatpak apps (fp-auto-system.h; root, as
@@ -44,6 +55,10 @@
 #include "automatic.h"
 #include "flatpak-auto.h"
 #include "fp-auto-system.h"
+#include "ssh-brake-set.h"
+#include "netguard-set.h"
+#include "netguard.h"
+#include "ssh-brake.h"
 #include "integrity.h"
 #include "lease.h"
 #include "nft.h"
@@ -266,9 +281,9 @@ static void firewall(void *ctx)
         _exit(1);  /* no line: the caller reports the check as failed */
     printf("(firewall (tables %u) (chains %u) (input-chains %u) (input-drop %u)"
            " (input-rules %u) (rules %u) (legacy %d) (ipv4 %u) (ipv6 %u) (ipv6-used %d)"
-           " (unread %u))\n",
+           " (unread %u) (dnat %u))\n",
            s.tables, s.chains, s.input_chains, s.input_drop, s.input_rules, s.rules,
-           legacy_tables(), s.ipv4, s.ipv6, ipv6_used(), s.unread);
+           legacy_tables(), s.ipv4, s.ipv6, ipv6_used(), s.unread, s.dnat);
 }
 
 /* --- integrity ------------------------------------------------------------ */
@@ -360,6 +375,75 @@ static void flatpak_auto(void *ctx)
                                                                            "/usr/bin/systemctl");
     printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_FP_AUTO_TEMPLATE,
            off ? "remove" : "on", gaudit_conf_result_name(r));
+}
+
+/* The SSH server's brake on repeated failed logins, or not. */
+static void ssh_brake(void *ctx)
+{
+    const char *variant = ctx;
+    const char *which = variant + strlen("ssh-brake-");
+    int off = strcmp(which, "off") == 0;
+    int profile = off ? -1 : gaudit_ssh_brake_from_id(which);
+    gaudit_conf_result r = !off && profile < 0 ? GAUDIT_CONF_ERROR
+                                               : gaudit_ssh_brake_set(&system_env, profile, "/usr/bin/systemctl");
+    printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_SSH_BRAKE_TEMPLATE,
+           off ? "remove" : "on", gaudit_conf_result_name(r));
+}
+
+/* gaudit-netguard switched on or off. The program is the installed one,
+ * never one in a build tree: these units run it as root at every boot. */
+static void netguard(void *ctx)
+{
+    const char *variant = ctx;
+    gaudit_ng_set_op op = strcmp(variant, "netguard-on") == 0        ? GAUDIT_NG_SET_ON
+                          : strcmp(variant, "netguard-restore") == 0 ? GAUDIT_NG_SET_RESTORE
+                                                                     : GAUDIT_NG_SET_OFF;
+    gaudit_conf_result r = gaudit_ng_set(&system_env, op, GAUDIT_PKGLIBEXECDIR "/gaudit-netguard",
+                                         "/usr/bin/systemctl", "/usr/sbin/nft");
+    printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_NG_TEMPLATE,
+           op != GAUDIT_NG_SET_OFF ? "on" : "remove", gaudit_conf_result_name(r));
+}
+
+/* The list of places: the arguments checked when the command was read
+ * (gaudit_ng_place_args_ok), the program run with a fixed argv and no
+ * environment, its exit status the register's result (its own
+ * PLACE_EXIT_BASE, 10, plus gaudit_conf_result). */
+static char *netguard_args[2];
+static size_t n_netguard_args;
+static const char *netguard_command;
+
+static void netguard_place(void *ctx)
+{
+    (void)ctx;
+    const char *op = gaudit_ng_place_program_op(netguard_command);
+    gaudit_conf_result r = GAUDIT_CONF_ERROR;
+    if (op != NULL && gaudit_ng_place_args_ok(netguard_command, (const char *const *)netguard_args,
+                                              n_netguard_args)) {
+        char *argv[5] = { (char *)GAUDIT_PKGLIBEXECDIR "/gaudit-netguard", (char *)op, NULL, NULL, NULL };
+        for (size_t i = 0; i < n_netguard_args; i++)
+            argv[2 + i] = netguard_args[i];
+        char *env[] = { NULL };
+        pid_t pid = fork();
+        if (pid == 0) {
+            int null = open("/dev/null", O_RDWR | O_CLOEXEC);
+            if (null < 0 || dup2(null, STDIN_FILENO) < 0 || dup2(null, STDOUT_FILENO) < 0)
+                _exit(126);
+            execve(argv[0], argv, env);
+            _exit(127);
+        }
+        int status;
+        if (pid > 0) {
+            while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+                ;
+            if (WIFEXITED(status) && WEXITSTATUS(status) >= 10
+                && WEXITSTATUS(status) <= 10 + (int)GAUDIT_CONF_ERROR)
+                r = (gaudit_conf_result)(WEXITSTATUS(status) - 10);
+        }
+    }
+    printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_NG_LIST_TEMPLATE,
+           gaudit_ng_place_action(netguard_command) != NULL ? gaudit_ng_place_action(netguard_command)
+                                                            : "add",
+           gaudit_conf_result_name(r));
 }
 
 /* --- apt, on request ---------------------------------------------------- */
@@ -550,6 +634,22 @@ static const check_def fp_auto_2days_checks[] = { { "flatpak-auto-2days", { .unc
 static const check_def fp_auto_weekly_checks[] = { { "flatpak-auto-weekly", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
 static const check_def fp_auto_2weeks_checks[] = { { "flatpak-auto-2weeks", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
 static const check_def fp_auto_off_checks[] = { { "flatpak-auto-off", { .unconfined = 1 }, flatpak_auto, 0, 0 } };
+
+/* Writing in root's folders, then systemctl: as with sudo. */
+static const check_def ssh_brake_standard_checks[] = { { "ssh-brake-standard", { .unconfined = 1 }, ssh_brake, 0, 0 } };
+static const check_def ssh_brake_strict_checks[] = { { "ssh-brake-strict", { .unconfined = 1 }, ssh_brake, 0, 0 } };
+static const check_def ssh_brake_off_checks[] = { { "ssh-brake-off", { .unconfined = 1 }, ssh_brake, 0, 0 } };
+
+/* Writing in root's folders, then systemctl and nft: as with sudo. */
+static const check_def netguard_on_checks[] = { { "netguard-on", { .unconfined = 1 }, netguard, 0, 0 } };
+static const check_def netguard_restore_checks[] = { { "netguard-restore", { .unconfined = 1 }, netguard, 0, 0 } };
+static const check_def netguard_off_checks[] = { { "netguard-off", { .unconfined = 1 }, netguard, 0, 0 } };
+
+/* The program's own list, as root: it reads the place and asks the router
+ * (a packet socket), writes through the register, then runs nft. */
+static const check_def netguard_place_checks[] = {
+    { "netguard-place", { .unconfined = 1 }, netguard_place, 60 * 1000L, 0 },
+};
 
 static const check_def snap_disconnect_checks[] = {
     { "snap-disconnect", { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
@@ -755,6 +855,15 @@ static const struct {
     { "flatpak-auto-weekly", fp_auto_weekly_checks, 1 },
     { "flatpak-auto-2weeks", fp_auto_2weeks_checks, 1 },
     { "flatpak-auto-off", fp_auto_off_checks, 1 },
+    { "ssh-brake-standard", ssh_brake_standard_checks, 1 },
+    { "ssh-brake-strict", ssh_brake_strict_checks, 1 },
+    { "ssh-brake-off", ssh_brake_off_checks, 1 },
+    { "netguard-on", netguard_on_checks, 1 },
+    { "netguard-off", netguard_off_checks, 1 },
+    { "netguard-restore", netguard_restore_checks, 1 },
+    { "netguard-place-add", netguard_place_checks, 1 },
+    { "netguard-place-remove", netguard_place_checks, 1 },
+    { "netguard-place-set", netguard_place_checks, 1 },
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },
@@ -882,6 +991,7 @@ static int session(long caller)
          * before the tool is run. Anything else is a single word. */
         n_exec_packages = 0;
         n_vendor_args = 0;
+        n_netguard_args = 0;
         char *save = NULL;
         char *name = strtok_r(line, " ", &save);
         int i = name != NULL ? find_command(name) : -1;
@@ -897,6 +1007,24 @@ static int session(long caller)
                 status = 1;
                 break;
             }
+            run_command(i, caller);
+            gaudit_lease_renew(&lease, gaudit_lease_now());
+            continue;
+        }
+        /* The list of places: its own arguments, checked here and in the
+         * program again. */
+        if (i >= 0 && strncmp(name, "netguard-place-", 15) == 0) {
+            int bad_args = 0;
+            for (char *arg = strtok_r(NULL, " ", &save); !bad_args && arg != NULL;
+                 arg = strtok_r(NULL, " ", &save))
+                bad_args = n_netguard_args >= 2 || !(netguard_args[n_netguard_args++] = arg);
+            if (bad_args || !gaudit_ng_place_args_ok(name, (const char *const *)netguard_args,
+                                                     n_netguard_args)) {
+                reason = "bad-command";
+                status = 1;
+                break;
+            }
+            netguard_command = name;
             run_command(i, caller);
             gaudit_lease_renew(&lease, gaudit_lease_now());
             continue;
@@ -933,7 +1061,8 @@ int main(int argc, char *argv[])
     /* Commands with arguments come only through a session. */
     if (cmd >= 0 && (strncmp(argv[1], "vendor-", 7) == 0 || strcmp(argv[1], "reinstall") == 0
                      || strcmp(argv[1], "add-ppa") == 0 || strncmp(argv[1], "ufw-allow-", 10) == 0
-                     || strncmp(argv[1], "service-", 8) == 0))
+                     || strncmp(argv[1], "service-", 8) == 0
+                     || strncmp(argv[1], "netguard-place-", 15) == 0))
         cmd = -1;
     int is_session = argc == 2 && strcmp(argv[1], "session") == 0;
     if (cmd < 0 && !is_session) {

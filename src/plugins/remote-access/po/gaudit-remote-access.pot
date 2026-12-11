@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:30+0100\n"
+"POT-Creation-Date: 2026-12-11 12:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,28 +16,29 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/plugins/remote-access/gaudit-remote-access.c:35
+#: src/plugins/remote-access/gaudit-remote-access.c:40
 msgid ""
 "Remote Desktop shares the session you are already logged in to. It is "
 "locked: nothing can start it, not Settings nor another program, so no one "
 "can see or control this desktop from elsewhere."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:38
+#: src/plugins/remote-access/gaudit-remote-access.c:43
 msgid ""
 "Remote Desktop shares the session you are already logged in to. Another "
 "computer sees what is on your screen. Where it is allowed, it also controls "
 "it as you, with everything you are logged in to."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:41
+#: src/plugins/remote-access/gaudit-remote-access.c:46
 msgid ""
 "Remote Login makes a new session for whoever logs in from the network. It is "
 "locked: no one can log in to this computer that way."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:43
+#: src/plugins/remote-access/gaudit-remote-access.c:48
 msgid ""
 "Remote Login makes a new session for whoever logs in from the network: "
 "someone gives a user name and password, and gets a desktop of their own on "
@@ -45,157 +46,526 @@ msgid ""
 "the computer in front of you, not one run from elsewhere."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:48
+#: src/plugins/remote-access/gaudit-remote-access.c:53
 msgid ""
 "Unlocking lets Settings and other programs start it again; it starts nothing "
 "by itself."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:50
+#: src/plugins/remote-access/gaudit-remote-access.c:55
 msgid ""
 "Locking it until you have a clear need for it is recommended: it is then "
 "stopped, and nothing can start it, until it is unlocked here. Nothing else "
 "is changed."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:54
+#: src/plugins/remote-access/gaudit-remote-access.c:59
 msgid ""
 "It is the system's service, so the switch in the header bar asks for the "
 "administrator password."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:56
+#: src/plugins/remote-access/gaudit-remote-access.c:61
 msgid ""
 "The program runs systemctl --user for this service only, as you and with no "
 "password. It also stops the service if it was started some other way. Run by "
 "hand, its program can still be started."
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:64
+#: src/plugins/remote-access/gaudit-remote-access.c:69
 msgid "Lock Remote Login"
 msgstr ""
 
-#: src/plugins/remote-access/gaudit-remote-access.c:64
+#: src/plugins/remote-access/gaudit-remote-access.c:69
 msgid "Lock Remote Desktop"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:74
+#: src/plugins/remote-access/gaudit-remote-access.c:161
+msgid "Removed: the program's file, shown above. Nothing else is changed."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:162
+msgid "Nothing is written: there is no file of the program's to remove."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:179
+msgid ""
+"The setting is in place, and the server has been asked to read it. People "
+"already logged in stay logged in."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:182
+msgid ""
+"The program's setting is removed, and the server has been asked to read its "
+"settings again."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:184
+msgid ""
+"A file of the same name is there that the program did not write, so nothing "
+"was changed."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:186
+msgid ""
+"The program's file has been changed since it wrote it, so nothing was "
+"changed."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:188
+msgid ""
+"The version of the SSH server is too old or not known, so nothing was "
+"written."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:190
+msgid ""
+"A folder on the way is missing or not the administrator's alone, so nothing "
+"was written."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:191
+msgid "It did not work, and nothing was changed."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:212
+msgid "Nothing was changed, since the administrator password was not given."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:230
+msgid ""
+"Waiting for administrator rights. Use the switch in the header bar; the "
+"program then goes on by itself."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:256
+msgid "Slow Down Repeated SSH Logins"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:261
+msgid ""
+"The program could not tell which version of the SSH server is installed, so "
+"it does not know whether the server refuses an address that keeps failing."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:263
+msgid ""
+"This SSH server does not refuse an address that keeps failing. That came in "
+"OpenSSH 9.8, and this one is older."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:266
+msgid ""
+"The program does not write the setting here: an older server refuses it, and "
+"may then not start. Updating the SSH server is the way. Another program, "
+"such as fail2ban, can also do it; the program does not set that up. Letting "
+"only keys in, with passwords switched off, leaves nothing to guess."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:273
+msgid ""
+"The SSH server makes a computer wait after it has failed to log in several "
+"times, as the program has set it up."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:275
+msgid ""
+"The SSH server makes a computer wait after it has failed to log in several "
+"times. That is OpenSSH's own setting since version 9.8."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:277
+msgid ""
+"The SSH server lets a computer try password after password with no wait, as "
+"fast as the server answers."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:280
+msgid ""
+"Someone who can reach this computer can guess at passwords again and again. "
+"This setting makes the SSH server turn a computer away for a while after it "
+"has failed to log in several times. With Standard, three failed logins give "
+"a wait of about 15 seconds, growing with each further failure up to 10 "
+"minutes. With Strict, one failed login gives 30 seconds, growing up to an "
+"hour, and each connection gets 3 tries at the password instead of 6. Someone "
+"who mistypes their own password may have to wait too. Off removes the "
+"program's file. People who are already logged in stay logged in."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:288
+msgid ""
+"Changing this needs administrator rights, so use the switch in the header "
+"bar. The file below is written as /etc/ssh/sshd_config.d/10-gaudit-"
+"brake.conf; the lines that start with # are only comments. The SSH server "
+"reads its settings again afterwards. Another setting that the server reads "
+"first can still override the file; the report then says so."
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:306
+msgid "Off"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:306
+msgid "Standard"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:306
+msgid "Strict"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:309
+msgid "Wait After Failed Logins"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:330
+msgid "Undo"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:331
+msgid "Restore the Previous State"
+msgstr ""
+
+#: src/plugins/remote-access/gaudit-remote-access.c:333
+msgid "Apply"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:84
 msgid "{what} · {rest}"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:75
+#: src/plugins/remote-access/rules/report.scm:85
 msgid "locked, so nothing can start it until it is unlocked"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:76
+#: src/plugins/remote-access/rules/report.scm:86
 msgid ""
 "not switched on, but it can be; locking it until you need it is recommended"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:87
-#: src/plugins/remote-access/rules/report.scm:155
+#: src/plugins/remote-access/rules/report.scm:97
+#: src/plugins/remote-access/rules/report.scm:302
 msgid "Remote Desktop"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:88
+#: src/plugins/remote-access/rules/report.scm:98
 msgid "Shares the session you are already logged in to"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:90
+#: src/plugins/remote-access/rules/report.scm:100
 msgid "its settings could not be read"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:94
+#: src/plugins/remote-access/rules/report.scm:104
 msgid "Another computer can see and control this desktop"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:95
-#: src/plugins/remote-access/rules/report.scm:149
+#: src/plugins/remote-access/rules/report.scm:105
+#: src/plugins/remote-access/rules/report.scm:292
 msgid "Another computer can see this desktop"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:98
+#: src/plugins/remote-access/rules/report.scm:108
 msgid ""
 "as you, with everything you are logged in to; VNC asks you before each "
 "connection"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:99
+#: src/plugins/remote-access/rules/report.scm:109
 msgid "as you, with everything you are logged in to"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:102
-#: src/plugins/remote-access/rules/report.scm:115
+#: src/plugins/remote-access/rules/report.scm:112
+#: src/plugins/remote-access/rules/report.scm:125
 msgid "{name} is locked by the administrator"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:104
-#: src/plugins/remote-access/rules/report.scm:117
+#: src/plugins/remote-access/rules/report.scm:114
+#: src/plugins/remote-access/rules/report.scm:127
 msgid "{name} is locked"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:105
-#: src/plugins/remote-access/rules/report.scm:118
+#: src/plugins/remote-access/rules/report.scm:115
+#: src/plugins/remote-access/rules/report.scm:128
 msgid "{name} is not locked"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:109
-#: src/plugins/remote-access/rules/report.scm:158
+#: src/plugins/remote-access/rules/report.scm:119
+#: src/plugins/remote-access/rules/report.scm:305
 msgid "Remote Login"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:110
+#: src/plugins/remote-access/rules/report.scm:120
 msgid "Makes a new session for whoever logs in from the network"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:112
-#: src/plugins/remote-access/rules/report.scm:150
+#: src/plugins/remote-access/rules/report.scm:122
+#: src/plugins/remote-access/rules/report.scm:293
 msgid "Others can log in from the network"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:113
+#: src/plugins/remote-access/rules/report.scm:123
 msgid "with a desktop of their own, on this computer"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:135
+#: src/plugins/remote-access/rules/report.scm:157
+msgid "on several ports"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:158
+msgid "on port {port}"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:178
+msgid "The SSH setup could not be read completely"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:179
+msgid ""
+"a file it includes could not be read, so what is shown may be incomplete"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:181
+msgid "SSH accepts a login with an empty password"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:182
+msgid ""
+"anyone who can reach the server can log in to an account without a password"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:184
+msgid "How SSH logs people in could not be told"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:185
+msgid ""
+"the setting for which ways of logging in are required is not one the program "
+"understands"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:187
+msgid "SSH lets nobody log in"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:187
+msgid "neither keys nor a password are accepted"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:189
+msgid "SSH has exceptions the program does not read"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:190
+msgid ""
+"a Match block in the setup gives other rules for some users or addresses"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:192
+msgid "SSH requires a security key"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:193
+msgid ""
+"only security keys are accepted, with a PIN or fingerprint, and no password"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:195
+msgid "SSH requires a key and a password"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:196
+msgid "both are required, one after the other"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:198
+msgid "SSH requires a key"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:199
+msgid ""
+"no password is accepted; a key file can be copied, so keep it on a machine "
+"you trust"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:201
+msgid "SSH accepts a password, and nothing slows guessing"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:202
+msgid ""
+"a password can be tried again and again from the same address; the server "
+"refuses an address that keeps failing only from OpenSSH 9.8, and only while "
+"that is not switched off"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:205
+msgid "SSH accepts a password"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:206
+msgid ""
+"a password can be tried again and again from anywhere the server can be "
+"reached; keys, a security key best, are recommended"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:215
+msgid "A file named like the program's SSH setting is there"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:216
+msgid "the program did not write it, so it leaves it alone"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:220
+msgid "Another setting switches off what the program set up for SSH"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:221
+msgid ""
+"the server refuses no address that keeps failing, whatever the program's "
+"file says"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:225
+msgid "SSH refuses an address that keeps failing: strict"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:226
+msgid "SSH refuses an address that keeps failing: standard"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:227
+msgid "set up by the program"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:232
+msgid "SSH lets root log in directly"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:233
+msgid ""
+"logging in as yourself and becoming administrator afterwards shows who did "
+"what"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:242
+msgid "No keys are set up to log in to your account"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:242
+msgid "there is no authorized_keys file"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:244
+msgid "The keys for your account could not be read"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:245
+msgid "the file is a link, not yours, or too large"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:249
+msgid "{n} security key"
+msgid_plural "{n} security keys"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/remote-access/rules/report.scm:250
+msgid "{n} of them asks for a PIN or fingerprint"
+msgid_plural "{n} of them ask for a PIN or fingerprint"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/remote-access/rules/report.scm:251
+msgid "{n} key file"
+msgid_plural "{n} key files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/remote-access/rules/report.scm:252
+msgid "{n} line not understood"
+msgid_plural "{n} lines not understood"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/remote-access/rules/report.scm:253
+msgid "Keys that may log in to your account"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:255
+msgid "the file holds no keys"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:277
 msgid "Remote access could not be checked"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:136
+#: src/plugins/remote-access/rules/report.scm:278
 msgid ""
 "Nothing is known about how this computer can be reached from another one."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:140
+#: src/plugins/remote-access/rules/report.scm:282
 msgid "No remote access found"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:141
+#: src/plugins/remote-access/rules/report.scm:283
 msgid ""
 "Nothing the program knows of lets another computer see, control or log in to "
 "this one."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:148
+#: src/plugins/remote-access/rules/report.scm:291
 msgid "Others can see this desktop and log in from the network"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:151
+#: src/plugins/remote-access/rules/report.scm:294
+msgid "Another computer can log in over SSH"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:295
 msgid "Nothing lets another computer in"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:152
+#: src/plugins/remote-access/rules/report.scm:296
 msgid ""
-"Services that let another computer see or control this desktop, or log in "
-"with one of its own. While someone is connected, this program cannot tell "
-"them from you."
+"Services that let another computer see or control this computer, or log in "
+"to it. While someone is connected, this program cannot tell them from you."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:156
+#: src/plugins/remote-access/rules/report.scm:303
 msgid ""
 "Lets another computer see your desktop, and where it is allowed, control it."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:159
+#: src/plugins/remote-access/rules/report.scm:306
 msgid "Lets someone log in from the network with a desktop of their own."
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:311
+msgid "SSH"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:312
+msgid ""
+"Lets someone log in from the network with a terminal. This concerns how the "
+"server is set up; who can reach it is the firewall's."
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:315
+msgid "The SSH server is not started with the computer"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:316
+msgid "it is installed, but nothing starts it"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:319
+msgid "Keys for Your Account"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:320
+msgid ""
+"Which keys may log in to your own account over SSH. Only counted, never "
+"shown."
 msgstr ""

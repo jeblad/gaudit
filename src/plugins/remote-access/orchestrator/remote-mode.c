@@ -8,6 +8,8 @@
 
 #include "public-share.h"
 #include "remote-access.h"
+#include "ssh-brake.h"
+#include "ssh-config.h"
 #include "user-lock.h"
 
 #include <pwd.h>
@@ -38,6 +40,33 @@ int gaudit_remote_collect(const char *home, unsigned uid, const char *etc, const
             gaudit_ra_lock l = { .locked = sv.locked[ids[i]] };
             snprintf(l.id, sizeof l.id, "%s", gaudit_share_lock_id(ids[i]));
             if (emit(out, gaudit_ra_format_lock(&l, buf, sizeof buf), buf) != 0)
+                return 1;
+        }
+    }
+    /* SSH: the server's setup from its files, and who may log in to this account. */
+    {
+        const char *root = etc != NULL ? etc : "";
+        gaudit_ssh_units u;
+        gaudit_ssh_units_find(root, &u);
+        if (u.installed) {
+            gaudit_ssh_config c;
+            int got = gaudit_ssh_config_read(root, &c);
+            gaudit_ra_ssh s = { .installed = 1, .enabled = u.enabled, .read = got == 0,
+                                .incomplete = c.incomplete, .match = c.match, .password = c.password,
+                                .kbd = c.kbd, .pam = c.pam, .pubkey = c.pubkey, .empty = c.empty,
+                                .root = c.root, .methods = c.methods, .sk_only = c.sk_only,
+                                .verify = c.verify, .penalties = c.penalties,
+                                .version = gaudit_ssh_version(root),
+                                .own = gaudit_ssh_brake_find(root), .port = c.port };
+            if (emit(out, gaudit_ra_format_ssh(&s, buf, sizeof buf), buf) != 0)
+                return 1;
+            char path[4200];
+            snprintf(path, sizeof path, "%s/.ssh/authorized_keys", home);
+            gaudit_ssh_keys k;
+            gaudit_ssh_keys_read(path, &k);
+            gaudit_ra_ssh_keys rk = { .read = k.read, .security = k.security, .verify = k.verify,
+                                      .files = k.files, .unknown = k.unknown };
+            if (emit(out, gaudit_ra_format_ssh_keys(&rk, buf, sizeof buf), buf) != 0)
                 return 1;
         }
     }

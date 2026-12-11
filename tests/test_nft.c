@@ -116,12 +116,12 @@ static void nest_end(struct nlattr *a, size_t start)
 
 /* Expressions as nft sends them: a list of elements, each with its name
  * and, for immediate, the verdict in a nested data attribute. */
-enum { E_MATCH, E_COUNTER, E_ACCEPT, E_DROP, E_REJECT, E_JUMP, E_RETURN };
+enum { E_MATCH, E_COUNTER, E_ACCEPT, E_DROP, E_REJECT, E_JUMP, E_RETURN, E_DNAT, E_SNAT };
 
 static void expr(int kind)
 {
     static const char *const names[] = { "meta", "counter", "immediate", "immediate",
-                                         "reject", "immediate", "immediate" };
+                                         "reject", "immediate", "immediate", "nat", "nat" };
     size_t s_elem, s_data;
     struct nlattr *elem = nest(NFTA_LIST_ELEM, &s_elem);
     attr_str(NFTA_EXPR_NAME, names[kind]);
@@ -138,6 +138,9 @@ static void expr(int kind)
             attr_str(NFTA_VERDICT_CHAIN, "elsewhere");
         nest_end(v, s_verdict);
         nest_end(imm, s_imm);
+    } else if (kind == E_DNAT || kind == E_SNAT) {
+        attr_u32(NFTA_NAT_TYPE, kind == E_DNAT ? NFT_NAT_DNAT : NFT_NAT_SNAT);
+        attr_u32(NFTA_NAT_FAMILY, NFPROTO_IPV4);
     } else if (kind == E_MATCH) {
         attr_u32(NFTA_META_KEY, NFT_META_IIF);
         attr_u32(NFTA_META_DREG, NFT_REG_1);
@@ -239,6 +242,23 @@ int main(void)
     CHECK(gaudit_nft_feed(&c, NFT_MSG_GETRULE, buf, used, 3) == 1);
     CHECK(c.sum.rules == 5);
     CHECK(c.sum.input_rules == 3);
+
+    /* Published ports: rules that rewrite the destination, in any chain of
+     * ip, ip6 and inet; a source rewrite (masquerade) is not one. */
+    used = 0;
+    rule_x(NFPROTO_IPV4, "nat", "DOCKER", 3, E_MATCH, E_DNAT, -1);
+    rule_x(NFPROTO_IPV6, "nat", "DOCKER", 3, E_COUNTER, E_DNAT, -1);
+    rule_x(NFPROTO_INET, "t", "prerouting", 3, E_DNAT, -1, -1);
+    rule_x(NFPROTO_IPV4, "nat", "POSTROUTING", 3, E_MATCH, E_SNAT, -1);
+    rule_x(NFPROTO_IPV4, "nat", "DOCKER", 3, E_MATCH, -1, -1);
+    done(3);
+    {
+        gaudit_nft_collect d;
+        memset(&d, 0, sizeof d);
+        CHECK(gaudit_nft_feed(&d, NFT_MSG_GETRULE, buf, used, 3) == 1);
+        CHECK(d.sum.rules == 5);
+        CHECK(d.sum.dnat == 3);
+    }
 
     /* Malformed or unexpected replies are errors, never partial counts. */
     used = 0;

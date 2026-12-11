@@ -280,7 +280,7 @@
                 (msg (G_ "When Flatpak last looked for them")))))))
 
 ;; What no installed app runs on (John, 2026-11-22): a recommendation each,
-;; never on Home, since nothing runs from it; often left from building or
+;; never a warning, since nothing runs from it; often left from building or
 ;; trying an app.
 (define (left-what l)
   (let ((kind (field l 'kind)) (built (field l 'built)))

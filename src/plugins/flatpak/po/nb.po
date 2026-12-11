@@ -167,7 +167,7 @@ msgid ""
 "This is read from the list Flatpak kept the last time it looked for updates. "
 "If that was long ago, look for updates first, and check again."
 msgstr ""
-"Dette leses fra lista Flatpak tok vare på sist den så etter oppdateringer. "
+"Dette leses fra listen Flatpak tok vare på sist den så etter oppdateringer. "
 "Er det lenge siden, så se etter oppdateringer først, og sjekk igjen."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:134
@@ -341,7 +341,7 @@ msgid ""
 "If no app comes from that source any longer, the source itself can be "
 "removed: flatpak remote-delete and its name."
 msgstr ""
-"Dette leses fra lista Flatpak tok vare på sist den så etter oppdateringer. "
+"Dette leses fra listen Flatpak tok vare på sist den så etter oppdateringer. "
 "Kommer ingen app fra den kilden lenger, kan selve kilden fjernes: flatpak "
 "remote-delete og navnet dens."
 
@@ -992,7 +992,7 @@ msgid ""
 "Whether an app or a runtime is still offered is read from the list Flatpak "
 "kept the last time it looked for updates, never asked over the network."
 msgstr ""
-"Om en app eller en runtime fortsatt tilbys, leses fra lista Flatpak tok vare "
+"Om en app eller en runtime fortsatt tilbys, leses fra listen Flatpak tok vare "
 "på sist den så etter oppdateringer, og spørres aldri om over nettet."
 
 #: src/plugins/flatpak/rules/report.scm:437

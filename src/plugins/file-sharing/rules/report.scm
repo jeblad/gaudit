@@ -20,9 +20,10 @@
 ;; makes something here reachable from the internet, and a secret in what
 ;; is shared are warnings, also on Home. Control with a password (sent
 ;; unencrypted), a port opened in the router by the program itself (UPnP,
-;; NAT-PMP), folders chosen to share, and a tool for single transfers that
-;; starts at login are recommendations. Tools for single transfers are
-;; otherwise facts: they share nothing once the transfer is done. Texts
+;; NAT-PMP), folders chosen to share, and an interactive tool that
+;; starts at login are recommendations. Interactive tools (between two
+;; parties, meeting through a rendezvous) are otherwise facts: they share
+;; nothing on their own. Texts
 ;; are English msgids in the plugin's own text domain (G_, and N_ for a
 ;; singular and plural pair).
 
@@ -150,9 +151,9 @@
 (define (adhoc-row entry)
   (let* ((n (car entry)) (a (cdr entry)) (id (field a 'id))
          (listens (or (equal? id "warpinator") (equal? id "localsend")))
-         (what (cond ((equal? id "warp") (msg (G_ "Sends a file once, with a code you pass on")))
-                     ((equal? id "wormhole") (msg (G_ "Sends a file once, with a code you pass on")))
-                     ((equal? id "croc") (msg (G_ "Sends a file once, with a code you pass on")))
+         (what (cond ((equal? id "warp") (msg (G_ "Sends files to someone you give a code")))
+                     ((equal? id "wormhole") (msg (G_ "Sends files to someone you give a code")))
+                     ((equal? id "croc") (msg (G_ "Sends files to someone you give a code")))
                      ((equal? id "onionshare") (msg (G_ "Shares over Tor while you share, then stops")))
                      (else (msg (G_ "Sends files on the local network while it runs"))))))
     (if (and listens (on? a 'autostart))
@@ -223,8 +224,8 @@
                (map tunnel-row tunnels))
          '())
      (if (pair? adhocs)
-         (cons (section (G_ "For Single Transfers")
-                        (G_ "Tools that send a file now and then. Once a transfer is done, they share nothing, unless they keep running.")
-                        (list 'summary (msg (G_ "Once a transfer is done, they share nothing"))))
+         (cons (section (G_ "Interactive Transfers")
+                        (G_ "Tools that send files interactively between two parties. The two meet through a rendezvous, and what they do then is up to them. The tools share nothing on their own, unless they keep running.")
+                        (list 'summary (msg (G_ "They share nothing on their own"))))
                (map adhoc-row adhocs))
          '()))))

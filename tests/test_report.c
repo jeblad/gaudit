@@ -269,6 +269,28 @@ int main(int argc, char *argv[])
     CHECK(r != NULL);
     if (r != NULL)
         gaudit_report_free(r);
+    /* A group changed on the page: its symbol, and rows with an item. */
+    r = parse_one(HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (edit places))");
+    CHECK(r != NULL);
+    gaudit_report_free(r);
+    const char *with_row[] = { HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (edit places))",
+                               "(row (verdict ok) (title (text \"x\")) (subtitle (text \"y\")) (item 3))" };
+    r = gaudit_report_parse(with_row, 3);
+    CHECK(r != NULL);
+    gaudit_report_free(r);
+    const char *bad_edit[] = {
+        "(section (title (msg \"T\")) (description (msg \"D\")) (edit \"places\"))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (edit))",
+        "(section (title (msg \"T\")) (description (msg \"D\")) (edit places (item 1)))",
+    };
+    for (size_t i = 0; i < sizeof bad_edit / sizeof bad_edit[0]; i++)
+        CHECK(parse_one(HEAD, bad_edit[i]) == NULL);
+    const char *bad_item[] = {
+        "(row (verdict ok) (title (text \"x\")) (subtitle (text \"y\")) (item -1))",
+        "(row (verdict ok) (title (text \"x\")) (subtitle (text \"y\")) (item \"3\"))",
+    };
+    for (size_t i = 0; i < sizeof bad_item / sizeof bad_item[0]; i++)
+        CHECK(parse_one(HEAD, bad_item[i]) == NULL);
     const char *bad_more[] = {
         "(note (msg \"N\") (more \"https://example.com\"))",
         "(note (msg \"N\") (more \"../Home\"))",

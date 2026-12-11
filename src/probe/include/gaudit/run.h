@@ -57,6 +57,7 @@ typedef struct {
     unsigned ipv6;          /* 1 when incoming IPv6 is filtered */
     unsigned ipv6_used;     /* 1 when the computer has an IPv6 address besides loopback */
     unsigned unread;        /* input chains beyond what the helper remembers, not judged */
+    unsigned dnat;          /* nat rules that rewrite the destination (ports containers publish) */
     unsigned listening;     /* services listening for the network (the orchestrator's count) */
 } gaudit_firewall_report;
 

@@ -326,13 +326,15 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
              * group of facts only, never a row on Home. */
             /* [(fix ID (item N))]: one chevron in the group's header, for a
              * group whose rows share one setup (John, 2026-12-01). */
-            static const char *const keys[] = { "title", "description", "summary", "info", "fix", "more", NULL };
-            Sx *h[6];
+            static const char *const keys[] = { "title", "description", "summary", "info", "fix", "more",
+                                                "edit", NULL };
+            Sx *h[7];
             ok = fields(sx, keys, 2, h) && msg_field(h[0]) && msg_field(h[1])
                  && (h[2] == NULL || msg_field(h[2])) && (h[3] == NULL || h[3]->items->len == 1)
                  && (h[5] == NULL
                      || (h[5]->items->len == 2 && item(h[5], 1)->kind == SX_STRING
-                         && wiki_page_name(item(h[5], 1)->text)));
+                         && wiki_page_name(item(h[5], 1)->text)))
+                 && (h[6] == NULL || (h[6]->items->len == 2 && is_symbol(item(h[6], 1), NULL)));
             if (ok && h[4] != NULL) {
                 const Sx *at = item(h[4], 2);
                 ok = h[4]->items->len == 3 && is_symbol(item(h[4], 1), NULL) && headed(at, "item")
@@ -342,11 +344,13 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
         } else if (headed(sx, "row")) {
             /* [(short MSG)]: the row as a few words, for its group's row on
              * Home; without it, the title. */
-            static const char *const keys[] = { "verdict", "title", "subtitle", "fix", "short", NULL };
-            Sx *g[5];
+            static const char *const keys[] = { "verdict", "title", "subtitle", "fix", "short", "item", NULL };
+            Sx *g[6];
             gaudit_verdict v;
             ok = fields(sx, keys, 3, g) && (verdict_of(g[0], &v) || is_advice(g[0]))
-                 && msg_field(g[1]) && msg_field(g[2]) && (g[4] == NULL || msg_field(g[4]));
+                 && msg_field(g[1]) && msg_field(g[2]) && (g[4] == NULL || msg_field(g[4]))
+                 && (g[5] == NULL || (g[5]->items->len == 2 && item(g[5], 1)->kind == SX_INT
+                                      && item(g[5], 1)->num >= 0 && item(g[5], 1)->num < 100000));
             f[3] = g[3];
             /* (fix ID (item N)) */
             if (ok && f[3] != NULL) {
@@ -686,8 +690,382 @@ static GtkWidget *small_note(const char *text)
     return label;
 }
 
+/* --- The report's parts --------------------------------------------------
+ *
+ * A report made again (a finding checked again after a fix, a place given a
+ * name) changes the rows that stand there, and nothing else moves: not the
+ * page, nor the focus (John, 2026-12-11: building the whole page anew made
+ * it jump). Only when the groups themselves are others is it built anew. */
+
+/* What the report has: a section or a note, or rows without a section
+ * (head NULL). */
+typedef struct {
+    const Sx *head;
+    GPtrArray *rows;  /* const Sx * */
+} Want;
+
+static void want_free(gpointer p)
+{
+    Want *w = p;
+    g_ptr_array_unref(w->rows);
+    g_free(w);
+}
+
+static GPtrArray *wants_of(const GauditReport *report)
+{
+    GPtrArray *all = g_ptr_array_new_with_free_func(want_free);
+    Want *group = NULL;
+    for (guint i = 0; i < report->elements->len; i++) {
+        Sx *e = g_ptr_array_index(report->elements, i);
+        gboolean row = headed(e, "row");
+        if (!row || group == NULL) {
+            Want *w = g_new0(Want, 1);
+            w->head = row ? NULL : e;
+            w->rows = g_ptr_array_new();
+            g_ptr_array_add(all, w);
+            group = headed(e, "note") ? NULL : w;
+        }
+        if (row)
+            g_ptr_array_add(group->rows, e);
+    }
+    return all;
+}
+
+/* What stands on the page for it. The widgets are the page's. */
+typedef struct {
+    gboolean note;
+    GtkWidget *label;         /* a note's */
+    AdwPreferencesGroup *group;
+    GtkWidget *go;            /* the chevron in its header, or NULL */
+    char *edit_id;            /* changed on the page itself, or NULL */
+    GtkWidget *edit_row;      /* one of the plugin's own rows, at the end, or NULL */
+    GPtrArray *rows;          /* AdwActionRow * */
+} Part;
+
+typedef struct {
+    GtkWidget *child;         /* what was put on the page: gone, so is the rest */
+    gboolean extras;          /* with Set Up, parameters or a button above */
+    GtkWidget *para;
+    GPtrArray *parts;
+    FixCtx *ctx;
+} Shown;
+
+static void part_free(gpointer p)
+{
+    Part *t = p;
+    g_free(t->edit_id);
+    if (t->rows != NULL)
+        g_ptr_array_unref(t->rows);
+    g_free(t);
+}
+
+static void shown_free(gpointer p)
+{
+    Shown *s = p;
+    g_ptr_array_unref(s->parts);
+    fix_ctx_unref(s->ctx);
+    g_free(s);
+}
+
+/* --- A row ------------------------------------------------------------- */
+
+/* What a row does: a row changed in place must do the same as before. */
+typedef enum { ROW_PLAIN, ROW_FIX, ROW_ITEM, ROW_STILL } RowKind;
+
+static RowKind row_kind(const Sx *e, gboolean in_edit, const char *const *covered, gboolean fixes)
+{
+    const Sx *fix = field(e, "fix");
+    /* What Set Up above does already: the row says it, without a second way
+     * to the same (John, 2026-11-29). */
+    if (fix != NULL && fixes && (covered == NULL || !g_strv_contains(covered, item(fix, 1)->text)))
+        return ROW_FIX;
+    if (in_edit)
+        return field(e, "item") != NULL ? ROW_ITEM : ROW_STILL;
+    return ROW_PLAIN;
+}
+
+static GtkWidget *row_icon(const Sx *e, int *code)
+{
+    gaudit_verdict v = GAUDIT_VERDICT_UNKNOWN;
+    if (!is_advice(field(e, "verdict"))) {
+        verdict_of(field(e, "verdict"), &v);
+        *code = 1 + (int)v;
+        return gaudit_verdict_icon_new(v);
+    }
+    *code = 100;
+    /* gAudit's own name: the meaning matters, so no theme replaces it. */
+    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
+    gtk_widget_add_css_class(image, "accent");
+    gtk_widget_set_tooltip_text(image, _("Recommendation"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                   _("Recommendation"), -1);
+    return image;
+}
+
+static void row_put_icon(AdwActionRow *row, GtkWidget *icon, int code)
+{
+    GtkWidget *old = g_object_get_data(G_OBJECT(row), "gaudit-icon");
+    if (old != NULL)
+        adw_action_row_remove(row, old);
+    if (icon != NULL)
+        adw_action_row_add_prefix(row, icon);
+    g_object_set_data(G_OBJECT(row), "gaudit-icon", icon);
+    g_object_set_data(G_OBJECT(row), "gaudit-verdict", GINT_TO_POINTER(code));
+}
+
+#define ROW_WAITS 200  /* beside the codes of row_icon */
+
+/* What the row showed before it waited. */
+typedef struct {
+    char *subtitle;
+    GtkWidget *icon;  /* a reference, or NULL */
+    int code;
+} RowBefore;
+
+static void row_before_free(gpointer p)
+{
+    RowBefore *b = p;
+    g_free(b->subtitle);
+    g_clear_object(&b->icon);
+    g_free(b);
+}
+
+void gaudit_report_row_wait(GtkWidget *widget, const char *text)
+{
+    AdwActionRow *row = ADW_ACTION_ROW(widget);
+    RowBefore *b = g_object_get_data(G_OBJECT(row), "gaudit-before");
+    if (text == NULL) {
+        if (b == NULL)
+            return;
+        adw_action_row_set_subtitle(row, b->subtitle);
+        row_put_icon(row, b->icon, b->code);
+        g_object_set_data(G_OBJECT(row), "gaudit-before", NULL);
+        return;
+    }
+    if (b == NULL) {
+        GtkWidget *icon = g_object_get_data(G_OBJECT(row), "gaudit-icon");
+        b = g_new0(RowBefore, 1);
+        b->subtitle = g_strdup(adw_action_row_get_subtitle(row));
+        b->icon = icon != NULL ? g_object_ref(icon) : NULL;
+        b->code = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), "gaudit-verdict"));
+        g_object_set_data_full(G_OBJECT(row), "gaudit-before", b, row_before_free);
+        GtkWidget *asks = gtk_image_new_from_icon_name("gaudit-questionmark-symbolic");
+        gtk_widget_set_tooltip_text(asks, _("Waiting for administrator rights"));
+        gtk_accessible_update_property(GTK_ACCESSIBLE(asks), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                       _("Waiting for administrator rights"), -1);
+        row_put_icon(row, asks, ROW_WAITS);
+    }
+    adw_action_row_set_subtitle(row, text);
+}
+
+static void row_set(AdwActionRow *row, const Sx *e, const char *domain)
+{
+    g_object_set_data(G_OBJECT(row), "gaudit-before", NULL);
+    g_autofree char *t = field_text(e, "title", domain);
+    g_autofree char *st = field_text(e, "subtitle", domain);
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), t);
+    adw_action_row_set_subtitle(row, st);
+    int code = 0;
+    GtkWidget *icon = row_icon(e, &code);
+    if (code != GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), "gaudit-verdict"))) {
+        row_put_icon(row, icon, code);
+    } else if (icon != NULL) {
+        g_object_ref_sink(icon);
+        g_object_unref(icon);
+    }
+    const Sx *fix = field(e, "fix");
+    const Sx *at = fix != NULL ? item(fix, 2) : field(e, "item");
+    if (fix != NULL)
+        g_object_set_data_full(G_OBJECT(row), "gaudit-fix", g_strdup(item(fix, 1)->text), g_free);
+    if (at != NULL)
+        g_object_set_data(G_OBJECT(row), "gaudit-item", GUINT_TO_POINTER((guint)item(at, 1)->num));
+}
+
+static AdwActionRow *row_new(const Sx *e, RowKind kind, const char *domain, FixCtx *ctx)
+{
+    AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
+    /* Report texts and data from the system: plain text only. */
+    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+    g_object_set_data(G_OBJECT(row), "gaudit-kind", GINT_TO_POINTER(kind));
+    row_set(row, e, domain);
+    if (kind == ROW_FIX) {
+        adw_action_row_add_suffix(row, gtk_image_new_from_icon_name("go-next-symbolic"));
+        gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+        ctx->refs++;
+        g_signal_connect_data(row, "activated", G_CALLBACK(on_row_activated), ctx,
+                              (GClosureNotify)(void (*)(void))fix_ctx_unref, 0);
+    } else if (kind == ROW_PLAIN) {
+        adw_preferences_row_set_title_selectable(ADW_PREFERENCES_ROW(row), TRUE);
+    } else {
+        /* The row is what is selected here, never its text. */
+        gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), kind == ROW_ITEM);
+    }
+    if (kind != ROW_ITEM)
+        gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(row), FALSE);
+    return row;
+}
+
+/* --- A section and a note ---------------------------------------------- */
+
+static void section_set(Part *p, const Sx *e, const char *domain)
+{
+    g_autofree char *t = field_text(e, "title", domain);
+    g_autofree char *d = field_text(e, "description", domain);
+    adw_preferences_group_set_title(p->group, t);
+    const Sx *more = field(e, "more");
+    g_autofree char *md = more != NULL ? gaudit_wiki_link_markup(d, item(more, 1)->text) : NULL;
+    adw_preferences_group_set_description(p->group, md != NULL ? md : d);
+    const Sx *fix = field(e, "fix");
+    if (p->go != NULL && fix != NULL) {
+        gtk_widget_set_tooltip_text(p->go, t);
+        g_object_set_data_full(G_OBJECT(p->go), "gaudit-fix", g_strdup(item(fix, 1)->text), g_free);
+        g_object_set_data(G_OBJECT(p->go), "gaudit-item",
+                          GUINT_TO_POINTER((guint)item(item(fix, 2), 1)->num));
+    }
+}
+
+static void note_set(GtkWidget *label, const Sx *e, const char *domain)
+{
+    g_autofree char *t = msg_text(item(e, 1), domain);
+    if (e->items->len != 3) {
+        gtk_label_set_text(GTK_LABEL(label), t);
+        return;
+    }
+    /* Read more, a link at the end of the note's text (John, 2026-11-20):
+     * the rule's text escaped, the address the program's own fixed one with
+     * a plain page name, opened in the browser on a click. */
+    g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
+    gtk_label_set_markup(GTK_LABEL(label), markup);
+    gtk_widget_set_tooltip_text(label, _("Read more: on the program's wiki, in your "
+                                         "browser"));
+}
+
+/* The group's rows as the report has them: those that stand are changed;
+ * from the first that does something else, they are made anew. Then the
+ * plugin's own rows, which stay at the end. */
+static void part_fill(Part *p, const Want *w, const char *domain, FixCtx *ctx, const char *const *covered,
+                      GauditReportEditFn edit_fn, GObject *keep)
+{
+    gboolean edit = p->edit_id != NULL;
+    guint same = 0;
+    while (same < w->rows->len && same < p->rows->len
+           && (int)row_kind(g_ptr_array_index(w->rows, same), edit, covered, ctx->fn != NULL)
+                  == GPOINTER_TO_INT(g_object_get_data(g_ptr_array_index(p->rows, same), "gaudit-kind"))) {
+        row_set(g_ptr_array_index(p->rows, same), g_ptr_array_index(w->rows, same), domain);
+        same++;
+    }
+    while (p->rows->len > same) {
+        adw_preferences_group_remove(p->group, g_ptr_array_index(p->rows, p->rows->len - 1));
+        g_ptr_array_remove_index(p->rows, p->rows->len - 1);
+    }
+    for (guint i = same; i < w->rows->len; i++) {
+        const Sx *e = g_ptr_array_index(w->rows, i);
+        AdwActionRow *row = row_new(e, row_kind(e, edit, covered, ctx->fn != NULL), domain, ctx);
+        /* A group only takes rows at its end: with the plugin's there, the
+         * list itself takes them before those. */
+        GtkWidget *list = p->edit_row != NULL ? gtk_widget_get_parent(p->edit_row) : NULL;
+        if (GTK_IS_LIST_BOX(list))
+            gtk_list_box_insert(GTK_LIST_BOX(list), GTK_WIDGET(row), (int)i);
+        else
+            adw_preferences_group_add(p->group, GTK_WIDGET(row));
+        g_ptr_array_add(p->rows, row);
+    }
+    if (!edit)
+        return;
+    g_autoptr(GPtrArray) chosen = g_ptr_array_new();
+    for (guint i = 0; i < p->rows->len; i++)
+        if (GPOINTER_TO_INT(g_object_get_data(g_ptr_array_index(p->rows, i), "gaudit-kind")) == ROW_ITEM)
+            g_ptr_array_add(chosen, g_ptr_array_index(p->rows, i));
+    p->edit_row = edit_fn(p->edit_id, chosen, keep, p->group, ctx->data);
+}
+
+/* Whether the report has the very parts that stand there, whatever their
+ * rows are. */
+static gboolean same_parts(const Shown *s, GPtrArray *wants, gboolean has_para, gboolean edits,
+                           const char *domain)
+{
+    if (wants->len != s->parts->len || has_para != (s->para != NULL))
+        return FALSE;
+    for (guint i = 0; i < wants->len; i++) {
+        const Want *w = g_ptr_array_index(wants, i);
+        const Part *p = g_ptr_array_index(s->parts, i);
+        gboolean note = w->head != NULL && headed(w->head, "note");
+        if (note != p->note)
+            return FALSE;
+        if (note)
+            continue;
+        const Sx *fix = w->head != NULL ? field(w->head, "fix") : NULL;
+        const Sx *edit = w->head != NULL && edits ? field(w->head, "edit") : NULL;
+        g_autofree char *t = w->head != NULL ? field_text(w->head, "title", domain) : g_strdup("");
+        const char *was = adw_preferences_group_get_title(p->group);
+        if ((fix != NULL && s->ctx->fn != NULL) != (p->go != NULL)
+            || g_strcmp0(edit != NULL ? item(edit, 1)->text : NULL, p->edit_id) != 0
+            || strcmp(t, was != NULL ? was : "") != 0)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+/* When the groups are others than before, the report is built anew, and the
+ * page stays where the user has scrolled it. The new widgets have no place
+ * of their own until they are laid out, and one that took the focus before
+ * that had the page scroll to its top: so the page does not follow the
+ * focus until the new report stands, and is then put back. */
+typedef struct {
+    GtkAdjustment *at;      /* a reference */
+    GtkViewport *viewport;  /* a reference */
+    double value;
+    gboolean follow;        /* whether it followed the focus before */
+    int frames;
+} KeepScroll;
+
+static void keep_scroll_free(gpointer p)
+{
+    KeepScroll *k = p;
+    gtk_viewport_set_scroll_to_focus(k->viewport, k->follow);
+    g_object_unref(k->viewport);
+    g_object_unref(k->at);
+    g_free(k);
+}
+
+static gboolean keep_scroll_tick(GtkWidget *status, GdkFrameClock *clock, gpointer data)
+{
+    (void)clock;
+    KeepScroll *k = data;
+    gtk_adjustment_set_value(k->at, k->value);
+    /* The first frame lays it out, the next may still settle its height. */
+    if (++k->frames < 3)
+        return G_SOURCE_CONTINUE;
+    g_object_set_data(G_OBJECT(status), "gaudit-keep-scroll", NULL);
+    return G_SOURCE_REMOVE;
+}
+
+/* Before the old report goes. */
+static void keep_scroll(AdwStatusPage *status)
+{
+    KeepScroll *k = g_object_get_data(G_OBJECT(status), "gaudit-keep-scroll");
+    if (k != NULL) {
+        k->frames = 0;  /* made again before it stood: still the same place */
+        return;
+    }
+    GtkWidget *old = adw_status_page_get_child(status);
+    GtkWidget *sw = old != NULL ? gtk_widget_get_ancestor(old, GTK_TYPE_SCROLLED_WINDOW) : NULL;
+    GtkWidget *port = sw != NULL ? gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(sw)) : NULL;
+    if (!GTK_IS_VIEWPORT(port) || !gtk_widget_get_mapped(GTK_WIDGET(status)))
+        return;
+    k = g_new0(KeepScroll, 1);
+    k->viewport = g_object_ref(GTK_VIEWPORT(port));
+    k->at = g_object_ref(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(sw)));
+    k->value = gtk_adjustment_get_value(k->at);
+    k->follow = gtk_viewport_get_scroll_to_focus(k->viewport);
+    gtk_viewport_set_scroll_to_focus(k->viewport, FALSE);
+    g_object_set_data_full(G_OBJECT(status), "gaudit-keep-scroll", k, keep_scroll_free);
+    gtk_widget_add_tick_callback(GTK_WIDGET(status), keep_scroll_tick, k, NULL);
+}
+
 void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const char *domain,
-                        const char *page_title, GauditReportFixFn fix_fn, gpointer fix_data, GDestroyNotify fix_data_free)
+                        const char *page_title, GauditReportFixFn fix_fn, GauditReportEditFn edit_fn,
+                        gpointer fix_data, GDestroyNotify fix_data_free)
 {
     const char *icon = report->verdict == GAUDIT_VERDICT_OK ? "gaudit-status-high-symbolic"
                      : report->verdict == GAUDIT_VERDICT_WARNING ? "gaudit-status-medium-symbolic"
@@ -703,13 +1081,42 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
      * (John, 2026-12-02). */
     adw_status_page_set_title(status, page_title != NULL ? page_title : title);
     adw_status_page_set_description(status, page_title != NULL ? title : description);
-    GtkWidget *intro = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
-    gboolean started = FALSE;  /* a section or row has been seen */
-    if (page_title != NULL && description != NULL && description[0] != '\0') {
-        GtkWidget *para = gtk_label_new(description);
-        gtk_label_set_wrap(GTK_LABEL(para), TRUE);
-        gtk_label_set_xalign(GTK_LABEL(para), 0.0f);
-        gtk_box_append(GTK_BOX(intro), para);
+
+    /* The shield, then the sections (John, 2026-11-29): Set Up, when
+     * something essential is missing; Parameters, for a plugin with some;
+     * then Report, which says why when it lists nothing. */
+    GtkWidget *setup = g_object_get_data(G_OBJECT(status), "gaudit-setup");
+    GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
+    GtkWidget *actions = g_object_get_data(G_OBJECT(status), "gaudit-actions");
+    gboolean extras = setup != NULL || top != NULL || actions != NULL;
+    const char *const *covered = g_object_get_data(G_OBJECT(status), "gaudit-setup-fixes");
+    gboolean has_para = page_title != NULL && description != NULL && description[0] != '\0';
+    g_autoptr(GPtrArray) wants = wants_of(report);
+
+    Shown *s = g_object_get_data(G_OBJECT(status), "gaudit-shown");
+    if (s != NULL && s->child == adw_status_page_get_child(status) && !s->extras && !extras
+        && same_parts(s, wants, has_para, edit_fn != NULL, domain)) {
+        if (s->ctx->free != NULL)
+            s->ctx->free(s->ctx->data);
+        s->ctx->fn = fix_fn;
+        s->ctx->data = fix_data;
+        s->ctx->free = fix_data_free;
+        if (has_para)
+            gtk_label_set_text(GTK_LABEL(s->para), description);
+        g_object_set_data(G_OBJECT(status), "gaudit-updating", GINT_TO_POINTER(1));
+        for (guint i = 0; i < wants->len; i++) {
+            const Want *w = g_ptr_array_index(wants, i);
+            Part *p = g_ptr_array_index(s->parts, i);
+            if (p->note) {
+                note_set(p->label, w->head, domain);
+                continue;
+            }
+            if (w->head != NULL)
+                section_set(p, w->head, domain);
+            part_fill(p, w, domain, s->ctx, covered, edit_fn, G_OBJECT(status));
+        }
+        g_object_set_data(G_OBJECT(status), "gaudit-updating", NULL);
+        return;
     }
 
     FixCtx *ctx = g_new0(FixCtx, 1);
@@ -717,118 +1124,58 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     ctx->data = fix_data;
     ctx->free = fix_data_free;
     ctx->refs = 1;
+    s = g_new0(Shown, 1);
+    s->ctx = ctx;
+    s->extras = extras;
+    s->parts = g_ptr_array_new_with_free_func(part_free);
 
+    GtkWidget *intro = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    if (has_para) {
+        s->para = gtk_label_new(description);
+        gtk_label_set_wrap(GTK_LABEL(s->para), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(s->para), 0.0f);
+        gtk_box_append(GTK_BOX(intro), s->para);
+    }
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
-    AdwPreferencesGroup *group = NULL;
-    for (guint i = 0; i < report->elements->len; i++) {
-        const Sx *e = g_ptr_array_index(report->elements, i);
-        if (headed(e, "section") || headed(e, "row"))
-            started = TRUE;
-        if (headed(e, "section")) {
-            group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
-            g_autofree char *t = field_text(e, "title", domain);
-            g_autofree char *d = field_text(e, "description", domain);
-            adw_preferences_group_set_title(group, t);
-            const Sx *gmore = field(e, "more");
-            if (gmore != NULL) {
-                g_autofree char *md = gaudit_wiki_link_markup(d, item(gmore, 1)->text);
-                adw_preferences_group_set_description(group, md);
-            } else {
-                adw_preferences_group_set_description(group, d);
-            }
-            const Sx *gfix = field(e, "fix");
-            if (gfix != NULL && fix_fn != NULL) {
-                GtkWidget *go = gtk_button_new_from_icon_name("go-next-symbolic");
-                gtk_widget_add_css_class(go, "flat");
-                gtk_widget_set_valign(go, GTK_ALIGN_CENTER);
-                gtk_widget_set_tooltip_text(go, t);
-                g_object_set_data_full(G_OBJECT(go), "gaudit-fix", g_strdup(item(gfix, 1)->text), g_free);
-                g_object_set_data(G_OBJECT(go), "gaudit-item",
-                                  GUINT_TO_POINTER((guint)item(item(gfix, 2), 1)->num));
-                ctx->refs++;
-                g_signal_connect_data(go, "clicked", G_CALLBACK(on_header_clicked), ctx,
-                                      (GClosureNotify)(void (*)(void))fix_ctx_unref, 0);
-                adw_preferences_group_set_header_suffix(group, go);
-            }
-            gtk_box_append(GTK_BOX(box), GTK_WIDGET(group));
-        } else if (headed(e, "row")) {
-            if (group == NULL) {
-                group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
-                gtk_box_append(GTK_BOX(box), GTK_WIDGET(group));
-            }
-            gaudit_verdict v = GAUDIT_VERDICT_UNKNOWN;
-            gboolean advice = is_advice(field(e, "verdict"));
-            if (!advice)
-                verdict_of(field(e, "verdict"), &v);
-            g_autofree char *t = field_text(e, "title", domain);
-            g_autofree char *st = field_text(e, "subtitle", domain);
-            AdwActionRow *row = ADW_ACTION_ROW(adw_action_row_new());
-            /* Report texts and data from the system: plain text only. */
-            adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-            adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), t);
-            adw_action_row_set_subtitle(row, st);
-            if (advice) {
-                /* gAudit's own name: the meaning matters, so no theme replaces it. */
-                GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
-                gtk_widget_add_css_class(image, "accent");
-                gtk_widget_set_tooltip_text(image, _("Recommendation"));
-                gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                               _("Recommendation"), -1);
-                adw_action_row_add_prefix(row, image);
-            } else {
-                adw_action_row_add_prefix(row, gaudit_verdict_icon_new(v));
-            }
-            const Sx *fix = field(e, "fix");
-            /* What Set Up above does already: the row says it, without a
-             * second way to the same (John, 2026-11-29). */
-            const char *const *covered = g_object_get_data(G_OBJECT(status), "gaudit-setup-fixes");
-            if (fix != NULL && covered != NULL && g_strv_contains(covered, item(fix, 1)->text))
-                fix = NULL;
-            if (fix != NULL && fix_fn != NULL) {
-                g_object_set_data_full(G_OBJECT(row), "gaudit-fix", g_strdup(item(fix, 1)->text), g_free);
-                g_object_set_data(G_OBJECT(row), "gaudit-item",
-                                  GUINT_TO_POINTER((guint)item(item(fix, 2), 1)->num));
-                adw_action_row_add_suffix(row, gtk_image_new_from_icon_name("go-next-symbolic"));
-                gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
-                ctx->refs++;
-                g_signal_connect_data(row, "activated", G_CALLBACK(on_row_activated), ctx,
-                                      (GClosureNotify)(void (*)(void))fix_ctx_unref, 0);
-            } else {
-                adw_preferences_row_set_title_selectable(ADW_PREFERENCES_ROW(row), TRUE);
-            }
-            adw_preferences_group_add(group, GTK_WIDGET(row));
-        } else if (headed(e, "note")) {
-            g_autofree char *t = msg_text(item(e, 1), domain);
-            GtkWidget *note = small_note(t);
-            if (e->items->len == 3) {
-                /* Read more, a link at the end of the note's text (John,
-                 * 2026-11-20): the rule's text escaped, the address the
-                 * program's own fixed one with a plain page name, opened in
-                 * the browser on a click. */
-                g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
-                gtk_label_set_markup(GTK_LABEL(note), markup);
-                gtk_widget_set_tooltip_text(note, _("Read more: on the program's wiki, in your "
-                                                    "browser"));
-            }
+    gboolean started = FALSE;  /* a section or row has been seen */
+    for (guint i = 0; i < wants->len; i++) {
+        const Want *w = g_ptr_array_index(wants, i);
+        Part *p = g_new0(Part, 1);
+        g_ptr_array_add(s->parts, p);
+        if (w->head != NULL && headed(w->head, "note")) {
+            p->note = TRUE;
+            p->label = small_note("");
+            note_set(p->label, w->head, domain);
             if (!started) {
                 /* The note before the first group belongs to the intro. */
-                gtk_widget_remove_css_class(note, "dim-label");
-                gtk_widget_remove_css_class(note, "caption");
-                gtk_box_append(GTK_BOX(intro), note);
-            } else {
-                gtk_box_append(GTK_BOX(box), note);
+                gtk_widget_remove_css_class(p->label, "dim-label");
+                gtk_widget_remove_css_class(p->label, "caption");
             }
-            group = NULL;
+            gtk_box_append(GTK_BOX(started ? box : intro), p->label);
+            continue;
         }
+        started = TRUE;
+        p->group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+        p->rows = g_ptr_array_new();
+        if (w->head != NULL) {
+            if (field(w->head, "fix") != NULL && fix_fn != NULL) {
+                p->go = gtk_button_new_from_icon_name("go-next-symbolic");
+                gtk_widget_add_css_class(p->go, "flat");
+                gtk_widget_set_valign(p->go, GTK_ALIGN_CENTER);
+                ctx->refs++;
+                g_signal_connect_data(p->go, "clicked", G_CALLBACK(on_header_clicked), ctx,
+                                      (GClosureNotify)(void (*)(void))fix_ctx_unref, 0);
+                adw_preferences_group_set_header_suffix(p->group, p->go);
+            }
+            const Sx *edit = field(w->head, "edit");
+            if (edit != NULL && edit_fn != NULL)
+                p->edit_id = g_strdup(item(edit, 1)->text);
+            section_set(p, w->head, domain);
+        }
+        gtk_box_append(GTK_BOX(box), GTK_WIDGET(p->group));
+        part_fill(p, w, domain, ctx, covered, edit_fn, G_OBJECT(status));
     }
-    fix_ctx_unref(ctx);
-    /* The shield, then the sections (John, 2026-11-29): Set Up, when
-     * something essential is missing; Parameters, for a plugin with some;
-     * then Report, which says why when it lists nothing. */
-    GtkWidget *setup = g_object_get_data(G_OBJECT(status), "gaudit-setup");
-    GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
-    GtkWidget *actions = g_object_get_data(G_OBJECT(status), "gaudit-actions");
-    if (setup != NULL || top != NULL || actions != NULL) {
+    if (extras) {
         GtkWidget *section = gaudit_section_title_new(_("Report"));
         if (section != NULL) {
             gtk_widget_set_margin_top(section, 12);
@@ -858,9 +1205,13 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     if (gtk_widget_get_first_child(box) == NULL) {
         g_object_ref_sink(box);
         g_object_unref(box);
+        shown_free(s);
         return;
     }
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), box);
+    keep_scroll(status);
     adw_status_page_set_child(status, clamp);
+    s->child = clamp;
+    g_object_set_data_full(G_OBJECT(status), "gaudit-shown", s, shown_free);
 }

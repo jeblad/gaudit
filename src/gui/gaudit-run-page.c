@@ -182,6 +182,14 @@ static AdwNavigationPage *fix_page(const char *fix_id, guint item, gpointer user
     return d->task->fix_page(fix_id, d->lines, item);
 }
 
+/* The plugin's own rows in a group it lets be changed on the page. */
+static GtkWidget *group_edit(const char *edit_id, GPtrArray *rows, GObject *keep,
+                             AdwPreferencesGroup *group, gpointer user_data)
+{
+    FixData *d = user_data;
+    return d->task->group_edit != NULL ? d->task->group_edit(edit_id, d->lines, rows, keep, group) : NULL;
+}
+
 typedef struct {
     RunJob *job;
     GPtrArray *lines;
@@ -264,7 +272,8 @@ static void on_report(GauditReport *report, gpointer user_data)
         FixData *d = g_new0(FixData, 1);
         d->task = job->task;
         d->lines = g_ptr_array_ref(rj->lines);
-        gaudit_report_show(job->status, report, job->task->text_domain, _(job->task->title), fix_page, d, fix_data_free);
+        gaudit_report_show(job->status, report, job->task->text_domain, _(job->task->title), fix_page,
+                           group_edit, d, fix_data_free);
         if (setup != NULL)
             adw_status_page_set_icon_name(job->status, "gaudit-status-unknown-symbolic");
         follow(job->status, job->task);

@@ -55,6 +55,11 @@ typedef struct {
      * collection line it is about, in lines (the validated cache). NULL: no
      * fixes. */
     AdwNavigationPage *(*fix_page)(const char *fix_id, GPtrArray *lines, guint item);
+    /* The rows at the end of a group of the report that is changed on the page
+     * itself (John, 2026-12-11), as GauditReportEditFn with the collection;
+     * NULL: none. */
+    GtkWidget *(*group_edit)(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                             AdwPreferencesGroup *group);
     const char *backend;      /* only with this package backend (e.g. "debian"); NULL: any */
     /* The helper parts of its commands ("user ... then run ...") only with
      * this package backend; elsewhere they are left out, and the commands

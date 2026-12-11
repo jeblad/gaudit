@@ -87,6 +87,9 @@
          right-to-left, where the sidebar is on the right. -->
     <file preprocess="xml-stripblanks" alias="sidebar-show-symbolic.svg">icons/scalable/actions/sidebar-show-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="sidebar-show-rtl-symbolic.svg">icons/scalable/actions/sidebar-show-rtl-symbolic.svg</file>
+    <!-- Drawn for gAudit, GPL-3.0-only: taking a place off the list, which
+         can only be added again by being there. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-trash-symbolic.svg">icons/scalable/actions/gaudit-trash-symbolic.svg</file>
     <!-- Drawn for gAudit, GPL-3.0-only: a link that opens in the browser.
          Mirrored for right-to-left, under both names GTK has looked for. -->
     <file preprocess="xml-stripblanks" alias="gaudit-external-link-symbolic.svg">icons/scalable/actions/gaudit-external-link-symbolic.svg</file>

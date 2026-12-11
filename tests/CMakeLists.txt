@@ -348,8 +348,33 @@ target_include_directories(test_firewall PRIVATE
                            ${PROJECT_SOURCE_DIR}/src/plugins/firewall/orchestrator
                            ${PROJECT_SOURCE_DIR}/src/plugins/firewall/common
                            ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
-target_link_libraries(test_firewall PRIVATE gaudit_probe gaudit_backend)
+target_link_libraries(test_firewall PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME firewall COMMAND test_firewall)
+
+# Places: the fingerprint from a tree of the test's own, the list and the classification.
+add_executable(test_place test_place.c)
+target_include_directories(test_place PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/plugins/firewall/common
+                           ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
+target_link_libraries(test_place PRIVATE gaudit_probe gaudit_backend)
+add_test(NAME place COMMAND test_place)
+
+# gaudit-netguard: its decisions, the table's text, the physical interfaces.
+add_executable(test_netguard test_netguard.c)
+target_include_directories(test_netguard PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/plugins/firewall/common
+                           ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
+target_link_libraries(test_netguard PRIVATE gaudit_probe gaudit_backend)
+add_test(NAME netguard COMMAND test_netguard)
+
+# Places' companion: when it says something, and its user units in a home of
+# the test's own.
+add_executable(test_ng_notify test_ng_notify.c)
+target_include_directories(test_ng_notify PRIVATE
+                           ${PROJECT_SOURCE_DIR}/src/plugins/firewall/common
+                           ${PROJECT_SOURCE_DIR}/src/backend ${PROJECT_SOURCE_DIR}/src/probe)
+target_link_libraries(test_ng_notify PRIVATE gaudit_probe gaudit_backend)
+add_test(NAME ng-notify COMMAND test_ng_notify)
 
 # Shared Folder: its line format, and its collection on a home of the test's own.
 add_executable(test_shared_folder test_shared_folder.c
@@ -377,6 +402,12 @@ target_compile_definitions(test_remote_access PRIVATE
     DCONF_USER_2="${CMAKE_CURRENT_SOURCE_DIR}/data/dconf/user-2")
 target_link_libraries(test_remote_access PRIVATE gaudit_probe gaudit_backend)
 add_test(NAME remote-access COMMAND test_remote_access)
+
+# The SSH server's setup, units and authorized_keys, read on a tree of the test's own.
+add_executable(test_ssh_config test_ssh_config.c)
+target_include_directories(test_ssh_config PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
+target_link_libraries(test_ssh_config PRIVATE gaudit_backend)
+add_test(NAME ssh-config COMMAND test_ssh_config)
 
 # Cloud folders: each client's files as documented, on a home of the test's own.
 add_executable(test_cloud_folders test_cloud_folders.c ${PROJECT_SOURCE_DIR}/src/backend/cloud-folders.c)

@@ -1,1 +1,3 @@
 src/plugins/firewall/gaudit-firewall.c
+src/plugins/firewall/gaudit-places.c
+src/plugins/firewall/gaudit-places-edit.c

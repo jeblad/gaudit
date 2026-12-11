@@ -90,6 +90,72 @@ int gaudit_ra_parse_lock(const char *line, gaudit_ra_lock *out)
     return 0;
 }
 
+int gaudit_ra_format_ssh(const gaudit_ra_ssh *s, char *buf, size_t len)
+{
+    if (s->root < 0 || s->root > 3 || s->methods < 0 || s->methods > 4 || s->port > 65535 || s->version > 9999 || s->own < -2 || s->own > 1)
+        return -1;
+    return done(snprintf(buf, len,
+                         "(ra-ssh (installed %d) (enabled %d) (read %d) (incomplete %d) (match %d)"
+                         " (password %d) (kbd %d) (pam %d) (pubkey %d) (empty %d) (root %d) (methods %d)"
+                         " (sk-only %d) (verify %d) (penalties %d) (version %u) (own %d) (port %u))\n",
+                         s->installed ? 1 : 0, s->enabled ? 1 : 0, s->read ? 1 : 0, s->incomplete ? 1 : 0,
+                         s->match ? 1 : 0, s->password ? 1 : 0, s->kbd ? 1 : 0, s->pam ? 1 : 0,
+                         s->pubkey ? 1 : 0, s->empty ? 1 : 0, s->root, s->methods, s->sk_only ? 1 : 0,
+                         s->verify ? 1 : 0, s->penalties ? 1 : 0, s->version, s->own, s->port), len);
+}
+
+int gaudit_ra_parse_ssh(const char *line, gaudit_ra_ssh *out)
+{
+    char copy[MAX_LINE];
+    long long v[18];
+    static const char *const keys[18] = { "installed", "enabled", "read", "incomplete", "match", "password",
+                                          "kbd", "pam", "pubkey", "empty", "root", "methods", "sk-only",
+                                          "verify", "penalties", "version", "own", "port" };
+    static const long long max[18] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 4, 1, 1, 1, 9999, 1, 65535 };
+    static const long long min[18] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -2, 0 };
+    gaudit_sexpr_field f[18];
+    for (int i = 0; i < 18; i++)
+        f[i] = (gaudit_sexpr_field){ .key = keys[i], .value = &v[i], .max = max[i], .min = min[i] };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "ra-ssh", f, 18) != 0)
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_ra_ssh){ .installed = (int)v[0], .enabled = (int)v[1], .read = (int)v[2],
+                                .incomplete = (int)v[3], .match = (int)v[4], .password = (int)v[5],
+                                .kbd = (int)v[6], .pam = (int)v[7], .pubkey = (int)v[8], .empty = (int)v[9],
+                                .root = (int)v[10], .methods = (int)v[11], .sk_only = (int)v[12],
+                                .verify = (int)v[13], .penalties = (int)v[14], .version = (unsigned)v[15],
+                                .own = (int)v[16], .port = (unsigned)v[17] };
+    return 0;
+}
+
+int gaudit_ra_format_ssh_keys(const gaudit_ra_ssh_keys *k, char *buf, size_t len)
+{
+    if (k->read < 0 || k->read > 2 || k->security > 100000 || k->verify > k->security || k->files > 100000
+        || k->unknown > 100000)
+        return -1;
+    return done(snprintf(buf, len, "(ra-ssh-keys (read %d) (security %u) (verify %u) (files %u) (unknown %u))\n",
+                         k->read, k->security, k->verify, k->files, k->unknown), len);
+}
+
+int gaudit_ra_parse_ssh_keys(const char *line, gaudit_ra_ssh_keys *out)
+{
+    char copy[MAX_LINE];
+    long long v[5];
+    const gaudit_sexpr_field f[] = {
+        { .key = "read", .value = &v[0], .max = 2 },
+        { .key = "security", .value = &v[1], .max = 100000 },
+        { .key = "verify", .value = &v[2], .max = 100000 },
+        { .key = "files", .value = &v[3], .max = 100000 },
+        { .key = "unknown", .value = &v[4], .max = 100000 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "ra-ssh-keys", f, 5) != 0 || v[2] > v[1])
+        return -1;
+    if (out != NULL)
+        *out = (gaudit_ra_ssh_keys){ .read = (int)v[0], .security = (unsigned)v[1], .verify = (unsigned)v[2],
+                                     .files = (unsigned)v[3], .unknown = (unsigned)v[4] };
+    return 0;
+}
+
 int gaudit_ra_format_end(int desktop, char *buf, size_t len)
 {
     return done(snprintf(buf, len, "(ra-end (desktop %d))\n", desktop ? 1 : 0), len);

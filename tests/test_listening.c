@@ -34,9 +34,9 @@ static char base[1024];
 
 static const char *write_file(const char *name, const char *content)
 {
-    static char paths[4][2048];
+    static char paths[16][2048];
     static int next;
-    char *path = paths[next++ % 4];
+    char *path = paths[next++ % 16];
     snprintf(path, sizeof paths[0], "%s/%s", base, name);
     FILE *f = fopen(path, "w");
     if (f == NULL) {
@@ -98,6 +98,71 @@ int main(void)
     CHECK(gaudit_listening_read(bad, NULL, 1000, &l) == -1);
     const char *nohead = write_file("nohead", SOCK(0, "00000000", "0016", "0A", 0));
     CHECK(gaudit_listening_read(nohead, NULL, 1000, &l) == -1);
+
+    /* The ports one by one (John, 2026-12-07): each once, with whether one
+     * is the user's own, and the inode of that socket. */
+    gaudit_listen_port ports[16];
+    int np = gaudit_listening_ports(tcp, tcp6, 1000, ports, 16);
+    CHECK(np == 4);
+    int saw22 = 0, saw_own = 0;
+    for (int i = 0; i < np; i++) {
+        if (ports[i].port == 22)
+            saw22 = !ports[i].own && ports[i].inode == 0;
+        if (ports[i].port == 57621)
+            saw_own = ports[i].own && ports[i].inode == 1234;
+    }
+    CHECK(saw22 && saw_own);
+    CHECK(gaudit_listening_ports(tcp, tcp6, 1000, ports, 2) == 2);   /* cut at max */
+    CHECK(gaudit_listening_ports("/nonexistent", "/nonexistent", 1000, ports, 16) == -1);
+    CHECK(gaudit_listening_ports(bad, NULL, 1000, ports, 16) == -1);
+
+    /* The program holding a socket: the user's own process, by its fd link. */
+    char proc[1100], path[1300], name[32];
+    snprintf(proc, sizeof proc, "%s/proc", base);
+    mkdir(proc, 0755);
+    for (int k = 0; k < 3; k++) {
+        const char *pid = k == 0 ? "4242" : k == 1 ? "4243" : "4244";
+        const char *owner = k == 1 ? "0" : "1000";
+        const char *comm = k == 2 ? "bad name!" : "python3";
+        snprintf(path, sizeof path, "%s/%s", proc, pid);
+        mkdir(path, 0755);
+        snprintf(path, sizeof path, "%s/%s/status", proc, pid);
+        FILE *f = fopen(path, "w");
+        if (f != NULL) {
+            fprintf(f, "Name:\t%s\nUid:\t%s\t%s\t%s\t%s\n", comm, owner, owner, owner, owner);
+            fclose(f);
+        }
+        snprintf(path, sizeof path, "%s/%s/comm", proc, pid);
+        f = fopen(path, "w");
+        if (f != NULL) {
+            fprintf(f, "%s\n", comm);
+            fclose(f);
+        }
+        snprintf(path, sizeof path, "%s/%s/fd", proc, pid);
+        mkdir(path, 0755);
+        snprintf(path, sizeof path, "%s/%s/fd/3", proc, pid);
+        CHECK(symlink(k == 0 ? "socket:[1234]" : k == 1 ? "socket:[777]" : "socket:[555]", path) == 0);
+    }
+    CHECK(gaudit_listening_program(proc, 1000, 1234, name, sizeof name) == 0 && strcmp(name, "python3") == 0);
+    /* Another account's process is never looked into; a name that is not plain is not taken. */
+    CHECK(gaudit_listening_program(proc, 1000, 777, name, sizeof name) == -1);
+    CHECK(gaudit_listening_program(proc, 1000, 555, name, sizeof name) == -1);
+    CHECK(gaudit_listening_program(proc, 1000, 99999, name, sizeof name) == -1);
+    CHECK(gaudit_listening_program(proc, 1000, 0, name, sizeof name) == -1);
+    CHECK(gaudit_listening_program("/nonexistent", 1000, 1234, name, sizeof name) == -1);
+
+    /* What a port usually is called: the first TCP entry in the services file. */
+    const char *services = write_file("services",
+        "# comment\n"
+        "ssh\t\t22/udp\n"
+        "ssh\t\t22/tcp\t\t\t\t# SSH Remote Login Protocol\n"
+        "ipp\t\t631/tcp\t\tprintproto\n"
+        "weird;name\t9999/tcp\n");
+    CHECK(gaudit_service_name(services, 22, name, sizeof name) == 0 && strcmp(name, "ssh") == 0);
+    CHECK(gaudit_service_name(services, 631, name, sizeof name) == 0 && strcmp(name, "ipp") == 0);
+    CHECK(gaudit_service_name(services, 9999, name, sizeof name) == -1);
+    CHECK(gaudit_service_name(services, 80, name, sizeof name) == -1);
+    CHECK(gaudit_service_name("/nonexistent", 22, name, sizeof name) == -1);
 
     if (failures)
         fprintf(stderr, "%d check(s) failed (fixtures in %s)\n", failures, base);

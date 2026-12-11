@@ -2,6 +2,7 @@
 #include "config.h"
 
 #include "gaudit-firewall.h"
+#include "gaudit-places.h"
 
 #include "apt-ops.h"
 #include "firewall.h"
@@ -23,9 +24,20 @@ gboolean gaudit_firewall_line(const char *line, gboolean *last)
     gaudit_fw_program p;
     gaudit_fw_listening l;
     gaudit_fw_end e;
+    gaudit_fw_bridge b;
+    gaudit_fw_forward fwd;
+    gaudit_fw_port port;
+    gaudit_fw_netguard ng;
+    gaudit_fw_place place;
     char value[GAUDIT_LAN_NET_MAX];
     *last = gaudit_fw_parse_end(line, &e) == 0;
+    /* Places is switched on: its part of the report follows the network. */
+    if (gaudit_fw_parse_netguard(line, &ng) == 0 && ng.on)
+        gaudit_places_follow();
     if (*last || gaudit_fw_parse_program(line, &p) == 0 || gaudit_fw_parse_listening(line, &l) == 0
+        || gaudit_fw_parse_bridge(line, &b) == 0 || gaudit_fw_parse_forward(line, &fwd) == 0
+        || gaudit_fw_parse_port(line, &port) == 0 || gaudit_fw_parse_netguard(line, &ng) == 0
+        || gaudit_fw_parse_place(line, &place) == 0
         || gaudit_fw_parse_item(line, value, sizeof value) != NULL)
         return TRUE;
     /* The rules, from the helper (the session takes them from no one else). */
@@ -67,6 +79,8 @@ static void recollect(gpointer data)
 typedef struct {
     char shown[256];
     char net[GAUDIT_LAN_NET_MAX];
+    const char *title;
+    char line[200];  /* what this step does, for the service page */
     char *run[5];
     const char *explain[6];
     GauditFixStep step;
@@ -76,14 +90,14 @@ typedef struct {
 static const char *service_what(const char *op)
 {
     if (strcmp(op, "ufw-allow-ssh") == 0)
-        return P_("SSH: logging in to this computer from another one.");
+        return P_("SSH lets you log in to this computer from another one.");
     if (strcmp(op, "ufw-allow-kdeconnect") == 0)
-        return P_("KDE Connect: your phone and this computer working together.");
+        return P_("KDE Connect lets your phone and this computer work together.");
     if (strcmp(op, "ufw-allow-syncthing") == 0)
-        return P_("Syncthing: keeping folders in step with your other devices.");
+        return P_("Syncthing keeps folders in step with your other devices.");
     if (strcmp(op, "ufw-allow-gsconnect-tcp") == 0)
-        return P_("GSConnect: KDE Connect for GNOME, your phone and this computer working together. "
-                  "It takes two steps, one for each kind of connection (TCP and UDP).");
+        return P_("GSConnect is KDE Connect for GNOME: your phone and this computer work together. It "
+                  "takes two steps, one for each kind of connection (TCP and UDP).");
     if (strcmp(op, "ufw-allow-gsconnect-udp") == 0)
         return P_("GSConnect, the second of its two steps (UDP).");
     return NULL;
@@ -111,8 +125,8 @@ static gboolean fw_step(FwStep *a, const char *op, const char *net)
     const char *what = service_what(op);
     if (what != NULL) {
         a->explain[n++] = what;
-        a->explain[n++] = P_("allow from lets it in only from that network, one this computer is on "
-                             "now, never from anywhere.");
+        a->explain[n++] = P_("ufw allow adds a rule. The address after from is your local network, so only "
+                             "computers on it are let in, never anyone else.");
     } else if (strcmp(op, "install-gufw") == 0 || strcmp(op, "install-firewall-config") == 0) {
         a->explain[n++] = strcmp(op, "install-gufw") == 0
             ? P_("Gufw: a program to see and change ufw's rules without commands. Recommended, not "
@@ -383,6 +397,8 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
         const char *head = gaudit_fw_parse_item(line, value, sizeof value);
         return head != NULL && strcmp(head, "fw-service") == 0 ? service_page(value, lines) : NULL;
     }
+    if (strcmp(fix_id, "places") == 0)
+        return gaudit_places_page_new(lines, item, recollect);
     if (strcmp(fix_id, "choose") == 0) {
         gaudit_fw_end e;
         const GauditCategory *firewalls = gaudit_category_for_probe("status.firewall");
@@ -411,6 +427,15 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
        "beyond it, the router, and any firewall in front of it, has to be set up too; the program " \
        "does not touch those.")
 
+#define SERVICE_NOTE \
+    P_("There is one step for each network this computer is on, such as the home Wi-Fi and a cable; " \
+       "you only need the one you use it from. Each step adds one rule with ufw allow. The address " \
+       "after from is the network, so only computers on it are let in. sudo runs the command with " \
+       "administrator rights; from this page, the switch in the header bar asks for the password. " \
+       "The rule lets the service in from the local network only. For this computer to be reached " \
+       "from beyond it, the router, and any firewall in front of it, has to be set up too; the " \
+       "program does not touch those.")
+
 /* The operations that let service s in. */
 static gsize service_ops(int s, const char **ops)
 {
@@ -430,6 +455,78 @@ static const char *service_title(int s)
     case 2: return P_("Let GSConnect In");
     default: return P_("Let Syncthing In");
     }
+}
+
+static const char *service_problem(int s)
+{
+    switch (s) {
+    case 0:
+        return P_("ufw turns away every connection that no rule lets in. That includes you logging in to "
+                  "this computer from another one with SSH.");
+    case 1:
+        return P_("ufw turns away every connection that no rule lets in. That includes your phone "
+                  "reaching this computer with KDE Connect.");
+    case 2:
+        return P_("ufw turns away every connection that no rule lets in. That includes your phone "
+                  "reaching this computer with GSConnect.");
+    default:
+        return P_("ufw turns away every connection that no rule lets in. That includes your other "
+                  "devices keeping folders in step with Syncthing.");
+    }
+}
+
+/* The first and last address of an IPv4 network such as 192.168.1.0/24,
+ * for the page to say who is let in. FALSE for anything else (IPv6). */
+static gboolean net_range(const char *net, char *first, char *last, gsize len)
+{
+    unsigned a, b, c, d, bits;
+    char tail;
+    if (sscanf(net, "%u.%u.%u.%u/%u%c", &a, &b, &c, &d, &bits, &tail) != 5 || a > 255 || b > 255
+        || c > 255 || d > 255 || bits < 8 || bits > 30)
+        return FALSE;
+    guint32 ip = (a << 24) | (b << 16) | (c << 8) | d;
+    guint32 mask = ~0u << (32 - bits);
+    guint32 lo = (ip & mask) + 1, hi = ((ip & mask) | ~mask) - 1;
+    g_snprintf(first, len, "%u.%u.%u.%u", lo >> 24, (lo >> 16) & 255, (lo >> 8) & 255, lo & 255);
+    g_snprintf(last, len, "%u.%u.%u.%u", hi >> 24, (hi >> 16) & 255, (hi >> 8) & 255, hi & 255);
+    return TRUE;
+}
+
+/* What one step of a service page is for, and who it lets in. The
+ * explanation of the command's parts stands once, in the page's note,
+ * never under each step (John, 2026-12-05). */
+static void service_step_line(FwStep *a, const char *op, const char *net)
+{
+    const char *why;
+    if (strcmp(op, "ufw-allow-ssh") == 0)
+        why = P_("Use this if you log in to this computer from another one on this network.");
+    else if (strcmp(op, "ufw-allow-kdeconnect") == 0)
+        why = P_("Use this if your phone connects to this computer over this network, with KDE Connect.");
+    else if (strcmp(op, "ufw-allow-syncthing") == 0)
+        why = P_("Use this if your other devices keep folders in step with this computer over this "
+                 "network, with Syncthing.");
+    else if (strcmp(op, "ufw-allow-gsconnect-tcp") == 0)
+        why = P_("Use this if your phone connects to this computer over this network, with GSConnect. "
+                 "This step is for TCP; the next one is for UDP. Both are needed.");
+    else
+        why = P_("The second step for GSConnect on this network, for UDP. It goes together with the one "
+                 "before it, for TCP.");
+    char first[20], last[20];
+    if (strcmp(net, "fe80::/10") == 0)
+        g_snprintf(a->line, sizeof a->line, "%s",
+                   P_("Only computers on the same Wi-Fi or cable, with the automatic IPv6 addresses that "
+                      "start with fe80, are let in."));
+    else if (net_range(net, first, last, sizeof first))
+        g_snprintf(a->line, sizeof a->line,
+                   P_("Only computers with an address from %s to %s are let in."), first, last);
+    else
+        g_snprintf(a->line, sizeof a->line, P_("Only computers on the network %s are let in."), net);
+    a->explain[0] = why;
+    a->explain[1] = a->line;
+    a->explain[2] = NULL;
+    a->title = strcmp(net, "fe80::/10") == 0 ? P_("Local network with IPv6, automatic addresses")
+               : strchr(net, ':') != NULL    ? P_("Local network with IPv6")
+                                             : P_("Local network with IPv4");
 }
 
 static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
@@ -457,8 +554,10 @@ static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
     for (guint i = 0; i < f.nets->len; i++)
         for (gsize o = 0; o < n_ops; o++) {
             FwStep st = { 0 };
-            if (fw_step(&st, ops[o], g_ptr_array_index(f.nets, i)))
+            if (fw_step(&st, ops[o], g_ptr_array_index(f.nets, i))) {
+                service_step_line(&st, ops[o], g_ptr_array_index(f.nets, i));
                 g_array_append_val(steps, st);
+            }
         }
     g_ptr_array_unref(f.nets);
     /* The steps point into the array's elements; the page copies them. */
@@ -468,20 +567,24 @@ static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
         a->step.command = a->shown;
         a->step.run_args = (const char *const *)a->run;
         a->step.explain = a->explain;
+        a->explain[1] = a->line;
         if (a->run[3] != NULL)
             a->run[3] = a->net;
         st[i] = a->step;
     }
-    AdwNavigationPage *page = gaudit_fix_page_new_steps(
+    g_autofree const char **titles = g_new0(const char *, steps->len + 1);
+    for (guint i = 0; i < steps->len; i++)
+        titles[i] = g_array_index(steps, FwStep, i).title;
+    AdwNavigationPage *page = gaudit_fix_page_new_steps_titled(
         title,
-        P_("It waits for connections from your other devices. ufw turns them away unless a rule "
-           "lets them in."),
-        f.ufw_on ? P_("If you use it from another device on the local network, let it in from "
-                      "there. Afterwards, the program checks the firewall again.")
-                 : P_("If you use it from another device on the local network, let it in from "
-                      "there. ufw is switched off: the rule can be added first, and ufw switched "
-                      "on from the report."),
-        st, steps->len, OUTSIDE_NOTE, recollect, NULL, NULL);
+        service_problem(sv),
+        f.ufw_on ? P_("If you do not use it that way, leave it as it is. If you do, let it in from "
+                      "your local network with the steps below. Afterwards, the program checks "
+                      "the firewall again.")
+                 : P_("If you do not use it that way, leave it as it is. If you do, add the rule "
+                      "first with the steps below. ufw is switched off now; switch it on from the "
+                      "report afterwards."),
+        st, titles, steps->len, SERVICE_NOTE, recollect, NULL, NULL);
     g_array_unref(steps);
     return page;
 }
@@ -665,4 +768,10 @@ GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
                                      "other computers may reach this one. Choose one, and a graphical "
                                      "program for it if you want one."),
                             a->choices, n, 0, a, g_free);
+}
+
+GtkWidget *gaudit_firewall_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                                     AdwPreferencesGroup *group)
+{
+    return strcmp(edit_id, "places") == 0 ? gaudit_places_edit(lines, rows, keep, group, recollect) : NULL;
 }

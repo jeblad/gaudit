@@ -215,6 +215,48 @@ static int read_file(const gaudit_conf_env *env, int dirfd, const char *name, ch
     return 1;
 }
 
+static int file_digest(const gaudit_conf_env *env, int dirfd, const char *name, char hex[65]);
+
+/* The digest a link is registered with: of "link " and its target, so it
+ * can never equal a regular file's whose text happens to be the target. */
+static void link_digest(const char *target, char hex[65])
+{
+    char buf[MAX_PATH + 8];
+    int n = snprintf(buf, sizeof buf, "link %s", target);
+    gaudit_sha256_hex(buf, n > 0 ? (size_t)n : 0, hex);
+}
+
+/* An absolute target a link may point to: "/" and a valid path. */
+static int valid_target(const char *t)
+{
+    return t != NULL && t[0] == '/' && valid_path(t + 1);
+}
+
+/* What is at name beneath dirfd, as the register counts it. 1: a regular
+ * file of the owner (its digest) or a symbolic link owned by the owner
+ * with a valid target (its link digest); 0: nothing there; -1: anything
+ * else (another owner, another kind, a link to a target no plan could
+ * have named). The link itself is never followed. */
+static int node_digest(const gaudit_conf_env *env, int dirfd, const char *name, char hex[65])
+{
+    struct stat st;
+    if (fstatat(dirfd, name, &st, AT_SYMLINK_NOFOLLOW) != 0)
+        return errno == ENOENT ? 0 : -1;
+    if (!S_ISLNK(st.st_mode))
+        return file_digest(env, dirfd, name, hex);
+    if (st.st_uid != env->owner)
+        return -1;
+    char target[MAX_PATH];
+    ssize_t n = readlinkat(dirfd, name, target, sizeof target);
+    if (n <= 0 || (size_t)n >= sizeof target)
+        return -1;
+    target[n] = '\0';
+    if (!valid_target(target))
+        return -1;
+    link_digest(target, hex);
+    return 1;
+}
+
 /* 1: exists with digest hex; 0: does not exist; -1: cannot be used. */
 static int file_digest(const gaudit_conf_env *env, int dirfd, const char *name, char hex[65])
 {
@@ -443,9 +485,9 @@ gaudit_conf_result gaudit_conf_write(const gaudit_conf_env *env, const gaudit_co
     }
 
     entry *e = find(&s.r, plan->path);
-    int exists = file_digest(env, dirfd, name, now);
+    int exists = node_digest(env, dirfd, name, now);
     if (exists < 0)
-        res = GAUDIT_CONF_FOREIGN;  /* a link, another owner, ...: not ours to touch */
+        res = GAUDIT_CONF_FOREIGN;  /* another owner, another kind ...: not ours to touch */
     else if (exists == 1 && e == NULL)
         res = GAUDIT_CONF_FOREIGN;
     else if (exists == 1 && strcmp(e->hex, now) != 0)
@@ -457,7 +499,7 @@ gaudit_conf_result gaudit_conf_write(const gaudit_conf_env *env, const gaudit_co
         char again[65];
         if (write_new(dirfd, tmp, plan->content, plan->len, plan->mode) != 0) {
             res = GAUDIT_CONF_ERROR;
-        } else if (file_digest(env, dirfd, name, again) != exists
+        } else if (node_digest(env, dirfd, name, again) != exists
                    || (exists == 1 && strcmp(again, now) != 0)) {
             unlinkat(dirfd, tmp, 0);  /* changed meanwhile: stop */
             res = GAUDIT_CONF_PRECONDITION;
@@ -489,6 +531,77 @@ gaudit_conf_result gaudit_conf_write(const gaudit_conf_env *env, const gaudit_co
     return res;
 }
 
+gaudit_conf_result gaudit_conf_link(const gaudit_conf_env *env, const char *path,
+                                    const char *target, const char *template_id,
+                                    const char *values)
+{
+    if (!valid_path(path) || !valid_target(target) || !valid_word(template_id)
+        || !valid_word(values))
+        return GAUDIT_CONF_ERROR;
+    session s;
+    gaudit_conf_result res = session_begin(env, 1, &s);
+    if (res != GAUDIT_CONF_WRITTEN) {
+        session_end(&s);
+        return res == GAUDIT_CONF_NOT_THERE ? GAUDIT_CONF_ERROR : res;
+    }
+    char dir[MAX_PATH], name[MAX_PATH], tmp[MAX_PATH + 16], now[65], want[65];
+    split(path, dir, name);
+    snprintf(tmp, sizeof tmp, ".gaudit-new.%s", name);
+    link_digest(target, want);
+    int missing;
+    int dirfd = open_dir(env, s.rootfd, dir, 0, &missing);
+    if (dirfd < 0) {
+        session_end(&s);
+        return missing ? GAUDIT_CONF_PRECONDITION : GAUDIT_CONF_UNSAFE;
+    }
+    entry *e = find(&s.r, path);
+    int exists = node_digest(env, dirfd, name, now);
+    if (exists < 0)
+        res = GAUDIT_CONF_FOREIGN;
+    else if (exists == 1 && e == NULL)
+        res = GAUDIT_CONF_FOREIGN;
+    else if (exists == 1 && strcmp(e->hex, now) != 0)
+        res = GAUDIT_CONF_EDITED;
+    else if (exists == 1 && strcmp(now, want) == 0)
+        res = GAUDIT_CONF_UNCHANGED;
+
+    if (res == GAUDIT_CONF_WRITTEN) {
+        char again[65];
+        if ((unlinkat(dirfd, tmp, 0) != 0 && errno != ENOENT)   /* left by a crash */
+            || symlinkat(target, dirfd, tmp) != 0) {
+            res = GAUDIT_CONF_ERROR;
+        } else if (node_digest(env, dirfd, name, again) != exists
+                   || (exists == 1 && strcmp(again, now) != 0)) {
+            unlinkat(dirfd, tmp, 0);  /* changed meanwhile: stop */
+            res = GAUDIT_CONF_PRECONDITION;
+        } else if (renameat2(dirfd, tmp, dirfd, name, exists ? 0 : RENAME_NOREPLACE) != 0) {
+            unlinkat(dirfd, tmp, 0);
+            res = errno == EEXIST ? GAUDIT_CONF_FOREIGN : GAUDIT_CONF_ERROR;
+        } else if (fsync(dirfd) != 0) {
+            res = GAUDIT_CONF_ERROR;
+        }
+    }
+    close(dirfd);
+
+    if (res == GAUDIT_CONF_WRITTEN || res == GAUDIT_CONF_UNCHANGED) {
+        if (e == NULL) {
+            if (s.r.n >= GAUDIT_CONF_MAX_ENTRIES) {
+                session_end(&s);
+                return GAUDIT_CONF_ERROR;
+            }
+            e = &s.r.e[s.r.n++];
+        }
+        snprintf(e->hex, sizeof e->hex, "%s", want);
+        snprintf(e->template_id, sizeof e->template_id, "%s", template_id);
+        snprintf(e->values, sizeof e->values, "%s", values);
+        snprintf(e->path, sizeof e->path, "%s", path);
+        if (save_register(s.regfd, &s.r) != 0)
+            res = GAUDIT_CONF_ERROR;
+    }
+    session_end(&s);
+    return res;
+}
+
 gaudit_conf_result gaudit_conf_remove(const gaudit_conf_env *env, const char *path)
 {
     if (!valid_path(path))
@@ -508,7 +621,7 @@ gaudit_conf_result gaudit_conf_remove(const gaudit_conf_env *env, const char *pa
         return missing ? GAUDIT_CONF_NOT_THERE : GAUDIT_CONF_UNSAFE;
     }
     entry *e = find(&s.r, path);
-    int exists = file_digest(env, dirfd, name, now);
+    int exists = node_digest(env, dirfd, name, now);
     if (e == NULL)
         res = exists == 0 ? GAUDIT_CONF_NOT_THERE : GAUDIT_CONF_FOREIGN;
     else if (exists < 0)
@@ -554,7 +667,7 @@ int gaudit_conf_owned(const gaudit_conf_env *env, const char *path, char *templa
     if (dirfd < 0) {
         owned = missing ? 0 : -1;
     } else {
-        int exists = file_digest(env, dirfd, name, now);
+        int exists = node_digest(env, dirfd, name, now);
         owned = exists < 0 ? -1 : exists == 1 && e != NULL && strcmp(e->hex, now) == 0;
         close(dirfd);
     }

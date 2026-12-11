@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-file-sharing\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 12:07+0100\n"
+"POT-Creation-Date: 2026-12-05 18:01+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -16,16 +16,32 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:40
-msgid "In qBittorrent, open Tools › Options › Web UI. Switch the Web UI off. If you keep it, set its address to 127.0.0.1 so only this computer reaches it, and give it a password of your own."
-msgstr "I qBittorrent åpner du Verktøy › Innstillinger › Web UI. Slå Web UI av. Beholder du det, setter du adressen til 127.0.0.1 så bare denne datamaskinen når det, og gir det et eget passord."
+msgid ""
+"In qBittorrent, open Tools › Options › Web UI. Switch the Web UI off. If you "
+"keep it, set its address to 127.0.0.1 so only this computer reaches it, and "
+"give it a password of your own."
+msgstr ""
+"I qBittorrent åpner du Verktøy › Innstillinger › Web UI. Slå Web UI av. "
+"Beholder du det, setter du adressen til 127.0.0.1 så bare denne datamaskinen "
+"når det, og gir det et eget passord."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:44
-msgid "In its Web UI, open Options › Web UI. Set the address to 127.0.0.1 so only this computer reaches it, and give it a password of your own. Without one, it makes a new temporary password at each start."
-msgstr "I Web UI åpner du Innstillinger › Web UI. Sett adressen til 127.0.0.1 så bare denne datamaskinen når den, og gi den et eget passord. Uten det lager den et nytt midlertidig passord ved hver start."
+msgid ""
+"In its Web UI, open Options › Web UI. Set the address to 127.0.0.1 so only "
+"this computer reaches it, and give it a password of your own. Without one, "
+"it makes a new temporary password at each start."
+msgstr ""
+"I Web UI åpner du Innstillinger › Web UI. Sett adressen til 127.0.0.1 så "
+"bare denne datamaskinen når den, og gi den et eget passord. Uten det lager "
+"den et nytt midlertidig passord ved hver start."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:48
-msgid "In Transmission, open Edit › Preferences › Remote. Switch remote access off, or allow only 127.0.0.1 and require a user name and password."
-msgstr "I Transmission åpner du Rediger › Innstillinger › Fjernstyring. Slå fjernstyring av, eller tillat bare 127.0.0.1 og krev brukernavn og passord."
+msgid ""
+"In Transmission, open Edit › Preferences › Remote. Switch remote access off, "
+"or allow only 127.0.0.1 and require a user name and password."
+msgstr ""
+"I Transmission åpner du Rediger › Innstillinger › Fjernstyring. Slå "
+"fjernstyring av, eller tillat bare 127.0.0.1 og krev brukernavn og passord."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:51
 msgid ""
@@ -38,12 +54,22 @@ msgstr ""
 "filen på nytt når den stopper, så en endring gjort mens den kjører, går tapt."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:55
-msgid "In Deluge, open Preferences › Daemon and switch Allow Remote Connections off."
-msgstr "I Deluge åpner du Innstillinger › Daemon og slår av Allow Remote Connections."
+msgid ""
+"In Deluge, open Preferences › Daemon and switch Allow Remote Connections off."
+msgstr ""
+"I Deluge åpner du Innstillinger › Daemon og slår av Allow Remote Connections."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:57
-msgid "In Deluge's web page, open Preferences › Interface and change the password. The default, deluge, is in its own documentation for anyone to read. Or, with it stopped, set interface to 127.0.0.1 in ~/.config/deluge/web.conf so only this computer reaches it."
-msgstr "På Deluges nettside åpner du Innstillinger › Interface og bytter passordet. Standardpassordet, deluge, står i dokumentasjonen for alle å lese. Eller sett interface til 127.0.0.1 i ~/.config/deluge/web.conf mens den er stoppet, så bare denne datamaskinen når den."
+msgid ""
+"In Deluge's web page, open Preferences › Interface and change the password. "
+"The default, deluge, is in its own documentation for anyone to read. Or, "
+"with it stopped, set interface to 127.0.0.1 in ~/.config/deluge/web.conf so "
+"only this computer reaches it."
+msgstr ""
+"På Deluges nettside åpner du Innstillinger › Interface og bytter passordet. "
+"Standardpassordet, deluge, står i dokumentasjonen for alle å lese. Eller "
+"sett interface til 127.0.0.1 i ~/.config/deluge/web.conf mens den er "
+"stoppet, så bare denne datamaskinen når den."
 
 #: src/plugins/file-sharing/gaudit-file-sharing.c:61
 msgid ""
@@ -228,76 +254,76 @@ msgstr ""
 "innlogging i dens egne innstillinger, eller i Oppstartsprogrammer, og sjekk "
 "om den tar imot filer uten å spørre."
 
-#: src/plugins/file-sharing/rules/report.scm:93
-#: src/plugins/file-sharing/rules/report.scm:164
+#: src/plugins/file-sharing/rules/report.scm:94
+#: src/plugins/file-sharing/rules/report.scm:165
 msgid "running now"
 msgstr "kjører nå"
 
-#: src/plugins/file-sharing/rules/report.scm:96
+#: src/plugins/file-sharing/rules/report.scm:97
 msgid "starts at login"
 msgstr "starter ved innlogging"
 
-#: src/plugins/file-sharing/rules/report.scm:99
+#: src/plugins/file-sharing/rules/report.scm:100
 msgid "installed, not running"
 msgstr "installert, kjører ikke"
 
-#: src/plugins/file-sharing/rules/report.scm:102
+#: src/plugins/file-sharing/rules/report.scm:103
 msgid "its web page has the default password, which everyone can look up"
 msgstr "nettsiden har standardpassordet, som alle kan slå opp"
 
-#: src/plugins/file-sharing/rules/report.scm:104
+#: src/plugins/file-sharing/rules/report.scm:105
 msgid "anyone on the network can control it, without a password"
 msgstr "hvem som helst på nettet kan styre den, uten passord"
 
-#: src/plugins/file-sharing/rules/report.scm:106
+#: src/plugins/file-sharing/rules/report.scm:107
 msgid "can be controlled from the network, with a password sent unencrypted"
 msgstr "kan styres fra nettet, med et passord som sendes ukryptert"
 
-#: src/plugins/file-sharing/rules/report.scm:109
+#: src/plugins/file-sharing/rules/report.scm:110
 msgid ""
 "opens its port in the router by itself, so it can be reached from the "
 "internet"
 msgstr "åpner porten sin i ruteren selv, så den kan nås fra internett"
 
-#: src/plugins/file-sharing/rules/report.scm:112
+#: src/plugins/file-sharing/rules/report.scm:113
 msgid "shares what it has downloaded, from {folder}, while it seeds"
 msgstr "deler det den har lastet ned, fra {folder}, mens den deler videre"
 
-#: src/plugins/file-sharing/rules/report.scm:115
+#: src/plugins/file-sharing/rules/report.scm:116
 msgid "its settings could not be read"
 msgstr "innstillingene kunne ikke leses"
 
-#: src/plugins/file-sharing/rules/report.scm:117
+#: src/plugins/file-sharing/rules/report.scm:118
 msgid "its settings are not read"
 msgstr "innstillingene leses ikke"
 
-#: src/plugins/file-sharing/rules/report.scm:140
+#: src/plugins/file-sharing/rules/report.scm:141
 msgid "{client} can be controlled by others"
 msgstr "{client} kan styres av andre"
 
-#: src/plugins/file-sharing/rules/report.scm:147
+#: src/plugins/file-sharing/rules/report.scm:148
 msgid "Shared by {client} with everyone on its network"
 msgstr "Delt av {client} med alle på nettverket dens"
 
-#: src/plugins/file-sharing/rules/report.scm:153
 #: src/plugins/file-sharing/rules/report.scm:154
 #: src/plugins/file-sharing/rules/report.scm:155
-msgid "Sends a file once, with a code you pass on"
-msgstr "Sender en fil én gang, med en kode du gir videre"
-
 #: src/plugins/file-sharing/rules/report.scm:156
+msgid "Sends files to someone you give a code"
+msgstr "Sender filer til noen du gir en kode"
+
+#: src/plugins/file-sharing/rules/report.scm:157
 msgid "Shares over Tor while you share, then stops"
 msgstr "Deler over Tor mens du deler, og stopper så"
 
-#: src/plugins/file-sharing/rules/report.scm:157
+#: src/plugins/file-sharing/rules/report.scm:158
 msgid "Sends files on the local network while it runs"
 msgstr "Sender filer på lokalnettet mens den kjører"
 
-#: src/plugins/file-sharing/rules/report.scm:160
+#: src/plugins/file-sharing/rules/report.scm:161
 msgid "starts at login, so it listens all the time"
 msgstr "starter ved innlogging, så den lytter hele tiden"
 
-#: src/plugins/file-sharing/rules/report.scm:171
+#: src/plugins/file-sharing/rules/report.scm:172
 msgid ""
 "A system service, started with the computer, makes something here reachable "
 "from the internet"
@@ -305,37 +331,37 @@ msgstr ""
 "En tjeneste i systemet, startet med datamaskinen, gjør noe her nåbart fra "
 "internett"
 
-#: src/plugins/file-sharing/rules/report.scm:172
+#: src/plugins/file-sharing/rules/report.scm:173
 msgid ""
 "Running now, it makes something on this computer reachable from the internet"
 msgstr "Kjører nå, og gjør noe på denne datamaskinen nåbart fra internett"
 
-#: src/plugins/file-sharing/rules/report.scm:178
+#: src/plugins/file-sharing/rules/report.scm:179
 msgid "Looks like a secret, in what {client} shares"
 msgstr "Ser ut som en hemmelighet, i det {client} deler"
 
-#: src/plugins/file-sharing/rules/report.scm:181
+#: src/plugins/file-sharing/rules/report.scm:182
 msgid "{n} secret lies in what is shared"
 msgid_plural "{n} secrets lie in what is shared"
 msgstr[0] "{n} hemmelighet ligger i det som deles"
 msgstr[1] "{n} hemmeligheter ligger i det som deles"
 
-#: src/plugins/file-sharing/rules/report.scm:197
+#: src/plugins/file-sharing/rules/report.scm:198
 msgid "{n} thing needs attention"
 msgid_plural "{n} things need attention"
 msgstr[0] "{n} ting trenger oppmerksomhet"
 msgstr[1] "{n} ting trenger oppmerksomhet"
 
-#: src/plugins/file-sharing/rules/report.scm:199
+#: src/plugins/file-sharing/rules/report.scm:200
 msgid "No file sharing programs found"
 msgstr "Fant ingen fildelingsprogrammer"
 
-#: src/plugins/file-sharing/rules/report.scm:200
-#: src/plugins/file-sharing/rules/report.scm:207
+#: src/plugins/file-sharing/rules/report.scm:201
+#: src/plugins/file-sharing/rules/report.scm:208
 msgid "No file sharing program can be controlled by others"
 msgstr "Ingen fildelingsprogrammer kan styres av andre"
 
-#: src/plugins/file-sharing/rules/report.scm:201
+#: src/plugins/file-sharing/rules/report.scm:202
 msgid ""
 "Programs that share files straight with others on the internet for as long "
 "as they run, and what makes something on this computer reachable from there."
@@ -343,7 +369,7 @@ msgstr ""
 "Programmer som deler filer direkte med andre på internett så lenge de "
 "kjører, og det som gjør noe på denne datamaskinen nåbart derfra."
 
-#: src/plugins/file-sharing/rules/report.scm:203
+#: src/plugins/file-sharing/rules/report.scm:204
 msgid ""
 "The program looks for programs it knows, where they keep their settings. One "
 "it does not know, or one set up in an unusual way, is not found."
@@ -352,11 +378,11 @@ msgstr ""
 "Et det ikke kjenner, eller et som er satt opp på en uvanlig måte, blir ikke "
 "funnet."
 
-#: src/plugins/file-sharing/rules/report.scm:205
+#: src/plugins/file-sharing/rules/report.scm:206
 msgid "Programs That Share"
 msgstr "Programmer som deler"
 
-#: src/plugins/file-sharing/rules/report.scm:206
+#: src/plugins/file-sharing/rules/report.scm:207
 msgid ""
 "They share with strangers on the internet for as long as they run, and many "
 "start at login."
@@ -364,11 +390,11 @@ msgstr ""
 "De deler med fremmede på internett så lenge de kjører, og mange starter ved "
 "innlogging."
 
-#: src/plugins/file-sharing/rules/report.scm:211
+#: src/plugins/file-sharing/rules/report.scm:212
 msgid "Folders Chosen to Share"
 msgstr "Mapper valgt for deling"
 
-#: src/plugins/file-sharing/rules/report.scm:212
+#: src/plugins/file-sharing/rules/report.scm:213
 msgid ""
 "Everyone on the program's network can browse these folders and fetch what is "
 "in them."
@@ -376,22 +402,22 @@ msgstr ""
 "Alle på programmets nettverk kan bla i disse mappene og hente det som ligger "
 "i dem."
 
-#: src/plugins/file-sharing/rules/report.scm:216
+#: src/plugins/file-sharing/rules/report.scm:217
 msgid "Secrets in What Is Shared"
 msgstr "Hemmeligheter i det som deles"
 
-#: src/plugins/file-sharing/rules/report.scm:217
+#: src/plugins/file-sharing/rules/report.scm:218
 msgid ""
 "Files that look like keys or stored logins, in a folder a program shares."
 msgstr ""
 "Filer som ser ut som nøkler eller lagrede innlogginger, i en mappe et "
 "program deler."
 
-#: src/plugins/file-sharing/rules/report.scm:221
+#: src/plugins/file-sharing/rules/report.scm:222
 msgid "Tunnels"
 msgstr "Tunneler"
 
-#: src/plugins/file-sharing/rules/report.scm:222
+#: src/plugins/file-sharing/rules/report.scm:223
 msgid ""
 "A tunnel makes a service on this computer reachable from the internet, past "
 "the router and its firewall."
@@ -399,21 +425,23 @@ msgstr ""
 "En tunnel gjør en tjeneste på denne datamaskinen nåbar fra internett, forbi "
 "ruteren og brannmuren dens."
 
-#: src/plugins/file-sharing/rules/report.scm:226
-msgid "For Single Transfers"
-msgstr "For enkeltoverføringer"
-
 #: src/plugins/file-sharing/rules/report.scm:227
-msgid ""
-"Tools that send a file now and then. Once a transfer is done, they share "
-"nothing, unless they keep running."
-msgstr ""
-"Verktøy som sender en fil nå og da. Når en overføring er ferdig, deler de "
-"ingenting, med mindre de fortsetter å kjøre."
+msgid "Interactive Transfers"
+msgstr "Interaktive overføringer"
 
 #: src/plugins/file-sharing/rules/report.scm:228
-msgid "Once a transfer is done, they share nothing"
-msgstr "Når en overføring er ferdig, deler de ingenting"
+msgid ""
+"Tools that send files interactively between two parties. The two meet "
+"through a rendezvous, and what they do then is up to them. The tools share "
+"nothing on their own, unless they keep running."
+msgstr "Verktøy som sender filer interaktivt mellom to parter. De to finner hverandre gjennom et møtepunkt, og hva de gjør etterpå, er opp til dem. Verktøyene deler ingenting på egen hånd, med mindre de fortsetter å kjøre."
+
+#: src/plugins/file-sharing/rules/report.scm:229
+msgid "They share nothing on their own"
+msgstr "De deler ingenting på egen hånd"
+
+#~ msgid "Once a transfer is done, they share nothing"
+#~ msgstr "Når en overføring er ferdig, deler de ingenting"
 
 #~ msgid "{a} · {b}"
 #~ msgstr "{a} · {b}"

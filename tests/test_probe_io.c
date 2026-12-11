@@ -26,7 +26,7 @@ int main(void)
         { .type = GAUDIT_RUN_EVENT_ELEVATED, .elevated = 1 },
         { .type = GAUDIT_RUN_EVENT_FIREWALL, .firewall = { .verdict = GAUDIT_VERDICT_OK,
           .tables = 3, .input_chains = 2, .input_drop = 1, .input_rules = 7, .rules = 40, .legacy = 0,
-          .ipv4 = 1, .ipv6 = 0, .ipv6_used = 1, .unread = 3, .listening = 2 } },
+          .ipv4 = 1, .ipv6 = 0, .ipv6_used = 1, .unread = 3, .dnat = 4, .listening = 2 } },
         { .type = GAUDIT_RUN_EVENT_INTEGRITY_FILE, .file = { .kind = GAUDIT_INTEGRITY_FILE_CHANGED,
           .package = "libc6:amd64", .path = "/usr/lib/x86_64-linux-gnu/libc.so.6" } },
         { .type = GAUDIT_RUN_EVENT_INTEGRITY_FILE, .file = { .kind = GAUDIT_INTEGRITY_FILE_MISSING,
@@ -68,6 +68,10 @@ int main(void)
     CHECK(gaudit_run_parse_line("(conf (template \"a b\") (action \"on\") (result \"written\"))", &ev) != 0);
     CHECK(gaudit_run_parse_line("(conf (template \"t\") (action \"remove\") (result \"removed\"))", &ev) == 0
           && ev.type == GAUDIT_RUN_EVENT_CONF);
+    /* The list of places: added to, set. */
+    CHECK(gaudit_run_parse_line("(conf (template \"core.firewall.places\") (action \"add\") (result \"precondition\"))", &ev) == 0
+          && strcmp(ev.conf.action, "add") == 0);
+    CHECK(gaudit_run_parse_line("(conf (template \"core.firewall.places\") (action \"set\") (result \"written\"))", &ev) == 0);
     CHECK(gaudit_run_parse_line("(end (status 4))", &ev) != 0);           /* no such status */
     CHECK(gaudit_run_parse_line("(elevated (on 2))", &ev) != 0);
     CHECK(gaudit_run_parse_line("(elevated (on 1) (on 1))", &ev) != 0);

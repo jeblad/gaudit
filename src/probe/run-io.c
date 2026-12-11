@@ -49,7 +49,8 @@ static int plain_word(const char *s)
 static int conf_valid(const gaudit_conf_report *c)
 {
     return plain_word(c->template_id)
-        && (strcmp(c->action, "on") == 0 || strcmp(c->action, "remove") == 0)
+        && (strcmp(c->action, "on") == 0 || strcmp(c->action, "remove") == 0
+            || strcmp(c->action, "add") == 0 || strcmp(c->action, "set") == 0)
         && gaudit_conf_result_known(c->result);
 }
 
@@ -170,10 +171,10 @@ int gaudit_run_format(const gaudit_run_event *ev, char *buf, size_t len)
         n = snprintf(buf, len,
                      "(firewall (verdict %d) (tables %u) (input-chains %u) (input-drop %u)"
                      " (input-rules %u) (rules %u) (legacy %u) (ipv4 %u) (ipv6 %u) (ipv6-used %u)"
-                     " (unread %u) (listening %u))\n",
+                     " (unread %u) (dnat %u) (listening %u))\n",
                      (int)f->verdict, f->tables, f->input_chains, f->input_drop,
                      f->input_rules, f->rules, f->legacy, f->ipv4, f->ipv6, f->ipv6_used,
-                     f->unread, f->listening);
+                     f->unread, f->dnat, f->listening);
         break;
     case GAUDIT_RUN_EVENT_INTEGRITY_FILE: {
         char pkg[300], path[600];
@@ -278,7 +279,7 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
         *out = ev;
         return 0;
     }
-    long long i4, i6, i6u, un;
+    long long i4, i6, i6u, un, dn;
     const gaudit_sexpr_field fw[] = {
         { .key = "verdict",      .value = &a, .max = GAUDIT_VERDICT_CRITICAL },
         { .key = "tables",       .value = &b, .max = MAX_COUNT },
@@ -291,6 +292,7 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
         { .key = "ipv6",         .value = &i6, .max = 1 },
         { .key = "ipv6-used",    .value = &i6u, .max = 1 },
         { .key = "unread",       .value = &un, .max = MAX_COUNT },
+        { .key = "dnat",         .value = &dn, .max = MAX_COUNT },
         { .key = "listening",    .value = &h, .max = 65536 },
     };
     long long k;
@@ -428,7 +430,7 @@ int gaudit_run_parse_line(const char *line, gaudit_run_event *out)
             .verdict = (gaudit_verdict)a, .tables = (unsigned)b, .input_chains = (unsigned)c,
             .input_drop = (unsigned)d, .input_rules = (unsigned)e, .rules = (unsigned)f,
             .legacy = (unsigned)g, .ipv4 = (unsigned)i4, .ipv6 = (unsigned)i6,
-            .ipv6_used = (unsigned)i6u, .unread = (unsigned)un, .listening = (unsigned)h,
+            .ipv6_used = (unsigned)i6u, .unread = (unsigned)un, .dnat = (unsigned)dn, .listening = (unsigned)h,
         };
         *out = ev;
         return 0;

@@ -1,0 +1,5 @@
+(report (verdict ok) (title (msg "Another computer can log in over SSH")) (description (msg "Services that let another computer see or control this computer, or log in to it. While someone is connected, this program cannot tell them from you.")))
+(section (title (msg "SSH")) (description (msg "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's.")))
+(row (verdict ok) (title (msg "SSH requires a security key")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "only security keys are accepted, with a PIN or fingerprint, and no password")))))
+(section (title (msg "Keys for Your Account")) (description (msg "Which keys may log in to your own account over SSH. Only counted, never shown.")) (info))
+(row (verdict ok) (title (msg "Keys that may log in to your account")) (subtitle (join (upcase (msgn "{n} security key" "{n} security keys" 2 (n 2))) (msgn "{n} of them asks for a PIN or fingerprint" "{n} of them ask for a PIN or fingerprint" 1 (n 1)) (msgn "{n} key file" "{n} key files" 3 (n 3)))))

@@ -11,6 +11,7 @@ add_library(gaudit_backend STATIC
   public-share.c
   file-sharing.c
   dconf-read.c
+  ssh-config.c
   json-read.c
   cloud-folders.c
   debian/pkg-debian.c

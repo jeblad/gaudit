@@ -30,3 +30,29 @@ typedef struct {
 
 int gaudit_listening_own(const char *tcp, const char *tcp6, uid_t uid, gaudit_listen_socket *out,
                          int max);
+
+/* The distinct ports, each once (John, 2026-12-07: the report names them):
+ * the port, whether a socket on it is owned by uid, and the inode of one of
+ * the user's own (0 when none), to find the program holding it. At most max
+ * into out, ordered as the kernel lists them; how many were found, or -1
+ * when neither file could be read or one is malformed. A count above max
+ * is cut at max. */
+typedef struct {
+    unsigned port;
+    int own;
+    unsigned long inode;
+} gaudit_listen_port;
+
+int gaudit_listening_ports(const char *tcp, const char *tcp6, uid_t uid, gaudit_listen_port *out,
+                           int max);
+
+/* The name of the program one of uid's processes holds the socket with this
+ * inode for (its /proc/<pid>/comm, read from the folder proc), 0, or -1 when
+ * none is found or the name is not a plain one (letters, digits and
+ * ._+:-). Only the user's own processes can be looked into. */
+int gaudit_listening_program(const char *proc, uid_t uid, unsigned long inode, char *name, size_t len);
+
+/* The name a port number usually has, the first TCP entry for it in a
+ * services file (/etc/services): 0, or -1 when there is none or it is not a
+ * plain name. A convention, not proof of what listens. */
+int gaudit_service_name(const char *file, unsigned port, char *name, size_t len);

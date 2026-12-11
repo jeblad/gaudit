@@ -44,8 +44,19 @@ typedef void (*GauditXsWriteDone)(const GauditXsWriteResult *result, gpointer da
  * finished ones; never the last finished one before a new one is
  * written. Resuming checks each part already written against its
  * checksum before going on. */
-void gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
+typedef struct GauditXsWriting GauditXsWriting;
+
+/* What is returned is there until done has been called. */
+GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
                            GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data);
+
+/* How far it has come, at any time until done: to_disk is what the kernel
+ * has written to the disk since the start. What has been handed over may
+ * still be in memory for minutes, so to_disk decides between the parts that
+ * are known to be there and what has been handed over. *total is the size
+ * of the newest finished copy on the disk, as a measure of this one; 0 when
+ * there is none, or when this one has outgrown it. */
+void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64 *written, guint64 *total);
 
 /* An unfinished copy on the disk: 1, with its archive (to be freed) and
  * when the archive was made; 0 when there is none. */

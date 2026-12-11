@@ -436,6 +436,20 @@ int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_
     return have_public && have_secret ? 0 : -1;
 }
 
+int gaudit_xs_minutes_left(unsigned long long done, unsigned long long total, unsigned long long run,
+                           long long seconds)
+{
+    if (total <= done || run < 1000000 || seconds < 30)
+        return -1;
+    double minutes = (double)(total - done) * (double)seconds / (double)run / 60.0;
+    if (minutes > 48 * 60)
+        return -1;
+    if (minutes < 5)
+        return 0;
+    int step = minutes < 55 ? 5 : 10, m = (int)minutes;
+    return (m + (minutes > m) + step - 1) / step * step;
+}
+
 /* --- What the report knows of the copies ------------------------------- */
 
 #include <errno.h>

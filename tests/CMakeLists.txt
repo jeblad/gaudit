@@ -184,6 +184,13 @@ target_include_directories(test_report PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 target_link_libraries(test_report PRIVATE PkgConfig::TEST_ADW gaudit_backend gaudit_model gaudit_config)
 add_test(NAME report COMMAND test_report ${CMAKE_CURRENT_SOURCE_DIR}/data/engine)
 
+# Which programs use a disk that could not be ejected.
+add_executable(test_disk_holders test_disk_holders.c ${PROJECT_SOURCE_DIR}/src/disks/holders.c)
+target_compile_definitions(test_disk_holders PRIVATE _GNU_SOURCE)
+target_include_directories(test_disk_holders PRIVATE ${PROJECT_SOURCE_DIR}/src/disks)
+target_link_libraries(test_disk_holders PRIVATE PkgConfig::TEST_ADW)
+add_test(NAME disk-holders COMMAND test_disk_holders)
+
 # The folders to search: what is taken, changed and removed.
 add_executable(test_folders test_folders.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-task.c)
 target_include_directories(test_folders PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)

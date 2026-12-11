@@ -64,6 +64,10 @@ GtkWidget *gaudit_teaser_row_new(const char *text);
  * a chevron when it opens a new page (even one that asks for a password
  * at once), none when it acts in place (e.g. opens a dialog). Accent
  * color only when it is the page's one obvious default. */
+/* Puts fresh in old's place in its navigation view, wherever old is in it.
+ * FALSE, and fresh let go, when old is in none. */
+gboolean gaudit_page_replace(GtkWidget *old, AdwNavigationPage *fresh);
+
 GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboolean is_default);
 
 /* A verdict as an icon with its own shape (check mark, warning, error,

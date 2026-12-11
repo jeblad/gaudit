@@ -37,6 +37,7 @@
 #include "extstore.h"
 #include "scan.h"
 #include "scan-run.h"
+#include "holders.h"
 #include "gaudit-environ.h"
 #include "write.h"
 
@@ -300,6 +301,8 @@ static gboolean scan_due(const char *uuid, int again)
     const char *home = home_dir();
     if (home == NULL || again < 0 || gaudit_disks_excepted(home, uuid))
         return FALSE;
+    /* How soon is the disk's own, when one was chosen for it. */
+    again = gaudit_av_again_for(home, uuid, again);
     gint64 last = gaudit_disks_scanned(home, uuid);
     return last <= 0 || g_get_real_time() / G_USEC_PER_SEC - last >= gaudit_av_again_seconds(again);
 }
@@ -366,6 +369,19 @@ static int run_inserted(const char *uuid)
 
 /* --- gaudit-disks mounted --again <limit> ----------------------------------- */
 
+/* What the user calls a disk in the report, else its volume name, else
+ * otherwise. */
+static char *called(const GauditDisk *d, const char *otherwise)
+{
+    const char *home = home_dir();
+    gaudit_av_known known[GAUDIT_AV_DISKS_MAX];
+    unsigned n = home != NULL ? gaudit_av_known_disks(home, known, GAUDIT_AV_DISKS_MAX) : 0;
+    for (unsigned i = 0; i < n; i++)
+        if (g_ascii_strcasecmp(known[i].uuid, d->uuid) == 0 && known[i].name[0] != '\0')
+            return g_strdup(known[i].name);
+    return g_strdup(d->label[0] != '\0' ? d->label : otherwise);
+}
+
 /* Started by the path unit for scanning disks put in: not once per change,
  * and sometimes before the mount, so it waits for a removable disk to be
  * mounted and asks about each that is due, once per mount; a disk
@@ -386,11 +402,11 @@ static int run_mounted(const char *again_id)
         for (guint k = 0; k < n; k++) {
             const GauditDisk *d = &disks[k];
             /* The volume name it has now (or its size), read here, where
-             * it is mounted: kept in the list of disks
-             * never asked about, for one already on it, and in its scan
-             * notes, where it has any. */
+             * it is mounted: kept where the disk is known already, never
+             * added. */
             if (d->label[0] != '\0' && gaudit_av_label_ok(d->label)) {
                 (void)gaudit_av_except_rename(home, d->uuid, d->label);
+                (void)gaudit_av_known_set(home, d->uuid, d->label, NULL, 0);
                 (void)gaudit_disks_note_rename(home, d->uuid, d->label);
             }
             if ((have_cfg && gaudit_xs_find(&cfg, d->uuid) >= 0) || gaudit_disks_asked(home, d)
@@ -401,7 +417,7 @@ static int run_mounted(const char *again_id)
                 if (!g_application_register(app, NULL, NULL))
                     return 1;
             }
-            const char *name = d->label[0] != '\0' ? d->label : _("A disk");
+            g_autofree char *name = called(d, _("A disk"));
             /* TRANSLATORS: %s is the disk's name, or "A disk". */
             g_autofree char *title = g_strdup_printf(_("%s is plugged in"), name);
             g_autoptr(GNotification) note = g_notification_new(title);
@@ -444,8 +460,47 @@ typedef struct {
     GApplication *app;
     char *uuid;
     char *name;
+    char *mount;
     gboolean eject;   /* ejected, or only unmounted: asked once, before, never after */
 } Eject;
+
+/* The program as the user knows it: what its menu entry is called. */
+static char *program_title(const char *name)
+{
+    if (name[0] == '\0')
+        /* TRANSLATORS: in "It is in use by %s", where a shell is. */
+        return g_strdup(_("a terminal"));
+    GList *apps = g_app_info_get_all();
+    char *title = NULL;
+    for (GList *a = apps; a != NULL && title == NULL; a = a->next) {
+        const char *exe = g_app_info_get_executable(a->data);
+        g_autofree char *base = exe != NULL ? g_path_get_basename(exe) : NULL;
+        if (g_strcmp0(base, name) == 0 && g_app_info_should_show(a->data))
+            title = g_strdup(g_app_info_get_display_name(a->data));
+    }
+    g_list_free_full(apps, g_object_unref);
+    return title != NULL ? title : g_strdup(name);
+}
+
+/* Why a disk could not be ejected: most often a program that uses it. */
+static char *not_ejected_text(const char *mount, const GError *error)
+{
+    g_autoptr(GPtrArray) names = gaudit_disks_holders("/proc", mount, 3);
+    if (names->len > 0) {
+        g_autoptr(GString) who = g_string_new(NULL);
+        for (guint i = 0; i < names->len; i++) {
+            g_autofree char *t = program_title(g_ptr_array_index(names, i));
+            g_string_append_printf(who, "%s%s", i > 0 ? ", " : "", t);
+        }
+        /* TRANSLATORS: %s is one or more programs, as "Files, a terminal". */
+        return g_strdup_printf(_("It is in use by %s. Close the window, or leave the disk's folder there, and try "
+                                 "again."), who->str);
+    }
+    if (error == NULL || g_error_matches(error, G_IO_ERROR, G_IO_ERROR_BUSY))
+        return g_strdup(_("A program is using it, such as a file window or a terminal in one of its folders. Close "
+                          "it and try again."));
+    return g_strdup(error->message);
+}
 
 static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
 {
@@ -460,15 +515,20 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
         ? g_strdup_printf(_("%s can be taken out"), e->name)
         : g_strdup_printf(_("%s could not be ejected"), e->name);
     g_autoptr(GNotification) n = g_notification_new(title);
-    if (!ok && error)
-        g_notification_set_body(n, error->message);
+    if (!ok) {
+        g_autofree char *why = not_ejected_text(e->mount, error);
+        g_notification_set_body(n, why);
+        g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", e->uuid);
+    }
     g_application_send_notification(e->app, id, n);
     g_application_release(e->app);
     g_free(e->uuid);
     g_free(e->name);
+    g_free(e->mount);
     g_free(e);
 }
 
+static GHashTable *writing;   /* the UUIDs a copy is being written to */
 static void eject_uuid(GApplication *app, const char *uuid);
 /* While the disk is scanned: the scan stopped, and the disk ejected once
  * it has, so it is not busy. TRUE when that is so. */
@@ -484,10 +544,13 @@ static void on_eject(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer a
 
 static void eject_uuid(GApplication *app, const char *uuid)
 {
+    /* Not while a copy is written to it: what says so stays. */
+    if (writing != NULL && g_hash_table_contains(writing, uuid))
+        return;
     if (eject_after_scan(uuid))
         return;
     /* Any disk, by its UUID: one registered for copies by its name there,
-     * any other by its own label. */
+     * any other by what the user calls it, or its own label. */
     g_auto(Insert) in = { 0 };
     gboolean registered = insert_load(uuid, &in) == 0;
     char mount_path[PATH_MAX];
@@ -497,7 +560,7 @@ static void eject_uuid(GApplication *app, const char *uuid)
         guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
         for (guint k = 0; k < n && name == NULL; k++)
             if (strcmp(disks[k].uuid, uuid) == 0)
-                name = g_strdup(disks[k].label[0] ? disks[k].label : _("The disk"));
+                name = called(&disks[k], _("The disk"));
     }
     g_autofree char *id = notification_id(uuid);
     g_autofree char *sid = scan_notification_id(uuid);
@@ -519,6 +582,7 @@ static void eject_uuid(GApplication *app, const char *uuid)
     e->app = app;
     e->uuid = g_strdup(uuid);
     e->name = g_strdup(name);
+    e->mount = g_strdup(mount_path);
     e->eject = g_mount_can_eject(mount);
     g_application_hold(app);
     if (e->eject)
@@ -529,17 +593,77 @@ static void eject_uuid(GApplication *app, const char *uuid)
 
 /* One copy at a time per disk: a second click while one is written does
  * nothing. */
-static GHashTable *writing;
 
 typedef struct {
     GApplication *app;
     char *uuid;
     char *name;
+    GauditXsWriting *copy;
+    unsigned long long sectors;   /* written to the disk when the copy began */
+    guint tick;
+    struct { gint64 at; guint64 written; } seen[6];   /* the last minutes, for the speed now */
+    guint n_seen;
 } Writing;
+
+#define TICK_SECONDS 60
+
+/* Each minute the message says how far the copy has come, and about how
+ * long is left at the speed of the last minutes: a stick is often fast at
+ * first and slow after that. It is replaced, at low priority, so it stays
+ * in the list without popping up again. */
+static gboolean write_tick(gpointer data)
+{
+    Writing *w = data;
+    unsigned long long sectors = 0;
+    unsigned under_way;
+    guint64 written, total;
+    if (gaudit_av_written(w->uuid, &sectors, &under_way) != 0 || sectors < w->sectors)
+        return G_SOURCE_CONTINUE;
+    gaudit_xs_write_progress(w->copy, (sectors - w->sectors) * 512, &written, &total);
+    if (written == 0)
+        return G_SOURCE_CONTINUE;
+    if (w->n_seen == G_N_ELEMENTS(w->seen)) {
+        memmove(&w->seen[0], &w->seen[1], (w->n_seen - 1) * sizeof w->seen[0]);
+        w->n_seen--;
+    }
+    w->seen[w->n_seen].at = g_get_monotonic_time();
+    w->seen[w->n_seen++].written = written;
+    int left = gaudit_xs_minutes_left(written, total, written - w->seen[0].written,
+                                      (w->seen[w->n_seen - 1].at - w->seen[0].at) / G_USEC_PER_SEC);
+
+    g_autofree char *so_far = g_format_size(written);
+    g_autofree char *of = g_format_size(total);
+    g_autoptr(GString) body = g_string_new(NULL);
+    if (total > 0)
+        /* TRANSLATORS: two sizes, as "10.2 GB of about 15.1 GB". */
+        g_string_append_printf(body, _("%s of about %s"), so_far, of);
+    else
+        /* TRANSLATORS: a size, as "10.2 GB written". */
+        g_string_append_printf(body, _("%s written"), so_far);
+    if (left >= 0)
+        g_string_append(body, " · ");
+    if (left == 0)
+        g_string_append(body, _("less than 5 minutes left"));
+    else if (left > 0 && left < 60)
+        g_string_append_printf(body, _("about %d minutes left"), left);
+    else if (left >= 60)
+        /* TRANSLATORS: hours and minutes, as "about 1 h 20 min left". */
+        g_string_append_printf(body, _("about %d h %d min left"), left / 60, left % 60);
+    g_string_append_printf(body, "\n%s", _("Do not take it out until the program says it is done."));
+
+    g_autofree char *id = notification_id(w->uuid);
+    g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, body->str);
+    g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
+    g_application_send_notification(w->app, id, n);
+    return G_SOURCE_CONTINUE;
+}
 
 static void write_done(const GauditXsWriteResult *r, gpointer data)
 {
     Writing *w = data;
+    g_source_remove(w->tick);
     g_autofree char *id = notification_id(w->uuid);
     g_autofree char *title = NULL;
     g_autofree char *body = NULL;
@@ -627,7 +751,10 @@ static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode m
     w->uuid = g_strdup(uuid);
     w->name = g_strdup(name);
     g_application_hold(app);
-    gaudit_xs_write_start(&in.cfg, in.mount, mode, write_done, w);
+    unsigned under_way;
+    (void)gaudit_av_written(uuid, &w->sectors, &under_way);
+    w->copy = gaudit_xs_write_start(&in.cfg, in.mount, mode, write_done, w);
+    w->tick = g_timeout_add_seconds(TICK_SECONDS, write_tick, w);
 }
 
 static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
@@ -659,7 +786,8 @@ typedef struct {
 
 static GHashTable *scanning;   /* uuid -> Scanning */
 
-/* A disk's name for what is said: its name for copies, else its label. */
+/* A disk's name for what is said: its name for copies, else what the user
+ * calls it, else its label. */
 static char *disk_name(const char *uuid, char *mount, size_t size)
 {
     g_auto(Insert) in = { 0 };
@@ -675,9 +803,20 @@ static char *disk_name(const char *uuid, char *mount, size_t size)
     for (guint k = 0; k < n; k++)
         if (strcmp(disks[k].uuid, uuid) == 0) {
             g_strlcpy(mount, disks[k].mount, size);
-            return g_strdup(disks[k].label[0] ? disks[k].label : _("The disk"));
+            return called(&disks[k], _("The disk"));
         }
     mount[0] = '\0';
+    return NULL;
+}
+
+/* Its volume name (or its size), for the notes; NULL when not mounted. */
+static char *disk_volume(const char *uuid)
+{
+    GauditDisk disks[16];
+    guint n = gaudit_disks_removable(disks, G_N_ELEMENTS(disks));
+    for (guint k = 0; k < n; k++)
+        if (strcmp(disks[k].uuid, uuid) == 0)
+            return g_strdup(disks[k].label);
     return NULL;
 }
 
@@ -770,7 +909,8 @@ static void start_scan(GApplication *app, const char *uuid, gboolean write_after
     g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
     g_application_send_notification(app, sid, n);
     g_application_hold(app);
-    w->scan = gaudit_disks_scan_start(home, uuid, name, mount, by_hand, scan_finished, w);
+    g_autofree char *volume = disk_volume(uuid);
+    w->scan = gaudit_disks_scan_start(home, uuid, volume, mount, by_hand, scan_finished, w);
 }
 
 static void on_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
@@ -830,7 +970,7 @@ static void on_show_scan(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpoint
     close_window(app, uuid);
     if (d == NULL)
         return;
-    const char *name = d->label[0] != '\0' ? d->label : _("A disk");
+    g_autofree char *name = called(d, _("A disk"));
     g_autofree char *title = g_strdup_printf(_("%s is plugged in"), name);
     /* TRANSLATORS: %s is where the disk is mounted. */
     g_autofree char *where = g_strdup_printf(_("Mounted at %s."), d->mount);

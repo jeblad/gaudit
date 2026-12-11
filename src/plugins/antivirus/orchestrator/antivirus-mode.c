@@ -8,6 +8,8 @@
  *   antivirus scan <method> <profile>   the program's own scan of the home
  *   antivirus scan off                  folder written or removed (av-scan.h), then
  *                             systemctl --user; "(av-scan-done (result ...))"
+ *   antivirus disk add|name|never|again|forget <uuid> [text]   what is
+ *                             kept about a disk (av-disks.h); "(av-disk-done (result ...))"
  *
  * quick reads files only, and changes nothing. */
 #ifndef _GNU_SOURCE
@@ -20,6 +22,7 @@
 #include "antivirus.h"
 #include "av-scan.h"
 #include "av-disks.h"
+#include "extstore-mode.h"
 #include "gaudit/backend.h"
 
 #include <errno.h>
@@ -28,6 +31,7 @@
 #include <pwd.h>
 #include <signal.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -101,6 +105,28 @@ void gaudit_antivirus_read_crontab(const char *home)
         crontab_state = 0;
 }
 
+typedef struct {
+    gaudit_av_disk disks[GAUDIT_AV_DISKS_MAX];
+    unsigned n;
+} Known;
+
+/* A disk that is mounted: its volume name as it is now, also where scanning
+ * disks is switched off and nothing else reads it. */
+static void mounted_now(const gaudit_extstore_disk *m, void *data)
+{
+    Known *k = data;
+    for (unsigned i = 0; i < k->n; i++) {
+        gaudit_av_disk *d = &k->disks[i];
+        if (strcasecmp(d->uuid, m->uuid) != 0)
+            continue;
+        d->here = 1;
+        if (m->label[0] == '\0')
+            (void)gaudit_av_size_name(m->device_size, d->volume, sizeof d->volume);
+        else if (gaudit_av_label_ok(m->label))
+            snprintf(d->volume, sizeof d->volume, "%s", m->label);
+    }
+}
+
 int gaudit_antivirus_collect(const char *root, const char *home, const char *user, long long now,
                              const char *pretend, FILE *out)
 {
@@ -129,30 +155,16 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     snprintf(units, sizeof units, "%s/.config/systemd/user", home);
     int again = -1;
     int dstate = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again);
-    if (gaudit_av_format_disks(dstate, again, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
+    if (gaudit_av_format_disks(dstate, again, dstate != 1 && gaudit_av_list_aside(home) >= 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
-    /* And what each disk's scan found. */
-    static gaudit_av_disk disks[GAUDIT_AV_DISKS_MAX];
-    unsigned nd = root[0] == '\0' ? gaudit_av_disk_notes(home, now, disks, GAUDIT_AV_DISKS_MAX) : 0;
-    for (unsigned i = 0; i < nd; i++)
-        if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
-            return 1;
-    /* The disks never asked about, for the page: the
-     * volume name kept in the list, which gaudit-disks updates each time
-     * the disk is mounted, else the one the scan notes keep, and when
-     * each was last scanned in full. */
-    static gaudit_av_except_entry except[GAUDIT_AV_EXCEPT_MAX];
-    unsigned ne = root[0] == '\0' ? gaudit_av_exceptions(home, except, GAUDIT_AV_EXCEPT_MAX) : 0;
-    for (unsigned i = 0; i < ne; i++) {
-        char name[128] = "";
-        long long scanned = 0;
-        int how = 0;
-        (void)gaudit_av_disk_note(home, except[i].uuid, name, sizeof name, &scanned, &how);
-        const char *shown = except[i].label[0] != '\0' ? except[i].label : name;
-        if (gaudit_av_format_except(except[i].uuid, shown, scanned, how, buf, sizeof buf) != 0
-            && gaudit_av_format_except(except[i].uuid, "", scanned, how, buf, sizeof buf) != 0)
-            continue;
-        if (fputs(buf, out) < 0)
+    /* And each disk the program knows. */
+    Known k = { .n = root[0] == '\0' ? gaudit_av_disk_list(home, now, k.disks, GAUDIT_AV_DISKS_MAX) : 0 };
+    if (k.n > 0)
+        (void)gaudit_extstore_each_disk(mounted_now, &k);
+    for (unsigned i = 0; i < k.n; i++) {
+        if (k.disks[i].again < 0)
+            k.disks[i].again = again >= 0 ? again : GAUDIT_AV_AGAIN_1D;
+        if (gaudit_av_format_disk(&k.disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
     }
     if (gaudit_av_format_end(c.installed ? 1 : 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
@@ -218,19 +230,37 @@ int gaudit_antivirus_scan_user(const char *home, unsigned uid, int method, int p
     return fflush(out) == 0 ? 0 : 1;
 }
 
-/* gaudit-orchestrator antivirus disks <limit>|off: the units for scanning
- * disks put in written and the path unit switched on, or switched off and
- * removed; only the program's own files. */
-static int disks_user(const char *home, unsigned uid, int again)
+/* gaudit-orchestrator antivirus disks on|off|restore: the units for
+ * scanning disks put in written and the path unit switched on, or switched
+ * off and removed; only the program's own files. Switched off, the list of
+ * disks is set aside; restore gives it back with the limit there was. */
+static int disks_user(const char *home, unsigned uid, const char *act)
 {
-    char result[16];
+    char result[16], units[1100];
     const char *sc = "/usr/bin/systemctl";
-    if (again < 0)
-        (void)user_systemctl(sc, home, uid, "disable", 1, GAUDIT_AV_DISKS_PATH);
-    int r = gaudit_av_disks_files(home, GAUDIT_DISKS_PATH, again, result, sizeof result);
-    if (r == 0 && (user_systemctl(sc, home, uid, "daemon-reload", 0, NULL) != 0
-                   || (again >= 0 && user_systemctl(sc, home, uid, "enable", 1, GAUDIT_AV_DISKS_PATH) != 0)))
-        snprintf(result, sizeof result, "error");
+    int on = strcmp(act, "off") != 0, back = strcmp(act, "restore") == 0;
+    int was = -1, again = back ? gaudit_av_list_aside(home) : GAUDIT_AV_AGAIN_1D, r = 0;
+    snprintf(units, sizeof units, "%s/.config/systemd/user", home);
+    int state = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &was);
+    if (back && again < 0) {
+        snprintf(result, sizeof result, "gone");
+    } else {
+        if (!on)
+            (void)user_systemctl(sc, home, uid, "disable", 1, GAUDIT_AV_DISKS_PATH);
+        r = gaudit_av_disks_files(home, GAUDIT_DISKS_PATH, on ? again : -1, result, sizeof result);
+        if (r == 0 && (user_systemctl(sc, home, uid, "daemon-reload", 0, NULL) != 0
+                       || (on && user_systemctl(sc, home, uid, "enable", 1, GAUDIT_AV_DISKS_PATH) != 0))) {
+            snprintf(result, sizeof result, "error");
+        } else if (r == 0) {
+            if (back && gaudit_av_list_restore(home) != 0)
+                snprintf(result, sizeof result, "error");
+            else if (on && !back)
+                gaudit_av_list_drop(home);   /* switched on anew: nothing to undo any more */
+            /* Off already, what was set aside then stays. */
+            else if (!on && state == 1 && gaudit_av_list_set_aside(home, was) != 0)
+                snprintf(result, sizeof result, "kept");
+        }
+    }
     printf("(av-disks-done (result \"%s\"))\n", result);
     return fflush(stdout) == 0 ? 0 : 1;
 }
@@ -253,29 +283,32 @@ int gaudit_antivirus_mode(int argc, char *argv[])
         return fflush(stdout) == 0 ? 0 : 1;
     }
     if (argc == 4 && strcmp(argv[2], "disks") == 0) {
-        int again = strcmp(argv[3], "off") == 0 ? -1 : gaudit_av_again_from_id(argv[3]);
-        if (again < 0 && strcmp(argv[3], "off") != 0)
+        if (strcmp(argv[3], "on") != 0 && strcmp(argv[3], "off") != 0 && strcmp(argv[3], "restore") != 0)
             return 2;
-        return disks_user(pw->pw_dir, (unsigned)getuid(), again);
+        return disks_user(pw->pw_dir, (unsigned)getuid(), argv[3]);
     }
-    /* The disks never asked about: edited on the page
-     * only, never from the notification. */
-    if ((argc == 5 || argc == 6) && strcmp(argv[2], "except") == 0
-        && (strcmp(argv[3], "add") == 0 || (strcmp(argv[3], "remove") == 0 && argc == 5))) {
-        const char *label = argc == 6 ? argv[5] : "";
-        if (!gaudit_av_uuid_ok(argv[4]) || !gaudit_av_label_ok(label))
+    /* A disk the program knows, edited in the report only, never from the
+     * notification: added (with its volume name), named (no name takes the
+     * user's away), never asked about or asked again after a time, or
+     * forgotten. */
+    if ((argc == 5 || argc == 6) && strcmp(argv[2], "disk") == 0) {
+        const char *act = argv[3], *uuid = argv[4], *text = argc == 6 ? argv[5] : "", *home = pw->pw_dir;
+        if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(text))
             return 2;
-        int r = gaudit_av_except(pw->pw_dir, argv[4], label, strcmp(argv[3], "add") == 0);
-        if (r >= 0 && strcmp(argv[3], "add") == 0) {
-            char name[128], line[512];
-            long long scanned = 0;
-            int how = 0;
-            (void)gaudit_av_disk_note(pw->pw_dir, argv[4], name, sizeof name, &scanned, &how);
-            if (gaudit_av_format_except(argv[4], label[0] != '\0' ? label : name, scanned, how, line, sizeof line)
-                == 0)
-                fputs(line, stdout);
-        }
-        printf("(av-except-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");
+        int r;
+        if (strcmp(act, "add") == 0)
+            r = gaudit_av_known_set(home, uuid, text[0] != '\0' ? text : NULL, NULL, 1);
+        else if (strcmp(act, "name") == 0)
+            r = gaudit_av_known_set(home, uuid, NULL, text, 1);
+        else if (argc == 5 && strcmp(act, "never") == 0)
+            r = gaudit_av_disk_again(home, uuid, -1);
+        else if (argc == 6 && strcmp(act, "again") == 0 && gaudit_av_again_from_id(text) >= 0)
+            r = gaudit_av_disk_again(home, uuid, gaudit_av_again_from_id(text));
+        else if (argc == 5 && strcmp(act, "forget") == 0)
+            r = gaudit_av_disk_forget(home, uuid);
+        else
+            return 2;
+        printf("(av-disk-done (result \"%s\"))\n", r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");
         return fflush(stdout) == 0 ? 0 : 1;
     }
     if (argc == 4 && strcmp(argv[2], "scan") == 0 && strcmp(argv[3], "off") == 0)

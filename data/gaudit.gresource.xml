@@ -87,6 +87,8 @@
          right-to-left, where the sidebar is on the right. -->
     <file preprocess="xml-stripblanks" alias="sidebar-show-symbolic.svg">icons/scalable/actions/sidebar-show-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="sidebar-show-rtl-symbolic.svg">icons/scalable/actions/sidebar-show-rtl-symbolic.svg</file>
+    <!-- Ejecting a disk: adwaita-icon-theme's, LGPL-3.0, as above. -->
+    <file preprocess="xml-stripblanks" alias="media-eject-symbolic.svg">icons/scalable/actions/media-eject-symbolic.svg</file>
     <!-- Drawn for gAudit, GPL-3.0-only: taking a place off the list, which
          can only be added again by being there. -->
     <file preprocess="xml-stripblanks" alias="gaudit-trash-symbolic.svg">icons/scalable/actions/gaudit-trash-symbolic.svg</file>

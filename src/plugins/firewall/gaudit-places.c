@@ -175,24 +175,11 @@ static void reload(PlacesUi *u)
     while (lines != NULL && item < lines->len
            && !g_str_has_prefix(g_ptr_array_index(lines, item), "(fw-netguard "))
         item++;
-    GtkWidget *view = u->page != NULL ? gtk_widget_get_ancestor(u->page, ADW_TYPE_NAVIGATION_VIEW) : NULL;
-    AdwNavigationPage *fresh = lines != NULL && item < lines->len && view != NULL
+    AdwNavigationPage *fresh = lines != NULL && item < lines->len && u->page != NULL
                                    ? places_page(lines, item, u->recollect, u->said != NULL ? u->said->str : "")
                                    : NULL;
-    if (fresh == NULL) {
+    if (fresh == NULL || !gaudit_page_replace(u->page, fresh))
         ui_say(u, P_("Go back and open this page again to see it as it is now."));
-        return;
-    }
-    GListModel *stack = adw_navigation_view_get_navigation_stack(ADW_NAVIGATION_VIEW(view));
-    guint n = g_list_model_get_n_items(stack);
-    g_autofree AdwNavigationPage **pages = g_new0(AdwNavigationPage *, n + 1);
-    gsize k = 0;
-    for (guint i = 0; i < n; i++) {
-        g_autoptr(AdwNavigationPage) p = g_list_model_get_item(stack, i);
-        pages[k++] = GTK_WIDGET(p) == u->page ? fresh : p;
-    }
-    g_object_unref(stack);
-    adw_navigation_view_replace(ADW_NAVIGATION_VIEW(view), pages, (int)k);
 }
 
 static void waited(PlacesUi *u)

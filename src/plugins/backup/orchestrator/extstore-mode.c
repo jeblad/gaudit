@@ -299,11 +299,11 @@ static void unescape_octal(char *s)
     *w = '\0';
 }
 
-static int disks(void)
+int gaudit_extstore_each_disk(void (*fn)(const gaudit_extstore_disk *d, void *data), void *data)
 {
     int fd = open("/proc/self/mountinfo", O_RDONLY | O_CLOEXEC);
     if (fd < 0)
-        return 1;
+        return -1;
     size_t cap = 1 << 20, len = 0;
     char *info = malloc(cap + 1);
     ssize_t n;
@@ -312,9 +312,9 @@ static int disks(void)
             len += (size_t)n;
     close(fd);
     if (!info)
-        return 1;
+        return -1;
     info[len] = '\0';
-    unsigned count = 0;
+    int count = 0;
     char *save = NULL;
     for (char *line = strtok_r(info, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
         char *sep = strstr(line, " - ");
@@ -340,24 +340,43 @@ static int disks(void)
         struct statvfs v;
         if (statvfs(fields[4], &v) != 0)
             continue;
-        printf("(xs-disk (uuid \"%s\") (label ", uuid);
-        if (quoted(stdout, label) != 0)
-            fputs("\"\"", stdout);
-        fputs(") (mount ", stdout);
-        if (quoted(stdout, fields[4]) != 0) {
-            fputs("\"\"))\n", stdout);
-            continue;
-        }
         /* The device's own size, as sold, beside its filesystem's:
          * a disk without a volume name is named by it. */
         long long device = gaudit_av_device_size(dev + 5);
-        printf(") (fs \"%s\") (size %llu) (free %llu) (readonly %d) (device-size %lld))\n", fstype,
-               (unsigned long long)v.f_blocks * v.f_frsize, (unsigned long long)v.f_bavail * v.f_frsize,
-               (v.f_flag & ST_RDONLY) ? 1 : 0, device > 0 ? device : 0);
+        gaudit_extstore_disk d = {
+            .uuid = uuid, .label = label, .mount = fields[4], .fs = fstype,
+            .size = (unsigned long long)v.f_blocks * v.f_frsize,
+            .free = (unsigned long long)v.f_bavail * v.f_frsize,
+            .readonly = (v.f_flag & ST_RDONLY) ? 1 : 0, .device_size = device > 0 ? device : 0,
+        };
+        fn(&d, data);
         count++;
     }
     free(info);
-    printf("(xs-disks-end (count %u))\n", count);
+    return count;
+}
+
+static void print_disk(const gaudit_extstore_disk *d, void *data)
+{
+    (void)data;
+    printf("(xs-disk (uuid \"%s\") (label ", d->uuid);
+    if (quoted(stdout, d->label) != 0)
+        fputs("\"\"", stdout);
+    fputs(") (mount ", stdout);
+    if (quoted(stdout, d->mount) != 0) {
+        fputs("\"\"))\n", stdout);
+        return;
+    }
+    printf(") (fs \"%s\") (size %llu) (free %llu) (readonly %d) (device-size %lld))\n", d->fs, d->size, d->free,
+           d->readonly, d->device_size);
+}
+
+static int disks(void)
+{
+    int count = gaudit_extstore_each_disk(print_disk, NULL);
+    if (count < 0)
+        return 1;
+    printf("(xs-disks-end (count %d))\n", count);
     return fflush(stdout) == 0 ? 0 : 1;
 }
 

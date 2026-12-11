@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:50+0100\n"
+"POT-Creation-Date: 2026-12-11 15:56+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -116,15 +116,15 @@ msgstr "Antivirus"
 msgid "Backup"
 msgstr "Sikkerhetskopi"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1110
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1129
 msgid "Quick"
 msgstr "Rask"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1110
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1129
 msgid "Normal"
 msgstr "Vanlig"
 
-#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1110
+#: src/gui/gaudit-window.c:42 src/gui/gaudit-task-page.c:1129
 msgid "Thorough"
 msgstr "Grundig"
 
@@ -223,11 +223,11 @@ msgstr "Sjekket kl. %s"
 msgid "%s · checked at %s"
 msgstr "%s · sjekket kl. %s"
 
-#: src/gui/gaudit-window.c:523 src/gui/gaudit-task-page.c:1667
+#: src/gui/gaudit-window.c:523 src/gui/gaudit-task-page.c:1686
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:524 src/gui/gaudit-task-page.c:1626
+#: src/gui/gaudit-window.c:524 src/gui/gaudit-task-page.c:1645
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
@@ -309,7 +309,7 @@ msgstr ""
 "endringer som trenger passordet, kjøres ikke."
 
 #: src/gui/gaudit-window.c:773 src/gui/gaudit-window.c:846
-#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1256
+#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1275
 msgid "Home"
 msgstr "Hjem"
 
@@ -327,7 +327,7 @@ msgid "The parameters are reset"
 msgstr "Parametrene er tilbakestilt"
 
 #: src/gui/gaudit-window.c:846 src/gui/gaudit-window.c:1038
-#: src/gui/gaudit-window.c:1057 src/gui/gaudit-task-page.c:1247
+#: src/gui/gaudit-window.c:1057 src/gui/gaudit-task-page.c:1266
 msgid "Information"
 msgstr "Informasjon"
 
@@ -451,7 +451,7 @@ msgstr "_Avbryt"
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1257
+#: src/gui/gaudit-window.c:1724 src/gui/gaudit-task-page.c:1276
 msgid "Overall status"
 msgstr "Samlet status"
 
@@ -599,7 +599,7 @@ msgid "The password was not accepted, so nothing was changed."
 msgstr "Passordet ble ikke godtatt, så ingenting ble endret."
 
 #
-#: src/gui/gaudit-task-page.c:752 src/gui/gaudit-task-page.c:1501
+#: src/gui/gaudit-task-page.c:752 src/gui/gaudit-task-page.c:1520
 msgid ""
 "In progress. It needs administrator rights: use the switch in the header bar "
 "if asked."
@@ -607,7 +607,7 @@ msgstr ""
 "I gang. Det trengs administratorrettigheter: bruk bryteren i tittellinjen "
 "hvis du blir bedt om det."
 
-#: src/gui/gaudit-task-page.c:757 src/gui/gaudit-task-page.c:1507
+#: src/gui/gaudit-task-page.c:757 src/gui/gaudit-task-page.c:1526
 msgid "It is already in progress."
 msgstr "Den er allerede i gang."
 
@@ -616,25 +616,25 @@ msgstr "Den er allerede i gang."
 msgid "Undo"
 msgstr "Angre"
 
-#: src/gui/gaudit-task-page.c:896
+#: src/gui/gaudit-task-page.c:915
 msgid "Opens a new page"
 msgstr "Åpner en ny side"
 
-#: src/gui/gaudit-task-page.c:953
+#: src/gui/gaudit-task-page.c:972
 #, c-format
 msgid "%u MiB"
 msgstr "%u MiB"
 
-#: src/gui/gaudit-task-page.c:954
+#: src/gui/gaudit-task-page.c:973
 #, c-format
 msgid "%u KiB"
 msgstr "%u KiB"
 
-#: src/gui/gaudit-task-page.c:960
+#: src/gui/gaudit-task-page.c:979
 msgid "Read Files Up To"
 msgstr "Les filer opp til"
 
-#: src/gui/gaudit-task-page.c:962
+#: src/gui/gaudit-task-page.c:981
 msgid ""
 "A lower limit is faster on large disks. Files above the limit are recognized "
 "by name only."
@@ -642,11 +642,11 @@ msgstr ""
 "Mindre går raskere på store disker. Større filer kjennes bare igjen på "
 "navnet."
 
-#: src/gui/gaudit-task-page.c:971
+#: src/gui/gaudit-task-page.c:990
 msgid "Search Caches Too"
 msgstr "Søk også i hurtiglagre"
 
-#: src/gui/gaudit-task-page.c:973
+#: src/gui/gaudit-task-page.c:992
 msgid ""
 "Caches are rebuilt by programs and seldom hold secrets, but searching them "
 "takes long on large disks."
@@ -654,41 +654,41 @@ msgstr ""
 "Hurtiglagre bygges opp på nytt av programmene og har sjelden hemmeligheter, "
 "men det tar lang tid å søke i dem på store disker."
 
-#: src/gui/gaudit-task-page.c:1101
+#: src/gui/gaudit-task-page.c:1120
 msgid "_Undo"
 msgstr "_Angre"
 
-#: src/gui/gaudit-task-page.c:1102
+#: src/gui/gaudit-task-page.c:1121
 msgid "Restore the parameters the report below was made with"
 msgstr "Gjenopprett parametrene rapporten under ble laget med"
 
 #. Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above".
-#: src/gui/gaudit-task-page.c:1113
+#: src/gui/gaudit-task-page.c:1132
 #, c-format
 msgid "Used at the %s level and above"
 msgstr "Brukes på nivået %s og høyere"
 
-#: src/gui/gaudit-task-page.c:1121
+#: src/gui/gaudit-task-page.c:1140
 msgid "_Update"
 msgstr "_Oppdater"
 
-#: src/gui/gaudit-task-page.c:1122
+#: src/gui/gaudit-task-page.c:1141
 msgid "Make the report again with these parameters"
 msgstr "Lag rapporten på nytt med disse parametrene"
 
-#: src/gui/gaudit-task-page.c:1157
+#: src/gui/gaudit-task-page.c:1176
 msgid "How: the Parameters"
 msgstr "Hvordan: parametrene"
 
-#: src/gui/gaudit-task-page.c:1158
+#: src/gui/gaudit-task-page.c:1177
 msgid "How: Home"
 msgstr "Hvordan: Hjem"
 
-#: src/gui/gaudit-task-page.c:1158
+#: src/gui/gaudit-task-page.c:1177
 msgid "How: This Report"
 msgstr "Hvordan: denne rapporten"
 
-#: src/gui/gaudit-task-page.c:1176
+#: src/gui/gaudit-task-page.c:1195
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows."
@@ -696,7 +696,7 @@ msgstr ""
 "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem "
 "viser."
 
-#: src/gui/gaudit-task-page.c:1178
+#: src/gui/gaudit-task-page.c:1197
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows, made with the parameters above it. Each change to them is kept at "
@@ -708,16 +708,16 @@ msgstr ""
 "gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter "
 "det den ble laget med."
 
-#: src/gui/gaudit-task-page.c:1229
+#: src/gui/gaudit-task-page.c:1248
 msgid "What It Does"
 msgstr "Hva den gjør"
 
-#: src/gui/gaudit-task-page.c:1240
+#: src/gui/gaudit-task-page.c:1259
 msgid "Why It Matters"
 msgstr "Hvorfor det betyr noe"
 
 #
-#: src/gui/gaudit-task-page.c:1259
+#: src/gui/gaudit-task-page.c:1278
 msgid ""
 "Home shows the state of this computer at a glance. At the top, which "
 "computer this is and how the program checks it. Below, one group for each "
@@ -731,7 +731,7 @@ msgstr ""
 "når alt er i orden, en advarsel der noe trenger oppmerksomheten din. "
 "Skjoldet øverst samler alt."
 
-#: src/gui/gaudit-task-page.c:1264
+#: src/gui/gaudit-task-page.c:1283
 msgid ""
 "Security problems are easy to miss when they are spread over many places: an "
 "update that never ran, a firewall that is off, a key others can read. One "
@@ -746,7 +746,7 @@ msgstr ""
 "ikke at datamaskinen er bevist trygg."
 
 #
-#: src/gui/gaudit-task-page.c:1269
+#: src/gui/gaudit-task-page.c:1288
 msgid ""
 "Report Level, in the header bar, decides how thorough the reports are, here "
 "and on each check's own page: Quick is fast and runs every time the program "
@@ -767,66 +767,66 @@ msgstr ""
 "som trenger administratorrettigheter, venter til du bytter til administrator "
 "med bryteren i tittellinjen; Hjem ber aldri om passord når den åpnes."
 
-#: src/gui/gaudit-task-page.c:1311
+#: src/gui/gaudit-task-page.c:1330
 msgid "What to check"
 msgstr "Hva som skal sjekkes"
 
-#: src/gui/gaudit-task-page.c:1332
+#: src/gui/gaudit-task-page.c:1351
 msgid "Start"
 msgstr "Start"
 
-#: src/gui/gaudit-task-page.c:1337
+#: src/gui/gaudit-task-page.c:1356
 msgid "Applies to the full report only, not to Home"
 msgstr "Gjelder bare den fulle rapporten, ikke Hjem"
 
-#: src/gui/gaudit-task-page.c:1369
+#: src/gui/gaudit-task-page.c:1388
 msgid "The text shown has changed, so it was not copied"
 msgstr "Teksten som vises, er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1370
+#: src/gui/gaudit-task-page.c:1389
 msgid "The command shown has changed, so it was not copied"
 msgstr "Kommandoen som vises er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1374
+#: src/gui/gaudit-task-page.c:1393
 msgid "Text copied"
 msgstr "Teksten er kopiert"
 
-#: src/gui/gaudit-task-page.c:1374
+#: src/gui/gaudit-task-page.c:1393
 msgid "Command copied"
 msgstr "Kommandoen er kopiert"
 
 #. Translators: %04o is the new permissions, e.g. 0600.
-#: src/gui/gaudit-task-page.c:1424
+#: src/gui/gaudit-task-page.c:1443
 #, c-format
 msgid "Done: the permissions are now %04o."
 msgstr "Ferdig: rettighetene er nå %04o."
 
-#: src/gui/gaudit-task-page.c:1426
+#: src/gui/gaudit-task-page.c:1445
 msgid "It could not be changed. Nothing was done."
 msgstr "Det kunne ikke endres. Ingenting ble gjort."
 
-#: src/gui/gaudit-task-page.c:1445
+#: src/gui/gaudit-task-page.c:1464
 msgid "Done. It is checked again now."
 msgstr "Ferdig. Det sjekkes nå på nytt."
 
-#: src/gui/gaudit-task-page.c:1447
+#: src/gui/gaudit-task-page.c:1466
 msgid "Canceled, so nothing was run."
 msgstr "Avbrutt, så ingenting ble kjørt."
 
-#: src/gui/gaudit-task-page.c:1449
+#: src/gui/gaudit-task-page.c:1468
 msgid "The password was not accepted, so nothing was run."
 msgstr "Passordet ble ikke godtatt, så ingenting ble kjørt."
 
 #. Translators: %d is a program's exit code, then the step's
 #. * own explanation of what it most likely means.
-#: src/gui/gaudit-task-page.c:1454
+#: src/gui/gaudit-task-page.c:1473
 #, c-format
 msgid "It stopped with an error (exit code %d). %s"
 msgstr "Den stoppet med en feil (avslutningskode %d). %s"
 
 #. Translators: %d is a program's exit code. Unsigned packages,
 #. * for one, stop apt: it never installs them from here.
-#: src/gui/gaudit-task-page.c:1459
+#: src/gui/gaudit-task-page.c:1478
 #, c-format
 msgid ""
 "It stopped with an error (exit code %d). Run the command in a terminal to "
@@ -837,36 +837,36 @@ msgstr ""
 "for å se hva den sier; apt stopper for eksempel heller enn å installere "
 "pakker som ikke er signert."
 
-#: src/gui/gaudit-task-page.c:1463
+#: src/gui/gaudit-task-page.c:1482
 msgid "It could not be run."
 msgstr "Det kunne ikke kjøres."
 
-#: src/gui/gaudit-task-page.c:1481
+#: src/gui/gaudit-task-page.c:1500
 msgid "The command shown has changed, so it was not run"
 msgstr "Kommandoen som vises, er endret, så den ble ikke kjørt"
 
-#: src/gui/gaudit-task-page.c:1528 src/gui/gaudit-task-page.c:1530
+#: src/gui/gaudit-task-page.c:1547 src/gui/gaudit-task-page.c:1549
 msgid "Copy the text"
 msgstr "Kopier teksten"
 
-#: src/gui/gaudit-task-page.c:1566 src/gui/gaudit-task-page.c:1568
+#: src/gui/gaudit-task-page.c:1585 src/gui/gaudit-task-page.c:1587
 msgid "Copy command"
 msgstr "Kopier kommandoen"
 
-#: src/gui/gaudit-task-page.c:1580 src/gui/gaudit-task-page.c:1582
+#: src/gui/gaudit-task-page.c:1599 src/gui/gaudit-task-page.c:1601
 msgid "Run this command"
 msgstr "Kjør denne kommandoen"
 
-#: src/gui/gaudit-task-page.c:1612
+#: src/gui/gaudit-task-page.c:1631
 msgid "Installing is not implemented yet."
 msgstr "Installering er ikke implementert ennå."
 
-#: src/gui/gaudit-task-page.c:1629
+#: src/gui/gaudit-task-page.c:1648
 #, c-format
 msgid "This check needs software that is not installed: %s."
 msgstr "Denne sjekken trenger programvare som ikke er installert: %s."
 
-#: src/gui/gaudit-task-page.c:1635
+#: src/gui/gaudit-task-page.c:1654
 msgid ""
 "You can install it with the button below, or copy this command and run it in "
 "a terminal yourself:"
@@ -874,17 +874,17 @@ msgstr ""
 "Du kan installere den med knappen nedenfor, eller kopiere denne kommandoen "
 "og kjøre den i en terminal selv:"
 
-#: src/gui/gaudit-task-page.c:1640
+#: src/gui/gaudit-task-page.c:1659
 msgid "Install"
 msgstr "Installer"
 
-#: src/gui/gaudit-task-page.c:1648
+#: src/gui/gaudit-task-page.c:1667
 msgid ""
 "Installing uses the system's software service and asks for your password."
 msgstr ""
 "Installeringen bruker systemets programvaretjeneste og ber om passordet ditt."
 
-#: src/gui/gaudit-task-page.c:1669
+#: src/gui/gaudit-task-page.c:1688
 msgid "This check is not supported on this operating system yet."
 msgstr "Denne sjekken støttes ikke på dette operativsystemet ennå."
 
@@ -910,13 +910,17 @@ msgstr "Mappen står allerede på listen."
 
 #: src/gui/gaudit-folders.c:126
 msgid "Write the whole path to the folder, starting with “/” and without “..”."
-msgstr "Skriv hele stien til mappen. Den må starte med «/» og kan ikke inneholde «..»."
+msgstr ""
+"Skriv hele stien til mappen. Den må starte med «/» og kan ikke inneholde "
+"«..»."
 
 #: src/gui/gaudit-folders.c:140
 msgid ""
 "There is no such folder now. It is searched when it is there, for example "
 "once its disk is plugged in."
-msgstr "Mappen finnes ikke nå. Den sjekkes når den er der, for eksempel når disken er satt inn."
+msgstr ""
+"Mappen finnes ikke nå. Den sjekkes når den er der, for eksempel når disken "
+"er satt inn."
 
 #: src/gui/gaudit-folders.c:239
 msgid "Folders to Search"
@@ -1093,7 +1097,7 @@ msgstr "Søket tar lang tid. Fortsette?"
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:386 src/disks/main.c:769
+#: src/gui/gaudit-run-page.c:386 src/disks/main.c:908
 msgid "Stop"
 msgstr "Stopp"
 
@@ -1657,7 +1661,7 @@ msgstr ""
 msgid "See how the antivirus program is set up"
 msgstr "Se hvordan antivirusprogrammet er satt opp"
 
-#: src/plugins/antivirus/plugin.c:61 src/plugins/antivirus/plugin.c:62
+#: src/plugins/antivirus/plugin.c:62 src/plugins/antivirus/plugin.c:63
 msgid "Checking the antivirus…"
 msgstr "Sjekker antivirus …"
 
@@ -2991,234 +2995,275 @@ msgstr "Sjekker pakkene …"
 msgid "Packages Without a Source"
 msgstr "Pakker uten kilde"
 
-#: src/disks/main.c:230
+#: src/disks/main.c:231
 msgid "%-d %b at %H:%M"
 msgstr "%-d. %b kl. %H:%M"
 
-#: src/disks/main.c:236 src/disks/main.c:406 src/disks/main.c:834
+#: src/disks/main.c:237 src/disks/main.c:422 src/disks/main.c:974
 #, c-format
 msgid "%s is plugged in"
 msgstr "%s er satt inn"
 
-#: src/disks/main.c:243
+#: src/disks/main.c:244
 msgid "This week's copy belongs on it. Write it now?"
 msgstr "Denne ukas kopi hører hjemme på den. Skrive den nå?"
 
-#: src/disks/main.c:244
+#: src/disks/main.c:245
 msgid "Today's copy belongs on it. Write it now?"
 msgstr "Dagens kopi hører hjemme på den. Skrive den nå?"
 
-#: src/disks/main.c:247
+#: src/disks/main.c:248
 #, c-format
 msgid "This week's copy belongs on %s. Write it to this one all the same?"
 msgstr "Denne ukas kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:249
+#: src/disks/main.c:250
 #, c-format
 msgid "Today's copy belongs on %s. Write it to this one all the same?"
 msgstr "Dagens kopi hører hjemme på %s. Skrive den til denne likevel?"
 
-#: src/disks/main.c:261
+#: src/disks/main.c:262
 #, c-format
 msgid "Continue the copy to %s?"
 msgstr "Fortsette kopien til %s?"
 
-#: src/disks/main.c:264
+#: src/disks/main.c:265
 #, c-format
 msgid "Write the copy to %s?"
 msgstr "Skrive kopien til %s?"
 
-#: src/disks/main.c:274
+#: src/disks/main.c:275
 #, c-format
 msgid "The copy of the backup from %s was not finished."
 msgstr "Kopien av sikkerhetskopien fra %s ble ikke ferdig."
 
-#: src/disks/main.c:275
+#: src/disks/main.c:276
 msgid "A copy was not finished."
 msgstr "En kopi ble ikke ferdig."
 
-#: src/disks/main.c:279
+#: src/disks/main.c:280
 msgid "This week's copy belongs here."
 msgstr "Denne ukas kopi hører hjemme her."
 
-#: src/disks/main.c:279
+#: src/disks/main.c:280
 msgid "Today's copy belongs here."
 msgstr "Dagens kopi hører hjemme her."
 
-#: src/disks/main.c:281
+#: src/disks/main.c:282
 #, c-format
 msgid "This week belongs to %s."
 msgstr "Denne uken tilhører %s."
 
-#: src/disks/main.c:281
+#: src/disks/main.c:282
 #, c-format
 msgid "Today belongs to %s."
 msgstr "Denne dagen tilhører %s."
 
-#: src/disks/main.c:347
+#: src/disks/main.c:350
 msgid "Scan it for viruses, then write the copy?"
 msgstr "Skanne den for virus, og så skrive kopien?"
 
-#: src/disks/main.c:352 src/disks/main.c:410 src/disks/main.c:584
-#: src/disks/main.c:724 src/disks/main.c:770
+#: src/disks/main.c:355 src/disks/main.c:426 src/disks/main.c:521
+#: src/disks/main.c:708 src/disks/main.c:863 src/disks/main.c:909
 msgid "Eject"
 msgstr "Løs ut"
 
-#: src/disks/main.c:354
+#: src/disks/main.c:357
 msgid "Scan and Write"
 msgstr "Skann og skriv"
 
-#: src/disks/main.c:356
+#: src/disks/main.c:359
 msgid "Write a New Copy"
 msgstr "Skriv en ny kopi"
 
-#: src/disks/main.c:357
+#: src/disks/main.c:360
 msgid "Continue"
 msgstr "Fortsett"
 
-#: src/disks/main.c:359
+#: src/disks/main.c:362
 msgid "Write the Copy"
 msgstr "Skriv kopien"
 
-#: src/disks/main.c:404 src/disks/main.c:833
+#: src/disks/main.c:420 src/disks/main.c:973
 msgid "A disk"
 msgstr "En disk"
 
-#: src/disks/main.c:408
+#: src/disks/main.c:424
 msgid "Scan it for viruses?"
 msgstr "Skanne den for virus?"
 
-#: src/disks/main.c:411
+#: src/disks/main.c:427
 msgid "Scan"
 msgstr "Skann"
 
-#: src/disks/main.c:460
+#: src/disks/main.c:472
+msgid "a terminal"
+msgstr "en terminal"
+
+#: src/disks/main.c:496
+#, c-format
+msgid ""
+"It is in use by %s. Close the window, or leave the disk's folder there, and "
+"try again."
+msgstr "Den er i bruk av %s. Lukk vinduet, eller gå ut av mappen på disken der, og prøv igjen."
+
+#: src/disks/main.c:500
+msgid ""
+"A program is using it, such as a file window or a terminal in one of its "
+"folders. Close it and try again."
+msgstr "Et program bruker den, for eksempel et filvindu eller en terminal som står i en av mappene. Lukk det og prøv igjen."
+
+#: src/disks/main.c:515
 #, c-format
 msgid "%s can be taken out"
 msgstr "%s kan tas ut"
 
-#: src/disks/main.c:461
+#: src/disks/main.c:516
 #, c-format
 msgid "%s could not be ejected"
 msgstr "%s kunne ikke løses ut"
 
-#: src/disks/main.c:500 src/disks/main.c:678
+#: src/disks/main.c:563 src/disks/main.c:806
 msgid "The disk"
 msgstr "Disken"
 
-#: src/disks/main.c:513
+#: src/disks/main.c:576
 msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
-#: src/disks/main.c:558
+#: src/disks/main.c:639
+#, c-format
+msgid "%s of about %s"
+msgstr "%s av omtrent %s"
+
+#: src/disks/main.c:642
+#, c-format
+msgid "%s written"
+msgstr "%s skrevet"
+
+#: src/disks/main.c:646
+msgid "less than 5 minutes left"
+msgstr "under 5 minutter igjen"
+
+#: src/disks/main.c:648
+#, c-format
+msgid "about %d minutes left"
+msgstr "rundt %d minutter igjen"
+
+#: src/disks/main.c:651
+#, c-format
+msgid "about %d h %d min left"
+msgstr "rundt %d t %d min igjen"
+
+#: src/disks/main.c:652 src/disks/main.c:746
+msgid "Do not take it out until the program says it is done."
+msgstr "Ikke ta den ut før programmet sier at den er ferdig."
+
+#: src/disks/main.c:655 src/disks/main.c:744
+#, c-format
+msgid "Writing the copy to %s"
+msgstr "Skriver kopien til %s"
+
+#: src/disks/main.c:682
 #, c-format
 msgid "%-d %b"
 msgstr "%-d. %b"
 
-#: src/disks/main.c:560
+#: src/disks/main.c:684
 #, c-format
 msgid "From %s"
 msgstr "Fra %s"
 
-#: src/disks/main.c:565
+#: src/disks/main.c:689
 #, c-format
 msgid "%s has the newest copy already"
 msgstr "%s har den nyeste kopien allerede"
 
-#: src/disks/main.c:566
+#: src/disks/main.c:690
 msgid "nothing written"
 msgstr "ingenting skrevet"
 
-#: src/disks/main.c:568
+#: src/disks/main.c:692
 #, c-format
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/disks/main.c:570
+#: src/disks/main.c:694
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
 
-#: src/disks/main.c:576
+#: src/disks/main.c:700
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] "%u eldre fjernet"
 msgstr[1] "%u eldre fjernet"
 
-#: src/disks/main.c:613
+#: src/disks/main.c:737
 msgid "The copy was not written"
 msgstr "Kopien ble ikke skrevet"
 
-#: src/disks/main.c:614 src/disks/main.c:755
+#: src/disks/main.c:738 src/disks/main.c:894
 msgid "The disk is not mounted."
 msgstr "Disken er ikke montert."
 
-#: src/disks/main.c:620
-#, c-format
-msgid "Writing the copy to %s"
-msgstr "Skriver kopien til %s"
-
-#: src/disks/main.c:622
-msgid "Do not take it out until the program says it is done."
-msgstr "Ikke ta den ut før programmet sier at den er ferdig."
-
-#: src/disks/main.c:702 src/disks/main.c:708
+#: src/disks/main.c:841 src/disks/main.c:847
 #, c-format
 msgid "ClamAV found a harmful file on %s"
 msgstr "ClamAV fant en skadelig fil på %s"
 
-#: src/disks/main.c:704
+#: src/disks/main.c:843
 #, c-format
 msgid "%s in %s. Nothing more is done with the disk."
 msgstr "%s i %s. Ingenting mer gjøres med disken."
 
-#: src/disks/main.c:709
+#: src/disks/main.c:848
 msgid "Found before this scan resumed. Nothing more is done with the disk."
 msgstr "Funnet før skanningen fortsatte. Ingenting mer gjøres med disken."
 
-#: src/disks/main.c:712
+#: src/disks/main.c:851
 #, c-format
 msgid "%s was scanned"
 msgstr "%s er skannet"
 
-#: src/disks/main.c:713
+#: src/disks/main.c:852
 msgid "Nothing was found."
 msgstr "Ingenting ble funnet."
 
-#: src/disks/main.c:715
+#: src/disks/main.c:854
 #, c-format
 msgid "The scan of %s was stopped"
 msgstr "Skanningen av %s ble stoppet"
 
-#: src/disks/main.c:716
+#: src/disks/main.c:855
 msgid "It goes on from there the next time the disk is plugged in."
 msgstr "Den fortsetter derfra neste gang disken settes inn."
 
-#: src/disks/main.c:718
+#: src/disks/main.c:857
 #, c-format
 msgid "The scan of %s failed"
 msgstr "Skanningen av %s mislyktes"
 
-#: src/disks/main.c:754
+#: src/disks/main.c:893
 msgid "The disk was not scanned"
 msgstr "Disken ble ikke skannet"
 
-#: src/disks/main.c:766
+#: src/disks/main.c:905
 #, c-format
 msgid "Scanning %s"
 msgstr "Skanner %s"
 
-#: src/disks/main.c:768
+#: src/disks/main.c:907
 msgid "You can use the disk meanwhile. Ejecting it stops the scan."
 msgstr "Du kan bruke disken imens. Å løse den ut stopper skanningen."
 
-#: src/disks/main.c:836 src/disks/main.c:882
+#: src/disks/main.c:976 src/disks/main.c:1022
 #, c-format
 msgid "Mounted at %s."
 msgstr "Montert på %s."
 
-#: src/disks/main.c:838
+#: src/disks/main.c:978
 msgid ""
 "A disk that has been elsewhere may have more on it than you put there. The "
 "scan runs at the lowest priority, so you can use the disk meanwhile, and "
@@ -3228,35 +3273,35 @@ msgstr ""
 "Skanningen kjører med laveste prioritet, så du kan bruke disken imens, og "
 "den stopper når du løser ut disken."
 
-#: src/disks/main.c:846 src/disks/main.c:894
+#: src/disks/main.c:986 src/disks/main.c:1034
 msgid "_Eject"
 msgstr "_Løs ut"
 
-#: src/disks/main.c:849
+#: src/disks/main.c:989
 msgid "_Scan"
 msgstr "_Skann"
 
-#: src/disks/main.c:883
+#: src/disks/main.c:1023
 msgid "It is not mounted now."
 msgstr "Den er ikke montert nå."
 
-#: src/disks/main.c:900
+#: src/disks/main.c:1040
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/disks/main.c:905
+#: src/disks/main.c:1045
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/disks/main.c:905
+#: src/disks/main.c:1045
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/disks/main.c:939
+#: src/disks/main.c:1079
 msgid "Copies to External Disks"
 msgstr "Kopier til eksterne disker"
 
-#: src/disks/main.c:941
+#: src/disks/main.c:1081
 msgid ""
 "When one of your external disks is plugged in, the program offers to write a "
 "copy to it. The disks are set up in gAudit, under Backup."
@@ -3264,11 +3309,11 @@ msgstr ""
 "Når en av de eksterne diskene dine settes inn, tilbyr programmet å skrive en "
 "kopi til den. Diskene settes opp i gAudit, under Sikkerhetskopi."
 
-#: src/disks/main.c:967 data/gaudit-disks.desktop.in:3
+#: src/disks/main.c:1107 data/gaudit-disks.desktop.in:3
 msgid "External Disks"
 msgstr "Eksterne disker"
 
-#: src/disks/write.c:389
+#: src/disks/write.c:391
 msgid ""
 "The disk is set to read only, often because it was taken out while it was "
 "written. Repair it in Disks (Repair Filesystem), then put it in again."
@@ -3276,7 +3321,7 @@ msgstr ""
 "Disken er satt til kun lesing, ofte fordi den ble tatt ut mens det ble "
 "skrevet. Reparer den i Disker (Reparer filsystem), og sett den inn igjen."
 
-#: src/disks/write.c:435
+#: src/disks/write.c:437
 #, c-format
 msgid ""
 "There is not room for a new copy (about %s) beside the one already on the "
@@ -3285,11 +3330,11 @@ msgstr ""
 "Det er ikke plass til en ny kopi (omtrent %s) ved siden av den som allerede "
 "ligger på disken. Velg færre mapper, eller en større disk."
 
-#: src/disks/write.c:505
+#: src/disks/write.c:527
 msgid "Copies of your backup"
 msgstr "Kopier av sikkerhetskopien din"
 
-#: src/disks/write.c:507
+#: src/disks/write.c:529
 msgid ""
 "This disk holds encrypted copies of your backup, written by gAudit. Each "
 "copy is a folder in gaudit-extstore/, named after the Borg archive it was "
@@ -3303,11 +3348,11 @@ msgstr ""
 "part-0001.zst.age, …) og et manifest. En mappe uten manifest er en kopi som "
 "ikke ble ferdig."
 
-#: src/disks/write.c:511
+#: src/disks/write.c:533
 msgid "What you need"
 msgstr "Hva du trenger"
 
-#: src/disks/write.c:512
+#: src/disks/write.c:534
 msgid ""
 "The age private key: the line that starts with AGE-SECRET-KEY-1. Without it "
 "you cannot read the copies. The key must be kept in a safe place. Write it "
@@ -3317,14 +3362,14 @@ msgstr ""
 "kan du ikke lese kopiene. Nøkkelen må lagres på et trygt sted. Skriv den ned "
 "eller lagre den slik at du kan nå den når det er nødvendig."
 
-#: src/disks/write.c:516
+#: src/disks/write.c:538
 msgid ""
 "The programs age, zstd and tar. On Debian and Ubuntu: sudo apt install age "
 "zstd"
 msgstr ""
 "Programmene age, zstd og tar. På Debian og Ubuntu: sudo apt install age zstd"
 
-#: src/disks/write.c:518
+#: src/disks/write.c:540
 msgid ""
 "You do not need the passphrase of the backup program (Borg): the copies on "
 "this disk are opened with the age key alone."
@@ -3332,11 +3377,11 @@ msgstr ""
 "Du trenger ikke passfrasen til sikkerhetskopieringsprogrammet (Borg): "
 "kopiene på denne disken åpnes med age-nøkkelen alene."
 
-#: src/disks/write.c:520
+#: src/disks/write.c:542
 msgid "Unpack a copy"
 msgstr "Pakk ut en kopi"
 
-#: src/disks/write.c:521
+#: src/disks/write.c:543
 msgid ""
 "Put the private key in a file (key.txt below), go into the copy's folder, "
 "and run this. Each part is encrypted on its own, so each is decrypted in "
@@ -3346,7 +3391,7 @@ msgstr ""
 "kopien, og kjør dette. Hver del er kryptert for seg, så hver dekrypteres "
 "etter tur og resultatene settes sammen:"
 
-#: src/disks/write.c:527
+#: src/disks/write.c:549
 msgid ""
 "To see what a copy holds without unpacking it, end the line with tar -t "
 "instead. Delete key.txt afterwards."
@@ -3354,11 +3399,11 @@ msgstr ""
 "For å se hva en kopi inneholder uten å pakke den ut, avslutt linjen med tar "
 "-t i stedet. Slett key.txt etterpå."
 
-#: src/disks/write.c:529
+#: src/disks/write.c:551
 msgid "Check a copy"
 msgstr "Sjekk en kopi"
 
-#: src/disks/write.c:530
+#: src/disks/write.c:552
 msgid ""
 "The manifest names each part with its size and checksum before and after "
 "encryption. This checks the parts on the disk, without the key:"
@@ -3366,7 +3411,7 @@ msgstr ""
 "Manifestet nevner hver del med størrelse og sjekksum før og etter "
 "kryptering. Dette sjekker delene på disken, uten nøkkelen:"
 
-#: src/disks/write.c:533
+#: src/disks/write.c:555
 msgid ""
 "The line “made” in the manifest is when the backup was made, in seconds "
 "since 1970; date -d @<number> shows it as a date."
@@ -3374,7 +3419,7 @@ msgstr ""
 "Linjen «made» i manifestet er når sikkerhetskopien ble laget, i sekunder "
 "siden 1970; date -d @<tall> viser det som en dato."
 
-#: src/disks/write.c:573
+#: src/disks/write.c:595
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
@@ -3382,24 +3427,24 @@ msgstr ""
 "Sikkerhetskopien kunne ikke leses: finnes den, og ligger passfrasen dens i "
 "nøkkelringen?"
 
-#: src/disks/write.c:593
+#: src/disks/write.c:615
 msgid "The backup repository has no archive to copy."
 msgstr "Sikkerhetskopien har ikke noe arkiv å kopiere."
 
-#: src/disks/write.c:645
+#: src/disks/write.c:667
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr "Borg 1.x er ikke installert (pakken borgbackup)."
 
-#: src/disks/write.c:649
+#: src/disks/write.c:671
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr "Et program kopien trenger, mangler (age, zstd eller secret-tool)."
 
-#: src/disks/write.c:659 src/disks/write.c:664 src/disks/write.c:729
+#: src/disks/write.c:681 src/disks/write.c:686 src/disks/write.c:753
 #, c-format
 msgid "A folder could not be made on the disk: %s"
 msgstr "En mappe kunne ikke lages på disken: %s"
 
-#: src/disks/write.c:683
+#: src/disks/write.c:705
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
@@ -3407,7 +3452,7 @@ msgstr ""
 "Den uferdige kopien kunne ikke leses, eller mappene som er valgt, er endret "
 "siden. Skriv en ny kopi i stedet."
 
-#: src/disks/write.c:875
+#: src/disks/write.c:903
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
@@ -3415,7 +3460,7 @@ msgstr ""
 "Den uferdige kopien stemmer ikke lenger med sikkerhetskopien. Skriv en ny "
 "kopi i stedet."
 
-#: src/disks/write.c:880
+#: src/disks/write.c:908
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
@@ -3423,17 +3468,17 @@ msgstr ""
 "Disken er full, og ingen eldre kopi er igjen å fjerne utenom den siste. Gjør "
 "plass på disken, sett den inn igjen og fortsett kopien."
 
-#: src/disks/write.c:889 src/disks/write.c:917
+#: src/disks/write.c:917 src/disks/write.c:945
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr "Kopien kunne ikke skrives til disken: %s"
 
-#: src/disks/write.c:895
+#: src/disks/write.c:923
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
 
-#: src/disks/write.c:900
+#: src/disks/write.c:928
 msgid "The copy could not be compressed (zstd failed)."
 msgstr "Kopien kunne ikke komprimeres (zstd feilet)."
 

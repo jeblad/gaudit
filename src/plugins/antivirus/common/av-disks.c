@@ -99,7 +99,7 @@ static char *read_at(int dir, const char *name, int *there)
     *there = 1;
     struct stat st;
     char *text = NULL;
-    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size < 8192) {
+    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size < 16384) {
         text = malloc((size_t)st.st_size + 1);
         ssize_t n = text ? read(fd, text, (size_t)st.st_size) : -1;
         if (n == st.st_size)
@@ -223,22 +223,22 @@ int gaudit_av_disks_files(const char *home, const char *exe, int again, char *re
     return r;
 }
 
-int gaudit_av_format_disks(int state, int again, char *buf, size_t len)
+int gaudit_av_format_disks(int state, int again, int undo, char *buf, size_t len)
 {
     const char *id = gaudit_av_again_id(again);
-    if (state < 0 || state > 3 || ((state == 1 || state == 2) != (id != NULL)))
+    if (state < 0 || state > 3 || ((state == 1 || state == 2) != (id != NULL)) || (undo != 0 && undo != 1))
         return -1;
-    int n = snprintf(buf, len, "(av-disks (state %d) (again \"%s\"))\n", state, id ? id : "");
+    int n = snprintf(buf, len, "(av-disks (state %d) (again \"%s\") (undo %d))\n", state, id ? id : "", undo);
     return n > 0 && (size_t)n < len ? 0 : -1;
 }
 
-int gaudit_av_parse_disks(const char *line, int *state, int *again)
+int gaudit_av_parse_disks(const char *line, int *state, int *again, int *undo)
 {
-    int s, used = 0;
+    int s, u, used = 0;
     char id[8] = "";
-    if (sscanf(line, "(av-disks (state %d) (again \"%7[0-9a-z]\"))%n", &s, id, &used) != 2) {
+    if (sscanf(line, "(av-disks (state %d) (again \"%7[0-9a-z]\") (undo %d))%n", &s, id, &u, &used) != 3) {
         used = 0;
-        if (sscanf(line, "(av-disks (state %d) (again \"\"))%n", &s, &used) != 1)
+        if (sscanf(line, "(av-disks (state %d) (again \"\") (undo %d))%n", &s, &u, &used) != 2)
             return -1;
         id[0] = '\0';
     }
@@ -246,8 +246,10 @@ int gaudit_av_parse_disks(const char *line, int *state, int *again)
     size_t ll = strlen(line);
     if (ll > 0 && line[ll - 1] == '\n')
         ll--;
-    if ((size_t)used != ll || s < 0 || s > 3 || ((s == 1 || s == 2) != (a >= 0)) || (id[0] && a < 0))
+    if ((size_t)used != ll || s < 0 || s > 3 || ((s == 1 || s == 2) != (a >= 0)) || (id[0] && a < 0) || u < 0 || u > 1)
         return -1;
+    if (undo)
+        *undo = u;
     if (state)
         *state = s;
     if (again)
@@ -306,18 +308,18 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         /* One disk per note without a suffix: <uuid>. */
         if (e->d_name[0] == '.' || strchr(e->d_name, '.') != NULL || !gaudit_av_uuid_ok(e->d_name))
             continue;
-        gaudit_av_disk a = { .days = -1 };
+        gaudit_av_disk a = { .days = -1, .again = -1 };
         snprintf(a.uuid, sizeof a.uuid, "%.39s", e->d_name);
         long long scanned = 0, ignored = 0;
         unsigned found = 0, pfound = 0;
         int phow = 0;
-        read_note(dir, e->d_name, a.name, sizeof a.name, &scanned, &found, &a.how);
+        read_note(dir, e->d_name, a.volume, sizeof a.volume, &scanned, &found, &a.how);
         char prog[300];
         snprintf(prog, sizeof prog, "%s.progress", e->d_name);
         struct stat st;
         a.unfinished = fstatat(dir, prog, &st, AT_SYMLINK_NOFOLLOW) == 0;
         if (a.unfinished)
-            read_note(dir, prog, a.name, sizeof a.name, &ignored, &pfound, &phow);
+            read_note(dir, prog, a.volume, sizeof a.volume, &ignored, &pfound, &phow);
         (void)phow;
         a.days = scanned > 0 ? (now > scanned ? (now - scanned) / 86400 : 0) : -1;
         a.found = a.unfinished && pfound > found ? pfound : found;
@@ -335,11 +337,11 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
         struct stat st;
         if (!gaudit_av_uuid_ok(base) || fstatat(dir, base, &st, AT_SYMLINK_NOFOLLOW) == 0)
             continue;
-        gaudit_av_disk a = { .days = -1, .unfinished = 1 };
+        gaudit_av_disk a = { .days = -1, .again = -1, .unfinished = 1 };
         snprintf(a.uuid, sizeof a.uuid, "%.39s", base);
         long long ignored = 0;
         int phow = 0;
-        read_note(dir, e->d_name, a.name, sizeof a.name, &ignored, &a.found, &phow);
+        read_note(dir, e->d_name, a.volume, sizeof a.volume, &ignored, &a.found, &phow);
         (void)phow;
         out[n++] = a;
     }
@@ -351,38 +353,59 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
 
 int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len)
 {
-    if (!gaudit_av_uuid_ok(d->uuid) || (d->name[0] != '\0' && !plain_name(d->name)) || d->days < -1
-        || d->found > 1000 || (d->unfinished != 0 && d->unfinished != 1))
-        return -1;
-    if (d->how < 0 || d->how > 2)
+    const char *again = gaudit_av_again_id(d->again);
+    if (!gaudit_av_uuid_ok(d->uuid) || !gaudit_av_label_ok(d->name) || !gaudit_av_label_ok(d->volume)
+        || (d->never != 0 && d->never != 1) || (d->here != 0 && d->here != 1)
+        || d->days < -1 || d->how < 0 || d->how > 2 || d->found > 1000
+        || (d->unfinished != 0 && d->unfinished != 1))
         return -1;
     int n = snprintf(buf, len,
-                     "(av-disk (uuid \"%s\") (name \"%s\") (days %lld) (how %d) (found %u) (unfinished %d))\n",
-                     d->uuid, d->name, d->days, d->how, d->found, d->unfinished);
+                     "(av-disk (uuid \"%s\") (name \"%s\") (volume \"%s\") (sized %d) (never %d) (again \"%s\") (here %d) "
+                     "(days %lld) (how %d) (found %u) (unfinished %d))\n",
+                     d->uuid, d->name, d->volume, gaudit_av_is_size(d->volume), d->never, again ? again : "", d->here, d->days, d->how,
+                     d->found, d->unfinished);
     return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+/* The text of *at up to the next quote into out; *at then after it. */
+static int take_text(const char **at, const char *before, char *out, size_t len)
+{
+    size_t b = strlen(before);
+    if (strncmp(*at, before, b) != 0)
+        return -1;
+    size_t n = strcspn(*at + b, "\"");
+    if (n >= len || (*at)[b + n] != '"')
+        return -1;
+    memcpy(out, *at + b, n);
+    out[n] = '\0';
+    *at += b + n + 1;
+    return 0;
 }
 
 int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out)
 {
     gaudit_av_disk d = { 0 };
-    int used = 0;
-    /* The name may be empty, which %[ does not take, so two forms. */
-    if (sscanf(line,
-               "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"\") (days %lld) (how %d) (found %u) (unfinished %d))%n",
-               d.uuid, &d.days, &d.how, &d.found, &d.unfinished, &used) != 5
-        || used == 0) {
-        used = 0;
-        if (sscanf(line,
-                   "(av-disk (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (days %lld) (how %d) (found %u) "
-                   "(unfinished %d))%n",
-                   d.uuid, d.name, &d.days, &d.how, &d.found, &d.unfinished, &used) != 6)
-            return -1;
-    }
-    size_t ll = strlen(line);
-    if (ll > 0 && line[ll - 1] == '\n')
-        ll--;
-    if ((size_t)used != ll || !gaudit_av_uuid_ok(d.uuid) || (d.name[0] != '\0' && !plain_name(d.name))
-        || d.days < -1 || d.how < 0 || d.how > 2 || d.found > 1000 || d.unfinished < 0 || d.unfinished > 1)
+    int sized, used = 0;
+    const char *at = line;
+    if (take_text(&at, "(av-disk (uuid \"", d.uuid, sizeof d.uuid) != 0
+        || take_text(&at, ") (name \"", d.name, sizeof d.name) != 0
+        || take_text(&at, ") (volume \"", d.volume, sizeof d.volume) != 0
+        || sscanf(at, ") (sized %d) (never %d)%n", &sized, &d.never, &used) != 2 || used == 0)
+        return -1;
+    at += used;
+    used = 0;
+    char again[8];
+    if (take_text(&at, " (again \"", again, sizeof again) != 0
+        || sscanf(at, ") (here %d) (days %lld) (how %d) (found %u) (unfinished %d))%n", &d.here, &d.days, &d.how,
+                  &d.found, &d.unfinished, &used) != 5
+        || used == 0 || (strcmp(at + used, "") != 0 && strcmp(at + used, "\n") != 0))
+        return -1;
+    d.again = gaudit_av_again_from_id(again);
+    /* What it would be written as is the only form taken. */
+    char form[640];
+    size_t n = strlen(line);
+    if (gaudit_av_format_disk(&d, form, sizeof form) != 0
+        || strncmp(form, line, n) != 0 || strlen(form) - n > 1)
         return -1;
     if (out)
         *out = d;
@@ -517,74 +540,364 @@ int gaudit_av_except(const char *home, const char *uuid, const char *label, int 
     return 0;
 }
 
-int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t len, long long *scanned, int *how)
+/* --- The names, and all the disks as one list ----------------------------------- */
+
+unsigned gaudit_av_known_disks(const char *home, gaudit_av_known *out, unsigned max)
 {
-    *how = 0;
-    if (len > 0)
-        name[0] = '\0';
-    *scanned = 0;
+    char path[1100];
+    snprintf(path, sizeof path, "%s/.config/gaudit", home);
+    int dir = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return 0;
+    int there;
+    char *text = read_at(dir, "disk-names", &there);
+    close(dir);
+    unsigned n = 0;
+    for (char *line = text; line != NULL && *line && n < max;) {
+        char *end = strchr(line, '\n');
+        char *next = end != NULL ? end + 1 : line + strlen(line);
+        if (end != NULL)
+            *end = '\0';
+        char *volume = strchr(line, '\t'), *name = volume != NULL ? strchr(volume + 1, '\t') : NULL;
+        if (name != NULL) {
+            *volume++ = '\0';
+            *name++ = '\0';
+            char *again = strchr(name, '\t');
+            if (again != NULL)
+                *again++ = '\0';
+            if (gaudit_av_uuid_ok(line) && gaudit_av_label_ok(volume) && gaudit_av_label_ok(name)) {
+                snprintf(out[n].uuid, sizeof out[n].uuid, "%s", line);
+                snprintf(out[n].volume, sizeof out[n].volume, "%s", volume);
+                snprintf(out[n].name, sizeof out[n].name, "%s", name);
+                out[n].again = gaudit_av_again_from_id(again);
+                n++;
+            }
+        }
+        line = next;
+    }
+    free(text);
+    return n;
+}
+
+static int known_write(const char *home, const gaudit_av_known *list, unsigned n)
+{
+    char text[GAUDIT_AV_DISKS_MAX * 300 + 1];
+    size_t o = 0;
+    text[0] = '\0';
+    for (unsigned i = 0; i < n; i++)
+        o += (size_t)snprintf(text + o, sizeof text - o, "%s\t%s\t%s\t%s\n", list[i].uuid, list[i].volume,
+                              list[i].name, list[i].again >= 0 ? gaudit_av_again_id(list[i].again) : "");
+    int dir = except_dir(home);
+    if (dir < 0)
+        return -1;
+    int r = write_at(dir, "disk-names", text);
+    close(dir);
+    return r;
+}
+
+static int known_at(const gaudit_av_known *list, unsigned n, const char *uuid)
+{
+    for (unsigned i = 0; i < n; i++)
+        if (strcasecmp(list[i].uuid, uuid) == 0)
+            return (int)i;
+    return -1;
+}
+
+int gaudit_av_known_set(const char *home, const char *uuid, const char *volume, const char *name, int add)
+{
+    if (!gaudit_av_uuid_ok(uuid) || (volume != NULL && !gaudit_av_label_ok(volume))
+        || (name != NULL && !gaudit_av_label_ok(name)))
+        return -1;
+    gaudit_av_known list[GAUDIT_AV_DISKS_MAX];
+    unsigned n = gaudit_av_known_disks(home, list, GAUDIT_AV_DISKS_MAX);
+    int at = known_at(list, n, uuid), changed = 0;
+    if (at < 0 && !add)
+        return 1;
+    if (at < 0) {
+        if (n >= GAUDIT_AV_DISKS_MAX)
+            return -1;
+        at = (int)n;
+        memset(&list[n], 0, sizeof list[n]);
+        list[n].again = -1;
+        snprintf(list[n].uuid, sizeof list[n].uuid, "%s", uuid);
+        gaudit_av_disk all[GAUDIT_AV_DISKS_MAX];
+        unsigned k = gaudit_av_disk_list(home, 0, all, GAUDIT_AV_DISKS_MAX);
+        for (unsigned i = 0; i < k; i++)
+            if (strcasecmp(all[i].uuid, uuid) == 0)
+                snprintf(list[n].volume, sizeof list[n].volume, "%s", all[i].volume);
+        n++;
+        changed = 1;
+    }
+    if (volume != NULL && strcmp(list[at].volume, volume) != 0) {
+        snprintf(list[at].volume, sizeof list[at].volume, "%s", volume);
+        changed = 1;
+    }
+    if (name != NULL && strcmp(list[at].name, name) != 0) {
+        snprintf(list[at].name, sizeof list[at].name, "%s", name);
+        changed = 1;
+    }
+    return changed ? known_write(home, list, n) : 1;
+}
+
+int gaudit_av_disk_again(const char *home, const char *uuid, int again)
+{
+    if (again >= GAUDIT_AV_AGAIN_N)
+        return -1;
+    if (gaudit_av_known_set(home, uuid, NULL, NULL, 1) < 0)
+        return -1;
+    gaudit_av_known list[GAUDIT_AV_DISKS_MAX];
+    unsigned n = gaudit_av_known_disks(home, list, GAUDIT_AV_DISKS_MAX);
+    int at = known_at(list, n, uuid), changed = 0;
+    if (at < 0)
+        return -1;
+    if (again >= 0 && list[at].again != again) {
+        list[at].again = again;
+        if (known_write(home, list, n) != 0)
+            return -1;
+        changed = 1;
+    }
+    int r = gaudit_av_except(home, uuid, list[at].volume, again < 0);
+    return r < 0 ? -1 : changed || r == 0 ? 0 : 1;
+}
+
+int gaudit_av_again_for(const char *home, const char *uuid, int otherwise)
+{
+    gaudit_av_known list[GAUDIT_AV_DISKS_MAX];
+    unsigned n = gaudit_av_known_disks(home, list, GAUDIT_AV_DISKS_MAX);
+    int at = known_at(list, n, uuid);
+    return at >= 0 && list[at].again >= 0 ? list[at].again : otherwise;
+}
+
+/* --- The list set aside --------------------------------------------------------- */
+
+/* home's folder of that name, never through a link at its end, or -1. */
+static int home_dir_at(const char *home, const char *rest)
+{
+    char path[1100];
+    snprintf(path, sizeof path, "%s/%s", home, rest);
+    return open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+}
+
+#define CONF_DIR  ".config/gaudit"
+#define STATE_DIR ".local/state/gaudit"
+#define MARK      "disk-list.undo"   /* the limit that was set, and that the rest is whole */
+static const char *const list_files[] = { "disk-names", "disk-scan-exceptions" };
+
+/* A folder of notes emptied and removed: only files, never through a link. */
+static void drop_notes(int state, const char *name)
+{
+    int fd = openat(state, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    DIR *d = fd >= 0 ? fdopendir(fd) : NULL;
+    struct dirent *e;
+    while (d != NULL && (e = readdir(d)) != NULL)
+        if (e->d_name[0] != '.')
+            (void)unlinkat(dirfd(d), e->d_name, 0);
+    if (d != NULL)
+        closedir(d);
+    (void)unlinkat(state, name, AT_REMOVEDIR);
+}
+
+void gaudit_av_list_drop(const char *home)
+{
+    int conf = home_dir_at(home, CONF_DIR), state = home_dir_at(home, STATE_DIR);
+    char aside[64];
+    /* The mark first: without it the rest is nothing to give back. */
+    if (conf >= 0)
+        (void)unlinkat(conf, MARK, 0);
+    for (size_t i = 0; conf >= 0 && i < sizeof list_files / sizeof list_files[0]; i++) {
+        snprintf(aside, sizeof aside, "%s.undo", list_files[i]);
+        (void)unlinkat(conf, aside, 0);
+    }
+    if (state >= 0) {
+        drop_notes(state, "disk-scan.undo");
+        close(state);
+    }
+    if (conf >= 0)
+        close(conf);
+}
+
+int gaudit_av_list_set_aside(const char *home, int again)
+{
+    const char *id = gaudit_av_again_id(again);
+    if (id == NULL)
+        return -1;
+    gaudit_av_list_drop(home);
+    int conf = except_dir(home), state = home_dir_at(home, STATE_DIR);
+    int moved = 0, ok = conf >= 0;
+    char aside[64];
+    if (ok && state >= 0)
+        ok = renameat(state, "disk-scan", state, "disk-scan.undo") == 0 || errno == ENOENT;
+    for (size_t i = 0; ok && i < sizeof list_files / sizeof list_files[0]; i++) {
+        snprintf(aside, sizeof aside, "%s.undo", list_files[i]);
+        ok = renameat(conf, list_files[i], conf, aside) == 0 || errno == ENOENT;
+        moved += ok;
+    }
+    if (ok)
+        ok = write_at(conf, MARK, id) == 0;
+    if (!ok && conf >= 0) {
+        /* As it was. */
+        for (int i = 0; i < moved; i++) {
+            snprintf(aside, sizeof aside, "%s.undo", list_files[i]);
+            (void)renameat(conf, aside, conf, list_files[i]);
+        }
+        if (state >= 0)
+            (void)renameat(state, "disk-scan.undo", state, "disk-scan");
+    }
+    if (conf >= 0)
+        close(conf);
+    if (state >= 0)
+        close(state);
+    return ok ? 0 : -1;
+}
+
+int gaudit_av_list_aside(const char *home)
+{
+    int conf = home_dir_at(home, CONF_DIR), there;
+    if (conf < 0)
+        return -1;
+    char *id = read_at(conf, MARK, &there);
+    close(conf);
+    int again = gaudit_av_again_from_id(id);
+    free(id);
+    return again;
+}
+
+int gaudit_av_list_restore(const char *home)
+{
+    if (gaudit_av_list_aside(home) < 0)
+        return -1;
+    int conf = home_dir_at(home, CONF_DIR), state = home_dir_at(home, STATE_DIR);
+    int ok = conf >= 0;
+    char aside[64];
+    for (size_t i = 0; ok && i < sizeof list_files / sizeof list_files[0]; i++) {
+        snprintf(aside, sizeof aside, "%s.undo", list_files[i]);
+        ok = renameat(conf, aside, conf, list_files[i]) == 0 || errno == ENOENT;
+    }
+    /* The notes one by one: a scan that ended meanwhile has made a newer. */
+    int fd = state >= 0 ? openat(state, "disk-scan.undo", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : -1;
+    if (ok && fd >= 0) {
+        ok = mkdirat(state, "disk-scan", 0700) == 0 || errno == EEXIST;
+        int to = ok ? openat(state, "disk-scan", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : -1;
+        DIR *d = to >= 0 ? fdopendir(fd) : NULL;
+        struct dirent *e;
+        struct stat st;
+        ok = d != NULL;
+        while (d != NULL && (e = readdir(d)) != NULL)
+            if (e->d_name[0] != '.' && fstatat(to, e->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0
+                && renameat(dirfd(d), e->d_name, to, e->d_name) != 0)
+                ok = 0;
+        if (d != NULL)
+            closedir(d);
+        else
+            close(fd);
+        if (to >= 0)
+            close(to);
+    } else if (fd >= 0) {
+        close(fd);
+    }
+    if (conf >= 0)
+        close(conf);
+    if (state >= 0)
+        close(state);
+    if (ok)
+        gaudit_av_list_drop(home);
+    return ok ? 0 : -1;
+}
+
+int gaudit_av_disk_forget(const char *home, const char *uuid)
+{
     if (!gaudit_av_uuid_ok(uuid))
         return -1;
+    int changed = 0;
+    gaudit_av_known list[GAUDIT_AV_DISKS_MAX];
+    unsigned n = gaudit_av_known_disks(home, list, GAUDIT_AV_DISKS_MAX);
+    int at = known_at(list, n, uuid);
+    if (at >= 0) {
+        memmove(&list[at], &list[at + 1], (size_t)(n - (unsigned)at - 1) * sizeof list[0]);
+        if (known_write(home, list, n - 1) != 0)
+            return -1;
+        changed = 1;
+    }
+    int r = gaudit_av_except(home, uuid, "", 0);
+    if (r < 0)
+        return -1;
+    changed |= r == 0;
+    /* Its notes, the one that it has been asked about left: it is plugged
+     * in now, and is not to be asked about again at once. */
     char path[1100];
     snprintf(path, sizeof path, "%s/.local/state/gaudit/disk-scan", home);
     int dir = open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (dir < 0)
-        return -1;
-    char nm[128] = "", prog[64];
-    long long when = 0, ignored = 0;
-    unsigned found = 0;
-    read_note(dir, uuid, nm, sizeof nm, &when, &found, how);
-    if (nm[0] == '\0') {
-        snprintf(prog, sizeof prog, "%s.progress", uuid);
-        int phow = 0;
-        read_note(dir, prog, nm, sizeof nm, &ignored, &found, &phow);
-        (void)phow;
+    DIR *d = dir >= 0 ? fdopendir(dir) : NULL;
+    if (d == NULL) {
+        if (dir >= 0)
+            close(dir);
+        return changed ? 0 : 1;
     }
-    close(dir);
-    *scanned = when > 0 ? when : 0;
-    if (nm[0] == '\0' && when <= 0)
-        return -1;
-    snprintf(name, len, "%s", nm);
-    return 0;
+    size_t l = strlen(uuid);
+    struct dirent *e;
+    int failed = 0;
+    while ((e = readdir(d)) != NULL) {
+        if (strncasecmp(e->d_name, uuid, l) != 0
+            || (strcmp(e->d_name + l, "") != 0 && strcmp(e->d_name + l, ".progress") != 0))
+            continue;
+        if (unlinkat(dirfd(d), e->d_name, 0) == 0)
+            changed = 1;
+        else
+            failed = 1;
+    }
+    closedir(d);
+    return failed ? -1 : changed ? 0 : 1;
 }
 
-int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, int how, char *buf, size_t len)
+static int by_volume(const void *a, const void *b)
 {
-    if (!gaudit_av_uuid_ok(uuid) || !gaudit_av_label_ok(name) || scanned < 0 || how < 0 || how > 2)
-        return -1;
-    int n = snprintf(buf, len, "(av-except (uuid \"%s\") (name \"%s\") (scanned %lld) (how %d))\n", uuid, name,
-                     scanned, how);
-    return n > 0 && (size_t)n < len ? 0 : -1;
+    const gaudit_av_disk *x = a, *y = b;
+    int c = strcasecmp(x->volume, y->volume);
+    return c != 0 ? c : strcasecmp(x->uuid, y->uuid);
 }
 
-int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned, int *how)
+/* The entry for uuid, made when it is not there; NULL when there is no room. */
+static gaudit_av_disk *disk_for(gaudit_av_disk *out, unsigned *n, unsigned max, const char *uuid)
 {
-    char u[40] = "", nm[128] = "";
-    long long when = -1;
-    int h = -1, used = 0;
-    /* The name may be empty, which %[ does not take, so two forms. */
-    if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"\") (scanned %lld) (how %d))%n", u, &when, &h,
-               &used) != 3
-        || used == 0) {
-        used = 0;
-        if (sscanf(line, "(av-except (uuid \"%39[0-9a-fA-F-]\") (name \"%127[^\"\\]\") (scanned %lld) (how %d))%n", u,
-                   nm, &when, &h, &used) != 4)
-            return -1;
+    for (unsigned i = 0; i < *n; i++)
+        if (strcasecmp(out[i].uuid, uuid) == 0)
+            return &out[i];
+    if (*n >= max)
+        return NULL;
+    gaudit_av_disk *d = &out[(*n)++];
+    memset(d, 0, sizeof *d);
+    d->days = -1;
+    d->again = -1;
+    snprintf(d->uuid, sizeof d->uuid, "%s", uuid);
+    return d;
+}
+
+unsigned gaudit_av_disk_list(const char *home, long long now, gaudit_av_disk *out, unsigned max)
+{
+    unsigned n = gaudit_av_disk_notes(home, now, out, max);
+    gaudit_av_except_entry never[GAUDIT_AV_EXCEPT_MAX];
+    unsigned ne = gaudit_av_exceptions(home, never, GAUDIT_AV_EXCEPT_MAX);
+    for (unsigned i = 0; i < ne; i++) {
+        gaudit_av_disk *d = disk_for(out, &n, max, never[i].uuid);
+        if (d == NULL)
+            continue;
+        d->never = 1;
+        if (never[i].label[0] != '\0')
+            memcpy(d->volume, never[i].label, sizeof d->volume);
     }
-    size_t ll = strlen(line);
-    if (ll > 0 && line[ll - 1] == '\n')
-        ll--;
-    if ((size_t)used != ll || !gaudit_av_uuid_ok(u) || !gaudit_av_label_ok(nm) || when < 0 || h < 0 || h > 2)
-        return -1;
-    if (uuid)
-        memcpy(uuid, u, 40);
-    if (name)
-        memcpy(name, nm, 128);
-    if (scanned)
-        *scanned = when;
-    if (how)
-        *how = h;
-    return 0;
+    gaudit_av_known known[GAUDIT_AV_DISKS_MAX];
+    unsigned nk = gaudit_av_known_disks(home, known, GAUDIT_AV_DISKS_MAX);
+    for (unsigned i = 0; i < nk; i++) {
+        gaudit_av_disk *d = disk_for(out, &n, max, known[i].uuid);
+        if (d == NULL)
+            continue;
+        memcpy(d->name, known[i].name, sizeof d->name);
+        d->again = known[i].again;
+        if (known[i].volume[0] != '\0')
+            memcpy(d->volume, known[i].volume, sizeof d->volume);
+    }
+    qsort(out, n, sizeof out[0], by_volume);
+    return n;
 }
 
 /* --- A disk named by its size -------------------------------------------- */
@@ -626,6 +939,46 @@ long long gaudit_av_device_size(const char *name)
     return sectors > 0 ? sectors * 512 : -1;
 }
 
+int gaudit_av_parse_written(const char *stat, const char *inflight, unsigned long long *sectors,
+                            unsigned *under_way)
+{
+    /* stat: reads, merged, sectors, ms, then the same for writes. */
+    unsigned reads, writes;
+    if (sscanf(stat, " %*u %*u %*u %*u %*u %*u %llu", sectors) != 1
+        || sscanf(inflight, " %u %u", &reads, &writes) != 2)
+        return -1;
+    *under_way = writes;
+    return 0;
+}
+
+static int read_small(const char *path, char *text, size_t len)
+{
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    ssize_t n = fd >= 0 ? read(fd, text, len - 1) : -1;
+    if (fd >= 0)
+        close(fd);
+    text[n > 0 ? n : 0] = '\0';
+    return n > 0 ? 0 : -1;
+}
+
+int gaudit_av_written(const char *uuid, unsigned long long *sectors, unsigned *under_way)
+{
+    char link[96], dev[PATH_MAX], path[PATH_MAX + 64], stat[256], inflight[64];
+    if (!gaudit_av_uuid_ok(uuid))
+        return -1;
+    snprintf(link, sizeof link, "/dev/disk/by-uuid/%s", uuid);
+    if (realpath(link, dev) == NULL)
+        return -1;
+    const char *name = strrchr(dev, '/') + 1;
+    snprintf(path, sizeof path, "/sys/class/block/%s/stat", name);
+    if (read_small(path, stat, sizeof stat) != 0)
+        return -1;
+    snprintf(path, sizeof path, "/sys/class/block/%s/inflight", name);
+    if (read_small(path, inflight, sizeof inflight) != 0)
+        return -1;
+    return gaudit_av_parse_written(stat, inflight, sectors, under_way);
+}
+
 int gaudit_av_size_name(long long bytes, char *out, size_t len)
 {
     static const char *const units[] = { "B", "kB", "MB", "GB", "TB", "PB" };
@@ -640,6 +993,16 @@ int gaudit_av_size_name(long long bytes, char *out, size_t len)
     long long whole = (bytes + div / 2) / div;
     int n = snprintf(out, len, "%lld %s", whole, units[u]);
     return n > 0 && (size_t)n < len ? 0 : -1;
+}
+
+int gaudit_av_is_size(const char *name)
+{
+    size_t n = strspn(name, "0123456789");
+    static const char *const units[] = { " B", " kB", " MB", " GB", " TB", " PB" };
+    for (size_t i = 0; n > 0 && i < sizeof units / sizeof units[0]; i++)
+        if (strcmp(name + n, units[i]) == 0)
+            return 1;
+    return 0;
 }
 
 int gaudit_av_except_rename(const char *home, const char *uuid, const char *label)

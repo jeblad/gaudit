@@ -187,6 +187,21 @@ static void test_rotation(void)
     CHECK(gaudit_xs_owner(&cfg, 7) == 1);
 }
 
+static void test_minutes_left(void)
+{
+    const unsigned long long gb = 1000000000ULL;
+    /* 5 MB/s over five minutes. */
+    CHECK(gaudit_xs_minutes_left(10 * gb, 15 * gb, 1500000000ULL, 300) == 20);
+    CHECK(gaudit_xs_minutes_left(0, 24 * gb, 1500000000ULL, 300) == 80);
+    CHECK(gaudit_xs_minutes_left(14 * gb, 15 * gb, 1500000000ULL, 300) == 0);
+    CHECK(gaudit_xs_minutes_left(13 * gb, 15 * gb, 1500000000ULL, 300) == 10);
+    /* Not known: no size to go by, outgrown, too short, or nothing moving. */
+    CHECK(gaudit_xs_minutes_left(10 * gb, 0, gb, 300) == -1);
+    CHECK(gaudit_xs_minutes_left(15 * gb, 15 * gb, gb, 300) == -1);
+    CHECK(gaudit_xs_minutes_left(10 * gb, 15 * gb, gb, 0) == -1);
+    CHECK(gaudit_xs_minutes_left(10 * gb, 15 * gb, 0, 300) == -1);
+}
+
 static void test_device_unit(void)
 {
     char buf[128];
@@ -302,6 +317,7 @@ int main(void)
     test_keygen();
     test_parse();
     test_rotation();
+    test_minutes_left();
     test_device_unit();
     test_unit();
     if (failures) {

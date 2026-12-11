@@ -29,9 +29,11 @@
 #define ARCHIVE_MAX 100
 #define BUF_BYTES (1 << 20)
 
-typedef struct {
+typedef struct GauditXsWriting {
     gaudit_xs_config cfg;
     char *mount;
+    /* How far it has come, read by the main loop while this is written. */
+    _Atomic guint64 resumed_from, finished, handed_over, expected;
     GauditXsWriteMode mode;
     GauditXsWriteDone done;
     gpointer data;
@@ -439,6 +441,26 @@ static int make_room(Job *job, int topfd, const char *keep)
     return 0;
 }
 
+void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64 *written, guint64 *total)
+{
+    guint64 low = w->finished, high = w->handed_over, at = w->resumed_from + to_disk;
+    *written = at < low ? low : at > high ? MAX(high, low) : at;
+    *total = w->expected > *written ? w->expected : 0;
+}
+
+/* The size of the newest finished copy other than the one written. */
+static guint64 newest_size(int topfd, const char *writing)
+{
+    g_autoptr(GArray) copies = list_copies(topfd);
+    guint64 bytes = 0;
+    for (guint i = 0; i < copies->len; i++) {
+        const Copy *c = &g_array_index(copies, Copy, i);
+        if (c->complete && strcmp(c->name, writing) != 0)
+            bytes = c->bytes;
+    }
+    return bytes;
+}
+
 /* Room for one more part, checked before each: the disk may hold other
  * files, and a copy may grow beyond what was foreseen. While there is
  * not room, the oldest finished copy other than the one written goes;
@@ -690,6 +712,7 @@ static void write_copy(Job *job)
             job->result.archive = archive;
             job->result.made = made;
             job->result.resumed = TRUE;
+            job->expected = newest_size(topfd, archive);
         } else {
             job->mode = GAUDIT_XS_WRITE_NEW;   /* nothing to go on with */
         }
@@ -723,6 +746,7 @@ static void write_copy(Job *job)
             close(topfd);
             return;
         }
+        job->expected = newest_size(topfd, job->result.archive);
         remove_copy(topfd, job->result.archive);   /* an unfinished one of the same archive */
         if (mkdirat(topfd, job->result.archive, 0700) != 0 ||
             (dirfd_ = openat(topfd, job->result.archive, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) < 0) {
@@ -796,6 +820,7 @@ static void write_copy(Job *job)
     job->result.bytes = 0;
     for (guint i = 0; i < done->len; i++)
         job->result.bytes += g_array_index(done, Part, i).enc;
+    job->resumed_from = job->finished = job->handed_over = job->result.bytes;
 
     while (!broken && !eof) {
         room_for_part(job, top, job->result.archive);
@@ -832,6 +857,8 @@ static void write_copy(Job *job)
             }
             g_checksum_update(sum, (const guchar *)buf, n);
             p.plain += (guint64)n;
+            /* Encrypted it is a little larger, which does not matter here. */
+            job->handed_over = job->result.bytes + p.plain;
         }
         close(c[1]);
         g_strlcpy(p.plain_sha, g_checksum_get_string(sum), sizeof p.plain_sha);
@@ -855,6 +882,7 @@ static void write_copy(Job *job)
         g_strlcpy(p.enc_sha, sha, sizeof p.enc_sha);
         g_array_append_val(done, p);
         job->result.bytes += p.enc;
+        job->finished = job->handed_over = job->result.bytes;
         /* Noted after each part, so an interrupted copy can go on. */
         GString *prog = g_string_new("gaudit-extstore-progress 1\n");
         g_string_append(prog, head);
@@ -938,8 +966,8 @@ static void thread_done(G_GNUC_UNUSED GObject *source, G_GNUC_UNUSED GAsyncResul
     job_free(job);
 }
 
-void gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
-                           GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data)
+GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
+                                       GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data)
 {
     /* A child that ends early must not take this process with it. */
     signal(SIGPIPE, SIG_IGN);
@@ -954,4 +982,5 @@ void gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
     g_task_set_task_data(task, job, NULL);
     g_task_run_in_thread(task, thread_func);
     g_object_unref(task);
+    return job;
 }

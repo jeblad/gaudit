@@ -55,6 +55,7 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
     .collection_line = gaudit_antivirus_line,
     .text_domain = GAUDIT_ANTIVIRUS_DOMAIN,
     .fix_page = gaudit_antivirus_fix_page,
+    .group_edit = gaudit_antivirus_group_edit,
     .setup = gaudit_antivirus_setup,
     .setup_fixes = gaudit_antivirus_setup_fixes,
     .actions = gaudit_antivirus_actions,

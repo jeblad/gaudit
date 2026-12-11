@@ -11,6 +11,9 @@ G_BEGIN_DECLS
 
 gboolean gaudit_antivirus_line(const char *line, gboolean *last);
 AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *lines, guint item);
+/* The last rows of the group User-Mounted Disks (GauditTaskInfo's group_edit). */
+GtkWidget *gaudit_antivirus_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                                       AdwPreferencesGroup *group);
 /* The Set Up section until ClamAV is set up and works; NULL then. */
 GtkWidget *gaudit_antivirus_setup(GPtrArray *lines);
 /* The fixes Set Up does while it shows. */

@@ -1,1 +1,3 @@
 src/plugins/antivirus/gaudit-antivirus.c
+src/plugins/antivirus/gaudit-av-disks.c
+src/plugins/antivirus/gaudit-av-disks-page.c

@@ -123,6 +123,12 @@ int gaudit_xs_secret_key_ok(const char *s);
 int gaudit_xs_keygen_parse(const char *text, char recipient[GAUDIT_XS_RECIPIENT_LEN + 1],
                            char secret[GAUDIT_XS_SECRET_KEY_LEN + 1]);
 
+/* Minutes left of a copy: done of total bytes are written, the last run
+ * bytes in seconds. Rounded up to five minutes, from an hour to ten, since
+ * the speed varies; 0 for less than five, -1 when it cannot be said. */
+int gaudit_xs_minutes_left(unsigned long long done, unsigned long long total, unsigned long long run,
+                           long long seconds);
+
 /* --- What the report knows of the copies ----------------------------------
  *
  * The disks are seldom in, so after each copy the companion notes, per

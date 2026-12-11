@@ -10,8 +10,9 @@
 ;;                                 (scans N) (crontab 0|1|2) (clamtk 0|1) (clamui 0|1)
 ;;                                 (own 0|1|2|3) (own-profile "...") (last 0|1|2) (last-days N) (infected N)
 ;;                                 (own-method "clamscan"|"clamd"|"") (daemon 0|1|2))
-;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|""))
-;;                      (av-disk (uuid "...") (name "...") (days D) (how 0|1|2) (found N) (unfinished 0|1))   each disk scanned
+;;                      (av-disks (state 0|1|2|3) (again "1h"|"4h"|"8h"|"1d"|"4d"|"1w"|"") (undo 0|1))
+;;                      (av-disk (uuid "...") (name "...") (volume "...") (sized 0|1) (never 0|1) (again "1d") (here 0|1)
+;;                               (days D) (how 0|1|2) (found N) (unfinished 0|1))   each disk the program knows
 ;;                      (av-end (programs N))))
 ;;
 ;; After the Firewall: no antivirus program, no
@@ -213,7 +214,7 @@
                                          (field c 'infected) (list 'n (field c 'infected))))
                             (no-daemon (msg (G_ "The program's scan needs ClamAV's service")))
                             ((pair? disk-found)
-                             (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (field (cdr (car disk-found)) 'name))))
+                             (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (disk-name (cdr (car disk-found))))))
                             (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
@@ -341,19 +342,62 @@
            (if installed (disks-put-in entries) '())
            (list (list 'note (msg (G_ "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found.")))))))))
 
-(define (again-msg id)
-  (cond ((equal? id "1h") (msg (G_ "an hour")))
-        ((equal? id "4h") (msg (G_ "4 hours")))
-        ((equal? id "8h") (msg (G_ "8 hours")))
-        ((equal? id "1d") (msg (G_ "a day")))
-        ((equal? id "4d") (msg (G_ "4 days")))
-        (else (msg (G_ "a week")))))
+;; What a disk is called: the user's name for it, else its volume name, or
+;; its size when it has none.
+(define (disk-name d)
+  (let ((given (lambda (key) (> (string-length (field d key)) 0))))
+    (cond ((given 'name) (list 'text (field d 'name)))
+          ((given 'volume) (list 'text (field d 'volume)))
+          (else (msg (G_ "A disk without a name"))))))
 
-;; A disk as the page lists it: "NAME (UUID)", the UUID alone without a name.
-(define (disk-label d)
-  (if (equal? (field d 'name) "")
-      (list 'text (field d 'uuid))
-      (msg (G_ "{name} ({uuid})") (list 'name (field d 'name)) (list 'uuid (field d 'uuid)))))
+;; All else about a disk is in the subtitle: its volume name only when it is
+;; not the title, its UUID always, then its scans.
+(define (disk-facts d . scans)
+  (let ((name (field d 'name)) (volume (field d 'volume)))
+    (cons 'join
+          (append
+           (keep (lambda (x) x)
+                 (list (and (> (string-length name) 0) (> (string-length volume) 0) (not (equal? name volume))
+                            (if (= (field d 'sized) 1)
+                                (list 'text volume)
+                                (list 'upcase (msg (G_ "volume name {volume}") (list 'volume volume)))))
+                       (msg (G_ "ID {uuid}") (list 'uuid (field d 'uuid)))))
+           scans
+           (if (= (field d 'never) 1) (list (msg (G_ "the program never asks about it"))) '())
+           (if (= (field d 'here) 1) (list (msg (G_ "plugged in now"))) '())))))
+
+;; One disk. The row is only selected: what changes it is the group's last
+;; row, so each says which line it is from.
+(define (disk-row entry)
+  (let* ((d (cdr entry)) (found (field d 'found)) (days (field d 'days)) (item (list 'item (car entry)))
+         (when (list 'when (ago (max days 0)))))
+    (cond ((> found 0)
+           (with-short
+            (row 'warning (disk-name d)
+                 (disk-facts d
+                             (msgn (N_ "ClamAV found {n} harmful file" "ClamAV found {n} harmful files") found (list 'n found))
+                             (msg (G_ "nothing more was done with the disk")))
+                 item)
+            (msg (G_ "Something found on {disk}") (list 'disk (disk-name d)))))
+          ((= (field d 'unfinished) 1)
+           (row 'advice (disk-name d)
+                (disk-facts d (msg (G_ "its scan is not finished"))
+                            (msg (G_ "it goes on when the disk is plugged in again")))
+                item))
+          ((>= days 0)
+           ;; How the last scan was started: by hand from the report, or
+           ;; when plugged in; not known for a scan before this was noted.
+           (row 'ok (disk-name d)
+                (disk-facts d (case (field d 'how)
+                                ((1) (msg (G_ "scanned {when} by hand, nothing found") when))
+                                ((2) (msg (G_ "scanned {when} when plugged in, nothing found") when))
+                                (else (msg (G_ "scanned {when}, nothing found") when))))
+                item))
+          ;; Never asked about by the user's own choice: nothing to advise.
+          (else
+           (row (if (= (field d 'never) 1) 'ok 'advice) (disk-name d)
+                (disk-facts d (msg (G_ "not scanned yet")))
+                item)))))
 
 (define (disks-put-in entries)
   (let* ((de (first-entry 'av-disks entries))
@@ -370,37 +414,15 @@
            (list (append (list 'section (list 'title (msg (G_ "User-Mounted Disks")))
                                (list 'description
                                      (cond ((and (= state 1) (null? disks))
-                                            (msg (G_ "A disk or USB stick plugged in is offered a scan, again after {time}. No disk has been scanned yet.")
-                                                 (list 'time (again-msg (field (cdr de) 'again)))))
+                                            (msg (G_ "A disk or USB stick plugged in is offered a scan. The program knows of no disk yet.")))
                                            ((= state 1)
-                                            (msg (G_ "A disk or USB stick plugged in is offered a scan, again after {time}.")
-                                                 (list 'time (again-msg (field (cdr de) 'again)))))
+                                            (msg (G_ "A disk or USB stick plugged in is offered a scan. How soon it is asked about again is chosen for each.")))
                                            ((= state 3)
                                             (msg (G_ "Its files were changed by hand, so the program leaves them as they are.")))
                                            (else
                                             (msg (G_ "Switched off: no scan is offered when a disk is plugged in."))))))
                          (if (null? found) (list (list 'info)) '())
-                         (list (fix 'disks (car de)))))
-           (map (lambda (e)
-                  (let ((d (cdr e)))
-                    (cond ((> (field d 'found) 0)
-                           (with-short
-                            (row 'warning (msg (G_ "ClamAV found a harmful file on {disk}") (list 'disk (disk-label d)))
-                                 (msgn (N_ "{n} file found · nothing more was done with the disk"
-                                           "{n} files found · nothing more was done with the disk")
-                                       (field d 'found) (list 'n (field d 'found))))
-                            (msg (G_ "Something found on {disk}") (list 'disk (disk-label d)))))
-                          ((>= (field d 'days) 0)
-                           ;; How the last scan was started: by
-                           ;; hand from the page, or when plugged in; not known for
-                           ;; a scan before this was noted.
-                           (row 'ok (disk-label d)
-                                (let ((when (list 'when (ago (field d 'days)))))
-                                  (case (field d 'how)
-                                    ((1) (msg (G_ "Scanned {when} by hand, nothing found") when))
-                                    ((2) (msg (G_ "Scanned {when} when plugged in, nothing found") when))
-                                    (else (msg (G_ "Scanned {when}, nothing found") when))))))
-                          (else
-                           (row 'advice (disk-label d)
-                                (msg (G_ "Its scan is not finished; it goes on when the disk is plugged in again")))))))
-                disks))))))
+                         (list (fix 'disks (car de)))
+                         ;; Changed here only while it is switched on, as Places is.
+                         (if (= state 1) (list (list 'edit 'disks)) '())))
+           (map disk-row disks))))))

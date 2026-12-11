@@ -882,6 +882,25 @@ GtkWidget *gaudit_teaser_row_new(const char *text)
     return GTK_WIDGET(row);
 }
 
+gboolean gaudit_page_replace(GtkWidget *old, AdwNavigationPage *fresh)
+{
+    GtkWidget *view = old != NULL ? gtk_widget_get_ancestor(old, ADW_TYPE_NAVIGATION_VIEW) : NULL;
+    if (view == NULL) {
+        g_object_unref(g_object_ref_sink(fresh));
+        return FALSE;
+    }
+    GListModel *stack = adw_navigation_view_get_navigation_stack(ADW_NAVIGATION_VIEW(view));
+    guint n = g_list_model_get_n_items(stack);
+    g_autofree AdwNavigationPage **pages = g_new0(AdwNavigationPage *, n + 1);
+    for (guint i = 0; i < n; i++) {
+        g_autoptr(AdwNavigationPage) p = g_list_model_get_item(stack, i);
+        pages[i] = GTK_WIDGET(p) == old ? fresh : p;
+    }
+    g_object_unref(stack);
+    adw_navigation_view_replace(ADW_NAVIGATION_VIEW(view), pages, (int)n);
+    return TRUE;
+}
+
 GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboolean is_default)
 {
     GtkWidget *button = gtk_button_new();

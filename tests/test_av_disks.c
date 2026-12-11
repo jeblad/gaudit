@@ -77,16 +77,19 @@ int main(void)
     CHECK(gaudit_av_disks_files(home, EXE, -1, result, sizeof result) == 0 && strcmp(result, "not-there") == 0);
 
     /* The line. */
-    int st, ag;
-    CHECK(gaudit_av_format_disks(1, GAUDIT_AV_AGAIN_4H, buf, sizeof buf) == 0
-          && strcmp(buf, "(av-disks (state 1) (again \"4h\"))\n") == 0);
-    CHECK(gaudit_av_parse_disks(buf, &st, &ag) == 0 && st == 1 && ag == GAUDIT_AV_AGAIN_4H);
-    CHECK(gaudit_av_format_disks(0, -1, buf, sizeof buf) == 0 && strcmp(buf, "(av-disks (state 0) (again \"\"))\n") == 0);
-    CHECK(gaudit_av_parse_disks(buf, &st, &ag) == 0 && st == 0 && ag == -1);
-    CHECK(gaudit_av_format_disks(1, -1, buf, sizeof buf) == -1);
-    CHECK(gaudit_av_parse_disks("(av-disks (state 1) (again \"\"))", NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_disks("(av-disks (state 0) (again \"1d\"))", NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_disks("(av-disks (state 2) (again \"2d\"))", NULL, NULL) == -1);
+    int st, ag, un;
+    CHECK(gaudit_av_format_disks(1, GAUDIT_AV_AGAIN_4H, 0, buf, sizeof buf) == 0
+          && strcmp(buf, "(av-disks (state 1) (again \"4h\") (undo 0))\n") == 0);
+    CHECK(gaudit_av_parse_disks(buf, &st, &ag, &un) == 0 && st == 1 && ag == GAUDIT_AV_AGAIN_4H && un == 0);
+    CHECK(gaudit_av_format_disks(0, -1, 1, buf, sizeof buf) == 0
+          && strcmp(buf, "(av-disks (state 0) (again \"\") (undo 1))\n") == 0);
+    CHECK(gaudit_av_parse_disks(buf, &st, &ag, &un) == 0 && st == 0 && ag == -1 && un == 1);
+    CHECK(gaudit_av_format_disks(1, -1, 0, buf, sizeof buf) == -1);
+    CHECK(gaudit_av_parse_disks("(av-disks (state 1) (again \"\") (undo 0))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_disks("(av-disks (state 0) (again \"1d\") (undo 0))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_disks("(av-disks (state 2) (again \"2d\") (undo 0))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_disks("(av-disks (state 0) (again \"\") (undo 2))", NULL, NULL, NULL) == -1);
+    CHECK(gaudit_av_parse_disks("(av-disks (state 0) (again \"\"))", NULL, NULL, NULL) == -1);
 
     /* The disks' scan notes: one scanned in full, one with a finding in an
      * unfinished scan, one never finished; the names from the notes. */
@@ -107,56 +110,127 @@ int main(void)
         fclose(f);
     }
     gaudit_av_disk dk[8];
-    unsigned nk = gaudit_av_disk_notes(home, 1000000 + 2 * 86400 + 5, dk, 8);
+    long long now = 1000000 + 2 * 86400 + 5;
+    unsigned nk = gaudit_av_disk_notes(home, now, dk, 8);
     CHECK(nk == 3);
     int seen_a = 0, seen_b = 0, seen_c = 0;
     for (unsigned i = 0; i < nk; i++) {
-        if (strcmp(dk[i].name, "EXTSTORE_A") == 0)
-            seen_a = dk[i].days == 2 && dk[i].found == 0 && !dk[i].unfinished;
-        else if (strcmp(dk[i].name, "MY STICK") == 0)
-            seen_b = dk[i].days == -1 && dk[i].found == 1 && dk[i].unfinished;
-        else if (strcmp(dk[i].name, "LENT") == 0)
-            seen_c = dk[i].days == -1 && dk[i].found == 0 && dk[i].unfinished;
-        if (strcmp(dk[i].name, "EXTSTORE_A") == 0)
-            seen_a = seen_a && dk[i].how == 1;
-        else
-            seen_b = seen_b && dk[i].how == 0;   /* none noted: not known */
+        if (strcmp(dk[i].volume, "EXTSTORE_A") == 0)
+            seen_a = dk[i].days == 2 && dk[i].found == 0 && !dk[i].unfinished && dk[i].how == 1;
+        else if (strcmp(dk[i].volume, "MY STICK") == 0)
+            seen_b = dk[i].days == -1 && dk[i].found == 1 && dk[i].unfinished && dk[i].how == 0;
+        else if (strcmp(dk[i].volume, "LENT") == 0)
+            seen_c = dk[i].days == -1 && dk[i].found == 0 && dk[i].unfinished && dk[i].how == 0;
+        CHECK(dk[i].name[0] == '\0');
     }
     CHECK(seen_a && seen_b && seen_c);
-    char dl[256];
-    CHECK(gaudit_av_format_disk(&dk[0], dl, sizeof dl) == 0);
-    gaudit_av_disk back;
-    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.name, dk[0].name) == 0
-          && strcmp(back.uuid, dk[0].uuid) == 0 && dk[0].uuid[0] != '\0');
-    /* A disk whose notes keep no name: its UUID, and the name empty. */
-    gaudit_av_disk nameless = { .uuid = "EEEE-0005", .days = -1 };
-    CHECK(gaudit_av_format_disk(&nameless, dl, sizeof dl) == 0
-          && strcmp(dl, "(av-disk (uuid \"EEEE-0005\") (name \"\") (days -1) (how 0) (found 0) (unfinished 0))\n")
-                 == 0);
-    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && back.name[0] == '\0' && strcmp(back.uuid, "EEEE-0005") == 0);
-    gaudit_av_disk plugged = { .uuid = "EEEE-0006", .name = "STICK", .days = 3, .how = 2 };
-    CHECK(gaudit_av_format_disk(&plugged, dl, sizeof dl) == 0 && gaudit_av_parse_disk(dl, &back) == 0 && back.how == 2);
-    plugged.how = 3;
-    CHECK(gaudit_av_format_disk(&plugged, dl, sizeof dl) == -1);
-    CHECK(gaudit_av_parse_disk("(av-disk (uuid \"EEEE-0006\") (name \"S\") (days 0) (how 3) (found 0) (unfinished 0))",
-                               NULL) == -1);
-    CHECK(gaudit_av_parse_disk("(av-disk (uuid \"EEEE-0006\") (name \"S\") (days 0) (found 0) (unfinished 0))", NULL)
-          == -1);
-    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
-    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\\\"b\") (days 0) (found 0) (unfinished 0))", NULL) == -1);
-    CHECK(gaudit_av_parse_disk("(av-disk (name \"a\") (days -2) (found 0) (unfinished 0))", NULL) == -1);
 
-    /* The exceptions: names and the last full scan from the notes, the
-     * progress note's name too. */
-    char nm[128];
-    long long when = -1;
-    int how = -1;
-    CHECK(gaudit_av_disk_note(home, "AAAA-0001", nm, sizeof nm, &when, &how) == 0 && strcmp(nm, "EXTSTORE_A") == 0
-          && when == 1000000 && how == 1);
-    CHECK(gaudit_av_disk_note(home, "BBBB-0002", nm, sizeof nm, &when, &how) == 0 && strcmp(nm, "MY STICK") == 0
-          && when == 0 && how == 0);
-    CHECK(gaudit_av_disk_note(home, "DDDD-0004", nm, sizeof nm, &when, &how) == -1 && nm[0] == '\0' && when == 0);
-    CHECK(gaudit_av_disk_note(home, "../x", nm, sizeof nm, &when, &how) == -1);
+    /* The line: the names may be empty; only the form it is written in. */
+    char dl[640];
+    gaudit_av_disk back, one = { .uuid = "EEEE-0005", .days = -1, .again = GAUDIT_AV_AGAIN_1D };
+    const char *plain = "(av-disk (uuid \"EEEE-0005\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) "
+                        "(days -1) (how 0) (found 0) (unfinished 0))\n";
+    CHECK(gaudit_av_format_disk(&one, dl, sizeof dl) == 0 && strcmp(dl, plain) == 0);
+    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.uuid, "EEEE-0005") == 0 && back.days == -1);
+    snprintf(one.name, sizeof one.name, "Bl\xc3\xa5 pinne");
+    snprintf(one.volume, sizeof one.volume, "124 GB");
+    one.never = one.here = 1;
+    one.days = 3;
+    one.how = 2;
+    CHECK(gaudit_av_format_disk(&one, dl, sizeof dl) == 0 && strstr(dl, "(sized 1)") != NULL);
+    CHECK(gaudit_av_parse_disk(dl, &back) == 0 && strcmp(back.name, one.name) == 0
+          && strcmp(back.volume, "124 GB") == 0 && back.never && back.here && back.how == 2);
+    dl[strcspn(dl, "\n")] = '\0';   /* as a line is read */
+    CHECK(gaudit_av_parse_disk(dl, NULL) == 0);
+    static const char *const bad[] = {
+        "(av-disk (uuid \"E-5\") (name \"a\\\"b\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 1) (never 0) (again \"1d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 0) (never 2) (again \"1d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) (days -2) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) (days 0) (how 3) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0)) x",
+        "(av-disk (uuid \"E/5\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"1d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (volume \"\") (sized 0) (never 0) (again \"2d\") (here 0) (days 0) (how 0) (found 0) (unfinished 0))",
+        "(av-disk (uuid \"E-5\") (name \"\") (days 0) (how 0) (found 0) (unfinished 0))",
+    };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++)
+        CHECK(gaudit_av_parse_disk(bad[i], NULL) == -1);
+
+    /* One list: those scanned, those never asked about, those named; by
+     * volume name, so naming one does not move it. */
+    CHECK(gaudit_av_known_set(home, "AAAA-0001", NULL, "Blue", 0) == 1);          /* not there, and not added */
+    CHECK(gaudit_av_known_set(home, "aaaa-0001", NULL, "Blue", 1) == 0);
+    CHECK(gaudit_av_known_set(home, "AAAA-0001", NULL, "Blue", 1) == 1);
+    CHECK(gaudit_av_known_set(home, "AAAA-0001", NULL, "a\tb", 1) == -1);
+    CHECK(gaudit_av_known_set(home, "../x", NULL, "Blue", 1) == -1);
+    CHECK(gaudit_av_disk_again(home, "DDDD-0004", -1) == 0 && gaudit_av_disk_again(home, "DDDD-0004", -1) == 1);
+    CHECK(gaudit_av_known_set(home, "DDDD-0004", "124 GB", NULL, 0) == 0);
+    nk = gaudit_av_disk_list(home, now, dk, 8);
+    CHECK(nk == 4 && strcmp(dk[0].volume, "124 GB") == 0 && dk[0].never && dk[0].days == -1
+          && strcmp(dk[1].volume, "EXTSTORE_A") == 0 && strcmp(dk[1].name, "Blue") == 0 && dk[1].days == 2
+          && !dk[1].never && strcmp(dk[2].volume, "LENT") == 0 && strcmp(dk[3].volume, "MY STICK") == 0);
+    /* Asked about again, it is still known. */
+    CHECK(dk[0].again == -1 && gaudit_av_again_for(home, "DDDD-0004", GAUDIT_AV_AGAIN_1H) == GAUDIT_AV_AGAIN_1H);
+    CHECK(gaudit_av_disk_again(home, "dddd-0004", GAUDIT_AV_AGAIN_4D) == 0);
+    CHECK(gaudit_av_disk_again(home, "DDDD-0004", GAUDIT_AV_AGAIN_4D) == 1);
+    CHECK(gaudit_av_disk_again(home, "DDDD-0004", GAUDIT_AV_AGAIN_N) == -1);
+    CHECK(gaudit_av_again_for(home, "DDDD-0004", GAUDIT_AV_AGAIN_1H) == GAUDIT_AV_AGAIN_4D);
+    nk = gaudit_av_disk_list(home, now, dk, 8);
+    CHECK(nk == 4 && !dk[0].never && dk[0].again == GAUDIT_AV_AGAIN_4D && strcmp(dk[0].uuid, "DDDD-0004") == 0);
+    /* Set aside whole, and given back whole, but for a scan noted since. */
+    CHECK(gaudit_av_disk_again(home, "BBBB-0002", -1) == 0);
+    CHECK(gaudit_av_list_aside(home) == -1 && gaudit_av_list_restore(home) == -1);
+    CHECK(gaudit_av_list_set_aside(home, -1) == -1);
+    CHECK(gaudit_av_list_set_aside(home, GAUDIT_AV_AGAIN_8H) == 0);
+    CHECK(gaudit_av_disk_list(home, now, dk, 8) == 0 && gaudit_av_list_aside(home) == GAUDIT_AV_AGAIN_8H);
+    CHECK(mkdir(nd, 0700) == 0);
+    snprintf(np, sizeof np, "%s/AAAA-0001", nd);
+    f = fopen(np, "w");
+    fputs("gaudit-disk-scan 1\nscanned 1172805\nname EXTSTORE_A\nhow 2\nfiles 4\nfound 0\n", f);
+    fclose(f);
+    CHECK(gaudit_av_list_restore(home) == 0 && gaudit_av_list_aside(home) == -1);
+    nk = gaudit_av_disk_list(home, now, dk, 8);
+    CHECK(nk == 4 && dk[0].again == GAUDIT_AV_AGAIN_4D && strcmp(dk[1].name, "Blue") == 0 && dk[1].days == 0
+          && dk[1].how == 2 && dk[3].never && dk[3].found == 1);
+    /* Set aside again, what was there before goes; dropped, it is gone. */
+    CHECK(gaudit_av_list_set_aside(home, GAUDIT_AV_AGAIN_1D) == 0);
+    gaudit_av_list_drop(home);
+    CHECK(gaudit_av_list_aside(home) == -1 && gaudit_av_disk_list(home, now, dk, 8) == 0);
+    CHECK(mkdir(nd, 0700) == 0);
+    for (size_t i = 0; i < sizeof notes / sizeof notes[0]; i++) {
+        snprintf(np, sizeof np, "%s/%s", nd, notes[i].file);
+        f = fopen(np, "w");
+        fputs(notes[i].text, f);
+        fclose(f);
+    }
+    CHECK(gaudit_av_known_set(home, "AAAA-0001", NULL, "Blue", 1) == 0);
+    CHECK(gaudit_av_known_set(home, "DDDD-0004", "124 GB", NULL, 1) == 0);
+    /* Its volume name follows the disk, the user's name stays. */
+    CHECK(gaudit_av_known_set(home, "AAAA-0001", "RENAMED", NULL, 0) == 0);
+    nk = gaudit_av_disk_list(home, now, dk, 8);
+    CHECK(nk == 4 && strcmp(dk[3].volume, "RENAMED") == 0 && strcmp(dk[3].name, "Blue") == 0);
+    /* Forgotten: names, never asked, scans. That it has been asked about
+     * this time stays. */
+    CHECK(gaudit_av_disk_again(home, "AAAA-0001", -1) == 0);
+    CHECK(gaudit_av_disk_forget(home, "aaaa-0001") == 0 && gaudit_av_disk_forget(home, "AAAA-0001") == 1);
+    CHECK(gaudit_av_disk_forget(home, "CCCC-0003") == 0 && gaudit_av_disk_forget(home, "DDDD-0004") == 0);
+    CHECK(gaudit_av_disk_forget(home, "../x") == -1);
+    nk = gaudit_av_disk_list(home, now, dk, 8);
+    CHECK(nk == 1 && strcmp(dk[0].uuid, "BBBB-0002") == 0);
+    snprintf(np, sizeof np, "%s/CCCC-0003.asked", nd);
+    CHECK(access(np, F_OK) == 0);
+    /* What is written to a disk, from the kernel's two files. */
+    unsigned long long sec = 0;
+    unsigned going = 9;
+    CHECK(gaudit_av_parse_written("    5043      120   301234     8000      77       3     4096      600        0     8100 \n",
+                                  "       2        1\n", &sec, &going) == 0 && sec == 4096 && going == 1);
+    CHECK(gaudit_av_parse_written("1 2 3\n", "0 0\n", &sec, &going) == -1);
+    CHECK(gaudit_av_parse_written("1 2 3 4 5 6 7 8 9 10 11\n", "", &sec, &going) == -1);
+    CHECK(gaudit_av_written("../x", &sec, &going) == -1);
+    CHECK(gaudit_av_is_size("124 GB") && !gaudit_av_is_size("124GB") && !gaudit_av_is_size("GB")
+          && !gaudit_av_is_size("") && !gaudit_av_is_size("124 GB x"));
+
+    /* The exceptions' file. */
     CHECK(gaudit_av_uuid_ok("1234-ABCD") && gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d"));
     CHECK(!gaudit_av_uuid_ok("") && !gaudit_av_uuid_ok("-12") && !gaudit_av_uuid_ok("12/34")
           && !gaudit_av_uuid_ok("0c7d1b9e-55aa-4f3e-9a1d-3c2b1a0f9e8d0"));
@@ -213,30 +287,6 @@ int main(void)
     CHECK(system(cmd0) == 0);
     CHECK(symlink(exl, exf) == 0);
     CHECK(gaudit_av_except(home, "1234-ABCD", "", 1) == -1);
-    /* The line. */
-    char el[256], eu[40], en[128];
-    long long es = -1;
-    int eh = -1;
-    CHECK(gaudit_av_format_except("1234-ABCD", "MY STICK", 1000000, 2, el, sizeof el) == 0
-          && strcmp(el, "(av-except (uuid \"1234-ABCD\") (name \"MY STICK\") (scanned 1000000) (how 2))\n") == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en, &es, &eh) == 0 && strcmp(eu, "1234-ABCD") == 0
-          && strcmp(en, "MY STICK") == 0 && es == 1000000 && eh == 2);
-    CHECK(gaudit_av_format_except("1234-ABCD", "", 0, 0, el, sizeof el) == 0);
-    CHECK(gaudit_av_parse_except(el, eu, en, &es, &eh) == 0 && en[0] == '\0' && es == 0 && eh == 0);
-    CHECK(gaudit_av_format_except("12/34", "", 0, 0, el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "a\"b", 0, 0, el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "", -1, 0, el, sizeof el) == -1);
-    CHECK(gaudit_av_format_except("1234", "", 0, 3, el, sizeof el) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0) (how 1)) ", NULL, NULL, NULL,
-                                 NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"x\") (scanned 0))", NULL, NULL, NULL, NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"-\") (name \"\") (scanned 0) (how 0))", NULL, NULL, NULL, NULL)
-          == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned -5) (how 0))", NULL, NULL, NULL,
-                                 NULL) == -1);
-    CHECK(gaudit_av_parse_except("(av-except (uuid \"1234\") (name \"\") (scanned 0) (how 3))", NULL, NULL, NULL,
-                                 NULL) == -1);
-
     /* A disk without a volume name, named by its size: decimal units, the
      * largest giving at least 10, rounded to a whole number. */
     char sz[32];

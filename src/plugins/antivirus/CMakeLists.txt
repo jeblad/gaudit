@@ -8,7 +8,7 @@ target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/commo
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_sources(gaudit-orchestrator PRIVATE orchestrator/antivirus-mode.c)
 target_include_directories(gaudit-orchestrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/orchestrator)
-target_sources(gaudit PRIVATE plugin.c gaudit-antivirus.c)
+target_sources(gaudit PRIVATE plugin.c gaudit-antivirus.c gaudit-av-disks.c gaudit-av-disks-page.c)
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Its own text domain: the report and the fix pages.

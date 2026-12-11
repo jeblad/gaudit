@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:52+0100\n"
+"POT-Creation-Date: 2026-12-11 14:29+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -625,11 +625,11 @@ msgstr ""
 "Slått av. Stedene du hadde lagt til, er fjernet, men du kan angre dette. "
 "Brannmurens egne regler bestemmer overalt igjen."
 
-#: src/plugins/firewall/gaudit-places.c:183
+#: src/plugins/firewall/gaudit-places.c:182
 msgid "Go back and open this page again to see it as it is now."
 msgstr "Gå tilbake og åpne siden igjen for å se hvordan det er nå."
 
-#: src/plugins/firewall/gaudit-places.c:243
+#: src/plugins/firewall/gaudit-places.c:230
 msgid ""
 "The program could not set up its notifications, so it will not tell you when "
 "the computer is on a network not on your list."
@@ -637,27 +637,27 @@ msgstr ""
 "Programmet kunne ikke sette opp varslene sine. Det sier derfor ikke fra når "
 "datamaskinen er koblet til et nett som ikke står på listen din."
 
-#: src/plugins/firewall/gaudit-places.c:245
+#: src/plugins/firewall/gaudit-places.c:232
 msgid "The program could not remove its notifications from your account."
 msgstr "Programmet kunne ikke fjerne varslene sine fra kontoen din."
 
-#: src/plugins/firewall/gaudit-places.c:247
+#: src/plugins/firewall/gaudit-places.c:234
 msgid ""
 "The program will tell you when the computer is on a network not on your list."
 msgstr ""
 "Programmet sier fra når datamaskinen er koblet til et nett som ikke står på "
 "listen din."
 
-#: src/plugins/firewall/gaudit-places.c:272
+#: src/plugins/firewall/gaudit-places.c:259
 #: src/plugins/firewall/gaudit-places-edit.c:266
 msgid "Nothing was changed, since the administrator password was not given."
 msgstr "Ingenting ble endret, fordi administratorpassordet ikke ble oppgitt."
 
-#: src/plugins/firewall/gaudit-places.c:290
+#: src/plugins/firewall/gaudit-places.c:277
 msgid "The program is looking at the network again…"
 msgstr "Programmet ser på nettet på nytt…"
 
-#: src/plugins/firewall/gaudit-places.c:310
+#: src/plugins/firewall/gaudit-places.c:297
 #: src/plugins/firewall/gaudit-places-edit.c:309
 msgid ""
 "Waiting for administrator rights. Use the switch in the header bar; the "
@@ -666,39 +666,39 @@ msgstr ""
 "Venter på administratorrettigheter. Bruk bryteren i tittellinjen, så "
 "fortsetter programmet av seg selv."
 
-#: src/plugins/firewall/gaudit-places.c:358
+#: src/plugins/firewall/gaudit-places.c:345
 msgid "Undo"
 msgstr "Angre"
 
-#: src/plugins/firewall/gaudit-places.c:359
+#: src/plugins/firewall/gaudit-places.c:346
 msgid "Switch Off Again"
 msgstr "Slå av igjen"
 
-#: src/plugins/firewall/gaudit-places.c:359
+#: src/plugins/firewall/gaudit-places.c:346
 msgid "Switch On Again, With Your Places"
 msgstr "Slå på igjen, med stedene dine"
 
-#: src/plugins/firewall/gaudit-places.c:366
+#: src/plugins/firewall/gaudit-places.c:353
 msgid "Switch Off"
 msgstr "Slå av"
 
-#: src/plugins/firewall/gaudit-places.c:366
+#: src/plugins/firewall/gaudit-places.c:353
 msgid "Switch On"
 msgstr "Slå på"
 
-#: src/plugins/firewall/gaudit-places.c:380
+#: src/plugins/firewall/gaudit-places.c:367
 msgid "The program has not looked at the network yet."
 msgstr "Programmet har ikke sett på nettet ennå."
 
-#: src/plugins/firewall/gaudit-places.c:382
+#: src/plugins/firewall/gaudit-places.c:369
 msgid "The program meant to close the local network, but could not."
 msgstr "Programmet skulle stenge lokalnettet, men klarte det ikke."
 
-#: src/plugins/firewall/gaudit-places.c:385
+#: src/plugins/firewall/gaudit-places.c:372
 msgid "The computer is at a place on your list that you trust."
 msgstr "Datamaskinen er på et sted på listen din som du stoler på."
 
-#: src/plugins/firewall/gaudit-places.c:386
+#: src/plugins/firewall/gaudit-places.c:373
 msgid ""
 "The computer is at a place on your list that you do not trust, so it is kept "
 "closed."
@@ -706,14 +706,14 @@ msgstr ""
 "Datamaskinen er på et sted på listen din som du ikke stoler på, så nettet "
 "holdes stengt."
 
-#: src/plugins/firewall/gaudit-places.c:388
+#: src/plugins/firewall/gaudit-places.c:375
 msgid ""
 "The computer is at a place not on your list, so the local network is closed."
 msgstr ""
 "Datamaskinen er på et sted som ikke er på listen din. Derfor er lokalnettet "
 "stengt."
 
-#: src/plugins/firewall/gaudit-places.c:390
+#: src/plugins/firewall/gaudit-places.c:377
 msgid ""
 "The network the computer is on now looks like a place on your list, but does "
 "not add up, so it is kept closed."
@@ -721,15 +721,15 @@ msgstr ""
 "Nettet datamaskinen er koblet til nå, ligner et sted på listen din, men noe "
 "stemmer ikke. Derfor holdes det stengt."
 
-#: src/plugins/firewall/gaudit-places.c:392
+#: src/plugins/firewall/gaudit-places.c:379
 msgid "The network cannot be recognized right now, so it is kept closed."
 msgstr "Nettet kan ikke kjennes igjen akkurat nå, så det holdes stengt."
 
-#: src/plugins/firewall/gaudit-places.c:417
+#: src/plugins/firewall/gaudit-places.c:404
 msgid "Keep Unknown Networks Closed"
 msgstr "Hold ukjente nett stengt"
 
-#: src/plugins/firewall/gaudit-places.c:422
+#: src/plugins/firewall/gaudit-places.c:409
 msgid ""
 "Every network this computer joins can reach the services on it, a café's or "
 "a hotel's as much as your home's."
@@ -737,7 +737,7 @@ msgstr ""
 "Alle nett denne maskinen kobles til, kan nå tjenestene på den. Det gjelder "
 "kafeens og hotellets nett like mye som ditt eget."
 
-#: src/plugins/firewall/gaudit-places.c:424
+#: src/plugins/firewall/gaudit-places.c:411
 msgid ""
 "Switched on, the program turns away new connections from the local network "
 "everywhere, except at places you have added and trust. What this computer "
@@ -750,7 +750,7 @@ msgstr ""
 "Ingen steder er kjent til å begynne med, så alle nett holdes stengt til du "
 "legger til et."
 
-#: src/plugins/firewall/gaudit-places.c:429
+#: src/plugins/firewall/gaudit-places.c:416
 msgid ""
 "Switching on needs administrator rights, so use the switch in the header "
 "bar. The program writes these files, and Undo removes them again:\n"
@@ -768,7 +768,7 @@ msgstr ""
 "• tre lenker i /etc/NetworkManager/dispatcher.d som kjører det når nettet "
 "endres"
 
-#: src/plugins/firewall/gaudit-places.c:438
+#: src/plugins/firewall/gaudit-places.c:425
 msgid ""
 "The places are listed under Places in the report, where you add, name, "
 "change and remove them. At a place you trust, the firewall's own rules "
@@ -782,7 +782,7 @@ msgstr ""
 "det datamaskinen selv starter, virker fortsatt. Et sted du ikke stoler på, "
 "blir bare husket og holdes stengt."
 
-#: src/plugins/firewall/gaudit-places.c:443
+#: src/plugins/firewall/gaudit-places.c:430
 msgid ""
 "A place is recognized by its router and the network's name, or that it is by "
 "cable, so add your home once for each way you connect. That holds against "
@@ -800,11 +800,11 @@ msgstr ""
 "på. Listen ligger i /etc/gaudit. Andre som bruker datamaskinen, kan lese "
 "navnene på nettene der, men ikke resten."
 
-#: src/plugins/firewall/gaudit-places.c:474
+#: src/plugins/firewall/gaudit-places.c:461
 msgid "Switched On"
 msgstr "Slått på"
 
-#: src/plugins/firewall/gaudit-places.c:480
+#: src/plugins/firewall/gaudit-places.c:467
 msgid ""
 "The program runs at start-up, before sleep and when the network changes. "
 "Switching off removes its files and your places, and the firewall's own "

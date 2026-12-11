@@ -184,6 +184,12 @@ target_include_directories(test_report PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 target_link_libraries(test_report PRIVATE PkgConfig::TEST_ADW gaudit_backend gaudit_model gaudit_config)
 add_test(NAME report COMMAND test_report ${CMAKE_CURRENT_SOURCE_DIR}/data/engine)
 
+# The folders to search: what is taken, changed and removed.
+add_executable(test_folders test_folders.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-task.c)
+target_include_directories(test_folders PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
+target_link_libraries(test_folders PRIVATE PkgConfig::TEST_ADW gaudit_backend gaudit_model gaudit_probe gaudit_config)
+add_test(NAME folders COMMAND test_folders)
+
 # The Private Files fixes, compiled in from the orchestrator's mode.
 add_executable(test_fix test_fix.c ${PROJECT_SOURCE_DIR}/src/plugins/private-files/orchestrator/fix.c)
 target_compile_definitions(test_fix PRIVATE _GNU_SOURCE)

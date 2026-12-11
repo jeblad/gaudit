@@ -161,12 +161,26 @@ gboolean gaudit_task_has_parameters(const GauditTaskInfo *task);
  * command is its full run and it takes parameters, NULL otherwise. */
 GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command);
 
-/* Adds a folder (and gives back a place taken off before), or takes one
- * off: a folder the user added is forgotten, a place is remembered as
- * removed. */
-/* FALSE when the folder is not taken: under the home folder (searched with
- * it already) or not a plain absolute path. */
-gboolean gaudit_task_add_folder(const GauditTaskInfo *task, const char *folder);
+typedef enum {
+    GAUDIT_FOLDER_OK,
+    GAUDIT_FOLDER_NOT_PLAIN,   /* not a plain absolute path */
+    GAUDIT_FOLDER_UNDER_HOME,  /* searched with the home folder already */
+    GAUDIT_FOLDER_LISTED,      /* on the list already */
+    GAUDIT_FOLDER_FULL,        /* GAUDIT_TASK_MAX_FOLDERS are on it */
+} GauditFolderResult;
+
+/* Adds a folder, and gives back a place taken off before. *kept, to be
+ * freed, is the path as it is kept (no "/" at the end, none doubled), or
+ * NULL. The folder need not exist: its disk may be away. */
+GauditFolderResult gaudit_task_add_folder(const GauditTaskInfo *task, const char *folder, char **kept);
+
+/* Another path for a folder on the list; a place is taken off and the new
+ * path is the user's own. Nothing is changed unless the result is OK. */
+GauditFolderResult gaudit_task_change_folder(const GauditTaskInfo *task, const char *old,
+                                             const char *folder, char **kept);
+
+/* Takes one off: a folder the user added is forgotten, a place is
+ * remembered as removed. */
 void gaudit_task_remove_folder(const GauditTaskInfo *task, const char *folder);
 
 /* Packages needed by the task that are not installed.

@@ -378,18 +378,89 @@ static void update(GSettings *settings, const char *key, const char *item, gbool
     g_settings_set_strv(settings, key, (const char *const *)next);
 }
 
-gboolean gaudit_task_add_folder(const GauditTaskInfo *task, const char *folder)
+/* The path as it is kept, or NULL when it is not a plain absolute one. "~"
+ * is the home folder, as a shell has it. */
+static char *clean_folder(const char *text)
 {
-    g_autoptr(GSettings) settings = gaudit_task_settings(task);
-    if (settings == NULL || !plain_folder(folder) || under_home(folder))
-        return FALSE;
-    g_auto(GStrv) removed = g_settings_get_strv(settings, "removed-places");
-    if (g_strv_contains((const char *const *)removed, folder)) {
-        update(settings, "removed-places", folder, FALSE);  /* back as a place */
-        return TRUE;
+    g_autofree char *path = g_strstrip(g_strdup(text));
+    if (strcmp(path, "~") == 0 || g_str_has_prefix(path, "~/")) {
+        char *full = g_strconcat(home_folder(), path + 1, NULL);
+        g_free(path);
+        path = full;
     }
-    update(settings, "folders", folder, TRUE);
-    return TRUE;
+    if (!plain_folder(path))
+        return NULL;
+    /* Only doubled slashes, "." and a "/" at the end go: there is no "..". */
+    const char *from = path;
+    while (from[0] == '/' && from[1] == '/')
+        from++;
+    return g_canonicalize_filename(from, "/");
+}
+
+static gboolean listed(const GauditTaskInfo *task, const char *folder)
+{
+    g_auto(GStrv) now = gaudit_task_folders(task);
+    return g_strv_contains((const char *const *)now, folder);
+}
+
+static GauditFolderResult check_folder(const GauditTaskInfo *task, const char *folder, char **kept)
+{
+    *kept = clean_folder(folder);
+    if (*kept == NULL)
+        return GAUDIT_FOLDER_NOT_PLAIN;
+    if (under_home(*kept))
+        return GAUDIT_FOLDER_UNDER_HOME;
+    return listed(task, *kept) ? GAUDIT_FOLDER_LISTED : GAUDIT_FOLDER_OK;
+}
+
+GauditFolderResult gaudit_task_add_folder(const GauditTaskInfo *task, const char *folder, char **kept)
+{
+    GauditFolderResult r = check_folder(task, folder, kept);
+    if (r != GAUDIT_FOLDER_OK)
+        return r;
+    g_auto(GStrv) now = gaudit_task_folders(task);
+    if (g_strv_length(now) >= GAUDIT_TASK_MAX_FOLDERS)
+        return GAUDIT_FOLDER_FULL;
+    g_autoptr(GSettings) settings = gaudit_task_settings(task);
+    if (settings == NULL)
+        return GAUDIT_FOLDER_NOT_PLAIN;
+    update(settings, "removed-places", *kept, FALSE);
+    /* Back as a place, unless the file manager no longer has it. */
+    if (!listed(task, *kept))
+        update(settings, "folders", *kept, TRUE);
+    return GAUDIT_FOLDER_OK;
+}
+
+GauditFolderResult gaudit_task_change_folder(const GauditTaskInfo *task, const char *old,
+                                             const char *folder, char **kept)
+{
+    GauditFolderResult r = check_folder(task, folder, kept);
+    if (*kept != NULL && strcmp(*kept, old) == 0)
+        return GAUDIT_FOLDER_OK;
+    if (r != GAUDIT_FOLDER_OK)
+        return r;
+    g_autoptr(GSettings) settings = gaudit_task_settings(task);
+    if (settings == NULL)
+        return GAUDIT_FOLDER_NOT_PLAIN;
+    g_auto(GStrv) folders = g_settings_get_strv(settings, "folders");
+    gboolean own = FALSE;
+    for (guint i = 0; folders[i] != NULL; i++)
+        if (strcmp(folders[i], old) == 0) {
+            /* Where the old one was, so its row stays where it is. */
+            g_free(folders[i]);
+            folders[i] = g_strdup(*kept);
+            own = TRUE;
+        }
+    if (own) {
+        g_settings_set_strv(settings, "folders", (const char *const *)folders);
+        /* A place that was hidden behind the user's own would show now. */
+        if (listed(task, old))
+            update(settings, "removed-places", old, TRUE);
+    } else {
+        update(settings, "removed-places", old, TRUE);
+        update(settings, "folders", *kept, TRUE);
+    }
+    return GAUDIT_FOLDER_OK;
 }
 
 void gaudit_task_remove_folder(const GauditTaskInfo *task, const char *folder)
@@ -397,10 +468,9 @@ void gaudit_task_remove_folder(const GauditTaskInfo *task, const char *folder)
     g_autoptr(GSettings) settings = gaudit_task_settings(task);
     if (settings == NULL)
         return;
-    g_auto(GStrv) folders = g_settings_get_strv(settings, "folders");
-    if (g_strv_contains((const char *const *)folders, folder))
-        update(settings, "folders", folder, FALSE);
-    else
+    update(settings, "folders", folder, FALSE);
+    /* Still there: a place of the file manager's. */
+    if (listed(task, folder))
         update(settings, "removed-places", folder, TRUE);
 }
 

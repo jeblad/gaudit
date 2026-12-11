@@ -98,7 +98,7 @@ static AdwNavigationPage *battery_page(const gaudit_bk_set *s)
         NULL, P_("This is a recommendation: keep it as it is if it is so on purpose."), NULL, NULL, NULL, NULL);
 }
 
-/* --- The program's own backup (John, 2026-11-23) -----------------------------
+/* --- The program's own backup -----------------------------
  *
  * For a user who does not choose a front end: the home folder with Borg, to
  * a target the user chooses, how often and how many to keep in dropdowns,
@@ -499,7 +499,7 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
 {
     const char *title = P_("Back Up Your Home Folder");
     /* Borg first, unless its schedule is there already: then the page as it
-     * is, so it can be switched off (John, 2026-11-30: Borg removed). */
+     * is, so it can be switched off (Borg removed). */
     if ((!o->borg || !o->keyring) && o->state != 1 && o->state != 2) {
         const gaudit_apt_op *op = gaudit_apt_op_find("install-borgbackup");
         static char shown[256];
@@ -656,7 +656,7 @@ static AdwNavigationPage *own_page(const gaudit_bk_own_line *o)
     return page;
 }
 
-/* Cloud folders in a backup (John, 2026-12-01): what the problem is and
+/* Cloud folders in a backup: what the problem is and
  * why first, then the folders, then where in the program that makes the
  * backup they are left out. Deja Dup as a Flatpak: the program writes it
  * there, after the user confirms, with Undo taking away exactly what it
@@ -830,7 +830,7 @@ static void on_cloud_undo(GtkButton *b, gpointer data)
 }
 
 /* A local filesystem mounted in the home folder that the program's own
- * backup skips, since it stays within one (John, 2026-12-01): a warning,
+ * backup skips, since it stays within one: a warning,
  * since it looks as if it were backed up. */
 static AdwNavigationPage *skipped_page(GPtrArray *lines, guint item)
 {
@@ -862,7 +862,7 @@ static AdwNavigationPage *skipped_page(GPtrArray *lines, guint item)
 }
 
 /* mount: the network folders mounted in the home folder that a backup
- * takes in (John, 2026-12-01), left out the same way as cloud folders. */
+ * takes in, left out the same way as cloud folders. */
 static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item, gboolean mount)
 {
     unsigned set;
@@ -980,7 +980,7 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
     if (strcmp(fix_id, "none") == 0 || strcmp(fix_id, "program") == 0)
         return program_page(strcmp(fix_id, "none") == 0);
     /* The secondary copies' group: its chevron, in the header, to their
-     * setup (John, 2026-12-01). */
+     * setup. */
     if (strcmp(fix_id, "cloud") == 0)
         return cloud_page(lines, item, FALSE);
     if (strcmp(fix_id, "mount") == 0)
@@ -1000,7 +1000,7 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
     return NULL;
 }
 
-/* --- Set Up, until a backup is up to date (John, 2026-11-29) ----------------
+/* --- Set Up, until a backup is up to date ----------------
  *
  * The choice is the system that makes the copies, since that is mostly
  * given (an existing backup is made with one, and moving backups is
@@ -1135,8 +1135,8 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
             ended = TRUE;
         }
     }
-    /* Vorta's and Back In Time's backups are not read yet (John,
-     * 2026-11-30): with one of them there and nothing else found, whether a
+    /* Vorta's and Back In Time's backups are not read yet:
+     * with one of them there and nothing else found, whether a
      * backup is missing is not known, so nothing is offered. */
     if (!ended || current || (!any_set && (vorta || backintime)))
         return NULL;
@@ -1240,7 +1240,7 @@ GtkWidget *gaudit_backup_setup(GPtrArray *lines)
                             a->choices, 3, pick, a, g_free);
 }
 
-/* Back Up Now (John, 2026-11-29): when the program's own backup is set up
+/* Back Up Now: when the program's own backup is set up
  * and no graphical program for backups is there, it can be started at once. */
 GtkWidget *gaudit_backup_actions(GPtrArray *lines)
 {

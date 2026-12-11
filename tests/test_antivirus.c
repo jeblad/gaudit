@@ -98,7 +98,7 @@ int main(void)
     CHECK(gaudit_av_find(&w, &c) == 0);
     CHECK(c.installed && c.signatures && c.age_days == 10 && strcmp(c.updater, "service") == 0);
     CHECK(c.scans == 2 && c.broken == 0 && c.clamui && !c.clamtk && !c.onaccess);
-    /* A schedule left behind (John, 2026-11-30): ClamUI's timer after ClamUI
+    /* A schedule left behind: ClamUI's timer after ClamUI
      * went; and clamdscan gone, so its cron line cannot run either. */
     put("home/.config/systemd/user/ui.service", "[Service]\nExecStart=/usr/bin/flatpak run io.github.linx_systems.ClamUI --scan\n");
     put("home/.config/systemd/user/ui.timer", "[Timer]\nOnCalendar=weekly\n");

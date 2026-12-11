@@ -403,7 +403,7 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
     gtk_widget_set_margin_bottom(box, 24);
     gtk_widget_set_margin_start(box, 12);
     gtk_widget_set_margin_end(box, 12);
-    /* The shield at the top, as on every page (John, 2026-12-01): the
+    /* The shield at the top, as on every page: the
      * question mark, since the page asks something and the user is to
      * answer it. Drawn as a status page draws its icon, so the two look
      * the same. */
@@ -416,7 +416,7 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
                                    _("A question for you"), -1);
     gtk_box_append(GTK_BOX(box), shield);
     /* The page's own title under the shield, as a status page has it; what
-     * is wrong is its lead, ordinary text (John, 2026-12-01). */
+     * is wrong is its lead, ordinary text. */
     GtkWidget *heading = wrapped_label(title);
     gtk_widget_add_css_class(heading, "title-1");
     gtk_label_set_justify(GTK_LABEL(heading), GTK_JUSTIFY_CENTER);
@@ -805,7 +805,7 @@ AdwNavigationPage *gaudit_fix_page_new_conf(const char *title, const char *probl
     if (undo != NULL)
         c->undo = *undo;
 
-    /* Undo at the far left, the action at the far right (John, 2026-11-20):
+    /* Undo at the far left, the action at the far right:
      * undoing takes moving the pointer. */
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     const GauditConfAction *which[] = { undo != NULL ? &c->undo : NULL,
@@ -1108,7 +1108,7 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
 
 /* --- The parameters on the plugin's page ------------------------------------
  *
- * Above the report they make (John, 2026-11-29): edited in place, each
+ * Above the report they make: edited in place, each
  * change kept in the plugin's settings at once. Update makes the report
  * again with them, so it is not the default and stays gray until a
  * parameter changes; Undo, at the far left, puts back what the report

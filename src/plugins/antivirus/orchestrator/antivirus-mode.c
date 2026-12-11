@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The orchestrator's "antivirus" mode, as the user (John, 2026-11-23):
+/* The orchestrator's "antivirus" mode, as the user:
  *
  *   antivirus quick           the antivirus program there, its signatures,
  *                             what keeps them up to date, scans set up, the
@@ -124,20 +124,20 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     for (unsigned i = 0; i < n; i++)
         if (gaudit_av_format_found(&found[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
-    /* Scanning disks put in: on or off, and its limit (John, 2026-12-01). */
+    /* Scanning disks put in: on or off, and its limit. */
     char units[1100];
     snprintf(units, sizeof units, "%s/.config/systemd/user", home);
     int again = -1;
     int dstate = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again);
     if (gaudit_av_format_disks(dstate, again, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
-    /* And what each disk's scan found (John, 2026-12-01). */
+    /* And what each disk's scan found. */
     static gaudit_av_disk disks[GAUDIT_AV_DISKS_MAX];
     unsigned nd = root[0] == '\0' ? gaudit_av_disk_notes(home, now, disks, GAUDIT_AV_DISKS_MAX) : 0;
     for (unsigned i = 0; i < nd; i++)
         if (gaudit_av_format_disk(&disks[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
-    /* The disks never asked about, for the page (John, 2026-12-01): the
+    /* The disks never asked about, for the page: the
      * volume name kept in the list, which gaudit-disks updates each time
      * the disk is mounted, else the one the scan notes keep, and when
      * each was last scanned in full. */
@@ -240,7 +240,7 @@ int gaudit_antivirus_mode(int argc, char *argv[])
     struct passwd *pw = getpwuid(getuid());
     if (pw == NULL || pw->pw_dir == NULL || pw->pw_dir[0] != '/')
         return 2;
-    /* Scan Now (John, 2026-11-29): the program's own scan started at once,
+    /* Scan Now: the program's own scan started at once,
      * only while it is the program's own; its result comes in its log. */
     if (argc == 3 && strcmp(argv[2], "scan-now") == 0) {
         char dir[1100], profile[16], method[16];
@@ -258,7 +258,7 @@ int gaudit_antivirus_mode(int argc, char *argv[])
             return 2;
         return disks_user(pw->pw_dir, (unsigned)getuid(), again);
     }
-    /* The disks never asked about (John, 2026-12-01): edited on the page
+    /* The disks never asked about: edited on the page
      * only, never from the notification. */
     if ((argc == 5 || argc == 6) && strcmp(argv[2], "except") == 0
         && (strcmp(argv[3], "add") == 0 || (strcmp(argv[3], "remove") == 0 && argc == 5))) {

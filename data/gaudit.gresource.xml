@@ -25,12 +25,12 @@
          replaces it: the AppImage logo (an arrow above a gear), with the
          rounded square around it taken away and the arrow and gear filled,
          changed by John Erling Blad. The logo is a simplified version of the
-         one shown at appimage.org; the copy it was made from was marked CC0
-         (John, 2026-12-03), which is not known to hold for the logo itself. -->
+         one shown at appimage.org; the copy it was made from was marked CC0,
+         which is not known to hold for the logo itself. -->
     <file preprocess="xml-stripblanks" alias="gaudit-appimage-symbolic.svg">icons/scalable/actions/gaudit-appimage-symbolic.svg</file>
     <!-- Flatpak's sidebar icon, under its own name so no theme replaces it:
-         the Flatpak logo, licensed CC-BY-3.0, changed by John Erling Blad
-         (John, 2026-12-03). CC-BY-3.0 asks that the creator is named, the
+         the Flatpak logo, licensed CC-BY-3.0, changed by John Erling Blad.
+         CC-BY-3.0 asks that the creator is named, the
          license and the source are given, and that a change is stated; the
          logo comes from the press page at flatpak.org/press, which gives no
          more about how to credit it, so the README names it and the page. -->

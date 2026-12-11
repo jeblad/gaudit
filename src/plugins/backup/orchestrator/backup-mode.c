@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The orchestrator's "backup" mode, as the user (John, 2026-11-23):
+/* The orchestrator's "backup" mode, as the user:
  *
  *   backup quick                   the backups set up with the front ends
  *                                  installed, when each last succeeded and
@@ -48,11 +48,11 @@
 int gaudit_backup_collect(const char *root, const char *home, long long now, const char *pretend, FILE *out)
 {
     gaudit_bk_where w = { .root = root, .home = home, .now = now, .pretend = pretend };
-    /* The cloud folders, to see which a backup takes in (John, 2026-12-01). */
+    /* The cloud folders, to see which a backup takes in. */
     static char cloud[GAUDIT_BK_CLOUD_DIRS_MAX][512];
     w.cloud_dirs = cloud;
     w.n_cloud_dirs = root[0] == '\0' ? gaudit_bk_cloud_dirs(home, cloud, GAUDIT_BK_CLOUD_DIRS_MAX) : 0;
-    /* And what is mounted in the home folder (John, 2026-12-01). */
+    /* And what is mounted in the home folder. */
     static char net[GAUDIT_BK_CLOUD_DIRS_MAX][512], disk[GAUDIT_BK_CLOUD_DIRS_MAX][512];
     w.net_dirs = net;
     w.disk_dirs = disk;
@@ -83,8 +83,8 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         } else {
             more = 1;  /* not sent as it is: counted as not shown */
         }
-    /* Vorta's profiles, from its own database through the Vorta collector
-     * (John, 2026-11-30): backups like any other. When it cannot be read,
+    /* Vorta's profiles, from its own database through the Vorta collector:
+     * backups like any other. When it cannot be read,
      * none are sent, and the report says Vorta's backups are not known. */
     int vorta = 0;
     for (unsigned i = 0; i < nt; i++)
@@ -96,7 +96,7 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
             static gaudit_bk_set got[GAUDIT_BK_VORTA_MAX];
             unsigned ng = 0, ended = 0, np = 0;
             int bad = 0;
-            /* Each profile's sources and exclusions (John, 2026-12-01), by
+            /* Each profile's sources and exclusions, by
              * its position among those sent; its set, or -1. */
             static char src[GAUDIT_BK_VORTA_MAX][16][512], exc[GAUDIT_BK_VORTA_MAX][32][512];
             static char pat[GAUDIT_BK_VORTA_MAX][32][256];
@@ -170,7 +170,7 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
     if (gaudit_bk_format_own(&own, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
         return 1;
     /* The secondary copies on external disks: the setup, and when each
-     * disk last got a copy (John, 2026-12-01). */
+     * disk last got a copy. */
     if (gaudit_xs_collect(home, now, out) != 0)
         return 1;
     if (gaudit_bk_format_end(sent, more, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
@@ -412,7 +412,7 @@ int gaudit_backup_own(const char *home, unsigned uid, int every, int keep, const
     return done(out, same_repo ? result : "made");
 }
 
-/* --- Cloud folders out of a backup (John, 2026-12-01) --------------------------------- */
+/* --- Cloud folders out of a backup --------------------------------- */
 
 /* What may be left out of a backup: the cloud folders and the network
  * mounts under home, as the program finds them itself. Their number. */
@@ -519,7 +519,7 @@ static int deja_cloud_out(const char *home, int add, int n, char *rels[])
 }
 
 /* gaudit-orchestrator backup cloud-out pika add|remove <path from home>...
- * Pika Backup's own file, an exception kept narrow (John, 2026-12-01):
+ * Pika Backup's own file, an exception kept narrow:
  * only while Pika is not running (pika-backup; its monitor,
  * pika-backup-mon, runs always and writes its history, not this file),
  * only the exclude lists, a copy beside it first (backup.json.gaudit-before),
@@ -690,7 +690,7 @@ int gaudit_backup_mode(int argc, char *argv[])
 #endif
         return gaudit_backup_collect("", pw->pw_dir, (long long)time(NULL), pretend, stdout);
     }
-    /* Back Up Now (John, 2026-11-29): the program's own backup started at
+    /* Back Up Now: the program's own backup started at
      * once, only while it is the program's own. */
     if (argc == 3 && strcmp(argv[2], "now") == 0) {
         char dir[1300];

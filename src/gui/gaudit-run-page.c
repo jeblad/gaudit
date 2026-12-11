@@ -22,7 +22,7 @@ typedef struct {
     guint waiting_id;       /* hears when its run waits for administrator rights */
 } RunJob;
 
-/* For a plugin with parameters of its own (John, 2026-11-29), the page
+/* For a plugin with parameters of its own, the page
  * is the shield at the top, then two sections a level above the groups:
  * Parameters, then Report. child is what the Report section shows now;
  * NULL with busy, a spinner: the report is being made. */
@@ -535,7 +535,7 @@ static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, c
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
     gaudit_status_page_top(status);
     /* Not known yet: the question-mark shield, never a spinner in its place,
-     * which also left the status page's picture smaller (John, 2026-11-28). */
+     * which also left the status page's picture smaller. */
     adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _(task->run_running));
     with_parameters(status, task);

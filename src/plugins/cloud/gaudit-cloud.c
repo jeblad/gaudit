@@ -34,7 +34,7 @@ gboolean gaudit_cloud_line_ok(const char *line, gboolean *last)
  * A sequence dialog: each step a text and its button, the next step under
  * it once it is done. The program writes nothing and never sees a token:
  * the login token goes from the browser straight to rclone in a terminal,
- * and rclone writes its own configuration (John, 2026-11-19). The program
+ * and rclone writes its own configuration. The program
  * only shows what to answer, and looks again to see that it took. */
 
 /* The services the page can set up: the shared table (common/cloud.h). */
@@ -65,8 +65,8 @@ typedef struct {
     const gaudit_cloud_language *lang;  /* for the service chosen */
     const gaudit_cloud_language *base;  /* user-dirs.locale's */
     char dirs_lang[32];                 /* the user's folders' language, "" not known */
-    /* What the user chose: the private disk, the shareable one, or both
-     * (John, 2026-11-19). adding: the private one is there already, and
+    /* What the user chose: the private disk, the shareable one, or both.
+     * adding: the private one is there already, and
      * the shareable one is added beside it. */
     int model;
     gboolean adding;
@@ -388,8 +388,8 @@ static void look_again(Setup *s, Look look)
 
 /* --- Step 6: mounting ----------------------------------------------------------
  *
- * Without encryption one disk, named as the service; with it two (John,
- * 2026-11-19): the private one, the crypt remote, and the shareable one,
+ * Without encryption one disk, named as the service; with it two:
+ * the private one, the crypt remote, and the shareable one,
  * the plain remote without the encrypted folder, which also shows what
  * others share with the user. The program moves nothing between them. */
 
@@ -992,7 +992,7 @@ static void on_service_chosen(GtkButton *b, gpointer data)
     step_installed(s);
 }
 
-/* The language the folders are actually named in (John, 2026-11-20): the
+/* The language the folders are actually named in: the
  * disks of the service chosen (its rclone-<id>-*.service units in the
  * latest collection), then the names of the user's own folders (Public,
  * Downloads, Documents), then user-dirs.locale (what gaudit_cloud_choose
@@ -1114,8 +1114,8 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
                   "already, and mounted at each login. They are in the report."));
         return page;
     }
-    /* One way among several, said before anything is chosen (John,
-     * 2026-11-20); no other client is named or recommended. */
+    /* One way among several, said before anything is chosen;
+     * no other client is named or recommended. */
     say(s, P_("rclone is one way among several. A service's own program, a program made by "
               "others, or what the desktop has built in can keep a folder in step too. The report "
               "finds those as well. This page sets up rclone because its source code is open and "
@@ -1136,7 +1136,7 @@ AdwNavigationPage *gaudit_cloud_setup_page(void)
 /* --- Files outside the encrypted folder ---------------------------------------
  *
  * Looked for only when the user presses the button, since it asks the
- * service over the network (John, 2026-11-19): "gaudit-orchestrator cloud
+ * service over the network: "gaudit-orchestrator cloud
  * plain <remote>" counts, with rclone and its own login, and no name comes
  * back. The answer goes into the cached collection, so the report and Home
  * follow. Nothing is moved: the page says how the user moves them. */
@@ -1586,7 +1586,7 @@ static AdwNavigationPage *names_page(GPtrArray *lines, guint item)
     return page;
 }
 
-/* --- Mounting at login, switched on or off (John, 2026-11-20) --------------------
+/* --- Mounting at login, switched on or off --------------------
  *
  * A unit's page, from its row under Mounted at Login. Its action is the
  * change from the state the unit is in when the page opens: Switch Off when
@@ -1775,7 +1775,7 @@ AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, g
     if (fix_id == NULL)
         return NULL;
     /* Each page names the wiki page of the problem it is about, never the
-     * rule (John, 2026-12-02). */
+     * rule. */
     AdwNavigationPage *page = NULL;
     const char *wiki = NULL;
     if (strcmp(fix_id, "unit") == 0) {

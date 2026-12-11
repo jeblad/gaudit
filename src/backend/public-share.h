@@ -62,7 +62,7 @@ typedef struct {
 /* 0 when the home folder could be read, -1 otherwise. */
 int gaudit_public_share_find(const gaudit_public_where *where, gaudit_public_share *out);
 
-/* --- Tidying up the structure (John, 2026-11-19) -------------------------------
+/* --- Tidying up the structure -------------------------------
  *
  * Only the structure is tidied: what is in a duplicate is moved into the
  * folder in use, never overwriting, and a folder is removed only when it
@@ -126,7 +126,7 @@ typedef enum {
     GAUDIT_SHARE_WEB,                /* a folder a web server the user started serves, while it runs */
 } gaudit_share_kind;
 
-/* How a share is set up, as far as can be told (John, 2026-11-21): 0 no,
+/* How a share is set up, as far as can be told: 0 no,
  * 1 yes, 2 not known. guest: it can be reached without a password;
  * writable: others can change and delete files in it. */
 typedef struct {
@@ -146,7 +146,7 @@ typedef enum {
     GAUDIT_LOCK_VSFTPD,        /* vsftpd.service, the system's */
     GAUDIT_LOCK_PROFTPD,       /* proftpd.service, the system's */
     GAUDIT_LOCK_PUREFTPD,      /* pure-ftpd (its init script, through systemd), the system's */
-    GAUDIT_LOCK_KSMBD,         /* the other servers (John, 2026-11-21): only that they are there and start */
+    GAUDIT_LOCK_KSMBD,         /* the other servers: only that they are there and start */
     GAUDIT_LOCK_RSYNC,
     GAUDIT_LOCK_NETATALK,
     GAUDIT_LOCK_APACHE,
@@ -173,7 +173,7 @@ typedef struct {
      * Samba 4.11 the default is SMB2_02); includes, it includes other
      * files, which are not read. */
     int samba_read, smb1, includes;
-    /* GNOME Sharing (gnome-user-share's WebDAV, John, 2026-11-21), from the
+    /* GNOME Sharing (gnome-user-share's WebDAV), from the
      * user's dconf settings: installed, its program there; password, its
      * require-password ("never" by default, "on_write", "always"); networks,
      * how many network connections gsd-sharing switches it on for
@@ -181,22 +181,22 @@ typedef struct {
      * could not be trusted. Over plain HTTP, whatever it is set to. */
     int gnome_installed, gnome_networks, gnome_read;
     char gnome_password[16];
-    /* Media sharing over DLNA/UPnP, which has no login at all (John,
-     * 2026-11-21): Rygel, GNOME's Media Sharing, switched on per network as
+    /* Media sharing over DLNA/UPnP, which has no login at all:
+     * Rygel, GNOME's Media Sharing, switched on per network as
      * GNOME Sharing is (enabled-connections at .../sharing/rygel/), its
      * folders from [MediaExport] uris in ~/.config/rygel.conf, else
      * /etc/rygel.conf (@MUSIC@, @VIDEOS@, @PICTURES@ by default, through
      * user-dirs.dirs); MiniDLNA, a system service, its media_dir lines in
      * /etc/minidlna.conf. rygel_read 0: its settings could not be trusted. */
     int rygel_installed, rygel_networks, rygel_read, rygel_running;
-    /* Locked (John, 2026-11-21): the service's unit masked, so nothing
+    /* Locked: the service's unit masked, so nothing
      * starts it, not Settings nor a program over D-Bus (their D-Bus
      * services name the units): 1 locked (for Rygel and GNOME Sharing by
      * the user, ~/.config/systemd/user/<unit> a link to /dev/null; for
      * MiniDLNA in /etc/systemd/system), 2 locked by the administrator for
      * every account (/etc/systemd/user), which the user cannot undo. */
     int locked[GAUDIT_LOCK_COUNT];
-    /* NFS (John, 2026-11-21): the server installed, and on at start-up
+    /* NFS: the server installed, and on at start-up
      * (nfs-server.service enabled, not masked); each export in /etc/exports
      * and the .exports files in /etc/exports.d, with what its clients get. Without
      * Kerberos (sec=krb5*), NFS takes each computer's own word for who a
@@ -212,7 +212,7 @@ typedef struct {
         int insecure;       /* insecure: from any port, not only root's */
         int krb;            /* every client needs Kerberos */
     } nfs[16];
-    /* FTP servers (John, 2026-11-21), indexed as GAUDIT_LOCK_VSFTPD and on
+    /* FTP servers, indexed as GAUDIT_LOCK_VSFTPD and on
      * less that: installed; on at start-up; anonymous, anyone logs in without
      * a password; anon_write, and may upload; local, accounts log in with
      * their own password; tls, passwords are encrypted (only when TLS is
@@ -228,7 +228,7 @@ typedef struct {
     struct {
         int installed, on, userdir;
     } other[6];
-    /* Remote desktop (John, 2026-11-21), GNOME's: rd_installed, its daemon
+    /* Remote desktop, GNOME's: rd_installed, its daemon
      * there; from the user's dconf settings, rd_rdp and rd_vnc switched on
      * (both off by default), rd_control, either lets the other side control
      * it (view-only is on by default), rd_prompt, VNC asks before each
@@ -238,7 +238,7 @@ typedef struct {
      * in with a desktop of their own (its settings only root can read). */
     int rd_installed, rd_read, rd_rdp, rd_vnc, rd_control, rd_prompt, rd_networks;
     int rd_desktop_on, rd_login_on;
-    /* Receiving files over Bluetooth (John, 2026-11-21; checked in Ubuntu
+    /* Receiving files over Bluetooth (checked in Ubuntu
      * 26.04's bluez-obexd and gnome-bluetooth 47.1): obexd takes a transfer
      * only when an agent accepts it, and GNOME's agent runs only while the
      * Bluetooth page in Settings is open, taking files from paired devices
@@ -246,7 +246,7 @@ typedef struct {
      * installed, has an agent of its own while it runs. */
     int bt_obexd, bt_blueman;
     int minidlna_installed, minidlna_on;
-    /* Web servers the user started (John, 2026-11-22: often while making a
+    /* Web servers the user started (often while making a
      * site), listening on an address other than loopback, so the local
      * network reaches them: the user's own sockets joined to the user's own
      * processes through /proc/<pid>/fd, only while they run. file, a server
@@ -303,8 +303,8 @@ gaudit_public_config gaudit_public_parse_user_dirs(const char *text, const char 
 gaudit_public_config gaudit_user_dirs_parse_key(const char *text, const char *home,
                                                 const char *key, char *out, size_t out_len);
 
-/* The language the user's folders are actually named in (John,
- * 2026-11-20), told from their names on the disk, since user-dirs.locale
+/* The language the user's folders are actually named in,
+ * told from their names on the disk, since user-dirs.locale
  * may say another: a folder renamed in one language can stay when the
  * language changes and the user says no to new names. Public, Downloads
  * and Documents, as user-dirs.dirs gives them straight in the home folder,

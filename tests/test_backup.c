@@ -117,7 +117,7 @@ int main(void)
     /* The folder not there: which disk it is on is not known. */
     CHECK(d != NULL && d->disk == 2);
 
-    /* Cloud folders a backup takes in (John, 2026-12-01): none known, none taken in. */
+    /* Cloud folders a backup takes in: none known, none taken in. */
     CHECK(p != NULL && p->n_cloud == 0 && d != NULL && d->n_cloud == 0);
     char cloud[2][512];
     snprintf(cloud[0], sizeof cloud[0], "%.500s/Cloud", home);
@@ -177,7 +177,7 @@ int main(void)
         gaudit_bk_cloud_cover(&w, &vs, vinc, 1, vexc, 1, NULL, 0, 0);
         CHECK(vs.n_cloud == 1 && strcmp(vs.cloud[0], "~/Dropbox") == 0);
     }
-    /* What is mounted in the home folder (John, 2026-12-01): by type, only
+    /* What is mounted in the home folder: by type, only
      * strictly under home, mount points with their escapes undone. */
     {
         char mi[2048], mpath[1400];
@@ -239,7 +239,7 @@ int main(void)
         "last-backup='2026-10-19T10:29:51.601339+02'\n\n[org/gnome/deja-dup/drive]\nname='Transcend'\n\n"
         "[org/gnome/deja-dup/local]\nfolder='/media/u/backup/deja'\n");
 
-    /* Leaving cloud folders out of Deja Dup (John, 2026-12-01): added once,
+    /* Leaving cloud folders out of Deja Dup: added once,
      * taken out again to the very text it was, the rest untouched. */
     {
         static char out[16384], back[16384];
@@ -268,7 +268,7 @@ int main(void)
         CHECK(gaudit_bk_deja_exclude(kf, bad, 1, 1, out, sizeof out) == -1);
     }
 
-    /* Leaving cloud folders out of Pika (John, 2026-12-01): added indented
+    /* Leaving cloud folders out of Pika: added indented
      * as Pika writes, taken out again to the very text it was. */
     {
         static char out[16384], back[16384];
@@ -340,7 +340,7 @@ int main(void)
     snprintf(wants, sizeof wants, "%s/timers.target.wants/" GAUDIT_BK_OWN_TIMER, units);
     CHECK(symlink("../" GAUDIT_BK_OWN_TIMER, wants) == 0);
     CHECK(gaudit_bk_own_find(units, &o) == 0 && o.state == 1 && o.every == GAUDIT_BK_EVERY_HOUR);
-    /* Its exclusion file (John, 2026-12-01): read by the service written
+    /* Its exclusion file: read by the service written
      * now, made there empty; a service written before it is still the
      * program's, without it, and is written anew on the next Apply. */
     CHECK(o.exclude_file == 1);

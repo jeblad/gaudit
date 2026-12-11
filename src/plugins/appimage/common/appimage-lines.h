@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The AppImages collection's lines ("gaudit-orchestrator appimage quick"),
- * parsed strictly wherever they are read (John, 2026-12-03):
+ * parsed strictly wherever they are read:
  *
  *   (ai-state (status "ok"|"missing-library"|"not-built"|"error"))     first
  *   (ai-file (where "...") (name "...") (type 1|2) (size N) (touched N)

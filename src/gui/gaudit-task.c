@@ -11,7 +11,7 @@
 
 /* The built-in plugins, each in its own folder under src/plugins/. */
 static const GauditTaskInfo *const tasks[] = {
-    /* The order of the sidebar and of Home's groups alike (John, 2026-11-23).
+    /* The order of the sidebar and of Home's groups alike.
      * First: its findings are of immediate use and easy to fix, so the
      * user sees at once what the program is good for. */
     &gaudit_plugin_private_files,

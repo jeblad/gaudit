@@ -99,7 +99,7 @@ int main(void)
     const char *nohead = write_file("nohead", SOCK(0, "00000000", "0016", "0A", 0));
     CHECK(gaudit_listening_read(nohead, NULL, 1000, &l) == -1);
 
-    /* The ports one by one (John, 2026-12-07): each once, with whether one
+    /* The ports one by one: each once, with whether one
      * is the user's own, and the inode of that socket. */
     gaudit_listen_port ports[16];
     int np = gaudit_listening_ports(tcp, tcp6, 1000, ports, 16);

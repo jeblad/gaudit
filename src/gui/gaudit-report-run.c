@@ -22,11 +22,11 @@ typedef struct {
 } Entry;
 
 static GHashTable *cache;       /* task id -> Entry: the latest collection */
-static GHashTable *by_command;  /* "<task id>\n<command>" -> Entry: one per level (John,
-                                   2026-11-28), so picking a level collected before shows
+static GHashTable *by_command;  /* "<task id>\n<command>" -> Entry: one per level,
+                                   so picking a level collected before shows
                                    its report again without collecting; with the
                                    parameters it was made with, used again only while they
-                                   are the same (John, 2026-11-29) */
+                                   are the same */
 
 static void entry_free(gpointer p)
 {

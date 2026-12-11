@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* A secondary copy on external disks, in rotation (John, 2026-11-30; see
+/* A secondary copy on external disks, in rotation (see
  * AGENTS.md). The primary backup is the nightly one to an internal disk;
  * this writes an extra copy to one of a few external disks or USB sticks,
  * each period belonging to one of them in turn. This part is plain C, no

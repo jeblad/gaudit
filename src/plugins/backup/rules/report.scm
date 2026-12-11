@@ -17,7 +17,7 @@
 ;;                      (bk-xs-disk (name "...") (written N) (made N) (days D))
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
-;; After Antivirus (John, 2026-11-23): the front ends (Deja Dup, Pika
+;; After Antivirus: the front ends (Deja Dup, Pika
 ;; Backup) are administration; the backup is what their backends made, so
 ;; the report reads the effect, per backup set up now: where it goes, when
 ;; it last succeeded, how the newest run ended. The computer needs at
@@ -205,18 +205,18 @@
          (best (newest sets))
          (n-end (if end (car end) 0))
          (none (null? sets))
-         ;; Programs whose backups the program cannot read yet (John,
-         ;; 2026-11-30): with nothing else found, not known, never "none".
+         ;; Programs whose backups the program cannot read yet:
+         ;; with nothing else found, not known, never "none".
          ;; Back In Time's backups are not read yet; Vorta's are, through its
          ;; collector, and count as unread only when that gave nothing.
          (unread (keep (lambda (e) (member (field (cdr e) 'id) '("vorta" "backintime"))) tools))
          (unknown-none (and none (pair? unread)))
          ;; The program's own backup switched on with Borg gone, and beside
-         ;; another program's (John, 2026-11-30).
+         ;; another program's.
          (own-on (and own-e (= own-state 1)))
          (own-no-borg (and own-on (= (field (cdr own-e) 'borg) 0)))
          ;; Another program's backup that runs by itself: an extra one taken
-         ;; by hand, for safety, is fine (John, 2026-11-30); two running on
+         ;; by hand, for safety, is fine; two running on
          ;; their own is what is doubtful.
          (others (keep (lambda (e) (and (not (own? (cdr e))) (scheduled? (cdr e)))) sets))
          (any-current (and best #t))
@@ -242,7 +242,7 @@
     (append
      (list (list 'report (list 'verdict verdict) (list 'title title)
                  (list 'description (msg (G_ "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))))
-     ;; One group per question, each one row on Home (John, 2026-11-29).
+     ;; One group per question, each one row on Home.
      ;; What is backed up, first, as Antivirus's Scanning.
      (list (section (G_ "Backups") (G_ "Each backup set up now, where it goes, and when it was last made.")
                     (and best
@@ -289,7 +289,7 @@
          (list (row 'unknown (msg (G_ "More backups are set up than are shown"))
                     (msg (G_ "The program shows at most 16, and leaves out those it could not read"))))
          '())
-     ;; Backups are to wait for mains power (John, 2026-11-23).
+     ;; Backups are to wait for mains power.
      (let ((battery (entries-of-battery sets)))
        (if (null? battery)
            '()
@@ -299,13 +299,13 @@
                         (row 'advice (msg (G_ "{tool} also runs on battery") (list 'tool (tool-name (field (cdr e) 'tool))))
                              (msg (G_ "A backup can wait until the computer is plugged in")) (fix 'battery (car e))))
                       battery))))
-;; The secondary copies on external disks (John, 2026-12-01): a row
+;; The secondary copies on external disks: a row
      ;; per disk, when it last got a copy; one chevron, in the header, to
      ;; their shared setup.
-     ;; Cloud folders in backups (John, 2026-12-01): fetched over the
+     ;; Cloud folders in backups: fetched over the
      ;; network each time, so the backup gets very slow.
      (cloud-in-backups entries sets)
-     ;; What is mounted in the home folder (John, 2026-12-01).
+     ;; What is mounted in the home folder.
      (mounts-in-home entries sets)
      (secondary-copies entries)
      ;; The front ends; with only the program's own backup, no group with nothing in it.
@@ -363,7 +363,7 @@
                             (list 'fix 'extstore (list 'item (car xs))))
                    (append
                     ;; One disk works, but stands by the computer while it
-                    ;; is written (John, 2026-12-01).
+                    ;; is written.
                     (if (= (field (cdr xs) 'disks) 1)
                         (list (row 'advice (msg (G_ "Only one disk"))
                                    (msg (G_ "While a copy is written, the only one stands by the computer; a second disk that takes turns keeps one away"))))

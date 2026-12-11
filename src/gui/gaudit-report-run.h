@@ -26,8 +26,7 @@ void gaudit_cache_store(const GauditTaskInfo *task, const char *command, GPtrArr
  * from earlier at that level. */
 gboolean gaudit_cache_has(const GauditTaskInfo *task, const char *command);
 
-/* Makes the collection kept for command task's latest again (John,
- * 2026-11-28: picking a level collected before reuses it): TRUE when there
+/* Makes the collection kept for command task's latest again (picking a level collected before reuses it): TRUE when there
  * is one, FALSE otherwise, and then nothing changes. */
 gboolean gaudit_cache_select(const GauditTaskInfo *task, const char *command);
 

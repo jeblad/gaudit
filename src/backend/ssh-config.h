@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* How the SSH server is set up and who may log in to the user's own
- * account, read from files as an ordinary user (John, 2026-12-05):
+ * account, read from files as an ordinary user:
  * /etc/ssh/sshd_config with its Include files, the units that start the
  * server, and ~/.ssh/authorized_keys. Never by asking the server. Plain C,
  * no GLib.

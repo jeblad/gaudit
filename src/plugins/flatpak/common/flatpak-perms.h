@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* What a Flatpak app may reach beyond its sandbox (John, 2026-11-21), from
+/* What a Flatpak app may reach beyond its sandbox, from
  * its metadata and the overrides, merged as Flatpak merges them: the
  * metadata first, then each override in turn (the system's global and the
  * app's, then the user's global and the app's); an entry with "!" in front

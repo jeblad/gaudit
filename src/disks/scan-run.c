@@ -278,8 +278,8 @@ static void scan_thread(GTask *task, G_GNUC_UNUSED gpointer source, gpointer dat
         seen++;
         g_free(last);
         last = g_strdup(rel);
-        /* Something found: nothing more is done with the disk (John,
-         * 2026-12-01); the scanner ended, how far it came kept. */
+        /* Something found: nothing more is done with the disk;
+         * the scanner ended, how far it came kept. */
         if (hit) {
             s->result.halted = TRUE;
             g_atomic_int_set(&s->stop, 1);

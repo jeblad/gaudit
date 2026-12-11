@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Writing the copy to an external disk (John, 2026-11-30; see AGENTS.md):
+/* Writing the copy to an external disk (see AGENTS.md):
  * the newest archive of the Borg repository, exported as tar
  * (borg export-tar), compressed (zstd), split into parts and each part
  * encrypted on its own (age, to the user's public key), each part read

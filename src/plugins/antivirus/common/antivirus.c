@@ -59,7 +59,7 @@ static char *read_text(const char *path)
 }
 
 /* Where the programs a scan may start are looked for, and the scans that
- * start one no longer installed (John, 2026-11-30): set by gaudit_av_find
+ * start one no longer installed: set by gaudit_av_find
  * for the collection under way. */
 static const char *scan_root = "";
 static const char *scan_home = "";

@@ -180,7 +180,7 @@ static void on_choose_clicked(GtkButton *button, gpointer data)
     g_object_unref(dialog);
 }
 
-/* The step after a download (John, 2026-12-03): the user chooses the file, and may enter a fingerprint
+/* The step after a download: the user chooses the file, and may enter a fingerprint
  * from the project's own site. A step on a click, so nothing is asked of the system before. */
 static void add_download_check(AdwNavigationPage *page)
 {
@@ -265,7 +265,7 @@ static void add_search(AdwNavigationPage *page, const char *title, const char *q
 
 /* Where to look for the program and for a newer version, built only from what the file says and
  * from parts checked here, never from text of the file used as an address: the program makes no
- * request, the links open in the browser when clicked (John, 2026-12-03). The search is the last
+ * request, the links open in the browser when clicked. The search is the last
  * resort, when the file names nothing. */
 static void add_where_to_look(AdwNavigationPage *page, const gaudit_ai_file *f)
 {
@@ -362,7 +362,7 @@ static AdwNavigationPage *outdated_page(const gaudit_ai_file *f, long long now)
         how = g_strdup(base);
     }
     /* What the file itself says, as it is written there: found in the file, never from a table of
-     * the program's own, and not read into more than it says (John, 2026-12-03). */
+     * the program's own, and not read into more than it says. */
     g_autofree char *note = f->update_state == 1
         ? g_strdup_printf(P_("The update information in this file reads: %s"), f->update)
         : NULL;
@@ -468,7 +468,7 @@ static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, g
 }
 
 /* Each page names the wiki page of the problem it is about, never from the
- * rule (John, 2026-12-03). */
+ * rule. */
 AdwNavigationPage *gaudit_appimage_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     AdwNavigationPage *page = fix_page_inner(fix_id, lines, item);

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Scanning a disk put in (John, 2026-12-01; see AGENTS.md, "Scanning a
+/* Scanning a disk put in (see AGENTS.md, "Scanning a
  * disk that is put in"): off until the user switches it on, on Antivirus'
  * page. Switched on, a user path unit watches the folders disks are
  * mounted under and starts gaudit-disks, which asks whether to scan a
@@ -49,7 +49,7 @@ int gaudit_av_disks_files(const char *home, const char *exe, int again, char *re
 int gaudit_av_format_disks(int state, int again, char *buf, size_t len);
 int gaudit_av_parse_disks(const char *line, int *state, int *again);
 
-/* --- What the disks' scans found (John, 2026-12-01) -------------------------
+/* --- What the disks' scans found -------------------------
  *
  * From the notes gaudit-disks keeps under home/.local/state/gaudit/disk-scan/:
  * per disk, when it was last scanned in full, what was found, and whether a
@@ -74,7 +74,7 @@ unsigned gaudit_av_disk_notes(const char *home, long long now, gaudit_av_disk *o
 int gaudit_av_format_disk(const gaudit_av_disk *d, char *buf, size_t len);
 int gaudit_av_parse_disk(const char *line, gaudit_av_disk *out);
 
-/* --- The exceptions: disks never asked about (John, 2026-12-01) -------------
+/* --- The exceptions: disks never asked about -------------
  *
  * ~/.config/gaudit/disk-scan-exceptions, a line per disk: its filesystem
  * UUID, then, after a space, its volume name when known ('#' a comment);
@@ -107,7 +107,7 @@ int gaudit_av_disk_note(const char *home, const char *uuid, char *name, size_t l
 int gaudit_av_format_except(const char *uuid, const char *name, long long scanned, int how, char *buf, size_t len);
 int gaudit_av_parse_except(const char *line, char uuid[40], char name[128], long long *scanned, int *how);
 
-/* --- A disk without a volume name is named by its size (John, 2026-12-01) ---
+/* --- A disk without a volume name is named by its size ---
  *
  * The size of the device itself, as sold, not of its filesystem (a 124 GB
  * stick's filesystem shows 123 GB): /sys/class/block/<name>/size in 512-byte
@@ -119,6 +119,6 @@ long long gaudit_av_device_size(const char *name);
 int gaudit_av_size_name(long long bytes, char *out, size_t len);
 
 /* A disk on the list gets the volume name it has now, read when it is
- * mounted (John, 2026-12-01); one not on the list is never added. 0
+ * mounted; one not on the list is never added. 0
  * changed, 1 not on the list or the same name, -1 failed. */
 int gaudit_av_except_rename(const char *home, const char *uuid, const char *label);

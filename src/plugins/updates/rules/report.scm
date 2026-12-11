@@ -508,8 +508,8 @@
 
 (define (row-verdict r) (cadr (cadr r)))
 
-;; Home's row for each group is made by the program from the group (John,
-;; 2026-11-29); these are what it says while all in a group is fine.
+;; Home's row for each group is made by the program from the group;
+;; these are what it says while all in a group is fine.
 (define (waiting-summary pending security index)
   (let ((when (and (known? index) (ago (value index)))))
     (cond ((not (known? pending)) #f)
@@ -524,7 +524,7 @@
           (else #f))))
 
 ;; Updated automatically: looked for and installed by themselves, and the
-;; daily jobs on (John, 2026-11-22: a check mark for what is in order).
+;; daily jobs on (a check mark for what is in order).
 (define (automatic-summary install install-timer last days check-timer)
   (let ((on (lambda (f) (and (known? f) (not (= (value f) 0))))))
     (and (known? install) (= (value install) 1)
@@ -598,7 +598,7 @@
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description description)))
          ;; One group per question, each title able to stand alone as its
-         ;; row on Home (John, 2026-11-29).
+         ;; row on Home.
          (section (G_ "Package Systems")
                   (G_ "Packages another package system manages are invisible to every other check here.")
                   systems)

@@ -16,8 +16,8 @@
 ;;                      (ra-ssh-keys (read 0|1|2) (security N) (verify N) (files N) (unknown N))
 ;;                      (ra-end (desktop 0|1))))
 ;;
-;; Services that let another computer see, control or log in to this one
-;; (John, 2026-12-01), apart from Shared Folders, which is about files. This
+;; Services that let another computer see, control or log in to this one,
+;; apart from Shared Folders, which is about files. This
 ;; program is for the computer in front of the user; a desktop seen or
 ;; controlled from elsewhere is said as who can reach what. Who can reach a
 ;; service is the firewall's; how whoever reaches it proves who they are is
@@ -75,7 +75,7 @@
 
 (define (lock-fix lock) (if lock (list (list 'fix 'lock (list 'item (car lock)))) '()))
 
-;; --- GNOME's remote desktop (John, 2026-11-21) ------------------------------
+;; --- GNOME's remote desktop ------------------------------
 ;;
 ;; Two things in one package. What each is, in plain words, first in every
 ;; subtitle: one shares the session already logged in to, the other makes
@@ -128,7 +128,7 @@
           (else (apply row 'advice (msg (G_ "{name} is not locked") (list 'name name))
                        (with what not-locked-text) (lock-fix ll))))))
 
-;; --- SSH (John, 2026-12-05) -----------------------------------------------------
+;; --- SSH -----------------------------------------------------
 ;;
 ;; The kind of access is a choice, not a judgment: a computer reached from
 ;; elsewhere has a pattern of use that decides what is reasonable. So the
@@ -146,7 +146,7 @@
 
 ;; Whether repeated failed logins slow a source down: PerSourcePenalties is
 ;; on by default from OpenSSH 9.8 (version 908) and off with "no". 'unknown
-;; when the version could not be read (John, 2026-12-05).
+;; when the version could not be read.
 (define (slows? s)
   (cond ((= (field s 'penalties) 0) #f)
         ((= (field s 'version) 0) 'unknown)
@@ -297,7 +297,7 @@
        (append
         (if desktop
             (list
-             ;; Home has a row per group (John, 2026-11-29), made from the
+             ;; Home has a row per group, made from the
              ;; groups below.
              (list 'section (list 'title (msg (G_ "Remote Desktop")))
                    (list 'description (msg (G_ "Lets another computer see your desktop, and where it is allowed, control it."))))

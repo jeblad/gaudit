@@ -236,7 +236,7 @@ static AdwNavigationPage *page_new(int only)
 {
     AdwStatusPage *loading = ADW_STATUS_PAGE(adw_status_page_new());
     gaudit_status_page_top(loading);
-    /* Not known yet: the question-mark shield (John, 2026-11-28). */
+    /* Not known yet: the question-mark shield. */
     adw_status_page_set_icon_name(loading, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(loading, _("Checking the packages…"));
 

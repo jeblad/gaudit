@@ -16,7 +16,7 @@ AdwNavigationPage *gaudit_run_page_new(const GauditTaskInfo *task);
  * parameters as they are now; without a cache, the full run. For Reload. */
 AdwNavigationPage *gaudit_run_page_again(const GauditTaskInfo *task);
 
-/* The task's report at level (John, 2026-11-28: one level for Home and
+/* The task's report at level (one level for Home and
  * the plugins' pages): from the collection kept for that level, or a new
  * one; NULL when the task has no report at any level. */
 AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guint level);

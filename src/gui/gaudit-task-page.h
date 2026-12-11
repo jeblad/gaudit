@@ -11,14 +11,14 @@ G_BEGIN_DECLS
 
 /* Wrap content in a navigation page with its own header bar. */
 /* The status page filled from the top, the shield fixed there, never
- * centered (John, 2026-11-28): AdwStatusPage centers its content, with no
+ * centered: AdwStatusPage centers its content, with no
  * setting for it, so its box is set to start at the top. */
 void gaudit_status_page_top(AdwStatusPage *status);
 
 AdwNavigationPage *gaudit_page_wrap(GtkWidget *content, const char *title, const char *tag);
 
 /* A button that starts the program's own job at once (Scan Now, Back Up
- * Now; John, 2026-11-29), for when no graphical program does it: it runs
+ * Now), for when no graphical program does it: it runs
  * the orchestrator with args (NULL-terminated, copied), which answers with
  * a line holding (result "started"|"none"|"failed"), and says how it went
  * in a toast; started says what comes next. */
@@ -115,7 +115,7 @@ typedef struct {
 } GauditSetupOption;
 
 /* A product, with the graphical programs there are for it, the last
- * usually "No graphical program" (John, 2026-11-29). */
+ * usually "No graphical program". */
 typedef struct {
     GauditSetupOption product;
     const GauditSetupOption *frontends;
@@ -123,7 +123,7 @@ typedef struct {
     guint frontend_selected;
 } GauditSetupChoice;
 
-/* The Set Up section of a plugin's page (John, 2026-11-29): intro, the
+/* The Set Up section of a plugin's page: intro, the
  * product in a dropdown (grayed when there is one), what speaks for and
  * against it, its steps; then the graphical program the same way; then
  * Check Again, which makes the report again. The steps are numbered
@@ -213,8 +213,8 @@ AdwNavigationPage *gaudit_home_info_page_new(void);
 /* The plugin's About dialog: name, icon, version, owner, license, source. */
 void gaudit_plugin_about_dialog(const GauditTaskInfo *task, GtkWidget *parent);
 
-/* A plugin's parameters, for the top of its report page (John,
- * 2026-11-29): edited in place and kept at once, with Undo and Update. */
+/* A plugin's parameters, for the top of its report page:
+ * edited in place and kept at once, with Undo and Update. */
 GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task);
 
 /* Page 1 for a task: settings, or an explanation if software is missing. */

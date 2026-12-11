@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Switching gaudit-netguard on and off, in the helper (John, 2026-12-07;
- * "Places", AGENTS.md). Everything is written through conf-write.h's
+/* Switching gaudit-netguard on and off, in the helper ("Places", AGENTS.md). Everything is written through conf-write.h's
  * register, so off removes exactly what on wrote, and only while it is
  * still as written:
  *
@@ -19,8 +18,8 @@
  * /run/gaudit removed, and /etc/gaudit too when nothing else is in it.
  *
  * Off sets the two lists aside under /run/gaudit-undo, root's alone, so that
- * switching off can be undone with the places as they were (John,
- * 2026-12-11): only root knows what they are recognized by. They are gone
+ * switching off can be undone with the places as they were:
+ * only root knows what they are recognized by. They are gone
  * once they are put back, when the program is switched on without them, when
  * it is switched off again (which sets its own aside), and at a restart. */
 #pragma once

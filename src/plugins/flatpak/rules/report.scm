@@ -18,15 +18,15 @@
 ;;                               (other 0|1) (tool "..."))
 ;;                      (fp-end (apps N) (eol-apps N) (eol-unused N) (eol-pinned N) (more 0|1))))
 ;;
-;; Only facts that can be read locally, said as who can reach what (John,
-;; 2026-11-21): never how well an app is made, or whether its developers
+;; Only facts that can be read locally, said as who can reach what:
+;; never how well an app is made, or whether its developers
 ;; are still at it. A way out of the sandbox, the whole bus, an
 ;; end-of-life runtime or an app no longer offered is a warning; so is
 ;; wide access (the whole home folder or the computer, to read or change,
 ;; X11 without Wayland, every device) by an app Flathub has not verified,
-;; which is a recommendation when it has (John, 2026-11-22);
+;; which is a recommendation when it has;
 ;; extra data and whether Flathub has verified the publisher are facts on
-;; the row only (John, 2026-11-22). Texts are English msgids in the
+;; the row only. Texts are English msgids in the
 ;; plugin's own text domain (G_, and N_ for a singular and plural pair).
 
 (define (field item key)
@@ -84,7 +84,7 @@
           (keep (lambda (x) x) extra)))
 
 (define (on? a key) (= (field a key) 1))
-;; home and host: 0 none, 1 to read, 2 to read and change (John, 2026-11-22).
+;; home and host: 0 none, 1 to read, 2 to read and change.
 (define (reads? a key) (> (field a key) 0))
 (define (changes? a key) (= (field a key) 2))
 
@@ -92,7 +92,7 @@
 ;; extra data and verification are facts on the row, nothing more.
 ;; A warning: a way out of the sandbox, or the whole bus; and files to
 ;; change in the whole home folder or anywhere when Flathub has not
-;; verified who publishes it, or that is not known (John, 2026-11-22). The
+;; verified who publishes it, or that is not known. The
 ;; threat is the app taken over, so defense in depth: one that may change
 ;; every file, the ones that start programs at login included, is a way
 ;; out, and someone other than its developer publishing it is one more
@@ -101,14 +101,14 @@
 ;; Both are facts the row says; nothing here is a likelihood.
 (define (writes-wide? a) (or (changes? a 'host) (changes? a 'home)))
 (define (verified? a) (= (field a 'verified) 1))
-;; The same holds for every wide reach an app taken over could misuse
-;; (John, 2026-11-22): reading the whole home folder or the computer, X11
+;; The same holds for every wide reach an app taken over could misuse:
+;; reading the whole home folder or the computer, X11
 ;; without Wayland (keys typed elsewhere), every device (cameras,
 ;; microphones). Each is a recommendation when verified, and a warning when
 ;; not, or not known.
 (define (wide? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
 (define (serious? a) (or (on? a 'escape) (on? a 'bus) (and (wide? a) (not (verified? a)))))
-;; No longer offered by its source: it gets no updates (John, 2026-11-22).
+;; No longer offered by its source: it gets no updates.
 (define (gone? a) (= (field a 'offered) 0))
 (define (minor? a) (or (reads? a 'home) (reads? a 'host) (on? a 'x11) (on? a 'devall)))
 
@@ -157,8 +157,7 @@
     (apply row verdict (list 'text (field a 'name)) (join-msgs (facts a))
            (if fix (list (list 'fix fix (list 'item n))) '()))))
 
-;; A runtime or extension its source no longer offers gets no updates (John,
-;; 2026-11-22: GL extensions installed from gnome-nightly): a warning while
+;; A runtime or extension its source no longer offers gets no updates (GL extensions installed from gnome-nightly): a warning while
 ;; an app runs on it or on what it extends, also on Home; a recommendation
 ;; otherwise.
 (define (stale-row entry)
@@ -176,7 +175,7 @@
              (list 'join gone where (msg (G_ "no app uses it now"))))
          (list 'fix 'stale (list 'item n)))))
 
-;; Kept up to date (John, 2026-11-22). What updates the apps: the
+;; Kept up to date. What updates the apps: the
 ;; program's own timers, another unit running flatpak update, or GNOME
 ;; Software or Discover with Flatpak support (said as such, its settings
 ;; not read). Nothing for an installation that has apps is a
@@ -251,7 +250,7 @@
      (if (and covered-user covered-system)
          '()
          ;; Named by the installation it is about, so it never reads as
-         ;; contradicting a row above that one is covered (John, 2026-11-22).
+         ;; contradicting a row above that one is covered.
          (list (cond ((and (not covered-user) (not covered-system))
                       (row 'advice (msg (G_ "Nothing updates the Flatpak apps automatically"))
                            (msg (G_ "Neither the apps installed for you only nor those for all users: they are as new as the last time someone updated them"))
@@ -279,7 +278,7 @@
            (row 'ok (msgn (N_ "{n} update is waiting" "{n} updates are waiting") pending (list 'n pending))
                 (msg (G_ "When Flatpak last looked for them")))))))
 
-;; What no installed app runs on (John, 2026-11-22): a recommendation each,
+;; What no installed app runs on: a recommendation each,
 ;; never a warning, since nothing runs from it; often left from building or
 ;; trying an app.
 (define (left-what l)
@@ -360,8 +359,7 @@
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
                    (list 'description (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")))))
        (list (list 'note (msg (G_ "Flatpak runs each app in a sandbox, so a flaw in an app reaches only what the sandbox lets through. That holds only while the permissions stay narrow and the apps keep getting updates.")) (list 'more "Flatpak")))
-       ;; One group per question, each one row on Home (John, 2026-11-29:
-       ;; rows summed over several groups were hard to make sense of). Each
+       ;; One group per question, each one row on Home (rows summed over several groups were hard to make sense of). Each
        ;; app in one group only, the heaviest it has; its row says all of it.
        (if (or up au-entry)
            (append

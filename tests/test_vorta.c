@@ -115,7 +115,7 @@ int main(int argc, char *argv[])
     CHECK(gaudit_bk_parse_vorta("(vorta-profile (app \"native\") (name \"x\") (repo \"\") (encryption \"\") (mode \"\")"
                                 " (count 0) (unit \"\") (last 0) (ran 0) (rc 2))", NULL) == -1);
 
-    /* Its sources and what it leaves out (John, 2026-12-01), after its
+    /* Its sources and what it leaves out, after its
      * profile line: the custom exclusions switched on, and the old field's
      * patterns, a line each, '#' a comment. */
     {

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The local networks this computer is on, from the kernel's routes: what
  * a service is let in from on the Firewall's setup page, never from
- * anywhere (John, 2026-11-21). Plain C, no dependencies: compiled into the
+ * anywhere. Plain C, no dependencies: compiled into the
  * helper (which works them out itself and accepts only one of them), the
  * orchestrator and the GUI.
  *

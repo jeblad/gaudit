@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* A minimum scan of the program's own (John, 2026-11-23): ClamTk is no
+/* A minimum scan of the program's own: ClamTk is no
  * longer kept up and ClamUI is being left by its developer, so the
  * program can set up the one scan that matters, not a front end for
  * ClamAV: the user's home folder, with clamscan, by a systemd timer of the
@@ -15,7 +15,7 @@
  * output file is opened before StateDirectory= makes its folder, so the
  * program makes ~/.local/state/gaudit itself when it writes the unit.
  *
- * The method (John, 2026-11-23), chosen on the page: clamscan, which loads
+ * The method, chosen on the page: clamscan, which loads
  * every signature at each scan (about 1 GB, measured with real signatures)
  * and leaves nothing running between scans, the default; or clamdscan,
  * which asks ClamAV's service (clamav-daemon, holding the same 1 GB all the

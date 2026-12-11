@@ -75,13 +75,13 @@ int gaudit_cloud_plain_remote(const char *name);
  * The text shown on the page and the file written come from this one
  * function, so they cannot drift apart. ~/.config/systemd/user/
  * rclone-<id>-private.service or rclone-<id>-shared.service, mounting a
- * remote under the gathering folder (John, 2026-11-19). The user chooses
+ * remote under the gathering folder. The user chooses
  * the private disk, the crypt remote; the shareable one, the plain remote
  * without the encrypted folder; or both. A disk is always named with its
  * kind, in the words of the language ("Dropbox (privat)", "Dropbox (delt
  * mappe)"), also when it is the only one, so the name says what it is
- * wherever a file is saved, and adding the other never renames it (John,
- * 2026-11-19). Units made before, named rclone-<id>.service, are still
+ * wherever a file is saved, and adding the other never renames it.
+ * Units made before, named rclone-<id>.service, are still
  * recognized. */
 
 typedef enum {
@@ -133,7 +133,7 @@ int gaudit_cloud_format_unit(const gaudit_cloud_unit_line *u, char *buf, size_t 
 /* --- Files outside the encrypted folder, looked for on a click ------------------
  *
  * Asked of the service itself, so only when the user presses the button on
- * its page, never in the collection (John, 2026-11-19): "gaudit-orchestrator
+ * its page, never in the collection: "gaudit-orchestrator
  * cloud plain <remote>" lists the remote's top level without the encrypted
  * folder, with rclone, and counts; no name leaves it. The GUI puts the line
  * into the cached collection, so the report and Home follow.
@@ -155,7 +155,7 @@ int gaudit_cloud_format_plain(const gaudit_cloud_plain_line *p, char *buf, size_
 /* 0, or -1 for anything else. */
 int gaudit_cloud_parse_plain(const char *line, gaudit_cloud_plain_line *p);
 
-/* --- Secrets in cloud folders (John, 2026-11-19) ----------------------------------
+/* --- Secrets in cloud folders ----------------------------------
  *
  * Files that look like secrets (keys, password databases, stored logins)
  * where a cloud service gets them. Folders kept in step on this computer

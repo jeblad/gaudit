@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The Remote Access collection's lines, between orchestrator and GUI
  * ("gaudit-orchestrator remote quick"), parsed strictly on the receiving
- * side (John, 2026-12-01: services that let another computer see, control
+ * side (services that let another computer see, control
  * or log in to this one, apart from Shared Folders):
  *
  *   (ra-desktop (read 0|1) (rdp 0|1) (vnc 0|1) (control 0|1) (prompt 0|1) (networks N)

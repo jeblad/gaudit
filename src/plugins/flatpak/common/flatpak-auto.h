@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Flatpak apps updated automatically, by a systemd timer of gAudit's own
- * (John, 2026-11-22): one profile of a few, as Software Updater offers for
+/* Flatpak apps updated automatically, by a systemd timer of gAudit's own:
+ * one profile of a few, as Software Updater offers for
  * apt, never a free setting. The same text is shown on the page, written
  * by the orchestrator (the user's own apps) or the helper (every
  * account's), and recognized again in the collection, so the three cannot

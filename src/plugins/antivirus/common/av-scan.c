@@ -12,7 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* The same choices as Flatpak's timer (John, 2026-11-23). OnCalendar=
+/* The same choices as Flatpak's timer. OnCalendar=
  * checked with systemd-analyze calendar: every two days is the odd days of
  * the month, so the 31st and the 1st come one after the other; weekly is
  * Monday at midnight; every two weeks the 1st and the 15th. Persistent= catches up a scan missed while the computer was off;

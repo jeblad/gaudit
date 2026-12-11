@@ -19,7 +19,7 @@
 /* Home's groups: each core plugin's report, under a title of Home's own.
  * The chevron in a group's title leads to the task named by task_id, when
  * this system has it. Titles are N_()-marked. Every row comes from the
- * plugin's report, one per group of it (John, 2026-11-29). */
+ * plugin's report, one per group of it. */
 static const struct {
     const char *title;
     const char *task_id;
@@ -48,11 +48,10 @@ struct _GauditWindow {
     GSettings *settings;  /* NULL when the schema is not installed */
     /* The toasts saying a run waits for administrator rights, by the run's
      * command: they stay until the user closes them, the switch is
-     * pressed, or the run no longer waits (John, 2026-11-22). */
+     * pressed, or the run no longer waits. */
     GHashTable *admin_toasts;
     /* The user/administrator switch, in the content's header bar on every
-     * page, left of Reload (John, 2026-11-28; before, beside the sidebar's
-     * title). GtkBox each, holding "gaudit-as-user" (a button) and
+     * page, left of Reload. GtkBox each, holding "gaudit-as-user" (a button) and
      * "gaudit-elevated" (a menu button); "gaudit-collapsed-only" on the
      * content's. Weak: a page's goes with it. */
     GPtrArray *switches;
@@ -170,8 +169,8 @@ static void set_summary(AdwStatusPage *status, gboolean have_status, gboolean st
 
     if (!have_status) {
         /* The orchestrator is still working: the question-mark shield, never
-         * a spinner in its place, which left Home's shield smaller after it
-         * (John, 2026-11-28). */
+         * a spinner in its place, which left Home's shield smaller after it.
+         * */
         icon = "gaudit-status-unknown-symbolic";
         title = _("Checking…");
         description = _("Checking the status of this computer.");
@@ -381,7 +380,7 @@ static AdwActionRow *home_row_new(const GauditHomeRow *h)
 }
 
 /* A running row's subtitle: how far it has come, for a run that says so
- * (John, 2026-11-29: a counter that moves shows that something happens;
+ * (a counter that moves shows that something happens;
  * no estimate of the time left). */
 static void running_subtitle(GauditWindow *self, gsize i)
 {
@@ -456,8 +455,8 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
         }
     }
     if (self->results[i].running && self->results[i].behind != NULL) {
-        /* Its turn in the helper's queue has not come: no spinner yet
-         * (John, 2026-11-29). */
+        /* Its turn in the helper's queue has not come: no spinner yet.
+         * */
         gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-exclamationmark-symbolic"));
         /* Translators: a check on Home waiting for another that needs
          * administrator rights too, e.g. "Waiting for Updates to finish:
@@ -751,7 +750,7 @@ static AdwNavigationPage *build_home(GauditWindow *self)
 
 
     /* One group per plugin, in the order of the plugins' list, which the
-     * sidebar follows too (John, 2026-11-23: the two must follow each
+     * sidebar follows too (the two must follow each
      * other). A core group adds its own rows; every other plugin gets a
      * group of its own. */
     gsize n_tasks;
@@ -893,7 +892,7 @@ static GtkWidget *titled(GtkWidget *switch_box, const char *text, GtkLabel **lab
 static void update_folder_title(GauditWindow *self);
 static void select_folder_row(GauditWindow *self, int entry);
 
-/* --- The report level, in the content's header bar (John, 2026-11-28) -------
+/* --- The report level, in the content's header bar -------
  *
  * One level for Home and every plugin's report, between Reload and the
  * context menu on every page, grayed where there is nothing to collect (a
@@ -969,7 +968,7 @@ static GtkWidget *level_dropdown(GauditWindow *self, gboolean sensitive)
     return dropdown;
 }
 
-/* The button that shows or hides the sidebar (John, 2026-11-28): two of
+/* The button that shows or hides the sidebar: two of
  * them, at the outer edge of the sidebar's header while it shows and of
  * the content's while it is hidden, so it seems to stay where it is. */
 static GtkWidget *sidebar_toggle(GauditWindow *self)
@@ -988,7 +987,7 @@ static GtkWidget *sidebar_toggle(GauditWindow *self)
 }
 
 /* The content's title: the page's own, with "Audit Center" before it while
- * the sidebar, whose title it is, is hidden (John, 2026-11-28): "Audit
+ * the sidebar, whose title it is, is hidden: "Audit
  * Center – Snap › Report". */
 static void on_content_title(GtkLabel *label)
 {
@@ -1086,8 +1085,8 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
         g_signal_connect(reload, "clicked", G_CALLBACK(on_reload_clicked), self);
         adw_header_bar_pack_end(header, reload);
     }
-    /* The user/administrator switch, on every page, left of Reload (John,
-     * 2026-11-28): in the content's header bar, where the page that needs
+    /* The user/administrator switch, on every page, left of Reload:
+     * in the content's header bar, where the page that needs
      * the rights is, not in the sidebar's. */
     adw_header_bar_pack_end(header, switch_new(self, FALSE));
 }
@@ -1104,7 +1103,7 @@ static void on_content_pushed(AdwNavigationView *nav, gpointer user_data)
  * Home), alone at the bottom, so it has no back button: the user moves
  * between such pages with the sidebar, which marks where they are. Pages
  * without an entry (a fix, information) are pushed on top of it and so
- * get a back button, a clear way back (John, 2026-11-15). */
+ * get a back button, a clear way back. */
 static void content_set(GauditWindow *self, AdwNavigationPage *page)
 {
     AdwNavigationPage *root = page != NULL ? page : build_home(self);
@@ -1143,7 +1142,7 @@ static void go_home(GauditWindow *self, gboolean show)
 }
 
 /* The folder's entries are 1 the plugin's page (its parameters, if it
- * has some, above its report; John, 2026-11-29: no Parameters entry of
+ * has some, above its report: no Parameters entry of
  * their own) and 2 the plugin's own page; 0, once Parameters, is the
  * report too. Rows count from 0. */
 static int entry_row(GauditWindow *self, int entry)
@@ -1185,7 +1184,7 @@ static void open_entry(GauditWindow *self, int entry)
         }
     }
     if (entry == 1) {
-        /* The report at the level chosen (John, 2026-11-28), with the
+        /* The report at the level chosen, with the
          * plugin's parameters above it: kept from before at that level and
          * with those parameters, under way, or collected now. */
         g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
@@ -1312,7 +1311,7 @@ static void navigate(GauditWindow *self, int index, gboolean show)
     g_return_if_fail(index >= 0 && (gsize)index <= n_tasks);
     if (index == 0)
         go_home(self, show);
-    else  /* its report, or its setup page when there is none (John, 2026-11-28) */
+    else  /* its report, or its setup page when there is none */
         open_plugin(self, (gsize)index - 1, 1);
 }
 
@@ -1591,7 +1590,7 @@ static void on_collapsed(GObject *split, GParamSpec *pspec, gpointer user_data)
     (void)split;
     (void)pspec;
     GauditWindow *self = GAUDIT_WINDOW(user_data);
-    /* Each width its default (John, 2026-11-28): the sidebar shown when the
+    /* Each width its default: the sidebar shown when the
      * window is wide, hidden when narrow; the button in the header bar
      * shows or hides it from there. */
     adw_overlay_split_view_set_show_sidebar(self->split, !adw_overlay_split_view_get_collapsed(self->split));
@@ -1735,7 +1734,7 @@ static void gaudit_window_init(GauditWindow *self)
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), GTK_WIDGET(self->sidebar));
 
     /* Sidebar header: "Audit Center", and the primary menu at the end; the
-     * switch is in the content's header bar (John, 2026-11-28). */
+     * switch is in the content's header bar. */
     AdwHeaderBar *sidebar_header = ADW_HEADER_BAR(adw_header_bar_new());
     adw_header_bar_set_title_widget(sidebar_header, titled(NULL, _("Audit Center"), NULL));
     GtkWidget *root_toggle = sidebar_toggle(self);  /* bound below, once the split view exists */
@@ -1769,16 +1768,14 @@ static void gaudit_window_init(GauditWindow *self)
 
     /* The sidebar beside the content when the window is wide, over it when
      * narrow, and hidden or shown with the button in the content's header
-     * bar (John, 2026-11-28; before, a navigation split view, which showed
-     * the sidebar or the content, never both, when narrow). */
+     * bar. */
     self->split = ADW_OVERLAY_SPLIT_VIEW(adw_overlay_split_view_new());
     adw_overlay_split_view_set_sidebar(self->split, GTK_WIDGET(self->side_nav));
     adw_overlay_split_view_set_content(self->split, GTK_WIDGET(self->content));
     adw_overlay_split_view_set_show_sidebar(self->split, TRUE);
     g_signal_connect(self->split, "notify::collapsed", G_CALLBACK(on_collapsed), self);
     /* The root's button was made before the split view: bound now (it was
-     * unbound, so it could not hide the sidebar at the top level; a bug,
-     * John 2026-11-28). */
+     * unbound, so it could not hide the sidebar at the top level; a bug). */
     g_object_bind_property(self->split, "show-sidebar", root_toggle, "active",
                            G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
 

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The Remote Access plugin's description, in C until the plugin
  * description format exists; it then moves to it, marked core. Services
- * that let another computer see, control or log in to this one (John,
- * 2026-12-01), apart from Shared Folders, which is about files. */
+ * that let another computer see, control or log in to this one,
+ * apart from Shared Folders, which is about files. */
 #include "config.h"
 
 #include "gaudit-plugins.h"

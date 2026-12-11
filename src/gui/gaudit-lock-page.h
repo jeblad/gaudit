@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* A service locked until it is needed (John, 2026-11-21): one page for
+/* A service locked until it is needed: one page for
  * every plugin that locks one (Shared Folders, Remote Access). The service
  * is masked, so nothing starts it: not Settings, not a program over D-Bus,
  * not the computer. The action is the change from the state the page

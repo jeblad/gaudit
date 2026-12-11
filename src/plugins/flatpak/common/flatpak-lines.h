@@ -24,12 +24,12 @@
  * appstream not there). offered: its remote still offers it (1), it no
  * longer does (0: it gets no updates), not known (2: no cached list of the
  * remote's refs), from the list Flatpak keeps from its last look for
- * updates, never the network (John, 2026-11-22). flathub: it came from a
+ * updates, never the network. flathub: it came from a
  * remote whose address is Flathub's own (https://dl.flathub.org/repo/),
  * whatever the remote is named, so its page there can be linked. deployed: when it was last installed or updated,
  * seconds since 1970. name is the app's own, shown as plain text.
  *
- * fp-left (John, 2026-11-22): installed, but no installed app runs on it,
+ * fp-left: installed, but no installed app runs on it,
  * often left from building or trying an app. base: an app named
  * "*.BaseApp", whose files flatpak-builder copies into an app it builds
  * (built: how many installed apps name it as their "base=", none of which
@@ -39,13 +39,13 @@
  * runtime that is not an extension. Base apps are listed here, never as
  * fp-app. The app or runtime is never a guess: each is its own ref.
  *
- * fp-stale (John, 2026-11-22): a runtime or extension its remote (origin)
+ * fp-stale: a runtime or extension its remote (origin)
  * no longer offers, from the same cached list as an app's "offered", so
  * it gets no updates. other: another remote of the same installation
  * whose cached list offers the very ref, Flathub first, "" when none.
  * used: an app runs on it, or on what it extends.
  *
- * fp-updates (John, 2026-11-22): pending, the installed refs whose commit
+ * fp-updates: pending, the installed refs whose commit
  * is not the one their remote's cached list names, so what was waiting
  * when Flatpak last looked (never the network); known 0 when there is no
  * such list at all; how many refs each installation has; and how many

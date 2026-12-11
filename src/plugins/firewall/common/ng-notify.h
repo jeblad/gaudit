@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Telling the user what gaudit-netguard decided (John, 2026-12-10; "Places",
+/* Telling the user what gaudit-netguard decided ("Places",
  * AGENTS.md). gaudit-netguard runs as root and only writes its state file,
  * /run/gaudit/netguard. A user path unit watches that file and starts the
  * companion, gaudit-places-notify, which reads the file, sends or withdraws
@@ -55,5 +55,5 @@ gaudit_ng_notice gaudit_ng_notice_for(const gaudit_ng_state *s);
  * to it says nothing). net is which network it is, as the caller tells
  * them apart: the state names no network that is not on the list, so
  * without it two such networks in a row looked like one and the second was
- * never told of (John, 2026-12-11). NULL for none. 0, or -1. */
+ * never told of. NULL for none. 0, or -1. */
 int gaudit_ng_notice_key(gaudit_ng_notice n, const gaudit_ng_state *s, const char *net, char *buf, size_t len);

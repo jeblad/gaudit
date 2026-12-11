@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Copies to External Disks: the page in Backup's folder that sets them up
- * (John, 2026-12-01; see AGENTS.md, "A secondary copy on external disks").
+ * (see AGENTS.md, "A secondary copy on external disks").
  *
  * With no setup yet, a sequence: the backup the copies come from (its
  * passphrase typed once when another program set it up, sent straight to
@@ -373,7 +373,7 @@ static void show_setup(Setup *s)
     g_string_free(disks, TRUE);
     say(s, what);
     one_disk_note(s);
-    /* Its button with it, before the groups (John, 2026-12-01): at the
+    /* Its button with it, before the groups: at the
      * end of the page it read as Apply for all, while Include and Exclude
      * are kept as they change. */
     button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
@@ -586,8 +586,8 @@ static void ask_key(Setup *s)
     button(s, P_("Make the Key"), TRUE, G_CALLBACK(on_make_key));
 }
 
-/* A suggested name for the disk at position i: letters, never numbers
- * (John, 2026-12-01). */
+/* A suggested name for the disk at position i: letters, never numbers.
+ * */
 static void suggest_name(size_t i, char *out, size_t size)
 {
     snprintf(out, size, "EXTSTORE_%c", (char)('A' + (int)(i % 26)));
@@ -664,7 +664,7 @@ static void on_set_up(GtkButton *b, Setup *s)
     s->cfg.period = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->period_dropdown)) == 1 ? GAUDIT_XS_DAY
                                                                                      : GAUDIT_XS_WEEK;
     s->cfg.keep = 0;
-    /* Cloud folders left out from the start (John, 2026-12-01). */
+    /* Cloud folders left out from the start. */
     s->cfg.n_excludes = 0;
     for (unsigned i = 0; i < gaudit_cloud_languages_count && s->cfg.n_excludes < GAUDIT_XS_FOLDERS_MAX; i++) {
         g_autofree char *p = g_build_filename(g_get_home_dir(), gaudit_cloud_languages[i].gathering, NULL);
@@ -678,7 +678,7 @@ static void on_set_up(GtkButton *b, Setup *s)
     write_setup(s);
 }
 
-/* One disk works, but says what it costs (John, 2026-12-01): room for two
+/* One disk works, but says what it costs: room for two
  * copies, and the only copy by the computer while it is written. */
 static void one_disk_note(Setup *s)
 {

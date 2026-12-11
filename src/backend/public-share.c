@@ -1672,7 +1672,7 @@ void gaudit_share_remote_find(const gaudit_share_where *where, gaudit_share_serv
     read_remote(where, out);
 }
 
-/* --- Web servers the user started (John, 2026-11-22) ------------------------- */
+/* --- Web servers the user started ------------------------- */
 
 /* A word's own name: after the last '/', without .js, .mjs or .cjs. */
 static void word_name(const char *w, char *out, size_t len)

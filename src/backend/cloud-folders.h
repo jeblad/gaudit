@@ -38,7 +38,7 @@ typedef struct {
                            ("Encrypted"), "" when it is the remote's whole root */
     char disk[8];       /* an rclone mount: "private" when what is mounted is the
                            crypt remote, "plain" when it is the remote itself (each
-                           disk is judged for itself, John 2026-11-20); "" for
+                           disk is judged for itself); "" for
                            anything else, an rclone remote not mounted too */
     int gathered;       /* the folder is under the gathering folder */
 } gaudit_cloud_finding;
@@ -87,7 +87,7 @@ char *gaudit_cloud_read_text(const char *path);
  *
  * Named in the language the user's folders were named in at the first
  * login (~/.config/user-dirs.locale, which stays when the language changes
- * later), so they sit with the other folders (John, 2026-11-19). English
+ * later), so they sit with the other folders. English
  * for any language not in the table. The words name an encrypted service's
  * two mounts: "Dropbox (privat)" and "Dropbox (delt mappe)", the service
  * first so both sort together. */
@@ -107,7 +107,7 @@ const gaudit_cloud_language *gaudit_cloud_language_for(const char *locale);
 /* The language by its code ("nb"), NULL for one not in the table. */
 const gaudit_cloud_language *gaudit_cloud_language_by_code(const char *lang);
 
-/* The language the folders are actually named in (John, 2026-11-20), from
+/* The language the folders are actually named in, from
  * what is on the disk, since user-dirs.locale may say another: the words of
  * a disk already there (a name ending in " (private)", " (delt mappe)");
  * else dirs_lang, the language the user's own folders are named in

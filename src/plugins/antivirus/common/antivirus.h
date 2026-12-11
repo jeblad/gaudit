@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Antivirus (John, 2026-11-23): whether a known antivirus program is
+/* Antivirus: whether a known antivirus program is
  * there, whether its signatures are kept up to date, whether it scans on
  * its own, and whether a program to scan with is installed. ClamAV first,
  * the one the distributions ship. Read from files only, as the user; the
@@ -51,8 +51,8 @@ typedef struct {
     unsigned last_days, infected;
     char own_method[12];
     int daemon;
-    /* Scheduled scans whose program is no longer installed (John,
-     * 2026-11-30): left behind, they never run; not counted in scans. */
+    /* Scheduled scans whose program is no longer installed:
+     * left behind, they never run; not counted in scans. */
     unsigned broken;
 } gaudit_av_clamav;
 
@@ -61,7 +61,7 @@ typedef struct {
     const char *home;
     const char *user;  /* the account's name, for its crontab */
     long long now;     /* seconds since 1970 */
-    /* Developer builds only (John, 2026-11-23): capability ids taken as not
+    /* Developer builds only: capability ids taken as not
      * installed, comma-separated ("clamtk,clamui"), to see the program's
      * own scan set up as if no other program could. NULL otherwise. */
     const char *pretend;

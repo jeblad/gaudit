@@ -130,7 +130,7 @@ GauditOrchestrator *gaudit_orchestrator_start_limit(const char *const *args, gui
     g_ptr_array_add(argv, (gpointer)GAUDIT_ORCHESTRATOR_PATH);
 #if GAUDIT_DEVELOPER_BUILD
     /* Developer builds only: the capabilities pretended missing reach every
-     * mode, the plugins' collections too (John, 2026-11-23). */
+     * mode, the plugins' collections too. */
     g_autofree char *pretend = gaudit_capability_pretended()[0] != '\0'
                                    ? g_strconcat("--pretend-missing=", gaudit_capability_pretended(), NULL)
                                    : NULL;

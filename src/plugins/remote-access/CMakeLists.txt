@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Remote Access (core.remote-access): what lets another computer see,
-# control or log in to this one (John, 2026-12-01). Everything runs as the
+# control or log in to this one. Everything runs as the
 # user; Remote Login is locked through the helper. What is found is in
 # src/backend (public-share.c).
 #   common/        the line format between orchestrator and GUI

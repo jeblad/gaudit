@@ -6,8 +6,7 @@
 
 int gaudit_antivirus_mode(int argc, char *argv[]);
 
-/* The user's own crontab, through /usr/bin/crontab -l (John, 2026-11-30:
- * when reading the files ourselves does not reach, other programs'
+/* The user's own crontab, through /usr/bin/crontab -l (when reading the files ourselves does not reach, other programs'
  * output). Called before the orchestrator confines itself: crontab is
  * setgid crontab to reach /var/spool/cron/crontabs, which no_new_privs
  * would undo. Only crontab runs unconfined, with a fixed argv, an empty

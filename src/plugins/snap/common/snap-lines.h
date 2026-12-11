@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The Snap collection's lines ("gaudit-orchestrator snap quick"), parsed
- * strictly wherever they are read (John, 2026-11-22: the same principles
+ * strictly wherever they are read (the same principles
  * as Flatpak, only facts read locally, said as who can reach what):
  *
  *   (sn-state (status "ok"|"none"|"not-running"|"missing-library"|"not-built"|"error"))   first

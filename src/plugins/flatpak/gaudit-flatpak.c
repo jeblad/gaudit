@@ -34,7 +34,7 @@ gboolean gaudit_flatpak_line(const char *line, gboolean *last)
 static AdwNavigationPage *reach_page(const gaudit_fp_app *a)
 {
     /* host and home: taking it away, and when it may change files, also
-     * keeping it to reading only (John, 2026-11-22: an app that never
+     * keeping it to reading only (an app that never
      * needs to write anywhere, with full rights). */
     g_autofree char *host_ro = g_strdup("--filesystem=host:ro");
     g_autofree char *home_ro = g_strdup("--filesystem=home:ro");
@@ -154,7 +154,7 @@ static AdwNavigationPage *unverified_page(const gaudit_fp_app *a)
 }
 
 /* What no installed app runs on: what it is, and the command that removes
- * it, to copy only; removing is the user's choice (John, 2026-11-22). */
+ * it, to copy only; removing is the user's choice. */
 static AdwNavigationPage *left_page(const gaudit_fp_left *l)
 {
     g_autofree char *problem = NULL;
@@ -236,7 +236,7 @@ static AdwNavigationPage *stale_page(const gaudit_fp_stale *st)
         NULL, NULL, NULL, NULL);
 }
 
-/* The app's own page on Flathub (John, 2026-11-22), only when it came from
+/* The app's own page on Flathub, only when it came from
  * Flathub's address: a fixed prefix and a plain id, never a remote's own
  * homepage, which the account's settings can change. */
 static AdwNavigationPage *with_flathub(AdwNavigationPage *page, const gaudit_fp_app *a)
@@ -249,7 +249,7 @@ static AdwNavigationPage *with_flathub(AdwNavigationPage *page, const gaudit_fp_
     return page;
 }
 
-/* --- Updated automatically (John, 2026-11-22) ------------------------------
+/* --- Updated automatically ------------------------------
  *
  * One of a few profiles, as Software Updater offers for apt, in a dropdown
  * with Never first; the action applies the choice, to the right, in the
@@ -322,7 +322,7 @@ static int chosen_profile(AutoUi *u)
     return i == CHOICE_NEVER || i == GTK_INVALID_LIST_POSITION ? -1 : (int)i - 1;
 }
 
-/* Whether applying p changes either part (John, 2026-11-22: with only the
+/* Whether applying p changes either part (with only the
  * user's own timer there, Never compared with every account's "none" and
  * did nothing). */
 static gboolean changes(AutoUi *u, int p)
@@ -427,7 +427,7 @@ static void on_system_done(gaudit_run_status status, const GauditRunResult *resu
 static void run_system(AutoUi *u)
 {
     /* It waits for the switch, without a time limit: say so, or it looks
-     * stuck (John, 2026-11-22). */
+     * stuck. */
     if (!gaudit_session_elevated())
         auto_say(u, P_("For all users: waiting for administrator rights. Use the switch in the header "
                        "bar; the program then goes on by itself."));
@@ -564,7 +564,7 @@ static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
     adw_combo_row_set_model(ADW_COMBO_ROW(combo), G_LIST_MODEL(model));
     g_object_unref(model);
     int open = system_part && system_open >= 0 ? system_open : user_open;
-    /* Off: every week suggested, since few update daily (John, 2026-11-22). */
+    /* Off: every week suggested, since few update daily. */
     adw_combo_row_set_selected(ADW_COMBO_ROW(combo), open >= 0 ? (guint)open + 1 : GAUDIT_FP_AUTO_WEEKLY + 1);
     gtk_list_box_append(GTK_LIST_BOX(list), combo);
     gtk_box_append(GTK_BOX(box), list);
@@ -652,7 +652,7 @@ static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, g
 }
 
 /* Each page names the wiki page of the problem it is about, one page per
- * kind of problem, never from the rule (John, 2026-12-02). */
+ * kind of problem, never from the rule. */
 AdwNavigationPage *gaudit_flatpak_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     static const struct { const char *id, *wiki; } pages[] = {

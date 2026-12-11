@@ -20,7 +20,7 @@
 #include <time.h>
 #include <unistd.h>
 
-/* --- Locking a sharing service (John, 2026-11-21) -------------------------------
+/* --- Locking a sharing service -------------------------------
  *
  * Until it is needed: systemctl --user mask --now, so nothing starts it,
  * not Settings nor a program over D-Bus; then anything still running the

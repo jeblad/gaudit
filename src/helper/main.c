@@ -1086,7 +1086,7 @@ int main(int argc, char *argv[])
      * the caller) and stderr. */
     if (syscall(SYS_close_range, 3U, ~0U, 0) != 0)
         return 1;
-    /* Never for a session of remote administration (John, 2026-11-21):
+    /* Never for a session of remote administration:
      * polkit's policy refuses one already; this holds where the policy is
      * not installed (a developer build) or was changed. The asker's own
      * session, by the kernel and logind, never by the environment. Before

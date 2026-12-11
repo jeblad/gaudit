@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-places-notify: tells the user what Places decided for the network,
- * and lets the user set the access for that network (John, 2026-12-10; see
+ * and lets the user set the access for that network (see
  * AGENTS.md, "Places", and ng-notify.h).
  *
  *   gaudit-places-notify check
@@ -210,7 +210,7 @@ static int run_check(void)
         g_notification_set_default_action(note, "app.open");
         /* For a network not on the list, the whole answer: it is added
          * under its own name, trusted or not, with no window, only the
-         * password after the click (John, 2026-12-11). A click elsewhere
+         * password after the click. A click elsewhere
          * on the notification says nothing of trust, so it opens the
          * window. One that looks like a place on the list but does not add
          * up gets no buttons: its window says why first. */
@@ -230,7 +230,7 @@ static int run_check(void)
  *
  * The network's name and whether it is trusted, and one button that does
  * what they say: adds the network, or changes its entry once it is on the
- * list (John, 2026-12-11). The fields can be changed whenever nothing is
+ * list. The fields can be changed whenever nothing is
  * under way, also after a change, and the button is active whenever there
  * is something to do. */
 
@@ -387,7 +387,7 @@ static void read_network(Win *w, const gaudit_ng_state *s)
 
 /* The window follows the network: on another one it is made for that, and
  * what was chosen for the one before is gone, so an answer never goes to a
- * network it was not given for (John, 2026-12-11). TRUE when it was. */
+ * network it was not given for. TRUE when it was. */
 static gboolean follow(Win *w)
 {
     gaudit_ng_state s;

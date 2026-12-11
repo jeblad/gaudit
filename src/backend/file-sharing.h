@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* File sharing straight with strangers on the internet, peer to peer, and
- * what makes something on this computer reachable from there (John,
- * 2026-11-22). Standing sharing only: a program that shares as long as it
+ * what makes something on this computer reachable from there.
+ * Standing sharing only: a program that shares as long as it
  * runs, and often starts at login. Tools for one transfer at a time are
  * found too, as facts, since they share nothing once the transfer is done.
  *

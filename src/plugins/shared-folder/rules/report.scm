@@ -169,7 +169,7 @@
 (define (samba? s)
   (let ((kind (field s 'kind))) (or (equal? kind "samba") (equal? kind "samba-user"))))
 
-;; Who can reach it (John, 2026-11-21), as a fact: without a password, and
+;; Who can reach it, as a fact: without a password, and
 ;; whether others can change what is there.
 (define (access s)
   (let ((guest (= (field s 'guest) 1)) (write (= (field s 'write) 1)))
@@ -190,7 +190,7 @@
                      (else '())))
         (row 'warning (list 'text (field s 'path)) (service-subtitle s)))))
 
-;; --- Locked until needed (John, 2026-11-21) -----------------------------------
+;; --- Locked until needed -----------------------------------
 ;;
 ;; A sharing service masked, so nothing starts it, not Settings nor a
 ;; program over D-Bus: recommended until there is a clear need for it.
@@ -244,7 +244,7 @@
         (else (string-append (car paths) ", " (join-paths (cdr paths))))))
 
 ;; The folders a kind of service shares outside the folder for sharing,
-;; which people overlook (John, 2026-11-21): DLNA shares Music, Videos and
+;; which people overlook: DLNA shares Music, Videos and
 ;; Pictures by default, not ~/Public.
 (define (outside-paths services kind)
   (map (lambda (s) (field s 'path))
@@ -291,7 +291,7 @@
                                  (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended"))))))))
     (append rygel minidlna)))
 
-;; --- NFS (John, 2026-11-21) -------------------------------------------------------
+;; --- NFS -------------------------------------------------------
 ;;
 ;; Without Kerberos, NFS takes each computer's word for who a user is: any
 ;; computer allowed can act as any user but root. Said as facts.
@@ -323,7 +323,7 @@
            (if on subtitle (msg (G_ "Exported, but the NFS server does not start · {what}") (list 'what subtitle)))
            (lock-fix lock))))
 
-;; --- FTP (John, 2026-11-21) --------------------------------------------------------
+;; --- FTP --------------------------------------------------------
 ;;
 ;; FTP sends passwords and files in clear unless TLS is required; anonymous
 ;; logins need no password at all. 2 is not known, and said so.
@@ -355,7 +355,7 @@
            (apply row 'ok name (msg (G_ "Starts with the computer · logins need a password, sent encrypted"))
                   (lock-fix lock))))))
 
-;; --- Other servers (John, 2026-11-21): only that they are there and start --------
+;; --- Other servers: only that they are there and start --------
 
 (define (server-name id)
   (cond ((equal? id "ksmbd") (msg (G_ "ksmbd, the kernel's SMB server")))
@@ -378,7 +378,7 @@
           (else (not-locked-row lock name
                      (msg (G_ "It does not start with the computer, but can be started; locking it until you need it is recommended")))))))
 
-;; --- Secrets in folders for sharing (John, 2026-11-19) ------------------------
+;; --- Secrets in folders for sharing ------------------------
 ;;
 ;; A file that looks like a secret, put by mistake in the folder for
 ;; sharing, a folder that looks like it, or a folder a service shares.
@@ -519,7 +519,7 @@
                                  (else (msg (G_ "There is one folder for sharing")))))
                      (list 'description
                            (msg (G_ "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))))
-         ;; Home has a row per group (John, 2026-11-29), made from the
+         ;; Home has a row per group, made from the
          ;; groups below.
          (list (list 'section (list 'title (msg (G_ "The Folder for Sharing")))
                      (list 'description (msg (G_ "The one your desktop uses for what you share with others on the local network.")))))
@@ -534,7 +534,7 @@
                          (list 'description (msg (G_ "Others on the same network can read what is in these folders, at home or on a café's Wi-Fi."))))
                    (map service-row service-entries))
              '())
-         ;; Web servers the user started (John, 2026-11-22), serving their
+         ;; Web servers the user started, serving their
          ;; own pages to the local network: a recommendation to keep them
          ;; to this computer, never on Home. Those that serve files are
          ;; shared folders, above.
@@ -557,7 +557,7 @@
                          (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
                    (media-rows media-entry services locks))
              '())
-         ;; Bluetooth (John, 2026-11-21): GNOME receives files only while
+         ;; Bluetooth: GNOME receives files only while
          ;; its Bluetooth page is open, so there is nothing to lock; said
          ;; as how it works. Blueman's agent runs while Blueman does.
          (if bluetooth

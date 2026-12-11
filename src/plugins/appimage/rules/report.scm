@@ -13,8 +13,8 @@
 ;;                      (ai-end (files N) (skipped N) (more 0|1) (now N))))
 ;;
 ;; An AppImage is one file that nothing updates and nothing checks, with its
-;; own copies of its libraries, running with all the user's rights (John,
-;; 2026-12-03). A "big warning" for every one would only be noise, so the
+;; own copies of its libraries, running with all the user's rights.
+;; A "big warning" for every one would only be noise, so the
 ;; report says how old each is, by the time inside the file (never its
 ;; modification time, which copying changes), as facts and a way out:
 ;;
@@ -31,7 +31,7 @@
 ;; known source, which warns before six months, waits for a table of such
 ;; sources. The file's own update information is said as a fact; the program
 ;; never runs it. Two more things are said of every AppImage of type 2, as warnings
-;; whatever the age and however common (John, 2026-12-03): no signature (nothing
+;; whatever the age and however common: no signature (nothing
 ;; shows who made the file) and no update information (no tool can update it for
 ;; you). A signature that is there is said as a fact, and is not checked: the
 ;; specification (a 2016 draft) says too little to check it. Texts are English msgids in the plugin's own text domain
@@ -181,7 +181,7 @@
 
 ;; An older copy of what looks like the same program (the same stem: the name
 ;; without versions, architecture and git hashes), when a newer one is on this
-;; computer: the old one is easy to start by mistake (John, 2026-12-03). Found
+;; computer: the old one is easy to start by mistake. Found
 ;; from what is here, never a table of programs; it is a guess from the name, and
 ;; the text says "looks like". The newest copy, if it is newer by at least a day.
 (define (newer-sibling entry files)

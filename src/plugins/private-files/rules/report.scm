@@ -150,7 +150,7 @@
         head)))
 
 ;; A section for the findings pred keeps, or nothing. Home has a row per
-;; group (John, 2026-11-29): each row's short says how many, the same
+;; group: each row's short says how many, the same
 ;; words on every row, said once; summary is what Home says while all in
 ;; it is fine, or #f.
 (define (section areas entries pred title description summary)
@@ -214,7 +214,7 @@
     (list 'report (list 'verdict v) (list 'title title) (list 'description description))))
 
 ;; The search itself, when it did not go through: a group of its own, so
-;; Home says it (John, 2026-11-29).
+;; Home says it.
 (define (search-rows summary)
   (cond ((not (= (field summary 'status) 0))
          (list (list 'section (list 'title (msg (G_ "The Search")))

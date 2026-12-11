@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Locking one of the user's own services until it is needed (John,
- * 2026-11-21): systemctl --user mask --now, so nothing starts it, not
+/* Locking one of the user's own services until it is needed:
+ * systemctl --user mask --now, so nothing starts it, not
  * Settings nor a program over D-Bus; then anything still running its
  * program as the user is stopped. Unlocking is unmask, and starts
  * nothing. Shared by Shared Folders (Rygel, GNOME Sharing) and Remote

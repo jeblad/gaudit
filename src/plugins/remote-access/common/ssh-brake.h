@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Slowing down repeated failed SSH logins: the program's own drop-in for
- * the SSH server, one of two fixed profiles, never a setting to tune
- * (John, 2026-12-05). The same text is shown on the page, written by the
+ * the SSH server, one of two fixed profiles, never a setting to tune.
+ * The same text is shown on the page, written by the
  * helper and recognized again in the collection, so the three cannot drift
  * apart. Plain C, no GLib; built into the collection and the helper.
  *

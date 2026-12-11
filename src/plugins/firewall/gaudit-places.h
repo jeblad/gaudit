@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Places (John, 2026-12-07; "Places", AGENTS.md): the page that switches
+/* Places ("Places", AGENTS.md): the page that switches
  * gaudit-netguard on and off, reached from the chevron on the Firewall
  * report's group, and the rows at that group's end to add, name, trust and
- * remove a place (John, 2026-12-11). Built from the cached collection
+ * remove a place. Built from the cached collection
  * (the (fw-netguard ...) line and the (fw-place ...) lines), never from
  * the root-only list; every change goes through the helper. */
 #pragma once

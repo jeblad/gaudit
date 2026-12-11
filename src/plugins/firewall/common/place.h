@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Which network the computer is on, as a fingerprint, and the list of
- * places the user has chosen to know (John, 2026-12-07; the readable part
+ * places the user has chosen to know (the readable part
  * of "Places", AGENTS.md). Plain C, no dependencies, so the root program
  * that closes the network and the user's side can share it. Everything is
  * read from /proc and /sys (the root is "" outside tests), never by running
@@ -116,7 +116,7 @@ typedef struct {
     char ssid[GAUDIT_PLACE_SSID_MAX];
 } gaudit_known_place;
 
-/* Two files, both written only by root (John, 2026-12-07):
+/* Two files, both written only by root:
  *
  *   /etc/gaudit/places         0600, root only: the whole fingerprint, the
  *                              only file gaudit-netguard decides by
@@ -126,7 +126,7 @@ typedef struct {
  *
  *   /etc/gaudit/places.public  0644, for the page: what it needs to show and
  *                              choose a place: the network's name over the
- *                              air (John, 2026-12-11), so every account
+ *                              air, so every account
  *                              can read those, but no router, address or
  *                              range; made from the first, never read to
  *                              decide anything
@@ -168,7 +168,7 @@ typedef struct {
 } gaudit_place_match;
 
 /* Classifies. An incomplete identity is UNSURE, whatever the list says. A
- * place is a router and the way it is reached (John, 2026-12-11): KNOWN
+ * place is a router and the way it is reached: KNOWN
  * when MAC, gateway and range are equal and it is the same SSID, or cable
  * both times. So two networks from one box are two places, and a place
  * added by cable never opens for a wireless network that copies the

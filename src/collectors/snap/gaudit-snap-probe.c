@@ -88,7 +88,7 @@ static gint64 epoch_of(JsonObject *obj, const char *member)
     return t > 0 ? t : 0;
 }
 
-/* --- "apps": the plugin's lines (John, 2026-11-22) ------------------------- */
+/* --- "apps": the plugin's lines ------------------------- */
 
 static const char *str_of(JsonObject *o, const char *member)
 {

@@ -3,8 +3,8 @@
  * format exists; it then moves to it, marked core. Who on the network can
  * read and write files here; began as the proof of concept for the known
  * folders (the public share folder). Services that let another computer
- * see, control or log in to this one are Remote Access' (John,
- * 2026-12-01). */
+ * see, control or log in to this one are Remote Access'.
+ * */
 #include "config.h"
 
 #include "gaudit-plugins.h"

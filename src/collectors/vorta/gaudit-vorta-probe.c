@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* gaudit-vorta-probe: Vorta's backup profiles, from Vorta's own database
- * (John, 2026-11-30), for the Backup plugin; vorta-lines.h has the lines.
+/* gaudit-vorta-probe: Vorta's backup profiles, from Vorta's own database,
+ * for the Backup plugin; vorta-lines.h has the lines.
  *
  * Runs as the user, with an empty environment but HOME (the shared runner),
  * and opens settings.db read-only, natively (~/.local/share/Vorta) and as
@@ -78,8 +78,8 @@ static const char query[] =
     " FROM backupprofilemodel p LEFT JOIN repomodel r ON p.repo_id = r.id ORDER BY p.id LIMIT 16";
 
 /* The profiles in one database; -1 when it cannot be read. */
-/* A profile's folders and what it leaves out, as lines after its own
- * (John, 2026-12-01). An older schema without these tables gives none,
+/* A profile's folders and what it leaves out, as lines after its own.
+ * An older schema without these tables gives none,
  * never a failure: what is not known stays out. */
 static void put_paths(sqlite3 *db, long long id, unsigned index)
 {

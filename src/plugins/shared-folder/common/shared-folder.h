@@ -22,7 +22,7 @@
  *                                                     one per other server installed
  *   (shared-bluetooth (blueman 0|1))                    when Bluetooth file transfer (obexd) is installed
  *   (shared-web (program "...") (port N))              one per web server the user started that serves
- *                                                     its own pages to the local network (John, 2026-11-22);
+ *                                                     its own pages to the local network;
  *                                                     one that serves files is a shared-service of kind "web"
  *   (shared-nfs (path "...") (clients "...") (everyone 0|1) (rw 0|1) (root 0|1) (insecure 0|1)
  *               (krb 0|1))                             one per export
@@ -34,7 +34,7 @@
  * change and delete its files; each 0 no, 1 yes, 2 not known (GNOME
  * Sharing's own settings, for now); outside: the folder is not the folder
  * for sharing or inside it, which people overlook (DLNA shares Music,
- * Videos and Pictures by default, John, 2026-11-21). smb1: Samba accepts SMB1; includes:
+ * Videos and Pictures by default). smb1: Samba accepts SMB1; includes:
  * smb.conf includes other files, which are not read. The
  * standard folder is "~/name" when it is in the home folder, else
  * absolute. A folder's name is straight in the home folder. entries:
@@ -133,8 +133,8 @@ typedef struct {
     unsigned rygel_networks;
 } gaudit_shared_media;
 
-/* A sharing service that can be locked until it is needed (John,
- * 2026-11-21): its id and whether it is locked, 2 by the administrator. */
+/* A sharing service that can be locked until it is needed:
+ * its id and whether it is locked, 2 by the administrator. */
 typedef struct {
     char id[16];
     int locked;
@@ -190,7 +190,7 @@ int gaudit_shared_parse_gnome(const char *line, gaudit_shared_gnome *out);
 int gaudit_shared_parse_line(const char *line, gaudit_shared_config *c, gaudit_shared_folder *f,
                              gaudit_shared_service *s, gaudit_shared_end *e);
 
-/* --- Secrets in folders for sharing (John, 2026-11-19) -----------------------
+/* --- Secrets in folders for sharing -----------------------
  *
  * Files that look like secrets in the folder for sharing and the folders
  * that look like it, and, in the full collection, in every folder a service

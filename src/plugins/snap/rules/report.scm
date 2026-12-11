@@ -13,7 +13,7 @@
 ;;                      (sn-left (name "...") (kind "base"|"content")) ...
 ;;                      (sn-end (snaps N) (more 0|1))))
 ;;
-;; The same principles as Flatpak (John, 2026-11-22): only facts read
+;; The same principles as Flatpak: only facts read
 ;; locally, said as who can reach what, never how well a snap is made. No
 ;; sandbox (classic, a clear flag that something is not as it should be,
 ;; whatever the reason), developer mode, an interface out of the sandbox,
@@ -86,7 +86,7 @@
         (msg (G_ "less than a day ago"))
         (msgn (N_ "{n} day ago" "{n} days ago") days (list 'n days)))))
 
-;; snapd refreshes the snaps by itself (John, 2026-11-29: moved here from
+;; snapd refreshes the snaps by itself (moved here from
 ;; Home's own Snap row); one snap held, its own row says.
 (define (refresh-rows rf)
   (let ((known (and rf (on? rf 'known))) (age (if rf (field rf 'age) 0))
@@ -286,7 +286,7 @@
                                         (else (msg (G_ "No snap reaches far beyond its sandbox")))))
                      (list 'description (msg (G_ "The program reads what each snap may reach, from the interfaces snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made.")))))
        (list (list 'note (msg (G_ "Snaps run in a sandbox, so a flaw in a snap reaches only what the sandbox lets through. That holds only while the interfaces stay narrow and snapd keeps the snaps updated.")) (list 'more "Snap")))
-         ;; One group per question, each one row on Home (John, 2026-11-29).
+         ;; One group per question, each one row on Home.
          (cons (section (G_ "Kept Up to Date") (G_ "Whether snapd refreshes the snaps by itself.")
                         (refresh-summary rf))
                refresh)

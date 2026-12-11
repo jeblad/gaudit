@@ -397,7 +397,7 @@ static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gau
     gaudit_json_free(hist);
 }
 
-/* --- Cloud folders in a backup (John, 2026-12-01) ------------------------------------ */
+/* --- Cloud folders in a backup ------------------------------------ */
 
 unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max)
 {
@@ -852,7 +852,7 @@ static void own_set(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max,
     }
     gaudit_bk_own_outcome(w->home, s->outcome, sizeof s->outcome);
     /* The home folder, within its own filesystem (--one-file-system), less
-     * what its exclusion file leaves out (pp: lines, John 2026-12-01). */
+     * what its exclusion file leaves out (pp: lines). */
     static char inc[1][512], exc[32][512];
     unsigned ne = 0;
     snprintf(inc[0], sizeof inc[0], "%s", w->home);
@@ -1195,7 +1195,7 @@ int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more)
     return 0;
 }
 
-/* --- Vorta's profiles (John, 2026-11-30) ---------------------------------------- */
+/* --- Vorta's profiles ---------------------------------------- */
 
 int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const char *home, long long now,
                              gaudit_bk_set *s)

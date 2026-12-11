@@ -14,8 +14,8 @@
       <default>false</default>
       <summary>Window maximized</summary>
     </key>
-    <!-- The report level, for Home and every plugin's report (John,
-         2026-11-28). dconf is writable by the user (and by malware on the
+    <!-- The report level, for Home and every plugin's report.
+         dconf is writable by the user (and by malware on the
          account), so the header bar always shows the level it runs at. -->
     <key name="home-level" type="s">
       <choices>

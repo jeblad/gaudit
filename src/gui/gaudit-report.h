@@ -20,12 +20,12 @@
  *
  * Texts carry {key} placeholders, never printf formats.
  *
- * A section with edit is changed on the page itself (John, 2026-12-11, an
+ * A section with edit is changed on the page itself (an
  * attempt): its rows with an item can be selected, and the plugin gives
  * the rows at the end of the group that change the one selected. Only for what
  * needs no steps and no Undo; everything else has a page behind a chevron.
  *
- * Home has one row per group (John, 2026-11-29), made here, never by the
+ * Home has one row per group, made here, never by the
  * rule: the group's title, the worst verdict in it, and as subtitle the
  * short titles of the rows giving that verdict (a row's short, or its
  * title; an empty short keeps a row of detail off the list), or the
@@ -70,7 +70,7 @@ GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domai
 typedef AdwNavigationPage *(*GauditReportFixFn)(const char *fix_id, guint item, gpointer user_data);
 
 /* The plugin's own rows at the end of a group that is changed on the page
- * itself (John, 2026-12-11): edit_id the rule's symbol, rows the report's
+ * itself: edit_id the rule's symbol, rows the report's
  * rows that can be selected (GtkWidget *, each with its collection line's
  * position as "gaudit-item"), keep the page, for what is to be kept from
  * one report to the next. The first time for a group it adds its rows to
@@ -80,7 +80,7 @@ typedef AdwNavigationPage *(*GauditReportFixFn)(const char *fix_id, guint item, 
 typedef GtkWidget *(*GauditReportEditFn)(const char *edit_id, GPtrArray *rows, GObject *keep,
                                          AdwPreferencesGroup *group, gpointer user_data);
 
-/* A row whose change waits for administrator rights (John, 2026-12-11: a row
+/* A row whose change waits for administrator rights (a row
  * asked to be removed stayed as it was, and looked forgotten): the question
  * mark in place of its verdict, as on every row that waits for them, and
  * text in place of its subtitle. NULL: as the report has it again. A report

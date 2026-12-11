@@ -3,7 +3,6 @@
 
 #include <string.h>
 
-/* Decided with John, 2026-11-22. */
 static const char *const escape[] = {
     "snapd-control",                                          /* installs and changes snaps */
     "docker-support", "lxd-support", "multipass-support",     /* start containers: root in practice */

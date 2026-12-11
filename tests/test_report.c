@@ -241,7 +241,7 @@ int main(int argc, char *argv[])
         "(section (title (msg \"T\")) (description (msg \"D\")))",
         "(report (verdict OK) (title (msg \"T\")) (description (msg \"D\")))",
     };
-    /* One chevron in a group's header (John, 2026-12-01): a fix by id and
+    /* One chevron in a group's header: a fix by id and
      * item, as a row's. */
     r = parse_one(HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (fix extstore (item 4)))");
     CHECK(r != NULL);
@@ -264,7 +264,7 @@ int main(int argc, char *argv[])
     CHECK(r != NULL);
     if (r != NULL)
         gaudit_report_free(r);
-    /* A group's too (John, 2026-12-02). */
+    /* A group's too. */
     r = parse_one(HEAD, "(section (title (msg \"T\")) (description (msg \"D\")) (more \"Cloud-Services-Found\"))");
     CHECK(r != NULL);
     if (r != NULL)
@@ -337,7 +337,7 @@ int main(int argc, char *argv[])
             gaudit_report_free(r);
         }
     }
-    /* Home's rows come from the groups only (John, 2026-11-29): a rule
+    /* Home's rows come from the groups only: a rule
      * giving its own is refused. */
     r = parse_one(HEAD, "(home (verdict advice) (title (msg \"x\")) (subtitle (msg \"y\")))");
     CHECK(r == NULL);
@@ -350,7 +350,7 @@ int main(int argc, char *argv[])
     CHECK(r != NULL);
     gaudit_report_free(r);
 
-    /* Home's rows from the groups (John, 2026-11-29): one per group, its
+    /* Home's rows from the groups: one per group, its
      * title, the worst verdict, the short titles of the rows that give it
      * (an empty short not listed), the summary when all is fine, and none
      * for a group of facts. */

@@ -18,8 +18,8 @@
 
 /* What Undo on the page takes back: the last change made from it. Once that
  * is undone there is nothing more to undo. It belongs to the change, not to
- * the page: it can be undone until the next one has its own (John,
- * 2026-12-11). */
+ * the page: it can be undone until the next one has its own.
+ * */
 typedef enum { UNDO_NOTHING, UNDO_ON, UNDO_OFF } Undo;
 
 /* Whether the last change was switching on. That a switching off can be
@@ -155,7 +155,7 @@ static const char *result_text(Act act, const char *r)
 /* --- After a change: the page made again in place -------------------------------
  *
  * The page is made from the collection, so after a change it is made again
- * from the new one and put where it stood (John, 2026-12-10: the result is
+ * from the new one and put where it stood (the result is
  * to be seen on the page the user is on, never on another). It waits for
  * the new collection and, after switching on or off, for the notifications'
  * units, and carries what the change said over to the new page. */

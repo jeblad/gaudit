@@ -272,7 +272,7 @@ static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, g
 }
 
 /* Each page names the wiki page of the problem it is about, one page per
- * kind of problem, never from the rule (John, 2026-12-02). */
+ * kind of problem, never from the rule. */
 AdwNavigationPage *gaudit_snap_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     static const struct { const char *id, *wiki; } pages[] = {

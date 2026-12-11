@@ -20,7 +20,7 @@ int gaudit_listening_read(const char *tcp, const char *tcp6, uid_t uid, gaudit_l
 
 /* The user's own TCP sockets in LISTEN on an address other than loopback,
  * with the socket's inode (to find the process holding it in /proc/<pid>/fd)
- * and its port (John, 2026-11-22: web servers people start while making a
+ * and its port (web servers people start while making a
  * site). At most max into out; how many, or -1 when neither file could be
  * read or one is malformed. */
 typedef struct {
@@ -31,7 +31,7 @@ typedef struct {
 int gaudit_listening_own(const char *tcp, const char *tcp6, uid_t uid, gaudit_listen_socket *out,
                          int max);
 
-/* The distinct ports, each once (John, 2026-12-07: the report names them):
+/* The distinct ports, each once (the report names them):
  * the port, whether a socket on it is owned by uid, and the inode of one of
  * the user's own (0 when none), to find the program holding it. At most max
  * into out, ordered as the kernel lists them; how many were found, or -1

@@ -28,8 +28,7 @@
 ;; collection itself, since it asks the service): how many files and
 ;; folders the remote has at its top level outside the encrypted folder.
 ;; Status 0 counted, 1 could not be found out, 2 the encryption covers the
-;; whole remote. Any is a warning: the provider can read them (John,
-;; 2026-11-19).
+;; whole remote. Any is a warning: the provider can read them.
 ;;
 ;; how: 0 the client's settings name the folder, 1 its default folder is
 ;; there, 2 installed only, 3 mounted, 4 set up without a folder of its own.
@@ -37,7 +36,7 @@
 ;; The good practice (AGENTS.md, the cloud plugin): files encrypted before
 ;; they leave (zero-knowledge), a jurisdiction with strong privacy, open
 ;; source, and a client the system keeps up to date. A service where the
-;; provider can read the files is a warning (John, 2026-11-19), and so is a
+;; provider can read the files is a warning, and so is a
 ;; client whose login is made by, or kept at, a web service of its own, or
 ;; not documented: that service can reach every file. A client the system
 ;; does not keep up to date (an AppImage) is a recommendation. Only properties that can be checked are said,
@@ -123,7 +122,7 @@
 ;; Encrypted by rclone: what is mounted is the crypt remote (the private
 ;; disk), or, for a setup not mounted, a crypt remote is over it. The
 ;; remote mounted itself (the shareable disk) is not, whatever is over it:
-;; each disk is judged for itself (John, 2026-11-20).
+;; each disk is judged for itself.
 (define (rclone-encrypted? f)
   (let ((disk (field f 'disk)))
     (or (equal? disk "private")
@@ -322,7 +321,7 @@
                           (cons (field f 'name) seen))))
               (loop (cdr ns) out seen))))))
 
-;; --- Secrets in cloud folders (John, 2026-11-19) -------------------------------
+;; --- Secrets in cloud folders -------------------------------
 ;;
 ;; A file that looks like a secret where a cloud service gets it: in a
 ;; folder kept on this computer (the full collection), or by its name at an
@@ -401,7 +400,7 @@
 (define (secret-rows items)
   (let* ((all (keep (lambda (i) (and (eq? (car i) 'cloud-secret) (secret-verdict i))) items))
          (count (lambda (fix) (length (keep (lambda (f) (eq? (secret-fix f) fix)) all))))
-         ;; Home says how many of each (John, 2026-11-29), the same words on
+         ;; Home says how many of each, the same words on
          ;; every row of a kind, said once.
          (short (lambda (f)
                   (let ((fix (secret-fix f)))
@@ -500,7 +499,7 @@
          (warned (keep (lambda (f) (eq? (verdict-of f) 'warning)) found))
          (units (keep (lambda (i) (eq? (car i) 'cloud-unit)) items))
          ;; Not mounted while switched on is a warning; switched off is the
-         ;; user's own choice, and is only said (John, 2026-11-20).
+         ;; user's own choice, and is only said.
          (unmounted (keep (lambda (u) (and (= (field u 'mounted) 0) (= (field u 'enabled) 1))) units))
          (no-login (not-at-login found units))
          (plain (plain-rows items units))
@@ -547,10 +546,9 @@
                                              n (list 'n n)))))
                      (list 'description
                            (msg (G_ "The program looks for cloud programs it knows, and says who can read what they send away. One it does not know, or one set up in an unusual way, is not found, so a report with nothing found does not mean there is none.")))))
-         ;; Home has a row per group (John, 2026-11-29), made from the groups below.
+         ;; Home has a row per group, made from the groups below.
          ;; What the report rests on, said before the first group, with the
-         ;; one link to the wiki, whose page leads to each group's rules
-         ;; (John, 2026-11-20).
+         ;; one link to the wiki, whose page leads to each group's rules.
          (list (list 'note (msg (G_ "A cloud service keeps your files on someone else's computers. That is practical, but whoever runs the service may be able to read them, unless they are encrypted before they leave."))
                      (list 'more "Cloud-Services")))
          (if (> n 0)
@@ -569,7 +567,7 @@
                          (list 'description (msg (G_ "Services that mount a cloud folder each time you log in."))))
                    (append
                    ;; Each row leads to its unit's page, which switches it on or
-                   ;; off (John, 2026-11-20).
+                   ;; off.
                    (map (lambda (e)
                           (let* ((u (cdr e))
                                  (path (list 'path (field u 'path)))

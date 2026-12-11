@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The program's own minimum backup with Borg (John, 2026-11-23), for a
+/* The program's own minimum backup with Borg, for a
  * user who does not choose a front end, as the program's own scan for
  * ClamAV: the home folder, by a user timer, to a target the user chooses,
  * on a few fixed profiles, never a free setting. The same text is shown on
@@ -21,7 +21,7 @@
  * base64, kept in GNOME Keyring under the attributes gaudit-borg <token>
  * (a random token in the unit, hex, so Borg's shell-like split of
  * BORG_PASSCOMMAND leaves it whole) and never written anywhere else: the
- * page gives the command to look it up (John, 2026-11-23). */
+ * page gives the command to look it up. */
 #pragma once
 
 #include <stddef.h>
@@ -47,8 +47,8 @@ typedef enum {
 #define GAUDIT_BK_OWN_REPO    "gaudit-borg"   /* the repository's folder in the target */
 #define GAUDIT_BK_TOKEN_LEN   32               /* hex digits */
 /* Folders left out besides the fixed ones, one Borg pattern a line
- * ("pp:/home/u/Cloud"): the cloud folders the user chose to leave out
- * (John, 2026-12-01). A file of its own, so the unit's text stays the
+ * ("pp:/home/u/Cloud"): the cloud folders the user chose to leave out.
+ * A file of its own, so the unit's text stays the
  * same whatever is in it. */
 #define GAUDIT_BK_OWN_EXCLUDE ".config/gaudit/borg-exclude"
 

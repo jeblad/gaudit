@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The orchestrator's "p2p" mode, as the user (John, 2026-11-22):
+/* The orchestrator's "p2p" mode, as the user:
  *
  *   p2p quick    the file sharing programs there, how each is set up, the
  *                interactive tools between two parties, and tunnels

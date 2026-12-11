@@ -89,8 +89,8 @@
 (define (switchable? p)
   (not (equal? (field p 'id) "nftables")))
 
-;; ufw on in its own setting while its service does not start (John,
-;; 2026-11-30): nothing loads its rules then.
+;; ufw on in its own setting while its service does not start:
+;; nothing loads its rules then.
 (define (unit-off? p)
   (and (equal? (field p 'id) "ufw") (= (field p 'on) 1) (eqv? (field p 'unit) 0)))
 
@@ -175,7 +175,7 @@
                      (list 'services text)
                      (list 'own (field l 'own))))))))
 
-;; --- Virtual machines and containers (John, 2026-12-07) ----------------------
+;; --- Virtual machines and containers ----------------------
 
 ;; A bridge joined to a network card puts what sits on it on the network
 ;; directly, and a bridge of its own is routed to, which Docker and libvirt
@@ -220,7 +220,7 @@
         (row 'ok (bridge-name b)
              (msg (G_ "Joined to a network card; no virtual machine or container is on it right now"))))))
 
-;; Published ports (John, 2026-12-07): rules in the nat tables that send
+;; Published ports: rules in the nat tables that send
 ;; traffic for a port on to a container. Such traffic is forwarded, so it
 ;; never meets the input rules, and what the firewall says of incoming
 ;; traffic does not cover it. Counted, not listed: which ports and
@@ -256,7 +256,7 @@
                 (msg (G_ "{bridges} · the computer does not route for them, so nothing outside reaches them through it")
                      (list 'bridges names)))))))
 
-;; One row per listening port (John, 2026-12-07): the program when it is the
+;; One row per listening port: the program when it is the
 ;; user's own, else the name the port usually has, said as a convention.
 (define (port-row p)
   (let ((program (field p 'program)) (service (field p 'service)) (own (= (field p 'own) 1)))
@@ -269,7 +269,7 @@
                      (list 'service (list 'text service))))
                (else (msg (G_ "Which program it is cannot be seen from your account")))))))
 
-;; --- Places (John, 2026-12-07) -----------------------------------------------
+;; --- Places -----------------------------------------------
 
 ;; Which networks the local network is opened on (gaudit-netguard). Read
 ;; from the public list and the state file only: no router, address, range
@@ -288,15 +288,14 @@
       (msgn (N_ "added {n} day ago" "added {n} days ago") days (list 'n days))))
 
 ;; One place on the list, as the page shows it: trusted or not, said in
-;; words (John, 2026-12-10), never which is home. The rows have no chevron:
+;; words, never which is home. The rows have no chevron:
 ;; the group's header leads to the page.
 (define (given? s) (and (string? s) (> (string-length s) 0)))
 
 (define (place-row entry)
   ;; Its title the user's name for it, else the network's own over the air;
   ;; with neither, what it is. All the rest is in the subtitle, and the row
-  ;; is only selected: what changes it is the group's last row (John,
-  ;; 2026-12-11).
+  ;; is only selected: what changes it is the group's last row.
   (let* ((p (cdr entry)) (open (= (field p 'open) 1)) (here (= (field p 'here) 1))
          (name (field p 'name)) (ssid (field p 'ssid))
          ;; By cable and unnamed: what the title then says is not said twice.
@@ -318,7 +317,7 @@
 
 ;; What is wrong now, as gaudit-netguard last decided: a row only for a
 ;; finding. Where the computer is goes in the group's summary, not a row
-;; (John, 2026-12-10: the group shows the places themselves).
+;; (the group shows the places themselves).
 (define (places-findings g)
   (cond ((and (= (field g 'state) 1) (= (field g 'ok) 0))
          (list (with-short
@@ -404,7 +403,7 @@
          (fw (and fw-entry (cdr fw-entry)))
          (used (and end (= (field end 'ipv6-used) 1)))
          (on (keep (lambda (e) (and (= (field (cdr e) 'on) 1) (not (unit-off? (cdr e))))) programs))
-         ;; More than one switched on (John, 2026-11-30): they write over each
+         ;; More than one switched on: they write over each
          ;; other's rules.
          (two (and (pair? on) (pair? (cdr on))))
          (on-switchable (keep (lambda (e) (switchable? (cdr e))) on))
@@ -455,8 +454,8 @@
                  (msg (G_ "{program} is installed, but switched off")
                       (list 'program (program-name (cdr (car switchable))))))
                 (else (msg (G_ "No firewall program found")))))
-         ;; Virtual machines and containers on the network directly (John,
-         ;; 2026-12-07): outside the firewall's rules, so it also makes the
+         ;; Virtual machines and containers on the network directly:
+         ;; outside the firewall's rules, so it also makes the
          ;; report's verdict a warning, as a finding does elsewhere.
          (bridges (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'fw-bridge)) entries)))
          (ports (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'fw-port)) entries)))
@@ -494,7 +493,7 @@
          (list (list 'report (list 'verdict shown-verdict) (list 'title shown-title)
                      (list 'description
                            (msg (G_ "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))))
-         ;; One group per question, each one row on Home (John, 2026-11-29).
+         ;; One group per question, each one row on Home.
          (if fw
              (list (section (G_ "Incoming Traffic")
                             (G_ "The rules the computer is using right now, whichever program set them up. IPv4 and IPv6 are the two ways other computers reach this one, and each needs its own filtering.")
@@ -534,11 +533,11 @@
                            (if end-entry (list (fix 'two (car end-entry))) '()))
                     (msg (G_ "Two firewalls are switched on"))))
              '())
-         ;; A graphical program to see and change the rules (John,
-         ;; 2026-11-21/22): a recommendation while ufw or firewalld is there
+         ;; A graphical program to see and change the rules:
+         ;; a recommendation while ufw or firewalld is there
          ;; and none is, a check mark when one is, so the user also sees what
          ;; is in order.
-         ;; A tool counts only for the firewall it sets up (John, 2026-11-30):
+         ;; A tool counts only for the firewall it sets up:
          ;; one for the other is left from before.
          (let* ((have (lambda (name) (pair? (keep (lambda (e) (and (equal? (field (cdr e) 'id) name)
                                                                      (= (field (cdr e) 'installed) 1)))
@@ -565,8 +564,7 @@
                             (msg (G_ "It sets up that firewall only, so it is most likely left from before, and can be removed"))))
                      left))
                '()))
-         ;; Services there is reason to believe the user lets in (John,
-         ;; 2026-11-29: moved here from the Set Up page in the sidebar): facts,
+         ;; Services there is reason to believe the user lets in: facts,
          ;; each leading to its page, which lets it in from the local network.
          (if (and ufw (= (field (cdr ufw) 'installed) 1) (pair? services))
              (cons (section (G_ "Services to Let In")

@@ -40,7 +40,7 @@ static const gaudit_vendor_package table[] = {
       "https://github.com/obsidianmd/obsidian-releases/releases/tag/v", "",
       NULL, NULL, 0,
       GAUDIT_FLATPAK_VERIFIED, "Flathub's API: verified through obsidian.md, 2026-11-17",
-      "obsidian", "the Snap Store, published by Obsidian, John, 2026-11-17" },
+      "obsidian", "the Snap Store, published by Obsidian, 2026-11-17" },
 };
 
 const gaudit_vendor_package *gaudit_vendor_match(const char *package, const char *maintainer)

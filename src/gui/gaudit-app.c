@@ -28,7 +28,7 @@ G_DEFINE_FINAL_TYPE(GauditApp, gaudit_app, ADW_TYPE_APPLICATION)
 
 /* --- Home's summary ----------------------------------------------------------
  *
- * Every row on Home comes from a plugin's report (John, 2026-11-29: the
+ * Every row on Home comes from a plugin's report (the
  * probes moved into their plugins), so the summary is the model's, made
  * up from the reports as they come in. */
 
@@ -65,14 +65,14 @@ static const char app_css[] =
     "}\n"
     /* A default button that has nothing to do looks like any button that
      * has nothing to do: the accent says "this is the way on", and a gray
-     * one is not (John, 2026-11-16). */
+     * one is not. */
     "button.suggested-action:disabled {\n"
     "  background-color: alpha(currentColor, 0.1);\n"
     "  color: inherit;\n"
     "}\n"
     /* A group gets a faint background while the pointer is over it, so it
      * is clear what belongs to it, and on Home which group the chevron
-     * leads into (John, 2026-11-28). The shadow's spread draws it a little
+     * leads into. The shadow's spread draws it a little
      * outside the group without moving anything. */
     "preferencesgroup {\n"
     "  border-radius: 12px;\n"
@@ -82,7 +82,7 @@ static const char app_css[] =
     "  background-color: alpha(currentColor, 0.04);\n"
     "  box-shadow: 0 0 0 6px alpha(currentColor, 0.04);\n"
     "}\n"
-    /* Not on a choice in Set Up (John, 2026-11-29): nothing to tell apart. */
+    /* Not on a choice in Set Up: nothing to tell apart. */
     "preferencesgroup.gaudit-no-hover:hover {\n"
     "  background-color: transparent;\n"
     "  box-shadow: none;\n"
@@ -90,7 +90,7 @@ static const char app_css[] =
 
 /* --- Home's tasks at the chosen level ---------------------------------------
  *
- * Those that run as the user all start at once (John, 2026-11-29), each in
+ * Those that run as the user all start at once, each in
  * its orchestrator, so the quick ones answer soon and the user has
  * something to work with while the heaviest go on. Those that need
  * administrator rights go one after another, started at the same time as
@@ -199,8 +199,7 @@ static gboolean level_start(LevelJob *job, gsize index, GauditRunDoneFn done, gp
         gaudit_cache_changed(&tasks[index]);
         return FALSE;
     }
-    /* With the plugin's parameters at the level of its full run (John,
-     * 2026-11-29: one collection for Home and the plugin's page). */
+    /* With the plugin's parameters at the level of its full run (one collection for Home and the plugin's page). */
     g_auto(GStrv) args = index < n_tasks ? gaudit_task_level_args(&tasks[index], job_command(job, index)) : NULL;
     if (!gaudit_session_run_args(job_command(job, index), (const char *const *)args, NULL, done, data)) {
         /* The same plugin is already at work (e.g. from its own page). */
@@ -221,7 +220,7 @@ static const char *job_title(gsize index)
 }
 
 /* The next of those that need the password; those after it wait behind it
- * (John, 2026-11-29: no spinner until their own turn). */
+ * (no spinner until their own turn). */
 static void level_next(LevelJob *job)
 {
     while (job->pos < job->admins->len) {
@@ -239,8 +238,7 @@ static void level_next(LevelJob *job)
 }
 
 /* The checks of the level chosen, when the app opens, on Reload and when a
- * level is picked (reuse: what is kept for that level is used; John,
- * 2026-11-28). Those that need administrator rights wait for the switch
+ * level is picked (reuse: what is kept for that level is used). Those that need administrator rights wait for the switch
  * (the password is never asked for otherwise). */
 static void start_level_job(GauditApp *app, GauditWindow *view, gboolean reuse)
 {

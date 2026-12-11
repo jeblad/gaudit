@@ -18,7 +18,7 @@
 
 #define P_(s) g_dgettext(GAUDIT_FIREWALL_DOMAIN, s)
 
-/* The last row of the Places group (John, 2026-12-11, an attempt at
+/* The last row of the Places group (an attempt at
  * changing things on page 2 itself, where no steps and no Undo are needed):
  * with no place selected, a plus sign that adds the network the computer
  * is on; with one selected, a row with its name, whether it is trusted, and
@@ -111,7 +111,7 @@ static void fill(Edit *e)
 }
 
 /* The place whose change waits says so in its own row: the list is as it was
- * until the rights are given (John, 2026-12-11). */
+ * until the rights are given. */
 static void show_waiting(Edit *e)
 {
     for (GtkWidget *r = e->list != NULL ? gtk_widget_get_first_child(e->list) : NULL; r != NULL;

@@ -177,7 +177,7 @@ static int ssh_enabled(const char *root)
     return 0;
 }
 
-/* --- Bridges and forwarding (John, 2026-12-07) ------------------------------ */
+/* --- Bridges and forwarding ------------------------------ */
 
 /* "0" or "1" in a /proc setting: 0, 1, or 2 when it cannot be read.
  * absent_is: what a file that is not there means, 2 or 0. */

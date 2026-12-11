@@ -204,7 +204,7 @@ static void found_read(GPtrArray *lines, Found *f)
 
 /* --- Switching a program on ------------------------------------------------- */
 
-/* ufw's own setting on, its service not started (John, 2026-11-30). */
+/* ufw's own setting on, its service not started. */
 static AdwNavigationPage *unit_page(void)
 {
     FwStep st = { 0 };
@@ -227,7 +227,7 @@ static AdwNavigationPage *unit_page(void)
         &st.step, 1, NULL, recollect, NULL, NULL);
 }
 
-/* Two firewalls switched on at once (John, 2026-11-30): one is switched off,
+/* Two firewalls switched on at once: one is switched off,
  * with its own command; the program does not choose. */
 static AdwNavigationPage *two_page(GPtrArray *lines)
 {
@@ -294,7 +294,7 @@ static AdwNavigationPage *enable_page(const gaudit_fw_program *p, GPtrArray *lin
         recollect, NULL, NULL);
 }
 
-/* --- A graphical program for the firewall (John, 2026-11-21) -----------------
+/* --- A graphical program for the firewall -----------------
  *
  * Recommended while ufw or firewalld is there and none is: with one, the
  * user can see what may come in and change it without commands, and the
@@ -416,7 +416,7 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
     return NULL;
 }
 
-/* --- A service let in from the local network (John, 2026-11-29) --------------
+/* --- A service let in from the local network --------------
  *
  * Each service the collection found, a row of the report's, leads here:
  * its steps let it in from each local network this computer is on, never
@@ -494,7 +494,7 @@ static gboolean net_range(const char *net, char *first, char *last, gsize len)
 
 /* What one step of a service page is for, and who it lets in. The
  * explanation of the command's parts stands once, in the page's note,
- * never under each step (John, 2026-12-05). */
+ * never under each step. */
 static void service_step_line(FwStep *a, const char *op, const char *net)
 {
     const char *why;
@@ -589,7 +589,7 @@ static AdwNavigationPage *service_page(const char *id, GPtrArray *lines)
     return page;
 }
 
-/* --- Set Up, when there is no firewall (John, 2026-11-29) ----------------------
+/* --- Set Up, when there is no firewall ----------------------
  *
  * ufw or firewalld, the distribution's usual first; each installed, then
  * switched on (with SSH let in from the local network first, for ufw,
@@ -709,7 +709,7 @@ const char *const gaudit_firewall_setup_fixes[] = { "choose", "enable", "gui", N
 
 GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
 {
-    /* Set up and working (John, 2026-11-29): a firewall switched on, ufw,
+    /* Set up and working: a firewall switched on, ufw,
      * firewalld or rules by hand. Until then, what is left. */
     gboolean working = FALSE, installed[2] = { FALSE, FALSE };
     for (guint i = 0; lines != NULL && i < lines->len; i++) {

@@ -14,7 +14,7 @@
 ;;                      (av-disk (uuid "...") (name "...") (days D) (how 0|1|2) (found N) (unfinished 0|1))   each disk scanned
 ;;                      (av-end (programs N))))
 ;;
-;; After the Firewall (John, 2026-11-23): no antivirus program, no
+;; After the Firewall: no antivirus program, no
 ;; signatures, signatures older than a week, or nothing that keeps them up
 ;; to date is a warning, also on Home; no scan set up, and no program to
 ;; scan with, are recommendations; with a program to scan with, Home has a
@@ -22,19 +22,18 @@
 ;; msgids in the plugin's own text domain (G_, and N_ for a singular and
 ;; plural pair).
 ;;
-;; The program's own scan (John, 2026-11-23): ClamTk is no longer kept up
+;; The program's own scan: ClamTk is no longer kept up
 ;; and ClamUI is being left, so the program can set up a minimum scan of
 ;; the home folder itself. Files found in its last scan are a warning, also
 ;; on Home; a scan overdue or not finished is a recommendation; with it on,
 ;; Home has a check mark. With no scan of any kind, the recommendation
 ;; leads to the program's own scan when no program to scan with is there,
-;; and to that program when one is. The scan's method (John, 2026-11-23):
+;; and to that program when one is. The scan's method:
 ;; clamscan, or ClamAV's service (clamd), which then has to start with the
 ;; computer, or the scan cannot run: a warning, also on Home. Scanning
 ;; opens with a row on whether ClamAV's service starts with the computer,
 ;; a recommendation to start it when it does not; with no antivirus
-;; program, that row is the warning that none is installed (John,
-;; 2026-11-23: the group for the program itself said nothing more).
+;; program, that row is the warning that none is installed (the group for the program itself said nothing more).
 
 (define (field item key)
   (let ((entry (assq key (cdr item))))
@@ -118,7 +117,7 @@
         ;; Not running, while the program's scan needs it: a warning.
         ((needs-daemon? c)
          (row 'warning (msg (G_ "The program's scan needs ClamAV's service")) (needs-daemon-subtitle c) (fix 'daemon n)))
-        ;; Not running: a recommendation to start it (John, 2026-11-23).
+        ;; Not running: a recommendation to start it.
         ((= (field c 'daemon) 1)
          (row 'advice (msg (G_ "ClamAV's service does not run"))
               (msg (G_ "It is installed, but does not start with the computer")) (fix 'daemon n)))
@@ -154,13 +153,13 @@
             (list (row 'ok (msg (G_ "A scan is in progress")) (msg (G_ "Its result comes when it is done")))))
            (else '())))))
 
-;; Findings (John, 2026-11-23): each file the last scan found, those the
+;; Findings: each file the last scan found, those the
 ;; collection could not list summed up, or that it found nothing. ce is
 ;; the av-clamav entry, found the av-found entries, numbered.
 (define (finding-rows c n found)
   (let* ((last (field c 'last)) (days (field c 'last-days))
          (listed (length found)) (infected (field c 'infected))
-         ;; Home says only how many (John, 2026-11-29: few are found, and
+         ;; Home says only how many (few are found, and
          ;; they are not tidied away from Home); the same words on every
          ;; row, said once.
          (count (list 'short (msgn (N_ "ClamAV found {n} file in your home folder"
@@ -203,7 +202,7 @@
                (found (and installed (= (field c 'last) 1) (> (field c 'infected) 0)))
                (own-on (and installed (= (field c 'own) 1)))
                (no-daemon (and installed (needs-daemon? c)))
-               ;; Something found on a disk put in (John, 2026-12-01).
+               ;; Something found on a disk put in.
                (disk-found (keep (lambda (e) (> (field (cdr e) 'found) 0)) (entries-of 'av-disk entries)))
                (verdict (if (or (not installed) none-sig old no-updater found no-daemon (pair? disk-found)) 'warning 'ok))
                (title (cond ((not installed) (msg (G_ "No antivirus program found")))
@@ -219,14 +218,14 @@
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
                        (list 'description (msg (G_ "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))))
-           ;; One group per question, each one row on Home (John, 2026-11-29).
-           ;; What of ClamAV starts with the computer, first (John, 2026-11-23).
+           ;; One group per question, each one row on Home.
+           ;; What of ClamAV starts with the computer, first.
            (if installed
                (list (section (G_ "ClamAV's Service")
                               (G_ "The part of ClamAV that runs all the time, keeping the signatures in memory."))
                      (startup-row c n))
                '())
-           ;; What scans, as Flatpak's Kept Up to Date (John, 2026-11-23).
+           ;; What scans, as Flatpak's Kept Up to Date.
            (list (section (G_ "Scanning") (G_ "ClamAV finds something only in what it scans.")
                           (cond ((and own-on (not no-daemon)) (list 'summary (own-title (field c 'own-profile))))
                                 ((> (field c 'scans) 0)
@@ -238,7 +237,7 @@
                (append
                 (list (row 'warning (msg (G_ "No antivirus program found"))
                            (msg (G_ "ClamAV is not installed")) (fix 'choose n)))
-                ;; Its own scan left after ClamAV went (John, 2026-11-30): it fails
+                ;; Its own scan left after ClamAV went: it fails
                 ;; each time it starts.
                 (if (= (field c 'own) 1)
                     (list (row 'warning (msg (G_ "The program's own scan cannot run"))
@@ -252,7 +251,7 @@
                                (msg (G_ "clamonacc is switched on"))))
                     '())
                 (own-rows c n)
-                ;; Schedules left behind (John, 2026-11-30): what they start is gone.
+                ;; Schedules left behind: what they start is gone.
                 (let ((broken (or (field c 'broken) 0)))
                   (if (> broken 0)
                       (list (row 'advice (msgn (N_ "{n} scheduled scan cannot run" "{n} scheduled scans cannot run")
@@ -266,7 +265,7 @@
                                    (if (= (field c 'own) 0)
                                        (msg (G_ "Files are scanned on a schedule"))
                                        (msg (G_ "Besides the program's own")))))
-                        ;; Two schedules scanning the same (John, 2026-11-30): one is enough.
+                        ;; Two schedules scanning the same: one is enough.
                         (if (= (field c 'own) 1)
                             (list (row 'advice (msg (G_ "Two schedules scan your files"))
                                        (msg (G_ "The program's own scan, and another program's: one is enough, and the program's own can be switched off"))
@@ -322,7 +321,7 @@
                                (row 'warning (msg (G_ "Nothing keeps them up to date"))
                                     (msg (G_ "freshclam's service is switched off")) (fix 'freshclam n)))))))
                '())
-           ;; A program to scan with (John, 2026-11-23), as under Firewall: a
+           ;; A program to scan with, as under Firewall: a
            ;; check mark with one, a recommendation without.
            (if installed
                (list (section (G_ "A Program to Scan With")
@@ -336,7 +335,7 @@
                                  (msg (G_ "None is installed, so files and folders can only be scanned with commands"))
                                  (fix 'gui n)))))
                '())
-           ;; Disks put in (John, 2026-12-01): off until the user switches it
+           ;; Disks put in: off until the user switches it
            ;; on, so facts only, never a row on Home; one chevron, in the
            ;; header, to the page that switches it.
            (if installed (disks-put-in entries) '())
@@ -367,7 +366,7 @@
            ;; Facts only, never a row on Home, while nothing is found; a
            ;; finding is a warning, also on Home. How it is set up is said
            ;; in the description, never as a row: the rows are the disks
-           ;; (John, 2026-12-01: a row for the setting read as a disk).
+           ;; (a row for the setting read as a disk).
            (list (append (list 'section (list 'title (msg (G_ "User-Mounted Disks")))
                                (list 'description
                                      (cond ((and (= state 1) (null? disks))
@@ -392,7 +391,7 @@
                                        (field d 'found) (list 'n (field d 'found))))
                             (msg (G_ "Something found on {disk}") (list 'disk (disk-label d)))))
                           ((>= (field d 'days) 0)
-                           ;; How the last scan was started (John, 2026-12-01): by
+                           ;; How the last scan was started: by
                            ;; hand from the page, or when plugged in; not known for
                            ;; a scan before this was noted.
                            (row 'ok (disk-label d)

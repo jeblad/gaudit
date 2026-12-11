@@ -22,7 +22,7 @@ gboolean gaudit_remote_access_line(const char *line, gboolean *last)
            || gaudit_ra_parse_ssh(line, NULL) == 0 || gaudit_ra_parse_ssh_keys(line, NULL) == 0;
 }
 
-/* --- Locked until needed (John, 2026-11-21) ----------------------------------
+/* --- Locked until needed ----------------------------------
  *
  * The shared page (gaudit-lock-page.c), with this plugin's texts. Remote
  * Desktop is the user's own, by the orchestrator, no password; Remote
@@ -72,7 +72,7 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
     return gaudit_lock_page_new(&spec);
 }
 
-/* --- Slowing repeated SSH logins (John, 2026-12-05) ---------------------------
+/* --- Slowing repeated SSH logins ---------------------------
  *
  * A fixed profile of the program's own, written as a drop-in for the SSH
  * server through the helper (so the switch in the header bar asks for the

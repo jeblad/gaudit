@@ -139,7 +139,7 @@ static AdwNavigationPage *scan_page(const gaudit_av_clamav *c)
         NULL, NULL, NULL, NULL);
 }
 
-/* ClamAV's service not running (John, 2026-11-23): a recommendation to
+/* ClamAV's service not running: a recommendation to
  * start it, installed first when it is not there. */
 static AdwNavigationPage *daemon_page(const gaudit_av_clamav *c)
 {
@@ -160,7 +160,7 @@ static AdwNavigationPage *daemon_page(const gaudit_av_clamav *c)
     return gaudit_fix_page_new(P_("Start ClamAV's Service"), problem, how, NULL, note, NULL, NULL, NULL, NULL);
 }
 
-/* --- The program's own scan (John, 2026-11-23) -------------------------------
+/* --- The program's own scan -------------------------------
  *
  * ClamTk is no longer kept up and ClamUI is being left by its developer, so
  * the program sets up the one scan that matters itself, not a front end
@@ -233,7 +233,7 @@ static gboolean scan_changes(ScanUi *u)
 {
     int p = scan_chosen(u);
     /* Also a timer there but switched off: Never removes it, its own
-     * profile switches it on again (John, 2026-11-23). */
+     * profile switches it on again. */
     return u->now != p || (p >= 0 && u->now_m != method_chosen(u)) || (u->now >= 0 && !u->on);
 }
 
@@ -555,7 +555,7 @@ static AdwNavigationPage *file_page(const gaudit_av_found *f)
         NULL, NULL, NULL, NULL);
 }
 
-/* Disks put in (John, 2026-12-01): scanning them switched on or off, and
+/* Disks put in: scanning them switched on or off, and
  * the time limit, in one dropdown, Off first; Apply to the right, the
  * default; Undo at the far left, putting back what the page opened with.
  * Written by the orchestrator as the user (antivirus disks <limit>|off). */
@@ -690,7 +690,7 @@ static void on_disks_choice(GObject *dd, GParamSpec *ps, gpointer data)
     disks_refresh(data);
 }
 
-/* --- The disks never asked about (John, 2026-12-01) --------------------------
+/* --- The disks never asked about --------------------------
  *
  * Edited here only, never from the notification, so it never becomes
  * "always trust this disk" for one that is lent out. Disks are added from
@@ -820,8 +820,8 @@ static char *except_title(const char *uuid, const char *label)
     return label != NULL && label[0] != '\0' ? g_strdup_printf(P_("%s (%s)"), label, uuid) : g_strdup(uuid);
 }
 
-/* When it was last scanned, and how that scan was started (John,
- * 2026-12-01): by hand, from Scan Now here; when plugged in, from the
+/* When it was last scanned, and how that scan was started:
+ * by hand, from Scan Now here; when plugged in, from the
  * question; not known for a scan before this was noted. */
 static char *except_scanned(long long scanned, int how)
 {
@@ -1005,7 +1005,7 @@ static long long line_number(const char *line, const char *key)
 
 /* --- Adding a disk: a dialog built anew each time it opens -----------------
  *
- * Opened by the + in the group's header (John, 2026-12-01). It looks for
+ * Opened by the + in the group's header. It looks for
  * the disks plugged in each time, since the user may have changed what is
  * plugged in, and lists those not on the list; there may be more than
  * one, some plugged in for good. It stays open, so more can be added. */
@@ -1046,8 +1046,8 @@ static void look_done(gboolean broken, gpointer data)
             g_autofree char *key = g_ascii_strdown(uuid, -1);
             if (g_hash_table_contains(u->listed, key))
                 continue;
-            /* No volume name: named by the device's own size (John,
-             * 2026-12-01); a label the list cannot keep is left out,
+            /* No volume name: named by the device's own size;
+             * a label the list cannot keep is left out,
              * never the disk. */
             char by_size[32] = "";
             if (label == NULL || label[0] == '\0')
@@ -1107,7 +1107,7 @@ static void on_add_disk(GtkButton *b, gpointer data)
     gaudit_orchestrator_start(args, 30, FALSE, look_line, look_done, r);
 }
 
-/* --- Following the scans while the page is open (John, 2026-12-01) ---------
+/* --- Following the scans while the page is open ---------
  *
  * When a scan finishes, gaudit-disks writes the disk's note,
  * ~/.local/state/gaudit/disk-scan/<uuid>; the page watches that folder
@@ -1277,7 +1277,7 @@ static AdwNavigationPage *disks_page(int state, int again, GPtrArray *lines)
                             P_("Again after a week"), NULL };
     GtkWidget *dd = gtk_drop_down_new_from_strings(items);
     gtk_widget_set_halign(dd, GTK_ALIGN_START);
-    /* Off: a day suggested (John, 2026-12-01), so Apply switches it on
+    /* Off: a day suggested, so Apply switches it on
      * with it; on: the limit in place. */
     gtk_drop_down_set_selected(GTK_DROP_DOWN(dd), (guint)((u->opened < 0 ? GAUDIT_AV_AGAIN_1D : u->opened) + 1));
     gtk_box_append(GTK_BOX(box), dd);
@@ -1347,7 +1347,7 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
     return NULL;
 }
 
-/* --- Set Up, until it is set up and works (John, 2026-11-29) ----------------
+/* --- Set Up, until it is set up and works ----------------
  *
  * Set up and working: ClamAV installed, its signatures kept up to date,
  * and a scan on a schedule. Until then Set Up shows what is left: ClamAV
@@ -1498,7 +1498,7 @@ GtkWidget *gaudit_antivirus_setup(GPtrArray *lines)
                             &a->choice, 1, 0, a, g_free);
 }
 
-/* Scan Now (John, 2026-11-29): when the program's own scan is set up and no
+/* Scan Now: when the program's own scan is set up and no
  * graphical program is there to scan with, it can be started at once. */
 GtkWidget *gaudit_antivirus_actions(GPtrArray *lines)
 {

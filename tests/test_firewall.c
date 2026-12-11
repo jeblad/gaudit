@@ -124,7 +124,7 @@ int main(void)
         CHECK(strcmp(lines[5], "(fw-end (programs 2) (ipv6-used 1))") == 0);
     }
 
-    /* ufw's service switched off, then masked (John, 2026-11-30): its own
+    /* ufw's service switched off, then masked: its own
      * setting still says on, but nothing starts it. */
     char path[512];
     snprintf(path, sizeof path, "%s/etc/systemd/system/multi-user.target.wants/ufw.service", root);
@@ -287,7 +287,7 @@ int main(void)
     put("/proc/net/ipv6_route", "");
     CHECK(gaudit_lan_nets(proc, 1, nets, GAUDIT_LAN_MAX) == 0);
 
-    /* Bridges and forwarding (John, 2026-12-07): the line format. */
+    /* Bridges and forwarding: the line format. */
     gaudit_fw_bridge br = { .name = "br0", .physical = 1, .guests = 2, .nf = 0 }, brb;
     CHECK(gaudit_fw_format_bridge(&br, buf, sizeof buf) == 0);
     CHECK(strcmp(buf, "(fw-bridge (name \"br0\") (physical 1) (guests 2) (nf 0))\n") == 0);
@@ -307,7 +307,7 @@ int main(void)
     CHECK(gaudit_fw_parse_forward(buf, &fwdb) == 0 && fwdb.v4 == 1 && fwdb.v6 == 2);
     CHECK(gaudit_fw_parse_forward("(fw-forward (v4 3) (v6 0))", &fwdb) == -1);
 
-    /* The port line (John, 2026-12-07). */
+    /* The port line. */
     gaudit_fw_port po = { .port = 8080, .own = 1, .program = "python3", .service = "http-alt" }, pob;
     CHECK(gaudit_fw_format_port(&po, buf, sizeof buf) == 0);
     CHECK(strcmp(buf, "(fw-port (port 8080) (own 1) (program \"python3\") (service \"http-alt\"))\n") == 0);

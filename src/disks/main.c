@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-disks: the companion for a disk put in. It offers a copy to an external disk
- * when one of the user's registered disks is put in (John, 2026-11-30;
- * see AGENTS.md, "A secondary copy on external disks").
+ * when one of the user's registered disks is put in (see AGENTS.md, "A secondary copy on external disks").
  *
  *   gaudit-disks inserted <UUID>
  *       started by the user unit bound to that disk's device unit: waits
@@ -341,7 +340,7 @@ static int run_inserted(const char *uuid)
         fprintf(stderr, "gaudit-disks: %s\n", error->message);
         return 1;
     }
-    /* One question for a disk registered for copies (John, 2026-12-01):
+    /* One question for a disk registered for copies:
      * the scan too, when it is due, scanned first. */
     gboolean scan = scan_due(uuid, scan_limit());
     g_autofree char *title = scan ? insert_title(&in) : note_title(&in);
@@ -387,7 +386,7 @@ static int run_mounted(const char *again_id)
         for (guint k = 0; k < n; k++) {
             const GauditDisk *d = &disks[k];
             /* The volume name it has now (or its size), read here, where
-             * it is mounted (John, 2026-12-01): kept in the list of disks
+             * it is mounted: kept in the list of disks
              * never asked about, for one already on it, and in its scan
              * notes, where it has any. */
             if (d->label[0] != '\0' && gaudit_av_label_ok(d->label)) {
@@ -585,7 +584,7 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
         g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", w->uuid);
     g_application_send_notification(w->app, id, n);
     /* Noted per disk, so the report knows when it last got a copy while
-     * it is out (John, 2026-12-01). One there already counts from now
+     * it is out. One there already counts from now
      * only when nothing was noted before. */
     const char *home = home_dir();
     long long made0, written0;
@@ -645,7 +644,7 @@ static void on_resume(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer 
  *
  * One scan at a time per disk. A disk due a copy too gets it only once the
  * scan is done and found nothing; once something is found, nothing more is
- * done with the disk (John, 2026-12-01). */
+ * done with the disk. */
 
 static void eject_uuid(GApplication *app, const char *uuid);
 
@@ -788,8 +787,8 @@ static void on_scan_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpoin
         start_scan(app, uuid, TRUE, FALSE);
 }
 
-/* Scan Now on Antivirus' page: the same scan, noted as started by hand
- * (John, 2026-12-01). */
+/* Scan Now on Antivirus' page: the same scan, noted as started by hand.
+ * */
 static void on_scan_by_hand(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
 {
     const char *uuid = g_variant_get_string(param, NULL);

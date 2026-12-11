@@ -197,7 +197,7 @@ static gboolean valid_msg(const Sx *sx, int depth)
     if (headed(sx, "upcase"))
         return sx->items->len == 2 && valid_msg(item(sx, 1), depth + 1);
     /* (join MSG ...): the messages one after the other with the list
-     * separator between, flat however many there are (John, 2026-12-02). */
+     * separator between, flat however many there are. */
     if (headed(sx, "join")) {
         if (sx->items->len < 2 || sx->items->len > 1 + JOIN_MAX)
             return FALSE;
@@ -325,7 +325,7 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
              * summary is Home's subtitle while all in it is fine; info, a
              * group of facts only, never a row on Home. */
             /* [(fix ID (item N))]: one chevron in the group's header, for a
-             * group whose rows share one setup (John, 2026-12-01). */
+             * group whose rows share one setup. */
             static const char *const keys[] = { "title", "description", "summary", "info", "fix", "more",
                                                 "edit", NULL };
             Sx *h[7];
@@ -406,7 +406,7 @@ static char *arg_text(const Sx *msg, guint first, const char *key, gsize key_len
 
 /* The text with its first letter in capitals: done after the translation
  * and the filling in, so a fragment is kept once, in lower case, and gets
- * its capital only where it starts a sentence (John, 2026-12-02). The rule
+ * its capital only where it starts a sentence. The rule
  * never gives a fragment that starts with a name that has its own spelling
  * (gAudit, ufw, rclone). Anything else is left as it is. */
 static char *upcase_first(char *text)
@@ -532,8 +532,8 @@ static char *row_short(const Sx *row, const char *domain)
 /* Most short titles a group's row on Home lists before "and N more". */
 #define HOME_SHORTS 3
 
-/* One of Home's rows for the group that starts at elements[first] (John,
- * 2026-11-29): the group's own title, so a row on Home and the group it
+/* One of Home's rows for the group that starts at elements[first]:
+ * the group's own title, so a row on Home and the group it
  * stands for are one to one; its verdict the worst of the group's rows;
  * its subtitle the short titles of the rows that give that verdict, or,
  * when all is fine, the group's summary. NULL for a group of facts
@@ -609,7 +609,7 @@ GPtrArray *gaudit_report_home_rows(const GauditReport *report, const char *domai
     GPtrArray *rows = g_ptr_array_new_with_free_func(home_row_free);
     if (report == NULL || !report->applies)
         return rows;  /* none: the plugin has no group on Home */
-    /* One row per group (John, 2026-11-29). */
+    /* One row per group. */
     for (guint i = 0; i < report->elements->len; i++) {
         if (!headed(g_ptr_array_index(report->elements, i), "section"))
             continue;
@@ -671,7 +671,7 @@ static void on_header_clicked(GtkButton *button, gpointer user_data)
 }
 
 /* The text escaped, then "Read more" as a link to the wiki page: the
- * address is the program's own, the page a plain name (John, 2026-12-02). */
+ * address is the program's own, the page a plain name. */
 char *gaudit_wiki_link_markup(const char *text, const char *page)
 {
     g_autofree char *uri = g_strdup_printf("%s/wiki/%s", GAUDIT_WEBSITE, page);
@@ -694,7 +694,7 @@ static GtkWidget *small_note(const char *text)
  *
  * A report made again (a finding checked again after a fix, a place given a
  * name) changes the rows that stand there, and nothing else moves: not the
- * page, nor the focus (John, 2026-12-11: building the whole page anew made
+ * page, nor the focus (building the whole page anew made
  * it jump). Only when the groups themselves are others is it built anew. */
 
 /* What the report has: a section or a note, or rows without a section
@@ -776,7 +776,7 @@ static RowKind row_kind(const Sx *e, gboolean in_edit, const char *const *covere
 {
     const Sx *fix = field(e, "fix");
     /* What Set Up above does already: the row says it, without a second way
-     * to the same (John, 2026-11-29). */
+     * to the same. */
     if (fix != NULL && fixes && (covered == NULL || !g_strv_contains(covered, item(fix, 1)->text)))
         return ROW_FIX;
     if (in_edit)
@@ -931,7 +931,7 @@ static void note_set(GtkWidget *label, const Sx *e, const char *domain)
         gtk_label_set_text(GTK_LABEL(label), t);
         return;
     }
-    /* Read more, a link at the end of the note's text (John, 2026-11-20):
+    /* Read more, a link at the end of the note's text:
      * the rule's text escaped, the address the program's own fixed one with
      * a plain page name, opened in the browser on a click. */
     g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
@@ -1077,12 +1077,12 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     adw_status_page_set_icon_name(status, icon);
     /* The page is named for what it is, never for its main finding, which
      * would frighten before anything is read; the finding stands under the
-     * title, and the report's own description is an ordinary paragraph
-     * (John, 2026-12-02). */
+     * title, and the report's own description is an ordinary paragraph.
+     * */
     adw_status_page_set_title(status, page_title != NULL ? page_title : title);
     adw_status_page_set_description(status, page_title != NULL ? title : description);
 
-    /* The shield, then the sections (John, 2026-11-29): Set Up, when
+    /* The shield, then the sections: Set Up, when
      * something essential is missing; Parameters, for a plugin with some;
      * then Report, which says why when it lists nothing. */
     GtkWidget *setup = g_object_get_data(G_OBJECT(status), "gaudit-setup");

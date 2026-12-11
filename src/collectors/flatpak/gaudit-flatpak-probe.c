@@ -103,7 +103,7 @@ static GPtrArray *installed_refs(FlatpakInstallation *inst)
     return NULL;
 }
 
-/* --- "apps": each app, what it may reach (John, 2026-11-21) ------------------- */
+/* --- "apps": each app, what it may reach ------------------- */
 
 /* The decompressed appstream of a remote, read once per file. */
 static GHashTable *appstreams;
@@ -232,7 +232,7 @@ static void plain_name(const char *in, char *out, size_t len)
 }
 
 /* An app named "*.BaseApp": a base flatpak-builder copies into the apps it
- * builds, never run on its own (John, 2026-11-22). */
+ * builds, never run on its own. */
 static gboolean is_base_app(const char *id)
 {
     return g_str_has_suffix(id, ".BaseApp");
@@ -269,7 +269,7 @@ static gboolean is_sdk_name(const char *name, GHashTable *sdk_names)
 }
 
 /* What no installed app runs on: base apps, SDKs and their extensions, and
- * other runtimes that are not extensions (John, 2026-11-22). */
+ * other runtimes that are not extensions. */
 typedef struct {
     GHashTable *runs_on;    /* "name/arch/branch" an installed app runs on */
     GHashTable *sdk_names;  /* names apps give as "sdk=" */
@@ -279,8 +279,7 @@ typedef struct {
 } app_uses;
 
 /* The extensions an app names in its own metadata ("[Extension
- * org.freedesktop.Sdk.Extension.node24]" with version=26.08: ClamUI's,
- * John 2026-11-22), each with the versions it takes (version=, versions=,
+ * org.freedesktop.Sdk.Extension.node24]" with version=26.08: ClamUI's), each with the versions it takes (version=, versions=,
  * or the app's own branch). */
 static void app_extensions(GKeyFile *kf, const char *app_branch, app_uses *u)
 {
@@ -502,7 +501,7 @@ static char *other_remote(FlatpakInstallation *inst, const char *origin, const c
 }
 
 /* Runtimes and extensions their remote no longer offers, so they get no
- * updates (John, 2026-11-22: GL extensions installed from gnome-nightly,
+ * updates (GL extensions installed from gnome-nightly,
  * which no longer has them). In use when an app runs on it or on what it
  * extends. */
 static void list_stale(GPtrArray *installations, GPtrArray *all_refs, const app_uses *u, int *more)

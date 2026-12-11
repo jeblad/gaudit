@@ -43,7 +43,7 @@
  * the page; the helper works them out again itself. IPv6 networks only
  * when ufw's IPv6 setting is on.
  *
- * A bridge (John, 2026-12-07) is a device with a /sys/class/net/<name>/bridge
+ * A bridge is a device with a /sys/class/net/<name>/bridge
  * folder. Its ports are in brif/: physical counts those with a device
  * link (a network card, wifi included), guests those without one that are
  * made for a virtual machine or a container (a tun/tap device, or a name
@@ -56,7 +56,7 @@
  * routes between networks, which Docker and libvirt switch on. Read as
  * the user from /sys and /proc only.
  *
- * A port (John, 2026-12-07) is a TCP port in LISTEN off loopback, each
+ * A port is a TCP port in LISTEN off loopback, each
  * once. own: a socket on it belongs to the user. program: what the user's
  * own process holding it is called (its comm), "" when none was found, and
  * only the user's processes can be looked into; service: the name the port
@@ -64,7 +64,7 @@
  * proof of what listens. Both are plain names (letters, digits and
  * ._+:-, at most 31 bytes).
  *
- * Places (John, 2026-12-07; "Places", AGENTS.md): on, the function is
+ * Places ("Places", AGENTS.md): on, the function is
  * switched on (/etc/gaudit/places.public is there, root's); battery, the
  * computer has a battery of its own (a laptop, where it matters most);
  * state, gaudit-netguard's state file could be read; ok, open, pending and
@@ -99,7 +99,7 @@ typedef struct {
     int installed;
     int on;          /* 0, 1, 2 */
     int ipv6;        /* 0, 1, 2 */
-    /* ufw's service starts with the computer (John, 2026-11-30): 1 wanted
+    /* ufw's service starts with the computer: 1 wanted
      * by a target and not masked, 0 not, 2 not ufw. ufw's own setting can
      * say on while its service is off, and then nothing loads its rules. */
     int unit;

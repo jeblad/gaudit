@@ -16,9 +16,9 @@
 
 #define MAX_FILE (1 << 20)
 
-/* The gathering folder by language (John, 2026-11-19), and the words for an
- * encrypted service's two mounts. nb and nn reviewed by John; da and sv
- * from him too, to be checked by a native speaker before they ship. */
+/* The gathering folder by language, and the words for an
+ * encrypted service's two mounts. nb and nn reviewed; da and sv
+ * are to be checked by a native speaker before they ship. */
 const gaudit_cloud_language gaudit_cloud_languages[] = {
     { "en", "Cloud", "private", "shared folder" },
     { "nb", "Skytjenester", "privat", "delt mappe" },

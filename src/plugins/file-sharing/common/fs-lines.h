@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The File Sharing collection's lines ("gaudit-orchestrator p2p quick|full"),
- * parsed strictly wherever they are read (John, 2026-11-22):
+ * parsed strictly wherever they are read:
  *
  *   (fs-client (id "...") (running 0|1) (autostart 0|1) (read 0|1|2) (forward 0|1|2)
  *              (remote 0|1|2) (password 0|1|2|3) (folder "..."))       one per client installed

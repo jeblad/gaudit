@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The interfaces the Snap report speaks of, and what each lets a snap
- * reach (John, 2026-11-22). Only these are collected; any other interface
+ * reach. Only these are collected; any other interface
  * is narrow enough to leave out. The rule decides the verdict; this
  * table only sorts:
  *

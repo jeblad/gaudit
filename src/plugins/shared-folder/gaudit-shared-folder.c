@@ -335,7 +335,7 @@ static AdwNavigationPage *secret_page(const char *fix_id, GPtrArray *lines, guin
                                NULL, NULL, NULL, NULL);
 }
 
-/* --- How Samba shares (John, 2026-11-21) ------------------------------------- */
+/* --- How Samba shares ------------------------------------- */
 
 /* A share open without a password, or one others can write to: where that
  * is set, in the file manager for its own sharing, in smb.conf otherwise.
@@ -396,7 +396,7 @@ static AdwNavigationPage *samba_smb1_page(GPtrArray *lines, guint item)
         NULL, NULL, NULL, NULL);
 }
 
-/* --- Locked until needed (John, 2026-11-21) ----------------------------------
+/* --- Locked until needed ----------------------------------
  *
  * A sharing service masked, so nothing starts it; the page is the shared
  * one (gaudit-lock-page.c), with this plugin's texts. Rygel and GNOME
@@ -485,7 +485,7 @@ static AdwNavigationPage *lock_page(GPtrArray *lines, guint item)
     return gaudit_lock_page_new(&spec);
 }
 
-/* A web server the user started (John, 2026-11-22), serving files or its
+/* A web server the user started, serving files or its
  * own pages to the local network: how to keep it to this computer. The
  * program runs nothing: it is the user's own, started by hand. */
 static AdwNavigationPage *web_page(GPtrArray *lines, guint item)

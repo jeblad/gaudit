@@ -14,8 +14,8 @@
 ;;                      (fs-secret-scan (folders N) (found N) (more 0|1))
 ;;                      (fs-end (clients N) (shares N) (more 0|1))))
 ;;
-;; Standing file sharing, straight with strangers on the internet (John,
-;; 2026-11-22): who can reach what, as facts. Control from the network
+;; Standing file sharing, straight with strangers on the internet:
+;; who can reach what, as facts. Control from the network
 ;; without a password, or with a password everyone knows, a tunnel that
 ;; makes something here reachable from the internet, and a secret in what
 ;; is shared are warnings, also on Home. Control with a password (sent
@@ -178,7 +178,7 @@
     (row 'warning (list 'text (field s 'path))
          (msg (G_ "Looks like a secret, in what {client} shares") (list 'client (client-name (field s 'client))))
          (list 'fix 'secret (list 'item n))
-         ;; Home says how many (John, 2026-11-29), said once.
+         ;; Home says how many, said once.
          (list 'short (msgn (N_ "{n} secret lies in what is shared" "{n} secrets lie in what is shared")
                             total (list 'n total))))))
 
@@ -200,7 +200,7 @@
                                     ((null? clients) (msg (G_ "No file sharing programs found")))
                                     (else (msg (G_ "No file sharing program can be controlled by others")))))
                  (list 'description (msg (G_ "Programs that share files straight with others on the internet for as long as they run, and what makes something on this computer reachable from there.")))))
-     ;; Home has a row per group (John, 2026-11-29), made from the groups below.
+     ;; Home has a row per group, made from the groups below.
      (list (list 'note (msg (G_ "The program looks for programs it knows, where they keep their settings. One it does not know, or one set up in an unusual way, is not found."))))
      (if (pair? clients)
          (cons (section (G_ "Programs That Share")

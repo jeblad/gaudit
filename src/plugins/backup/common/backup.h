@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Backup (John, 2026-11-23): whether the user's files are backed up, read
+/* Backup: whether the user's files are backed up, read
  * from what the programs that do it have set up, never by asking them or
  * the backends. Deja Dup and Pika Backup are front ends; the backup itself
  * is the backend's (duplicity or restic, Borg), so the report reads the
  * effect: where each backup goes, when it last succeeded, how the newest
  * run ended, and whether a schedule runs it. Only backups set up now
  * count: repositories and caches left from earlier setups or a cloned
- * home folder are never read (John, 2026-11-23). Plain C.
+ * home folder are never read. Plain C.
  *
  * The forms, from a real install (2026-11-23): Pika Backup as a Flatpak
  * keeps ~/.var/app/org.gnome.World.PikaBackup/config/pika-backup/
@@ -48,7 +48,7 @@
 #include "vorta-lines.h"
 
 #define GAUDIT_BK_SETS_MAX 16
-/* Cloud folders a backup takes in, at most (John, 2026-12-01). */
+/* Cloud folders a backup takes in, at most. */
 #define GAUDIT_BK_CLOUD_MAX 4
 #define GAUDIT_BK_CLOUD_DIRS_MAX 16
 
@@ -69,7 +69,7 @@ typedef struct {
      * own, (bk-cloud …), after the set's. */
     char cloud[GAUDIT_BK_CLOUD_MAX][192];
     unsigned n_cloud;
-    /* Mounted in the home folder (John, 2026-12-01): network mounts it
+    /* Mounted in the home folder: network mounts it
      * takes in, fetched over the network each time; and, for one that
      * stays within a filesystem (the program's own), local filesystems
      * it skips without a word. Sent as (bk-mount …) lines. */
@@ -116,7 +116,7 @@ void gaudit_bk_home_mounts(const char *home, const char *mountinfo, char net[][5
 int gaudit_bk_format_mount(unsigned set, const char *path, int skipped, char *buf, size_t len);
 int gaudit_bk_parse_mount(const char *line, unsigned *set, char *path, size_t len, int *skipped);
 
-/* The cloud folders under home (John, 2026-12-01): the gathering folder
+/* The cloud folders under home: the gathering folder
  * and every folder a cloud client keeps there, as the Cloud Services
  * collection finds them; none inside another. Their number, at most max. */
 unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max);
@@ -146,7 +146,7 @@ int gaudit_bk_find(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max, 
 int gaudit_bk_same_disk(const char *root, const char *home, const char *path);
 
 /* A Vorta profile, as the Vorta collector read it, as a backup like any
- * other (John, 2026-11-30); -1 when it does not make a valid one. */
+ * other; -1 when it does not make a valid one. */
 int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const char *home, long long now,
                              gaudit_bk_set *s);
 
@@ -181,7 +181,7 @@ int gaudit_bk_parse_target(const char *line, gaudit_bk_target *out);
 int gaudit_bk_format_end(unsigned sets, int more, char *buf, size_t len);
 int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more);
 
-/* --- Leaving cloud folders out of Deja Dup's backup (John, 2026-12-01) ------
+/* --- Leaving cloud folders out of Deja Dup's backup ------
  *
  * Deja Dup as a Flatpak keeps its settings in a GLib keyfile, in the form
  * gsettings writes it. exclude-list in [org/gnome/deja-dup] is a GVariant
@@ -196,7 +196,7 @@ int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more);
 int gaudit_bk_deja_exclude(const char *text, const char *const *rels, unsigned n, int add, char *out,
                            size_t size);
 
-/* --- Leaving cloud folders out of Pika Backup's backups (John, 2026-12-01) ---
+/* --- Leaving cloud folders out of Pika Backup's backups ---
  *
  * Pika's backup.json is a JSON array of backups, written pretty by serde
  * (two spaces a level). In each backup's "exclude" array, a cloud folder

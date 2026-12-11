@@ -45,7 +45,7 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     .text_domain = GAUDIT_FIREWALL_DOMAIN,
     .fix_page = gaudit_firewall_fix_page,
     .group_edit = gaudit_firewall_group_edit,
-    /* No firewall: Set Up on its page (John, 2026-11-29; the services to let
+    /* No firewall: Set Up on its page (the services to let
      * in are rows of its report, each with its page). */
     .setup = gaudit_firewall_setup,
     .setup_fixes = gaudit_firewall_setup_fixes,

@@ -557,7 +557,7 @@ int main(void)
         CHECK(sv.rd_read && !sv.rd_rdp && !sv.rd_vnc && !sv.rd_control && sv.rd_prompt && sv.rd_networks == 0);
     }
 
-    /* Web servers the user started (John, 2026-11-22): what each is, from
+    /* Web servers the user started: what each is, from
      * its arguments, and the user's own listening socket joined to its
      * process; loopback is not sharing. */
     {

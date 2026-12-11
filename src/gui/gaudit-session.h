@@ -136,7 +136,7 @@ gboolean gaudit_session_elevated(void);
 
 /* Whether the program runs in a session for remote administration
  * (gaudit-local-session.h): then no run goes through the helper, and the
- * switch gives no administrator rights (John, 2026-11-21). Found once. */
+ * switch gives no administrator rights. Found once. */
 gboolean gaudit_session_remote(void);
 
 /* Called whenever that changes. */

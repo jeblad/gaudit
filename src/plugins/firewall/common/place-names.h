@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* The names the user gives the places on the list (John, 2026-12-10: a row
+/* The names the user gives the places on the list (a row
  * says the user's name for the place, else the network's name over the air).
  *
  * Kept in the user's own area, ~/.config/gaudit/place-names, never in the

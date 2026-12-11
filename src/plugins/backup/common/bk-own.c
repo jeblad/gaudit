@@ -30,7 +30,7 @@ static const struct {
     { "weekly", "1h", "every week" },
 };
 
-/* Few, Normal (suggested), Many (John, 2026-11-23). */
+/* Few, Normal (suggested), Many. */
 static const char *const keep_args[GAUDIT_BK_KEEP_N] = {
     "--keep-daily 7 --keep-weekly 4 --keep-monthly 3",
     "--keep-hourly 24 --keep-daily 7 --keep-weekly 4 --keep-monthly 12",
@@ -85,7 +85,7 @@ int gaudit_bk_plain_token(const char *t)
     return 1;
 }
 
-/* v2 reads the exclusion file (John, 2026-12-01); v1, the text written
+/* v2 reads the exclusion file; v1, the text written
  * before it, is still recognized as the program's own. */
 static int service_text(const char *repo, const char *token, int keep, int v2, char *buf, size_t len);
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* Vorta's backup profiles, as the Vorta collector reads them from Vorta's
- * own database and the orchestrator takes them in (John, 2026-11-30):
+ * own database and the orchestrator takes them in:
  *
  *   (vorta-profile (app "native"|"flatpak") (name "...") (repo "...")
  *                  (encryption "...") (mode "...") (count N) (unit "...")
@@ -11,7 +11,7 @@
  *                                                as Borg reads it (pp:, fm:, sh:, re:, or none)
  *   (vorta-end (profiles N))                                last
  * N in the two above: the profile's position among those sent, from 0
- * (John, 2026-12-01: to see the cloud folders a profile takes in).
+ * (to see the cloud folders a profile takes in).
  *
  * Read from settings.db (SQLite; Vorta's store in borgbase/vorta, schema 23,
  * read on 2026-11-30): backupprofilemodel (name, repo, schedule_mode,

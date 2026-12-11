@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-netguard: closes the local network to new connections unless the
- * computer is at a place the user knows and has opened (John, 2026-12-07;
- * "Places", AGENTS.md). Root, started only by the system, never by a user:
+ * computer is at a place the user knows and has opened ("Places", AGENTS.md). Root, started only by the system, never by a user:
  *
  *   gaudit-netguard boot | sleep | wake   from the program's system units
  *   gaudit-netguard <iface> <action>      from NetworkManager's dispatcher

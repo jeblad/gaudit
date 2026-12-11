@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* What gaudit-netguard decides at each event, and the nftables table it
- * puts in place (John, 2026-12-07; "Places", AGENTS.md). Plain C, no
+ * puts in place ("Places", AGENTS.md). Plain C, no
  * dependencies, so the root program, the setup page (which shows the table
  * before anything is written) and the tests share one text.
  *

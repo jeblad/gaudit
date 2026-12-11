@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-orchestrator: runs as the user, started by the GUI for each
  * collection, report, fix and session; one mode per run (Home's own
- * probes are gone, 2026-11-29: every row on Home comes from a plugin's
+ * probes are gone: every row on Home comes from a plugin's
  * report).
  *
  *   gaudit-orchestrator session
@@ -900,7 +900,7 @@ int main(int argc, char *argv[])
         return 1;
 #if GAUDIT_DEVELOPER_BUILD
     /* Developer builds only: see the pages for missing software, in every
-     * mode (John, 2026-11-23: also the plugins' collections). It comes
+     * mode (also the plugins' collections). It comes
      * first, and is taken away before the mode is looked at. */
     static const char pretend[] = "--pretend-missing=";
     if (argc >= 2 && strncmp(argv[1], pretend, sizeof pretend - 1) == 0) {
@@ -918,14 +918,14 @@ int main(int argc, char *argv[])
         return run_session();
     /* The user's crontab, where ClamTk keeps its schedule: crontab -l is
      * setgid, which no_new_privs would undo, so it is read now, before the
-     * confinement, and only it runs unconfined (John, 2026-11-30). */
+     * confinement, and only it runs unconfined. */
     if (argc == 3 && strcmp(argv[1], "antivirus") == 0 && strcmp(argv[2], "quick") == 0) {
         struct passwd *pw = getpwuid(getuid());
         if (pw != NULL && pw->pw_dir != NULL)
             gaudit_antivirus_read_crontab(pw->pw_dir);
     }
-    /* The network only where a click asked the service or a vendor
-     * (John, 2026-11-16 and 2026-11-19). */
+    /* The network only where a click asked the service or a vendor.
+     * */
     int network = argc >= 3
                   && ((strcmp(argv[1], "updates") == 0
                        && (strcmp(argv[2], "latest") == 0 || strcmp(argv[2], "download") == 0))

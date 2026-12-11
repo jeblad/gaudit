@@ -42,23 +42,23 @@ static const char *const tail_gsconnect_udp[] = { "to", "any", "port", "1714:176
  * the package from the archive, as any apt step. */
 static const char *const install_gufw_argv[] = { APT_GET, "install", "gufw", NULL };
 static const char *const install_fwconfig_argv[] = { APT_GET, "install", "firewall-config", NULL };
-/* Antivirus's (core.antivirus, John 2026-11-23): freshclam's service
+/* Antivirus's (core.antivirus): freshclam's service
  * switched on, and ClamTk, a program to scan with, from the archive. */
 static const char *const freshclam_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "clamav-freshclam.service", NULL,
 };
 static const char *const install_clamtk_argv[] = { APT_GET, "install", "clamtk", NULL };
-/* Set up from a plugin's page when what is essential is missing (John,
- * 2026-11-29): ClamAV with freshclam, and a firewall, from the archive. */
+/* Set up from a plugin's page when what is essential is missing:
+ * ClamAV with freshclam, and a firewall, from the archive. */
 static const char *const install_clamav_argv[] = { APT_GET, "install", "clamav", "clamav-freshclam", NULL };
 static const char *const install_ufw_argv[] = { APT_GET, "install", "ufw", NULL };
-/* ufw's service started with the computer again (John, 2026-11-30): its own
+/* ufw's service started with the computer again: its own
  * setting on, its service switched off, so nothing loads its rules. */
 static const char *const ufw_unit_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "ufw.service", NULL,
 };
 static const char *const install_firewalld_argv[] = { APT_GET, "install", "firewalld", NULL };
-/* Backup's Set Up (John, 2026-11-29): Vorta, a graphical program for Borg;
+/* Backup's Set Up: Vorta, a graphical program for Borg;
  * Déjà Dup, which brings restic with it; restic alone; duplicity, alone or
  * with Déjà Dup (which only suggests it now). Checked in Ubuntu 26.10's
  * archive, 2026-11-29: Pika Backup is a Flatpak only. */
@@ -71,14 +71,14 @@ static const char *const install_deja_dup_duplicity_argv[] = { APT_GET, "install
  * from the archive (its package switches the service on by itself,
  * checked in Ubuntu 26.04, 2026-11-23), or switched on. */
 static const char *const install_clamd_argv[] = { APT_GET, "install", "clamav-daemon", NULL };
-/* Backup's (core.backup, John 2026-11-23): Borg, and secret-tool, which
+/* Backup's (core.backup): Borg, and secret-tool, which
  * keeps the program's backup's passphrase in GNOME Keyring. */
 static const char *const install_borg_argv[] = { APT_GET, "install", "borgbackup", "libsecret-tools", NULL };
 static const char *const clamd_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "clamav-daemon.service", NULL,
 };
 /* Shared Folder's (core.shared-folder): MiniDLNA, a system service,
- * locked until it is needed, or unlocked (John, 2026-11-21). */
+ * locked until it is needed, or unlocked. */
 static const char *const minidlna_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "minidlna.service", NULL };
 static const char *const minidlna_unlock_argv[] = { "/usr/bin/systemctl", "unmask", "minidlna.service", NULL };
 static const char *const nfs_lock_argv[] = { "/usr/bin/systemctl", "mask", "--now", "nfs-server.service", NULL };

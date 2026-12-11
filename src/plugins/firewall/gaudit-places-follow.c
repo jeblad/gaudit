@@ -10,8 +10,8 @@
 
 #include <string.h>
 
-/* Places in the report follow what gaudit-netguard writes (John,
- * 2026-12-11): a place added from the notification, or another network, is
+/* Places in the report follow what gaudit-netguard writes:
+ * a place added from the notification, or another network, is
  * seen without asking for the report again. While gAudit is open only, and
  * only its own file: when that is written, the places alone are read again
  * as the user, and put in the cached collection in place of the old ones.

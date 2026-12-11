@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* gaudit-orchestrator extstore: what the setup of copies to external disks
- * needs done as the user (John, 2026-12-01; see AGENTS.md, "A secondary
+ * needs done as the user (see AGENTS.md, "A secondary
  * copy on external disks"). Plain C, no GLib; every program by its
  * absolute path, a fixed argv and an environment of its own.
  *
@@ -348,8 +348,8 @@ static int disks(void)
             fputs("\"\"))\n", stdout);
             continue;
         }
-        /* The device's own size, as sold, beside its filesystem's (John,
-         * 2026-12-01): a disk without a volume name is named by it. */
+        /* The device's own size, as sold, beside its filesystem's:
+         * a disk without a volume name is named by it. */
         long long device = gaudit_av_device_size(dev + 5);
         printf(") (fs \"%s\") (size %llu) (free %llu) (readonly %d) (device-size %lld))\n", fstype,
                (unsigned long long)v.f_blocks * v.f_frsize, (unsigned long long)v.f_bavail * v.f_frsize,

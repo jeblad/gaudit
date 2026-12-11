@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Scanning a disk put in: which disks to ask about (John, 2026-12-01; see
+/* Scanning a disk put in: which disks to ask about (see
  * AGENTS.md, "Scanning a disk that is put in"). The disks removable and
  * mounted now; the exceptions, disks never asked about; when each was last
  * scanned in full; and which mount of a disk was asked about already, since
@@ -29,8 +29,8 @@ gboolean gaudit_disks_excepted(const char *home, const char *uuid);
 gint64 gaudit_disks_scanned(const char *home, const char *uuid);
 gboolean gaudit_disks_note_scanned(const char *home, const char *uuid, gint64 when);
 /* The name in the disk's scan notes, the finished one and one not
- * finished, replaced by the one it has now, read when it is mounted (John,
- * 2026-12-01); notes without a name, or with this one, are left. How many
+ * finished, replaced by the one it has now, read when it is mounted;
+ * notes without a name, or with this one, are left. How many
  * notes were changed. */
 guint gaudit_disks_note_rename(const char *home, const char *uuid, const char *name);
 

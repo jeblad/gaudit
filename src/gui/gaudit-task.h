@@ -56,7 +56,7 @@ typedef struct {
      * fixes. */
     AdwNavigationPage *(*fix_page)(const char *fix_id, GPtrArray *lines, guint item);
     /* The rows at the end of a group of the report that is changed on the page
-     * itself (John, 2026-12-11), as GauditReportEditFn with the collection;
+     * itself, as GauditReportEditFn with the collection;
      * NULL: none. */
     GtkWidget *(*group_edit)(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
                              AdwPreferencesGroup *group);
@@ -72,13 +72,13 @@ typedef struct {
     const char *extra_icon;
     AdwNavigationPage *(*extra_page)(void);
     /* When something essential is missing (no antivirus, firewall or
-     * backup; John, 2026-11-29): the Set Up section under the shield on the
+     * backup): the Set Up section under the shield on the
      * plugin's page, made from the cached collection; NULL when nothing is
      * missing, or for a plugin without one. */
     GtkWidget *(*setup)(GPtrArray *lines);
     /* The fixes Set Up does while it shows (NULL-terminated): the report's
      * rows that name them lose their chevron then, so the same thing is not
-     * offered twice (John, 2026-11-29). */
+     * offered twice. */
     const char *const *setup_fixes;
     /* What can be started at once, under the shield (Scan Now, Back Up Now),
      * made from the cached collection; NULL for none. */
@@ -157,8 +157,7 @@ GStrv gaudit_task_run_args(const GauditTaskInfo *task);
  * limits). */
 gboolean gaudit_task_has_parameters(const GauditTaskInfo *task);
 
-/* The parameters a run of command at a level goes with (John, 2026-11-29:
- * one collection for Home and the plugin's page): the task's own when
+/* The parameters a run of command at a level goes with (one collection for Home and the plugin's page): the task's own when
  * command is its full run and it takes parameters, NULL otherwise. */
 GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command);
 

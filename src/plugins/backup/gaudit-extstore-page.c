@@ -6,8 +6,9 @@
  * passphrase typed once when another program set it up, sent straight to
  * the keyring), the age key (its private part shown once), the disks put
  * in now, and the period; then Set Up, which the orchestrator writes as
- * the user (gaudit-orchestrator extstore …). With a setup, what it is,
- * and two groups, Include and Exclude, changed in place. */
+ * the user (gaudit-orchestrator extstore …). With a setup, what it is, and
+ * Set Up Again. The disks, and the folders the copies take or leave out,
+ * are changed in the report itself (gaudit-xs-disks.c, gaudit-xs-folders.c). */
 #include "config.h"
 
 #include "gaudit-backup.h"
@@ -221,129 +222,10 @@ static void write_setup(Setup *s)
     run(s, args, text, write_done);
 }
 
-/* --- With a setup: what it is, and Include and Exclude ------------------- */
+/* --- With a setup: what it is ------------------------------------------- */
 
 static void show_setup(Setup *s);
 static void one_disk_note(Setup *s);
-
-static void folders_saved(Setup *s, GPtrArray *lines)
-{
-    const char *l = first(lines, "(xs-setup ");
-    g_autofree char *result = l ? field(l, "result") : NULL;
-    if (g_strcmp0(result, "ok") != 0)
-        say(s, P_("The change could not be saved."));
-}
-
-static void remove_folder(GtkButton *b, Setup *s)
-{
-    const char *path = g_object_get_data(G_OBJECT(b), "gaudit-path");
-    gboolean exclude = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "gaudit-exclude"));
-    size_t *n = exclude ? &s->cfg.n_excludes : &s->cfg.n_includes;
-    char (*list)[GAUDIT_XS_PATH_MAX] = exclude ? s->cfg.excludes : s->cfg.includes;
-    for (size_t i = 0; i < *n; i++)
-        if (strcmp(list[i], path) == 0) {
-            memmove(list[i], list[i + 1], (*n - i - 1) * sizeof list[0]);
-            (*n)--;
-            break;
-        }
-    GtkWidget *row = gtk_widget_get_ancestor(GTK_WIDGET(b), ADW_TYPE_ACTION_ROW);
-    GtkWidget *group = row ? gtk_widget_get_ancestor(row, ADW_TYPE_PREFERENCES_GROUP) : NULL;
-    if (group != NULL)
-        adw_preferences_group_remove(ADW_PREFERENCES_GROUP(group), row);
-    const char *args[] = { "extstore", "setup", NULL };
-    char text[64 * 1024];
-    if (gaudit_xs_format(&s->cfg, text, sizeof text) >= 0)
-        run(s, args, text, folders_saved);
-}
-
-static GtkWidget *folder_row(Setup *s, const char *path, gboolean exclude)
-{
-    GtkWidget *row = adw_action_row_new();
-    /* A path from the user's own setup: plain text, never markup. */
-    adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), path);
-    GtkWidget *rm = gtk_button_new_from_icon_name("gaudit-remove-symbolic");
-    gtk_widget_set_valign(rm, GTK_ALIGN_CENTER);
-    gtk_widget_add_css_class(rm, "flat");
-    gtk_widget_set_tooltip_text(rm, P_("Remove From the List"));
-    g_object_set_data_full(G_OBJECT(rm), "gaudit-path", g_strdup(path), g_free);
-    g_object_set_data(G_OBJECT(rm), "gaudit-exclude", GINT_TO_POINTER(exclude));
-    CONNECT(rm, "clicked", remove_folder, s);
-    adw_action_row_add_suffix(ADW_ACTION_ROW(row), rm);
-    return row;
-}
-
-typedef struct {
-    Setup *s;
-    gboolean exclude;
-    GtkWidget *group;   /* weak */
-} Pick;
-
-static void picked(GObject *source, GAsyncResult *res, gpointer data)
-{
-    Pick *p = data;
-    g_autoptr(GFile) dir = gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG(source), res, NULL);
-    g_autofree char *path = dir ? g_file_get_path(dir) : NULL;
-    Setup *s = p->s;
-    size_t *n = p->exclude ? &s->cfg.n_excludes : &s->cfg.n_includes;
-    char (*list)[GAUDIT_XS_PATH_MAX] = p->exclude ? s->cfg.excludes : s->cfg.includes;
-    gboolean known = FALSE;
-    for (size_t i = 0; path && i < *n; i++)
-        known |= strcmp(list[i], path) == 0;
-    if (path && !known && *n < GAUDIT_XS_FOLDERS_MAX && gaudit_xs_path_ok(path) && s->box != NULL) {
-        g_strlcpy(list[(*n)++], path, GAUDIT_XS_PATH_MAX);
-        if (p->group != NULL)
-            adw_preferences_group_add(ADW_PREFERENCES_GROUP(p->group), folder_row(s, path, p->exclude));
-        const char *args[] = { "extstore", "setup", NULL };
-        char text[64 * 1024];
-        if (gaudit_xs_format(&s->cfg, text, sizeof text) >= 0)
-            run(s, args, text, folders_saved);
-    }
-    if (p->group != NULL)
-        g_object_remove_weak_pointer(G_OBJECT(p->group), (gpointer *)&p->group);
-    setup_unref(p->s);
-    g_free(p);
-}
-
-static void add_folder(GtkButton *b, Setup *s)
-{
-    Pick *p = g_new0(Pick, 1);
-    p->s = setup_ref(s);
-    p->exclude = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "gaudit-exclude"));
-    p->group = g_object_get_data(G_OBJECT(b), "gaudit-group");
-    if (p->group != NULL)
-        g_object_add_weak_pointer(G_OBJECT(p->group), (gpointer *)&p->group);
-    GtkFileDialog *d = gtk_file_dialog_new();
-    gtk_file_dialog_set_title(d, p->exclude ? P_("A Folder to Leave Out") : P_("A Folder to Include"));
-    g_autoptr(GFile) home = g_file_new_for_path(g_get_home_dir());
-    gtk_file_dialog_set_initial_folder(d, home);
-    GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(b));
-    gtk_file_dialog_select_folder(d, GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL, NULL, picked, p);
-    g_object_unref(d);
-}
-
-static void folders_group(Setup *s, gboolean exclude)
-{
-    GtkWidget *group = adw_preferences_group_new();
-    adw_preferences_group_set_title(ADW_PREFERENCES_GROUP(group),
-                                    exclude ? P_("Exclude") : P_("Include"));
-    adw_preferences_group_set_description(ADW_PREFERENCES_GROUP(group),
-        exclude ? P_("Folders left out of the copies, with everything in them.")
-                : P_("Only these folders are copied. With none, the whole backup is."));
-    size_t n = exclude ? s->cfg.n_excludes : s->cfg.n_includes;
-    for (size_t i = 0; i < n; i++)
-        adw_preferences_group_add(ADW_PREFERENCES_GROUP(group),
-                                  folder_row(s, exclude ? s->cfg.excludes[i] : s->cfg.includes[i], exclude));
-    GtkWidget *add = gtk_button_new_from_icon_name("list-add-symbolic");
-    gtk_widget_add_css_class(add, "flat");
-    gtk_widget_set_tooltip_text(add, exclude ? P_("Add a Folder to Leave Out") : P_("Add a Folder to Include"));
-    g_object_set_data(G_OBJECT(add), "gaudit-exclude", GINT_TO_POINTER(exclude));
-    g_object_set_data(G_OBJECT(add), "gaudit-group", group);
-    CONNECT(add, "clicked", add_folder, s);
-    adw_preferences_group_set_header_suffix(ADW_PREFERENCES_GROUP(group), add);
-    gtk_widget_set_margin_top(group, 12);
-    append(s, group);
-}
 
 static void start_sequence(Setup *s);
 
@@ -373,12 +255,10 @@ static void show_setup(Setup *s)
     g_string_free(disks, TRUE);
     say(s, what);
     one_disk_note(s);
-    /* Its button with it, before the groups: at the
-     * end of the page it read as Apply for all, while Include and Exclude
-     * are kept as they change. */
+    /* The disks and the folders the copies take are changed in the report,
+     * in the group Secondary Copies and the two after it. */
+    say(s, P_("The disks, and the folders the copies take or leave out, are changed in the report."));
     button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
-    folders_group(s, FALSE);
-    folders_group(s, TRUE);
 }
 
 /* --- The sequence -------------------------------------------------------------- */
@@ -713,9 +593,7 @@ static void write_done(Setup *s, GPtrArray *lines)
     }
     s->have_setup = TRUE;
     say(s, P_("Set up. The next time one of the disks is plugged in, a notification offers to write a copy to "
-              "it. Cloud folders are left out; change what is copied below."));
-    folders_group(s, FALSE);
-    folders_group(s, TRUE);
+              "it. Cloud folders are left out; what is copied, and the disks, are changed in the report."));
 }
 
 static void start_sequence(Setup *s)

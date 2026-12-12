@@ -4,9 +4,14 @@
 #define _POSIX_C_SOURCE 200809L
 #include "extstore.h"
 
+#include "av-disks.h"
+#include "collector.h"
+#include "probe-quote.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define TEXT_MAX (64 * 1024)
 
@@ -55,22 +60,61 @@ int gaudit_xs_recipient_ok(const char *s)
 }
 
 /* Absolute, no "." or ".." part, no empty part, no control byte. */
+/* One UTF-8 character at s: its code point and length, or 0 when it is
+ * not well-formed (overlong, a surrogate, past U+10FFFF, cut short). */
+static size_t utf8_char(const unsigned char *s, unsigned long *cp)
+{
+    if (s[0] < 0x80) {
+        *cp = s[0];
+        return 1;
+    }
+    size_t len = (s[0] & 0xe0) == 0xc0 ? 2 : (s[0] & 0xf0) == 0xe0 ? 3 : (s[0] & 0xf8) == 0xf0 ? 4 : 0;
+    if (len == 0)
+        return 0;
+    unsigned long v = s[0] & (0x7f >> len);
+    for (size_t i = 1; i < len; i++) {
+        if ((s[i] & 0xc0) != 0x80)
+            return 0;
+        v = (v << 6) | (s[i] & 0x3f);
+    }
+    static const unsigned long least[] = { 0, 0, 0x80, 0x800, 0x10000 };
+    if (v < least[len] || v > 0x10ffff || (v >= 0xd800 && v <= 0xdfff))
+        return 0;
+    *cp = v;
+    return len;
+}
+
+/* A path is any the user may have, in a form that cannot be taken for
+ * something else: absolute, its parts neither empty, "." nor "..", valid
+ * UTF-8, and nothing that hides or turns what is shown (control
+ * characters, zero-width ones, the marks that change the direction of
+ * text), so the path on the page is the path used. It need not be on
+ * this computer: the copies take it as it is in the backup. Borg is given
+ * it with pp:, so it is always a path, never a pattern or an option. */
 int gaudit_xs_path_ok(const char *s)
 {
     size_t n = strlen(s);
     if (n < 2 || n >= GAUDIT_XS_PATH_MAX || s[0] != '/' || s[n - 1] == '/')
         return 0;
-    for (size_t i = 0; i < n; i++) {
-        unsigned char c = (unsigned char)s[i];
-        if (c < 0x20 || c == 0x7f)
+    for (size_t i = 0; i < n;) {
+        unsigned long cp;
+        size_t len = utf8_char((const unsigned char *)s + i, &cp);
+        if (len == 0 || cp < 0x20 || (cp >= 0x7f && cp < 0xa0) || (cp >= 0x200b && cp <= 0x200f)
+            || (cp >= 0x202a && cp <= 0x202e) || (cp >= 0x2060 && cp <= 0x2069) || cp == 0xfeff)
             return 0;
+        if (len > 1) {
+            i += len;
+            continue;
+        }
+        unsigned char c = (unsigned char)s[i];
         if (c == '/') {
             const char *part = s + i + 1;
-            size_t len = strcspn(part, "/");
-            if (len == 0 || (len == 1 && part[0] == '.') ||
-                (len == 2 && part[0] == '.' && part[1] == '.'))
+            size_t plen = strcspn(part, "/");
+            if (plen == 0 || (plen == 1 && part[0] == '.') ||
+                (plen == 2 && part[0] == '.' && part[1] == '.'))
                 return 0;
         }
+        i++;
     }
     return 1;
 }
@@ -576,31 +620,127 @@ int gaudit_xs_parse_summary(const char *line, gaudit_xs_summary *out)
     return 0;
 }
 
+static int disk_line_ok(const gaudit_xs_disk_line *d)
+{
+    return gaudit_xs_uuid_ok(d->uuid) && gaudit_xs_name_ok(d->volume) && gaudit_av_label_ok(d->name)
+           && d->written >= 0 && d->made >= 0 && d->days >= -1;
+}
+
 int gaudit_xs_format_disk_line(const gaudit_xs_disk_line *d, char *buf, size_t size)
 {
-    if (!gaudit_xs_name_ok(d->name) || d->written < 0 || d->made < 0 || d->days < -1)
+    char name[sizeof d->name * 2 + 3];
+    if (!disk_line_ok(d) || gaudit_probe_quote(name, sizeof name, d->name) != 0)
         return -1;
-    int n = snprintf(buf, size, "(bk-xs-disk (name \"%s\") (written %lld) (made %lld) (days %lld))\n", d->name,
-                     d->written, d->made, d->days);
+    int n = snprintf(buf, size, "(bk-xs-disk (uuid \"%s\") (volume \"%s\") (name %s) (written %lld) (made %lld) (days %lld))\n",
+                     d->uuid, d->volume, name, d->written, d->made, d->days);
     return n < 0 || (size_t)n >= size ? -1 : 0;
 }
 
 int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out)
 {
     gaudit_xs_disk_line d = { 0 };
-    int used = 0;
-    if (sscanf(line, "(bk-xs-disk (name \"%11[A-Za-z0-9_ -]\") (written %lld) (made %lld) (days %lld))%n", d.name,
-               &d.written, &d.made, &d.days, &used) != 4 || line[used] != '\0' || !gaudit_xs_name_ok(d.name) ||
-        d.written < 0 || d.made < 0 || d.days < -1)
+    char copy[1024];
+    long long v[3];
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+        len--;
+    if (len == 0 || len >= sizeof copy || memchr(line, '\n', len) != NULL)
+        return -1;
+    memcpy(copy, line, len);
+    copy[len] = '\0';
+    const gaudit_sexpr_field f[] = {
+        { .key = "uuid", .text = d.uuid, .text_len = sizeof d.uuid },
+        { .key = "volume", .text = d.volume, .text_len = sizeof d.volume },
+        { .key = "name", .text = d.name, .text_len = sizeof d.name },
+        { .key = "written", .value = &v[0], .max = 100000000000LL },
+        { .key = "made", .value = &v[1], .max = 100000000000LL },
+        { .key = "days", .value = &v[2], .min = -1, .max = 10000000 },
+    };
+    if (gaudit_sexpr_parse(copy, "bk-xs-disk", f, sizeof f / sizeof f[0]) != 0)
+        return -1;
+    d.written = v[0];
+    d.made = v[1];
+    d.days = v[2];
+    if (!disk_line_ok(&d))
         return -1;
     if (out)
         *out = d;
     return 0;
 }
 
+int gaudit_xs_format_folder_line(int exclude, int here, const char *path, char *buf, size_t size)
+{
+    char quoted[GAUDIT_XS_PATH_MAX * 2 + 3];
+    if (path == NULL || !gaudit_xs_path_ok(path) || (here != 0 && here != 1)
+        || gaudit_probe_quote(quoted, sizeof quoted, path) != 0)
+        return -1;
+    int n = snprintf(buf, size, "(bk-xs-folder (kind \"%s\") (here %d) (path %s))\n", exclude ? "exclude" : "include",
+                     here, quoted);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+/* Read by hand, strictly: a path may be longer than the shared parser's
+ * text fields take. Only \" and \\ are escapes. */
+int gaudit_xs_parse_folder_line(const char *line, int *exclude, int *here, char *path, size_t size)
+{
+    static const char inc[] = "(bk-xs-folder (kind \"include\") (here ";
+    static const char exc[] = "(bk-xs-folder (kind \"exclude\") (here ";
+    static const char tail[] = ") (path \"";
+    char p[GAUDIT_XS_PATH_MAX];
+    int ex, h;
+    const char *c;
+    if (strncmp(line, inc, sizeof inc - 1) == 0) {
+        ex = 0;
+        c = line + sizeof inc - 1;
+    } else if (strncmp(line, exc, sizeof exc - 1) == 0) {
+        ex = 1;
+        c = line + sizeof exc - 1;
+    } else {
+        return -1;
+    }
+    if ((*c != '0' && *c != '1') || strncmp(c + 1, tail, sizeof tail - 1) != 0)
+        return -1;
+    h = *c - '0';
+    c += 1 + sizeof tail - 1;
+    size_t n = 0;
+    for (; *c != '"'; c++) {
+        unsigned char ch = (unsigned char)*c;
+        if (ch == '\\') {
+            ch = (unsigned char)*++c;
+            if (ch != '"' && ch != '\\')
+                return -1;
+        } else if (ch < 0x20 || ch == 0x7f) {
+            return -1;
+        }
+        if (n + 1 >= sizeof p)
+            return -1;
+        p[n++] = (char)ch;
+    }
+    p[n] = '\0';
+    if (strcmp(c, "\"))") != 0 && strcmp(c, "\"))\n") != 0)
+        return -1;
+    if (!gaudit_xs_path_ok(p))
+        return -1;
+    if (exclude != NULL)
+        *exclude = ex;
+    if (here != NULL)
+        *here = h;
+    if (path != NULL && snprintf(path, size, "%s", p) >= (int)size)
+        return -1;
+    return 0;
+}
+
+/* A folder at that path on this computer now, as the user sees it; a
+ * link to a folder counts, since the path is there. */
+static int is_dir(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
 int gaudit_xs_collect(const char *home, long long now, FILE *out)
 {
-    char path[GAUDIT_XS_PATH_MAX + 64], buf[256];
+    char path[GAUDIT_XS_PATH_MAX + 64], buf[512];
     static char text[64 * 1024 + 1];
     gaudit_xs_config cfg;
     gaudit_xs_summary sum = { 0 };
@@ -620,13 +760,31 @@ int gaudit_xs_collect(const char *home, long long now, FILE *out)
     }
     if (gaudit_xs_format_summary(&sum, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return -1;
+    static gaudit_av_known known[64];
+    unsigned nk = sum.configured ? gaudit_av_known_disks(home, known, sizeof known / sizeof known[0]) : 0;
     for (size_t i = 0; sum.configured && i < cfg.n_disks; i++) {
         gaudit_xs_disk_line d = { 0 };
-        memcpy(d.name, cfg.disks[i].name, sizeof d.name);
+        memcpy(d.uuid, cfg.disks[i].uuid, sizeof d.uuid);
+        memcpy(d.volume, cfg.disks[i].name, sizeof d.volume);
+        /* The user's own name, shared with Antivirus' disks. */
+        for (unsigned k = 0; k < nk; k++)
+            if (strcasecmp(known[k].uuid, d.uuid) == 0 && gaudit_av_label_ok(known[k].name))
+                snprintf(d.name, sizeof d.name, "%s", known[k].name);
         gaudit_xs_state_read(home, cfg.disks[i].uuid, &d.made, &d.written);
         d.days = d.written > 0 ? (now > d.written ? (now - d.written) / 86400 : 0) : -1;
         if (gaudit_xs_format_disk_line(&d, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
             return -1;
     }
+    /* Within the longest line the GUI takes (2048); a path that would not
+     * fit, quoted, is left out of the list rather than the collection. */
+    static char fbuf[2000];
+    for (size_t i = 0; sum.configured && i < cfg.n_includes; i++)
+        if (gaudit_xs_format_folder_line(0, is_dir(cfg.includes[i]), cfg.includes[i], fbuf, sizeof fbuf) == 0
+            && fputs(fbuf, out) < 0)
+            return -1;
+    for (size_t i = 0; sum.configured && i < cfg.n_excludes; i++)
+        if (gaudit_xs_format_folder_line(1, is_dir(cfg.excludes[i]), cfg.excludes[i], fbuf, sizeof fbuf) == 0
+            && fputs(fbuf, out) < 0)
+            return -1;
     return 0;
 }

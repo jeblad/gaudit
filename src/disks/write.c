@@ -744,13 +744,14 @@ static void write_copy(Job *job)
     g_ptr_array_add(exp, g_strdup(BORG));
     g_ptr_array_add(exp, g_strdup("export-tar"));
     /* Archives keep paths without the leading '/': pp: matches a path
-     * and everything below it. */
+     * and everything below it, and is given to the folders taken too, so
+     * Borg never reads one as a pattern style (re:, sh: …) or an option. */
     for (size_t i = 0; i < job->cfg.n_excludes; i++)
         g_ptr_array_add(exp, g_strdup_printf("--exclude=pp:%s", job->cfg.excludes[i] + 1));
     g_ptr_array_add(exp, g_strdup_printf("%s::%s", job->cfg.repo, job->result.archive));
     g_ptr_array_add(exp, g_strdup("-"));
     for (size_t i = 0; i < job->cfg.n_includes; i++)
-        g_ptr_array_add(exp, g_strdup(job->cfg.includes[i] + 1));
+        g_ptr_array_add(exp, g_strdup_printf("pp:%s", job->cfg.includes[i] + 1));
     g_ptr_array_add(exp, NULL);
     char *zstd[] = { ZSTD, "-q", "-3", "-T1", "-c", NULL };
 

@@ -1862,6 +1862,7 @@ int gaudit_bk_line(const char *line, int *last)
                    || gaudit_bk_parse_read(line, tool, sizeof tool) == 0
                    || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
                    || gaudit_xs_parse_disk_line(line, NULL) == 0
+                   || gaudit_xs_parse_folder_line(line, NULL, NULL, NULL, 0) == 0
                    || gaudit_bk_parse_cloud(line, &set, path, sizeof path) == 0
                    || gaudit_bk_parse_mount(line, &set, path, sizeof path, NULL) == 0
                ? 0

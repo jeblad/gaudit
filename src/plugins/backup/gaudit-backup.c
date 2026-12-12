@@ -1112,6 +1112,16 @@ static AdwNavigationPage *cloud_page(GPtrArray *lines, guint item, gboolean moun
     return page;
 }
 
+GtkWidget *gaudit_backup_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                                    AdwPreferencesGroup *group)
+{
+    if (strcmp(edit_id, "xs-disks") == 0)
+        return gaudit_backup_xs_disks_edit(lines, rows, keep, group, recollect);
+    if (strcmp(edit_id, "xs-include") == 0 || strcmp(edit_id, "xs-exclude") == 0)
+        return gaudit_backup_xs_folders_edit(strcmp(edit_id, "xs-exclude") == 0, lines, rows, keep, group, recollect);
+    return NULL;
+}
+
 AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)

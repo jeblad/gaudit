@@ -2,6 +2,7 @@
 /* The secondary copy on external disks: the setup file, the rotation and
  * the device unit's name (extstore.h). */
 #define _POSIX_C_SOURCE 200809L
+#include "av-disks.h"
 #include "extstore.h"
 
 #include <stdio.h>
@@ -268,7 +269,7 @@ static void test_state_and_lines(void)
     CHECK(gaudit_xs_state_write(home, "9F32-795D", -1, 1) == -1);
 
     /* No setup: one line saying so. */
-    char out[2048];
+    char out[4096];
     FILE *f = fmemopen(out, sizeof out, "w");
     CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
@@ -292,16 +293,60 @@ static void test_state_and_lines(void)
     CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
     CHECK(strstr(out, "(bk-xs (configured 1) (period \"week\") (disks 2))\n") == out);
-    CHECK(strstr(out, "(bk-xs-disk (name \"EXTSTORE_1\") (written 1796097000) (made 1796093308) (days 2))\n") != NULL);
-    CHECK(strstr(out, "(bk-xs-disk (name \"EXTSTORE_2\") (written 0) (made 0) (days -1))\n") != NULL);
+    CHECK(strstr(out, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"EXTSTORE_1\") (name \"\") (written 1796097000) "
+                      "(made 1796093308) (days 2))\n") != NULL);
+    CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"\") (written 0) (made 0) "
+                      "(days -1))\n") != NULL);
+    /* The user's own name for a disk, from the names Antivirus' disks
+     * keep too: one name for a disk in both lists. */
+    CHECK(gaudit_av_known_set(home, "1A2B-3C4D", NULL, "Blue stick", 1) == 0);
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    fclose(f);
+    CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"Blue stick\") (written 0) "
+                      "(made 0) (days -1))\n") != NULL);
+
+    /* The folders, after the disks, in the order of the setup; none of
+     * them is a folder on this test's computer. */
+    const char *inc1 = strstr(out, "(bk-xs-folder (kind \"include\") (here 0) (path \"/home/someone/Documents\"))\n");
+    const char *inc2 = strstr(out, "(bk-xs-folder (kind \"include\") (here 0) (path \"/home/someone/Pictures\"))\n");
+    const char *exc = strstr(out, "(bk-xs-folder (kind \"exclude\") (here 0) (path \"/home/someone/Pictures/Cache\"))\n");
+    CHECK(inc1 != NULL && inc2 != NULL && exc != NULL && inc1 < inc2 && inc2 < exc
+          && strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\")") < inc1);
+    {
+        char fb[256], fp[256];
+        int ex = -1, here = -1;
+        CHECK(gaudit_xs_format_folder_line(1, 1, "/home/u/Video \"x\"", fb, sizeof fb) == 0
+              && strcmp(fb, "(bk-xs-folder (kind \"exclude\") (here 1) (path \"/home/u/Video \\\"x\\\"\"))\n") == 0
+              && gaudit_xs_parse_folder_line(fb, &ex, &here, fp, sizeof fp) == 0 && ex == 1 && here == 1
+              && strcmp(fp, "/home/u/Video \"x\"") == 0);
+        CHECK(gaudit_xs_format_folder_line(0, 0, "relative/path", fb, sizeof fb) == -1);
+        CHECK(gaudit_xs_format_folder_line(0, 2, "/a", fb, sizeof fb) == -1);
+        CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"other\") (here 1) (path \"/a\"))", &ex, &here, fp, sizeof fp) == -1);
+        CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"include\") (here 1) (path \"a\"))", &ex, &here, fp, sizeof fp) == -1);
+        CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"include\") (here 2) (path \"/a\"))", &ex, &here, fp, sizeof fp) == -1);
+        CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"include\") (path \"/a\"))", &ex, &here, fp, sizeof fp) == -1);
+        CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"include\") (here 1) (path \"/a\")) x", &ex, &here, fp, sizeof fp) == -1);
+    }
 
     gaudit_xs_disk_line d;
-    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"MY STICK\") (written 5) (made 4) (days 0))", &d) == 0);
-    CHECK(strcmp(d.name, "MY STICK") == 0 && d.written == 5 && d.made == 4);
-    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written -5) (made 4) (days 0))", &d) == -1);
-    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4) (days -2))", &d) == -1);
-    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4)) x", &d) == -1);
-    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\\\"\") (written 5) (made 4))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") "
+                                    "(written 5) (made 4) (days 0))", &d) == 0);
+    CHECK(strcmp(d.uuid, "9F32-795D") == 0 && strcmp(d.volume, "MY STICK") == 0 && strcmp(d.name, "Mine") == 0
+          && d.written == 5 && d.made == 4);
+    char round[512];
+    CHECK(gaudit_xs_format_disk_line(&d, round, sizeof round) == 0
+          && strcmp(round, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") (written 5) "
+                           "(made 4) (days 0))\n") == 0);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written -5) "
+                                    "(made 4) (days 0))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
+                                    "(made 4) (days -2))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
+                                    "(made 4)) x", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"not a uuid\") (volume \"A\") (name \"\") (written 5) "
+                                    "(made 4) (days 0))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4) (days 0))", &d) == -1);
     CHECK(gaudit_xs_parse_summary("(bk-xs (configured 1) (period \"month\") (disks 2))", &sum) == -1);
     CHECK(gaudit_xs_parse_summary("(bk-xs (configured 0) (period \"week\") (disks 0))", &sum) == -1);
     CHECK(gaudit_xs_parse_summary("(bk-xs (configured 1) (period \"day\") (disks 9))", &sum) == -1);
@@ -311,8 +356,39 @@ static void test_state_and_lines(void)
     CHECK(system(cmd) == 0);
 }
 
+/* A folder's path: any the user may have, also one not on this computer,
+ * in a form that cannot be taken for something else. Borg is given it
+ * with pp:, so one that looks like a pattern or an option is just a path. */
+static void test_path(void)
+{
+    CHECK(gaudit_xs_path_ok("/home/someone/Gone since"));
+    CHECK(gaudit_xs_path_ok("/home/someone/-rf"));
+    CHECK(gaudit_xs_path_ok("/re:.*"));
+    CHECK(gaudit_xs_path_ok("/home/someone/Bilder \"2026\" \\ ting"));
+    CHECK(gaudit_xs_path_ok("/home/someone/Søknader"));
+    CHECK(gaudit_xs_path_ok("/home/someone/日本"));
+    CHECK(!gaudit_xs_path_ok("home/someone"));
+    CHECK(!gaudit_xs_path_ok("/"));
+    CHECK(!gaudit_xs_path_ok("/home/someone/"));
+    CHECK(!gaudit_xs_path_ok("/home//someone"));
+    CHECK(!gaudit_xs_path_ok("/home/./someone"));
+    CHECK(!gaudit_xs_path_ok("/home/../etc"));
+    CHECK(!gaudit_xs_path_ok("/home/some\none"));
+    CHECK(!gaudit_xs_path_ok("/home/some\x7f"));
+    CHECK(!gaudit_xs_path_ok("/home/some\xc2\x85"));          /* NEL, a control character */
+    CHECK(!gaudit_xs_path_ok("/home/s\xff"));                  /* not UTF-8 */
+    CHECK(!gaudit_xs_path_ok("/home/s\xc3"));                  /* cut short */
+    CHECK(!gaudit_xs_path_ok("/home/s\xc0\xaf"));              /* overlong '/' */
+    CHECK(!gaudit_xs_path_ok("/home/s\xed\xa0\x80"));          /* a surrogate */
+    CHECK(!gaudit_xs_path_ok("/home/gpj.\xe2\x80\xae" "exe"));      /* U+202E turns the text */
+    CHECK(!gaudit_xs_path_ok("/home/a\xe2\x80\x8b" "b"));           /* U+200B, zero width */
+    CHECK(!gaudit_xs_path_ok("/home/a\xe2\x81\xa6" "b"));           /* U+2066 */
+    CHECK(!gaudit_xs_path_ok("/home/\xef\xbb\xbf" "a"));            /* U+FEFF */
+}
+
 int main(void)
 {
+    test_path();
     test_state_and_lines();
     test_keygen();
     test_parse();

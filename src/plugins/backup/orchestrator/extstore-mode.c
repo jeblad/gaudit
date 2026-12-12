@@ -430,26 +430,21 @@ static void systemctl(const char *home, const char *verb, const char *unit)
     run(argv, home, NULL, NULL, NULL, 0, NULL, 0);
 }
 
-static int setup(const char *home)
+/* The setup written, and a unit for each of its disks; units for disks no
+ * longer in it taken away (the program's own only). -1 when the setup
+ * could not be written, and nothing else is done. */
+static int apply(const char *home, const char *text, size_t len, const gaudit_xs_config *cfgp, unsigned *n_written,
+                 unsigned *n_removed, unsigned *n_foreign)
 {
-    static char text[INPUT_MAX + 1];
-    size_t len;
-    gaudit_xs_config cfg;
-    unsigned bad;
-    if (read_stdin(text, INPUT_MAX, &len) != 0 || gaudit_xs_parse(text, len, &cfg, &bad) != 0) {
-        puts("(xs-setup (result \"invalid\"))");
-        return fflush(stdout) == 0 ? 0 : 1;
-    }
+    const gaudit_xs_config cfg = *cfgp;
     char dir[PATH_MAX], path[PATH_MAX], units[PATH_MAX];
     snprintf(dir, sizeof dir, "%s/.config/gaudit", home);
     snprintf(units, sizeof units, "%s/.config/systemd/user", home);
     char sysd[PATH_MAX];
     snprintf(sysd, sizeof sysd, "%s/.config/systemd", home);
     if ((mkdir(dir, 0700) != 0 && errno != EEXIST) || gaudit_xs_config_path(home, path, sizeof path) < 0 ||
-        write_file(path, text, len, 0600) != 0) {
-        puts("(xs-setup (result \"config\"))");
-        return fflush(stdout) == 0 ? 0 : 1;
-    }
+        write_file(path, text, len, 0600) != 0)
+        return -1;
     mkdir(sysd, 0700);
     mkdir(units, 0700);
 
@@ -506,8 +501,172 @@ static int setup(const char *home)
         if (gaudit_xs_unit_name(cfg.disks[i].uuid, name, sizeof name) >= 0)
             systemctl(home, "enable", name);
     }
-    printf("(xs-setup (result \"ok\") (units %u) (removed %u) (foreign %u))\n", written, n_gone, foreign);
+    *n_written = written;
+    *n_removed = n_gone;
+    *n_foreign = foreign;
+    return 0;
+}
+
+static int setup(const char *home)
+{
+    static char text[INPUT_MAX + 1];
+    size_t len;
+    gaudit_xs_config cfg;
+    unsigned bad, written, removed, foreign;
+    if (read_stdin(text, INPUT_MAX, &len) != 0 || gaudit_xs_parse(text, len, &cfg, &bad) != 0) {
+        puts("(xs-setup (result \"invalid\"))");
+        return fflush(stdout) == 0 ? 0 : 1;
+    }
+    if (apply(home, text, len, &cfg, &written, &removed, &foreign) != 0) {
+        puts("(xs-setup (result \"config\"))");
+        return fflush(stdout) == 0 ? 0 : 1;
+    }
+    printf("(xs-setup (result \"ok\") (units %u) (removed %u) (foreign %u))\n", written, removed, foreign);
     return fflush(stdout) == 0 ? 0 : 1;
+}
+
+/* The setup as it is, read strictly; -1 when there is none or it is not
+ * the program's format. */
+static int load(const char *home, gaudit_xs_config *cfg)
+{
+    char path[PATH_MAX];
+    static char text[INPUT_MAX + 1];
+    unsigned bad;
+    if (gaudit_xs_config_path(home, path, sizeof path) < 0)
+        return -1;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    size_t len = 0;
+    ssize_t n;
+    while (len < INPUT_MAX && (n = read(fd, text + len, INPUT_MAX - len)) > 0)
+        len += (size_t)n;
+    close(fd);
+    return len < INPUT_MAX && gaudit_xs_parse(text, len, cfg, &bad) == 0 ? 0 : -1;
+}
+
+static int disk_done(const char *result)
+{
+    printf("(xs-disk-done (result \"%s\"))\n", result);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+
+/* A volume name the setup can keep: the disk's own when it is one, else a
+ * letter of the suggested names not in use (DISK_A, DISK_B …). */
+static void keepable_name(const gaudit_xs_config *cfg, const char *label, char *out, size_t size)
+{
+    if (label != NULL && gaudit_xs_name_ok(label)) {
+        snprintf(out, size, "%s", label);
+        return;
+    }
+    for (char c = 'A'; c <= 'Z'; c++) {
+        int used = 0;
+        snprintf(out, size, "DISK_%c", c);
+        for (size_t i = 0; i < cfg->n_disks && !used; i++)
+            used = strcmp(cfg->disks[i].name, out) == 0;
+        if (!used)
+            return;
+    }
+}
+
+/* gaudit-orchestrator extstore disk add|remove|name <uuid> [text]
+ * A disk of the setup, changed in the report: added last in the rotation
+ * (text: its volume name), taken out (never the last one: switching the
+ * copies off is the setup page's), or named (text: the user's own name,
+ * kept with Antivirus' names for the disks, none taking it away). The
+ * rotation follows the number of disks by itself. Copies on a disk taken
+ * out are left on it. */
+static int disk_change(const char *home, const char *act, const char *uuid, const char *text)
+{
+    gaudit_xs_config cfg;
+    if (!gaudit_xs_uuid_ok(uuid) || !gaudit_av_label_ok(text))
+        return 2;
+    if (load(home, &cfg) != 0)
+        return disk_done("no-setup");
+    int at = gaudit_xs_find(&cfg, uuid);
+    if (strcmp(act, "name") == 0) {
+        if (at < 0)
+            return disk_done("missing");
+        int r = gaudit_av_known_set(home, uuid, NULL, text, 1);
+        return disk_done(r == 0 ? "ok" : r == 1 ? "unchanged" : "failed");
+    }
+    if (strcmp(act, "add") == 0) {
+        if (at >= 0)
+            return disk_done("unchanged");
+        if (cfg.n_disks >= GAUDIT_XS_DISKS_MAX)
+            return disk_done("full");
+        gaudit_xs_disk *d = &cfg.disks[cfg.n_disks];
+        snprintf(d->uuid, sizeof d->uuid, "%s", uuid);
+        keepable_name(&cfg, text, d->name, sizeof d->name);
+        cfg.n_disks++;
+    } else if (strcmp(act, "remove") == 0) {
+        if (at < 0)
+            return disk_done("unchanged");
+        if (cfg.n_disks <= 1)
+            return disk_done("last");
+        memmove(&cfg.disks[at], &cfg.disks[at + 1], (cfg.n_disks - (size_t)at - 1) * sizeof cfg.disks[0]);
+        cfg.n_disks--;
+    } else {
+        return 2;
+    }
+    static char out[INPUT_MAX];
+    unsigned written, removed, foreign;
+    int len = gaudit_xs_format(&cfg, out, sizeof out);
+    if (len < 0 || apply(home, out, (size_t)len, &cfg, &written, &removed, &foreign) != 0)
+        return disk_done("failed");
+    return disk_done(foreign > 0 ? "foreign" : "ok");
+}
+
+/* gaudit-orchestrator extstore folder add|remove include|exclude <path>
+ * gaudit-orchestrator extstore folder replace include|exclude <old> <new>
+ * A folder the copies take only, or leave out, changed in the report; it
+ * need not be on this computer, but must have a form gaudit_xs_path_ok
+ * takes. Only the setup file is written: the disks and their units stay
+ * as they are. */
+static int folder_change(const char *home, const char *act, const char *kind, const char *path, const char *with)
+{
+    gaudit_xs_config cfg;
+    int exclude = strcmp(kind, "exclude") == 0;
+    if ((!exclude && strcmp(kind, "include") != 0) || !gaudit_xs_path_ok(path) || (with != NULL && !gaudit_xs_path_ok(with)))
+        return 2;
+    if (load(home, &cfg) != 0)
+        return disk_done("no-setup");
+    size_t *n = exclude ? &cfg.n_excludes : &cfg.n_includes;
+    char (*list)[GAUDIT_XS_PATH_MAX] = exclude ? cfg.excludes : cfg.includes;
+    int at = -1, other = -1;
+    for (size_t i = 0; i < *n; i++) {
+        if (strcmp(list[i], path) == 0)
+            at = (int)i;
+        if (with != NULL && strcmp(list[i], with) == 0)
+            other = (int)i;
+    }
+    if (strcmp(act, "add") == 0 && with == NULL) {
+        if (at >= 0)
+            return disk_done("unchanged");
+        if (*n >= GAUDIT_XS_FOLDERS_MAX)
+            return disk_done("full");
+        snprintf(list[(*n)++], GAUDIT_XS_PATH_MAX, "%s", path);
+    } else if (strcmp(act, "remove") == 0 && with == NULL) {
+        if (at < 0)
+            return disk_done("unchanged");
+        memmove(list[at], list[at + 1], (*n - (size_t)at - 1) * sizeof list[0]);
+        (*n)--;
+    } else if (strcmp(act, "replace") == 0 && with != NULL) {
+        if (at < 0)
+            return disk_done("missing");
+        if (other >= 0)
+            return disk_done("unchanged");
+        snprintf(list[at], GAUDIT_XS_PATH_MAX, "%s", with);
+    } else {
+        return 2;
+    }
+    static char out[INPUT_MAX];
+    char path_conf[PATH_MAX];
+    int len = gaudit_xs_format(&cfg, out, sizeof out);
+    if (len < 0 || gaudit_xs_config_path(home, path_conf, sizeof path_conf) < 0
+        || write_file(path_conf, out, (size_t)len, 0600) != 0)
+        return disk_done("failed");
+    return disk_done("ok");
 }
 
 int gaudit_extstore_mode(int argc, char *argv[])
@@ -523,5 +682,11 @@ int gaudit_extstore_mode(int argc, char *argv[])
         return disks();
     if (argc == 3 && strcmp(argv[2], "setup") == 0)
         return setup(pw->pw_dir);
+    if (argc == 6 && strcmp(argv[2], "folder") == 0)
+        return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], NULL);
+    if (argc == 7 && strcmp(argv[2], "folder") == 0)
+        return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], argv[6]);
+    if ((argc == 5 || argc == 6) && strcmp(argv[2], "disk") == 0)
+        return disk_change(pw->pw_dir, argv[3], argv[4], argc == 6 ? argv[5] : "");
     return 2;
 }

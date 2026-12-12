@@ -18,7 +18,8 @@
 ;;                      (bk-mount (set N) (path "~/...") (kind "net"|"skipped"))
 ;;                          after its set: a network mount it takes in, or a local filesystem it skips
 ;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
-;;                      (bk-xs-disk (name "...") (written N) (made N) (days D))
+;;                      (bk-xs-disk (uuid "...") (volume "...") (name "...") (written N) (made N) (days D))
+;;                      (bk-xs-folder (kind "include"|"exclude") (here 0|1) (path "/..."))
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
 ;; After Antivirus: the front ends (Deja Dup, Pika
@@ -373,6 +374,7 @@
      ;; The secondary copies on external disks: a row per disk, when it last
      ;; got a copy; one chevron, in the header, to their shared setup.
      (secondary-copies entries)
+     (secondary-folders entries)
      ;; Backups are to wait for mains power.
      (let ((battery (entries-of-battery sets)))
        (if (null? battery)
@@ -407,7 +409,7 @@
            (list (section (G_ "Secondary Copies")
                           (G_ "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it.")
                           (list 'fix 'extstore (list 'item (car xs))))
-                 (row 'advice (msg (G_ "No secondary copies are set up"))
+                 (row 'advice (msg (G_ "Secondary copies are not switched on"))
                       (msg (G_ "Two USB sticks that take turns are enough")))))
           (else
            (let ((newest (let loop ((ds disks) (best #f))
@@ -423,7 +425,9 @@
                             (and newest
                                  (list 'summary (msg (G_ "The newest copy was written {when}")
                                                      (list 'when (ago newest)))))
-                            (list 'fix 'extstore (list 'item (car xs))))
+                            (list 'fix 'extstore (list 'item (car xs)))
+                            ;; The disks are changed here: added, named, taken out.
+                            (list 'edit 'xs-disks))
                    (append
                     ;; One disk works, but stands by the computer while it
                     ;; is written.
@@ -432,17 +436,71 @@
                                    (msg (G_ "While a copy is written, the only one stands by the computer; a second disk that takes turns keeps one away"))))
                         '())
                    (map (lambda (e)
-                          (let ((d (field (cdr e) 'days)))
+                          (let ((d (field (cdr e) 'days)) (item (list 'item (car e))) (name (xs-disk-name (cdr e))))
                             (if (>= d 0)
                                 (with-short
-                                 (row 'ok (list 'text (field (cdr e) 'name))
-                                      (msg (G_ "The last copy was written {when}") (list 'when (ago d))))
-                                 (msg (G_ "{disk}, {when}") (list 'disk (field (cdr e) 'name)) (list 'when (ago d))))
+                                 (row 'ok (list 'text name)
+                                      (xs-disk-facts (cdr e) (msg (G_ "the last copy was written {when}") (list 'when (ago d))))
+                                      item)
+                                 (msg (G_ "{disk}, {when}") (list 'disk name) (list 'when (ago d))))
                                 (with-short
-                                 (row 'advice (list 'text (field (cdr e) 'name))
-                                      (msg (G_ "No copy has been written to it yet")))
-                                 (msg (G_ "{disk} has no copy yet") (list 'disk (field (cdr e) 'name)))))))
+                                 (row 'advice (list 'text name)
+                                      (xs-disk-facts (cdr e) (msg (G_ "no copy has been written to it yet")))
+                                      item)
+                                 (msg (G_ "{disk} has no copy yet") (list 'disk name))))))
                         disks))))))))
+
+;; What the secondary copies take: two groups, changed in the report as the
+;; disks are, while the copies are switched on. Facts only, never a row on
+;; Home. A row with no item (the whole backup, nothing left out) is not a
+;; folder and is not selected.
+(define (secondary-folders entries)
+  (let ((xs (first-entry 'bk-xs entries))
+        (folders (entries-of 'bk-xs-folder entries)))
+    (if (or (not xs) (= (field (cdr xs) 'configured) 0))
+        '()
+        (let ((of (lambda (kind) (keep (lambda (e) (equal? (field (cdr e) 'kind) kind)) folders)))
+              ;; Only a folder that was there is saved; one not there now is
+              ;; kept and said so, since its disk may be away.
+              (folder-row (lambda (e)
+                            (let ((what (if (equal? (field (cdr e) 'kind) "exclude")
+                                            (msg (G_ "Left out, with everything in it"))
+                                            (msg (G_ "Copied, with everything in it")))))
+                              (row 'ok (list 'text (field (cdr e) 'path))
+                                   (if (= (field (cdr e) 'here) 1)
+                                       what
+                                       (list 'join what
+                                             (msg (G_ "not on this computer now, perhaps on a disk that is not plugged in"))))
+                                   (list 'item (car e)))))))
+          (append
+           (cons (section (G_ "Folders in the Secondary Copies")
+                          (G_ "Only these folders are copied. With none, the whole backup is.")
+                          (list 'info) (list 'edit 'xs-include))
+                 (if (null? (of "include"))
+                     (list (row 'ok (msg (G_ "The whole backup")) (msg (G_ "No folder is chosen, so all of it is copied"))))
+                     (map folder-row (of "include"))))
+           (cons (section (G_ "Left Out of the Secondary Copies")
+                          (G_ "Folders left out of the copies, with everything in them.")
+                          (list 'info) (list 'edit 'xs-exclude))
+                 (if (null? (of "exclude"))
+                     (list (row 'ok (msg (G_ "Nothing is left out")) (msg (G_ "No folder is chosen to leave out"))))
+                     (map folder-row (of "exclude")))))))))
+
+;; A disk is known by its UUID; the user's own name for it is its title,
+;; else its volume name. All else is in the subtitle: the volume name only
+;; when it is not the title, the UUID always, then its copies.
+(define (xs-disk-name d)
+  (if (> (string-length (field d 'name)) 0) (field d 'name) (field d 'volume)))
+
+(define (xs-disk-facts d . more)
+  (let ((name (field d 'name)) (volume (field d 'volume)))
+    (cons 'join
+          (append
+           (if (and (> (string-length name) 0) (not (equal? name volume)))
+               (list (list 'upcase (msg (G_ "volume name {volume}") (list 'volume volume))))
+               '())
+           (list (list 'upcase (msg (G_ "ID {uuid}") (list 'uuid (field d 'uuid)))))
+           more))))
 
 ;; A backup's cloud folders: its bk-cloud entries, by the set's position
 ;; among the sets sent (counted from 0).

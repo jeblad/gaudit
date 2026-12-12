@@ -9,7 +9,8 @@ target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/commo
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c orchestrator/extstore-mode.c)
 target_include_directories(gaudit-orchestrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/orchestrator)
-target_sources(gaudit PRIVATE plugin.c gaudit-backup.c gaudit-extstore-page.c gaudit-setup-first.c)
+target_sources(gaudit PRIVATE plugin.c gaudit-backup.c gaudit-extstore-page.c gaudit-setup-first.c gaudit-xs-disks.c
+                              gaudit-xs-folders.c)
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Its own text domain: the report and the fix pages.

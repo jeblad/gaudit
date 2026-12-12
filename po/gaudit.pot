@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:09+0100\n"
+"POT-Creation-Date: 2026-12-12 15:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1442,7 +1442,7 @@ msgstr ""
 msgid "See how your files are backed up"
 msgstr ""
 
-#: src/plugins/backup/plugin.c:54 src/plugins/backup/plugin.c:55
+#: src/plugins/backup/plugin.c:55 src/plugins/backup/plugin.c:56
 msgid "Checking the backups…"
 msgstr ""
 
@@ -2813,40 +2813,40 @@ msgid ""
 "since. Write a new copy instead."
 msgstr ""
 
-#: src/disks/write.c:901
+#: src/disks/write.c:902
 msgid ""
 "What was read back from the disk is not what was written to it. The disk may "
 "be worn out, or hold less than it says. Do not rely on it, nor on older "
 "copies on it."
 msgstr ""
 
-#: src/disks/write.c:908
+#: src/disks/write.c:909
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
 msgstr ""
 
-#: src/disks/write.c:913
+#: src/disks/write.c:914
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
 msgstr ""
 
-#: src/disks/write.c:922 src/disks/write.c:959
+#: src/disks/write.c:923 src/disks/write.c:960
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr ""
 
-#: src/disks/write.c:931
+#: src/disks/write.c:932
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr ""
 
-#: src/disks/write.c:937
+#: src/disks/write.c:938
 msgid "None of the folders chosen for the copies are in the backup."
 msgstr ""
 
-#: src/disks/write.c:942
+#: src/disks/write.c:943
 msgid "The copy could not be compressed (zstd failed)."
 msgstr ""
 

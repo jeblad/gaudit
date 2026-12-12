@@ -49,6 +49,7 @@ const GauditTaskInfo gaudit_plugin_backup = {
     .collection_line = gaudit_backup_line,
     .text_domain = GAUDIT_BACKUP_DOMAIN,
     .fix_page = gaudit_backup_fix_page,
+    .group_edit = gaudit_backup_group_edit,
     .first = gaudit_backup_first,
     .actions = gaudit_backup_actions,
     .run_waiting = N_("Checking the backups…"),

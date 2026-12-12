@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 11:09+0100\n"
+"POT-Creation-Date: 2026-12-12 15:30+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1736,7 +1736,7 @@ msgstr ""
 msgid "See how your files are backed up"
 msgstr "Se hvordan filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/plugin.c:54 src/plugins/backup/plugin.c:55
+#: src/plugins/backup/plugin.c:55 src/plugins/backup/plugin.c:56
 msgid "Checking the backups…"
 msgstr "Sjekker sikkerhetskopiene …"
 
@@ -3461,7 +3461,7 @@ msgstr ""
 "Den uferdige kopien kunne ikke leses, eller mappene som er valgt, er endret "
 "siden. Skriv en ny kopi i stedet."
 
-#: src/disks/write.c:901
+#: src/disks/write.c:902
 msgid ""
 "What was read back from the disk is not what was written to it. The disk may "
 "be worn out, or hold less than it says. Do not rely on it, nor on older "
@@ -3471,7 +3471,7 @@ msgstr ""
 "Disken kan være utslitt eller ha mindre plass enn den oppgir. Ikke stol på "
 "den, heller ikke på eldre kopier som ligger der."
 
-#: src/disks/write.c:908
+#: src/disks/write.c:909
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
@@ -3479,7 +3479,7 @@ msgstr ""
 "Den uferdige kopien stemmer ikke lenger med sikkerhetskopien. Skriv en ny "
 "kopi i stedet."
 
-#: src/disks/write.c:913
+#: src/disks/write.c:914
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
@@ -3487,21 +3487,21 @@ msgstr ""
 "Disken er full, og ingen eldre kopi er igjen å fjerne utenom den siste. Gjør "
 "plass på disken, sett den inn igjen og fortsett kopien."
 
-#: src/disks/write.c:922 src/disks/write.c:959
+#: src/disks/write.c:923 src/disks/write.c:960
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr "Kopien kunne ikke skrives til disken: %s"
 
-#: src/disks/write.c:931
+#: src/disks/write.c:932
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
 
-#: src/disks/write.c:937
+#: src/disks/write.c:938
 msgid "None of the folders chosen for the copies are in the backup."
 msgstr "Ingen av mappene som er valgt for kopiene, finnes i sikkerhetskopien."
 
-#: src/disks/write.c:942
+#: src/disks/write.c:943
 msgid "The copy could not be compressed (zstd failed)."
 msgstr "Kopien kunne ikke komprimeres (zstd feilet)."
 

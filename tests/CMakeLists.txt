@@ -332,8 +332,10 @@ target_link_libraries(test_antivirus PRIVATE gaudit_probe gaudit_backend gaudit_
 add_test(NAME antivirus COMMAND test_antivirus)
 
 # Backup: what Pika Backup and Deja Dup have set up, on a tree of its own.
-add_executable(test_backup test_backup.c)
-target_include_directories(test_backup PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/backup/common)
+add_executable(test_backup test_backup.c ${PROJECT_SOURCE_DIR}/src/plugins/backup/orchestrator/backup-mode.c)
+target_include_directories(test_backup PRIVATE ${PROJECT_SOURCE_DIR}/src/plugins/backup/common
+                           ${PROJECT_SOURCE_DIR}/src/plugins/backup/orchestrator ${PROJECT_SOURCE_DIR}/src/backend
+                           ${PROJECT_SOURCE_DIR}/src/probe)
 target_link_libraries(test_backup PRIVATE gaudit_probe gaudit_backend gaudit_config)
 add_test(NAME backup COMMAND test_backup)
 

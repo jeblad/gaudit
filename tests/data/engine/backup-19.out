@@ -1,0 +1,3 @@
+(report (verdict warning) (title (msg "No backup found")) (description (msg "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))
+(section (title (msg "Backups")) (description (msg "Each backup set up now, where it goes, and when it was last made.")))
+(row (verdict warning) (title (msg "No backup found")) (subtitle (msg "Nothing the program knows of copies your files elsewhere")))

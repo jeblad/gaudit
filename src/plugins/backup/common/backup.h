@@ -27,7 +27,15 @@
  *           (every "hourly"|"daily"|"weekly"|"monthly"|"days"|"") (every-days N)
  *           (battery 0|1|2) (encrypted 0|1|2) (last 0|1) (last-days N)
  *           (outcome "completed"|"failed"|"aborted"|""))
- *   (bk-tool (id "pika"|"dejadup"|"vorta"|"backintime") (how "flatpak"|"package"))
+ *   (bk-tool (id "pika"|"dejadup"|"vorta"|"backintime"|"luckybackup"|"timeshift") (how "flatpak"|"package"))
+ *   (bk-engine (id "borg"|"restic"|"duplicity"))                      a solution installed
+ *                                                                      on the system (not one
+ *                                                                      a Flatpak brings along)
+ *   (bk-monitor (tool "pika") (app "flatpak"|"package") (login 0|1|2))
+ *                                                                      whether the program that
+ *                                                                      runs its schedule starts
+ *                                                                      at login; one per app with
+ *                                                                      backups set up
  *   (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
  *                                                                      the program's own backup
  *                                                                      (bk-own.h), for its page
@@ -88,8 +96,9 @@ typedef struct {
     const char *root;   /* "" on a real system: put before /usr, /var, /proc, /sys */
     const char *home;
     long long now;
-    /* Developer builds only: front ends taken as not installed ("pika,dejadup"),
-     * to see the program's own backup offered. NULL otherwise. */
+    /* Developer builds only: programs taken as not installed ("pika,borg"),
+     * also by group: backup-frontends, backup-engines, backup. NULL
+     * otherwise. */
     const char *pretend;
     /* The cloud folders under home, absolute (gaudit_bk_cloud_dirs); none
      * when n_cloud_dirs is 0. */
@@ -158,6 +167,29 @@ int gaudit_bk_format_set(const gaudit_bk_set *s, char *buf, size_t len);
 int gaudit_bk_parse_set(const char *line, gaudit_bk_set *out);
 int gaudit_bk_format_tool(const gaudit_bk_tool *t, char *buf, size_t len);
 int gaudit_bk_parse_tool(const char *line, gaudit_bk_tool *out);
+
+/* The backup solutions installed on the system: /usr/bin/borg, restic,
+ * duplicity, as w->root and w->pretend say. */
+#define GAUDIT_BK_ENGINES_MAX 3
+typedef struct {
+    char id[12];
+} gaudit_bk_engine_line;
+int gaudit_bk_engines(const gaudit_bk_where *w, gaudit_bk_engine_line *out, unsigned *n);
+int gaudit_bk_format_engine(const gaudit_bk_engine_line *e, char *buf, size_t len);
+
+/* Whether Pika Backup's monitor, pika-backup-monitor, which runs its
+ * schedule, starts at login: 1 it does, 0 nothing starts it, 2 not known.
+ * app "flatpak": the autostart entry the background portal writes when
+ * the schedule is switched on in Pika (~/.config/autostart/
+ * org.gnome.World.PikaBackup.desktop, running pika-backup-monitor), or
+ * none. "package": the system's entry (/etc/xdg/autostart/
+ * org.gnome.World.PikaBackup.Monitor.desktop), unless the user's own of
+ * that name switches it off. Read as Pika's source has it (read
+ * 2026-12-12, 0.9.0-alpha). */
+int gaudit_bk_pika_login(const gaudit_bk_where *w, const char *app);
+int gaudit_bk_format_monitor(const char *app, int login, char *buf, size_t len);
+int gaudit_bk_parse_monitor(const char *line, char *app, size_t app_len, int *login);
+int gaudit_bk_parse_engine(const char *line, gaudit_bk_engine_line *out);
 typedef struct {
     int state;
     char repo[256];
@@ -179,6 +211,12 @@ typedef struct {
 } gaudit_bk_target;
 int gaudit_bk_parse_target(const char *line, gaudit_bk_target *out);
 int gaudit_bk_format_end(unsigned sets, int more, char *buf, size_t len);
+
+/* Whether line is one the collection writes ("gaudit-orchestrator backup
+ * quick"), each kind parsed strictly: 0 it is, -1 not. *last is set when it
+ * is the last, bk-end. What the GUI takes from the collection, and what
+ * the test holds every line the collection writes to. */
+int gaudit_bk_line(const char *line, int *last);
 int gaudit_bk_parse_end(const char *line, unsigned *sets, int *more);
 
 /* --- Leaving cloud folders out of Deja Dup's backup ------

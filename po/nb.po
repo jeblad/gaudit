@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 16:05+0100\n"
+"POT-Creation-Date: 2026-12-12 11:09+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -78,7 +78,7 @@ msgstr "Sjekk sikkerhetstilstanden på denne datamaskinen"
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:281
+#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:316
 msgid "The report could not be made"
 msgstr "Rapporten kunne ikke lages"
 
@@ -384,8 +384,8 @@ msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
 #: src/gui/gaudit-window.c:1197 src/gui/gaudit-window.c:1221
-#: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:510
-#: src/gui/gaudit-run-page.c:542 src/gui/gaudit-report.c:1179
+#: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:545
+#: src/gui/gaudit-run-page.c:577 src/gui/gaudit-report.c:1179
 msgid "Report"
 msgstr "Rapport"
 
@@ -468,7 +468,7 @@ msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
 #: src/gui/gaudit-window.c:1917 src/gui/gaudit-window.c:1937
-#: src/gui/gaudit-run-page.c:321
+#: src/gui/gaudit-run-page.c:356
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
@@ -1027,42 +1027,42 @@ msgid ""
 msgstr ""
 "Bruk bryteren i tittellinjen for å gi passordet. Sjekken fortsetter derfra."
 
-#: src/gui/gaudit-run-page.c:257
+#: src/gui/gaudit-run-page.c:292
 msgid "Set Up"
 msgstr "Sett opp"
 
-#: src/gui/gaudit-run-page.c:282
+#: src/gui/gaudit-run-page.c:317
 msgid "The check ran, but its report could not be put together."
 msgstr "Sjekken ble kjørt, men rapporten kunne ikke settes sammen."
 
-#: src/gui/gaudit-run-page.c:303 src/gui/gaudit-run-page.c:508
+#: src/gui/gaudit-run-page.c:338 src/gui/gaudit-run-page.c:543
 msgid "Writing the report…"
 msgstr "Skriver rapporten …"
 
-#: src/gui/gaudit-run-page.c:312
+#: src/gui/gaudit-run-page.c:347
 msgid "The search was stopped"
 msgstr "Søket ble stoppet"
 
-#: src/gui/gaudit-run-page.c:313
+#: src/gui/gaudit-run-page.c:348
 msgid ""
 "Nothing is known from this run. Run it again, perhaps with fewer folders."
 msgstr ""
 "Ingenting er kjent fra denne kjøringen. Kjør den på nytt, kanskje med færre "
 "mapper."
 
-#: src/gui/gaudit-run-page.c:315
+#: src/gui/gaudit-run-page.c:350
 msgid "The check was canceled"
 msgstr "Sjekken ble avbrutt"
 
-#: src/gui/gaudit-run-page.c:316
+#: src/gui/gaudit-run-page.c:351
 msgid "No password was given, so nothing was checked."
 msgstr "Det ble ikke oppgitt noe passord, så ingenting ble sjekket."
 
-#: src/gui/gaudit-run-page.c:318
+#: src/gui/gaudit-run-page.c:353
 msgid "Not authorized"
 msgstr "Ikke autorisert"
 
-#: src/gui/gaudit-run-page.c:319
+#: src/gui/gaudit-run-page.c:354
 msgid ""
 "The password was not accepted, or this account may not run administrator "
 "checks."
@@ -1070,59 +1070,59 @@ msgstr ""
 "Passordet ble ikke godtatt, eller denne kontoen har ikke lov til å kjøre "
 "administratorsjekker."
 
-#: src/gui/gaudit-run-page.c:322
+#: src/gui/gaudit-run-page.c:357
 msgid "Nothing is known from this run."
 msgstr "Denne kjøringen ga ingen kunnskap."
 
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
-#: src/gui/gaudit-run-page.c:370
+#: src/gui/gaudit-run-page.c:405
 #, c-format
 msgid "Looked at %s file or folder so far · now in %s"
 msgid_plural "Looked at %s files and folders so far · now in %s"
 msgstr[0] "Har sett på %s fil eller mappe så langt · nå i %s"
 msgstr[1] "Har sett på %s filer og mapper så langt · nå i %s"
 
-#: src/gui/gaudit-run-page.c:373
+#: src/gui/gaudit-run-page.c:408
 #, c-format
 msgid "Looked at %s file or folder so far."
 msgid_plural "Looked at %s files and folders so far."
 msgstr[0] "Har sett på %s fil eller mappe så langt."
 msgstr[1] "Har sett på %s filer og mapper så langt."
 
-#: src/gui/gaudit-run-page.c:378
+#: src/gui/gaudit-run-page.c:413
 msgid "The search is taking a long time. Keep going?"
 msgstr "Søket tar lang tid. Fortsette?"
 
-#: src/gui/gaudit-run-page.c:383
+#: src/gui/gaudit-run-page.c:418
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:386 src/disks/main.c:912
+#: src/gui/gaudit-run-page.c:421 src/disks/main.c:912
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/gui/gaudit-run-page.c:445
+#: src/gui/gaudit-run-page.c:480
 msgid "Waiting for the other check to finish…"
 msgstr "Venter på at den andre sjekken blir ferdig …"
 
-#: src/gui/gaudit-run-page.c:457
+#: src/gui/gaudit-run-page.c:492
 msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
-#: src/gui/gaudit-run-page.c:467
+#: src/gui/gaudit-run-page.c:502
 msgid "In progress…"
 msgstr "Pågår …"
 
-#: src/gui/gaudit-run-page.c:469
+#: src/gui/gaudit-run-page.c:504
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
-#: src/gui/gaudit-run-page.c:477
+#: src/gui/gaudit-run-page.c:512
 msgid "Already in progress. Restart it?"
 msgstr "Pågår allerede. Starte den på nytt?"
 
-#: src/gui/gaudit-run-page.c:479
+#: src/gui/gaudit-run-page.c:514
 msgid ""
 "Another check is still running. You can stop it and start this one, or wait: "
 "this one then starts when the other has finished."
@@ -1130,11 +1130,11 @@ msgstr ""
 "En annen sjekk kjører fortsatt. Du kan stoppe den og starte denne, eller "
 "vente: denne starter da når den andre er ferdig."
 
-#: src/gui/gaudit-run-page.c:485
+#: src/gui/gaudit-run-page.c:520
 msgid "Stop and Restart"
 msgstr "Stopp og start på nytt"
 
-#: src/gui/gaudit-run-page.c:489
+#: src/gui/gaudit-run-page.c:524
 msgid "Wait"
 msgstr "Vent"
 
@@ -1736,7 +1736,7 @@ msgstr ""
 msgid "See how your files are backed up"
 msgstr "Se hvordan filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/plugin.c:55 src/plugins/backup/plugin.c:56
+#: src/plugins/backup/plugin.c:54 src/plugins/backup/plugin.c:55
 msgid "Checking the backups…"
 msgstr "Sjekker sikkerhetskopiene …"
 
@@ -3466,7 +3466,10 @@ msgid ""
 "What was read back from the disk is not what was written to it. The disk may "
 "be worn out, or hold less than it says. Do not rely on it, nor on older "
 "copies on it."
-msgstr "Det som ble lest tilbake fra disken, er ikke det som ble skrevet til den. Disken kan være utslitt eller ha mindre plass enn den oppgir. Ikke stol på den, heller ikke på eldre kopier som ligger der."
+msgstr ""
+"Det som ble lest tilbake fra disken, er ikke det som ble skrevet til den. "
+"Disken kan være utslitt eller ha mindre plass enn den oppgir. Ikke stol på "
+"den, heller ikke på eldre kopier som ligger der."
 
 #: src/disks/write.c:908
 msgid ""

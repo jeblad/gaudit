@@ -9,11 +9,13 @@
 
 #include "collector.h"
 #include "dconf-read.h"
+#include "extstore.h"
 #include "json-read.h"
 #include "probe-quote.h"
 #include "vorta-lines.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <glob.h>
@@ -820,8 +822,14 @@ static void deja_dconf(const char *path, const gaudit_bk_where *w, gaudit_bk_set
 
 /* --- The program's own -------------------------------------------------------------- */
 
+static int pretended(const gaudit_bk_where *w, const char *id);
+
 static void own_set(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max, unsigned *n, int *more)
 {
+    /* With the graphical programs pretended away, the program's own
+     * backup goes too: it is the fourth choice beside them. */
+    if (pretended(w, "gaudit"))
+        return;
     char dir[1300];
     snprintf(dir, sizeof dir, "%s/.config/systemd/user", w->home);
     gaudit_bk_own o;
@@ -888,7 +896,7 @@ void gaudit_bk_own_state(const gaudit_bk_where *w, gaudit_bk_own_line *out)
         }
     }
     snprintf(dir, sizeof dir, "%s/usr/bin/borg", w->root);
-    out->borg = exists(dir);
+    out->borg = exists(dir) && !pretended(w, "borg");
     snprintf(dir, sizeof dir, "%s/usr/bin/secret-tool", w->root);
     out->keyring = exists(dir);
 }
@@ -902,6 +910,20 @@ static const struct {
     { "dejadup", "org.gnome.DejaDup", "/usr/bin/deja-dup" },
     { "vorta", "com.borgbase.Vorta", "/usr/bin/vorta" },
     { "backintime", NULL, "/usr/bin/backintime-qt" },
+    /* Both with rsync. luckyBackup's backups are not read, as Back In
+     * Time's are not. Timeshift saves the system and leaves the home folder
+     * out unless set to take it in: never counted as a backup of the files. */
+    { "luckybackup", NULL, "/usr/bin/luckybackup" },
+    { "timeshift", NULL, "/usr/bin/timeshift" },
+};
+
+/* The backup solutions, by the program they run. */
+static const struct {
+    const char *id, *bin;
+} known_engines[] = {
+    { "borg", "/usr/bin/borg" },
+    { "restic", "/usr/bin/restic" },
+    { "duplicity", "/usr/bin/duplicity" },
 };
 
 static int listed(const char *list, const char *id)
@@ -917,11 +939,26 @@ static int listed(const char *list, const char *id)
     return 0;
 }
 
+/* Developer builds: an id taken as not installed, by itself or by its
+ * group: backup-frontends (the graphical programs and the program's own
+ * backup, "gaudit"), backup-engines (the solutions), backup (both). */
+static int pretended(const gaudit_bk_where *w, const char *id)
+{
+    if (w->pretend == NULL || w->pretend[0] == '\0')
+        return 0;
+    if (listed(w->pretend, id) || listed(w->pretend, "backup"))
+        return 1;
+    for (size_t i = 0; i < sizeof known_engines / sizeof known_engines[0]; i++)
+        if (strcmp(id, known_engines[i].id) == 0)
+            return listed(w->pretend, "backup-engines");
+    return listed(w->pretend, "backup-frontends");
+}
+
 /* 1 Flatpak, 2 package, 0 not installed. */
 static int installed(const gaudit_bk_where *w, size_t i)
 {
     char path[1300];
-    if (listed(w->pretend, known_tools[i].id))
+    if (pretended(w, known_tools[i].id))
         return 0;
     if (known_tools[i].flatpak != NULL) {
         snprintf(path, sizeof path, "%s/var/lib/flatpak/app/%s", w->root, known_tools[i].flatpak);
@@ -976,6 +1013,20 @@ int gaudit_bk_find(const gaudit_bk_where *w, gaudit_bk_set *sets, unsigned max, 
     return 0;
 }
 
+int gaudit_bk_engines(const gaudit_bk_where *w, gaudit_bk_engine_line *out, unsigned *n)
+{
+    if (w == NULL || w->root == NULL || n == NULL)
+        return -1;
+    *n = 0;
+    for (size_t i = 0; i < sizeof known_engines / sizeof known_engines[0]; i++) {
+        char path[1300];
+        snprintf(path, sizeof path, "%s%s", w->root, known_engines[i].bin);
+        if (!pretended(w, known_engines[i].id) && exists(path) && *n < GAUDIT_BK_ENGINES_MAX)
+            snprintf(out[(*n)++].id, sizeof out[0].id, "%s", known_engines[i].id);
+    }
+    return 0;
+}
+
 /* --- The lines ------------------------------------------------------------------------- */
 
 static int done(int n, size_t len)
@@ -1011,7 +1062,7 @@ static const char *const front_apps_ok[] = { "flatpak", "package", NULL };
 static const char *const engines_ok[] = { "borg", "duplicity", "restic", "", NULL };
 static const char *const every_ok[] = { "hourly", "daily", "weekly", "monthly", "days", "", NULL };
 static const char *const outcomes_ok[] = { "completed", "failed", "aborted", "", NULL };
-static const char *const front_ok[] = { "pika", "dejadup", "vorta", "backintime", NULL };
+static const char *const front_ok[] = { "pika", "dejadup", "vorta", "backintime", "luckybackup", "timeshift", NULL };
 
 static int plain(const char *s)
 {
@@ -1102,6 +1153,106 @@ int gaudit_bk_parse_tool(const char *line, gaudit_bk_tool *out)
         return -1;
     if (out != NULL)
         *out = t;
+    return 0;
+}
+
+static const char *const installed_engines_ok[] = { "borg", "duplicity", "restic", NULL };
+
+int gaudit_bk_format_engine(const gaudit_bk_engine_line *e, char *buf, size_t len)
+{
+    if (!one_of(e->id, installed_engines_ok))
+        return -1;
+    return done(snprintf(buf, len, "(bk-engine (id \"%s\"))\n", e->id), len);
+}
+
+int gaudit_bk_parse_engine(const char *line, gaudit_bk_engine_line *out)
+{
+    char copy[MAX_LINE];
+    gaudit_bk_engine_line e = { 0 };
+    const gaudit_sexpr_field f[] = {
+        { .key = "id", .text = e.id, .text_len = sizeof e.id },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "bk-engine", f, 1) != 0
+        || !one_of(e.id, installed_engines_ok))
+        return -1;
+    if (out != NULL)
+        *out = e;
+    return 0;
+}
+
+/* An autostart entry: 1 it starts and its Exec runs want, 0 it is
+ * switched off (Hidden, X-GNOME-Autostart-enabled=false), 2 another
+ * program or not read; -1 there is none. */
+static int autostart(const char *path, const char *want)
+{
+    struct stat st;
+    if (lstat(path, &st) != 0)
+        return errno == ENOENT ? -1 : 2;
+    size_t len = 0;
+    char *text = read_file(path, 65536, &len);
+    if (text == NULL)
+        return 2;
+    int runs = 0, off = 0;
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        size_t n = strlen(line);
+        if (n > 0 && line[n - 1] == '\r')
+            line[n - 1] = '\0';
+        if (strncmp(line, "Exec=", 5) == 0)
+            runs = strstr(line + 5, want) != NULL;
+        else if (strcmp(line, "Hidden=true") == 0 || strcmp(line, "X-GNOME-Autostart-enabled=false") == 0)
+            off = 1;
+    }
+    free(text);
+    return off ? 0 : runs ? 1 : 2;
+}
+
+int gaudit_bk_pika_login(const gaudit_bk_where *w, const char *app)
+{
+    char path[1300];
+    if (w == NULL || w->root == NULL || w->home == NULL || app == NULL)
+        return 2;
+    if (strcmp(app, "flatpak") == 0) {
+        snprintf(path, sizeof path, "%s/.config/autostart/org.gnome.World.PikaBackup.desktop", w->home);
+        int a = autostart(path, "pika-backup-monitor");
+        return a < 0 ? 0 : a;
+    }
+    if (strcmp(app, "package") != 0)
+        return 2;
+    snprintf(path, sizeof path, "%s/.config/autostart/org.gnome.World.PikaBackup.Monitor.desktop", w->home);
+    if (autostart(path, "pika-backup-monitor") == 0)
+        return 0;
+    snprintf(path, sizeof path, "%s/etc/xdg/autostart/org.gnome.World.PikaBackup.Monitor.desktop", w->root);
+    int a = autostart(path, "pika-backup-monitor");
+    return a == 1 ? 1 : a == 0 ? 0 : 2;
+}
+
+static const char *const pika_apps_ok[] = { "flatpak", "package", NULL };
+
+int gaudit_bk_format_monitor(const char *app, int login, char *buf, size_t len)
+{
+    if (app == NULL || !one_of(app, pika_apps_ok) || login < 0 || login > 2)
+        return -1;
+    return done(snprintf(buf, len, "(bk-monitor (tool \"pika\") (app \"%s\") (login %d))\n", app, login), len);
+}
+
+int gaudit_bk_parse_monitor(const char *line, char *app, size_t app_len, int *login)
+{
+    char copy[MAX_LINE], tool[8] = "", a[10] = "";
+    long long v = 0;
+    const gaudit_sexpr_field f[] = {
+        { .key = "tool", .text = tool, .text_len = sizeof tool },
+        { .key = "app", .text = a, .text_len = sizeof a },
+        { .key = "login", .value = &v, .max = 2 },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "bk-monitor", f, 3) != 0 || strcmp(tool, "pika") != 0
+        || !one_of(a, pika_apps_ok) || strlen(a) >= app_len)
+        return -1;
+    snprintf(app, app_len, "%s", a);
+    if (login != NULL)
+        *login = (int)v;
     return 0;
 }
 
@@ -1640,4 +1791,22 @@ int gaudit_bk_pika_exclude(const char *text, const char *const *rels, unsigned n
     out[o] = '\0';
 #undef EMIT
     return changed;
+}
+
+int gaudit_bk_line(const char *line, int *last)
+{
+    char app[10], path[256];
+    unsigned set;
+    int is_last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
+    if (last != NULL)
+        *last = is_last;
+    return is_last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
+                   || gaudit_bk_parse_engine(line, NULL) == 0
+                   || gaudit_bk_parse_monitor(line, app, sizeof app, NULL) == 0
+                   || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
+                   || gaudit_xs_parse_disk_line(line, NULL) == 0
+                   || gaudit_bk_parse_cloud(line, &set, path, sizeof path) == 0
+                   || gaudit_bk_parse_mount(line, &set, path, sizeof path, NULL) == 0
+               ? 0
+               : -1;
 }

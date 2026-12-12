@@ -248,6 +248,41 @@ static void on_report(GauditReport *report, gpointer user_data)
 {
     ReportJob *rj = user_data;
     RunJob *job = rj->job;
+    if (job->status != NULL && report != NULL && job->task->first != NULL) {
+        /* Nothing set up yet: the setup in place of the report, kept as it
+         * is while it is under way. Once it is done, the report. */
+        GtkWidget *shown = g_object_get_data(G_OBJECT(job->status), "gaudit-first");
+        GtkWidget *wrap = shown != NULL ? gtk_widget_get_parent(shown) : NULL;
+        GtkWidget *clamp = wrap != NULL ? gtk_widget_get_parent(wrap) : NULL;
+        if (clamp == NULL || adw_status_page_get_child(job->status) != clamp)
+            shown = NULL;
+        GtkWidget *first = job->task->first(rj->lines, shown);
+        if (first != NULL) {
+            if (first != shown) {
+                g_autofree char *lead = gaudit_report_title(report, job->task->text_domain);
+                adw_status_page_set_paintable(job->status, NULL);
+                adw_status_page_set_icon_name(job->status, "gaudit-status-unknown-symbolic");
+                adw_status_page_set_title(job->status, _(job->task->title));
+                adw_status_page_set_description(job->status, lead);
+                /* In a box of its own, so its spacing is its own, not the
+                 * status page's for what lies directly in the clamp. */
+                wrap = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+                gtk_box_append(GTK_BOX(wrap), first);
+                clamp = adw_clamp_new();
+                adw_clamp_set_child(ADW_CLAMP(clamp), wrap);
+                adw_status_page_set_child(job->status, clamp);
+                g_object_set_data_full(G_OBJECT(job->status), "gaudit-first", g_object_ref(first), g_object_unref);
+                g_object_set_data(G_OBJECT(job->status), "gaudit-shown", NULL);
+            }
+            follow(job->status, job->task);
+            gaudit_report_free(report);
+            g_ptr_array_unref(rj->lines);
+            g_free(rj);
+            job_free(job);
+            return;
+        }
+        g_object_set_data(G_OBJECT(job->status), "gaudit-first", NULL);
+    }
     if (job->status != NULL && report != NULL) {
         /* Something essential missing: Set Up under the shield, which is
          * then the question mark, since the user has something to do. */

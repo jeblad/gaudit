@@ -9,6 +9,9 @@
 ;;                              (disk 0|1|2) (scheduled 0|1|2) (every "...") (every-days N) (battery 0|1|2)
 ;;                              (encrypted 0|1|2) (last 0|1) (last-days N) (outcome "..."))
 ;;                      (bk-tool (id "...") (how "flatpak"|"package"))
+;;                      (bk-engine (id "borg"|"restic"|"duplicity"))  not used here
+;;                      (bk-monitor (tool "pika") (app "flatpak"|"package") (login 0|1|2))
+;;                          whether the program that runs Pika's schedule starts at login
 ;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
 ;;                      (bk-cloud (set N) (path "~/..."))   after its set: a cloud folder it takes in
 ;;                      (bk-mount (set N) (path "~/...") (kind "net"|"skipped"))
@@ -70,6 +73,14 @@
 
 (define (fix id n) (list 'fix id (list 'item n)))
 
+;; Programs whose backups are not read yet: Vorta's through its collector,
+;; which counts here only when it gave nothing; Back In Time's and
+;; luckyBackup's not at all.
+(define unread-ids '("vorta" "backintime" "luckybackup"))
+
+(define (any-of pred lst)
+  (cond ((null? lst) #f) ((pred (car lst)) #t) (else (any-of pred (cdr lst)))))
+
 (define (keep pred lst)
   (cond ((null? lst) '())
         ((pred (car lst)) (cons (car lst) (keep pred (cdr lst))))
@@ -80,6 +91,8 @@
         ((equal? id "dejadup") "Déjà Dup")
         ((equal? id "vorta") "Vorta")
         ((equal? id "backintime") "Back In Time")
+        ((equal? id "luckybackup") "luckyBackup")
+        ((equal? id "timeshift") "Timeshift")
         (else id)))
 
 (define (ago n)
@@ -116,6 +129,11 @@
 (define (failed? s) (and (scheduled? s) (equal? (field s 'outcome) "failed")))
 (define (overdue? s) (and (scheduled? s) (or (not (made? s)) (> (field s 'last-days) (allowed s)))))
 (define (problem? s) (or (same-disk? s) (failed? s) (overdue? s)))
+;; A Pika backup whose schedule is switched on while nothing starts the
+;; program that runs it (stopped: the apps, "flatpak" or "package", whose
+;; monitor does not start at login): it looks set up, and never runs.
+(define (never-starts? stopped s)
+  (and (scheduled? s) (equal? (field s 'tool) "pika") (member (field s 'app) stopped) #t))
 
 (define (current? s)
   (and (made? s) (not (same-disk? s)) (not (failed? s))
@@ -133,44 +151,72 @@
                                         (list 'drive drive)))
           (else (msg (G_ "{tool}") (list 'tool tool))))))
 
+;; A row's title is the program; where the copies go is a fragment of its
+;; subtitle, after how the backup is made, so the program and its backups
+;; are one row and one group.
+(define (tool-title s)
+  (if (own? s)
+      (msg (G_ "The program's own backup"))
+      (msg (G_ "{tool}") (list 'tool (tool-name (field s 'tool))))))
+
+(define (where-msg s)
+  (let ((where (field s 'where)) (drive (field s 'drive)))
+    (cond ((not (equal? where "")) (msg (G_ "to {where}") (list 'where where)))
+          ((not (equal? drive "")) (msg (G_ "to the disk {drive}") (list 'drive drive)))
+          (else #f))))
+
+(define (set-line verdict s status . more)
+  (let ((w (where-msg s)))
+    (apply row verdict (tool-title s) (if w (list 'join status w) status) more)))
+
 (define (last-msg s)
   (if (made? s)
       (msg (G_ "last {when}") (list 'when (ago (field s 'last-days))))
       (msg (G_ "none made yet"))))
 
 ;; own-item: the bk-own entry's position, which the program's own backup's rows lead to.
-(define (set-row own-item e)
+;; stopped: as for never-starts?. backed: another backup runs on a schedule and
+;; is up to date, so one that never starts is a recommendation, not a warning:
+;; there may be several programs for backups, and one of them runs by itself.
+(define (set-row own-item stopped backed e)
   (let* ((s (cdr e)) (n (car e))
          (fix (lambda (id n) (if (and (own? s) own-item) (list 'fix 'own (list 'item own-item)) (list 'fix id (list 'item n))))))
     (cond ((same-disk? s)
            (with-short
-            (row 'warning (set-title s)
+            (set-line 'warning s
                  (msg (G_ "On the same disk as your files, so it does not survive that disk failing")) (fix 'set n))
             (msg (G_ "{set} is on the same disk as your files") (list 'set (set-title s)))))
+          ((never-starts? stopped s)
+           (with-short
+            (set-line (if backed 'advice 'warning) s
+                 (msg (G_ "Its schedule is switched on, but nothing starts the program that runs it, so no backup is made by itself · {last}")
+                      (list 'last (last-msg s)))
+                 (fix 'start n))
+            (msg (G_ "{set} never runs by itself") (list 'set (set-title s)))))
           ((failed? s)
            (with-short
-            (row 'warning (set-title s)
+            (set-line 'warning s
                  (msg (G_ "Its last run failed · {last}") (list 'last (last-msg s))) (fix 'set n))
             (msg (G_ "{set}: its last run failed") (list 'set (set-title s)))))
           ((and (scheduled? s) (not (made? s)))
            (with-short
-            (row 'warning (set-title s)
+            (set-line 'warning s
                  (msg (G_ "Runs {every}, but no backup has been made yet") (list 'every (every-msg s))) (fix 'set n))
             (msg (G_ "{set}: none made yet") (list 'set (set-title s)))))
           ((overdue? s)
            (with-short
-            (row 'warning (set-title s)
+            (set-line 'warning s
                  (msg (G_ "Runs {every}, but the last backup was {when}") (list 'every (every-msg s))
                       (list 'when (ago (field s 'last-days))))
                  (fix 'set n))
             (msg (G_ "{set} is overdue") (list 'set (set-title s)))))
           ((scheduled? s)
-           (apply row 'ok (set-title s) (msg (G_ "Runs {every} · {last}") (list 'every (every-msg s)) (list 'last (last-msg s)))
+           (apply set-line 'ok s (msg (G_ "Runs {every} · {last}") (list 'every (every-msg s)) (list 'last (last-msg s)))
                   (if (own? s) (list (fix 'own n)) '())))
           ((own? s)
-           (row 'advice (set-title s) (msg (G_ "Switched off · {last}") (list 'last (last-msg s))) (fix 'own n)))
+           (set-line 'advice s (msg (G_ "Switched off · {last}") (list 'last (last-msg s))) (fix 'own n)))
           (else
-           (row 'ok (set-title s) (msg (G_ "Run by hand · {last}") (list 'last (last-msg s))))))))
+           (set-line 'ok s (msg (G_ "Run by hand · {last}") (list 'last (last-msg s))))))))
 
 ;; The most recent of those up to date, for Home's check mark.
 (define (newest sets)
@@ -196,6 +242,8 @@
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (sets (entries-of 'bk-set entries))
+         (stopped (map (lambda (e) (field (cdr e) 'app))
+                       (keep (lambda (e) (= (field (cdr e) 'login) 0)) (entries-of 'bk-monitor entries))))
          (tools (entries-of 'bk-tool entries))
          (end (first-entry 'bk-end entries))
          (own-e (first-entry 'bk-own entries))
@@ -206,10 +254,8 @@
          (n-end (if end (car end) 0))
          (none (null? sets))
          ;; Programs whose backups the program cannot read yet:
-         ;; with nothing else found, not known, never "none".
-         ;; Back In Time's backups are not read yet; Vorta's are, through its
-         ;; collector, and count as unread only when that gave nothing.
-         (unread (keep (lambda (e) (member (field (cdr e) 'id) '("vorta" "backintime"))) tools))
+         ;; with nothing else found, not known, never "none" (unread-ids).
+         (unread (keep (lambda (e) (member (field (cdr e) 'id) unread-ids)) tools))
          (unknown-none (and none (pair? unread)))
          ;; The program's own backup switched on with Borg gone, and beside
          ;; another program's.
@@ -218,15 +264,23 @@
          ;; Another program's backup that runs by itself: an extra one taken
          ;; by hand, for safety, is fine; two running on
          ;; their own is what is doubtful.
-         (others (keep (lambda (e) (and (not (own? (cdr e))) (scheduled? (cdr e)))) sets))
+         (others (keep (lambda (e) (and (not (own? (cdr e))) (scheduled? (cdr e))
+                                         (not (never-starts? stopped (cdr e)))))
+                       sets))
          (any-current (and best #t))
          (n-same (count same-disk? sets))
-         (n-failed (count failed? sets))
-         (n-overdue (count (lambda (s) (and (overdue? s) (not (same-disk? s)) (not (failed? s)))) sets))
+         (n-failed (count (lambda (s) (and (failed? s) (not (never-starts? stopped s)))) sets))
+         ;; Backups that run by themselves and are up to date.
+         (n-works (count (lambda (s) (and (current? s) (scheduled? s) (not (never-starts? stopped s)))) sets))
+         (backed (> n-works 0))
+         (n-stopped (if backed 0 (count (lambda (s) (never-starts? stopped s)) sets)))
+         (n-overdue (count (lambda (s) (and (overdue? s) (not (same-disk? s)) (not (failed? s))
+                                             (not (never-starts? stopped s))))
+                           sets))
          ;; A filesystem in the home folder the program's own backup skips.
          (n-skipped (length (keep (lambda (e) (equal? (field (cdr e) 'kind) "skipped")) (entries-of 'bk-mount entries))))
          (verdict (cond (unknown-none 'unknown)
-                        ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-overdue 0) own-no-borg
+                        ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
                              (> n-skipped 0))
                          'warning)
                         (else 'ok)))
@@ -235,16 +289,24 @@
                       (own-no-borg (msg (G_ "The program's own backup cannot run")))
                       ((> n-same 0) (msg (G_ "A backup is on the same disk as your files")))
                       ((> n-failed 0) (msg (G_ "A backup's last run failed")))
+                      ((> n-stopped 0) (msg (G_ "A backup never runs by itself")))
                       ((not any-current) (msg (G_ "No backup is up to date")))
                       ((> n-overdue 0) (msg (G_ "A backup is overdue")))
                       ((> n-skipped 0) (msg (G_ "Something in your home folder is not backed up")))
                       (else (msg (G_ "Your files are backed up"))))))
-    (append
-     (list (list 'report (list 'verdict verdict) (list 'title title)
-                 (list 'description (msg (G_ "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic.")))))
-     ;; One group per question, each one row on Home.
-     ;; What is backed up, first, as Antivirus's Scanning.
-     (list (section (G_ "Backups") (G_ "Each backup set up now, where it goes, and when it was last made.")
+    (cons
+     (list 'report (list 'verdict verdict) (list 'title title)
+           (list 'description (msg (G_ "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic."))))
+     (if (and none (not unknown-none))
+     ;; Nothing set up: the page shows Set Up a Backup in place of the
+     ;; report, and Home one row, which leads there.
+     (list (section (G_ "Backups") (G_ "Each backup set up now, where it goes, and when it was last made."))
+           (row 'warning (msg (G_ "No backup found"))
+                (msg (G_ "Nothing the program knows of copies your files elsewhere"))))
+     (append
+     ;; One group per question, each one row on Home: the backups, each by
+     ;; the program that makes it, then the copies of them.
+     (list (section (G_ "Backups") (G_ "Each program for backups, how its backups are made, where they go, and when the last was made.")
                     (and best
                          (list 'summary
                                (if (own? best)
@@ -259,10 +321,6 @@
                                       (list 'tool (tool-name (field (cdr e) 'id))))
                         (msg (G_ "The program sees that it is installed, but not yet what it has set up. Whether your files are backed up is not known"))))
                  unread))
-           (none
-            (list (row 'warning (msg (G_ "No backup found"))
-                       (msg (G_ "Nothing the program knows of copies your files elsewhere"))
-                       (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end)))))
            (else '()))
      (if own-no-borg
          (list (row 'warning (msg (G_ "The program's own backup cannot run"))
@@ -276,7 +334,7 @@
                     (list 'fix 'own (list 'item (car own-e)))))
          '())
      ;; None up to date, and nothing more particular says why.
-     (if (and (not none) (not any-current) (= n-same 0) (= n-failed 0) (= n-overdue 0))
+     (if (and (not none) (not any-current) (= n-same 0) (= n-failed 0) (= n-stopped 0) (= n-overdue 0))
          (list (row 'warning (msg (G_ "No backup is up to date"))
                     (let ((d (oldest-days sets)))
                       (if d
@@ -284,11 +342,29 @@
                           (msg (G_ "None has been made yet"))))
                     (if own-item (list 'fix 'own (list 'item own-item)) (fix 'none n-end))))
          '())
-     (map (lambda (e) (set-row own-item e)) sets)
+     (map (lambda (e) (set-row own-item stopped backed e)) sets)
+     ;; A program installed with no backup found in it; one whose backups
+     ;; are not read, when none was found at all, has its row above already.
+     ;; Timeshift saves the system, not the files: a fact, never a backup.
+     (map (lambda (e)
+            (let ((id (field (cdr e) 'id)))
+              (row 'ok (msg (G_ "{tool}") (list 'tool (tool-name id)))
+                   (cond ((equal? id "timeshift")
+                          (msg (G_ "Saves the system, not your files: it leaves your home folder out unless it is set to take it in")))
+                         ((member id unread-ids) (msg (G_ "Its backups are not read yet")))
+                         (else (msg (G_ "No backup found in it")))))))
+          (keep (lambda (e)
+                  (let ((id (field (cdr e) 'id)))
+                    (and (not (any-of (lambda (x) (equal? (field (cdr x) 'tool) id)) sets))
+                         (not (and unknown-none (member id unread-ids))))))
+                tools))
      (if more
          (list (row 'unknown (msg (G_ "More backups are set up than are shown"))
                     (msg (G_ "The program shows at most 16, and leaves out those it could not read"))))
          '())
+     ;; The secondary copies on external disks: a row per disk, when it last
+     ;; got a copy; one chevron, in the header, to their shared setup.
+     (secondary-copies entries)
      ;; Backups are to wait for mains power.
      (let ((battery (entries-of-battery sets)))
        (if (null? battery)
@@ -299,33 +375,12 @@
                         (row 'advice (msg (G_ "{tool} also runs on battery") (list 'tool (tool-name (field (cdr e) 'tool))))
                              (msg (G_ "A backup can wait until the computer is plugged in")) (fix 'battery (car e))))
                       battery))))
-;; The secondary copies on external disks: a row
-     ;; per disk, when it last got a copy; one chevron, in the header, to
-     ;; their shared setup.
-     ;; Cloud folders in backups: fetched over the
-     ;; network each time, so the backup gets very slow.
+     ;; Cloud folders in backups: fetched over the network each time, so the
+     ;; backup gets very slow.
      (cloud-in-backups entries sets)
      ;; What is mounted in the home folder.
      (mounts-in-home entries sets)
-     (secondary-copies entries)
-     ;; The front ends; with only the program's own backup, no group with nothing in it.
-     (cond ((and (null? tools) (pair? sets)) '())
-           ((null? tools)
-            (list (section (G_ "Programs for Backups") (G_ "The programs that set backups up and run them."))
-                  (row 'advice (msg (G_ "A program for backups"))
-                       (msg (G_ "None the program knows of is installed")) (fix 'program n-end))))
-           (else
-            (cons (section (G_ "Programs for Backups") (G_ "The programs that set backups up and run them.")
-                           (list 'summary
-                                 (msgn (N_ "{n} program for backups is installed" "{n} programs for backups are installed")
-                                       (length tools) (list 'n (length tools)))))
-                  (map (lambda (e)
-                         (row 'ok (msg (G_ "{tool} is installed") (list 'tool (tool-name (field (cdr e) 'id))))
-                              (if (equal? (field (cdr e) 'how) "flatpak")
-                                  (msg (G_ "As a Flatpak"))
-                                  (msg (G_ "From your software sources")))))
-                       tools))))
-     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))
+     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))))
 
 ;; The sets that run on battery, for their advice rows.
 (define (entries-of-battery sets)

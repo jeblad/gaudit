@@ -71,8 +71,16 @@ typedef struct {
     const char *extra_title;
     const char *extra_icon;
     AdwNavigationPage *(*extra_page)(void);
-    /* When something essential is missing (no antivirus, firewall or
-     * backup): the Set Up section under the shield on the
+    /* While what the plugin checks is not set up, there is nothing to
+     * report on: page 2 shows this setup, a sequence, in place of the
+     * report, under the question mark. Made from the cached collection;
+     * NULL when it is set up, or for a plugin without one. shown: the
+     * setup page 2 shows now (NULL for none), returned as it is while it
+     * is still under way, so a collection it ran itself does not start it
+     * anew; once it is done, NULL, and page 2 shows the report. */
+    GtkWidget *(*first)(GPtrArray *lines, GtkWidget *shown);
+    /* When something essential is missing (no antivirus or firewall): the
+     * Set Up section under the shield on the
      * plugin's page, made from the cached collection; NULL when nothing is
      * missing, or for a plugin without one. */
     GtkWidget *(*setup)(GPtrArray *lines);

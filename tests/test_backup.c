@@ -4,6 +4,8 @@
  * 2026-11-23), the times they write, and the collection's lines. */
 #define _GNU_SOURCE
 #include "backup.h"
+#include "backup-mode.h"
+#include "bk-choice.h"
 #include "bk-own.h"
 
 #include <stdio.h>
@@ -59,6 +61,19 @@ int main(void)
     char home[1200];
     snprintf(home, sizeof home, "%s/home", base);
     mkdir(home, 0755);
+
+    /* Choosing a program or a solution: the other changes only when the
+     * two do not go together, and what comes out always does. */
+    CHECK(gaudit_bk_engine_for(GAUDIT_BK_FRONT_DEJADUP, GAUDIT_BK_ENGINE_BORG) == GAUDIT_BK_ENGINE_RESTIC);
+    CHECK(gaudit_bk_engine_for(GAUDIT_BK_FRONT_DEJADUP, GAUDIT_BK_ENGINE_DUPLICITY) == GAUDIT_BK_ENGINE_DUPLICITY);
+    CHECK(gaudit_bk_engine_for(GAUDIT_BK_FRONT_NONE, GAUDIT_BK_ENGINE_RESTIC) == GAUDIT_BK_ENGINE_BORG);
+    CHECK(gaudit_bk_front_for(GAUDIT_BK_ENGINE_BORG, GAUDIT_BK_FRONT_DEJADUP) == GAUDIT_BK_FRONT_PIKA);
+    CHECK(gaudit_bk_front_for(GAUDIT_BK_ENGINE_BORG, GAUDIT_BK_FRONT_VORTA) == GAUDIT_BK_FRONT_VORTA);
+    for (int f = 0; f < GAUDIT_BK_FRONT_N; f++)
+        for (int e = 0; e < GAUDIT_BK_ENGINE_N; e++) {
+            CHECK(gaudit_bk_front_for(gaudit_bk_engine_for(f, e), f) == (gaudit_bk_front)f);
+            CHECK(gaudit_bk_engine_for(gaudit_bk_front_for(e, f), e) == (gaudit_bk_engine)e);
+        }
 
     /* Times as the programs write them. */
     CHECK(gaudit_bk_time("2026-11-23T04:01:31.4+01:00") == gaudit_bk_time("2026-11-23T03:01:31Z"));
@@ -300,14 +315,176 @@ int main(void)
     CHECK(system(app) == 0);
     CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 2 && nt == 1
           && by_tool(sets, n, "dejadup") == NULL);
+    /* Every ln the collection writes is one the GUI takes: a kind added
+     * to the collection and not to gaudit_bk_line would have the whole
+     * collection refused. Pika's backups, its monitor, Deja Dup, the
+     * program's own backup, the end, here on the tree. */
+    {
+        char *text = NULL;
+        size_t size = 0;
+        FILE *mem = open_memstream(&text, &size);
+        CHECK(mem != NULL && gaudit_backup_collect(base, home, now, NULL, mem) == 0);
+        if (mem != NULL)
+            fclose(mem);
+        int lines = 0, ends = 0, after_end = 0, monitors = 0, sets_seen = 0;
+        for (char *ln = text, *next; ln != NULL && *ln != '\0'; ln = next) {
+            next = strchr(ln, '\n');
+            if (next != NULL)
+                *next++ = '\0';
+            int last = 0;
+            if (gaudit_bk_line(ln, &last) != 0)
+                printf("not taken: %s\n", ln);
+            CHECK(gaudit_bk_line(ln, &last) == 0);
+            after_end += ends > 0;
+            ends += last;
+            monitors += strncmp(ln, "(bk-monitor ", 12) == 0;
+            sets_seen += strncmp(ln, "(bk-set ", 8) == 0;
+            lines++;
+        }
+        CHECK(lines > 3 && ends == 1 && after_end == 0 && monitors == 1 && sets_seen >= 2);
+        free(text);
+        CHECK(gaudit_bk_line("(bk-unknown (x 1))", NULL) == -1);
+    }
+
     /* A backup.json that is not JSON: nothing from it. */
     put("home/.var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json", "[{\"id\": \"x\",}]");
     CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 1);
 
-    /* The developer switch: Pika taken as not installed. */
+    /* The developer switch: Pika taken as not installed, by itself or by
+     * its group; the solutions' group leaves it alone. */
     w.pretend = "ufw,pika";
     CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == 0 && nt == 0);
+    w.pretend = "backup-frontends";
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && nt == 0);
+    w.pretend = "backup";
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && nt == 0);
+    w.pretend = "backup-engines";
+    CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && nt == 1);
     w.pretend = NULL;
+
+    /* Back In Time, installed from the software sources, is found by its
+     * program; its backups are not read, so it brings no set. The page
+     * then shows the report, never the setup: what it has set up is not
+     * known. */
+    {
+        unsigned before_sets = 0, before_tools = 0;
+        CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &before_sets, &more, tools, &before_tools) == 0);
+        put("usr/bin/backintime-qt", "");
+        CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == before_sets
+              && nt == before_tools + 1 && strcmp(tools[nt - 1].id, "backintime") == 0
+              && strcmp(tools[nt - 1].how, "package") == 0);
+        char tbuf[96];
+        gaudit_bk_tool bt;
+        CHECK(gaudit_bk_format_tool(&tools[nt - 1], tbuf, sizeof tbuf) == 0
+              && strcmp(tbuf, "(bk-tool (id \"backintime\") (how \"package\"))\n") == 0
+              && gaudit_bk_parse_tool(tbuf, &bt) == 0 && strcmp(bt.id, "backintime") == 0);
+        w.pretend = "backup-frontends";
+        CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && nt == 0);
+        w.pretend = NULL;
+        /* luckyBackup and Timeshift, by their programs, likewise with no set. */
+        put("usr/bin/luckybackup", "");
+        put("usr/bin/timeshift", "");
+        CHECK(gaudit_bk_find(&w, sets, GAUDIT_BK_SETS_MAX, &n, &more, tools, &nt) == 0 && n == before_sets
+              && nt == before_tools + 3 && strcmp(tools[nt - 2].id, "luckybackup") == 0
+              && strcmp(tools[nt - 1].id, "timeshift") == 0);
+        CHECK(gaudit_bk_format_tool(&tools[nt - 1], tbuf, sizeof tbuf) == 0 && gaudit_bk_parse_tool(tbuf, &bt) == 0
+              && strcmp(bt.id, "timeshift") == 0);
+        char rm[3600];
+        snprintf(rm, sizeof rm, "rm -f -- '%s/usr/bin/backintime-qt' '%s/usr/bin/luckybackup' '%s/usr/bin/timeshift'",
+                 base, base, base);
+        CHECK(system(rm) == 0);
+    }
+    {
+        const char *own = "(bk-own (state 0) (repo \"\") (every \"\") (keep \"\") (borg 0) (keyring 0))";
+        const char *end = "(bk-end (sets 0) (more 0))";
+        const char *bit = "(bk-tool (id \"backintime\") (how \"package\"))";
+        const char *vorta = "(bk-tool (id \"vorta\") (how \"flatpak\"))";
+        const char *pika = "(bk-tool (id \"pika\") (how \"flatpak\"))";
+        const char *pset = "(bk-set (tool \"pika\") (app \"flatpak\") (engine \"borg\") (where \"/m\") (drive \"\") "
+                          "(disk 0) (scheduled 1) (every \"daily\") (every-days 0) (battery 0) (encrypted 1) (last 1) "
+                          "(last-days 0) (outcome \"completed\"))";
+        const char *nothing[] = { own, end };
+        const char *with_bit[] = { bit, own, end };
+        const char *with_vorta[] = { vorta, own, end };
+        const char *with_pika[] = { pika, own, end };
+        const char *with_set[] = { pset, pika, own, end };
+        const char *with_lucky[] = { "(bk-tool (id \"luckybackup\") (how \"package\"))", own, end };
+        const char *with_timeshift[] = { "(bk-tool (id \"timeshift\") (how \"package\"))", own, end };
+        CHECK(gaudit_bk_setup_first(with_lucky, 3) == 0);
+        CHECK(gaudit_bk_setup_first(with_timeshift, 3) == 1);
+        CHECK(gaudit_bk_setup_first(nothing, 2) == 1);
+        CHECK(gaudit_bk_setup_first(with_bit, 3) == 0);
+        CHECK(gaudit_bk_setup_first(with_vorta, 3) == 0);
+        CHECK(gaudit_bk_setup_first(with_pika, 3) == 1);
+        CHECK(gaudit_bk_setup_first(with_set, 4) == 0);
+    }
+
+    /* The solutions installed on the system, each by itself or by group. */
+    {
+        gaudit_bk_engine_line eng[GAUDIT_BK_ENGINES_MAX], e2;
+        unsigned ne = 9;
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 0);
+        put("usr/bin/borg", "");
+        put("usr/bin/duplicity", "");
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 2 && strcmp(eng[0].id, "borg") == 0
+              && strcmp(eng[1].id, "duplicity") == 0);
+        w.pretend = "borg";
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 1 && strcmp(eng[0].id, "duplicity") == 0);
+        w.pretend = "backup-engines";
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 0);
+        w.pretend = "backup";
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 0);
+        w.pretend = "backup-frontends";
+        CHECK(gaudit_bk_engines(&w, eng, &ne) == 0 && ne == 2);
+        w.pretend = NULL;
+        char ebuf[64];
+        CHECK(gaudit_bk_format_engine(&eng[1], ebuf, sizeof ebuf) == 0
+              && strcmp(ebuf, "(bk-engine (id \"duplicity\"))\n") == 0 && gaudit_bk_parse_engine(ebuf, &e2) == 0
+              && strcmp(e2.id, "duplicity") == 0);
+        CHECK(gaudit_bk_parse_engine("(bk-engine (id \"rsync\"))", NULL) == -1);
+        CHECK(gaudit_bk_parse_engine("(bk-engine (id \"\"))", NULL) == -1);
+        char rm[2400];
+        snprintf(rm, sizeof rm, "rm -f -- '%s/usr/bin/borg' '%s/usr/bin/duplicity'", base, base);
+        CHECK(system(rm) == 0);
+    }
+
+    /* What runs Pika's schedule at login. As a Flatpak, the background
+     * portal's entry, only when it runs the monitor and is not switched
+     * off; none means nothing starts it. Natively, the system's entry,
+     * unless the user's own switches it off. */
+    {
+        const char *user = "home/.config/autostart/org.gnome.World.PikaBackup.desktop";
+        CHECK(gaudit_bk_pika_login(&w, "flatpak") == 0);
+        put(user, "[Desktop Entry]\nType=Application\nExec=flatpak run --command=pika-backup-monitor "
+                  "org.gnome.World.PikaBackup\nX-Flatpak=org.gnome.World.PikaBackup\n");
+        CHECK(gaudit_bk_pika_login(&w, "flatpak") == 1);
+        put(user, "[Desktop Entry]\nExec=flatpak run --command=pika-backup-monitor x\nHidden=true\n");
+        CHECK(gaudit_bk_pika_login(&w, "flatpak") == 0);
+        put(user, "[Desktop Entry]\nExec=flatpak run org.gnome.World.PikaBackup\n");
+        CHECK(gaudit_bk_pika_login(&w, "flatpak") == 2);
+        CHECK(gaudit_bk_pika_login(&w, "package") == 2);
+        put("etc/xdg/autostart/org.gnome.World.PikaBackup.Monitor.desktop",
+            "[Desktop Entry]\nExec=pika-backup-monitor\nDBusActivatable=true\n");
+        CHECK(gaudit_bk_pika_login(&w, "package") == 1);
+        put("home/.config/autostart/org.gnome.World.PikaBackup.Monitor.desktop",
+            "[Desktop Entry]\nExec=pika-backup-monitor\nX-GNOME-Autostart-enabled=false\n");
+        CHECK(gaudit_bk_pika_login(&w, "package") == 0);
+        CHECK(gaudit_bk_pika_login(&w, "snap") == 2);
+        char mbuf[96], mapp[10];
+        int login = 9;
+        CHECK(gaudit_bk_format_monitor("flatpak", 0, mbuf, sizeof mbuf) == 0
+              && strcmp(mbuf, "(bk-monitor (tool \"pika\") (app \"flatpak\") (login 0))\n") == 0
+              && gaudit_bk_parse_monitor(mbuf, mapp, sizeof mapp, &login) == 0 && strcmp(mapp, "flatpak") == 0
+              && login == 0);
+        CHECK(gaudit_bk_format_monitor("snap", 1, mbuf, sizeof mbuf) == -1);
+        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"vorta\") (app \"flatpak\") (login 1))", mapp, sizeof mapp,
+                                      &login) == -1);
+        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"pika\") (app \"flatpak\") (login 3))", mapp, sizeof mapp,
+                                      &login) == -1);
+        char rm[2400];
+        snprintf(rm, sizeof rm, "rm -rf -- '%s/home/.config/autostart' '%s/etc/xdg'", base, base);
+        CHECK(system(rm) == 0);
+    }
 
     /* The program's own backup: its texts, written, recognized, read. */
     const char *token = "0123456789abcdef0123456789abcdef";

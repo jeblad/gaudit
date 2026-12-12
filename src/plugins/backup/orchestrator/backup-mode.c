@@ -83,6 +83,17 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         } else {
             more = 1;  /* not sent as it is: counted as not shown */
         }
+    /* Whether what runs Pika's schedule starts at login, for each way Pika
+     * is installed that has backups set up. */
+    static const char *const pika_apps[] = { "flatpak", "package" };
+    for (size_t a = 0; a < sizeof pika_apps / sizeof pika_apps[0]; a++) {
+        int has = 0;
+        for (unsigned i = 0; i < n && !has; i++)
+            has = strcmp(sets[i].tool, "pika") == 0 && strcmp(sets[i].app, pika_apps[a]) == 0;
+        if (has && gaudit_bk_format_monitor(pika_apps[a], gaudit_bk_pika_login(&w, pika_apps[a]), buf, sizeof buf) == 0
+            && fputs(buf, out) < 0)
+            return 1;
+    }
     /* Vorta's profiles, from its own database through the Vorta collector:
      * backups like any other. When it cannot be read,
      * none are sent, and the report says Vorta's backups are not known. */
@@ -165,6 +176,12 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
     for (unsigned i = 0; i < nt; i++)
         if (gaudit_bk_format_tool(&tools[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
             return 1;
+    gaudit_bk_engine_line engines[GAUDIT_BK_ENGINES_MAX];
+    unsigned ne = 0;
+    if (gaudit_bk_engines(&w, engines, &ne) == 0)
+        for (unsigned i = 0; i < ne; i++)
+            if (gaudit_bk_format_engine(&engines[i], buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+                return 1;
     gaudit_bk_own_line own;
     gaudit_bk_own_state(&w, &own);
     if (gaudit_bk_format_own(&own, buf, sizeof buf) == 0 && fputs(buf, out) < 0)

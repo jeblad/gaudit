@@ -32,6 +32,10 @@
  *   netguard-place-set <id> open|closed: the installed gaudit-netguard,
  *             which reads the place itself, changes its list (in a session
  *             only, since they take arguments): one (conf ...) line
+ *   xs-disk-add <uuid>, xs-disk-remove <uuid>, xs-off: the disks for
+ *             secondary copies, kept from the account that asked
+ *             (xs-set.h; in a session only, since they take an argument):
+ *             one (conf ...) line
  *   flatpak-auto-daily, -2days, -weekly, -2weeks, flatpak-auto-off
  *             set up, change or remove gAudit's own timer that updates
  *             every account's Flatpak apps (fp-auto-system.h; root, as
@@ -57,6 +61,8 @@
 #include "fp-auto-system.h"
 #include "ssh-brake-set.h"
 #include "netguard-set.h"
+#include "disks.h"
+#include "xs-set.h"
 #include "netguard.h"
 #include "ssh-brake.h"
 #include "integrity.h"
@@ -446,6 +452,43 @@ static void netguard_place(void *ctx)
            gaudit_conf_result_name(r));
 }
 
+/* The disks for secondary copies. The account is the one whose process
+ * started the helper, as the kernel has it, never what it says. */
+static char *xs_arg;
+static const char *xs_command;
+static long xs_account = -1;
+
+static long asker_uid(pid_t pid)
+{
+    char path[64], buf[4096];
+    snprintf(path, sizeof path, "/proc/%d/status", (int)pid);
+    int fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    ssize_t n = read(fd, buf, sizeof buf - 1);
+    close(fd);
+    if (n <= 0)
+        return -1;
+    buf[n] = '\0';
+    const char *u = strstr(buf, "\nUid:\t");
+    unsigned long real;
+    return u != NULL && sscanf(u + 6, "%lu", &real) == 1 ? (long)real : -1;
+}
+
+static void xs_disks_change(void *ctx)
+{
+    (void)ctx;
+    gaudit_xs_set_op op = strcmp(xs_command, "xs-disk-add") == 0      ? GAUDIT_XS_SET_ADD
+                          : strcmp(xs_command, "xs-disk-remove") == 0 ? GAUDIT_XS_SET_REMOVE
+                                                                       : GAUDIT_XS_SET_OFF;
+    gaudit_conf_result r = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                           : gaudit_xs_set(&system_env, op, (uid_t)xs_account, xs_arg,
+                                           GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer", "/usr/bin/systemctl",
+                                           "/usr/bin/udevadm");
+    printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+           op == GAUDIT_XS_SET_ADD ? "add" : "remove", gaudit_conf_result_name(r));
+}
+
 /* --- apt, on request ---------------------------------------------------- */
 
 /* The arguments of a "reinstall" or "add-ppa" command, checked in apt.c
@@ -647,6 +690,7 @@ static const check_def netguard_off_checks[] = { { "netguard-off", { .unconfined
 
 /* The program's own list, as root: it reads the place and asks the router
  * (a packet socket), writes through the register, then runs nft. */
+static const check_def xs_checks[] = { { "xs-disks", { .unconfined = 1 }, xs_disks_change, 60 * 1000L, 0 } };
 static const check_def netguard_place_checks[] = {
     { "netguard-place", { .unconfined = 1 }, netguard_place, 60 * 1000L, 0 },
 };
@@ -864,6 +908,9 @@ static const struct {
     { "netguard-place-add", netguard_place_checks, 1 },
     { "netguard-place-remove", netguard_place_checks, 1 },
     { "netguard-place-set", netguard_place_checks, 1 },
+    { "xs-disk-add", xs_checks, 1 },
+    { "xs-disk-remove", xs_checks, 1 },
+    { "xs-off", xs_checks, 1 },
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },
@@ -992,6 +1039,7 @@ static int session(long caller)
         n_exec_packages = 0;
         n_vendor_args = 0;
         n_netguard_args = 0;
+        xs_arg = NULL;
         char *save = NULL;
         char *name = strtok_r(line, " ", &save);
         int i = name != NULL ? find_command(name) : -1;
@@ -1029,6 +1077,20 @@ static int session(long caller)
             gaudit_lease_renew(&lease, gaudit_lease_now());
             continue;
         }
+        /* The disks for secondary copies: one UUID, or none for xs-off. */
+        if (i >= 0 && strncmp(name, "xs-", 3) == 0) {
+            xs_arg = strtok_r(NULL, " ", &save);
+            int off = strcmp(name, "xs-off") == 0;
+            if ((off ? xs_arg != NULL : xs_arg == NULL || !xs_uuid_ok(xs_arg)) || strtok_r(NULL, " ", &save) != NULL) {
+                reason = "bad-command";
+                status = 1;
+                break;
+            }
+            xs_command = name;
+            run_command(i, caller);
+            gaudit_lease_renew(&lease, gaudit_lease_now());
+            continue;
+        }
         const gaudit_apt_op *op = i >= 0 ? gaudit_apt_op_find(name) : NULL;
         int bad = i < 0;
         for (char *arg = strtok_r(NULL, " ", &save); !bad && arg != NULL; arg = strtok_r(NULL, " ", &save))
@@ -1062,7 +1124,7 @@ int main(int argc, char *argv[])
     if (cmd >= 0 && (strncmp(argv[1], "vendor-", 7) == 0 || strcmp(argv[1], "reinstall") == 0
                      || strcmp(argv[1], "add-ppa") == 0 || strncmp(argv[1], "ufw-allow-", 10) == 0
                      || strncmp(argv[1], "service-", 8) == 0
-                     || strncmp(argv[1], "netguard-place-", 15) == 0))
+                     || strncmp(argv[1], "netguard-place-", 15) == 0 || strncmp(argv[1], "xs-", 3) == 0))
         cmd = -1;
     int is_session = argc == 2 && strcmp(argv[1], "session") == 0;
     if (cmd < 0 && !is_session) {
@@ -1077,6 +1139,7 @@ int main(int argc, char *argv[])
 
     asker = getppid();
     long caller = caller_uid();
+    xs_account = asker_uid(asker);
     if (clearenv() != 0)
         return 1;
     umask(077);

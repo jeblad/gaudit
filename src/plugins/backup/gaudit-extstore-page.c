@@ -19,6 +19,7 @@
 #include "extstore.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-report-run.h"
+#include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
 
@@ -228,6 +229,7 @@ static void show_setup(Setup *s);
 static void one_disk_note(Setup *s);
 
 static void start_sequence(Setup *s);
+static void ask_protect(Setup *s);
 
 static void on_again(GtkButton *b, Setup *s)
 {
@@ -583,6 +585,71 @@ static void ask_period(Setup *s)
     button(s, P_("Set Up"), TRUE, G_CALLBACK(on_set_up));
 }
 
+/* --- 5. Protecting the disks, through the helper --------------------------------- */
+
+typedef struct {
+    Setup *s;
+    size_t next;
+    GtkWidget *waiting;   /* weak */
+} Protecting;
+
+static void protect_next(Protecting *p);
+
+static void protected_one(gaudit_run_status status, const char *result, gpointer data)
+{
+    Protecting *p = data;
+    Setup *s = p->s;
+    if (!gaudit_backup_xs_kept_good(result)) {
+        if (s->box != NULL)
+            say(s, gaudit_backup_xs_kept_text(status, result, TRUE));
+        clear_weak(&p->waiting);
+        setup_unref(s);
+        g_free(p);
+        return;
+    }
+    p->next++;
+    protect_next(p);
+}
+
+static void protect_next(Protecting *p)
+{
+    Setup *s = p->s;
+    if (p->next >= s->cfg.n_disks || s->box == NULL) {
+        if (p->waiting != NULL)
+            gtk_widget_set_visible(p->waiting, FALSE);
+        if (s->box != NULL)
+            say(s, P_("Protected. The next time one of the disks is plugged in, a notification offers to write a "
+                      "copy to it."));
+        clear_weak(&p->waiting);
+        setup_unref(s);
+        g_free(p);
+        return;
+    }
+    gaudit_backup_xs_keep(s->cfg.disks[p->next].uuid, TRUE, protected_one, p);
+}
+
+static void on_protect(GtkButton *b, Setup *s)
+{
+    used(GTK_WIDGET(b));
+    Protecting *p = g_new0(Protecting, 1);
+    p->s = setup_ref(s);
+    if (!gaudit_session_elevated())
+        set_weak(&p->waiting, say(s, P_("Waiting for administrator rights. Use the switch in the header bar; the "
+                                        "program then goes on by itself.")));
+    protect_next(p);
+}
+
+/* The disks are kept from the account, so that nothing on it can change
+ * the copies; the writer writes to no other disk. */
+static void ask_protect(Setup *s)
+{
+    heading(s, P_("5. Protect the Disks"));
+    say(s, P_("Programs on your account can change everything on a disk they can open, the copies too. So the "
+              "program keeps the disks from being opened on this computer, and writes the copies itself. A disk "
+              "plugged in now is ejected first. It asks for the administrator password."));
+    button(s, P_("Protect"), TRUE, G_CALLBACK(on_protect));
+}
+
 static void write_done(Setup *s, GPtrArray *lines)
 {
     const char *l = first(lines, "(xs-setup ");
@@ -592,8 +659,8 @@ static void write_done(Setup *s, GPtrArray *lines)
         return;
     }
     s->have_setup = TRUE;
-    say(s, P_("Set up. The next time one of the disks is plugged in, a notification offers to write a copy to "
-              "it. Cloud folders are left out; what is copied, and the disks, are changed in the report."));
+    say(s, P_("Set up. Cloud folders are left out; what is copied, and the disks, are changed in the report."));
+    ask_protect(s);
 }
 
 static void start_sequence(Setup *s)

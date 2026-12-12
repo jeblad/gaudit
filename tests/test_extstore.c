@@ -271,7 +271,7 @@ static void test_state_and_lines(void)
     /* No setup: one line saying so. */
     char out[4096];
     FILE *f = fmemopen(out, sizeof out, "w");
-    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
     CHECK(strcmp(out, "(bk-xs (configured 0) (period \"\") (disks 0))\n") == 0);
     gaudit_xs_summary sum;
@@ -290,21 +290,21 @@ static void test_state_and_lines(void)
     fputs(good, f);
     fclose(f);
     f = fmemopen(out, sizeof out, "w");
-    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
     CHECK(strstr(out, "(bk-xs (configured 1) (period \"week\") (disks 2))\n") == out);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"EXTSTORE_1\") (name \"\") (written 1796097000) "
-                      "(made 1796093308) (days 2))\n") != NULL);
+                      "(made 1796093308) (days 2) (kept 0))\n") != NULL);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"\") (written 0) (made 0) "
-                      "(days -1))\n") != NULL);
+                      "(days -1) (kept 0))\n") != NULL);
     /* The user's own name for a disk, from the names Antivirus' disks
      * keep too: one name for a disk in both lists. */
     CHECK(gaudit_av_known_set(home, "1A2B-3C4D", NULL, "Blue stick", 1) == 0);
     f = fmemopen(out, sizeof out, "w");
-    CHECK(gaudit_xs_collect(home, 1796097000 + 2 * 86400 + 5, f) == 0);
+    CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"Blue stick\") (written 0) "
-                      "(made 0) (days -1))\n") != NULL);
+                      "(made 0) (days -1) (kept 0))\n") != NULL);
 
     /* The folders, after the disks, in the order of the setup; none of
      * them is a folder on this test's computer. */
@@ -329,23 +329,54 @@ static void test_state_and_lines(void)
         CHECK(gaudit_xs_parse_folder_line("(bk-xs-folder (kind \"include\") (here 1) (path \"/a\")) x", &ex, &here, fp, sizeof fp) == -1);
     }
 
+    /* Kept from the account: the writer's socket, and the udev rule naming
+     * the disk, under a root of this test's own. */
+    {
+        char p[1024];
+        const char *dirs[] = { "etc", "etc/systemd", "etc/systemd/system", "etc/udev", "etc/udev/rules.d" };
+        for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
+            snprintf(p, sizeof p, "%s/%s", home, dirs[i]);
+            mkdir(p, 0755);
+        }
+        snprintf(p, sizeof p, "%s/etc/udev/rules.d/90-gaudit-xs.rules", home);
+        FILE *r = fopen(p, "w");
+        fputs("# Written by gAudit.\n"
+              "SUBSYSTEM==\"block\", ENV{ID_FS_UUID}==\"9F32-795D\", ENV{UDISKS_IGNORE}=\"1\", ENV{UDISKS_AUTO}=\"0\"\n", r);
+        fclose(r);
+        CHECK(gaudit_xs_kept(home, "9F32-795D") == 0);   /* no socket */
+        snprintf(p, sizeof p, "%s/etc/systemd/system/gaudit-xs-writer.socket", home);
+        r = fopen(p, "w");
+        fputs("[Socket]\n", r);
+        fclose(r);
+        CHECK(gaudit_xs_kept(home, "9F32-795D") == 1);
+        CHECK(gaudit_xs_kept(home, "9F32-795") == 0);
+        CHECK(gaudit_xs_kept(home, "1A2B-3C4D") == 0);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(made 1796093308) (days 2) (kept 1))\n") != NULL);
+        CHECK(strstr(out, "(name \"Blue stick\") (written 0) (made 0) (days -1) (kept 0))\n") != NULL);
+    }
+
     gaudit_xs_disk_line d;
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") "
-                                    "(written 5) (made 4) (days 0))", &d) == 0);
+                                    "(written 5) (made 4) (days 0) (kept 1))", &d) == 0);
     CHECK(strcmp(d.uuid, "9F32-795D") == 0 && strcmp(d.volume, "MY STICK") == 0 && strcmp(d.name, "Mine") == 0
-          && d.written == 5 && d.made == 4);
+          && d.written == 5 && d.made == 4 && d.kept == 1);
     char round[512];
     CHECK(gaudit_xs_format_disk_line(&d, round, sizeof round) == 0
           && strcmp(round, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") (written 5) "
-                           "(made 4) (days 0))\n") == 0);
+                           "(made 4) (days 0) (kept 1))\n") == 0);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written -5) "
                                     "(made 4) (days 0))", &d) == -1);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
-                                    "(made 4) (days -2))", &d) == -1);
+                                    "(made 4) (days -2) (kept 0))", &d) == -1);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
                                     "(made 4)) x", &d) == -1);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"not a uuid\") (volume \"A\") (name \"\") (written 5) "
-                                    "(made 4) (days 0))", &d) == -1);
+                                    "(made 4) (days 0) (kept 0))", &d) == -1);
+    CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
+                                    "(made 4) (days 0) (kept 2))", &d) == -1);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (name \"A\") (written 5) (made 4) (days 0))", &d) == -1);
     CHECK(gaudit_xs_parse_summary("(bk-xs (configured 1) (period \"month\") (disks 2))", &sum) == -1);
     CHECK(gaudit_xs_parse_summary("(bk-xs (configured 0) (period \"week\") (disks 0))", &sum) == -1);

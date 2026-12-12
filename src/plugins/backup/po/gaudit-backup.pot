@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:46+0100\n"
+"POT-Creation-Date: 2026-12-12 18:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -343,7 +343,7 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:549
 #: src/plugins/backup/gaudit-backup.c:959
-#: src/plugins/backup/gaudit-xs-disks.c:226
+#: src/plugins/backup/gaudit-xs-disks.c:449
 msgid "_Cancel"
 msgstr ""
 
@@ -715,63 +715,63 @@ msgid ""
 "done."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:218
+#: src/plugins/backup/gaudit-extstore-page.c:219
 msgid "The setup could not be made. Nothing was written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:243
+#: src/plugins/backup/gaudit-extstore-page.c:245
 msgid "The Setup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:246
+#: src/plugins/backup/gaudit-extstore-page.c:248
 #, c-format
 msgid "A copy is offered when one of these disks is plugged in: %s."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:249
+#: src/plugins/backup/gaudit-extstore-page.c:251
 #, c-format
 msgid "The copies come from the backup in %s."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:252
+#: src/plugins/backup/gaudit-extstore-page.c:254
 msgid "Each week is one disk's turn."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:253
+#: src/plugins/backup/gaudit-extstore-page.c:255
 msgid "Each day is one disk's turn."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:260
+#: src/plugins/backup/gaudit-extstore-page.c:262
 msgid ""
 "The disks, and the folders the copies take or leave out, are changed in the "
 "report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:261
+#: src/plugins/backup/gaudit-extstore-page.c:263
 msgid "Set Up Again"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:277
+#: src/plugins/backup/gaudit-extstore-page.c:279
 msgid "The passphrase opens the backup. It is kept in your keyring."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:282
+#: src/plugins/backup/gaudit-extstore-page.c:284
 msgid ""
 "That passphrase does not open the backup, so it was not kept. Open this page "
 "again to try once more."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:284
+#: src/plugins/backup/gaudit-extstore-page.c:286
 msgid "No passphrase was typed. Open this page again to try once more."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:286
+#: src/plugins/backup/gaudit-extstore-page.c:288
 msgid ""
 "The passphrase could not be checked or kept. Are Borg and secret-tool "
 "installed?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:332
+#: src/plugins/backup/gaudit-extstore-page.c:334
 #, c-format
 msgid ""
 "Type the passphrase you chose when the backup was set up in %s. Not a new "
@@ -779,120 +779,120 @@ msgid ""
 "your keyring so nothing is asked when a copy is written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:341
+#: src/plugins/backup/gaudit-extstore-page.c:343
 msgid "Check the Passphrase"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:346
+#: src/plugins/backup/gaudit-extstore-page.c:348
 msgid "1. The Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:348
+#: src/plugins/backup/gaudit-extstore-page.c:350
 msgid ""
 "No Borg backup on this computer was found. The copies are made from one, so "
 "set up a backup first, with Pika Backup, Vorta or the program's own, then "
 "open this page again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:352
+#: src/plugins/backup/gaudit-extstore-page.c:354
 msgid ""
 "The copies are made from the newest archive of a Borg backup on this "
 "computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:357
+#: src/plugins/backup/gaudit-extstore-page.c:359
 msgid "the program's own"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:365
-#: src/plugins/backup/gaudit-extstore-page.c:408
-#: src/plugins/backup/gaudit-extstore-page.c:535
+#: src/plugins/backup/gaudit-extstore-page.c:367
+#: src/plugins/backup/gaudit-extstore-page.c:410
+#: src/plugins/backup/gaudit-extstore-page.c:537
 #: src/plugins/backup/gaudit-setup-first.c:648
 #: src/plugins/backup/gaudit-setup-first.c:824
 msgid "Next"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:393
+#: src/plugins/backup/gaudit-extstore-page.c:395
 msgid ""
 "The program age is not installed. On Debian and Ubuntu: sudo apt install age"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:394
+#: src/plugins/backup/gaudit-extstore-page.c:396
 msgid "A key could not be made."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:400
+#: src/plugins/backup/gaudit-extstore-page.c:402
 msgid ""
 "This is the private key. It is shown once, now, and kept nowhere by the "
 "program. Without it you cannot read the copies. Write it down, or store it "
 "in a password manager you can reach when this computer cannot."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:405
+#: src/plugins/backup/gaudit-extstore-page.c:407
 msgid "I have written it down or stored it safely"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:428
+#: src/plugins/backup/gaudit-extstore-page.c:430
 msgid ""
 "The key is kept. The copies are encrypted to it as before, and the private "
 "part you keep still opens them all."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:438
+#: src/plugins/backup/gaudit-extstore-page.c:440
 msgid ""
 "The copies already on the disks stay encrypted to the old key: keep its "
 "private part too, as long as they are there."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:445
+#: src/plugins/backup/gaudit-extstore-page.c:447
 msgid "2. The Key"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:446
+#: src/plugins/backup/gaudit-extstore-page.c:448
 msgid ""
 "The copies are encrypted with a key of their own, so a disk that is lost "
 "tells nothing. The program makes the key; you keep its private part."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:451
+#: src/plugins/backup/gaudit-extstore-page.c:453
 msgid ""
 "A key is set up already. Keep it, so one private key opens every copy, also "
 "those already on the disks."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:455
+#: src/plugins/backup/gaudit-extstore-page.c:457
 msgid "Make a New Key"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:456
+#: src/plugins/backup/gaudit-extstore-page.c:458
 msgid "Keep the Key"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:466
+#: src/plugins/backup/gaudit-extstore-page.c:468
 msgid "Make the Key"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:510
+#: src/plugins/backup/gaudit-extstore-page.c:512
 #, c-format
 msgid "Added: %s, %s."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:512
+#: src/plugins/backup/gaudit-extstore-page.c:514
 #, c-format
 msgid ""
 "Added: a disk of %2$s, as %1$s. Give it that name in Disks, so you know it "
 "when you see it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:518
+#: src/plugins/backup/gaudit-extstore-page.c:520
 msgid "No new disk was found. Is it plugged in, and shown in Files?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:530
+#: src/plugins/backup/gaudit-extstore-page.c:532
 msgid "3. The Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:531
+#: src/plugins/backup/gaudit-extstore-page.c:533
 msgid ""
 "Plug in a disk or USB stick to use, then press Look for Disks. Do it once "
 "for each; two or more take turns. Each is known by its own identity, "
@@ -900,11 +900,11 @@ msgid ""
 "written to."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:534
+#: src/plugins/backup/gaudit-extstore-page.c:536
 msgid "Look for Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:566
+#: src/plugins/backup/gaudit-extstore-page.c:568
 msgid ""
 "One disk works, but there are two things to know. It needs room for two "
 "copies, since the old one is removed only once the new one is written. And "
@@ -912,51 +912,79 @@ msgid ""
 "that takes turns keeps one away at all times."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:575
+#: src/plugins/backup/gaudit-extstore-page.c:577
 msgid "4. How Often"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:576
+#: src/plugins/backup/gaudit-extstore-page.c:578
 msgid ""
 "Each period is one disk's turn. When you plug in a disk, the program says "
 "whether it is its turn, and offers to write the copy."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:578
+#: src/plugins/backup/gaudit-extstore-page.c:580
 msgid "A week each"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:578
+#: src/plugins/backup/gaudit-extstore-page.c:580
 msgid "A day each"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:583
+#: src/plugins/backup/gaudit-extstore-page.c:585
 msgid "Set Up"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:591
+#: src/plugins/backup/gaudit-extstore-page.c:621
+msgid ""
+"Protected. The next time one of the disks is plugged in, a notification "
+"offers to write a copy to it."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:637
+#: src/plugins/backup/gaudit-xs-disks.c:388
+msgid ""
+"Waiting for administrator rights. Use the switch in the header bar; the "
+"program then goes on by itself."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:646
+msgid "5. Protect the Disks"
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:647
+msgid ""
+"Programs on your account can change everything on a disk they can open, the "
+"copies too. So the program keeps the disks from being opened on this "
+"computer, and writes the copies itself. A disk plugged in now is ejected "
+"first. It asks for the administrator password."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:650
+msgid "Protect"
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:658
 msgid "The setup could not be written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:595
+#: src/plugins/backup/gaudit-extstore-page.c:662
 msgid ""
-"Set up. The next time one of the disks is plugged in, a notification offers "
-"to write a copy to it. Cloud folders are left out; what is copied, and the "
-"disks, are changed in the report."
+"Set up. Cloud folders are left out; what is copied, and the disks, are "
+"changed in the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:654
+#: src/plugins/backup/gaudit-extstore-page.c:721
 msgid "Copies to External Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:655
+#: src/plugins/backup/gaudit-extstore-page.c:722
 msgid ""
 "Besides the backup on this computer, an extra copy on disks or USB sticks "
 "kept elsewhere. A disk in a drawer survives a fire, a theft or a broken "
 "computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:657
+#: src/plugins/backup/gaudit-extstore-page.c:724
 msgid ""
 "Two or more disks take turns. When one is plugged in, a notification offers "
 "to write the newest backup to it, encrypted. Nothing runs between times, and "
@@ -1312,144 +1340,189 @@ msgstr ""
 msgid "Backup Solution"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:102
+#: src/plugins/backup/gaudit-xs-disks.c:116
 msgid ""
 "The last disk cannot be taken out: switch the copies off on their page "
 "instead"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:104
-#: src/plugins/backup/gaudit-xs-disks.c:470
+#: src/plugins/backup/gaudit-xs-disks.c:118
+#: src/plugins/backup/gaudit-xs-disks.c:693
 msgid "Take Out of the Rotation"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:142
+#: src/plugins/backup/gaudit-xs-disks.c:163
 msgid ""
 "Changed, but a unit of the same name that is not the program's was left "
 "alone, so a disk may not be offered a copy when it is plugged in."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:144
+#: src/plugins/backup/gaudit-xs-disks.c:165
 msgid "The last disk cannot be taken out."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:145
+#: src/plugins/backup/gaudit-xs-disks.c:166
 msgid "There are as many disks as the copies can take."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:146
-#: src/plugins/backup/gaudit-xs-folders.c:124
+#: src/plugins/backup/gaudit-xs-disks.c:167
+#: src/plugins/backup/gaudit-xs-disks.c:352
+#: src/plugins/backup/gaudit-xs-folders.c:125
 msgid "It could not be changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:193
+#: src/plugins/backup/gaudit-xs-disks.c:336
+msgid ""
+"Not protected, since the administrator password was not given. The program "
+"writes no copy to the disk until it is."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:338
+msgid "Nothing was changed, since the administrator password was not given."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:342
+msgid ""
+"The disk is in use, so it could not be protected. Close what uses it, such "
+"as a file window, and try again."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:345
+msgid ""
+"The disk is mounted where the program cannot unmount it, so it was not "
+"protected. Take it out, and protect it while it is out."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:348
+msgid ""
+"The disks of another account on this computer are protected already, so this "
+"one could not be."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:350
+msgid ""
+"The list of protected disks was changed by something other than the program, "
+"so it was left alone."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:409
 msgid ""
 "A name can be up to 127 bytes long, without quotation marks or backslashes."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:222
+#: src/plugins/backup/gaudit-xs-disks.c:445
 #, c-format
 msgid "Take “%s” Out of the Rotation?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:224
+#: src/plugins/backup/gaudit-xs-disks.c:447
 msgid ""
 "The other disks take turns without it, so which disk's turn each period is "
 "changes. The copies already on it stay there; the program never deletes them."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:226
+#: src/plugins/backup/gaudit-xs-disks.c:449
 msgid "_Take Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:289
+#: src/plugins/backup/gaudit-xs-disks.c:512
 #, c-format
 msgid "ID %s"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:335
+#: src/plugins/backup/gaudit-xs-disks.c:558
 msgid "A disk without a name"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:341
+#: src/plugins/backup/gaudit-xs-disks.c:564
 msgid "The disks could not be listed"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:342
+#: src/plugins/backup/gaudit-xs-disks.c:565
 msgid "No other disk is plugged in"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:344
+#: src/plugins/backup/gaudit-xs-disks.c:567
 msgid "Plug the disk in, wait until Files shows it, and open this again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:359
-#: src/plugins/backup/gaudit-xs-disks.c:459
-#: src/plugins/backup/gaudit-xs-disks.c:460
+#: src/plugins/backup/gaudit-xs-disks.c:582
+#: src/plugins/backup/gaudit-xs-disks.c:682
+#: src/plugins/backup/gaudit-xs-disks.c:683
 msgid "Add a Disk"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:365
+#: src/plugins/backup/gaudit-xs-disks.c:588
 msgid "Disks Plugged In"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:367
+#: src/plugins/backup/gaudit-xs-disks.c:590
 msgid ""
 "Those that take turns already are not shown. A disk added takes its turn "
 "after the others."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:370
+#: src/plugins/backup/gaudit-xs-disks.c:593
 msgid "Looking for disks…"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:467
+#: src/plugins/backup/gaudit-xs-disks.c:690
 msgid "Name"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-disks.c:468
+#: src/plugins/backup/gaudit-xs-disks.c:691
 msgid "Press Enter to save the name"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:122
+#: src/plugins/backup/gaudit-xs-disks.c:696
+msgid "_Protect"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-disks.c:699
+msgid ""
+"Keep programs on your account from opening the disk, so they cannot change "
+"the copies on it. Asks for the administrator password."
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-folders.c:123
 msgid "The list is full: it takes at most 16 folders."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:168
+#: src/plugins/backup/gaudit-xs-folders.c:169
 msgid ""
 "A folder is written as its full path, starting with /, without parts that "
 "are . or .., and without characters that are not shown."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:201
+#: src/plugins/backup/gaudit-xs-folders.c:202
 msgid "That folder cannot be written in the setup."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:210
+#: src/plugins/backup/gaudit-xs-folders.c:211
 msgid "A Folder to Leave Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:210
+#: src/plugins/backup/gaudit-xs-folders.c:211
 msgid "A Folder to Include"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:288
+#: src/plugins/backup/gaudit-xs-folders.c:289
 msgid "Add a Folder to Leave Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:288
+#: src/plugins/backup/gaudit-xs-folders.c:289
 msgid "Add a Folder to Include"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:295
+#: src/plugins/backup/gaudit-xs-folders.c:296
 msgid "Folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:296
+#: src/plugins/backup/gaudit-xs-folders.c:297
 msgid "Press Enter to save the path"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-folders.c:298
+#: src/plugins/backup/gaudit-xs-folders.c:299
 msgid "Remove From the List"
 msgstr ""
 
@@ -1500,7 +1573,7 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:156
 #: src/plugins/backup/rules/report.scm:164
-#: src/plugins/backup/rules/report.scm:365
+#: src/plugins/backup/rules/report.scm:371
 msgid "{tool}"
 msgstr ""
 
@@ -1579,54 +1652,58 @@ msgstr ""
 msgid "Run by hand · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:300
+#: src/plugins/backup/rules/report.scm:305
 msgid "The backups could not be read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:301
-#: src/plugins/backup/rules/report.scm:318
+#: src/plugins/backup/rules/report.scm:306
+#: src/plugins/backup/rules/report.scm:324
 msgid "No backup found"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:302
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:307
+#: src/plugins/backup/rules/report.scm:346
 msgid "The program's own backup cannot run"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:303
+#: src/plugins/backup/rules/report.scm:308
 msgid "A backup is on the same disk as your files"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:304
+#: src/plugins/backup/rules/report.scm:309
 msgid "A backup's last run failed"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:305
+#: src/plugins/backup/rules/report.scm:310
 msgid "A backup never runs by itself"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:306
-#: src/plugins/backup/rules/report.scm:352
+#: src/plugins/backup/rules/report.scm:311
+#: src/plugins/backup/rules/report.scm:358
 msgid "No backup is up to date"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:307
+#: src/plugins/backup/rules/report.scm:312
 msgid "A backup is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:308
+#: src/plugins/backup/rules/report.scm:313
 msgid "Something in your home folder is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:309
+#: src/plugins/backup/rules/report.scm:314
+msgid "A disk for the secondary copies is not protected"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:315
 msgid "A folder for the secondary copies is not on this computer"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:310
+#: src/plugins/backup/rules/report.scm:316
 msgid "Your files are backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:313
+#: src/plugins/backup/rules/report.scm:319
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -1634,107 +1711,107 @@ msgid ""
 "duplicity or restic."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:317
 #: src/plugins/backup/rules/report.scm:323
+#: src/plugins/backup/rules/report.scm:329
 msgid "Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:323
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:319
+#: src/plugins/backup/rules/report.scm:325
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:323
+#: src/plugins/backup/rules/report.scm:329
 msgid ""
 "Each program for backups, how its backups are made, where they go, and when "
 "the last was made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:327
+#: src/plugins/backup/rules/report.scm:333
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:329
+#: src/plugins/backup/rules/report.scm:335
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:334
+#: src/plugins/backup/rules/report.scm:340
 msgid "Backups made with {tool} cannot be read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:336
+#: src/plugins/backup/rules/report.scm:342
 msgid ""
 "The program sees that it is installed, but not yet what it has set up. "
 "Whether your files are backed up is not known"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:341
+#: src/plugins/backup/rules/report.scm:347
 msgid "Borg is not installed, but its schedule is still there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:345
+#: src/plugins/backup/rules/report.scm:351
 msgid "Two programs back up your files by themselves"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:346
+#: src/plugins/backup/rules/report.scm:352
 msgid ""
 "The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
 "fine"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:355
+#: src/plugins/backup/rules/report.scm:361
 msgid "The newest was made {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:356
+#: src/plugins/backup/rules/report.scm:362
 msgid "None has been made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:367
+#: src/plugins/backup/rules/report.scm:373
 msgid ""
 "Saves the system, not your files: it leaves your home folder out unless it "
 "is set to take it in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:369
+#: src/plugins/backup/rules/report.scm:375
 msgid "Its backups are not read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:370
+#: src/plugins/backup/rules/report.scm:376
 msgid "No backup found in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:377
+#: src/plugins/backup/rules/report.scm:383
 msgid "More backups are set up than are shown"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:378
+#: src/plugins/backup/rules/report.scm:384
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:388
+#: src/plugins/backup/rules/report.scm:394
 msgid "Waiting for Mains Power"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:389
+#: src/plugins/backup/rules/report.scm:395
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:391
+#: src/plugins/backup/rules/report.scm:397
 msgid "{tool} also runs on battery"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:392
+#: src/plugins/backup/rules/report.scm:398
 msgid "A backup can wait until the computer is plugged in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:399
+#: src/plugins/backup/rules/report.scm:405
 msgid ""
 "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself "
 "are seen; a backup made another way, by a script of your own or another "
@@ -1742,182 +1819,200 @@ msgid ""
 "be brought back: try restoring a file now and then."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:415
-#: src/plugins/backup/rules/report.scm:427
+#: src/plugins/backup/rules/report.scm:421
+#: src/plugins/backup/rules/report.scm:433
 msgid "Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:416
+#: src/plugins/backup/rules/report.scm:422
 msgid ""
 "An extra copy on disks or USB sticks kept elsewhere, in case something takes "
-"the computer and its backup with it."
+"the computer and its backup with it. It is the last line of defense if "
+"everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:418
+#: src/plugins/backup/rules/report.scm:424
 msgid "Secondary copies are not switched on"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:419
+#: src/plugins/backup/rules/report.scm:425
 msgid "Two USB sticks that take turns are enough"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:429
-msgid "An extra copy on disks kept elsewhere, each day one disk's turn."
+#: src/plugins/backup/rules/report.scm:435
+msgid ""
+"An extra copy on disks kept elsewhere, each day one disk's turn. It is the "
+"last line of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:430
-msgid "An extra copy on disks kept elsewhere, each week one disk's turn."
+#: src/plugins/backup/rules/report.scm:436
+msgid ""
+"An extra copy on disks kept elsewhere, each week one disk's turn. It is the "
+"last line of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:432
+#: src/plugins/backup/rules/report.scm:438
 msgid "The newest copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:441
+#: src/plugins/backup/rules/report.scm:447
 msgid "Only one disk"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:442
+#: src/plugins/backup/rules/report.scm:448
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:449
+#: src/plugins/backup/rules/report.scm:458
+msgid ""
+"not protected, so programs on your account could change the copies on it, "
+"and none is written until it is: select it and press Protect"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:460
+msgid "{disk} is not protected"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:464
 msgid "the last copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:451
+#: src/plugins/backup/rules/report.scm:466
 msgid "{disk}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:454
+#: src/plugins/backup/rules/report.scm:470
 msgid "no copy has been written to it yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:456
+#: src/plugins/backup/rules/report.scm:472
 msgid "{disk} has no copy yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:473
+#: src/plugins/backup/rules/report.scm:489
 msgid "Left out, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:474
+#: src/plugins/backup/rules/report.scm:490
 msgid "Copied, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:481
+#: src/plugins/backup/rules/report.scm:497
 msgid ""
 "not on this computer now: check how it is written, or whether its disk is "
 "plugged in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:483
+#: src/plugins/backup/rules/report.scm:499
 msgid "{folder} is not on this computer"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:487
+#: src/plugins/backup/rules/report.scm:503
 msgid "Folders in the Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:488
-msgid "Only these folders are copied. With none, the whole backup is."
+#: src/plugins/backup/rules/report.scm:504
+msgid ""
+"Only these folders are copied. With none, the whole backup is. If the "
+"storage medium has little room, you can limit the secondary copies to what "
+"matters most."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:491
+#: src/plugins/backup/rules/report.scm:507
 msgid "The whole backup"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:491
+#: src/plugins/backup/rules/report.scm:507
 msgid "No folder is chosen, so all of it is copied"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:493
+#: src/plugins/backup/rules/report.scm:509
 msgid "Left Out of the Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:494
+#: src/plugins/backup/rules/report.scm:510
 msgid "Folders left out of the copies, with everything in them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:497
+#: src/plugins/backup/rules/report.scm:513
 msgid "Nothing is left out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:497
+#: src/plugins/backup/rules/report.scm:513
 msgid "No folder is chosen to leave out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:511
+#: src/plugins/backup/rules/report.scm:527
 msgid "volume name {volume}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:513
+#: src/plugins/backup/rules/report.scm:529
 msgid "ID {uuid}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:532
+#: src/plugins/backup/rules/report.scm:548
 msgid "Cloud Folders in Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:533
+#: src/plugins/backup/rules/report.scm:549
 msgid ""
 "A backup that takes in cloud folders fetches their files over the network "
 "each time, which makes it very slow; the service keeps those files already."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:544
+#: src/plugins/backup/rules/report.scm:560
 msgid "The program's own backup takes in cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:545
+#: src/plugins/backup/rules/report.scm:561
 msgid "{tool} backs up cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:546
-#: src/plugins/backup/rules/report.scm:581
+#: src/plugins/backup/rules/report.scm:562
+#: src/plugins/backup/rules/report.scm:597
 msgid "{folders} · fetched over the network each time"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:549
+#: src/plugins/backup/rules/report.scm:565
 msgid "The program's own backup takes in {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:550
+#: src/plugins/backup/rules/report.scm:566
 msgid "{tool} backs up {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:568
+#: src/plugins/backup/rules/report.scm:584
 msgid "Mounted in Your Home Folder"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:569
+#: src/plugins/backup/rules/report.scm:585
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:579
+#: src/plugins/backup/rules/report.scm:595
 msgid "The program's own backup takes in network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:580
+#: src/plugins/backup/rules/report.scm:596
 msgid "{tool} backs up network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:583
+#: src/plugins/backup/rules/report.scm:599
 msgid "{folders} fetched over the network"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:588
+#: src/plugins/backup/rules/report.scm:604
 msgid "The program's own backup leaves out {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:589
+#: src/plugins/backup/rules/report.scm:605
 msgid "Another filesystem mounted there: what is on it is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:591
+#: src/plugins/backup/rules/report.scm:607
 msgid "{folders} not backed up"
 msgstr ""

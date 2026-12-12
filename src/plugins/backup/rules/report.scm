@@ -18,7 +18,7 @@
 ;;                      (bk-mount (set N) (path "~/...") (kind "net"|"skipped"))
 ;;                          after its set: a network mount it takes in, or a local filesystem it skips
 ;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
-;;                      (bk-xs-disk (uuid "...") (volume "...") (name "...") (written N) (made N) (days D))
+;;                      (bk-xs-disk (uuid "...") (volume "...") (name "...") (written N) (made N) (days D) (kept 0|1))
 ;;                      (bk-xs-folder (kind "include"|"exclude") (here 0|1) (path "/..."))
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
@@ -292,9 +292,14 @@
          (n-folder-gone (if xs-on
                             (length (keep (lambda (e) (= (field (cdr e) 'here) 0)) (entries-of 'bk-xs-folder entries)))
                             0))
+         ;; A disk for the secondary copies not kept from the account: the
+         ;; program writes no copy to it until it is.
+         (n-unkept (if xs-on
+                       (length (keep (lambda (e) (= (field (cdr e) 'kept) 0)) (entries-of 'bk-xs-disk entries)))
+                       0))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0) (> n-folder-gone 0))
+                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0))
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -306,6 +311,7 @@
                       ((not any-current) (msg (G_ "No backup is up to date")))
                       ((> n-overdue 0) (msg (G_ "A backup is overdue")))
                       ((> n-skipped 0) (msg (G_ "Something in your home folder is not backed up")))
+                      ((> n-unkept 0) (msg (G_ "A disk for the secondary copies is not protected")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
@@ -413,8 +419,9 @@
     (cond ((not xs) '())
           ((= (field (cdr xs) 'configured) 0)
            (list (section (G_ "Secondary Copies")
-                          (G_ "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it.")
-                          (list 'fix 'extstore (list 'item (car xs))))
+                          (G_ "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it. It is the last line of defense if everything goes wrong.")
+                          (list 'fix 'extstore (list 'item (car xs)))
+                          (list 'more "Backup-Secondary-Copies"))
                  (row 'advice (msg (G_ "Secondary copies are not switched on"))
                       (msg (G_ "Two USB sticks that take turns are enough")))))
           (else
@@ -426,14 +433,15 @@
                                  (else (loop (cdr ds) best))))))
              (cons (section (G_ "Secondary Copies")
                             (if (equal? (field (cdr xs) 'period) "day")
-                                (G_ "An extra copy on disks kept elsewhere, each day one disk's turn.")
-                                (G_ "An extra copy on disks kept elsewhere, each week one disk's turn."))
+                                (G_ "An extra copy on disks kept elsewhere, each day one disk's turn. It is the last line of defense if everything goes wrong.")
+                                (G_ "An extra copy on disks kept elsewhere, each week one disk's turn. It is the last line of defense if everything goes wrong."))
                             (and newest
                                  (list 'summary (msg (G_ "The newest copy was written {when}")
                                                      (list 'when (ago newest)))))
                             (list 'fix 'extstore (list 'item (car xs)))
                             ;; The disks are changed here: added, named, taken out.
-                            (list 'edit 'xs-disks))
+                            (list 'edit 'xs-disks)
+                            (list 'more "Backup-Secondary-Copies"))
                    (append
                     ;; One disk works, but stands by the computer while it
                     ;; is written.
@@ -443,17 +451,27 @@
                         '())
                    (map (lambda (e)
                           (let ((d (field (cdr e) 'days)) (item (list 'item (car e))) (name (xs-disk-name (cdr e))))
-                            (if (>= d 0)
+                            (cond
+                             ;; Not kept from the account: anything on it
+                             ;; could change the copies, so none is written.
+                             ((= (field (cdr e) 'kept) 0)
+                              (with-short
+                               (row 'warning (list 'text name)
+                                    (xs-disk-facts (cdr e) (msg (G_ "not protected, so programs on your account could change the copies on it, and none is written until it is: select it and press Protect")))
+                                    item)
+                               (msg (G_ "{disk} is not protected") (list 'disk name))))
+                             ((>= d 0)
                                 (with-short
                                  (row 'ok (list 'text name)
                                       (xs-disk-facts (cdr e) (msg (G_ "the last copy was written {when}") (list 'when (ago d))))
                                       item)
-                                 (msg (G_ "{disk}, {when}") (list 'disk name) (list 'when (ago d))))
+                                 (msg (G_ "{disk}, {when}") (list 'disk name) (list 'when (ago d)))))
+                             (else
                                 (with-short
                                  (row 'advice (list 'text name)
                                       (xs-disk-facts (cdr e) (msg (G_ "no copy has been written to it yet")))
                                       item)
-                                 (msg (G_ "{disk} has no copy yet") (list 'disk name))))))
+                                 (msg (G_ "{disk} has no copy yet") (list 'disk name)))))))
                         disks))))))))
 
 ;; What the secondary copies take: two groups, changed in the report as the
@@ -485,7 +503,7 @@
                                             folders))))
           (append
            (cons (section (G_ "Folders in the Secondary Copies")
-                          (G_ "Only these folders are copied. With none, the whole backup is.")
+                          (G_ "Only these folders are copied. With none, the whole backup is. If the storage medium has little room, you can limit the secondary copies to what matters most.")
                           (and (not (gone? "include")) (list 'info)) (list 'edit 'xs-include))
                  (if (null? (of "include"))
                      (list (row 'ok (msg (G_ "The whole backup")) (msg (G_ "No folder is chosen, so all of it is copied"))))

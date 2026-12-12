@@ -51,7 +51,7 @@ for n in $(seq 1 12); do
         echo "antivirus-$n: report differs:" >&2; diff "$data/antivirus-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in $(seq 1 23); do
+for n in $(seq 1 24); do
     if ! "$engine" report core.backup < "$data/backup-$n.in" > out.$$ 2>/dev/null; then
         echo "backup-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/backup-$n.out"; then

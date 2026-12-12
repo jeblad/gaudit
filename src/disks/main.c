@@ -3,9 +3,12 @@
  * when one of the user's registered disks is put in (see AGENTS.md, "A secondary copy on external disks").
  *
  *   gaudit-disks inserted <UUID>
- *       started by the user unit bound to that disk's device unit: waits
- *       for udisks to mount it, sends one notification and exits, so
- *       nothing runs while the question waits.
+ *       started by the user unit bound to that disk's device unit: asks
+ *       gaudit-xs-writer what is on the disk, sends one notification and
+ *       exits, so nothing runs while the question waits. The disk is never
+ *       mounted for the account: it is protected (xs-set.h), and the writer
+ *       mounts it only while it writes. A disk that is not protected gets
+ *       no copy, and the notification says so.
  *   gaudit-disks --gapplication-service
  *       started by GNOME over D-Bus when the notification or one of its
  *       buttons is clicked: the actions show, eject and write.
@@ -197,6 +200,7 @@ typedef struct {
     int mounted;
     char *unfinished;    /* an unfinished copy's archive on the disk, or NULL */
     gint64 unfinished_made;
+    int kept;            /* protected: the writer may write to it */
 } Insert;
 
 static void insert_clear(Insert *in)
@@ -216,9 +220,24 @@ static int insert_load(const char *uuid, Insert *in)
     long day = gaudit_xs_local_day(time(NULL));
     in->owner = gaudit_xs_owner(&in->cfg, gaudit_xs_period_of(in->cfg.period, day));
     in->mounted = mounted_at(uuid, in->mount, sizeof in->mount) == 0;
-    if (in->mounted)
-        gaudit_xs_unfinished(in->mount, &in->unfinished, &in->unfinished_made);
+    in->kept = gaudit_xs_kept("", uuid);
     return 0;
+}
+
+/* An unfinished copy on the disk, as the writer says; it mounts the disk
+ * for that, where only it sees it. */
+static void insert_peek(Insert *in)
+{
+    g_autofree char *code = NULL;
+    g_clear_pointer(&in->unfinished, g_free);
+    if (in->kept)
+        (void)gaudit_xs_peek(in->cfg.disks[in->index].uuid, &in->unfinished, &in->unfinished_made, &code);
+}
+
+static const char *not_kept_text(void)
+{
+    return _("It is not protected, so no copy is written to it. Protect it in the report on backups, under "
+             "Secondary Copies.");
 }
 
 /* When a backup was made, as "30 Nov at 14:42", or NULL. */
@@ -283,17 +302,6 @@ static char *note_body(const Insert *in)
                            in->cfg.disks[in->owner].name);
 }
 
-/* Scanning disks put in: the limit when it is switched on, else -1. */
-static int scan_limit(void)
-{
-    const char *home = home_dir();
-    if (home == NULL)
-        return -1;
-    g_autofree char *units = g_build_filename(home, ".config", "systemd", "user", NULL);
-    int again = -1;
-    return gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again) == 1 ? again : -1;
-}
-
 /* A scan is due: not an exception, and not scanned in full within the
  * limit. */
 static gboolean scan_due(const char *uuid, int again)
@@ -324,18 +332,7 @@ static int run_inserted(const char *uuid)
     g_auto(Insert) in = { 0 };
     if (insert_load(uuid, &in) != 0)
         return 0;   /* not one of the user's disks, or no setup: nothing to offer */
-    for (int i = 0; !in.mounted && i < MOUNT_WAIT_SECONDS; i++) {
-        sleep(1);
-        in.mounted = mounted_at(uuid, in.mount, sizeof in.mount) == 0;
-    }
-    if (!in.mounted) {
-        fprintf(stderr, "gaudit-disks: %s was not mounted within %d s\n", uuid,
-                MOUNT_WAIT_SECONDS);
-        insert_clear(&in);
-        return 0;
-    }
-    if (!in.unfinished)
-        gaudit_xs_unfinished(in.mount, &in.unfinished, &in.unfinished_made);
+    insert_peek(&in);
 
     g_autoptr(GApplication) app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
     g_autoptr(GError) error = NULL;
@@ -343,25 +340,31 @@ static int run_inserted(const char *uuid)
         fprintf(stderr, "gaudit-disks: %s\n", error->message);
         return 1;
     }
-    /* One question for a disk registered for copies:
-     * the scan too, when it is due, scanned first. */
-    gboolean scan = scan_due(uuid, scan_limit());
-    g_autofree char *title = scan ? insert_title(&in) : note_title(&in);
-    g_autofree char *body = scan ? g_strdup(_("Scan it for viruses, then write the copy?")) : note_body(&in);
+    g_autofree char *id = notification_id(uuid);
+    /* Not protected: said, and nothing offered, so the copies are never
+     * written where the account could change them. */
+    if (!in.kept) {
+        g_autofree char *title = insert_title(&in);
+        g_autoptr(GNotification) n = g_notification_new(title);
+        g_notification_set_body(n, not_kept_text());
+        g_application_send_notification(app, id, n);
+        g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
+        return 0;
+    }
+    /* Nothing to eject: it is mounted only while the copy is written. A
+     * protected disk holds only the copies, so it is not scanned. */
+    g_autofree char *title = note_title(&in);
+    g_autofree char *body = note_body(&in);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     /* No icon of its own: GNOME shows the app's, from its desktop file. */
     g_notification_set_default_action_and_target(n, "app.show", "s", uuid);
-    g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", uuid);
-    if (scan) {
-        g_notification_add_button_with_target(n, _("Scan and Write"), "app.scan-write", "s", uuid);
-    } else if (in.unfinished) {
+    if (in.unfinished) {
         g_notification_add_button_with_target(n, _("Write a New Copy"), "app.write", "s", uuid);
         g_notification_add_button_with_target(n, _("Continue"), "app.resume", "s", uuid);
     } else {
         g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
     }
-    g_autofree char *id = notification_id(uuid);
     g_application_send_notification(app, id, n);
     g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
     return 0;
@@ -528,7 +531,7 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
     g_free(e);
 }
 
-static GHashTable *writing;   /* the UUIDs a copy is being written to */
+static GHashTable *writing;   /* the UUIDs a copy is being written to -> Writing */
 static void eject_uuid(GApplication *app, const char *uuid);
 /* While the disk is scanned: the scan stopped, and the disk ejected once
  * it has, so it is not busy. TRUE when that is so. */
@@ -567,6 +570,14 @@ static void eject_uuid(GApplication *app, const char *uuid)
     g_application_withdraw_notification(app, id);
     g_application_withdraw_notification(app, sid);
     close_window(app, uuid);
+    /* A protected disk is mounted only while the writer writes to it. */
+    if (registered && in.kept) {
+        /* TRANSLATORS: %s is the name the user gave the disk. */
+        g_autofree char *title = g_strdup_printf(_("%s can be taken out"), name);
+        g_autoptr(GNotification) n = g_notification_new(title);
+        g_application_send_notification(app, id, n);
+        return;
+    }
     if (name == NULL || mounted_at(uuid, mount_path, sizeof mount_path) != 0)
         return;
     g_autoptr(GFile) root = g_file_new_for_path(mount_path);
@@ -603,7 +614,56 @@ typedef struct {
     guint tick;
     struct { gint64 at; guint64 written; } seen[6];   /* the last minutes, for the speed now */
     guint n_seen;
+    char *progress;               /* how far it has come, as the message says it; NULL before the first */
+    GtkWidget *page;              /* weak: the window's, while it is open */
 } Writing;
+
+static const char *keep_in_text(void)
+{
+    return _("Do not take it out until the program says it is done.");
+}
+
+/* The window's text: how far it has come, and that the disk stays in. */
+static void writing_page_fill(Writing *w)
+{
+    if (w->page == NULL)
+        return;
+    g_autofree char *text = g_strdup_printf("%s\n\n%s", w->progress != NULL ? w->progress : _("Starting…"),
+                                            keep_in_text());
+    g_autofree char *escaped = g_markup_escape_text(text, -1);
+    adw_status_page_set_description(ADW_STATUS_PAGE(w->page), escaped);
+}
+
+/* A click on the message while the copy is written: a small window with
+ * all of it, kept up to date each minute. GNOME shows the message with
+ * one line only, and takes it away when it is clicked. */
+static void on_show_writing(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    Writing *w = writing != NULL ? g_hash_table_lookup(writing, uuid) : NULL;
+    if (w == NULL)
+        return;
+    close_window(app, uuid);
+    g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
+    GtkWidget *page = adw_status_page_new();
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
+    if (w->page != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(w->page), (gpointer *)&w->page);
+    w->page = page;
+    g_object_add_weak_pointer(G_OBJECT(page), (gpointer *)&w->page);
+    writing_page_fill(w);
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+    GtkWidget *window = adw_application_window_new(GTK_APPLICATION(app));
+    gtk_window_set_title(GTK_WINDOW(window), title);
+    gtk_window_set_default_size(GTK_WINDOW(window), 440, 360);
+    adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
+    g_object_set_data_full(G_OBJECT(window), "extstore-uuid", g_strdup(uuid), g_free);
+    /* Opened by the user's click on the message, so it may come forward. */
+    gtk_window_present(GTK_WINDOW(window));
+}
 
 #define TICK_SECONDS 60
 
@@ -649,13 +709,16 @@ static gboolean write_tick(gpointer data)
     else if (left >= 60)
         /* TRANSLATORS: hours and minutes, as "about 1 h 20 min left". */
         g_string_append_printf(body, _("about %d h %d min left"), left / 60, left % 60);
-    g_string_append_printf(body, "\n%s", _("Do not take it out until the program says it is done."));
+    g_free(w->progress);
+    w->progress = g_strdup(body->str);
+    writing_page_fill(w);
 
     g_autofree char *id = notification_id(w->uuid);
     g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body->str);
     g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
+    g_notification_set_default_action_and_target(n, "app.show-writing", "s", w->uuid);
     g_application_send_notification(w->app, id, n);
     return G_SOURCE_CONTINUE;
 }
@@ -703,13 +766,14 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
         /* TRANSLATORS: older copies removed from the disk to make room. */
         g_ptr_array_add(parts, g_strdup_printf(ngettext("%u older removed", "%u older removed", r->removed),
                                                r->removed));
+    /* The writer has unmounted it: nothing to eject. */
+    if (r->ok)
+        g_ptr_array_add(parts, g_strdup(_("it can be taken out")));
     g_ptr_array_add(parts, NULL);
     body = g_strjoinv(" · ", (char **)parts->pdata);
     g_ptr_array_unref(parts);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
-    if (r->ok)
-        g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", w->uuid);
     g_application_send_notification(w->app, id, n);
     /* Noted per disk, so the report knows when it last got a copy while
      * it is out. One there already counts from now
@@ -719,10 +783,18 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     if (r->ok && home != NULL &&
         (!r->already || gaudit_xs_state_read(home, w->uuid, &made0, &written0) != 0))
         gaudit_xs_state_write(home, w->uuid, r->made, (long long)time(NULL));
+    /* An open window says how it ended. */
+    if (w->page != NULL) {
+        adw_status_page_set_title(ADW_STATUS_PAGE(w->page), title);
+        g_autofree char *escaped = g_markup_escape_text(body, -1);
+        adw_status_page_set_description(ADW_STATUS_PAGE(w->page), escaped);
+        g_object_remove_weak_pointer(G_OBJECT(w->page), (gpointer *)&w->page);
+    }
     g_hash_table_remove(writing, w->uuid);
     g_application_release(w->app);
     g_free(w->uuid);
     g_free(w->name);
+    g_free(w->progress);
     g_free(w);
 }
 
@@ -737,27 +809,28 @@ static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode m
         writing = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
     if (g_hash_table_contains(writing, uuid))
         return;
-    if (!in.mounted) {
+    if (!in.kept) {
         g_autoptr(GNotification) n = g_notification_new(_("The copy was not written"));
-        g_notification_set_body(n, _("The disk is not mounted."));
+        g_notification_set_body(n, not_kept_text());
         g_application_send_notification(app, id, n);
         return;
     }
-    g_hash_table_add(writing, g_strdup(uuid));
     const char *name = in.cfg.disks[in.index].name;
     g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), name);
     g_autoptr(GNotification) n = g_notification_new(title);
-    g_notification_set_body(n, _("Do not take it out until the program says it is done."));
+    g_notification_set_body(n, keep_in_text());
+    g_notification_set_default_action_and_target(n, "app.show-writing", "s", uuid);
     g_application_send_notification(app, id, n);
 
     Writing *w = g_new0(Writing, 1);
+    g_hash_table_insert(writing, g_strdup(uuid), w);
     w->app = app;
     w->uuid = g_strdup(uuid);
     w->name = g_strdup(name);
     g_application_hold(app);
     unsigned under_way;
     (void)gaudit_av_written(uuid, &w->sectors, &under_way);
-    w->copy = gaudit_xs_write_start(&in.cfg, in.mount, mode, write_done, w);
+    w->copy = gaudit_xs_write_start(&in.cfg, uuid, mode, write_done, w);
     w->tick = g_timeout_add_seconds(TICK_SECONDS, write_tick, w);
 }
 
@@ -1018,14 +1091,14 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     if (insert_load(uuid, &in) != 0)
         return;
     close_window(app, uuid);
+    insert_peek(&in);
 
     g_autofree char *title = in.unfinished ? note_title(&in) : insert_title(&in);
-    g_autofree char *body = in.unfinished ? note_body(&in) : insert_body(&in);
-    g_autofree char *where = in.mounted
-        /* TRANSLATORS: %s is where the disk is mounted, e.g. /run/media/me/EXTSTORE_1. */
-        ? g_strdup_printf(_("Mounted at %s."), in.mount)
-        : g_strdup(_("It is not mounted now."));
-    g_autofree char *text = g_strdup_printf("%s\n\n%s", body, where);
+    g_autofree char *body = !in.kept ? g_strdup(not_kept_text()) : in.unfinished ? note_body(&in) : insert_body(&in);
+    const char *where = in.kept ? _("Only the program opens the disk, and only while it writes a copy. So you can "
+                                    "take it out at any time when no copy is being written.")
+                                : "";
+    g_autofree char *text = where[0] != '\0' ? g_strdup_printf("%s\n\n%s", body, where) : g_strdup(body);
 
     GtkWidget *page = adw_status_page_new();
     adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
@@ -1035,26 +1108,22 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     g_autofree char *escaped = g_markup_escape_text(text, -1);
     adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
 
-    GtkWidget *eject = gtk_button_new_with_mnemonic(_("_Eject"));
-    gtk_actionable_set_action_name(GTK_ACTIONABLE(eject), "app.eject");
-    gtk_actionable_set_action_target(GTK_ACTIONABLE(eject), "s", uuid);
     /* With an unfinished copy: a new one, or Continue, the default. */
     GtkWidget *fresh = NULL;
     if (in.unfinished) {
         fresh = gtk_button_new_with_mnemonic(_("Write a _New Copy"));
         gtk_actionable_set_action_name(GTK_ACTIONABLE(fresh), "app.write");
         gtk_actionable_set_action_target(GTK_ACTIONABLE(fresh), "s", uuid);
-        gtk_widget_set_sensitive(fresh, in.mounted);
+        gtk_widget_set_sensitive(fresh, in.kept);
     }
     GtkWidget *write = gtk_button_new_with_mnemonic(in.unfinished ? _("_Continue") : _("_Write the Copy"));
     gtk_widget_add_css_class(write, "suggested-action");
     gtk_actionable_set_action_name(GTK_ACTIONABLE(write), in.unfinished ? "app.resume" : "app.write");
     gtk_actionable_set_action_target(GTK_ACTIONABLE(write), "s", uuid);
-    gtk_widget_set_sensitive(write, in.mounted);
+    gtk_widget_set_sensitive(write, in.kept);
 
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
-    gtk_box_append(GTK_BOX(buttons), eject);
     if (fresh)
         gtk_box_append(GTK_BOX(buttons), fresh);
     gtk_box_append(GTK_BOX(buttons), write);
@@ -1069,7 +1138,7 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     gtk_window_set_default_size(GTK_WINDOW(window), 440, 400);
     adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
     g_object_set_data_full(G_OBJECT(window), "extstore-uuid", g_strdup(uuid), g_free);
-    if (in.mounted)
+    if (in.kept)
         gtk_window_set_default_widget(GTK_WINDOW(window), write);
     /* Opened by the user's click on the notification, so it may come forward. */
     gtk_window_present(GTK_WINDOW(window));
@@ -1115,6 +1184,7 @@ int main(int argc, char *argv[])
     g_application_set_resource_base_path(G_APPLICATION(app), "/io/github/jeblad/gaudit");
     const GActionEntry entries[] = {
         { "show", on_show, "s", NULL, NULL, { 0 } },
+        { "show-writing", on_show_writing, "s", NULL, NULL, { 0 } },
         { "eject", on_eject, "s", NULL, NULL, { 0 } },
         { "write", on_write, "s", NULL, NULL, { 0 } },
         { "resume", on_resume, "s", NULL, NULL, { 0 } },

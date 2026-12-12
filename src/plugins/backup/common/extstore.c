@@ -623,7 +623,7 @@ int gaudit_xs_parse_summary(const char *line, gaudit_xs_summary *out)
 static int disk_line_ok(const gaudit_xs_disk_line *d)
 {
     return gaudit_xs_uuid_ok(d->uuid) && gaudit_xs_name_ok(d->volume) && gaudit_av_label_ok(d->name)
-           && d->written >= 0 && d->made >= 0 && d->days >= -1;
+           && d->written >= 0 && d->made >= 0 && d->days >= -1 && (d->kept == 0 || d->kept == 1);
 }
 
 int gaudit_xs_format_disk_line(const gaudit_xs_disk_line *d, char *buf, size_t size)
@@ -631,8 +631,8 @@ int gaudit_xs_format_disk_line(const gaudit_xs_disk_line *d, char *buf, size_t s
     char name[sizeof d->name * 2 + 3];
     if (!disk_line_ok(d) || gaudit_probe_quote(name, sizeof name, d->name) != 0)
         return -1;
-    int n = snprintf(buf, size, "(bk-xs-disk (uuid \"%s\") (volume \"%s\") (name %s) (written %lld) (made %lld) (days %lld))\n",
-                     d->uuid, d->volume, name, d->written, d->made, d->days);
+    int n = snprintf(buf, size, "(bk-xs-disk (uuid \"%s\") (volume \"%s\") (name %s) (written %lld) (made %lld) (days %lld) (kept %d))\n",
+                     d->uuid, d->volume, name, d->written, d->made, d->days, d->kept);
     return n < 0 || (size_t)n >= size ? -1 : 0;
 }
 
@@ -640,7 +640,7 @@ int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out)
 {
     gaudit_xs_disk_line d = { 0 };
     char copy[1024];
-    long long v[3];
+    long long v[4];
     size_t len = strlen(line);
     if (len > 0 && line[len - 1] == '\n')
         len--;
@@ -655,12 +655,14 @@ int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out)
         { .key = "written", .value = &v[0], .max = 100000000000LL },
         { .key = "made", .value = &v[1], .max = 100000000000LL },
         { .key = "days", .value = &v[2], .min = -1, .max = 10000000 },
+        { .key = "kept", .value = &v[3], .max = 1 },
     };
     if (gaudit_sexpr_parse(copy, "bk-xs-disk", f, sizeof f / sizeof f[0]) != 0)
         return -1;
     d.written = v[0];
     d.made = v[1];
     d.days = v[2];
+    d.kept = (int)v[3];
     if (!disk_line_ok(&d))
         return -1;
     if (out)
@@ -738,7 +740,34 @@ static int is_dir(const char *path)
     return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-int gaudit_xs_collect(const char *home, long long now, FILE *out)
+int gaudit_xs_kept(const char *root, const char *uuid)
+{
+    char path[512];
+    struct stat st;
+    if (!gaudit_xs_uuid_ok(uuid))
+        return 0;
+    snprintf(path, sizeof path, "%s/etc/systemd/system/gaudit-xs-writer.socket", root);
+    if (lstat(path, &st) != 0 || !S_ISREG(st.st_mode))
+        return 0;
+    snprintf(path, sizeof path, "%s/etc/udev/rules.d/90-gaudit-xs.rules", root);
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return 0;
+    static char text[16 * 1024 + 1];
+    ssize_t n = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (n <= 0)
+        return 0;
+    text[n] = '\0';
+    char want[128];
+    snprintf(want, sizeof want, "ENV{ID_FS_UUID}==\"%s\",", uuid);
+    for (char *l = text; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : NULL)
+        if (strncmp(l, "SUBSYSTEM==\"block\", ", 20) == 0 && strncmp(l + 20, want, strlen(want)) == 0)
+            return 1;
+    return 0;
+}
+
+int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *out)
 {
     char path[GAUDIT_XS_PATH_MAX + 64], buf[512];
     static char text[64 * 1024 + 1];
@@ -772,6 +801,7 @@ int gaudit_xs_collect(const char *home, long long now, FILE *out)
                 snprintf(d.name, sizeof d.name, "%s", known[k].name);
         gaudit_xs_state_read(home, cfg.disks[i].uuid, &d.made, &d.written);
         d.days = d.written > 0 ? (now > d.written ? (now - d.written) / 86400 : 0) : -1;
+        d.kept = gaudit_xs_kept(root, d.uuid);
         if (gaudit_xs_format_disk_line(&d, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
             return -1;
     }

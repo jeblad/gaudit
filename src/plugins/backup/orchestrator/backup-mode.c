@@ -208,7 +208,7 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         return 1;
     /* The secondary copies on external disks: the setup, and when each
      * disk last got a copy. */
-    if (gaudit_xs_collect(home, now, out) != 0)
+    if (gaudit_xs_collect(home, "", now, out) != 0)
         return 1;
     if (gaudit_bk_format_end(sent, more, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;

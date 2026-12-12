@@ -19,3 +19,8 @@ gaudit_plugin_domain(gaudit-backup ${CMAKE_CURRENT_SOURCE_DIR}/po)
 set(GAUDIT_PLUGIN_ID core.backup)
 configure_file(rules/report.scm ${GAUDIT_BUILD_RULES_DIR}/${GAUDIT_PLUGIN_ID}/report.scm COPYONLY)
 install(FILES rules/report.scm DESTINATION ${GAUDIT_INSTALL_RULES_DIR}/${GAUDIT_PLUGIN_ID})
+
+# In the helper: the disks for secondary copies kept from the account
+# (helper/xs-set.c), with gaudit-xs-writer's list of them.
+target_sources(gaudit_sandbox PRIVATE helper/xs-set.c ${PROJECT_SOURCE_DIR}/src/xs-writer/disks.c)
+target_include_directories(gaudit_sandbox PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/helper ${PROJECT_SOURCE_DIR}/src/xs-writer)

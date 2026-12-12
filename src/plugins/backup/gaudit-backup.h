@@ -50,3 +50,18 @@ GtkWidget *gaudit_backup_xs_folders_edit(gboolean exclude, GPtrArray *lines, GPt
 /* GauditTaskInfo.group_edit for Backup. */
 GtkWidget *gaudit_backup_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
                                     AdwPreferencesGroup *group);
+
+#include "gaudit/run.h"
+
+/* A disk for the secondary copies kept from the account (keep TRUE), or
+ * no longer, through the helper (xs-set.h): run xs-disk-add or -remove,
+ * which waits for the administrator switch. To be kept it is unmounted
+ * first, as the user, since afterwards nothing on the account can. done
+ * gets the run's status and the register's result ("written", …), or
+ * "busy" when it could not be unmounted, or "error". */
+typedef void (*GauditXsKeptDone)(gaudit_run_status status, const char *result, gpointer data);
+void gaudit_backup_xs_keep(const char *uuid, gboolean keep, GauditXsKeptDone done, gpointer data);
+/* Whether that result is the change made, or nothing to make. */
+gboolean gaudit_backup_xs_kept_good(const char *result);
+/* What to say of it; NULL when all is well. */
+const char *gaudit_backup_xs_kept_text(gaudit_run_status status, const char *result, gboolean keep);

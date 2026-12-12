@@ -46,11 +46,12 @@ const char *gaudit_conf_result_name(gaudit_conf_result r)
 static int path_char(char c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
-        || c == '.' || c == '_' || c == '-';
+        || c == '.' || c == '_' || c == '-' || c == '@';
 }
 
-/* Relative, components of [A-Za-z0-9._-] that are neither empty nor
- * start with a dot, so no "..", no hidden names and no surprises. */
+/* Relative, components of [A-Za-z0-9._@-] that are neither empty nor
+ * start with a dot, so no "..", no hidden names and no surprises. '@' for
+ * systemd's template units (name@.service). */
 static int valid_path(const char *p)
 {
     size_t len = p != NULL ? strlen(p) : 0;

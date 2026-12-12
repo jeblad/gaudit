@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 15:56+0100\n"
+"POT-Creation-Date: 2026-12-12 18:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -513,8 +513,8 @@ msgid ""
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:759
-#: src/plugins/antivirus/gaudit-av-disks.c:187
-#: src/plugins/antivirus/gaudit-av-disks.c:734
+#: src/plugins/antivirus/gaudit-av-disks.c:188
+#: src/plugins/antivirus/gaudit-av-disks.c:735
 msgid "Scan Now"
 msgstr ""
 
@@ -524,151 +524,151 @@ msgid ""
 "found."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:125
+#: src/plugins/antivirus/gaudit-av-disks.c:126
 msgid "The disk is not plugged in"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:126
+#: src/plugins/antivirus/gaudit-av-disks.c:127
 msgid "The disk is being written to"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:127
-#: src/plugins/antivirus/gaudit-av-disks.c:736
+#: src/plugins/antivirus/gaudit-av-disks.c:128
+#: src/plugins/antivirus/gaudit-av-disks.c:737
 msgid "Eject"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:187
+#: src/plugins/antivirus/gaudit-av-disks.c:188
 msgid "Plug the disk in to scan it"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:223
+#: src/plugins/antivirus/gaudit-av-disks.c:224
 #: src/plugins/antivirus/gaudit-av-disks-page.c:80
 msgid "It could not be changed."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:280
+#: src/plugins/antivirus/gaudit-av-disks.c:281
 msgid ""
 "A name can be up to 127 bytes long, without quotation marks or backslashes."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:324
+#: src/plugins/antivirus/gaudit-av-disks.c:325
 #, c-format
 msgid "Remove “%s”?"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:326
+#: src/plugins/antivirus/gaudit-av-disks.c:327
 msgid ""
 "ClamAV found something on this disk. Removed from the list, the program no "
 "longer says so. The file is still on the disk."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:328
+#: src/plugins/antivirus/gaudit-av-disks.c:329
 msgid "_Cancel"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:328
+#: src/plugins/antivirus/gaudit-av-disks.c:329
 msgid "_Remove"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:352
+#: src/plugins/antivirus/gaudit-av-disks.c:353
 msgid "Scan started: a notification says how it goes"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:352
+#: src/plugins/antivirus/gaudit-av-disks.c:353
 msgid "The scan could not be started"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:364
+#: src/plugins/antivirus/gaudit-av-disks.c:365
 msgid "Wait for the notification that says the disk can be taken out"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:365
+#: src/plugins/antivirus/gaudit-av-disks.c:366
 msgid "The disk could not be ejected"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:467
+#: src/plugins/antivirus/gaudit-av-disks.c:468
 #: src/plugins/antivirus/rules/report.scm:351
 msgid "A disk without a name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:469
+#: src/plugins/antivirus/gaudit-av-disks.c:470
 #, c-format
 msgid "ID %s"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:521
+#: src/plugins/antivirus/gaudit-av-disks.c:522
 msgid "The disks could not be listed"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:522
+#: src/plugins/antivirus/gaudit-av-disks.c:523
 msgid "No other disk is plugged in"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:524
+#: src/plugins/antivirus/gaudit-av-disks.c:525
 msgid "Plug the disk in, wait until Files shows it, and open this again."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:539
-#: src/plugins/antivirus/gaudit-av-disks.c:713
+#: src/plugins/antivirus/gaudit-av-disks.c:540
+#: src/plugins/antivirus/gaudit-av-disks.c:714
 msgid "Add a Disk"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:545
+#: src/plugins/antivirus/gaudit-av-disks.c:546
 msgid "Disks Plugged In"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:547
+#: src/plugins/antivirus/gaudit-av-disks.c:548
 msgid "Those on the list already are not shown."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:549
+#: src/plugins/antivirus/gaudit-av-disks.c:550
 msgid "Looking for disks…"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:721
+#: src/plugins/antivirus/gaudit-av-disks.c:722
 msgid "Name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:722
+#: src/plugins/antivirus/gaudit-av-disks.c:723
 msgid "Press Enter to save the name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:725
+#: src/plugins/antivirus/gaudit-av-disks.c:726
 msgid "Never Ask"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:725
+#: src/plugins/antivirus/gaudit-av-disks.c:726
 msgid "Again after an hour"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:725
+#: src/plugins/antivirus/gaudit-av-disks.c:726
 msgid "Again after 4 hours"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:727
 msgid "Again after 8 hours"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:727
 msgid "Again after a day"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:727
 msgid "Again after 4 days"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:727
+#: src/plugins/antivirus/gaudit-av-disks.c:728
 msgid "Again after a week"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:730
+#: src/plugins/antivirus/gaudit-av-disks.c:731
 msgid ""
 "How long after a scan the program asks again when the disk is plugged in. "
 "Never is for a disk that never leaves the computer: one that is lent out may "
 "come back with more on it."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:738
+#: src/plugins/antivirus/gaudit-av-disks.c:739
 msgid "Remove from the List"
 msgstr ""
 

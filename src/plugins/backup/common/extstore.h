@@ -137,13 +137,16 @@ int gaudit_xs_minutes_left(unsigned long long done, unsigned long long total, un
  * "made N", "written N" (seconds since 1970). The Backup collection reads
  * the setup and these notes, and sends
  *   (bk-xs (configured 0|1) (period "week"|"day") (disks N))
- *   (bk-xs-disk (uuid "…") (volume "…") (name "…"|"") (written N) (made N) (days D))
+ *   (bk-xs-disk (uuid "…") (volume "…") (name "…"|"") (written N) (made N) (days D) (kept 0|1))
  *       one per disk, in the order of the rotation. uuid is what the disk is
  *       known by; volume its volume name as the setup has it; name the
  *       user's own for it, kept in ~/.config/gaudit/disk-names with the
  *       names Antivirus' disks have (one name for a disk in both), "" for
  *       none. 0 written: no copy noted yet; days since it was written, -1
- *       for none
+ *       for none. kept: the disk is kept from the account (the polkit and
+ *       udev rules of xs-set.h, and the writer's socket, are there for it):
+ *       read from the udev rule, which every account can read, to be said;
+ *       what keeps the copies safe is the writer, never this
  *   (bk-xs-folder (kind "include"|"exclude") (here 0|1) (path "/…"))
  *       after the disks, one per folder the copies take only, or leave out;
  *       here: it is a folder on this computer now. The copies take the path
@@ -163,6 +166,7 @@ typedef struct {
     char volume[GAUDIT_XS_NAME_MAX + 1];
     char name[128];
     long long written, made, days;
+    int kept;
 } gaudit_xs_disk_line;
 
 int gaudit_xs_format_summary(const gaudit_xs_summary *s, char *buf, size_t size);
@@ -175,6 +179,11 @@ int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out);
 int gaudit_xs_format_folder_line(int exclude, int here, const char *path, char *buf, size_t size);
 int gaudit_xs_parse_folder_line(const char *line, int *exclude, int *here, char *path, size_t size);
 
+/* Whether the disk is kept from the account: the writer's socket unit is
+ * there, and the udev rule names the disk. root: "" for the system, or a
+ * test tree. */
+int gaudit_xs_kept(const char *root, const char *uuid);
+
 /* The lines for the Backup collection, from the setup and the notes under
- * home, written to out. 0, or -1. */
-int gaudit_xs_collect(const char *home, long long now, FILE *out);
+ * home, written to out. root as for gaudit_xs_kept. 0, or -1. */
+int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *out);

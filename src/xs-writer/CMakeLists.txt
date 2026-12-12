@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# gaudit-xs-writer: writes the secondary copies to their disks as root, so
+# nothing on the user's account can change the copies already there
+# (AGENTS.md, "A secondary copy on external disks"). The user's side reads
+# the backup and encrypts it; this only keeps what is on the disk. Plain C,
+# no GLib: it runs as root on what the user's side sends. Started only by
+# systemd, one for each connection to its socket; installed in libexec.
+add_library(gaudit_xs_store STATIC store.c session.c mount.c disks.c ${PROJECT_SOURCE_DIR}/src/helper/sha256.c)
+target_compile_definitions(gaudit_xs_store PRIVATE _GNU_SOURCE)
+target_include_directories(gaudit_xs_store PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
+                                           PRIVATE ${PROJECT_SOURCE_DIR}/src/helper)
+
+add_executable(gaudit-xs-writer main.c)
+target_link_libraries(gaudit-xs-writer PRIVATE gaudit_xs_store)
+install(TARGETS gaudit-xs-writer RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)

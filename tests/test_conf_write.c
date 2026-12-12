@@ -13,6 +13,7 @@
 #include "sha256.h"
 #include "ssh-brake-set.h"
 #include "netguard-set.h"
+#include "xs-set.h"
 #include "ssh-brake.h"
 
 #include <fcntl.h>
@@ -469,6 +470,73 @@ int main(void)
         CHECK(!exists("etc/systemd/system/gaudit-netguard-boot.service"));
         CHECK(!exists("etc/gaudit"));
         unlink(at("etc/systemd/system/gaudit-netguard-sleep.service"));
+    }
+
+    /* The disks for secondary copies kept from the account (xs-set.h). */
+    {
+        const char *prog = "/usr/libexec/gaudit/gaudit-xs-writer";
+        uid_t me = 1000;
+        mkdir(at("etc/polkit-1"), 0755);
+        mkdir(at("etc/polkit-1/rules.d"), 0755);
+        mkdir(at("etc/udev"), 0755);
+        mkdir(at("etc/udev/rules.d"), 0755);
+        /* Without the program, nothing is written. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        CHECK(!exists("etc/polkit-1/rules.d/49-gaudit-xs.rules"));
+        put("usr/libexec/gaudit/gaudit-xs-writer", "");
+        /* Never for root, never a UUID that is not one, never a path that is not plain. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, 0, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "../sda", prog, NULL, NULL), GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", "gaudit-xs-writer", NULL, NULL),
+                GAUDIT_CONF_ERROR);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_REMOVE, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_NOT_THERE);
+
+        /* The first disk switches it all on. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(strcmp(get("etc/gaudit/xs-disks"), "gaudit-xs-disks 1\nuid 1000\ndisk 1234-ABCD\n") == 0);
+        struct stat xs;
+        CHECK(stat(at("etc/gaudit/xs-disks"), &xs) == 0 && (xs.st_mode & 07777) == 0600);
+        CHECK(strstr(get("etc/polkit-1/rules.d/49-gaudit-xs.rules"), "var disks = [\"1234-abcd\"];\n") != NULL);
+        CHECK(strstr(get("etc/udev/rules.d/90-gaudit-xs.rules"),
+                     "ENV{ID_FS_UUID}==\"1234-ABCD\", ENV{UDISKS_IGNORE}=\"1\", ENV{UDISKS_AUTO}=\"0\"\n") != NULL);
+        CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer.socket"), "SocketUser=1000\nSocketMode=0600\n") != NULL);
+        CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"), "ExecStart=" "/usr/libexec/gaudit/gaudit-xs-writer\n") != NULL);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_UNCHANGED);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-abcd", prog, NULL, NULL), GAUDIT_CONF_UNCHANGED);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "0f3c9a1e-5b2d", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(strstr(get("etc/polkit-1/rules.d/49-gaudit-xs.rules"), "[\"1234-abcd\", \"0f3c9a1e-5b2d\"]") != NULL);
+        /* Another account cannot add to them, nor take one away. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, 1001, "AAAA-BBBB", prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_REMOVE, 1001, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+        /* Removed: the rules follow; the last one leaves an empty list. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_REMOVE, me, "1234-abcd", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(strstr(get("etc/polkit-1/rules.d/49-gaudit-xs.rules"), "[\"0f3c9a1e-5b2d\"]") != NULL);
+        CHECK(strstr(get("etc/udev/rules.d/90-gaudit-xs.rules"), "1234-ABCD") == NULL);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_REMOVE, me, "0f3c9a1e-5b2d", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK(strcmp(get("etc/gaudit/xs-disks"), "gaudit-xs-disks 1\nuid 1000\n") == 0);
+        CHECK(strstr(get("etc/polkit-1/rules.d/49-gaudit-xs.rules"), "var disks = [];\n") != NULL);
+        /* A list changed by hand is not the program's any longer. */
+        put("etc/gaudit/xs-disks", "gaudit-xs-disks 1\nuid 1001\n");
+        chmod(at("etc/gaudit/xs-disks"), 0600);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_FOREIGN);
+        /* Off removes what it wrote, and leaves what it did not. */
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_OFF, 0, NULL, NULL, NULL, NULL), GAUDIT_CONF_EDITED);
+        CHECK(exists("etc/gaudit/xs-disks"));
+        CHECK(!exists("etc/polkit-1/rules.d/49-gaudit-xs.rules") && !exists("etc/udev/rules.d/90-gaudit-xs.rules"));
+        CHECK(!exists("etc/systemd/system/gaudit-xs-writer.socket"));
+        CHECK(!exists("etc/systemd/system/gaudit-xs-writer@.service"));
+        unlink(at("etc/gaudit/xs-disks"));
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+        CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_OFF, 0, NULL, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
+        CHECK(!exists("etc/gaudit"));
+
+        /* The texts refuse what they must. */
+        char text[256];
+        const char *quoted[] = { "1234\"); polkit" };
+        CHECK(gaudit_xs_polkit_text(quoted, 1, text, sizeof text) == -1);
+        CHECK(gaudit_xs_udev_text(quoted, 1, text, sizeof text) == -1);
+        CHECK(gaudit_xs_socket_text(0, text, sizeof text) == -1);
+        CHECK(gaudit_xs_service_text("/usr/lib exec/x", text, sizeof text) == -1);
     }
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);

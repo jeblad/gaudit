@@ -6,7 +6,14 @@
  * UUID; the name is the user's own, shared with Antivirus' list. The rotation
  * follows the number of disks by itself, so nothing else is set per disk.
  * The last disk cannot be taken out: switching the copies off is the setup
- * page's. Written by the orchestrator, as the user (extstore disk …). */
+ * page's. Written by the orchestrator, as the user (extstore disk …).
+ *
+ * A disk is also kept from the account (xs-set.h), through the helper and
+ * the administrator switch: after it is added, by Protect on a disk that is
+ * not yet, and taken away before it is taken out. It is unmounted first,
+ * as the user, since once it is kept, nothing on the account can unmount
+ * it. The program writes no copy to a disk that is not kept. */
+#define _GNU_SOURCE   /* realpath */
 #include "config.h"
 
 #include "gaudit-backup.h"
@@ -14,9 +21,15 @@
 #include "av-disks.h"
 #include "extstore.h"
 #include "gaudit-orchestrator.h"
+#include "gaudit-session.h"
 #include "gaudit-task-page.h"
+#include "gaudit/run.h"
 
+#include <limits.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/sysmacros.h>
 
 #define P_(s) g_dgettext(GAUDIT_BACKUP_DOMAIN, s)
 
@@ -33,7 +46,7 @@ typedef struct {
     gaudit_xs_disk_line disk;                /* the selected one */
     /* weak */
     AdwPreferencesGroup *group;
-    GtkWidget *list, *add_row, *entry, *bin, *note, *note_row;
+    GtkWidget *list, *add_row, *entry, *bin, *protect, *note, *note_row;
 } Edit;
 
 static void bind(GtkWidget **slot, GtkWidget *w)
@@ -50,7 +63,7 @@ static void edit_unref(gpointer p)
     Edit *e = p;
     if (--e->refs > 0)
         return;
-    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, &e->bin, &e->note, &e->note_row,
+    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, &e->bin, &e->protect, &e->note, &e->note_row,
                             (GtkWidget **)&e->group };
     for (gsize i = 0; i < G_N_ELEMENTS(slots); i++)
         bind(slots[i], NULL);
@@ -104,12 +117,16 @@ static void fill(Edit *e)
                                               "page instead")
                                          : P_("Take Out of the Rotation"));
     }
+    if (e->protect != NULL) {
+        gtk_widget_set_visible(e->protect, one && !e->disk.kept);
+        gtk_widget_set_sensitive(e->protect, !e->busy);
+    }
     e->filling = FALSE;
 }
 
 /* --- A change, written by the orchestrator ---------------------------------------- */
 
-typedef enum { ACT_ADD, ACT_NAME, ACT_REMOVE } Act;
+typedef enum { ACT_ADD, ACT_NAME, ACT_REMOVE, ACT_PROTECT, ACT_UNPROTECT } Act;
 
 typedef struct {
     Edit *e;
@@ -118,6 +135,9 @@ typedef struct {
     char text[128];
     char result[16];
 } Run;
+
+static void protect(Edit *e, const char *uuid, Act act);
+static void start(Edit *e, Act act, const char *uuid, const char *text);
 
 static gboolean on_line(const char *line, gpointer data)
 {
@@ -162,6 +182,9 @@ static void on_done(gboolean broken, gpointer data)
     fill(e);
     if (good)
         e->recollect(NULL);
+    /* Added: kept from the account next, which waits for the switch. */
+    if (good && r->act == ACT_ADD && strcmp(res, "unchanged") != 0)
+        protect(e, r->uuid, ACT_PROTECT);
     edit_unref(e);
     g_free(r);
 }
@@ -169,7 +192,7 @@ static void on_done(gboolean broken, gpointer data)
 static void start(Edit *e, Act act, const char *uuid, const char *text)
 {
     static const char *const names[] = { "add", "name", "remove" };
-    if (e->busy || !gaudit_xs_uuid_ok(uuid))
+    if (e->busy || !gaudit_xs_uuid_ok(uuid) || act > ACT_REMOVE)
         return;
     Run *r = g_new0(Run, 1);
     r->e = e;
@@ -181,6 +204,198 @@ static void start(Edit *e, Act act, const char *uuid, const char *text)
     fill(e);
     const char *args[] = { "extstore", "disk", names[act], r->uuid, text[0] != '\0' ? r->text : NULL, NULL };
     gaudit_orchestrator_start(args, 60, FALSE, on_line, on_done, r);
+}
+
+/* --- Kept from the account, through the helper ------------------------------------- */
+
+typedef struct {
+    char uuid[GAUDIT_XS_UUID_MAX + 1];
+    gboolean keep;
+    GauditXsKeptDone done;
+    gpointer data;
+} Keep;
+
+static void keep_finish(Keep *k, gaudit_run_status status, const char *result)
+{
+    k->done(status, result, k->data);
+    g_free(k);
+}
+
+static void keep_ran(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    keep_finish(data, status,
+                status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF ? result->conf.result
+                                                                                                : "error");
+}
+
+static void keep_run(Keep *k)
+{
+    g_autofree char *cmd = g_strdup_printf(k->keep ? "run xs-disk-add %s" : "run xs-disk-remove %s", k->uuid);
+    if (!gaudit_session_run(cmd, NULL, keep_ran, k))
+        keep_finish(k, GAUDIT_RUN_FAILED, "error");
+}
+
+static char *device_of(const char *uuid);
+static gboolean device_mounted(const char *dev);
+
+static void keep_unmounted(GObject *source, GAsyncResult *res, gpointer data)
+{
+    Keep *k = data;
+    g_autoptr(GError) error = NULL;
+    g_autofree char *dev = device_of(k->uuid);
+    /* Still mounted, somewhere else too: never kept while it is, since
+     * then nothing on the account could unmount it. */
+    if (!g_mount_unmount_with_operation_finish(G_MOUNT(source), res, &error) || device_mounted(dev))
+        keep_finish(k, GAUDIT_RUN_FAILED, "busy");
+    else
+        keep_run(k);
+}
+
+/* The device the filesystem with this UUID is on, by udev's own link;
+ * NULL when it is not plugged in. */
+static char *device_of(const char *uuid)
+{
+    g_autofree char *link = g_strdup_printf("/dev/disk/by-uuid/%s", uuid);
+    char dev[PATH_MAX];
+    return realpath(link, dev) != NULL ? g_strdup(dev) : NULL;
+}
+
+/* Whether that device is mounted anywhere, by the kernel's own list. */
+static gboolean device_mounted(const char *dev)
+{
+    struct stat st;
+    g_autofree char *info = NULL;
+    if (dev == NULL || stat(dev, &st) != 0 || !S_ISBLK(st.st_mode)
+        || !g_file_get_contents("/proc/self/mountinfo", &info, NULL, NULL))
+        return FALSE;
+    g_autofree char *want = g_strdup_printf(" %u:%u ", major(st.st_rdev), minor(st.st_rdev));
+    for (char *l = info; l != NULL && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : NULL) {
+        /* "36 25 8:17 / /media/… …": the third field. */
+        const char *sp = strchr(l, ' ');
+        sp = sp ? strchr(sp + 1, ' ') : NULL;
+        if (sp != NULL && strncmp(sp, want, strlen(want)) == 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+/* The disk's mount, as the file manager has it: by its filesystem's UUID,
+ * or by the device it is on. */
+static GMount *mount_of(const char *uuid)
+{
+    g_autofree char *dev = device_of(uuid);
+    g_autoptr(GVolumeMonitor) vm = g_volume_monitor_get();
+    GList *mounts = g_volume_monitor_get_mounts(vm);
+    GMount *found = NULL;
+    for (GList *l = mounts; l != NULL && found == NULL; l = l->next) {
+        g_autoptr(GVolume) v = g_mount_get_volume(l->data);
+        g_autofree char *u = v != NULL ? g_volume_get_uuid(v) : NULL;
+        g_autofree char *mu = g_mount_get_uuid(l->data);
+        g_autofree char *vid = v != NULL ? g_volume_get_identifier(v, G_VOLUME_IDENTIFIER_KIND_UUID) : NULL;
+        g_autofree char *vdev = v != NULL ? g_volume_get_identifier(v, G_VOLUME_IDENTIFIER_KIND_UNIX_DEVICE) : NULL;
+        if ((u != NULL && g_ascii_strcasecmp(u, uuid) == 0) || (mu != NULL && g_ascii_strcasecmp(mu, uuid) == 0)
+            || (vid != NULL && g_ascii_strcasecmp(vid, uuid) == 0)
+            || (vdev != NULL && dev != NULL && strcmp(vdev, dev) == 0))
+            found = g_object_ref(l->data);
+    }
+    g_list_free_full(mounts, g_object_unref);
+    return found;
+}
+
+void gaudit_backup_xs_keep(const char *uuid, gboolean keep, GauditXsKeptDone done, gpointer data)
+{
+    Keep *k = g_new0(Keep, 1);
+    g_strlcpy(k->uuid, uuid, sizeof k->uuid);
+    k->keep = keep;
+    k->done = done;
+    k->data = data;
+    if (!gaudit_xs_uuid_ok(uuid)) {
+        keep_finish(k, GAUDIT_RUN_FAILED, "error");
+        return;
+    }
+    /* Once it is kept, nothing on the account can unmount it. */
+    g_autoptr(GMount) m = keep ? mount_of(uuid) : NULL;
+    g_autofree char *dev = keep && m == NULL ? device_of(uuid) : NULL;
+    if (m != NULL)
+        g_mount_unmount_with_operation(m, G_MOUNT_UNMOUNT_NONE, NULL, NULL, keep_unmounted, k);
+    else if (device_mounted(dev))
+        keep_finish(k, GAUDIT_RUN_FAILED, "mounted");   /* mounted where the file manager does not see it */
+    else
+        keep_run(k);
+}
+
+gboolean gaudit_backup_xs_kept_good(const char *result)
+{
+    return g_strcmp0(result, "written") == 0 || g_strcmp0(result, "unchanged") == 0
+           || g_strcmp0(result, "removed") == 0 || g_strcmp0(result, "not-there") == 0;
+}
+
+const char *gaudit_backup_xs_kept_text(gaudit_run_status status, const char *result, gboolean keep)
+{
+    if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
+        return keep ? P_("Not protected, since the administrator password was not given. The program writes no "
+                         "copy to the disk until it is.")
+                    : P_("Nothing was changed, since the administrator password was not given.");
+    if (gaudit_backup_xs_kept_good(result))
+        return NULL;
+    if (g_strcmp0(result, "busy") == 0)
+        return P_("The disk is in use, so it could not be protected. Close what uses it, such as a file window, "
+                  "and try again.");
+    if (g_strcmp0(result, "mounted") == 0)
+        return P_("The disk is mounted where the program cannot unmount it, so it was not protected. Take it out, "
+                  "and protect it while it is out.");
+    if (g_strcmp0(result, "precondition") == 0)
+        return P_("The disks of another account on this computer are protected already, so this one could not be.");
+    if (g_strcmp0(result, "foreign") == 0 || g_strcmp0(result, "edited") == 0)
+        return P_("The list of protected disks was changed by something other than the program, so it was left "
+                  "alone.");
+    return P_("It could not be changed.");
+}
+
+static void kept_done(gaudit_run_status status, const char *res, gpointer data)
+{
+    Run *r = data;
+    Edit *e = r->e;
+    gboolean good = gaudit_backup_xs_kept_good(res);
+    e->busy = FALSE;
+    say(e, gaudit_backup_xs_kept_text(status, res, r->act == ACT_PROTECT));
+    if (good && r->act == ACT_PROTECT && strcmp(e->selected, r->uuid) == 0)
+        e->disk.kept = 1;
+    fill(e);
+    if (good)
+        e->recollect(NULL);
+    /* No longer kept: now it can be taken out of the rotation. */
+    if (good && r->act == ACT_UNPROTECT)
+        start(e, ACT_REMOVE, r->uuid, "");
+    edit_unref(e);
+    g_free(r);
+}
+
+/* Kept from the account (ACT_PROTECT), unmounted first; or no longer
+ * (ACT_UNPROTECT), then taken out of the rotation. */
+static void protect(Edit *e, const char *uuid, Act act)
+{
+    if (e->busy || !gaudit_xs_uuid_ok(uuid))
+        return;
+    Run *r = g_new0(Run, 1);
+    r->e = e;
+    r->act = act;
+    g_strlcpy(r->uuid, uuid, sizeof r->uuid);
+    e->busy = TRUE;
+    e->refs++;
+    fill(e);
+    if (!gaudit_session_elevated())
+        say(e, P_("Waiting for administrator rights. Use the switch in the header bar; the program then goes on by "
+                  "itself."));
+    gaudit_backup_xs_keep(uuid, act == ACT_PROTECT, kept_done, r);
+}
+
+static void on_protect(GtkButton *b, gpointer data)
+{
+    (void)b;
+    Edit *e = data;
+    if (e->selected[0] != '\0')
+        protect(e, e->selected, ACT_PROTECT);
 }
 
 /* Enter saves the name. */
@@ -211,8 +426,15 @@ static void on_name_changed(GtkEditable *entry, gpointer data)
  * since it changes which disk's turn each period is. */
 static void on_remove_response(AdwAlertDialog *dialog, const char *response, gpointer data)
 {
-    if (strcmp(response, "remove") == 0)
-        start(data, ACT_REMOVE, g_object_get_data(G_OBJECT(dialog), "gaudit-uuid"), "");
+    Edit *e = data;
+    const char *uuid = g_object_get_data(G_OBJECT(dialog), "gaudit-uuid");
+    if (strcmp(response, "remove") != 0)
+        return;
+    /* A disk kept from the account is let go first, through the helper. */
+    if (strcmp(e->selected, uuid) == 0 && e->disk.kept)
+        protect(e, uuid, ACT_UNPROTECT);
+    else
+        start(e, ACT_REMOVE, uuid, "");
 }
 
 static void on_bin(GtkButton *b, gpointer data)
@@ -469,8 +691,18 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     gtk_widget_set_tooltip_text(entry, P_("Press Enter to save the name"));
     gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(entry), FALSE);
     GtkWidget *bin = flat_button("gaudit-trash-symbolic", P_("Take Out of the Rotation"));
-    GtkWidget *holder = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    gtk_box_append(GTK_BOX(holder), bin);
+    GtkWidget *holder = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    /* Only for a disk that is not kept from the account yet. */
+    GtkWidget *protect_b = gtk_button_new_with_mnemonic(P_("_Protect"));
+    gtk_widget_add_css_class(protect_b, "suggested-action");
+    gtk_widget_set_valign(protect_b, GTK_ALIGN_CENTER);
+    gtk_widget_set_tooltip_text(protect_b, P_("Keep programs on your account from opening the disk, so they cannot "
+                                              "change the copies on it. Asks for the administrator password."));
+    gtk_box_append(GTK_BOX(holder), protect_b);
+    /* The bin in a box of its own, whose tooltip says why it is gray. */
+    GtkWidget *bin_holder = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_append(GTK_BOX(bin_holder), bin);
+    gtk_box_append(GTK_BOX(holder), bin_holder);
     adw_entry_row_add_suffix(ADW_ENTRY_ROW(entry), holder);
     adw_preferences_group_add(group, entry);
 
@@ -489,12 +721,14 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     bind(&e->add_row, add_row);
     bind(&e->entry, entry);
     bind(&e->bin, bin);
+    bind(&e->protect, protect_b);
     bind(&e->note, note);
     bind(&e->note_row, note_row);
     g_signal_connect(add, "clicked", G_CALLBACK(on_add), e);
     g_signal_connect(entry, "changed", G_CALLBACK(on_name_changed), e);
     g_signal_connect(entry, "entry-activated", G_CALLBACK(on_name_enter), e);
     g_signal_connect(bin, "clicked", G_CALLBACK(on_bin), e);
+    g_signal_connect(protect_b, "clicked", G_CALLBACK(on_protect), e);
 
     GtkWidget *list = gtk_widget_get_ancestor(entry, GTK_TYPE_LIST_BOX);
     bind(&e->list, list);

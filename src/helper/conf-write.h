@@ -20,7 +20,7 @@
  * file the register does not know, which then counts as foreign, so the
  * failure is to stop, never to overwrite. One lock serializes it all.
  *
- * Paths are relative to the root and may only hold [A-Za-z0-9._-] and
+ * Paths are relative to the root and may only hold [A-Za-z0-9._@-] and
  * '/', no empty or dot-led components; template ids and values only
  * [a-z0-9._-]. */
 #pragma once

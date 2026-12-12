@@ -484,3 +484,9 @@ if(TARGET gaudit_appimage_read)
   target_link_libraries(test_appimage_verify PRIVATE gaudit_appimage_read)
   add_test(NAME appimage-verify COMMAND test_appimage_verify)
 endif()
+
+# gaudit-xs-writer: the session with the user's side and the copies it keeps.
+add_executable(test_xs_writer test_xs_writer.c)
+target_include_directories(test_xs_writer PRIVATE ${PROJECT_SOURCE_DIR}/src/helper)
+target_link_libraries(test_xs_writer PRIVATE gaudit_xs_store)
+add_test(NAME xs-writer COMMAND test_xs_writer)

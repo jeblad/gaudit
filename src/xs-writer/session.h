@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* What the user's side and gaudit-xs-writer say to each other over the
+ * socket: lines of ASCII, at most XS_LINE bytes, and the encrypted parts in
+ * chunks. The user's side reads the backup and encrypts it; the writer only
+ * keeps what is on the disk (see store.h). Language-neutral: the user's
+ * side turns the codes into text.
+ *
+ *   user                                     writer
+ *   gaudit-xs 1 <uuid>                       ready | error <code>
+ *                                            copy <name> <made> <selection> <complete> <damaged> <bytes> <parts>
+ *                                            part <name> <plain> <plain-sha> <enc> <enc-sha>   (an unfinished copy's)
+ *                                            free <bytes> <readonly>
+ *                                            end
+ *   new <archive> <made> <selection> <recipient> <keep>
+ *                                            removed <name> ... then ok | already | error <code> [<need>]
+ *   resume <archive> <selection> <recipient> ok <parts> | error <code>
+ *   part
+ *   data <n> + n bytes, as often as needed (n at most XS_CHUNK)
+ *   end <plain> <plain-sha> <enc-sha>        removed <name> ... then stored <enc> | error <code>
+ *
+ * A part's size and checksum before encryption are the user's side's to
+ * check when a copy is gone on with; the writer only notes them. Its size
+ * and checksum after are checked on what came, and on what the disk gives
+ * back.
+ *   finish                                   done | error <code>
+ *   quit
+ *
+ * Codes: protocol, denied (not the account on root's list), disk, busy, mounted, fstype, readonly, noroom, full,
+ * stored (the disk did not keep what was written), notfound, mismatch, io.
+ * Anything out of order ends the session. */
+#pragma once
+
+#include <stddef.h>
+
+#define XS_LINE 512
+#define XS_CHUNK (1 << 20)
+
+/* Opens the disk with this filesystem UUID (already checked to be one of
+ * [0-9A-Fa-f-]) and gives its root folder, or -1 with code set to one of
+ * the codes above. */
+typedef int (*xs_open_disk)(const char *uuid, const char **code, void *data);
+
+/* The README's text in English, built by the writer itself, never taken
+ * from the user's side. To be freed. */
+char *xs_readme_text(void);
+
+/* Runs one session on in and out. 0 when it ended as it should. */
+int xs_session(int in, int out, xs_open_disk open_disk, void *data);
+

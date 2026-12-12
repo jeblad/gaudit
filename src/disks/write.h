@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Writing the copy to an external disk (see AGENTS.md):
+/* Writing the copy to an external disk (see AGENTS.md), as the user, with
+ * gaudit-xs-writer (src/xs-writer/) as root keeping what is on the disk:
  * the newest archive of the Borg repository, exported as tar
  * (borg export-tar), compressed (zstd), split into parts and each part
  * encrypted on its own (age, to the user's public key), each part read
@@ -9,6 +10,10 @@
  * interrupted copy go on: the export of the same archive gives the same
  * bytes (zstd with one thread), and each part skipped is checked against
  * the checksum noted for it. Run in a thread; the result comes back in the main loop.
+ *
+ * The disk is never mounted here: the writer mounts it where only it sees
+ * it, and refuses a disk that is not on root's list (a disk not protected),
+ * so nothing on the account can change the copies on it.
  *
  * Every program is started by its absolute path with a fixed argv and a
  * small environment of its own, never through a shell. */
@@ -20,6 +25,9 @@
 
 /* A part's size before encryption: below FAT32's 4 GiB limit per file. */
 #define GAUDIT_XS_PART_BYTES ((guint64)2 << 30)
+
+/* The writer's socket (xs-set.h). */
+#define GAUDIT_XS_WRITER_SOCKET "/run/gaudit-xs-writer.sock"
 
 typedef enum {
     GAUDIT_XS_WRITE_NEW,      /* a new copy of the newest archive */
@@ -41,7 +49,8 @@ typedef struct {
 
 typedef void (*GauditXsWriteDone)(const GauditXsWriteResult *result, gpointer data);
 
-/* Writes the copy into <mount>/gaudit-extstore/<archive>/. A new copy
+/* Writes the copy to the disk with this UUID, into gaudit-extstore/<archive>/
+ * there. A new copy
  * first removes unfinished ones and, by the setup's keep, the oldest
  * finished ones; never the last finished one before a new one is
  * written. Resuming checks each part already written against its
@@ -49,7 +58,7 @@ typedef void (*GauditXsWriteDone)(const GauditXsWriteResult *result, gpointer da
 typedef struct GauditXsWriting GauditXsWriting;
 
 /* What is returned is there until done has been called. */
-GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *mount,
+GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *uuid,
                            GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data);
 
 /* How far it has come, at any time until done: to_disk is what the kernel
@@ -60,6 +69,9 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
  * there is none, or when this one has outgrown it. */
 void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64 *written, guint64 *total);
 
-/* An unfinished copy on the disk: 1, with its archive (to be freed) and
- * when the archive was made; 0 when there is none. */
-int gaudit_xs_unfinished(const char *mount, char **archive, gint64 *made);
+/* What the writer says of the disk with this UUID: 0, with the newest
+ * unfinished copy's archive (to be freed; NULL for none) and when it was
+ * made; -1 when it could not be asked, with the writer's code (to be freed:
+ * "absent" when it is not there, "disk" when the disk is not protected,
+ * "busy", "mounted", …). Blocks while the writer mounts the disk. */
+int gaudit_xs_peek(const char *uuid, char **archive, gint64 *made, char **code);

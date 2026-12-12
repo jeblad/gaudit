@@ -31,7 +31,7 @@
  *   (bk-engine (id "borg"|"restic"|"duplicity"))                      a solution installed
  *                                                                      on the system (not one
  *                                                                      a Flatpak brings along)
- *   (bk-monitor (tool "pika"|"vorta") (app "flatpak"|"package") (login 0|1|2))
+ *   (bk-monitor (tool "pika"|"vorta"|"dejadup") (app "flatpak"|"package") (login 0|1|2))
  *                                                                      whether the program that
  *                                                                      runs its schedule starts
  *                                                                      at login; one per app with
@@ -197,7 +197,16 @@ int gaudit_bk_pika_login(const gaudit_bk_where *w, const char *app);
  * it is switched off; as a Flatpak and natively alike (read 2026-12-12,
  * borgbase/vorta src/vorta/autostart.py). 1, 0 or 2 as for Pika. */
 int gaudit_bk_vorta_login(const gaudit_bk_where *w);
-/* tool "pika" or "vorta". */
+/* Whether Deja Dup's monitor, deja-dup-monitor, which runs its schedule,
+ * starts at login, as for Pika: as a Flatpak, the background portal's
+ * entry (~/.config/autostart/org.gnome.DejaDup.desktop, running
+ * deja-dup-monitor), written when automatic backups are switched on in
+ * Deja Dup; installed natively, the system's entry (/etc/xdg/autostart/
+ * org.gnome.DejaDup.Monitor.desktop), unless the user's own of that name
+ * switches it off (read 2026-12-12, GNOME/deja-dup 50.3,
+ * app/Background.vala, data/monitor.desktop.in). */
+int gaudit_bk_dejadup_login(const gaudit_bk_where *w, const char *app);
+/* tool "pika", "vorta" or "dejadup". */
 int gaudit_bk_format_monitor(const char *tool, const char *app, int login, char *buf, size_t len);
 int gaudit_bk_parse_monitor(const char *line, char *tool, size_t tool_len, char *app, size_t app_len, int *login);
 int gaudit_bk_format_read(const char *tool, char *buf, size_t len);

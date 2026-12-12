@@ -9,14 +9,15 @@
  *      program's own minimum backup, complete. With one it can be skipped,
  *      and the place chosen in the program.
  *   3. With a graphical program: what to do in it, and Check.
- *   4. With Pika Backup or Vorta, when Check finds its backup with no
- *      schedule running it: how to switch the schedule on, and how the
- *      program comes to start at login, which is what runs the schedule
- *      (Pika: let it run in the background; Vorta: start it at login, in
- *      its settings). Check again, or Skip to the report. Nothing is
- *      written in their settings: as a Flatpak only Pika itself can have
- *      its schedule started, through the background portal, so a schedule
- *      switched on in its file alone would look set up and never run.
+ *   4. With Pika Backup, Vorta or Déjà Dup, when Check finds its backup
+ *      with no schedule running it: how to switch the schedule on, and how
+ *      the program comes to start at login, which is what runs the
+ *      schedule (Pika and Déjà Dup: let it run in the background; Vorta:
+ *      start it at login, in its settings). Check again, or Skip to the
+ *      report. Nothing is written in their settings: as a Flatpak only
+ *      Pika or Déjà Dup itself can have its schedule started, through the
+ *      background portal, so a schedule switched on in its settings alone
+ *      would look set up and never run.
  * Once a backup is set up, the collection says so, and the page shows the
  * report (GauditTaskInfo.first). Nothing is written to another program's
  * settings.
@@ -45,7 +46,7 @@ typedef struct {
     gboolean engine[GAUDIT_BK_ENGINE_N];
     gboolean set;                  /* a backup set up */
     gaudit_bk_own_line own;
-    /* Per program (Pika, Vorta), its backups, none of them running by
+    /* Per program (Pika, Vorta, Déjà Dup), its backups, none of them running by
      * itself: 1 a schedule switched off, 2 switched on but nothing starts
      * the program that runs it at login; 0 one runs by itself, or none. A
      * backup of another program on a schedule leaves it 0. */
@@ -135,11 +136,14 @@ static const char *front_name(gaudit_bk_front f)
 
 static const char *const engine_names[GAUDIT_BK_ENGINE_N] = { "Borg", "restic", "duplicity" };
 
-/* Pika and Vorta, the programs whose schedule runs only while a program
- * of theirs is started at login; -1 for the others. */
+/* Pika, Vorta and Déjà Dup, the programs whose schedule runs only while a
+ * program of theirs is started at login; -1 for the others. */
 static int timed(const char *tool)
 {
-    return strcmp(tool, "pika") == 0 ? GAUDIT_BK_FRONT_PIKA : strcmp(tool, "vorta") == 0 ? GAUDIT_BK_FRONT_VORTA : -1;
+    return strcmp(tool, "pika") == 0      ? GAUDIT_BK_FRONT_PIKA
+         : strcmp(tool, "vorta") == 0     ? GAUDIT_BK_FRONT_VORTA
+         : strcmp(tool, "dejadup") == 0   ? GAUDIT_BK_FRONT_DEJADUP
+                                          : -1;
 }
 
 static void read_found(GPtrArray *lines, Found *f)
@@ -397,6 +401,11 @@ static const char *schedule_left(const Guide *g)
         return P_("The schedule is not switched on yet.");
     return g->front == GAUDIT_BK_FRONT_VORTA
         ? P_("The schedule is switched on, but Vorta does not start at login yet, so nothing runs it.")
+        : g->front == GAUDIT_BK_FRONT_DEJADUP
+        /* Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+           own translation gives it (nb: "Sikkerhetskopier automatisk"). */
+        ? P_("Back Up Automatically is switched on, but Déjà Dup may not run in the background yet, so nothing starts "
+             "it at login.")
         : P_("The schedule is switched on, but Pika Backup may not run in the background yet, so nothing starts it at "
              "login.");
 }
@@ -408,8 +417,8 @@ static void on_checked(gaudit_run_status status, const GauditRunResult *result, 
     if (read && g->box != NULL)
         read_found(result->lines, &g->found);
     /* A backup found that runs by itself: the page shows the report by
-     * itself, from the collection kept. One in Pika or Vorta that does
-     * not: step 4.
+     * itself, from the collection kept. One in Pika, Vorta or Déjà Dup
+     * that does not: step 4.
      * Otherwise what is left. */
     if (read && g->box != NULL && g->found.set) {
         if (g->found.wait[g->front] != 0) {
@@ -504,7 +513,7 @@ static void step_program(Guide *g, const char *place)
     set_weak(&g->said, say(g, ""));
 }
 
-/* --- Step 4: the schedule in Pika or Vorta ------------------------------------- */
+/* --- Step 4: the schedule in Pika, Vorta or Déjà Dup ---------------------------- */
 
 static void on_quiet(gaudit_run_status status, const GauditRunResult *result, gpointer data)
 {
@@ -531,7 +540,18 @@ static void step_schedule(Guide *g)
     if (g->said != NULL)
         gtk_widget_set_visible(g->said, FALSE);
     heading(g, P_("4. On a Schedule"));
-    if (g->front == GAUDIT_BK_FRONT_VORTA) {
+    if (g->front == GAUDIT_BK_FRONT_DEJADUP) {
+        /* Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+           own translation gives it (nb: "Sikkerhetskopier automatisk"). */
+        say(g, P_("The backup is set up in Déjà Dup. Déjà Dup makes backups by itself only once Back Up "
+                  "Automatically is switched on, and only when it may run in the background: that is what starts "
+                  "its schedule at login."));
+        /* Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+           own translation gives it (nb: "Sikkerhetskopier automatisk"). */
+        say(g, P_("In Déjà Dup, switch on Back Up Automatically, on its first page. When it asks to run in the "
+                  "background, allow it. If it does not ask, allow it in the system's settings, under Apps, Déjà "
+                  "Dup."));
+    } else if (g->front == GAUDIT_BK_FRONT_VORTA) {
         say(g, P_("The backup is set up in Vorta. Vorta makes backups by itself only once its schedule is switched on, "
                   "and only while it runs, so it must start at login."));
         say(g, P_("In Vorta, choose how often under Schedule. Then, under Settings, switch on Automatically start "
@@ -731,8 +751,8 @@ GtkWidget *gaudit_backup_first(GPtrArray *lines, GtkWidget *shown)
      * yet: the report too, which says it is not known. */
     if (shown != NULL) {
         /* Under way: kept while nothing is set up, and while step 4 waits
-         * for the schedule in Pika or Vorta, unless the report was asked
-         * for. */
+         * for the schedule in Pika, Vorta or Déjà Dup, unless the report
+         * was asked for. */
         Guide *g = g_object_get_data(G_OBJECT(shown), "gaudit-backup-guide");
         if (!found.set)
             return shown;

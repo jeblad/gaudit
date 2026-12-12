@@ -1,0 +1,7 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-set (tool "dejadup") (app "flatpak") (engine "restic") (where "/media/u/backup/deja") (drive "") (disk 0) (scheduled 1) (every "daily") (every-days 0) (battery 2) (encrypted 1) (last 1) (last-days 0) (outcome ""))
+  (bk-tool (id "dejadup") (how "flatpak"))
+  (bk-monitor (tool "dejadup") (app "flatpak") (login 0))
+  (bk-end (sets 1) (more 0))))

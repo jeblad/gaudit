@@ -1241,8 +1241,28 @@ int gaudit_bk_vorta_login(const gaudit_bk_where *w)
     return a < 0 ? 0 : a;
 }
 
+int gaudit_bk_dejadup_login(const gaudit_bk_where *w, const char *app)
+{
+    char path[1300];
+    if (w == NULL || w->root == NULL || w->home == NULL || app == NULL)
+        return 2;
+    if (strcmp(app, "flatpak") == 0) {
+        snprintf(path, sizeof path, "%s/.config/autostart/org.gnome.DejaDup.desktop", w->home);
+        int a = autostart(path, "deja-dup-monitor");
+        return a < 0 ? 0 : a;
+    }
+    if (strcmp(app, "package") != 0)
+        return 2;
+    snprintf(path, sizeof path, "%s/.config/autostart/org.gnome.DejaDup.Monitor.desktop", w->home);
+    if (autostart(path, "deja-dup-monitor") == 0)
+        return 0;
+    snprintf(path, sizeof path, "%s/etc/xdg/autostart/org.gnome.DejaDup.Monitor.desktop", w->root);
+    int a = autostart(path, "deja-dup-monitor");
+    return a == 1 ? 1 : a == 0 ? 0 : 2;
+}
+
 static const char *const monitor_apps_ok[] = { "flatpak", "package", NULL };
-static const char *const monitor_tools_ok[] = { "pika", "vorta", NULL };
+static const char *const monitor_tools_ok[] = { "pika", "vorta", "dejadup", NULL };
 static const char *const read_tools_ok[] = { "vorta", NULL };
 
 int gaudit_bk_format_monitor(const char *tool, const char *app, int login, char *buf, size_t len)

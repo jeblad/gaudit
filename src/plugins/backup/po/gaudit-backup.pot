@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 14:24+0100\n"
+"POT-Creation-Date: 2026-12-12 14:32+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,8 +51,9 @@ msgid ""
 "there, or the package deja-dup in your software sources."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:61 src/plugins/backup/gaudit-backup.c:103
-#: src/plugins/backup/gaudit-backup.c:119
+#: src/plugins/backup/gaudit-backup.c:61 src/plugins/backup/gaudit-backup.c:107
+#: src/plugins/backup/gaudit-backup.c:132
+#: src/plugins/backup/gaudit-backup.c:148
 msgid "a place not known"
 msgstr ""
 
@@ -119,39 +120,77 @@ msgid ""
 "you are logged in."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:105
+#: src/plugins/backup/gaudit-backup.c:109
+#, c-format
+msgid ""
+"Déjà Dup is set to back up to %s on a schedule, but nothing starts the "
+"program that runs the schedule, so no backup is made by itself."
+msgstr ""
+
+#. Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+#. own translation gives it (nb: "Sikkerhetskopier automatisk").
+#: src/plugins/backup/gaudit-backup.c:115
+msgid ""
+"Déjà Dup runs its schedule with a program of its own in the background. It "
+"is set to start at login when Back Up Automatically is switched on in Déjà "
+"Dup and Déjà Dup may run in the background. Open Déjà Dup, switch Back Up "
+"Automatically off and on again, and allow it to run in the background when "
+"it asks. If it does not ask, allow it in the system's settings, under Apps, "
+"Déjà Dup."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:119
+msgid ""
+"Déjà Dup runs its schedule with a program of its own in the background. The "
+"system starts it at login, but a file in your own folder for programs "
+"started at login switches it off: ~/.config/autostart/"
+"org.gnome.DejaDup.Monitor.desktop. Remove the file, or the line in it that "
+"switches it off, then log out and in again."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:124
+#: src/plugins/backup/gaudit-backup.c:138
+#: src/plugins/backup/gaudit-backup.c:163
+msgid "A Schedule That Never Runs"
+msgstr ""
+
+#. Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+#. own translation gives it (nb: "Sikkerhetskopier automatisk").
+#: src/plugins/backup/gaudit-backup.c:127
+msgid ""
+"If another program backs up your files by itself, and Déjà Dup is only for "
+"backups you take by hand, switch Back Up Automatically off in Déjà Dup "
+"instead."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:134
 #, c-format
 msgid ""
 "Vorta is set to back up to %s on a schedule, but Vorta does not start at "
 "login. It makes backups only while it runs, so no backup is made by itself."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:109
-#: src/plugins/backup/gaudit-backup.c:134
-msgid "A Schedule That Never Runs"
-msgstr ""
-
-#: src/plugins/backup/gaudit-backup.c:110
+#: src/plugins/backup/gaudit-backup.c:139
 msgid ""
 "Open Vorta, and under Settings switch on Automatically start Vorta at login. "
 "Vorta then starts in the background each time you log in, and runs its "
 "schedule."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:113
+#: src/plugins/backup/gaudit-backup.c:142
 msgid ""
 "If another program backs up your files by itself, and Vorta is only for "
 "backups you take by hand, switch Vorta's schedule off instead."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:121
+#: src/plugins/backup/gaudit-backup.c:150
 #, c-format
 msgid ""
 "Pika Backup is set to back up to %s on a schedule, but nothing starts the "
 "program that runs the schedule, so no backup is made by itself."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:125
+#: src/plugins/backup/gaudit-backup.c:154
 msgid ""
 "Pika Backup runs its schedule with a program of its own in the background, "
 "Pika Backup Monitor. It is set to start at login when the schedule is "
@@ -161,7 +200,7 @@ msgid ""
 "settings, under Apps, Pika Backup."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:129
+#: src/plugins/backup/gaudit-backup.c:158
 msgid ""
 "Pika Backup runs its schedule with a program of its own in the background, "
 "Pika Backup Monitor. The system starts it at login, but a file in your own "
@@ -170,130 +209,130 @@ msgid ""
 "it that switches it off, then log out and in again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:135
+#: src/plugins/backup/gaudit-backup.c:164
 msgid ""
 "If another program backs up your files by itself, and Pika is only for "
 "backups you take by hand, switch Pika's schedule off instead."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:142
+#: src/plugins/backup/gaudit-backup.c:171
 #, c-format
 msgid "%s also makes its backups while the computer runs on battery."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:145
+#: src/plugins/backup/gaudit-backup.c:174
 msgid "A Backup on Battery"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:146
+#: src/plugins/backup/gaudit-backup.c:175
 msgid ""
 "A backup reads every file that changed, which drains the battery. In the "
 "program's schedule, the backup can be set to wait until the computer is "
 "plugged in, and then catch up."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:148
+#: src/plugins/backup/gaudit-backup.c:177
 msgid "This is a recommendation: keep it as it is if it is so on purpose."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:277
+#: src/plugins/backup/gaudit-backup.c:306
 msgid ""
 "Removed: the program's timer and its service. The repository with your "
 "backups, and its passphrase in your keyring, are kept."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:279
+#: src/plugins/backup/gaudit-backup.c:308
 msgid "Nothing is written: there is no backup of the program's to remove."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:283
+#: src/plugins/backup/gaudit-backup.c:312
 msgid "Choose where the backups are to go."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:296
+#: src/plugins/backup/gaudit-backup.c:325
 msgid "<made when set up>"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:340
+#: src/plugins/backup/gaudit-backup.c:369
 #, c-format
 msgid "%llu GB free"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:341
+#: src/plugins/backup/gaudit-backup.c:370
 #, c-format
 msgid "%llu MB free"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:344
+#: src/plugins/backup/gaudit-backup.c:373
 msgid "on the same disk as your files"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:410
+#: src/plugins/backup/gaudit-backup.c:439
 msgid ""
 "That folder's name has characters the timer cannot carry (\" \\ % $ `). "
 "Choose another."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:420
+#: src/plugins/backup/gaudit-backup.c:449
 msgid "Choose Where the Backups Go"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:430
+#: src/plugins/backup/gaudit-backup.c:459
 msgid ""
 "The repository is made, its passphrase kept in your keyring, and the timer "
 "is in place. The first backup runs at the next time set."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:433
+#: src/plugins/backup/gaudit-backup.c:462
 msgid "The timer is in place."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:435
+#: src/plugins/backup/gaudit-backup.c:464
 msgid "The timer is removed. The repository and its passphrase are kept."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:437
+#: src/plugins/backup/gaudit-backup.c:466
 msgid ""
 "A file of the same name is there that the program did not write, so nothing "
 "was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:439
+#: src/plugins/backup/gaudit-backup.c:468
 msgid ""
 "A folder named gaudit-borg is there already, and the program does not know "
 "it, so nothing was changed: it never writes over what may be someone's "
 "backups."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:442
+#: src/plugins/backup/gaudit-backup.c:471
 msgid ""
 "The passphrase could not be kept in your keyring, so nothing was set up. Is "
 "the keyring unlocked?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:444
+#: src/plugins/backup/gaudit-backup.c:473
 msgid ""
 "Borg could not make the repository there. The passphrase is in your keyring, "
 "but nothing else was set up."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:447
+#: src/plugins/backup/gaudit-backup.c:476
 msgid "Borg or secret-tool is not installed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:449
+#: src/plugins/backup/gaudit-backup.c:478
 msgid "The program cannot write to that folder."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:450
+#: src/plugins/backup/gaudit-backup.c:479
 msgid "It did not work."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:514
+#: src/plugins/backup/gaudit-backup.c:543
 msgid "Back Up to the Same Disk?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:515
+#: src/plugins/backup/gaudit-backup.c:544
 msgid ""
 "The backups would be on the same disk as your files. They help when a file "
 "is deleted or overwritten by mistake, but they are lost with the disk: when "
@@ -302,20 +341,20 @@ msgid ""
 "and that is just when a backup is needed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:520
-#: src/plugins/backup/gaudit-backup.c:930
+#: src/plugins/backup/gaudit-backup.c:549
+#: src/plugins/backup/gaudit-backup.c:959
 msgid "_Cancel"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:521
+#: src/plugins/backup/gaudit-backup.c:550
 msgid "Back Up to the Same Disk"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:563
+#: src/plugins/backup/gaudit-backup.c:592
 msgid "_Choose a Folder…"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:568
+#: src/plugins/backup/gaudit-backup.c:597
 msgid ""
 "This is on the same disk as your files. The backups help when a file is "
 "deleted or overwritten by mistake, but they are lost with the disk: when it "
@@ -323,7 +362,7 @@ msgid ""
 "reinstall, a new partitioning or another disk cloned onto it wipes the disk."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:583
+#: src/plugins/backup/gaudit-backup.c:612
 msgid ""
 "Choose where the backups go, how often, and how many to keep. The program "
 "then makes a Borg repository there, encrypted with a passphrase it makes and "
@@ -334,7 +373,7 @@ msgid ""
 "while the disk is not there."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:593
+#: src/plugins/backup/gaudit-backup.c:622
 msgid ""
 "Without the passphrase and the repository's key nothing can be restored, so "
 "keep a copy of both elsewhere: secret-tool lookup gaudit-borg <token> shows "
@@ -343,57 +382,57 @@ msgid ""
 "the timer: the program never deletes backups."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:623
+#: src/plugins/backup/gaudit-backup.c:652
 msgid "Never"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:623
+#: src/plugins/backup/gaudit-backup.c:652
 msgid "Every hour"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:623
+#: src/plugins/backup/gaudit-backup.c:652
 msgid "Every day"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:623
+#: src/plugins/backup/gaudit-backup.c:652
 msgid "Every week"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:626
+#: src/plugins/backup/gaudit-backup.c:655
 msgid "Back Up"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:627
+#: src/plugins/backup/gaudit-backup.c:656
 msgid "How often"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:634
+#: src/plugins/backup/gaudit-backup.c:663
 msgid "Few"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:634
+#: src/plugins/backup/gaudit-backup.c:663
 msgid "Normal"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:634
+#: src/plugins/backup/gaudit-backup.c:663
 msgid "Many"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:637
+#: src/plugins/backup/gaudit-backup.c:666
 msgid "Keep"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:639
+#: src/plugins/backup/gaudit-backup.c:668
 msgid ""
 "Few: 7 daily, 4 weekly and 3 monthly. Normal: also 24 hourly and 12 monthly. "
 "Many: 48 hourly, 14 daily, 8 weekly, 24 monthly and 5 yearly."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:649
+#: src/plugins/backup/gaudit-backup.c:678
 msgid "Where the backups go"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:657
+#: src/plugins/backup/gaudit-backup.c:686
 #, c-format
 msgid ""
 "When you press Apply, two files of the program's own are written: %s and %s. "
@@ -401,170 +440,170 @@ msgid ""
 "the disk chosen above."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:671
-#: src/plugins/backup/gaudit-backup.c:1061
+#: src/plugins/backup/gaudit-backup.c:700
+#: src/plugins/backup/gaudit-backup.c:1090
 msgid "Undo"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:672
+#: src/plugins/backup/gaudit-backup.c:701
 msgid "Restore the Previous State"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:674
+#: src/plugins/backup/gaudit-backup.c:703
 msgid "Apply"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:732
+#: src/plugins/backup/gaudit-backup.c:761
 msgid "Back Up Your Home Folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:740
+#: src/plugins/backup/gaudit-backup.c:769
 msgid ""
 "borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, "
 "which keeps the passphrase in your keyring."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:742
+#: src/plugins/backup/gaudit-backup.c:771
 msgid "install installs them from your software sources, with what they need."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:743
+#: src/plugins/backup/gaudit-backup.c:772
 msgid "-y answers yes on your behalf, so it does not stop to ask."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:744
-#: src/plugins/backup/gaudit-setup-first.c:233
+#: src/plugins/backup/gaudit-backup.c:773
+#: src/plugins/backup/gaudit-setup-first.c:237
 msgid ""
 "sudo runs it with administrator rights. From this page, the switch in the "
 "header bar asks for the password."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:750
+#: src/plugins/backup/gaudit-backup.c:779
 msgid ""
 "Borg, and the tool that keeps its passphrase in your keyring, are not "
 "installed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:751
+#: src/plugins/backup/gaudit-backup.c:780
 msgid ""
 "The program's own backup makes its copies with Borg. Once they are "
 "installed, open this page again to choose where the backups go and how often."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:755
+#: src/plugins/backup/gaudit-backup.c:784
 msgid "Borg is not installed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:758
+#: src/plugins/backup/gaudit-backup.c:787
 msgid "The program's timer backs up your home folder with Borg."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:759
+#: src/plugins/backup/gaudit-backup.c:788
 msgid ""
 "The program's timer is there, but nothing starts it, so nothing is backed up."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:760
-#: src/plugins/backup/gaudit-setup-first.c:602
+#: src/plugins/backup/gaudit-backup.c:789
+#: src/plugins/backup/gaudit-setup-first.c:622
 msgid ""
 "A timer of the same name is there that the program did not write. The "
 "program leaves it alone, and cannot set up its own beside it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:762
+#: src/plugins/backup/gaudit-backup.c:791
 msgid ""
 "Nothing the program knows of backs up your files. It can set up a minimum "
 "backup of your home folder with Borg itself."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:841
+#: src/plugins/backup/gaudit-backup.c:870
 msgid "Left out. The next backup does not fetch them."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:842
+#: src/plugins/backup/gaudit-backup.c:871
 msgid "Restored: the folders are in the backup again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:844
+#: src/plugins/backup/gaudit-backup.c:873
 msgid ""
 "The program's own backup was set up before it could leave folders out. Open "
 "its page and press Apply once, then come back here."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:847
+#: src/plugins/backup/gaudit-backup.c:876
 msgid ""
 "Pika Backup is open. Close it, then press again: its settings are not "
 "changed while it runs."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:849
+#: src/plugins/backup/gaudit-backup.c:878
 msgid ""
 "Déjà Dup is open. Close it, then press again: its settings are not changed "
 "while it runs."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:852
+#: src/plugins/backup/gaudit-backup.c:881
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Pika "
 "Backup."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:854
+#: src/plugins/backup/gaudit-backup.c:883
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Déjà Dup."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:856
+#: src/plugins/backup/gaudit-backup.c:885
 msgid "Pika Backup's settings could not be found. Nothing was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:857
+#: src/plugins/backup/gaudit-backup.c:886
 msgid "Déjà Dup's settings could not be found. Nothing was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:858
+#: src/plugins/backup/gaudit-backup.c:887
 msgid "The settings could not be changed. Nothing was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:913
+#: src/plugins/backup/gaudit-backup.c:942
 msgid ""
 "These folders are added to what the program's own backup leaves out "
 "(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:917
+#: src/plugins/backup/gaudit-backup.c:946
 msgid ""
 "These folders are added to what Pika Backup leaves out, in each of its "
 "backups."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:918
+#: src/plugins/backup/gaudit-backup.c:947
 msgid ""
 "This is Pika's own file (~/.var/app/org.gnome.World.PikaBackup/config/pika-"
 "backup/backup.json). Only its lists of what is left out are changed. A copy "
 "of it is kept beside it first, and you can take them out again in Pika."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:922
+#: src/plugins/backup/gaudit-backup.c:951
 msgid "Pika must be closed:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:924
+#: src/plugins/backup/gaudit-backup.c:953
 msgid ""
 "These folders are added to Folders to Ignore in Déjà Dup's settings (~/.var/"
 "app/org.gnome.DejaDup/config/glib-2.0/settings/keyfile); nothing else there "
 "is changed:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:929
+#: src/plugins/backup/gaudit-backup.c:958
 msgid "Leave the Folders Out?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:930
+#: src/plugins/backup/gaudit-backup.c:959
 msgid "_Leave Them Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:963
+#: src/plugins/backup/gaudit-backup.c:992
 msgid ""
 "The program's own backup stays within the filesystem your home folder is on, "
 "so that a disk or a network folder mounted inside it is not fetched by "
@@ -574,22 +613,22 @@ msgid ""
 "be backed up in your home folder itself."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:970
+#: src/plugins/backup/gaudit-backup.c:999
 msgid "A Folder Left Out of the Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:971
+#: src/plugins/backup/gaudit-backup.c:1000
 msgid ""
 "Something mounted in your home folder is not in the program's own backup. It "
 "looks as if it were, since it is in your home folder, but nothing on it is "
 "backed up."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:974
+#: src/plugins/backup/gaudit-backup.c:1003
 msgid "Nothing is changed by this page."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1019
+#: src/plugins/backup/gaudit-backup.c:1048
 msgid ""
 "The program can leave them out of Pika Backup's backups for you: it adds "
 "them to what Pika leaves out, once you have confirmed and while Pika is "
@@ -597,45 +636,45 @@ msgid ""
 "it lists what is left out, and add each folder below."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1023
+#: src/plugins/backup/gaudit-backup.c:1052
 msgid ""
 "The program can leave them out of Déjà Dup's backup for you: it adds them to "
 "Folders to Ignore in Déjà Dup's settings, once you have confirmed. Or do it "
 "yourself in Déjà Dup: Preferences, Folders to Ignore."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1027
+#: src/plugins/backup/gaudit-backup.c:1056
 msgid ""
 "In Déjà Dup: open Preferences, then Folders to Ignore, and add each folder "
 "below."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1029
+#: src/plugins/backup/gaudit-backup.c:1058
 msgid ""
 "The program can leave them out of its own backup: it adds them to what that "
 "backup leaves out, once you have confirmed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1032
+#: src/plugins/backup/gaudit-backup.c:1061
 msgid ""
 "In Vorta: open this backup's profile, and add each folder below to what it "
 "leaves out. The program does not change Vorta's settings: they are in its "
 "own database."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1034
+#: src/plugins/backup/gaudit-backup.c:1063
 msgid "Leave the folders below out of the backup in the program that makes it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1038
+#: src/plugins/backup/gaudit-backup.c:1067
 msgid "Network Folders in a Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1038
+#: src/plugins/backup/gaudit-backup.c:1067
 msgid "Cloud Folders in a Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1039
+#: src/plugins/backup/gaudit-backup.c:1068
 msgid ""
 "This backup takes in folders mounted from another computer over the network. "
 "Each backup fetches all their files again: the backup gets very slow, and "
@@ -643,7 +682,7 @@ msgid ""
 "they are on."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1042
+#: src/plugins/backup/gaudit-backup.c:1071
 msgid ""
 "This backup takes in cloud folders. Their files are kept by the cloud "
 "service already. Where a folder is fetched over the network, each backup "
@@ -651,25 +690,25 @@ msgid ""
 "connection does."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1047
+#: src/plugins/backup/gaudit-backup.c:1076
 msgid ""
 "Leaving them out changes nothing at the cloud service: the files stay there, "
 "and on this computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1062
+#: src/plugins/backup/gaudit-backup.c:1091
 msgid "Put the Folders Back in the Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1066
+#: src/plugins/backup/gaudit-backup.c:1095
 msgid "Leave Them Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1136
+#: src/plugins/backup/gaudit-backup.c:1166
 msgid "Back Up Now"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1137
+#: src/plugins/backup/gaudit-backup.c:1167
 msgid ""
 "The backup has started. It goes on by itself; check again later to see it "
 "done."
@@ -801,8 +840,8 @@ msgstr ""
 #: src/plugins/backup/gaudit-extstore-page.c:485
 #: src/plugins/backup/gaudit-extstore-page.c:528
 #: src/plugins/backup/gaudit-extstore-page.c:655
-#: src/plugins/backup/gaudit-setup-first.c:628
-#: src/plugins/backup/gaudit-setup-first.c:804
+#: src/plugins/backup/gaudit-setup-first.c:648
+#: src/plugins/backup/gaudit-setup-first.c:824
 msgid "Next"
 msgstr ""
 
@@ -957,24 +996,24 @@ msgid ""
 "nothing is written without your click."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:133
+#: src/plugins/backup/gaudit-setup-first.c:134
 msgid "No graphical program"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:231
+#: src/plugins/backup/gaudit-setup-first.c:235
 msgid ""
 "install installs it from your software sources, with what it needs; -y "
 "answers yes on your behalf."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:261
+#: src/plugins/backup/gaudit-setup-first.c:265
 msgid ""
 "A simple program for Borg, made for GNOME: backups on a schedule, to a disk "
 "or a server, and files brought back from them. A Flatpak from Flathub, which "
 "keeps it up to date."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:264
+#: src/plugins/backup/gaudit-setup-first.c:268
 msgid ""
 "A program for Borg with more settings, made with Qt. It comes from your "
 "software sources, so the system keeps it up to date."
@@ -983,27 +1022,27 @@ msgstr ""
 #. Translators: "Backups" is the name Déjà Dup has in the list of apps
 #. in English. Use the name its own translation gives it in your
 #. language; where that is "Déjà Dup" (as in nb), leave the name out.
-#: src/plugins/backup/gaudit-setup-first.c:270
+#: src/plugins/backup/gaudit-setup-first.c:274
 msgid ""
 "A program for backups, made for GNOME, called Backups in the list of apps. "
 "It is simple to set up, and backs up to a disk, a server or a cloud service. "
 "It brings restic with it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:273
+#: src/plugins/backup/gaudit-setup-first.c:277
 msgid ""
 "The program sets up a minimum backup of your home folder with Borg. It runs "
 "by itself, but files are brought back with commands."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:282
+#: src/plugins/backup/gaudit-setup-first.c:286
 msgid ""
 "Makes encrypted copies that take little room, much as Borg does, and can "
 "store them with many cloud services as well as on a disk or a server. What "
 "Déjà Dup uses now."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:285
+#: src/plugins/backup/gaudit-setup-first.c:289
 msgid ""
 "The older system Déjà Dup used, still behind many backups; moving those to "
 "another system is painful. What it stores is simple, ordinary archive files, "
@@ -1011,7 +1050,7 @@ msgid ""
 "backup can take many times longer than with Borg."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:290
+#: src/plugins/backup/gaudit-setup-first.c:294
 msgid ""
 "Makes copies that take little room: what has not changed since the last run "
 "is stored only once, and the copies can be encrypted. Fast, so it can run "
@@ -1019,95 +1058,103 @@ msgid ""
 "program's own backup uses."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:310
+#: src/plugins/backup/gaudit-setup-first.c:314
 msgid "All this needs is installed already."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:313
+#: src/plugins/backup/gaudit-setup-first.c:317
 msgid ""
 "Installs Pika Backup from Flathub, with Borg inside it. Copy the command to "
 "a terminal."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:317
+#: src/plugins/backup/gaudit-setup-first.c:321
 msgid "vorta: a graphical program for Borg. Borg is installed with it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:320
+#: src/plugins/backup/gaudit-setup-first.c:324
 msgid ""
 "borgbackup: Borg, which makes the copies. libsecret-tools: secret-tool, "
 "which the program's own backup uses to keep its passphrase in your keyring."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:323
+#: src/plugins/backup/gaudit-setup-first.c:327
 msgid "deja-dup: Déjà Dup, and restic, which it makes the copies with."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:327
+#: src/plugins/backup/gaudit-setup-first.c:331
 msgid "duplicity: for Déjà Dup to use. Déjà Dup is installed already."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:328
+#: src/plugins/backup/gaudit-setup-first.c:332
 msgid "deja-dup and duplicity: Déjà Dup, and duplicity for it to use."
 msgstr ""
 
 #. Translators: the first %s is a backup solution (Borg, restic), the second a program, e.g. "Vorta",
 #. * or "the program's own backup".
-#: src/plugins/backup/gaudit-setup-first.c:359
+#: src/plugins/backup/gaudit-setup-first.c:363
 #, c-format
 msgid "The backup solution is changed to %s, which %s uses."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:360
+#: src/plugins/backup/gaudit-setup-first.c:364
 msgid "the program's own backup"
 msgstr ""
 
 #. Translators: the first %s is a program, e.g. "Déjà Dup", the second a backup solution (restic).
-#: src/plugins/backup/gaudit-setup-first.c:382
+#: src/plugins/backup/gaudit-setup-first.c:386
 #, c-format
 msgid "The graphical program is changed to %s, which uses %s."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:397
+#: src/plugins/backup/gaudit-setup-first.c:401
 msgid "The schedule is not switched on yet."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:399
+#: src/plugins/backup/gaudit-setup-first.c:403
 msgid ""
 "The schedule is switched on, but Vorta does not start at login yet, so "
 "nothing runs it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:400
+#. Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+#. own translation gives it (nb: "Sikkerhetskopier automatisk").
+#: src/plugins/backup/gaudit-setup-first.c:407
+msgid ""
+"Back Up Automatically is switched on, but Déjà Dup may not run in the "
+"background yet, so nothing starts it at login."
+msgstr ""
+
+#: src/plugins/backup/gaudit-setup-first.c:409
 msgid ""
 "The schedule is switched on, but Pika Backup may not run in the background "
 "yet, so nothing starts it at login."
 msgstr ""
 
 #. Translators: %s is a program, e.g. "Pika Backup".
-#: src/plugins/backup/gaudit-setup-first.c:428
+#: src/plugins/backup/gaudit-setup-first.c:437
 #, c-format
 msgid ""
 "No backup set up in %s was found yet. Finish the steps above, then check "
 "again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:430
-#: src/plugins/backup/gaudit-setup-first.c:665
+#: src/plugins/backup/gaudit-setup-first.c:439
+#: src/plugins/backup/gaudit-setup-first.c:685
 msgid "The check could not be completed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:447
+#: src/plugins/backup/gaudit-setup-first.c:456
 msgid "A check is under way already. Try again in a moment."
 msgstr ""
 
 #. Translators: a step's heading; %s is a program, e.g. "Pika Backup".
-#: src/plugins/backup/gaudit-setup-first.c:465
+#: src/plugins/backup/gaudit-setup-first.c:474
 #, c-format
 msgid "3. In %s"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:470
+#: src/plugins/backup/gaudit-setup-first.c:479
 msgid ""
 "Open Pika Backup and set up a backup. Under the new repository, choose a "
 "location on disk, and the folder below as the repository's base folder. Pika "
@@ -1115,13 +1162,13 @@ msgid ""
 "backup, and switch it on under Schedule."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:473
+#: src/plugins/backup/gaudit-setup-first.c:482
 msgid ""
 "Open Pika Backup and set up a backup. Choose where it goes and whether it is "
 "encrypted, make the first backup, and switch it on under Schedule."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:476
+#: src/plugins/backup/gaudit-setup-first.c:485
 msgid ""
 "Make a new, empty folder for the backup in the folder below. Open Vorta, add "
 "a new repository, and choose the folder you made. Give it a passphrase. Add "
@@ -1130,7 +1177,7 @@ msgid ""
 "start at login, under Settings."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:480
+#: src/plugins/backup/gaudit-setup-first.c:489
 msgid ""
 "Open Vorta and add a new repository where the backup is to go. Give it a "
 "passphrase. Add your home folder under Sources, start the first backup, and "
@@ -1138,98 +1185,116 @@ msgid ""
 "work, so let it start at login, under Settings."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:485
+#: src/plugins/backup/gaudit-setup-first.c:494
 msgid ""
 "Open Déjà Dup and create your first backup. As the storage location, choose "
 "a local folder, and the one below. Give it an encryption password when it "
 "asks. Once the first backup is made, switch on automatic backups."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:488
+#: src/plugins/backup/gaudit-setup-first.c:497
 msgid ""
 "Open Déjà Dup and create your first backup. Choose the storage location, and "
 "give it an encryption password when it asks. Once the first backup is made, "
 "switch on automatic backups."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:493
+#: src/plugins/backup/gaudit-setup-first.c:502
 msgid ""
 "Déjà Dup makes new backups with restic as a rule. Look in its settings, "
 "before the first backup, for whether your version lets you choose duplicity."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:497
+#: src/plugins/backup/gaudit-setup-first.c:506
 msgid ""
 "Keep the password somewhere else than on this computer. Without it nothing "
 "can be brought back."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:498
+#: src/plugins/backup/gaudit-setup-first.c:507
 msgid ""
 "Once the backup is set up, Check finds it, and the page shows the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:499
-#: src/plugins/backup/gaudit-setup-first.c:551
+#: src/plugins/backup/gaudit-setup-first.c:508
+#: src/plugins/backup/gaudit-setup-first.c:571
 msgid "Check"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:533
+#: src/plugins/backup/gaudit-setup-first.c:542
 msgid "4. On a Schedule"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:535
+#. Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+#. own translation gives it (nb: "Sikkerhetskopier automatisk").
+#: src/plugins/backup/gaudit-setup-first.c:546
+msgid ""
+"The backup is set up in Déjà Dup. Déjà Dup makes backups by itself only once "
+"Back Up Automatically is switched on, and only when it may run in the "
+"background: that is what starts its schedule at login."
+msgstr ""
+
+#. Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+#. own translation gives it (nb: "Sikkerhetskopier automatisk").
+#: src/plugins/backup/gaudit-setup-first.c:551
+msgid ""
+"In Déjà Dup, switch on Back Up Automatically, on its first page. When it "
+"asks to run in the background, allow it. If it does not ask, allow it in the "
+"system's settings, under Apps, Déjà Dup."
+msgstr ""
+
+#: src/plugins/backup/gaudit-setup-first.c:555
 msgid ""
 "The backup is set up in Vorta. Vorta makes backups by itself only once its "
 "schedule is switched on, and only while it runs, so it must start at login."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:537
+#: src/plugins/backup/gaudit-setup-first.c:557
 msgid ""
 "In Vorta, choose how often under Schedule. Then, under Settings, switch on "
 "Automatically start Vorta at login."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:540
+#: src/plugins/backup/gaudit-setup-first.c:560
 msgid ""
 "The backup is set up in Pika Backup. Pika makes backups by itself only once "
 "its schedule is switched on, and only when it may run in the background: "
 "that is what starts its schedule at login."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:543
+#: src/plugins/backup/gaudit-setup-first.c:563
 msgid ""
 "In Pika Backup, open the backup, switch it on under Schedule, and choose how "
 "often. When Pika asks to run in the background, allow it. If it does not "
 "ask, allow it in the system's settings, under Apps, Pika Backup."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:547
+#: src/plugins/backup/gaudit-setup-first.c:567
 msgid ""
 "If you would rather take backups by hand, or another program backs up by "
 "itself, press Skip, and the page shows the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:550
-#: src/plugins/backup/gaudit-setup-first.c:627
+#: src/plugins/backup/gaudit-setup-first.c:570
+#: src/plugins/backup/gaudit-setup-first.c:647
 msgid "Skip"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:600
+#: src/plugins/backup/gaudit-setup-first.c:620
 msgid "2. Where the Backups Go, and How Often"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:610
+#: src/plugins/backup/gaudit-setup-first.c:630
 msgid ""
 "When you press Apply, the backup is set up, and the page shows the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:616
+#: src/plugins/backup/gaudit-setup-first.c:636
 msgid "2. Where the Backups Go"
 msgstr ""
 
 #. Translators: both %s are the same program, e.g. "Pika Backup".
-#: src/plugins/backup/gaudit-setup-first.c:619
+#: src/plugins/backup/gaudit-setup-first.c:639
 #, c-format
 msgid ""
 "Choose a disk or a folder, and the next step says how to use it in %s. "
@@ -1237,34 +1302,34 @@ msgid ""
 "choose the place in %s, a server for one, skip this step."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:656
+#: src/plugins/backup/gaudit-setup-first.c:676
 msgid "All this needs is installed."
 msgstr ""
 
 #. Translators: %s is a program, e.g. "Pika Backup" or "Borg".
-#: src/plugins/backup/gaudit-setup-first.c:663
+#: src/plugins/backup/gaudit-setup-first.c:683
 #, c-format
 msgid "%s is not installed yet. Run the command above, then press Next again."
 msgstr ""
 
 #. Translators: %s lists programs, e.g. "Déjà Dup, restic".
-#: src/plugins/backup/gaudit-setup-first.c:723
+#: src/plugins/backup/gaudit-setup-first.c:743
 #, c-format
 msgid "Installed already: %s. It is chosen below."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:768
+#: src/plugins/backup/gaudit-setup-first.c:788
 msgid ""
 "Nothing the program knows of copies your files elsewhere, so what is lost or "
 "broken on this computer cannot be brought back. Set up a backup here, and "
 "the page shows the report once it is there."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:770
+#: src/plugins/backup/gaudit-setup-first.c:790
 msgid "1. The Programs"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:771
+#: src/plugins/backup/gaudit-setup-first.c:791
 msgid ""
 "A backup solution makes the copies, and a graphical program sets it up and "
 "brings files back. The two belong together: Pika Backup, Vorta and the "
@@ -1272,11 +1337,11 @@ msgid ""
 "you choose in one list, the other changes to fit."
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:784
+#: src/plugins/backup/gaudit-setup-first.c:804
 msgid "Graphical Program"
 msgstr ""
 
-#: src/plugins/backup/gaudit-setup-first.c:785
+#: src/plugins/backup/gaudit-setup-first.c:805
 msgid "Backup Solution"
 msgstr ""
 

@@ -480,7 +480,8 @@ int main(void)
               && gaudit_bk_parse_monitor(mbuf, mtool, sizeof mtool, mapp, sizeof mapp, &login) == 0
               && strcmp(mtool, "pika") == 0 && strcmp(mapp, "flatpak") == 0 && login == 0);
         CHECK(gaudit_bk_format_monitor("pika", "snap", 1, mbuf, sizeof mbuf) == -1);
-        CHECK(gaudit_bk_format_monitor("dejadup", "flatpak", 1, mbuf, sizeof mbuf) == -1);
+        CHECK(gaudit_bk_format_monitor("gaudit", "flatpak", 1, mbuf, sizeof mbuf) == -1);
+        CHECK(gaudit_bk_format_monitor("dejadup", "flatpak", 1, mbuf, sizeof mbuf) == 0);
         CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"vorta\") (app \"package\") (login 1))", mtool, sizeof mtool,
                                       mapp, sizeof mapp, &login) == 0
               && strcmp(mtool, "vorta") == 0 && login == 1);
@@ -498,6 +499,22 @@ int main(void)
         CHECK(gaudit_bk_vorta_login(&w) == 0);
         put(vuser, "[Desktop Entry]\nExec=something-else\n");
         CHECK(gaudit_bk_vorta_login(&w) == 2);
+        /* Deja Dup, as Pika: the portal's entry as a Flatpak, the system's
+         * natively unless the user's own switches it off. */
+        const char *duser = "home/.config/autostart/org.gnome.DejaDup.desktop";
+        CHECK(gaudit_bk_dejadup_login(&w, "flatpak") == 0);
+        put(duser, "[Desktop Entry]\nExec=flatpak run --command=/app/libexec/deja-dup/deja-dup-monitor "
+                   "org.gnome.DejaDup\nX-Flatpak=org.gnome.DejaDup\n");
+        CHECK(gaudit_bk_dejadup_login(&w, "flatpak") == 1);
+        put(duser, "[Desktop Entry]\nExec=flatpak run org.gnome.DejaDup\n");
+        CHECK(gaudit_bk_dejadup_login(&w, "flatpak") == 2);
+        CHECK(gaudit_bk_dejadup_login(&w, "package") == 2);
+        put("etc/xdg/autostart/org.gnome.DejaDup.Monitor.desktop",
+            "[Desktop Entry]\nExec=/usr/libexec/deja-dup/deja-dup-monitor\nNoDisplay=true\n");
+        CHECK(gaudit_bk_dejadup_login(&w, "package") == 1);
+        put("home/.config/autostart/org.gnome.DejaDup.Monitor.desktop",
+            "[Desktop Entry]\nExec=/usr/libexec/deja-dup/deja-dup-monitor\nHidden=true\n");
+        CHECK(gaudit_bk_dejadup_login(&w, "package") == 0);
         char rbuf[48], rtool[8];
         CHECK(gaudit_bk_format_read("vorta", rbuf, sizeof rbuf) == 0 && strcmp(rbuf, "(bk-read (tool \"vorta\"))\n") == 0
               && gaudit_bk_parse_read(rbuf, rtool, sizeof rtool) == 0 && strcmp(rtool, "vorta") == 0);

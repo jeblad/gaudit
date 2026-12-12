@@ -96,9 +96,38 @@ static AdwNavigationPage *set_page(const gaudit_bk_set *s)
  * schedule is switched on in Pika and Pika may run in the background;
  * installed natively, the system starts it unless the user's own autostart
  * entry switches it off. Vorta runs its schedule itself, so it must be
- * running: it starts at login once that is switched on in its settings. */
+ * running: it starts at login once that is switched on in its settings.
+ * Deja Dup is as Pika: its monitor, set to start through the background
+ * portal as a Flatpak, by the system natively. */
 static AdwNavigationPage *start_page(const gaudit_bk_set *s)
 {
+    if (strcmp(s->tool, "dejadup") == 0) {
+        g_autofree char *where = s->where[0] != '\0' ? g_strdup(s->where)
+                               : s->drive[0] != '\0' ? g_strdup(s->drive)
+                                                     : g_strdup(P_("a place not known"));
+        g_autofree char *problem = g_strdup_printf(
+            P_("Déjà Dup is set to back up to %s on a schedule, but nothing starts the program that runs the "
+               "schedule, so no backup is made by itself."),
+            where);
+        const char *how = strcmp(s->app, "flatpak") == 0
+            /* Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+               own translation gives it (nb: "Sikkerhetskopier automatisk"). */
+            ? P_("Déjà Dup runs its schedule with a program of its own in the background. It is set to start at login "
+                 "when Back Up Automatically is switched on in Déjà Dup and Déjà Dup may run in the background. Open "
+                 "Déjà Dup, switch Back Up Automatically off and on again, and allow it to run in the background when "
+                 "it asks. If it does not ask, allow it in the system's settings, under Apps, Déjà Dup.")
+            : P_("Déjà Dup runs its schedule with a program of its own in the background. The system starts it at "
+                 "login, but a file in your own folder for programs started at login switches it off: "
+                 "~/.config/autostart/org.gnome.DejaDup.Monitor.desktop. Remove the file, or the line in it that "
+                 "switches it off, then log out and in again.");
+        return gaudit_fix_page_new(
+            P_("A Schedule That Never Runs"), problem, how, NULL,
+            /* Translators: "Back Up Automatically" is the switch in Déjà Dup; use the name its
+               own translation gives it (nb: "Sikkerhetskopier automatisk"). */
+            P_("If another program backs up your files by itself, and Déjà Dup is only for backups you take by hand, "
+               "switch Back Up Automatically off in Déjà Dup instead."),
+            NULL, NULL, NULL, NULL);
+    }
     if (strcmp(s->tool, "vorta") == 0) {
         g_autofree char *where = s->where[0] != '\0' ? g_strdup(s->where) : g_strdup(P_("a place not known"));
         g_autofree char *problem = g_strdup_printf(
@@ -1109,7 +1138,8 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return NULL;
     if (strcmp(fix_id, "set") == 0)
         return set_page(&s);
-    if (strcmp(fix_id, "start") == 0 && (strcmp(s.tool, "pika") == 0 || strcmp(s.tool, "vorta") == 0))
+    if (strcmp(fix_id, "start") == 0
+        && (strcmp(s.tool, "pika") == 0 || strcmp(s.tool, "vorta") == 0 || strcmp(s.tool, "dejadup") == 0))
         return start_page(&s);
     if (strcmp(fix_id, "battery") == 0 && s.battery == 1)
         return battery_page(&s);

@@ -83,18 +83,20 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         } else {
             more = 1;  /* not sent as it is: counted as not shown */
         }
-    /* Whether what runs Pika's schedule starts at login, for each way Pika
-     * is installed that has backups set up. */
-    static const char *const pika_apps[] = { "flatpak", "package" };
-    for (size_t a = 0; a < sizeof pika_apps / sizeof pika_apps[0]; a++) {
-        int has = 0;
-        for (unsigned i = 0; i < n && !has; i++)
-            has = strcmp(sets[i].tool, "pika") == 0 && strcmp(sets[i].app, pika_apps[a]) == 0;
-        if (has
-            && gaudit_bk_format_monitor("pika", pika_apps[a], gaudit_bk_pika_login(&w, pika_apps[a]), buf, sizeof buf) == 0
-            && fputs(buf, out) < 0)
-            return 1;
-    }
+    /* Whether what runs Pika's and Deja Dup's schedules starts at login,
+     * for each way each is installed that has backups set up. */
+    static const char *const timed_tools[] = { "pika", "dejadup" };
+    static const char *const timed_apps[] = { "flatpak", "package" };
+    for (size_t t = 0; t < sizeof timed_tools / sizeof timed_tools[0]; t++)
+        for (size_t a = 0; a < sizeof timed_apps / sizeof timed_apps[0]; a++) {
+            int has = 0;
+            for (unsigned i = 0; i < n && !has; i++)
+                has = strcmp(sets[i].tool, timed_tools[t]) == 0 && strcmp(sets[i].app, timed_apps[a]) == 0;
+            int login = t == 0 ? gaudit_bk_pika_login(&w, timed_apps[a]) : gaudit_bk_dejadup_login(&w, timed_apps[a]);
+            if (has && gaudit_bk_format_monitor(timed_tools[t], timed_apps[a], login, buf, sizeof buf) == 0
+                && fputs(buf, out) < 0)
+                return 1;
+        }
     /* Vorta's profiles, from its own database through the Vorta collector:
      * backups like any other. When it cannot be read,
      * none are sent, and the report says Vorta's backups are not known. */

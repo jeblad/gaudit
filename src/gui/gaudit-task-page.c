@@ -901,6 +901,33 @@ gboolean gaudit_page_replace(GtkWidget *old, AdwNavigationPage *fresh)
     return TRUE;
 }
 
+static gboolean on_list_escape(GtkEventControllerKey *key, guint keyval, guint keycode, GdkModifierType state,
+                               gpointer data)
+{
+    (void)keycode;
+    (void)data;
+    if (keyval != GDK_KEY_Escape || (state & gtk_accelerator_get_default_mod_mask()) != 0)
+        return FALSE;
+    GtkListBox *list = GTK_LIST_BOX(gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(key)));
+    GtkListBoxRow *row = gtk_list_box_get_selected_row(list);
+    if (row == NULL)
+        return FALSE;
+    gtk_list_box_unselect_all(list);
+    gtk_widget_grab_focus(GTK_WIDGET(row));
+    return TRUE;
+}
+
+void gaudit_list_escape_unselects(GtkWidget *list)
+{
+    if (list == NULL || !GTK_IS_LIST_BOX(list) || g_object_get_data(G_OBJECT(list), "gaudit-escape") != NULL)
+        return;
+    GtkEventController *key = gtk_event_controller_key_new();
+    gtk_event_controller_set_propagation_phase(key, GTK_PHASE_CAPTURE);
+    g_signal_connect(key, "key-pressed", G_CALLBACK(on_list_escape), NULL);
+    gtk_widget_add_controller(list, key);
+    g_object_set_data(G_OBJECT(list), "gaudit-escape", GINT_TO_POINTER(1));
+}
+
 GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboolean is_default)
 {
     GtkWidget *button = gtk_button_new();

@@ -6,6 +6,7 @@
 #include "av-disks.h"
 #include "gaudit-antivirus.h"
 #include "gaudit-orchestrator.h"
+#include "gaudit-task-page.h"
 
 #include <string.h>
 
@@ -771,6 +772,7 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     if (list != NULL) {
         gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_SINGLE);
         g_signal_connect(list, "row-selected", G_CALLBACK(on_row_selected), e);
+        gaudit_list_escape_unselects(list);
     }
 }
 

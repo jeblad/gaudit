@@ -2,6 +2,7 @@
 #include "config.h"
 
 #include "gaudit-folders.h"
+#include "gaudit-task-page.h"
 
 #include <glib/gi18n.h>
 #include <string.h>
@@ -292,6 +293,7 @@ GtkWidget *gaudit_folders_group_new(const GauditTaskInfo *task)
     f->list = gtk_widget_get_ancestor(f->entry, GTK_TYPE_LIST_BOX);
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(f->list), GTK_SELECTION_SINGLE);
     g_signal_connect(f->list, "row-selected", G_CALLBACK(on_row_selected), f);
+    gaudit_list_escape_unselects(f->list);
     g_signal_connect(f->add, "clicked", G_CALLBACK(on_add), f);
     g_signal_connect(f->entry, "entry-activated", G_CALLBACK(on_path_enter), f);
     g_signal_connect(bin, "clicked", G_CALLBACK(on_bin), f);

@@ -70,6 +70,14 @@ gboolean gaudit_page_replace(GtkWidget *old, AdwNavigationPage *fresh);
 
 GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboolean is_default);
 
+/* For a list whose selected row is changed in its last row (Places, the
+ * disks, the folders): Esc lets go of the selected row, as a click on it
+ * does, so the last row is the plus sign again and what was typed and not
+ * saved is dropped; the row keeps the focus. Caught before the field being
+ * typed in sees it. With no row selected, Esc does what it would anyway.
+ * Set once per list. */
+void gaudit_list_escape_unselects(GtkWidget *list);
+
 /* A verdict as an icon with its own shape (check mark, warning, error,
  * question mark), a tooltip and an accessible label, so it never depends
  * on color alone. */

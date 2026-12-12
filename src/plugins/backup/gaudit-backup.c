@@ -90,13 +90,30 @@ static AdwNavigationPage *set_page(const gaudit_bk_set *s)
         NULL, NULL, NULL, NULL, NULL, NULL);
 }
 
-/* A Pika backup whose schedule is switched on while nothing starts the
- * program that runs it at login (bk-monitor): as a Flatpak, the background
- * portal sets it to start only when the schedule is switched on in Pika
- * and Pika may run in the background; installed natively, the system
- * starts it unless the user's own autostart entry switches it off. */
+/* A backup in Pika or Vorta whose schedule is switched on while nothing
+ * starts the program that runs it at login (bk-monitor). Pika: as a
+ * Flatpak, the background portal sets its monitor to start only when the
+ * schedule is switched on in Pika and Pika may run in the background;
+ * installed natively, the system starts it unless the user's own autostart
+ * entry switches it off. Vorta runs its schedule itself, so it must be
+ * running: it starts at login once that is switched on in its settings. */
 static AdwNavigationPage *start_page(const gaudit_bk_set *s)
 {
+    if (strcmp(s->tool, "vorta") == 0) {
+        g_autofree char *where = s->where[0] != '\0' ? g_strdup(s->where) : g_strdup(P_("a place not known"));
+        g_autofree char *problem = g_strdup_printf(
+            P_("Vorta is set to back up to %s on a schedule, but Vorta does not start at login. It makes backups "
+               "only while it runs, so no backup is made by itself."),
+            where);
+        return gaudit_fix_page_new(
+            P_("A Schedule That Never Runs"), problem,
+            P_("Open Vorta, and under Settings switch on Automatically start Vorta at login. Vorta then starts in the "
+               "background each time you log in, and runs its schedule."),
+            NULL,
+            P_("If another program backs up your files by itself, and Vorta is only for backups you take by hand, "
+               "switch Vorta's schedule off instead."),
+            NULL, NULL, NULL, NULL);
+    }
     g_autofree char *where = s->where[0] != '\0' ? g_strdup(s->where)
                            : s->drive[0] != '\0' ? g_strdup(s->drive)
                                                  : g_strdup(P_("a place not known"));
@@ -1092,7 +1109,7 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return NULL;
     if (strcmp(fix_id, "set") == 0)
         return set_page(&s);
-    if (strcmp(fix_id, "start") == 0 && strcmp(s.tool, "pika") == 0)
+    if (strcmp(fix_id, "start") == 0 && (strcmp(s.tool, "pika") == 0 || strcmp(s.tool, "vorta") == 0))
         return start_page(&s);
     if (strcmp(fix_id, "battery") == 0 && s.battery == 1)
         return battery_page(&s);

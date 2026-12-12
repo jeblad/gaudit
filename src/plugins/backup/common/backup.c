@@ -1229,30 +1229,66 @@ int gaudit_bk_pika_login(const gaudit_bk_where *w, const char *app)
     return a == 1 ? 1 : a == 0 ? 0 : 2;
 }
 
-static const char *const pika_apps_ok[] = { "flatpak", "package", NULL };
-
-int gaudit_bk_format_monitor(const char *app, int login, char *buf, size_t len)
+int gaudit_bk_vorta_login(const gaudit_bk_where *w)
 {
-    if (app == NULL || !one_of(app, pika_apps_ok) || login < 0 || login > 2)
-        return -1;
-    return done(snprintf(buf, len, "(bk-monitor (tool \"pika\") (app \"%s\") (login %d))\n", app, login), len);
+    char path[1300];
+    if (w == NULL || w->home == NULL)
+        return 2;
+    snprintf(path, sizeof path, "%s/.config/autostart/vorta.desktop", w->home);
+    int a = autostart(path, "vorta");
+    if (a == 2)
+        a = autostart(path, "com.borgbase.Vorta");
+    return a < 0 ? 0 : a;
 }
 
-int gaudit_bk_parse_monitor(const char *line, char *app, size_t app_len, int *login)
+static const char *const monitor_apps_ok[] = { "flatpak", "package", NULL };
+static const char *const monitor_tools_ok[] = { "pika", "vorta", NULL };
+static const char *const read_tools_ok[] = { "vorta", NULL };
+
+int gaudit_bk_format_monitor(const char *tool, const char *app, int login, char *buf, size_t len)
 {
-    char copy[MAX_LINE], tool[8] = "", a[10] = "";
+    if (tool == NULL || app == NULL || !one_of(tool, monitor_tools_ok) || !one_of(app, monitor_apps_ok) || login < 0
+        || login > 2)
+        return -1;
+    return done(snprintf(buf, len, "(bk-monitor (tool \"%s\") (app \"%s\") (login %d))\n", tool, app, login), len);
+}
+
+int gaudit_bk_parse_monitor(const char *line, char *tool, size_t tool_len, char *app, size_t app_len, int *login)
+{
+    char copy[MAX_LINE], t[8] = "", a[10] = "";
     long long v = 0;
     const gaudit_sexpr_field f[] = {
-        { .key = "tool", .text = tool, .text_len = sizeof tool },
+        { .key = "tool", .text = t, .text_len = sizeof t },
         { .key = "app", .text = a, .text_len = sizeof a },
         { .key = "login", .value = &v, .max = 2 },
     };
-    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "bk-monitor", f, 3) != 0 || strcmp(tool, "pika") != 0
-        || !one_of(a, pika_apps_ok) || strlen(a) >= app_len)
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "bk-monitor", f, 3) != 0 || !one_of(t, monitor_tools_ok)
+        || !one_of(a, monitor_apps_ok) || strlen(t) >= tool_len || strlen(a) >= app_len)
         return -1;
+    snprintf(tool, tool_len, "%s", t);
     snprintf(app, app_len, "%s", a);
     if (login != NULL)
         *login = (int)v;
+    return 0;
+}
+
+int gaudit_bk_format_read(const char *tool, char *buf, size_t len)
+{
+    if (tool == NULL || !one_of(tool, read_tools_ok))
+        return -1;
+    return done(snprintf(buf, len, "(bk-read (tool \"%s\"))\n", tool), len);
+}
+
+int gaudit_bk_parse_read(const char *line, char *tool, size_t tool_len)
+{
+    char copy[MAX_LINE], t[8] = "";
+    const gaudit_sexpr_field f[] = {
+        { .key = "tool", .text = t, .text_len = sizeof t },
+    };
+    if (one_line(line, copy) != 0 || gaudit_sexpr_parse(copy, "bk-read", f, 1) != 0 || !one_of(t, read_tools_ok)
+        || strlen(t) >= tool_len)
+        return -1;
+    snprintf(tool, tool_len, "%s", t);
     return 0;
 }
 
@@ -1795,14 +1831,15 @@ int gaudit_bk_pika_exclude(const char *text, const char *const *rels, unsigned n
 
 int gaudit_bk_line(const char *line, int *last)
 {
-    char app[10], path[256];
+    char app[10], tool[8], path[256];
     unsigned set;
     int is_last = gaudit_bk_parse_end(line, NULL, NULL) == 0;
     if (last != NULL)
         *last = is_last;
     return is_last || gaudit_bk_parse_set(line, NULL) == 0 || gaudit_bk_parse_tool(line, NULL) == 0
                    || gaudit_bk_parse_engine(line, NULL) == 0
-                   || gaudit_bk_parse_monitor(line, app, sizeof app, NULL) == 0
+                   || gaudit_bk_parse_monitor(line, tool, sizeof tool, app, sizeof app, NULL) == 0
+                   || gaudit_bk_parse_read(line, tool, sizeof tool) == 0
                    || gaudit_bk_parse_own(line, NULL) == 0 || gaudit_xs_parse_summary(line, NULL) == 0
                    || gaudit_xs_parse_disk_line(line, NULL) == 0
                    || gaudit_bk_parse_cloud(line, &set, path, sizeof path) == 0

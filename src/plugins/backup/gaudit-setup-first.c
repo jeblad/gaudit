@@ -9,13 +9,14 @@
  *      program's own minimum backup, complete. With one it can be skipped,
  *      and the place chosen in the program.
  *   3. With a graphical program: what to do in it, and Check.
- *   4. With Pika Backup, when Check finds its backup with no schedule
- *      running it: how to switch the schedule on in Pika, and to let Pika
- *      run in the background, which is what starts the schedule at login.
- *      Check again, or Skip to the report. Nothing is written in Pika's
- *      file: as a Flatpak only Pika itself can have its schedule started,
- *      through the background portal, so a schedule switched on in the
- *      file alone would look set up and never run.
+ *   4. With Pika Backup or Vorta, when Check finds its backup with no
+ *      schedule running it: how to switch the schedule on, and how the
+ *      program comes to start at login, which is what runs the schedule
+ *      (Pika: let it run in the background; Vorta: start it at login, in
+ *      its settings). Check again, or Skip to the report. Nothing is
+ *      written in their settings: as a Flatpak only Pika itself can have
+ *      its schedule started, through the background portal, so a schedule
+ *      switched on in its file alone would look set up and never run.
  * Once a backup is set up, the collection says so, and the page shows the
  * report (GauditTaskInfo.first). Nothing is written to another program's
  * settings.
@@ -44,11 +45,11 @@ typedef struct {
     gboolean engine[GAUDIT_BK_ENGINE_N];
     gboolean set;                  /* a backup set up */
     gaudit_bk_own_line own;
-    /* Pika's backups, none of them running by itself: 1 a schedule
-     * switched off, 2 switched on but nothing starts it at login; 0 one
-     * runs by itself, or none. A backup of another program on a schedule
-     * leaves it 0. */
-    int pika;
+    /* Per program (Pika, Vorta), its backups, none of them running by
+     * itself: 1 a schedule switched off, 2 switched on but nothing starts
+     * the program that runs it at login; 0 one runs by itself, or none. A
+     * backup of another program on a schedule leaves it 0. */
+    int wait[GAUDIT_BK_FRONT_N];
 } Found;
 
 typedef struct {
@@ -134,31 +135,39 @@ static const char *front_name(gaudit_bk_front f)
 
 static const char *const engine_names[GAUDIT_BK_ENGINE_N] = { "Borg", "restic", "duplicity" };
 
+/* Pika and Vorta, the programs whose schedule runs only while a program
+ * of theirs is started at login; -1 for the others. */
+static int timed(const char *tool)
+{
+    return strcmp(tool, "pika") == 0 ? GAUDIT_BK_FRONT_PIKA : strcmp(tool, "vorta") == 0 ? GAUDIT_BK_FRONT_VORTA : -1;
+}
+
 static void read_found(GPtrArray *lines, Found *f)
 {
     *f = (Found){ 0 };
-    /* Pika's sets on a schedule, by app, and the apps whose monitor does
-     * not start at login: the lines of the latter come after the sets. */
-    gboolean pika_any = FALSE, other_on = FALSE;
-    gboolean pika_on[2] = { FALSE, FALSE }, stopped[2] = { FALSE, FALSE };
+    /* Per program and app (flatpak, package): its sets on a schedule, and
+     * whether nothing starts it at login, whatever order the lines come in. */
+    gboolean any[GAUDIT_BK_FRONT_N] = { FALSE }, on[GAUDIT_BK_FRONT_N][2] = { { FALSE } };
+    gboolean stopped[GAUDIT_BK_FRONT_N][2] = { { FALSE } }, other_on = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
         const char *line = g_ptr_array_index(lines, i);
         gaudit_bk_tool t;
         gaudit_bk_engine_line e;
         gaudit_bk_set s;
-        char app[10];
+        char app[10], tool[8];
         int login;
         if (gaudit_bk_parse_set(line, &s) == 0) {
             f->set = TRUE;
-            gboolean flatpak = strcmp(s.app, "flatpak") == 0;
-            if (strcmp(s.tool, "pika") != 0)
+            int k = timed(s.tool), a = strcmp(s.app, "flatpak") == 0 ? 0 : 1;
+            if (k < 0)
                 other_on |= s.scheduled == 1;
             else if (s.scheduled == 1)
-                pika_any = pika_on[flatpak ? 0 : 1] = TRUE;
+                any[k] = on[k][a] = TRUE;
             else if (s.scheduled == 0)
-                pika_any = TRUE;
-        } else if (gaudit_bk_parse_monitor(line, app, sizeof app, &login) == 0) {
-            stopped[strcmp(app, "flatpak") == 0 ? 0 : 1] = login == 0;
+                any[k] = TRUE;
+        } else if (gaudit_bk_parse_monitor(line, tool, sizeof tool, app, sizeof app, &login) == 0) {
+            if (timed(tool) >= 0)
+                stopped[timed(tool)][strcmp(app, "flatpak") == 0 ? 0 : 1] = login == 0;
         } else if (gaudit_bk_parse_tool(line, &t) == 0) {
             for (int k = 0; k < GAUDIT_BK_FRONT_NONE; k++)
                 f->tool[k] |= strcmp(t.id, gaudit_bk_front_id(k)) == 0;
@@ -169,9 +178,14 @@ static void read_found(GPtrArray *lines, Found *f)
             (void)gaudit_bk_parse_own(line, &f->own);
         }
     }
-    gboolean runs = (pika_on[0] && !stopped[0]) || (pika_on[1] && !stopped[1]);
-    if (pika_any && !runs && !other_on)
-        f->pika = pika_on[0] || pika_on[1] ? 2 : 1;
+    /* A backup of one of them that runs counts as one running by itself,
+     * as another program's on a schedule does. */
+    gboolean runs = other_on;
+    for (int k = 0; k < GAUDIT_BK_FRONT_N; k++)
+        runs |= (on[k][0] && !stopped[k][0]) || (on[k][1] && !stopped[k][1]);
+    for (int k = 0; k < GAUDIT_BK_FRONT_N; k++)
+        if (any[k] && !runs)
+            f->wait[k] = on[k][0] || on[k][1] ? 2 : 1;
 }
 
 /* --- Installing what was chosen ------------------------------------------- */
@@ -379,9 +393,12 @@ static void step_schedule(Guide *g);
  * nothing starting it. */
 static const char *schedule_left(const Guide *g)
 {
-    return g->found.pika == 2 ? P_("The schedule is switched on, but Pika Backup may not run in the background yet, "
-                                   "so nothing starts it at login.")
-                              : P_("The schedule is not switched on yet.");
+    if (g->found.wait[g->front] != 2)
+        return P_("The schedule is not switched on yet.");
+    return g->front == GAUDIT_BK_FRONT_VORTA
+        ? P_("The schedule is switched on, but Vorta does not start at login yet, so nothing runs it.")
+        : P_("The schedule is switched on, but Pika Backup may not run in the background yet, so nothing starts it at "
+             "login.");
 }
 
 static void on_checked(gaudit_run_status status, const GauditRunResult *result, gpointer data)
@@ -391,10 +408,11 @@ static void on_checked(gaudit_run_status status, const GauditRunResult *result, 
     if (read && g->box != NULL)
         read_found(result->lines, &g->found);
     /* A backup found that runs by itself: the page shows the report by
-     * itself, from the collection kept. One in Pika that does not: step 4.
+     * itself, from the collection kept. One in Pika or Vorta that does
+     * not: step 4.
      * Otherwise what is left. */
     if (read && g->box != NULL && g->found.set) {
-        if (g->front == GAUDIT_BK_FRONT_PIKA && g->found.pika != 0) {
+        if (g->found.wait[g->front] != 0) {
             if (!g->scheduling)
                 step_schedule(g);
             else if (g->said != NULL && g->next != NULL) {
@@ -458,11 +476,11 @@ static void step_program(Guide *g, const char *place)
         how = chosen ? P_("Make a new, empty folder for the backup in the folder below. Open Vorta, add a new "
                           "repository, and choose the folder you made. Give it a passphrase. Add your home folder "
                           "under Sources, start the first backup, and choose how often under Schedule. Vorta must be "
-                          "running for the schedule to work, so let it start at login, under Misc.")
+                          "running for the schedule to work, so let it start at login, under Settings.")
                      : P_("Open Vorta and add a new repository where the backup is to go. Give it a passphrase. Add "
                           "your home folder under Sources, start the first backup, and choose how often under "
                           "Schedule. Vorta must be running for the schedule to work, so let it start at login, under "
-                          "Misc.");
+                          "Settings.");
     else
         how = chosen ? P_("Open Déjà Dup and create your first backup. As the storage location, choose a local folder, "
                           "and the one below. Give it an encryption password when it asks. Once the first backup is "
@@ -486,7 +504,7 @@ static void step_program(Guide *g, const char *place)
     set_weak(&g->said, say(g, ""));
 }
 
-/* --- Step 4: Pika's schedule --------------------------------------------------- */
+/* --- Step 4: the schedule in Pika or Vorta ------------------------------------- */
 
 static void on_quiet(gaudit_run_status status, const GauditRunResult *result, gpointer data)
 {
@@ -513,11 +531,19 @@ static void step_schedule(Guide *g)
     if (g->said != NULL)
         gtk_widget_set_visible(g->said, FALSE);
     heading(g, P_("4. On a Schedule"));
-    say(g, P_("The backup is set up in Pika Backup. Pika makes backups by itself only once its schedule is switched "
-              "on, and only when it may run in the background: that is what starts its schedule at login."));
-    say(g, P_("In Pika Backup, open the backup, switch it on under Schedule, and choose how often. When Pika asks to "
-              "run in the background, allow it. If it does not ask, allow it in the system's settings, under Apps, "
-              "Pika Backup."));
+    if (g->front == GAUDIT_BK_FRONT_VORTA) {
+        say(g, P_("The backup is set up in Vorta. Vorta makes backups by itself only once its schedule is switched on, "
+                  "and only while it runs, so it must start at login."));
+        say(g, P_("In Vorta, choose how often under Schedule. Then, under Settings, switch on Automatically start "
+                  "Vorta at login."));
+    } else {
+        say(g, P_("The backup is set up in Pika Backup. Pika makes backups by itself only once its schedule is "
+                  "switched on, and only when it may run in the background: that is what starts its schedule at "
+                  "login."));
+        say(g, P_("In Pika Backup, open the backup, switch it on under Schedule, and choose how often. When Pika asks "
+                  "to run in the background, allow it. If it does not ask, allow it in the system's settings, under "
+                  "Apps, Pika Backup."));
+    }
     say(g, P_("If you would rather take backups by hand, or another program backs up by itself, press Skip, and "
               "the page shows the report."));
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
@@ -533,7 +559,7 @@ static void step_schedule(Guide *g)
     gtk_box_append(GTK_BOX(g->box), row);
     set_weak(&g->skip, skip);
     set_weak(&g->next, check);
-    set_weak(&g->said, say(g, g->found.pika == 2 ? schedule_left(g) : ""));
+    set_weak(&g->said, say(g, g->found.wait[g->front] == 2 ? schedule_left(g) : ""));
 }
 
 /* --- Step 2: where the backups go ------------------------------------------ */
@@ -705,11 +731,12 @@ GtkWidget *gaudit_backup_first(GPtrArray *lines, GtkWidget *shown)
      * yet: the report too, which says it is not known. */
     if (shown != NULL) {
         /* Under way: kept while nothing is set up, and while step 4 waits
-         * for Pika's schedule, unless the report was asked for. */
+         * for the schedule in Pika or Vorta, unless the report was asked
+         * for. */
         Guide *g = g_object_get_data(G_OBJECT(shown), "gaudit-backup-guide");
         if (!found.set)
             return shown;
-        if (g != NULL && !g->leave && g->front == GAUDIT_BK_FRONT_PIKA && found.pika != 0)
+        if (g != NULL && !g->leave && found.wait[g->front] != 0)
             return shown;
         return NULL;
     }

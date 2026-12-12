@@ -1,0 +1,7 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (bk-tool (id "vorta") (how "flatpak"))
+  (bk-read (tool "vorta"))
+  (bk-own (state 0) (repo "") (every "") (keep "") (borg 0) (keyring 0))
+  (bk-end (sets 0) (more 0))))

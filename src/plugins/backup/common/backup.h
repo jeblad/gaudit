@@ -31,11 +31,14 @@
  *   (bk-engine (id "borg"|"restic"|"duplicity"))                      a solution installed
  *                                                                      on the system (not one
  *                                                                      a Flatpak brings along)
- *   (bk-monitor (tool "pika") (app "flatpak"|"package") (login 0|1|2))
+ *   (bk-monitor (tool "pika"|"vorta") (app "flatpak"|"package") (login 0|1|2))
  *                                                                      whether the program that
  *                                                                      runs its schedule starts
  *                                                                      at login; one per app with
  *                                                                      backups set up
+ *   (bk-read (tool "vorta"))                                          Vorta's database was read,
+ *                                                                      so a Vorta with no backup
+ *                                                                      has none, not unknown
  *   (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
  *                                                                      the program's own backup
  *                                                                      (bk-own.h), for its page
@@ -187,8 +190,18 @@ int gaudit_bk_format_engine(const gaudit_bk_engine_line *e, char *buf, size_t le
  * that name switches it off. Read as Pika's source has it (read
  * 2026-12-12, 0.9.0-alpha). */
 int gaudit_bk_pika_login(const gaudit_bk_where *w, const char *app);
-int gaudit_bk_format_monitor(const char *app, int login, char *buf, size_t len);
-int gaudit_bk_parse_monitor(const char *line, char *app, size_t app_len, int *login);
+/* Whether Vorta, which runs its schedule itself while it runs, starts at
+ * login: the autostart entry Vorta writes when "Automatically start Vorta
+ * at login" is switched on in its settings (~/.config/autostart/
+ * vorta.desktop, running vorta or com.borgbase.Vorta), and removes when
+ * it is switched off; as a Flatpak and natively alike (read 2026-12-12,
+ * borgbase/vorta src/vorta/autostart.py). 1, 0 or 2 as for Pika. */
+int gaudit_bk_vorta_login(const gaudit_bk_where *w);
+/* tool "pika" or "vorta". */
+int gaudit_bk_format_monitor(const char *tool, const char *app, int login, char *buf, size_t len);
+int gaudit_bk_parse_monitor(const char *line, char *tool, size_t tool_len, char *app, size_t app_len, int *login);
+int gaudit_bk_format_read(const char *tool, char *buf, size_t len);
+int gaudit_bk_parse_read(const char *line, char *tool, size_t tool_len);
 int gaudit_bk_parse_engine(const char *line, gaudit_bk_engine_line *out);
 typedef struct {
     int state;

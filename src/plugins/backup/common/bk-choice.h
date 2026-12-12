@@ -31,8 +31,8 @@ const char *gaudit_bk_front_id(gaudit_bk_front front);
 
 /* Whether the page shows Set Up a Backup in place of the report, from the
  * collection's lines: only while no backup is set up and no program is
- * installed whose backups are not read (Vorta, whose collector gave
- * nothing, Back In Time and luckyBackup): such a program's backups may be
+ * installed whose backups are not read (Vorta, when its database could
+ * not be read, Back In Time and luckyBackup): such a program's backups may be
  * there, so the report says it is not known. Timeshift saves the system,
  * not the files, so it does not stand in the setup's way. 1 the setup, 0
  * the report. */

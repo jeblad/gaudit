@@ -411,6 +411,9 @@ int main(void)
         const char *with_lucky[] = { "(bk-tool (id \"luckybackup\") (how \"package\"))", own, end };
         const char *with_timeshift[] = { "(bk-tool (id \"timeshift\") (how \"package\"))", own, end };
         CHECK(gaudit_bk_setup_first(with_lucky, 3) == 0);
+        /* Vorta whose database was read, with no backup: the setup. */
+        const char *with_vorta_read[] = { vorta, "(bk-read (tool \"vorta\"))", own, end };
+        CHECK(gaudit_bk_setup_first(with_vorta_read, 4) == 1);
         CHECK(gaudit_bk_setup_first(with_timeshift, 3) == 1);
         CHECK(gaudit_bk_setup_first(nothing, 2) == 1);
         CHECK(gaudit_bk_setup_first(with_bit, 3) == 0);
@@ -470,17 +473,37 @@ int main(void)
             "[Desktop Entry]\nExec=pika-backup-monitor\nX-GNOME-Autostart-enabled=false\n");
         CHECK(gaudit_bk_pika_login(&w, "package") == 0);
         CHECK(gaudit_bk_pika_login(&w, "snap") == 2);
-        char mbuf[96], mapp[10];
+        char mbuf[96], mapp[10], mtool[8];
         int login = 9;
-        CHECK(gaudit_bk_format_monitor("flatpak", 0, mbuf, sizeof mbuf) == 0
+        CHECK(gaudit_bk_format_monitor("pika", "flatpak", 0, mbuf, sizeof mbuf) == 0
               && strcmp(mbuf, "(bk-monitor (tool \"pika\") (app \"flatpak\") (login 0))\n") == 0
-              && gaudit_bk_parse_monitor(mbuf, mapp, sizeof mapp, &login) == 0 && strcmp(mapp, "flatpak") == 0
-              && login == 0);
-        CHECK(gaudit_bk_format_monitor("snap", 1, mbuf, sizeof mbuf) == -1);
-        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"vorta\") (app \"flatpak\") (login 1))", mapp, sizeof mapp,
-                                      &login) == -1);
-        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"pika\") (app \"flatpak\") (login 3))", mapp, sizeof mapp,
-                                      &login) == -1);
+              && gaudit_bk_parse_monitor(mbuf, mtool, sizeof mtool, mapp, sizeof mapp, &login) == 0
+              && strcmp(mtool, "pika") == 0 && strcmp(mapp, "flatpak") == 0 && login == 0);
+        CHECK(gaudit_bk_format_monitor("pika", "snap", 1, mbuf, sizeof mbuf) == -1);
+        CHECK(gaudit_bk_format_monitor("dejadup", "flatpak", 1, mbuf, sizeof mbuf) == -1);
+        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"vorta\") (app \"package\") (login 1))", mtool, sizeof mtool,
+                                      mapp, sizeof mapp, &login) == 0
+              && strcmp(mtool, "vorta") == 0 && login == 1);
+        CHECK(gaudit_bk_parse_monitor("(bk-monitor (tool \"pika\") (app \"flatpak\") (login 3))", mtool, sizeof mtool,
+                                      mapp, sizeof mapp, &login) == -1);
+        /* Vorta: the entry it writes itself, natively or as a Flatpak;
+         * none means it does not start. */
+        const char *vuser = "home/.config/autostart/vorta.desktop";
+        CHECK(gaudit_bk_vorta_login(&w) == 0);
+        put(vuser, "[Desktop Entry]\nName=Vorta\nExec=vorta --daemonize\nX-GNOME-Autostart-enabled=true\n");
+        CHECK(gaudit_bk_vorta_login(&w) == 1);
+        put(vuser, "[Desktop Entry]\nExec=flatpak run com.borgbase.Vorta --daemonize\n");
+        CHECK(gaudit_bk_vorta_login(&w) == 1);
+        put(vuser, "[Desktop Entry]\nExec=vorta --daemonize\nHidden=true\n");
+        CHECK(gaudit_bk_vorta_login(&w) == 0);
+        put(vuser, "[Desktop Entry]\nExec=something-else\n");
+        CHECK(gaudit_bk_vorta_login(&w) == 2);
+        char rbuf[48], rtool[8];
+        CHECK(gaudit_bk_format_read("vorta", rbuf, sizeof rbuf) == 0 && strcmp(rbuf, "(bk-read (tool \"vorta\"))\n") == 0
+              && gaudit_bk_parse_read(rbuf, rtool, sizeof rtool) == 0 && strcmp(rtool, "vorta") == 0);
+        CHECK(gaudit_bk_format_read("pika", rbuf, sizeof rbuf) == -1);
+        CHECK(gaudit_bk_parse_read("(bk-read (tool \"pika\"))", rtool, sizeof rtool) == -1);
+        CHECK(gaudit_bk_line("(bk-read (tool \"vorta\"))", NULL) == 0);
         char rm[2400];
         snprintf(rm, sizeof rm, "rm -rf -- '%s/home/.config/autostart' '%s/etc/xdg'", base, base);
         CHECK(system(rm) == 0);

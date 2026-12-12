@@ -90,7 +90,8 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
         int has = 0;
         for (unsigned i = 0; i < n && !has; i++)
             has = strcmp(sets[i].tool, "pika") == 0 && strcmp(sets[i].app, pika_apps[a]) == 0;
-        if (has && gaudit_bk_format_monitor(pika_apps[a], gaudit_bk_pika_login(&w, pika_apps[a]), buf, sizeof buf) == 0
+        if (has
+            && gaudit_bk_format_monitor("pika", pika_apps[a], gaudit_bk_pika_login(&w, pika_apps[a]), buf, sizeof buf) == 0
             && fputs(buf, out) < 0)
             return 1;
     }
@@ -152,6 +153,23 @@ int gaudit_backup_collect(const char *root, const char *home, long long now, con
             for (unsigned i = 0; ended && !bad && i < np; i++)
                 if (set_of[i] >= 0)
                     gaudit_bk_cloud_cover(&w, &got[set_of[i]], src[i], ns[i], exc[i], nx[i], pat[i], npt[i], 0);
+            /* Read: a Vorta with no backup has none, not unknown. And
+             * whether Vorta, which runs its own schedule, starts at login,
+             * for each way it is installed that has backups set up. */
+            if (ended && !bad) {
+                if (gaudit_bk_format_read("vorta", buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+                    return 1;
+                int login = gaudit_bk_vorta_login(&w);
+                static const char *const vorta_apps[] = { "flatpak", "package" };
+                for (size_t a = 0; a < sizeof vorta_apps / sizeof vorta_apps[0]; a++) {
+                    int has = 0;
+                    for (unsigned i = 0; i < ng && !has; i++)
+                        has = strcmp(got[i].app, vorta_apps[a]) == 0;
+                    if (has && gaudit_bk_format_monitor("vorta", vorta_apps[a], login, buf, sizeof buf) == 0
+                        && fputs(buf, out) < 0)
+                        return 1;
+                }
+            }
             for (unsigned i = 0; ended && !bad && i < ng; i++)
                 if (sent >= GAUDIT_BK_SETS_MAX)
                     more = 1;  /* at most as many as the end line may count */

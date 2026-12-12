@@ -10,8 +10,9 @@
 ;;                              (encrypted 0|1|2) (last 0|1) (last-days N) (outcome "..."))
 ;;                      (bk-tool (id "...") (how "flatpak"|"package"))
 ;;                      (bk-engine (id "borg"|"restic"|"duplicity"))  not used here
-;;                      (bk-monitor (tool "pika") (app "flatpak"|"package") (login 0|1|2))
-;;                          whether the program that runs Pika's schedule starts at login
+;;                      (bk-monitor (tool "pika"|"vorta") (app "flatpak"|"package") (login 0|1|2))
+;;                          whether the program that runs the schedule starts at login
+;;                      (bk-read (tool "vorta"))   Vorta's database was read
 ;;                      (bk-own (state 0|1|2|3) (repo "...") (every "...") (keep "...") (borg 0|1) (keyring 0|1))
 ;;                      (bk-cloud (set N) (path "~/..."))   after its set: a cloud folder it takes in
 ;;                      (bk-mount (set N) (path "~/...") (kind "net"|"skipped"))
@@ -74,8 +75,8 @@
 (define (fix id n) (list 'fix id (list 'item n)))
 
 ;; Programs whose backups are not read yet: Vorta's through its collector,
-;; which counts here only when it gave nothing; Back In Time's and
-;; luckyBackup's not at all.
+;; which counts here only when its database could not be read (no bk-read);
+;; Back In Time's and luckyBackup's not at all.
 (define unread-ids '("vorta" "backintime" "luckybackup"))
 
 (define (any-of pred lst)
@@ -129,11 +130,13 @@
 (define (failed? s) (and (scheduled? s) (equal? (field s 'outcome) "failed")))
 (define (overdue? s) (and (scheduled? s) (or (not (made? s)) (> (field s 'last-days) (allowed s)))))
 (define (problem? s) (or (same-disk? s) (failed? s) (overdue? s)))
-;; A Pika backup whose schedule is switched on while nothing starts the
-;; program that runs it (stopped: the apps, "flatpak" or "package", whose
-;; monitor does not start at login): it looks set up, and never runs.
+;; A backup in Pika or Vorta whose schedule is switched on while nothing
+;; starts the program that runs it (stopped: "tool/app" for each, such as
+;; "pika/flatpak", whose program does not start at login): it looks set
+;; up, and never runs. Pika's schedule runs in its monitor, Vorta's in
+;; Vorta itself.
 (define (never-starts? stopped s)
-  (and (scheduled? s) (equal? (field s 'tool) "pika") (member (field s 'app) stopped) #t))
+  (and (scheduled? s) (member (string-append (field s 'tool) "/" (field s 'app)) stopped) #t))
 
 (define (current? s)
   (and (made? s) (not (same-disk? s)) (not (failed? s))
@@ -242,8 +245,10 @@
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (sets (entries-of 'bk-set entries))
-         (stopped (map (lambda (e) (field (cdr e) 'app))
+         (stopped (map (lambda (e) (string-append (field (cdr e) 'tool) "/" (field (cdr e) 'app)))
                        (keep (lambda (e) (= (field (cdr e) 'login) 0)) (entries-of 'bk-monitor entries))))
+         ;; Vorta's database read: a Vorta with no backup has none.
+         (read-ids (map (lambda (e) (field (cdr e) 'tool)) (entries-of 'bk-read entries)))
          (tools (entries-of 'bk-tool entries))
          (end (first-entry 'bk-end entries))
          (own-e (first-entry 'bk-own entries))
@@ -255,7 +260,9 @@
          (none (null? sets))
          ;; Programs whose backups the program cannot read yet:
          ;; with nothing else found, not known, never "none" (unread-ids).
-         (unread (keep (lambda (e) (member (field (cdr e) 'id) unread-ids)) tools))
+         (unread (keep (lambda (e) (and (member (field (cdr e) 'id) unread-ids)
+                                         (not (member (field (cdr e) 'id) read-ids))))
+                       tools))
          (unknown-none (and none (pair? unread)))
          ;; The program's own backup switched on with Borg gone, and beside
          ;; another program's.
@@ -351,12 +358,13 @@
               (row 'ok (msg (G_ "{tool}") (list 'tool (tool-name id)))
                    (cond ((equal? id "timeshift")
                           (msg (G_ "Saves the system, not your files: it leaves your home folder out unless it is set to take it in")))
-                         ((member id unread-ids) (msg (G_ "Its backups are not read yet")))
+                         ((and (member id unread-ids) (not (member id read-ids)))
+                          (msg (G_ "Its backups are not read yet")))
                          (else (msg (G_ "No backup found in it")))))))
           (keep (lambda (e)
                   (let ((id (field (cdr e) 'id)))
                     (and (not (any-of (lambda (x) (equal? (field (cdr x) 'tool) id)) sets))
-                         (not (and unknown-none (member id unread-ids))))))
+                         (not (and unknown-none (member id unread-ids) (not (member id read-ids)))))))
                 tools))
      (if more
          (list (row 'unknown (msg (G_ "More backups are set up than are shown"))

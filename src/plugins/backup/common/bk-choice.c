@@ -27,15 +27,20 @@ const char *gaudit_bk_front_id(gaudit_bk_front front)
 
 int gaudit_bk_setup_first(const char *const *lines, unsigned n)
 {
+    int unread = 0, vorta = 0, vorta_read = 0;
     for (unsigned i = 0; i < n; i++) {
         gaudit_bk_tool t;
+        char tool[8];
         if (lines[i] == NULL)
             continue;
         if (gaudit_bk_parse_set(lines[i], NULL) == 0)
             return 0;
-        if (gaudit_bk_parse_tool(lines[i], &t) == 0 && (strcmp(t.id, "vorta") == 0 || strcmp(t.id, "backintime") == 0
-                                                       || strcmp(t.id, "luckybackup") == 0))
-            return 0;
+        if (gaudit_bk_parse_read(lines[i], tool, sizeof tool) == 0)
+            vorta_read |= strcmp(tool, "vorta") == 0;
+        else if (gaudit_bk_parse_tool(lines[i], &t) == 0) {
+            vorta |= strcmp(t.id, "vorta") == 0;
+            unread |= strcmp(t.id, "backintime") == 0 || strcmp(t.id, "luckybackup") == 0;
+        }
     }
-    return 1;
+    return unread || (vorta && !vorta_read) ? 0 : 1;
 }

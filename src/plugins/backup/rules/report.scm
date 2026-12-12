@@ -287,9 +287,14 @@
                            sets))
          ;; A filesystem in the home folder the program's own backup skips.
          (n-skipped (length (keep (lambda (e) (equal? (field (cdr e) 'kind) "skipped")) (entries-of 'bk-mount entries))))
+         ;; A folder for the secondary copies that is not on this computer.
+         (xs-on (let ((xs (first-entry 'bk-xs entries))) (and xs (= (field (cdr xs) 'configured) 1))))
+         (n-folder-gone (if xs-on
+                            (length (keep (lambda (e) (= (field (cdr e) 'here) 0)) (entries-of 'bk-xs-folder entries)))
+                            0))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0))
+                             (> n-skipped 0) (> n-folder-gone 0))
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -301,6 +306,7 @@
                       ((not any-current) (msg (G_ "No backup is up to date")))
                       ((> n-overdue 0) (msg (G_ "A backup is overdue")))
                       ((> n-skipped 0) (msg (G_ "Something in your home folder is not backed up")))
+                      ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
      (list 'report (list 'verdict verdict) (list 'title title)
@@ -451,37 +457,42 @@
                         disks))))))))
 
 ;; What the secondary copies take: two groups, changed in the report as the
-;; disks are, while the copies are switched on. Facts only, never a row on
-;; Home. A row with no item (the whole backup, nothing left out) is not a
-;; folder and is not selected.
+;; disks are, while the copies are switched on. Facts only, with no row on
+;; Home, while every folder is on this computer; one that is not is a
+;; warning, also on Home: it may be meant, but something is off. A row with
+;; no item (the whole backup, nothing left out) is not a folder and is not
+;; selected.
 (define (secondary-folders entries)
   (let ((xs (first-entry 'bk-xs entries))
         (folders (entries-of 'bk-xs-folder entries)))
     (if (or (not xs) (= (field (cdr xs) 'configured) 0))
         '()
         (let ((of (lambda (kind) (keep (lambda (e) (equal? (field (cdr e) 'kind) kind)) folders)))
-              ;; Only a folder that was there is saved; one not there now is
-              ;; kept and said so, since its disk may be away.
               (folder-row (lambda (e)
                             (let ((what (if (equal? (field (cdr e) 'kind) "exclude")
                                             (msg (G_ "Left out, with everything in it"))
-                                            (msg (G_ "Copied, with everything in it")))))
-                              (row 'ok (list 'text (field (cdr e) 'path))
-                                   (if (= (field (cdr e) 'here) 1)
-                                       what
-                                       (list 'join what
-                                             (msg (G_ "not on this computer now, perhaps on a disk that is not plugged in"))))
-                                   (list 'item (car e)))))))
+                                            (msg (G_ "Copied, with everything in it"))))
+                                  (path (field (cdr e) 'path)))
+                              (if (= (field (cdr e) 'here) 1)
+                                  (row 'ok (list 'text path) what (list 'item (car e)))
+                                  (with-short
+                                   (row 'warning (list 'text path)
+                                        (list 'join what
+                                              (msg (G_ "not on this computer now: check how it is written, or whether its disk is plugged in")))
+                                        (list 'item (car e)))
+                                   (msg (G_ "{folder} is not on this computer") (list 'folder path)))))))
+              (gone? (lambda (kind) (any-of (lambda (e) (and (equal? (field (cdr e) 'kind) kind) (= (field (cdr e) 'here) 0)))
+                                            folders))))
           (append
            (cons (section (G_ "Folders in the Secondary Copies")
                           (G_ "Only these folders are copied. With none, the whole backup is.")
-                          (list 'info) (list 'edit 'xs-include))
+                          (and (not (gone? "include")) (list 'info)) (list 'edit 'xs-include))
                  (if (null? (of "include"))
                      (list (row 'ok (msg (G_ "The whole backup")) (msg (G_ "No folder is chosen, so all of it is copied"))))
                      (map folder-row (of "include"))))
            (cons (section (G_ "Left Out of the Secondary Copies")
                           (G_ "Folders left out of the copies, with everything in them.")
-                          (list 'info) (list 'edit 'xs-exclude))
+                          (and (not (gone? "exclude")) (list 'info)) (list 'edit 'xs-exclude))
                  (if (null? (of "exclude"))
                      (list (row 'ok (msg (G_ "Nothing is left out")) (msg (G_ "No folder is chosen to leave out"))))
                      (map folder-row (of "exclude")))))))))

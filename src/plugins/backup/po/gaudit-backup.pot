@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:30+0100\n"
+"POT-Creation-Date: 2026-12-12 15:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1500,7 +1500,7 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:156
 #: src/plugins/backup/rules/report.scm:164
-#: src/plugins/backup/rules/report.scm:359
+#: src/plugins/backup/rules/report.scm:365
 msgid "{tool}"
 msgstr ""
 
@@ -1579,50 +1579,54 @@ msgstr ""
 msgid "Run by hand · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:295
+#: src/plugins/backup/rules/report.scm:300
 msgid "The backups could not be read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:296
-#: src/plugins/backup/rules/report.scm:312
+#: src/plugins/backup/rules/report.scm:301
+#: src/plugins/backup/rules/report.scm:318
 msgid "No backup found"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:297
-#: src/plugins/backup/rules/report.scm:334
+#: src/plugins/backup/rules/report.scm:302
+#: src/plugins/backup/rules/report.scm:340
 msgid "The program's own backup cannot run"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:298
+#: src/plugins/backup/rules/report.scm:303
 msgid "A backup is on the same disk as your files"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:299
+#: src/plugins/backup/rules/report.scm:304
 msgid "A backup's last run failed"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:300
+#: src/plugins/backup/rules/report.scm:305
 msgid "A backup never runs by itself"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:301
-#: src/plugins/backup/rules/report.scm:346
+#: src/plugins/backup/rules/report.scm:306
+#: src/plugins/backup/rules/report.scm:352
 msgid "No backup is up to date"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:302
+#: src/plugins/backup/rules/report.scm:307
 msgid "A backup is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:303
+#: src/plugins/backup/rules/report.scm:308
 msgid "Something in your home folder is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:304
+#: src/plugins/backup/rules/report.scm:309
+msgid "A folder for the secondary copies is not on this computer"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:310
 msgid "Your files are backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:307
+#: src/plugins/backup/rules/report.scm:313
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -1630,107 +1634,107 @@ msgid ""
 "duplicity or restic."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:311
 #: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:323
 msgid "Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:311
+#: src/plugins/backup/rules/report.scm:317
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:313
+#: src/plugins/backup/rules/report.scm:319
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:323
 msgid ""
 "Each program for backups, how its backups are made, where they go, and when "
 "the last was made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:321
+#: src/plugins/backup/rules/report.scm:327
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:323
+#: src/plugins/backup/rules/report.scm:329
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:328
+#: src/plugins/backup/rules/report.scm:334
 msgid "Backups made with {tool} cannot be read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:330
+#: src/plugins/backup/rules/report.scm:336
 msgid ""
 "The program sees that it is installed, but not yet what it has set up. "
 "Whether your files are backed up is not known"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:335
+#: src/plugins/backup/rules/report.scm:341
 msgid "Borg is not installed, but its schedule is still there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:339
+#: src/plugins/backup/rules/report.scm:345
 msgid "Two programs back up your files by themselves"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:346
 msgid ""
 "The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
 "fine"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:349
+#: src/plugins/backup/rules/report.scm:355
 msgid "The newest was made {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:356
 msgid "None has been made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:361
+#: src/plugins/backup/rules/report.scm:367
 msgid ""
 "Saves the system, not your files: it leaves your home folder out unless it "
 "is set to take it in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:363
+#: src/plugins/backup/rules/report.scm:369
 msgid "Its backups are not read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:364
+#: src/plugins/backup/rules/report.scm:370
 msgid "No backup found in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:371
+#: src/plugins/backup/rules/report.scm:377
 msgid "More backups are set up than are shown"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:372
+#: src/plugins/backup/rules/report.scm:378
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:382
+#: src/plugins/backup/rules/report.scm:388
 msgid "Waiting for Mains Power"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:383
+#: src/plugins/backup/rules/report.scm:389
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:385
+#: src/plugins/backup/rules/report.scm:391
 msgid "{tool} also runs on battery"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:386
+#: src/plugins/backup/rules/report.scm:392
 msgid "A backup can wait until the computer is plugged in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:393
+#: src/plugins/backup/rules/report.scm:399
 msgid ""
 "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself "
 "are seen; a backup made another way, by a script of your own or another "
@@ -1738,176 +1742,182 @@ msgid ""
 "be brought back: try restoring a file now and then."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:409
-#: src/plugins/backup/rules/report.scm:421
+#: src/plugins/backup/rules/report.scm:415
+#: src/plugins/backup/rules/report.scm:427
 msgid "Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:410
+#: src/plugins/backup/rules/report.scm:416
 msgid ""
 "An extra copy on disks or USB sticks kept elsewhere, in case something takes "
 "the computer and its backup with it."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:412
+#: src/plugins/backup/rules/report.scm:418
 msgid "Secondary copies are not switched on"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:413
+#: src/plugins/backup/rules/report.scm:419
 msgid "Two USB sticks that take turns are enough"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:423
+#: src/plugins/backup/rules/report.scm:429
 msgid "An extra copy on disks kept elsewhere, each day one disk's turn."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:424
+#: src/plugins/backup/rules/report.scm:430
 msgid "An extra copy on disks kept elsewhere, each week one disk's turn."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:426
+#: src/plugins/backup/rules/report.scm:432
 msgid "The newest copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:435
+#: src/plugins/backup/rules/report.scm:441
 msgid "Only one disk"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:436
+#: src/plugins/backup/rules/report.scm:442
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:443
+#: src/plugins/backup/rules/report.scm:449
 msgid "the last copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:445
+#: src/plugins/backup/rules/report.scm:451
 msgid "{disk}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:448
+#: src/plugins/backup/rules/report.scm:454
 msgid "no copy has been written to it yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:450
+#: src/plugins/backup/rules/report.scm:456
 msgid "{disk} has no copy yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:467
+#: src/plugins/backup/rules/report.scm:473
 msgid "Left out, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:468
+#: src/plugins/backup/rules/report.scm:474
 msgid "Copied, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:473
-msgid "not on this computer now, perhaps on a disk that is not plugged in"
-msgstr ""
-
-#: src/plugins/backup/rules/report.scm:476
-msgid "Folders in the Secondary Copies"
-msgstr ""
-
-#: src/plugins/backup/rules/report.scm:477
-msgid "Only these folders are copied. With none, the whole backup is."
-msgstr ""
-
-#: src/plugins/backup/rules/report.scm:480
-msgid "The whole backup"
-msgstr ""
-
-#: src/plugins/backup/rules/report.scm:480
-msgid "No folder is chosen, so all of it is copied"
-msgstr ""
-
-#: src/plugins/backup/rules/report.scm:482
-msgid "Left Out of the Secondary Copies"
+#: src/plugins/backup/rules/report.scm:481
+msgid ""
+"not on this computer now: check how it is written, or whether its disk is "
+"plugged in"
 msgstr ""
 
 #: src/plugins/backup/rules/report.scm:483
+msgid "{folder} is not on this computer"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:487
+msgid "Folders in the Secondary Copies"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:488
+msgid "Only these folders are copied. With none, the whole backup is."
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:491
+msgid "The whole backup"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:491
+msgid "No folder is chosen, so all of it is copied"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:493
+msgid "Left Out of the Secondary Copies"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:494
 msgid "Folders left out of the copies, with everything in them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:486
+#: src/plugins/backup/rules/report.scm:497
 msgid "Nothing is left out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:486
+#: src/plugins/backup/rules/report.scm:497
 msgid "No folder is chosen to leave out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:500
+#: src/plugins/backup/rules/report.scm:511
 msgid "volume name {volume}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:502
+#: src/plugins/backup/rules/report.scm:513
 msgid "ID {uuid}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:521
+#: src/plugins/backup/rules/report.scm:532
 msgid "Cloud Folders in Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:522
+#: src/plugins/backup/rules/report.scm:533
 msgid ""
 "A backup that takes in cloud folders fetches their files over the network "
 "each time, which makes it very slow; the service keeps those files already."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:533
+#: src/plugins/backup/rules/report.scm:544
 msgid "The program's own backup takes in cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:534
+#: src/plugins/backup/rules/report.scm:545
 msgid "{tool} backs up cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:535
-#: src/plugins/backup/rules/report.scm:570
+#: src/plugins/backup/rules/report.scm:546
+#: src/plugins/backup/rules/report.scm:581
 msgid "{folders} · fetched over the network each time"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:538
+#: src/plugins/backup/rules/report.scm:549
 msgid "The program's own backup takes in {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:539
+#: src/plugins/backup/rules/report.scm:550
 msgid "{tool} backs up {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:557
+#: src/plugins/backup/rules/report.scm:568
 msgid "Mounted in Your Home Folder"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:558
+#: src/plugins/backup/rules/report.scm:569
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:568
+#: src/plugins/backup/rules/report.scm:579
 msgid "The program's own backup takes in network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:569
+#: src/plugins/backup/rules/report.scm:580
 msgid "{tool} backs up network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:572
+#: src/plugins/backup/rules/report.scm:583
 msgid "{folders} fetched over the network"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:577
+#: src/plugins/backup/rules/report.scm:588
 msgid "The program's own backup leaves out {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:578
+#: src/plugins/backup/rules/report.scm:589
 msgid "Another filesystem mounted there: what is on it is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:580
+#: src/plugins/backup/rules/report.scm:591
 msgid "{folders} not backed up"
 msgstr ""

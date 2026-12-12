@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 15:30+0100\n"
+"POT-Creation-Date: 2026-12-12 15:46+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1761,7 +1761,9 @@ msgstr "Listen er full. Den kan ha høyst 16 mapper."
 msgid ""
 "A folder is written as its full path, starting with /, without parts that "
 "are . or .., and without characters that are not shown."
-msgstr "En mappe skrives med hele stien, som begynner med /. Den kan ikke ha ledd som er . eller .., og ikke tegn som ikke vises."
+msgstr ""
+"En mappe skrives med hele stien, som begynner med /. Den kan ikke ha ledd "
+"som er . eller .., og ikke tegn som ikke vises."
 
 #: src/plugins/backup/gaudit-xs-folders.c:201
 msgid "That folder cannot be written in the setup."
@@ -1842,7 +1844,7 @@ msgstr "{tool} til disken {drive}"
 
 #: src/plugins/backup/rules/report.scm:156
 #: src/plugins/backup/rules/report.scm:164
-#: src/plugins/backup/rules/report.scm:359
+#: src/plugins/backup/rules/report.scm:365
 msgid "{tool}"
 msgstr "{tool}"
 
@@ -1921,50 +1923,54 @@ msgstr "Slått av · {last}"
 msgid "Run by hand · {last}"
 msgstr "Kjøres for hånd · {last}"
 
-#: src/plugins/backup/rules/report.scm:295
+#: src/plugins/backup/rules/report.scm:300
 msgid "The backups could not be read"
 msgstr "Sikkerhetskopiene kunne ikke leses"
 
-#: src/plugins/backup/rules/report.scm:296
-#: src/plugins/backup/rules/report.scm:312
+#: src/plugins/backup/rules/report.scm:301
+#: src/plugins/backup/rules/report.scm:318
 msgid "No backup found"
 msgstr "Fant ingen sikkerhetskopi"
 
-#: src/plugins/backup/rules/report.scm:297
-#: src/plugins/backup/rules/report.scm:334
+#: src/plugins/backup/rules/report.scm:302
+#: src/plugins/backup/rules/report.scm:340
 msgid "The program's own backup cannot run"
 msgstr "Programmets egen sikkerhetskopi kan ikke kjøre"
 
-#: src/plugins/backup/rules/report.scm:298
+#: src/plugins/backup/rules/report.scm:303
 msgid "A backup is on the same disk as your files"
 msgstr "En sikkerhetskopi ligger på samme disk som filene dine"
 
-#: src/plugins/backup/rules/report.scm:299
+#: src/plugins/backup/rules/report.scm:304
 msgid "A backup's last run failed"
 msgstr "Siste kjøring av en sikkerhetskopi mislyktes"
 
-#: src/plugins/backup/rules/report.scm:300
+#: src/plugins/backup/rules/report.scm:305
 msgid "A backup never runs by itself"
 msgstr "En sikkerhetskopi kjører aldri av seg selv"
 
-#: src/plugins/backup/rules/report.scm:301
-#: src/plugins/backup/rules/report.scm:346
+#: src/plugins/backup/rules/report.scm:306
+#: src/plugins/backup/rules/report.scm:352
 msgid "No backup is up to date"
 msgstr "Ingen sikkerhetskopi er oppdatert"
 
-#: src/plugins/backup/rules/report.scm:302
+#: src/plugins/backup/rules/report.scm:307
 msgid "A backup is overdue"
 msgstr "En sikkerhetskopi er forsinket"
 
-#: src/plugins/backup/rules/report.scm:303
+#: src/plugins/backup/rules/report.scm:308
 msgid "Something in your home folder is not backed up"
 msgstr "Noe i hjemmemappa blir ikke sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:304
+#: src/plugins/backup/rules/report.scm:309
+msgid "A folder for the secondary copies is not on this computer"
+msgstr "En mappe for sekundærkopiene finnes ikke på datamaskinen"
+
+#: src/plugins/backup/rules/report.scm:310
 msgid "Your files are backed up"
 msgstr "Filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:307
+#: src/plugins/backup/rules/report.scm:313
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -1976,22 +1982,22 @@ msgstr ""
 "Programmer som Pika Backup og Déjà Dup setter den opp; selve kopiene lages "
 "av Borg, duplicity eller restic."
 
-#: src/plugins/backup/rules/report.scm:311
 #: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:323
 msgid "Backups"
 msgstr "Sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:311
+#: src/plugins/backup/rules/report.scm:317
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 "Hver sikkerhetskopi som er satt opp nå, hvor den går, og når den sist ble "
 "laget."
 
-#: src/plugins/backup/rules/report.scm:313
+#: src/plugins/backup/rules/report.scm:319
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr "Ingenting programmet kjenner til kopierer filene dine et annet sted"
 
-#: src/plugins/backup/rules/report.scm:317
+#: src/plugins/backup/rules/report.scm:323
 msgid ""
 "Each program for backups, how its backups are made, where they go, and when "
 "the last was made."
@@ -1999,21 +2005,21 @@ msgstr ""
 "Hvert program for sikkerhetskopi: hvordan sikkerhetskopiene lages, hvor de "
 "lagres, og når den siste ble laget."
 
-#: src/plugins/backup/rules/report.scm:321
+#: src/plugins/backup/rules/report.scm:327
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 "Filene dine er sikkerhetskopiert · med programmets egen sikkerhetskopi, "
 "{when}"
 
-#: src/plugins/backup/rules/report.scm:323
+#: src/plugins/backup/rules/report.scm:329
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr "Filene dine er sikkerhetskopiert · med {tool}, {when}"
 
-#: src/plugins/backup/rules/report.scm:328
+#: src/plugins/backup/rules/report.scm:334
 msgid "Backups made with {tool} cannot be read yet"
 msgstr "Sikkerhetskopier laget med {tool} kan ikke leses ennå"
 
-#: src/plugins/backup/rules/report.scm:330
+#: src/plugins/backup/rules/report.scm:336
 msgid ""
 "The program sees that it is installed, but not yet what it has set up. "
 "Whether your files are backed up is not known"
@@ -2021,15 +2027,15 @@ msgstr ""
 "Programmet ser at det er installert, men ennå ikke hva det har satt opp. Om "
 "filene dine er sikkerhetskopiert, er ikke kjent"
 
-#: src/plugins/backup/rules/report.scm:335
+#: src/plugins/backup/rules/report.scm:341
 msgid "Borg is not installed, but its schedule is still there"
 msgstr "Borg er ikke installert, men timeplanen er der fortsatt"
 
-#: src/plugins/backup/rules/report.scm:339
+#: src/plugins/backup/rules/report.scm:345
 msgid "Two programs back up your files by themselves"
 msgstr "To programmer sikkerhetskopierer filene dine av seg selv"
 
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:346
 msgid ""
 "The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
@@ -2039,15 +2045,15 @@ msgstr ""
 "er nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for "
 "hånd er i orden"
 
-#: src/plugins/backup/rules/report.scm:349
+#: src/plugins/backup/rules/report.scm:355
 msgid "The newest was made {when}"
 msgstr "Den nyeste ble laget {when}"
 
-#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:356
 msgid "None has been made yet"
 msgstr "Ingen er laget ennå"
 
-#: src/plugins/backup/rules/report.scm:361
+#: src/plugins/backup/rules/report.scm:367
 msgid ""
 "Saves the system, not your files: it leaves your home folder out unless it "
 "is set to take it in"
@@ -2055,27 +2061,27 @@ msgstr ""
 "Tar vare på systemet, ikke filene dine: hjemmemappen holdes utenfor hvis den "
 "ikke er satt til å ta den med"
 
-#: src/plugins/backup/rules/report.scm:363
+#: src/plugins/backup/rules/report.scm:369
 msgid "Its backups are not read yet"
 msgstr "Sikkerhetskopiene leses ikke ennå"
 
-#: src/plugins/backup/rules/report.scm:364
+#: src/plugins/backup/rules/report.scm:370
 msgid "No backup found in it"
 msgstr "Fant ingen sikkerhetskopi i det"
 
-#: src/plugins/backup/rules/report.scm:371
+#: src/plugins/backup/rules/report.scm:377
 msgid "More backups are set up than are shown"
 msgstr "Flere sikkerhetskopier er satt opp enn det som vises"
 
-#: src/plugins/backup/rules/report.scm:372
+#: src/plugins/backup/rules/report.scm:378
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr "Programmet viser høyst 16, og utelater dem det ikke kunne lese"
 
-#: src/plugins/backup/rules/report.scm:382
+#: src/plugins/backup/rules/report.scm:388
 msgid "Waiting for Mains Power"
 msgstr "Venter på strøm"
 
-#: src/plugins/backup/rules/report.scm:383
+#: src/plugins/backup/rules/report.scm:389
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
@@ -2083,15 +2089,15 @@ msgstr ""
 "En sikkerhetskopi som kjører på batteri, kan tømme det, og stoppe halvveis "
 "når det går tomt."
 
-#: src/plugins/backup/rules/report.scm:385
+#: src/plugins/backup/rules/report.scm:391
 msgid "{tool} also runs on battery"
 msgstr "{tool} kjører også på batteri"
 
-#: src/plugins/backup/rules/report.scm:386
+#: src/plugins/backup/rules/report.scm:392
 msgid "A backup can wait until the computer is plugged in"
 msgstr "En sikkerhetskopi kan vente til datamaskinen er koblet til strøm"
 
-#: src/plugins/backup/rules/report.scm:393
+#: src/plugins/backup/rules/report.scm:399
 msgid ""
 "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself "
 "are seen; a backup made another way, by a script of your own or another "
@@ -2104,12 +2110,12 @@ msgstr ""
 "oppdatert, sier ingenting om den kan hentes tilbake: prøv å gjenopprette en "
 "fil nå og da."
 
-#: src/plugins/backup/rules/report.scm:409
-#: src/plugins/backup/rules/report.scm:421
+#: src/plugins/backup/rules/report.scm:415
+#: src/plugins/backup/rules/report.scm:427
 msgid "Secondary Copies"
 msgstr "Sekundærkopier"
 
-#: src/plugins/backup/rules/report.scm:410
+#: src/plugins/backup/rules/report.scm:416
 msgid ""
 "An extra copy on disks or USB sticks kept elsewhere, in case something takes "
 "the computer and its backup with it."
@@ -2117,33 +2123,33 @@ msgstr ""
 "En ekstra kopi på disker eller USB-pinner som oppbevares et annet sted, mot "
 "det som tar med seg både datamaskinen og sikkerhetskopien."
 
-#: src/plugins/backup/rules/report.scm:412
+#: src/plugins/backup/rules/report.scm:418
 msgid "Secondary copies are not switched on"
 msgstr "Sekundærkopier er ikke slått på"
 
-#: src/plugins/backup/rules/report.scm:413
+#: src/plugins/backup/rules/report.scm:419
 msgid "Two USB sticks that take turns are enough"
 msgstr "To USB-pinner som bytter på, er nok"
 
-#: src/plugins/backup/rules/report.scm:423
+#: src/plugins/backup/rules/report.scm:429
 msgid "An extra copy on disks kept elsewhere, each day one disk's turn."
 msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver dag én disks tur."
 
-#: src/plugins/backup/rules/report.scm:424
+#: src/plugins/backup/rules/report.scm:430
 msgid "An extra copy on disks kept elsewhere, each week one disk's turn."
 msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver uke én disks tur."
 
-#: src/plugins/backup/rules/report.scm:426
+#: src/plugins/backup/rules/report.scm:432
 msgid "The newest copy was written {when}"
 msgstr "Den nyeste kopien ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:435
+#: src/plugins/backup/rules/report.scm:441
 msgid "Only one disk"
 msgstr "Bare én disk"
 
-#: src/plugins/backup/rules/report.scm:436
+#: src/plugins/backup/rules/report.scm:442
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
@@ -2151,80 +2157,86 @@ msgstr ""
 "Mens en kopi skrives, står den eneste ved datamaskinen; en disk til som "
 "bytter på, holder alltid én unna"
 
-#: src/plugins/backup/rules/report.scm:443
+#: src/plugins/backup/rules/report.scm:449
 msgid "the last copy was written {when}"
 msgstr "siste kopi ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:445
+#: src/plugins/backup/rules/report.scm:451
 msgid "{disk}, {when}"
 msgstr "{disk}, {when}"
 
-#: src/plugins/backup/rules/report.scm:448
+#: src/plugins/backup/rules/report.scm:454
 msgid "no copy has been written to it yet"
 msgstr "ingen kopi er skrevet til den ennå"
 
-#: src/plugins/backup/rules/report.scm:450
+#: src/plugins/backup/rules/report.scm:456
 msgid "{disk} has no copy yet"
 msgstr "{disk} har ingen kopi ennå"
 
-#: src/plugins/backup/rules/report.scm:467
+#: src/plugins/backup/rules/report.scm:473
 msgid "Left out, with everything in it"
 msgstr "Holdes utenfor, med alt den inneholder"
 
-#: src/plugins/backup/rules/report.scm:468
+#: src/plugins/backup/rules/report.scm:474
 msgid "Copied, with everything in it"
 msgstr "Kopieres, med alt den inneholder"
 
-#: src/plugins/backup/rules/report.scm:473
-msgid "not on this computer now, perhaps on a disk that is not plugged in"
-msgstr "ikke på datamaskinen nå, kanskje på en disk som ikke er satt inn"
+#: src/plugins/backup/rules/report.scm:481
+msgid ""
+"not on this computer now: check how it is written, or whether its disk is "
+"plugged in"
+msgstr "ikke på datamaskinen nå: sjekk hvordan den er skrevet, eller om disken den ligger på, er satt inn"
 
-#: src/plugins/backup/rules/report.scm:476
+#: src/plugins/backup/rules/report.scm:483
+msgid "{folder} is not on this computer"
+msgstr "{folder} finnes ikke på datamaskinen"
+
+#: src/plugins/backup/rules/report.scm:487
 msgid "Folders in the Secondary Copies"
 msgstr "Mapper i sekundærkopiene"
 
-#: src/plugins/backup/rules/report.scm:477
+#: src/plugins/backup/rules/report.scm:488
 msgid "Only these folders are copied. With none, the whole backup is."
 msgstr ""
 "Bare disse mappene kopieres. Står ingen her, kopieres hele sikkerhetskopien."
 
-#: src/plugins/backup/rules/report.scm:480
+#: src/plugins/backup/rules/report.scm:491
 msgid "The whole backup"
 msgstr "Hele sikkerhetskopien"
 
-#: src/plugins/backup/rules/report.scm:480
+#: src/plugins/backup/rules/report.scm:491
 msgid "No folder is chosen, so all of it is copied"
 msgstr "Ingen mappe er valgt, så alt kopieres"
 
-#: src/plugins/backup/rules/report.scm:482
+#: src/plugins/backup/rules/report.scm:493
 msgid "Left Out of the Secondary Copies"
 msgstr "Holdt utenfor sekundærkopiene"
 
-#: src/plugins/backup/rules/report.scm:483
+#: src/plugins/backup/rules/report.scm:494
 msgid "Folders left out of the copies, with everything in them."
 msgstr "Mapper som utelates fra kopiene, med alt de inneholder."
 
-#: src/plugins/backup/rules/report.scm:486
+#: src/plugins/backup/rules/report.scm:497
 msgid "Nothing is left out"
 msgstr "Ingenting holdes utenfor"
 
-#: src/plugins/backup/rules/report.scm:486
+#: src/plugins/backup/rules/report.scm:497
 msgid "No folder is chosen to leave out"
 msgstr "Ingen mappe er valgt å holde utenfor"
 
-#: src/plugins/backup/rules/report.scm:500
+#: src/plugins/backup/rules/report.scm:511
 msgid "volume name {volume}"
 msgstr "volumnavn {volume}"
 
-#: src/plugins/backup/rules/report.scm:502
+#: src/plugins/backup/rules/report.scm:513
 msgid "ID {uuid}"
 msgstr "ID {uuid}"
 
-#: src/plugins/backup/rules/report.scm:521
+#: src/plugins/backup/rules/report.scm:532
 msgid "Cloud Folders in Backups"
 msgstr "Skymapper i sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:522
+#: src/plugins/backup/rules/report.scm:533
 msgid ""
 "A backup that takes in cloud folders fetches their files over the network "
 "each time, which makes it very slow; the service keeps those files already."
@@ -2233,32 +2245,32 @@ msgstr ""
 "hver gang, og det gjør den svært langsom; tjenesten tar allerede vare på de "
 "filene."
 
-#: src/plugins/backup/rules/report.scm:533
+#: src/plugins/backup/rules/report.scm:544
 msgid "The program's own backup takes in cloud folders"
 msgstr "Programmets egen sikkerhetskopi tar med skymapper"
 
-#: src/plugins/backup/rules/report.scm:534
+#: src/plugins/backup/rules/report.scm:545
 msgid "{tool} backs up cloud folders"
 msgstr "{tool} tar sikkerhetskopi av skymapper"
 
-#: src/plugins/backup/rules/report.scm:535
-#: src/plugins/backup/rules/report.scm:570
+#: src/plugins/backup/rules/report.scm:546
+#: src/plugins/backup/rules/report.scm:581
 msgid "{folders} · fetched over the network each time"
 msgstr "{folders} · hentes over nettet hver gang"
 
-#: src/plugins/backup/rules/report.scm:538
+#: src/plugins/backup/rules/report.scm:549
 msgid "The program's own backup takes in {folders}"
 msgstr "Programmets egen sikkerhetskopi tar med {folders}"
 
-#: src/plugins/backup/rules/report.scm:539
+#: src/plugins/backup/rules/report.scm:550
 msgid "{tool} backs up {folders}"
 msgstr "{tool} tar sikkerhetskopi av {folders}"
 
-#: src/plugins/backup/rules/report.scm:557
+#: src/plugins/backup/rules/report.scm:568
 msgid "Mounted in Your Home Folder"
 msgstr "Montert i hjemmemappa"
 
-#: src/plugins/backup/rules/report.scm:558
+#: src/plugins/backup/rules/report.scm:569
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
@@ -2266,29 +2278,29 @@ msgstr ""
 "Disker og nettverksmapper som er montert inne i hjemmemappa, og hva "
 "sikkerhetskopiene gjør med dem."
 
-#: src/plugins/backup/rules/report.scm:568
+#: src/plugins/backup/rules/report.scm:579
 msgid "The program's own backup takes in network folders"
 msgstr "Programmets egen sikkerhetskopi tar med nettverksmapper"
 
-#: src/plugins/backup/rules/report.scm:569
+#: src/plugins/backup/rules/report.scm:580
 msgid "{tool} backs up network folders"
 msgstr "{tool} tar sikkerhetskopi av nettverksmapper"
 
-#: src/plugins/backup/rules/report.scm:572
+#: src/plugins/backup/rules/report.scm:583
 msgid "{folders} fetched over the network"
 msgstr "{folders} hentes over nettet"
 
-#: src/plugins/backup/rules/report.scm:577
+#: src/plugins/backup/rules/report.scm:588
 msgid "The program's own backup leaves out {folders}"
 msgstr "Programmets egen sikkerhetskopi utelater {folders}"
 
-#: src/plugins/backup/rules/report.scm:578
+#: src/plugins/backup/rules/report.scm:589
 msgid "Another filesystem mounted there: what is on it is not backed up"
 msgstr ""
 "Et annet filsystem er montert der: det som ligger på det, blir ikke "
 "sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:580
+#: src/plugins/backup/rules/report.scm:591
 msgid "{folders} not backed up"
 msgstr "{folders} sikkerhetskopieres ikke"
 

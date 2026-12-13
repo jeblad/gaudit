@@ -417,17 +417,19 @@ static int cmd_part(S *s, char **w)
     gaudit_sha256 ctx;
     gaudit_sha256_init(&ctx);
     char line[XS_LINE + 1];
+    /* The stream broken or out of order: the part is never kept, and its
+     * file is closed, so the disk can be unmounted cleanly. */
     for (;;) {
         char *v[5];
         if (read_line(s, line) != 0)
-            return -1;
+            goto broken;
         size_t n = words(line, v, 4);
         uint64_t len;
         if (n == 2 && strcmp(v[0], "data") == 0 && parse_u64(v[1], &len) == 0 && len > 0 && len <= XS_CHUNK) {
             if (p.enc + len > XS_PART_MAX)
-                return -1;
+                goto broken;
             if (read_bytes(s, (size_t)len, file, &ctx, &werr) != 0)
-                return -1;
+                goto broken;
             p.enc += len;
             continue;
         }
@@ -437,7 +439,7 @@ static int cmd_part(S *s, char **w)
             memcpy(p.enc_sha, v[3], 65);
             break;
         }
-        return -1;
+        goto broken;
     }
     if (werr == 0 && fsync(file) != 0)
         werr = errno;
@@ -484,6 +486,13 @@ static int cmd_part(S *s, char **w)
     if (rc != 0)
         return say(s, "error io %d", errno);
     return say(s, "stored %" PRIu64, p.enc);
+
+broken:
+    if (file >= 0) {
+        close(file);
+        unlinkat(s->curfd, tmp, 0);
+    }
+    return -1;
 }
 
 static int cmd_finish(S *s)

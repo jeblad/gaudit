@@ -27,7 +27,9 @@
  *
  * Codes: protocol, denied (not the account on root's list), disk, busy, mounted, fstype, readonly, noroom, full,
  * stored (the disk did not keep what was written), notfound, mismatch, io.
- * Anything out of order ends the session. */
+ * Anything out of order ends the session. The writer closes the
+ * connection only once the disk is unmounted, so the user's side waits for
+ * the end of it before it says the disk can be taken out. */
 #pragma once
 
 #include <stddef.h>

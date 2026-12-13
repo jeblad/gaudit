@@ -120,9 +120,15 @@ int xs_disk_mount(const char *uuid, const char *dir, const char **code)
     return 0;
 }
 
-void xs_disk_unmount(const char *dir)
+int xs_disk_unmount(const char *dir)
 {
-    if (umount2(dir, 0) != 0)
+    int rc = umount2(dir, 0);
+    if (rc != 0) {
+        /* Something still has it open: said, and let go of once it is
+         * closed, which is when this program ends. */
+        fprintf(stderr, "gaudit-xs-writer: %s could not be unmounted cleanly: %s\n", dir, strerror(errno));
         (void)umount2(dir, MNT_DETACH);
+    }
     rmdir(dir);
+    return rc;
 }

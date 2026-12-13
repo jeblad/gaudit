@@ -18,6 +18,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/wait.h>
@@ -36,6 +37,9 @@ typedef struct GauditXsWriting {
     char *uuid;
     /* How far it has come, read by the main loop while this is written. */
     _Atomic guint64 resumed_from, finished, handed_over, expected;
+    /* Resuming: the parts on the disk are checked before anything is
+     * written, and nothing is counted as written until they are. */
+    _Atomic gboolean checking;
     GauditXsWriteMode mode;
     GauditXsWriteDone done;
     gpointer data;
@@ -190,10 +194,27 @@ static int conn_open(Conn *c, const char *uuid)
     return write_all(c->fd, line, (size_t)n);
 }
 
+/* Says quit, and waits until the writer has closed its end, which it does
+ * only once the disk is unmounted: only then may it be taken out. At most
+ * UNMOUNT_WAIT seconds. */
+#define UNMOUNT_WAIT 120
+
 static void conn_close(Conn *c)
 {
     if (c->fd >= 0) {
         (void)!write(c->fd, "quit\n", 5);
+        (void)shutdown(c->fd, SHUT_WR);
+        struct pollfd pfd = { .fd = c->fd, .events = POLLIN };
+        char sink[256];
+        gint64 until = g_get_monotonic_time() + (gint64)UNMOUNT_WAIT * G_USEC_PER_SEC;
+        for (;;) {
+            gint64 left = (until - g_get_monotonic_time()) / 1000;
+            if (left <= 0 || poll(&pfd, 1, (int)left) <= 0)
+                break;
+            ssize_t n = read(c->fd, sink, sizeof sink);
+            if (n == 0 || (n < 0 && errno != EINTR))
+                break;   /* the end: the writer has unmounted the disk */
+        }
         close(c->fd);
     }
     c->fd = -1;
@@ -441,6 +462,11 @@ void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64
     *total = w->expected > *written ? w->expected : 0;
 }
 
+gboolean gaudit_xs_write_checking(const GauditXsWriting *w)
+{
+    return w->checking;
+}
+
 /* --- Writing ---------------------------------------------------------------- */
 
 /* The newest archive and when it was made. */
@@ -663,6 +689,7 @@ static void write_copy(Job *job)
     for (guint i = 0; i < done->len; i++)
         job->result.bytes += g_array_index(done, Part, i).enc;
     job->resumed_from = job->finished = job->handed_over = job->result.bytes;
+    job->checking = FALSE;
 
     while (!broken && !eof) {
         /* Peeked first, so an export that ends on a part's boundary sends
@@ -832,6 +859,7 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
     job->cfg = *cfg;
     job->uuid = g_strdup(uuid);
     job->mode = mode;
+    job->checking = mode == GAUDIT_XS_WRITE_RESUME;
     job->done = done;
     job->data = data;
     job_env(job);

@@ -420,11 +420,13 @@ int gaudit_xs_unit_text(const char *uuid, const char *exe, char *buf, size_t siz
                      "\n"
                      "[Service]\n"
                      "Type=oneshot\n"
+                     "RemainAfterExit=yes\n"
                      "ExecStart=%s inserted %s\n"
+                     "ExecStop=%s removed %s\n"
                      "\n"
                      "[Install]\n"
                      "WantedBy=%s\n",
-                     uuid, dev, dev, exe, uuid, dev);
+                     uuid, dev, dev, exe, uuid, exe, uuid, dev);
     return n < 0 || (size_t)n >= size ? -1 : n;
 }
 

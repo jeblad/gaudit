@@ -114,8 +114,11 @@ int main(void)
     Disk disk = { .disks = &disks, .lock = -1 };
     int rc = xs_session(conn, conn, open_disk, &disk);
     if (disk.mounted)
-        xs_disk_unmount(disk.dir);
+        (void)xs_disk_unmount(disk.dir);
     if (disk.lock >= 0)
         close(disk.lock);
+    /* The connection is closed only now, once the disk is unmounted: the
+     * user's side waits for that before it says the disk can be taken out. */
+    close(conn);
     return rc == 0 ? 0 : 1;
 }

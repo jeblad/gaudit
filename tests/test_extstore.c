@@ -226,6 +226,8 @@ static void test_unit(void)
     CHECK(strstr(buf, "\nBindsTo=dev-disk-by\\x2duuid-9F32\\x2d795D.device\n") != NULL);
     CHECK(strstr(buf, "\nWantedBy=dev-disk-by\\x2duuid-9F32\\x2d795D.device\n") != NULL);
     CHECK(strstr(buf, "\nExecStart=/usr/libexec/gaudit/gaudit-disks inserted 9F32-795D\n") != NULL);
+    CHECK(strstr(buf, "\nRemainAfterExit=yes\n") != NULL);
+    CHECK(strstr(buf, "\nExecStop=/usr/libexec/gaudit/gaudit-disks removed 9F32-795D\n") != NULL);
     CHECK(gaudit_xs_unit_text("9F32-795D", "/opt/my tools/x", buf, sizeof buf) == -1);
     CHECK(gaudit_xs_unit_text("9F32-795D", "/opt/%h/x", buf, sizeof buf) == -1);
     CHECK(gaudit_xs_unit_text("9F32-795D", "relative/x", buf, sizeof buf) == -1);

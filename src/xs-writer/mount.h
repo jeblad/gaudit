@@ -24,5 +24,7 @@ int xs_private_mounts(void);
 /* Mounts the disk with this UUID at dir (made, root's alone). 0, or -1
  * with code set to "disk", "mounted", "fstype" or "io". */
 int xs_disk_mount(const char *uuid, const char *dir, const char **code);
-/* Unmounts dir and removes it. */
-void xs_disk_unmount(const char *dir);
+/* Unmounts dir and removes it. 0 when it was unmounted at once; -1 when
+ * something still had it open (said in the journal), and it is let go of
+ * when that is closed. */
+int xs_disk_unmount(const char *dir);

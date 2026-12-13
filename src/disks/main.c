@@ -9,6 +9,9 @@
  *       mounted for the account: it is protected (xs-set.h), and the writer
  *       mounts it only while it writes. A disk that is not protected gets
  *       no copy, and the notification says so.
+ *   gaudit-disks removed <UUID>
+ *       run by the same unit as it stops, when the disk is taken out: a
+ *       message that held only while the disk was in is taken away.
  *   gaudit-disks --gapplication-service
  *       started by GNOME over D-Bus when the notification or one of its
  *       buttons is clicked: the actions show, eject and write.
@@ -26,9 +29,11 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gi18n.h>
+#include <glib-unix.h>
 #include <limits.h>
 #include <locale.h>
 #include <pwd.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -325,6 +330,94 @@ static char *notification_id(const char *uuid)
     return g_strconcat("extstore-", uuid, NULL);
 }
 
+/* --- What a message says once the disk is taken out ------------------------ */
+
+/* A message about a disk that only holds while it is plugged in (a copy
+ * offered, "it can be taken out") is taken away when the disk is: the
+ * disk's unit stops then, and runs "gaudit-disks removed". One that says
+ * something went wrong stays. Which the last message was is kept per disk,
+ * as an empty file in a folder of the user's own under /run/user, since
+ * the program is not running when the disk is taken out. */
+static int marks_dir(char *buf, size_t size)
+{
+    int n = snprintf(buf, size, "/run/user/%u/gaudit-disks", (unsigned)getuid());
+    if (n < 0 || (size_t)n >= size)
+        return -1;
+    if (mkdir(buf, 0700) != 0 && errno != EEXIST)
+        return -1;
+    struct stat st;
+    if (lstat(buf, &st) != 0 || !S_ISDIR(st.st_mode) || st.st_uid != getuid() || (st.st_mode & 077) != 0)
+        return -1;
+    return 0;
+}
+
+static int mark_path(const char *uuid, char *buf, size_t size)
+{
+    char dir[PATH_MAX];
+    if (!gaudit_xs_uuid_ok(uuid) || marks_dir(dir, sizeof dir) != 0)
+        return -1;
+    int n = snprintf(buf, size, "%s/%s", dir, uuid);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+/* Called after each message with notification_id(uuid): TRUE when it goes
+ * with the disk. */
+static void note_sent(const char *uuid, gboolean goes_with_disk)
+{
+    char path[PATH_MAX];
+    if (mark_path(uuid, path, sizeof path) != 0)
+        return;
+    if (goes_with_disk) {
+        int fd = open(path, O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0600);
+        if (fd >= 0)
+            close(fd);
+    } else {
+        unlink(path);
+    }
+}
+
+static GHashTable *writing;   /* the UUIDs a copy is being written to -> Writing */
+static void close_window(GApplication *app, const char *uuid);
+
+/* The disk was taken out. While a copy is written, the copy's own end says
+ * what happened. */
+static void on_removed(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid = g_variant_get_string(param, NULL);
+    char path[PATH_MAX];
+    if ((writing != NULL && g_hash_table_contains(writing, uuid)) || mark_path(uuid, path, sizeof path) != 0)
+        return;
+    struct stat st;
+    if (lstat(path, &st) != 0 || !S_ISREG(st.st_mode))
+        return;
+    unlink(path);
+    g_autofree char *id = notification_id(uuid);
+    g_application_withdraw_notification(app, id);
+    if (GTK_IS_APPLICATION(app))
+        close_window(app, uuid);
+}
+
+/* --- gaudit-disks removed <UUID> ------------------------------------------- */
+
+/* From the disk's unit as it stops. Sent to the program if it runs, which
+ * knows whether a copy is being written; otherwise done here. */
+static int run_removed(const char *uuid)
+{
+    if (!gaudit_xs_uuid_ok(uuid))
+        return 0;
+    g_autoptr(GApplication) app = g_application_new(EXTSTORE_ID, G_APPLICATION_DEFAULT_FLAGS);
+    const GActionEntry entries[] = { { "removed", on_removed, "s", NULL, NULL, { 0 } } };
+    g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
+    g_autoptr(GError) error = NULL;
+    if (!g_application_register(app, NULL, &error)) {
+        fprintf(stderr, "gaudit-disks: %s\n", error->message);
+        return 1;
+    }
+    g_action_group_activate_action(G_ACTION_GROUP(app), "removed", g_variant_new_string(uuid));
+    g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
+    return 0;
+}
+
 /* --- gaudit-disks inserted <UUID> ------------------------------------------ */
 
 static int run_inserted(const char *uuid)
@@ -348,6 +441,7 @@ static int run_inserted(const char *uuid)
         g_autoptr(GNotification) n = g_notification_new(title);
         g_notification_set_body(n, not_kept_text());
         g_application_send_notification(app, id, n);
+        note_sent(uuid, FALSE);
         g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
         return 0;
     }
@@ -366,6 +460,7 @@ static int run_inserted(const char *uuid)
         g_notification_add_button_with_target(n, _("Write the Copy"), "app.write", "s", uuid);
     }
     g_application_send_notification(app, id, n);
+    note_sent(uuid, TRUE);
     g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
     return 0;
 }
@@ -524,6 +619,7 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
         g_notification_add_button_with_target(n, _("Eject"), "app.eject", "s", e->uuid);
     }
     g_application_send_notification(e->app, id, n);
+    note_sent(e->uuid, ok);
     g_application_release(e->app);
     g_free(e->uuid);
     g_free(e->name);
@@ -531,7 +627,6 @@ static void eject_done(GObject *source, GAsyncResult *res, gpointer data)
     g_free(e);
 }
 
-static GHashTable *writing;   /* the UUIDs a copy is being written to -> Writing */
 static void eject_uuid(GApplication *app, const char *uuid);
 /* While the disk is scanned: the scan stopped, and the disk ejected once
  * it has, so it is not busy. TRUE when that is so. */
@@ -576,6 +671,7 @@ static void eject_uuid(GApplication *app, const char *uuid)
         g_autofree char *title = g_strdup_printf(_("%s can be taken out"), name);
         g_autoptr(GNotification) n = g_notification_new(title);
         g_application_send_notification(app, id, n);
+        note_sent(uuid, TRUE);
         return;
     }
     if (name == NULL || mounted_at(uuid, mount_path, sizeof mount_path) != 0)
@@ -587,6 +683,7 @@ static void eject_uuid(GApplication *app, const char *uuid)
         g_autoptr(GNotification) n = g_notification_new(_("The disk could not be ejected"));
         g_notification_set_body(n, error->message);
         g_application_send_notification(app, id, n);
+        note_sent(uuid, FALSE);
         return;
     }
     Eject *e = g_new0(Eject, 1);
@@ -667,6 +764,21 @@ static void on_show_writing(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpo
 
 #define TICK_SECONDS 60
 
+/* The message and an open window say w->progress. It is replaced, at low
+ * priority, so it stays in the list without popping up again. */
+static void writing_progress_send(Writing *w)
+{
+    writing_page_fill(w);
+    g_autofree char *id = notification_id(w->uuid);
+    g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    g_notification_set_body(n, w->progress);
+    g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
+    g_notification_set_default_action_and_target(n, "app.show-writing", "s", w->uuid);
+    g_application_send_notification(w->app, id, n);
+    note_sent(w->uuid, FALSE);
+}
+
 /* Each minute the message says how far the copy has come, and about how
  * long is left at the speed of the last minutes: a stick is often fast at
  * first and slow after that. It is replaced, at low priority, so it stays
@@ -680,6 +792,15 @@ static gboolean write_tick(gpointer data)
     if (gaudit_av_written(w->uuid, &sectors, &under_way) != 0 || sectors < w->sectors)
         return G_SOURCE_CONTINUE;
     gaudit_xs_write_progress(w->copy, (sectors - w->sectors) * 512, &written, &total);
+    if (written == 0 && gaudit_xs_write_checking(w->copy)) {
+        /* Resuming: nothing is written while what is there is checked,
+         * which can take minutes. Said once. */
+        if (w->progress == NULL) {
+            w->progress = g_strdup(_("Checking what is written already…"));
+            writing_progress_send(w);
+        }
+        return G_SOURCE_CONTINUE;
+    }
     if (written == 0)
         return G_SOURCE_CONTINUE;
     if (w->n_seen == G_N_ELEMENTS(w->seen)) {
@@ -711,15 +832,7 @@ static gboolean write_tick(gpointer data)
         g_string_append_printf(body, _("about %d h %d min left"), left / 60, left % 60);
     g_free(w->progress);
     w->progress = g_strdup(body->str);
-    writing_page_fill(w);
-
-    g_autofree char *id = notification_id(w->uuid);
-    g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
-    g_autoptr(GNotification) n = g_notification_new(title);
-    g_notification_set_body(n, body->str);
-    g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
-    g_notification_set_default_action_and_target(n, "app.show-writing", "s", w->uuid);
-    g_application_send_notification(w->app, id, n);
+    writing_progress_send(w);
     return G_SOURCE_CONTINUE;
 }
 
@@ -775,6 +888,9 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
     g_application_send_notification(w->app, id, n);
+    /* What a finished copy says goes with the disk; a failure, or folders
+     * missing from the backup, stays. */
+    note_sent(w->uuid, r->ok && r->missing == NULL);
     /* Noted per disk, so the report knows when it last got a copy while
      * it is out. One there already counts from now
      * only when nothing was noted before. */
@@ -813,6 +929,7 @@ static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode m
         g_autoptr(GNotification) n = g_notification_new(_("The copy was not written"));
         g_notification_set_body(n, not_kept_text());
         g_application_send_notification(app, id, n);
+        note_sent(uuid, FALSE);
         return;
     }
     const char *name = in.cfg.disks[in.index].name;
@@ -821,6 +938,7 @@ static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode m
     g_notification_set_body(n, keep_in_text());
     g_notification_set_default_action_and_target(n, "app.show-writing", "s", uuid);
     g_application_send_notification(app, id, n);
+    note_sent(uuid, FALSE);
 
     Writing *w = g_new0(Writing, 1);
     g_hash_table_insert(writing, g_strdup(uuid), w);
@@ -832,6 +950,36 @@ static void start_write(GApplication *app, const char *uuid, GauditXsWriteMode m
     (void)gaudit_av_written(uuid, &w->sectors, &under_way);
     w->copy = gaudit_xs_write_start(&in.cfg, uuid, mode, write_done, w);
     w->tick = g_timeout_add_seconds(TICK_SECONDS, write_tick, w);
+}
+
+/* Stopped from outside (logout, a shutdown, kill): the message that says
+ * the copy is being written would stay behind, saying something that is
+ * no longer true. So each is replaced, sent out before the program ends.
+ * The writer sees the connection close, removes the part it was writing
+ * and unmounts the disk. A SIGKILL cannot be caught: then the message
+ * stays until the disk is plugged in again, which replaces it. */
+static gboolean on_stop_signal(gpointer app)
+{
+    if (writing != NULL) {
+        GHashTableIter iter;
+        gpointer value;
+        g_hash_table_iter_init(&iter, writing);
+        while (g_hash_table_iter_next(&iter, NULL, &value)) {
+            Writing *w = value;
+            g_autofree char *id = notification_id(w->uuid);
+            /* TRANSLATORS: %s is the name the user gave the disk. */
+            g_autofree char *title = g_strdup_printf(_("The copy to %s was stopped"), w->name);
+            g_autoptr(GNotification) n = g_notification_new(title);
+            g_notification_set_body(n, _("Plug the disk in again to go on with it."));
+            g_application_send_notification(app, id, n);
+            note_sent(w->uuid, FALSE);
+        }
+    }
+    GDBusConnection *bus = g_application_get_dbus_connection(app);
+    if (bus != NULL)
+        g_dbus_connection_flush_sync(bus, NULL, NULL);
+    g_application_quit(app);
+    return G_SOURCE_REMOVE;
 }
 
 static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
@@ -1173,6 +1321,8 @@ int main(int argc, char *argv[])
 
     if (argc == 3 && strcmp(argv[1], "inserted") == 0)
         return run_inserted(argv[2]);
+    if (argc == 3 && strcmp(argv[1], "removed") == 0)
+        return run_removed(argv[2]);
     /* A disk mounted, from the path unit for scanning disks put in. */
     if (argc == 4 && strcmp(argv[1], "mounted") == 0 && strcmp(argv[2], "--again") == 0)
         return run_mounted(argv[3]);
@@ -1193,9 +1343,13 @@ int main(int argc, char *argv[])
         { "scan-by-hand", on_scan_by_hand, "s", NULL, NULL, { 0 } },
         { "show-scan", on_show_scan, "s", NULL, NULL, { 0 } },
         { "stop-scan", on_stop_scan, "s", NULL, NULL, { 0 } },
+        { "removed", on_removed, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);
+    g_unix_signal_add(SIGTERM, on_stop_signal, app);
+    g_unix_signal_add(SIGINT, on_stop_signal, app);
+    g_unix_signal_add(SIGHUP, on_stop_signal, app);
     g_application_set_inactivity_timeout(G_APPLICATION(app), 10000);
     return g_application_run(G_APPLICATION(app), argc, argv);
 }

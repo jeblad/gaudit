@@ -504,6 +504,20 @@ static int cmd_finish(S *s)
 {
     if (!s->writing || s->cur.n_parts == 0)
         return -1;
+    /* Each part was read back once it was written; read back again, all
+     * of them, before the copy is said to be finished: what was written
+     * after a part may have damaged it, on a stick whose table or cells
+     * give way. Unfinished then, so it is never counted as whole. */
+    for (size_t i = 0; i < s->cur.n_parts; i++) {
+        const xs_part *p = &s->cur.parts[i];
+        uint64_t size;
+        char sha[65];
+        int rerr = xs_read_back(s->curfd, p->name, &size, sha);
+        if (rerr != 0)
+            return say(s, "error io %d", rerr);
+        if (size != p->enc || strcmp(sha, p->enc_sha) != 0)
+            return say(s, "error stored");
+    }
     char when[32];
     time_t now = time(NULL);
     strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%SZ", gmtime(&now));

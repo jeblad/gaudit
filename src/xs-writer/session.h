@@ -22,7 +22,7 @@
  * check when a copy is gone on with; the writer only notes them. Its size
  * and checksum after are checked on what came, and on what the disk gives
  * back.
- *   finish                                   done | error <code>
+ *   finish                                   done | error <code>   (every part read back from the disk first)
  *   quit
  *
  * Codes: protocol, denied (not the account on root's list), disk, busy, mounted, fstype, readonly, noroom, full,

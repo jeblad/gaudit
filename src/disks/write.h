@@ -69,9 +69,15 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
  * there is none, or when this one has outgrown it. */
 void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64 *written, guint64 *total);
 
-/* TRUE while a copy that is resumed has its parts on the disk checked,
- * before anything more is written. */
-gboolean gaudit_xs_write_checking(const GauditXsWriting *w);
+/* What is checked while nothing is written: a copy that is resumed has
+ * its parts on the disk checked before anything more is written, and
+ * every copy has all of its parts read back before it is finished. */
+typedef enum {
+    GAUDIT_XS_CHECKING_NONE,
+    GAUDIT_XS_CHECKING_RESUMED,
+    GAUDIT_XS_CHECKING_FINISHED,
+} GauditXsChecking;
+GauditXsChecking gaudit_xs_write_checking(const GauditXsWriting *w);
 
 /* What the writer says of the disk with this UUID: 0, with the newest
  * unfinished copy's archive (to be freed; NULL for none) and when it was

@@ -511,6 +511,38 @@ static void test_mount_facts(void)
     CHECK(!xs_mountinfo_has(info, 17, 8));
 }
 
+/* A part damaged on the disk after it was stored: every part is read back
+ * at finish, and the copy is not said to be finished. */
+static void test_finish_reads_back(void)
+{
+    C c;
+    CHECK(hello(&c));
+    state(&c);
+    sendf(&c, "new arch-rb 9000 " SEL " " RECIPIENT " 0");
+    const char *l;
+    while (!strncmp((l = recv_line(&c)), "removed ", 8))
+        ;
+    CHECK(!strcmp(l, "ok"));
+    send_part(&c, "first", 5, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 5"));
+    send_part(&c, "second", 6, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 6"));
+    char path[256];
+    snprintf(path, sizeof path, "%s/gaudit-extstore/arch-rb/part-0000.zst.age", disk);
+    FILE *f = fopen(path, "w");
+    CHECK(f != NULL);
+    if (f) {
+        fputs("firsT", f);   /* the same size, other bytes */
+        fclose(f);
+    }
+    sendf(&c, "finish");
+    CHECK(!strcmp(recv_line(&c), "error stored"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    CHECK(!exists("gaudit-extstore/arch-rb/manifest"));
+    CHECK(exists("gaudit-extstore/arch-rb/progress"));
+}
+
 int main(void)
 {
     snprintf(disk, sizeof disk, "/tmp/gaudit-xs-writer-XXXXXX");
@@ -525,6 +557,7 @@ int main(void)
     test_resume();
     test_rotation();
     test_files_not_ours();
+    test_finish_reads_back();
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", disk);
     if (system(cmd) != 0)

@@ -792,11 +792,15 @@ static gboolean write_tick(gpointer data)
     if (gaudit_av_written(w->uuid, &sectors, &under_way) != 0 || sectors < w->sectors)
         return G_SOURCE_CONTINUE;
     gaudit_xs_write_progress(w->copy, (sectors - w->sectors) * 512, &written, &total);
-    if (written == 0 && gaudit_xs_write_checking(w->copy)) {
-        /* Resuming: nothing is written while what is there is checked,
-         * which can take minutes. Said once. */
-        if (w->progress == NULL) {
-            w->progress = g_strdup(_("Checking what is written already…"));
+    /* Nothing is written while what is on the disk is checked, which can
+     * take minutes: said once, instead of a count that stands still. */
+    GauditXsChecking checking = gaudit_xs_write_checking(w->copy);
+    if (checking != GAUDIT_XS_CHECKING_NONE && (written == 0 || checking == GAUDIT_XS_CHECKING_FINISHED)) {
+        const char *text = checking == GAUDIT_XS_CHECKING_RESUMED ? _("Checking what is written already…")
+                                                                  : _("Checking the copy on the disk…");
+        if (g_strcmp0(w->progress, text) != 0) {
+            g_free(w->progress);
+            w->progress = g_strdup(text);
             writing_progress_send(w);
         }
         return G_SOURCE_CONTINUE;

@@ -37,9 +37,8 @@ typedef struct GauditXsWriting {
     char *uuid;
     /* How far it has come, read by the main loop while this is written. */
     _Atomic guint64 resumed_from, finished, handed_over, expected;
-    /* Resuming: the parts on the disk are checked before anything is
-     * written, and nothing is counted as written until they are. */
-    _Atomic gboolean checking;
+    /* What is checked while nothing is written (GauditXsChecking). */
+    _Atomic int checking;
     GauditXsWriteMode mode;
     GauditXsWriteDone done;
     gpointer data;
@@ -462,7 +461,7 @@ void gaudit_xs_write_progress(const GauditXsWriting *w, guint64 to_disk, guint64
     *total = w->expected > *written ? w->expected : 0;
 }
 
-gboolean gaudit_xs_write_checking(const GauditXsWriting *w)
+GauditXsChecking gaudit_xs_write_checking(const GauditXsWriting *w)
 {
     return w->checking;
 }
@@ -689,7 +688,7 @@ static void write_copy(Job *job)
     for (guint i = 0; i < done->len; i++)
         job->result.bytes += g_array_index(done, Part, i).enc;
     job->resumed_from = job->finished = job->handed_over = job->result.bytes;
-    job->checking = FALSE;
+    job->checking = GAUDIT_XS_CHECKING_NONE;
 
     while (!broken && !eof) {
         /* Peeked first, so an export that ends on a part's boundary sends
@@ -817,6 +816,7 @@ static void write_copy(Job *job)
     }
 
     /* The manifest, written last by the writer: the copy is finished. */
+    job->checking = GAUDIT_XS_CHECKING_FINISHED;
     said = conn_say(&c, "finish\n") == 0 ? answer(job, &c) : NULL;
     if (!said || strcmp(said, "done") != 0) {
         fail_with(job, said);
@@ -859,7 +859,7 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
     job->cfg = *cfg;
     job->uuid = g_strdup(uuid);
     job->mode = mode;
-    job->checking = mode == GAUDIT_XS_WRITE_RESUME;
+    job->checking = mode == GAUDIT_XS_WRITE_RESUME ? GAUDIT_XS_CHECKING_RESUMED : GAUDIT_XS_CHECKING_NONE;
     job->done = done;
     job->data = data;
     job_env(job);

@@ -507,7 +507,10 @@ static int cmd_finish(S *s)
     /* Each part was read back once it was written; read back again, all
      * of them, before the copy is said to be finished: what was written
      * after a part may have damaged it, on a stick whose table or cells
-     * give way. Unfinished then, so it is never counted as whole. */
+     * give way. Unfinished then, so it is never counted as whole. How
+     * long it took is said in the journal. */
+    struct timespec t0, t1;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
     for (size_t i = 0; i < s->cur.n_parts; i++) {
         const xs_part *p = &s->cur.parts[i];
         uint64_t size;
@@ -518,6 +521,10 @@ static int cmd_finish(S *s)
         if (size != p->enc || strcmp(sha, p->enc_sha) != 0)
             return say(s, "error stored");
     }
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    double secs = (double)(t1.tv_sec - t0.tv_sec) + (double)(t1.tv_nsec - t0.tv_nsec) / 1e9;
+    fprintf(stderr, "gaudit-xs-writer: read back %zu parts, %.1f GB, in %.0f s (%.0f MB/s)\n", s->cur.n_parts,
+            (double)s->cur.bytes / 1e9, secs, secs > 0 ? (double)s->cur.bytes / 1e6 / secs : 0.0);
     char when[32];
     time_t now = time(NULL);
     strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%SZ", gmtime(&now));

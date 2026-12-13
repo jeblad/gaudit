@@ -11,6 +11,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,7 +68,9 @@ static void start(C *c)
     c->child = fork();
     if (c->child == 0) {
         close(sv[0]);
-        _exit(xs_session(sv[1], sv[1], open_disk, NULL) == 0 ? 0 : 1);
+        signal(SIGPIPE, SIG_IGN);
+        int rc = xs_session(sv[1], sv[1], open_disk, NULL);
+        _exit(rc == 0 ? 0 : rc == XS_SESSION_GONE ? 2 : 1);
     }
     close(sv[1]);
     c->fd = sv[0];
@@ -76,7 +79,8 @@ static void start(C *c)
     setsockopt(c->fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
 }
 
-/* The session's exit: 0 when it ended as it should. */
+/* The session's exit: 0 when it ended as it should, 2 when this side went
+ * away without quit, 1 when it was refused. */
 static int stop(C *c)
 {
     close(c->fd);
@@ -334,7 +338,14 @@ static void test_resume(void)
     CHECK(!strcmp(l, "ok"));
     send_part(&c, "part zero", 5, NULL);
     CHECK(!strcmp(recv_line(&c), "stored 9"));
-    CHECK(stop(&c) != 0);   /* went away: the copy is unfinished */
+    /* Gone in the middle of the next part: a stop, not a failure, and the
+     * part being written is removed. */
+    sendf(&c, "part");
+    sendf(&c, "data 10");
+    (void)!write(c.fd, "half", 4);
+    CHECK(stop(&c) == 2);   /* went away: the copy is unfinished */
+    CHECK(!exists("gaudit-extstore/arch-2/part-0001.zst.age.partial"));
+    CHECK(!exists("gaudit-extstore/arch-2/part-0001.zst.age"));
     CHECK(exists("gaudit-extstore/arch-2/progress"));
 
     CHECK(hello(&c));

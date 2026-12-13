@@ -46,6 +46,9 @@ typedef int (*xs_open_disk)(const char *uuid, const char **code, void *data);
  * from the user's side. To be freed. */
 char *xs_readme_text(void);
 
-/* Runs one session on in and out. 0 when it ended as it should. */
+/* Runs one session on in and out. 0 when it ended as it should,
+ * XS_SESSION_GONE when the user's side went away without quit (an
+ * unfinished copy stays, to be resumed), -1 when something was wrong. */
+#define XS_SESSION_GONE 1
 int xs_session(int in, int out, xs_open_disk open_disk, void *data);
 

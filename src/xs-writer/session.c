@@ -29,6 +29,7 @@ typedef struct {
     xs_copy cur;
     int curfd;
     int writing;     /* a new or resumed copy is open */
+    int gone;        /* the user's side closed its end, or went away */
 } S;
 
 /* --- Reading and saying ----------------------------------------------------- */
@@ -46,6 +47,8 @@ static int fill(S *s)
         ssize_t n = read(s->in, s->buf + s->end, sizeof s->buf - s->end);
         if (n < 0 && errno == EINTR)
             continue;
+        if (n == 0 || (n < 0 && errno == ECONNRESET))
+            s->gone = 1;
         if (n <= 0)
             return -1;
         s->end += (size_t)n;
@@ -124,6 +127,8 @@ static int say(S *s, const char *fmt, ...)
         ssize_t w = write(s->out, p, (size_t)n);
         if (w < 0 && errno == EINTR)
             continue;
+        if (w < 0 && (errno == EPIPE || errno == ECONNRESET))
+            s->gone = 1;
         if (w <= 0)
             return -1;
         p += w;
@@ -562,9 +567,18 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data)
         } else
             r = -1;
         if (r != 0) {
-            say(s, "error protocol");
+            if (!s->gone)
+                say(s, "error protocol");
             break;
         }
+    }
+    /* Gone without quit: stopped from the user's side (a kill, a logout,
+     * the disk's unit stopped), not something wrong here. */
+    if (rc != 0 && s->gone) {
+        rc = XS_SESSION_GONE;
+        if (s->writing)
+            fprintf(stderr, "gaudit-xs-writer: the copy %s was stopped before it was finished, "
+                            "and can be resumed\n", s->cur.name);
     }
 out:
     close_cur(s);

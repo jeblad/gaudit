@@ -18,6 +18,7 @@
 #include "session.h"
 
 #include <errno.h>
+#include <signal.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -86,6 +87,9 @@ static int open_disk(const char *uuid, const char **code, void *data)
 int main(void)
 {
     umask(022);
+    /* The user's side going away is said by write's EPIPE, never a signal
+     * that would end the program before the disk is unmounted. */
+    signal(SIGPIPE, SIG_IGN);
     int conn = 0;
     struct ucred cred;
     socklen_t len = sizeof cred;
@@ -120,5 +124,6 @@ int main(void)
     /* The connection is closed only now, once the disk is unmounted: the
      * user's side waits for that before it says the disk can be taken out. */
     close(conn);
-    return rc == 0 ? 0 : 1;
+    /* Stopped from the user's side is not a failure of the unit. */
+    return rc == 0 || rc == XS_SESSION_GONE ? 0 : 1;
 }

@@ -4,9 +4,14 @@
  * link, and only the program's own files are written or removed:
  *
  *   README.md                               only where there is none, or ours
- *   gaudit-extstore/<archive>/part-NNNN.zst.age
- *   gaudit-extstore/<archive>/progress       while it is written
- *   gaudit-extstore/<archive>/manifest       written last: the copy is finished
+ *   gaudit-extstore/<folder>/part-NNNN.zst.age
+ *   gaudit-extstore/<folder>/progress        while it is written
+ *   gaudit-extstore/<folder>/manifest        written last: the copy is finished
+ *
+ * The folder is named after the archive. A copy of an archive that has a
+ * finished copy with other folders chosen gets <archive>+<the first eight of
+ * its selection>, so the finished one stays until the new one is finished,
+ * as any older copy does. The manifest says which archive it is.
  *
  * The parts arrive encrypted; nothing here can read them. What it can do is
  * keep what is on the disk: a part is hashed on its way, read back from the
@@ -20,6 +25,7 @@
 
 #define XS_TOP "gaudit-extstore"
 #define XS_ARCHIVE_MAX 100
+#define XS_FOLDER_MAX (XS_ARCHIVE_MAX + 9)
 /* A part's size before encryption: below FAT32's 4 GiB limit per file.
  * age adds a little, so one encrypted part may be somewhat larger. */
 #define XS_PART_PLAIN ((uint64_t)2 << 30)
@@ -36,7 +42,8 @@ typedef struct {
 } xs_part;
 
 typedef struct {
-    char name[XS_ARCHIVE_MAX + 1];   /* the folder: the archive's name */
+    char name[XS_ARCHIVE_MAX + 1];   /* the archive's name, from its notes (the folder's when unread) */
+    char folder[XS_FOLDER_MAX + 1];  /* the folder in gaudit-extstore/ */
     int64_t made;
     char selection[65];
     char recipient[128];
@@ -48,6 +55,11 @@ typedef struct {
 } xs_copy;
 
 int xs_archive_ok(const char *s);
+/* A copy's folder: an archive's name, or one with "+" and eight more. */
+int xs_folder_ok(const char *s);
+/* The folder for a copy of archive with selection sel: the archive's own
+ * name, or with sel's first eight when other is set. */
+void xs_folder_name(const char *archive, const char *sel, int other, char out[XS_FOLDER_MAX + 1]);
 int xs_sha_ok(const char *s);
 /* An age X25519 recipient: "age1" and 58 more of bech32's letters. */
 int xs_recipient_ok(const char *s);
@@ -57,8 +69,9 @@ void xs_part_name(size_t i, char *buf, size_t size);
  * -1 with errno. */
 int xs_top_open(int rootfd);
 
-/* Reads a copy's manifest (manifest != 0) or progress file. 0 when it is
- * one of ours and well formed. */
+/* Reads a copy's manifest (manifest != 0) or progress file in c->folder's
+ * dirfd. 0 when it is one of ours, well formed, and of an archive the
+ * folder is named for; c->name is then the archive. */
 int xs_notes_read(int dirfd, int manifest, xs_copy *c);
 /* The text of a manifest or progress file for c. To be freed. */
 char *xs_notes_text(const xs_copy *c, int manifest, const char *written);
@@ -71,7 +84,7 @@ void xs_copy_clear(xs_copy *c);
 
 /* Removes a copy: only the program's own files in it, then the folder if
  * nothing else is left. */
-int xs_remove(int topfd, const char *name);
+int xs_remove(int topfd, const char *folder);
 
 /* Free bytes on the filesystem of fd. */
 uint64_t xs_free(int fd);

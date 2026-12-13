@@ -32,6 +32,7 @@
 typedef enum {
     GAUDIT_XS_WRITE_NEW,      /* a new copy of the newest archive */
     GAUDIT_XS_WRITE_RESUME,   /* go on with the unfinished copy on the disk */
+    GAUDIT_XS_WRITE_FIRST,    /* a new copy, the copies on the disk removed first: the user said yes */
 } GauditXsWriteMode;
 
 typedef struct {
@@ -45,6 +46,11 @@ typedef struct {
     guint parts;
     guint removed;       /* older copies removed to make room */
     guint64 bytes;       /* written to the disk, encrypted */
+    /* Not room for a new copy beside the old one, but another disk has a
+     * whole copy, by the writer's record: the user may let the old one go
+     * first (GAUDIT_XS_WRITE_FIRST). NULL otherwise. */
+    char *offer_uuid;
+    gint64 offer_made;   /* when the other disk's archive was made */
 } GauditXsWriteResult;
 
 typedef void (*GauditXsWriteDone)(const GauditXsWriteResult *result, gpointer data);

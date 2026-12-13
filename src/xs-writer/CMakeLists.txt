@@ -5,7 +5,7 @@
 # the backup and encrypts it; this only keeps what is on the disk. Plain C,
 # no GLib: it runs as root on what the user's side sends. Started only by
 # systemd, one for each connection to its socket; installed in libexec.
-add_library(gaudit_xs_store STATIC store.c session.c mount.c disks.c ${PROJECT_SOURCE_DIR}/src/helper/sha256.c)
+add_library(gaudit_xs_store STATIC store.c session.c mount.c disks.c record.c ${PROJECT_SOURCE_DIR}/src/helper/sha256.c)
 target_compile_definitions(gaudit_xs_store PRIVATE _GNU_SOURCE)
 target_include_directories(gaudit_xs_store PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
                                            PRIVATE ${PROJECT_SOURCE_DIR}/src/helper)

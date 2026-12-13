@@ -5,6 +5,7 @@
 #define _GNU_SOURCE
 #include "disks.h"
 #include "mount.h"
+#include "record.h"
 #include "session.h"
 #include "sha256.h"
 #include "store.h"
@@ -39,6 +40,8 @@ static int failures;
 #define UUID "1234-ABCD"
 
 static char disk[64];
+/* The session's options: none but in test_first. */
+static const xs_session_opts *opts;
 
 static int open_disk(const char *uuid, const char **code, void *data)
 {
@@ -69,7 +72,7 @@ static void start(C *c)
     if (c->child == 0) {
         close(sv[0]);
         signal(SIGPIPE, SIG_IGN);
-        int rc = xs_session(sv[1], sv[1], open_disk, NULL);
+        int rc = xs_session(sv[1], sv[1], open_disk, NULL, opts);
         _exit(rc == 0 ? 0 : rc == XS_SESSION_GONE ? 2 : 1);
     }
     close(sv[1]);
@@ -543,6 +546,183 @@ static void test_finish_reads_back(void)
     CHECK(exists("gaudit-extstore/arch-rb/progress"));
 }
 
+/* The same archive with other folders chosen: the finished copy stays in
+ * its folder while the new one is written beside it, and is gone on with
+ * there when it was stopped. */
+static void test_other_folders(void)
+{
+    const char *const parts[] = { "one", NULL };
+    write_copy("arch-s", 7000, SEL, 0, parts);
+    char beside[64];
+    snprintf(beside, sizeof beside, "gaudit-extstore/arch-s+%.8s", SEL2);
+
+    C c;
+    CHECK(hello(&c));
+    state(&c);
+    sendf(&c, "new arch-s 7000 " SEL2 " " RECIPIENT " 0");
+    const char *l;
+    while (!strncmp((l = recv_line(&c)), "removed ", 8))
+        CHECK(strcmp(l, "removed arch-s") != 0);
+    CHECK(!strcmp(l, "ok"));
+    CHECK(exists("gaudit-extstore/arch-s/manifest"));
+    send_part(&c, "two", 3, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 3"));
+    CHECK(stop(&c) == 2);
+
+    CHECK(hello(&c));
+    char *st = state(&c);
+    CHECK(strstr(st, "copy arch-s 7000 " SEL " 1 0 3 1\n") != NULL);
+    CHECK(strstr(st, "copy arch-s 7000 " SEL2 " 0 0 3 1\n") != NULL);
+    sendf(&c, "resume arch-s " SEL2 " " RECIPIENT);
+    CHECK(!strcmp(recv_line(&c), "ok 1"));
+    send_part(&c, "three", 5, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 5"));
+    sendf(&c, "finish");
+    CHECK(!strcmp(recv_line(&c), "done"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    char m[96];
+    snprintf(m, sizeof m, "%s/manifest", beside);
+    CHECK(exists(m));
+    CHECK(strstr(slurp(m), "archive arch-s\n") != NULL);
+    CHECK(exists("gaudit-extstore/arch-s/manifest"));
+
+    /* Both finished: nothing to write for either. */
+    CHECK(hello(&c));
+    state(&c);
+    sendf(&c, "new arch-s 7000 " SEL " " RECIPIENT " 0");
+    CHECK(!strcmp(recv_line(&c), "already"));
+    sendf(&c, "new arch-s 7000 " SEL2 " " RECIPIENT " 0");
+    CHECK(!strcmp(recv_line(&c), "already"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+
+    /* A manifest in a folder named for another selection is not taken as
+     * a finished copy. */
+    CHECK(xs_folder_ok("arch-s+0123abcd"));
+    CHECK(!xs_folder_ok(".arch"));
+    char dir[256], path[300];
+    snprintf(dir, sizeof dir, "%s/gaudit-extstore/arch-s+99999999", disk);
+    CHECK(mkdir(dir, 0755) == 0);
+    snprintf(path, sizeof path, "%s/manifest", dir);
+    FILE *f = fopen(path, "w");
+    CHECK(f != NULL);
+    if (f) {
+        fputs(slurp("gaudit-extstore/arch-s/manifest"), f);
+        fclose(f);
+    }
+    CHECK(hello(&c));
+    st = state(&c);
+    CHECK(strstr(st, "copy arch-s+99999999 0 - 0 ") != NULL);
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+}
+
+/* A disk of budget bytes: what the copies on it take is gone. */
+static uint64_t budget;
+static uint64_t small_disk(int rootfd)
+{
+    int top = openat(rootfd, XS_TOP, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    xs_copy *c;
+    size_t n;
+    uint64_t used = 0;
+    if (top >= 0 && xs_list(top, &c, &n) == 0) {
+        for (size_t i = 0; i < n; i++)
+            used += c[i].bytes;
+        xs_copies_free(c, n);
+    }
+    if (top >= 0)
+        close(top);
+    return used < budget ? budget - used : 0;
+}
+
+/* A disk too small for two copies: the copy on it goes first only when
+ * the user's side says so and root's record has another disk's whole
+ * copy, not older and not too old. */
+static void test_first(void)
+{
+    char cmd[128], rec[128];
+    snprintf(cmd, sizeof cmd, "rm -rf -- '%s/" XS_TOP "'", disk);
+    CHECK(system(cmd) == 0);
+    snprintf(rec, sizeof rec, "%s/written", disk);
+    xs_disks list = { .uid = 1000, .n = 2 };
+    snprintf(list.uuid[0], sizeof list.uuid[0], UUID);
+    snprintf(list.uuid[1], sizeof list.uuid[1], "0EEF-0001");
+    const int64_t now = 2000000;
+    xs_session_opts o = { .record = rec, .disks = &list, .now = now, .free_bytes = small_disk };
+    opts = &o;
+    budget = (uint64_t)1 << 40;
+
+    const char *const parts[] = { "aaaaaaaaaa", NULL };
+    write_copy("arch-a", 8000, SEL, 0, parts);
+    xs_record r;
+    CHECK(xs_record_read(rec, &r) == 0 && r.n == 1 && !strcmp(r.w[0].uuid, UUID) &&
+          !strcmp(r.w[0].archive, "arch-a") && r.w[0].made == 8000 && r.w[0].written == now);
+
+    budget = 15;   /* room for one copy of ten, not two */
+    C c;
+    /* No other disk in the record: refused, with nothing offered. */
+    CHECK(hello(&c));
+    state(&c);
+    sendf(&c, "new arch-b 9000 " SEL " " RECIPIENT " 0");
+    CHECK(!strcmp(recv_line(&c), "error noroom 11"));
+    /* Asked all the same: nothing removed. */
+    sendf(&c, "new arch-b 9000 " SEL " " RECIPIENT " 0 1");
+    CHECK(!strcmp(recv_line(&c), "error noroom 11"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    CHECK(exists(XS_TOP "/arch-a/manifest"));
+
+    /* Another disk's copy older than the one here, written too long ago,
+     * or of a disk not on the list: nothing offered. */
+    const struct { const char *uuid; int64_t made, written; } no[] = {
+        { "0EEF-0001", 7999, now - 100 },
+        { "0EEF-0001", 8000, now - XS_RECORD_MAX_AGE - 1 },
+        { "0EEF-0002", 8000, now - 100 },
+    };
+    for (size_t i = 0; i < sizeof no / sizeof no[0]; i++) {
+        CHECK(xs_record_note(rec, no[i].uuid, "arch-a", no[i].made, no[i].written) == 0);
+        CHECK(hello(&c));
+        state(&c);
+        sendf(&c, "new arch-b 9000 " SEL " " RECIPIENT " 0 1");
+        CHECK(!strcmp(recv_line(&c), "error noroom 11"));
+        sendf(&c, "quit");
+        CHECK(stop(&c) == 0);
+        CHECK(xs_record_note(rec, no[i].uuid, NULL, 0, 0) == 0);
+    }
+    CHECK(exists(XS_TOP "/arch-a/manifest"));
+
+    /* A whole copy on the other disk: offered, and done once asked. */
+    CHECK(xs_record_note(rec, "0EEF-0001", "arch-a", 8000, now - 100) == 0);
+    CHECK(hello(&c));
+    state(&c);
+    sendf(&c, "new arch-b 9000 " SEL " " RECIPIENT " 0");
+    CHECK(!strcmp(recv_line(&c), "error noroom 11 0EEF-0001 8000"));
+    CHECK(exists(XS_TOP "/arch-a/manifest"));
+    sendf(&c, "new arch-b 9000 " SEL " " RECIPIENT " 0 1");
+    CHECK(!strcmp(recv_line(&c), "removed arch-a"));
+    CHECK(!strcmp(recv_line(&c), "ok"));
+    CHECK(xs_record_read(rec, &r) == 0 && r.n == 1 && !strcmp(r.w[0].uuid, "0EEF-0001"));
+    send_part(&c, "bbbbbbbbbb", 5, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 10"));
+    sendf(&c, "finish");
+    CHECK(!strcmp(recv_line(&c), "done"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    CHECK(!exists(XS_TOP "/arch-a"));
+    CHECK(exists(XS_TOP "/arch-b/manifest"));
+    CHECK(xs_record_read(rec, &r) == 0 && r.n == 2);
+
+    /* The record read strictly. */
+    CHECK(xs_record_parse("gaudit-xs-written 1\n", 20, &r) == 0 && r.n == 0);
+    CHECK(xs_record_parse("gaudit-xs-written 2\n", 20, &r) != 0);
+    const char bad[] = "gaudit-xs-written 1\ncopy 1234-ABCD ../x 1 2\n";
+    CHECK(xs_record_parse(bad, sizeof bad - 1, &r) != 0);
+    const char extra[] = "gaudit-xs-written 1\ncopy 1234-ABCD a 1 2 x\n";
+    CHECK(xs_record_parse(extra, sizeof extra - 1, &r) != 0);
+    opts = NULL;
+}
+
 int main(void)
 {
     snprintf(disk, sizeof disk, "/tmp/gaudit-xs-writer-XXXXXX");
@@ -558,6 +738,8 @@ int main(void)
     test_rotation();
     test_files_not_ours();
     test_finish_reads_back();
+    test_other_folders();
+    test_first();
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", disk);
     if (system(cmd) != 0)

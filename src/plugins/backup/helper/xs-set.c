@@ -146,6 +146,8 @@ int gaudit_xs_service_text(const char *program, char *buf, size_t size)
         "RuntimeDirectory=gaudit-xs\n"
         "RuntimeDirectoryMode=0700\n"
         "RuntimeDirectoryPreserve=yes\n"
+        "StateDirectory=gaudit-xs\n"
+        "StateDirectoryMode=0700\n"
         "ProtectSystem=strict\n"
         "ProtectHome=yes\n"
         "PrivateTmp=yes\n"
@@ -302,6 +304,12 @@ static gaudit_conf_result switch_off(const gaudit_conf_env *env, const char *sct
     udev_reload(udevadm);
     char p[512];
     if (joined(env, "etc/gaudit", p, sizeof p) == 0)
+        (void)rmdir(p);
+    /* The writer's record of whole copies (src/xs-writer/record.h): its
+     * own, made by systemd's StateDirectory, not the register's. */
+    if (joined(env, "var/lib/gaudit-xs/written", p, sizeof p) == 0)
+        (void)unlink(p);
+    if (joined(env, "var/lib/gaudit-xs", p, sizeof p) == 0)
         (void)rmdir(p);
     return acc;
 }

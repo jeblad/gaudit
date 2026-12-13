@@ -11,8 +11,14 @@
  *                                            part <name> <plain> <plain-sha> <enc> <enc-sha>   (an unfinished copy's)
  *                                            free <bytes> <readonly>
  *                                            end
- *   new <archive> <made> <selection> <recipient> <keep>
+ *   new <archive> <made> <selection> <recipient> <keep> [<first>]
  *                                            removed <name> ... then ok | already | error <code> [<need>]
+ *
+ * error noroom <need> <uuid> <made>: there is not room for a new copy
+ * beside the whole ones here, and the disk <uuid> has a whole copy of an
+ * archive made at <made>, by the writer's own record (record.h). Asked
+ * again with <first> 1, once the user has said yes, the copies here are
+ * removed first, as long as the record still says so.
  *   resume <archive> <selection> <recipient> ok <parts> | error <code>
  *   part
  *   data <n> + n bytes, as often as needed (n at most XS_CHUNK)
@@ -32,7 +38,10 @@
  * the end of it before it says the disk can be taken out. */
 #pragma once
 
+#include "disks.h"
+
 #include <stddef.h>
+#include <stdint.h>
 
 #define XS_LINE 512
 #define XS_CHUNK (1 << 20)
@@ -50,5 +59,11 @@ char *xs_readme_text(void);
  * XS_SESSION_GONE when the user's side went away without quit (an
  * unfinished copy stays, to be resumed), -1 when something was wrong. */
 #define XS_SESSION_GONE 1
-int xs_session(int in, int out, xs_open_disk open_disk, void *data);
+typedef struct {
+    const char *record;       /* root's record of whole copies (record.h); NULL for none */
+    const xs_disks *disks;    /* the disks on root's list */
+    int64_t now;              /* 0 for the clock; set by the tests */
+    uint64_t (*free_bytes)(int rootfd);   /* NULL for the filesystem's; set by the tests */
+} xs_session_opts;
+int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_session_opts *opts);
 

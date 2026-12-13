@@ -874,6 +874,11 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
         g_ptr_array_add(parts, g_strdup(_("nothing written")));
     } else if (r->ok) {
         title = g_strdup_printf(_("The copy is written to %s"), w->name);
+    } else if (r->offer_uuid != NULL) {
+        /* TRANSLATORS: %s is the name the user gave the disk. */
+        title = g_strdup_printf(_("Not room for a new copy on %s"), w->name);
+        g_ptr_array_set_size(parts, 0);
+        g_ptr_array_add(parts, g_strdup(_("Another disk has a whole copy, so the old one here can go first")));
     } else {
         title = g_strdup_printf(_("The copy to %s failed"), w->name);
         g_ptr_array_set_size(parts, 0);
@@ -891,10 +896,15 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     g_ptr_array_unref(parts);
     g_autoptr(GNotification) n = g_notification_new(title);
     g_notification_set_body(n, body);
+    /* The choice is made in a window, opened by a click on the message,
+     * never by a button in it: it removes a copy. */
+    if (r->offer_uuid != NULL)
+        g_notification_set_default_action_and_target(n, "app.show-room", "(ssx)", w->uuid, r->offer_uuid,
+                                                     (gint64)r->offer_made);
     g_application_send_notification(w->app, id, n);
-    /* What a finished copy says goes with the disk; a failure, or folders
-     * missing from the backup, stays. */
-    note_sent(w->uuid, r->ok && r->missing == NULL);
+    /* What a finished copy says goes with the disk, and so does the
+     * offer; a failure, or folders missing from the backup, stays. */
+    note_sent(w->uuid, (r->ok && r->missing == NULL) || r->offer_uuid != NULL);
     /* Noted per disk, so the report knows when it last got a copy while
      * it is out. One there already counts from now
      * only when nothing was noted before. */
@@ -984,6 +994,91 @@ static gboolean on_stop_signal(gpointer app)
         g_dbus_connection_flush_sync(bus, NULL, NULL);
     g_application_quit(app);
     return G_SOURCE_REMOVE;
+}
+
+/* The name the user gave a disk on the setup's list, or NULL. */
+static char *setup_disk_name(const char *uuid)
+{
+    gaudit_xs_config cfg;
+    if (load_config(&cfg) != 0)
+        return NULL;
+    int i = gaudit_xs_find(&cfg, uuid);
+    return i >= 0 ? g_strdup(cfg.disks[i].name) : NULL;
+}
+
+static void on_cancel_clicked(G_GNUC_UNUSED GtkButton *b, gpointer window)
+{
+    gtk_window_destroy(GTK_WINDOW(window));
+}
+
+/* Not room for two copies on the disk, while another disk has a whole
+ * copy: the old copy may go first, if the user says so here. Cancel is
+ * the default, since the other removes a copy. What the message carries
+ * is only shown; the writer checks its own record again before it removes
+ * anything. */
+static void on_show_room(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    const char *uuid, *other;
+    gint64 made;
+    g_variant_get(param, "(&s&sx)", &uuid, &other, &made);
+    if (!gaudit_xs_uuid_ok(uuid) || !gaudit_xs_uuid_ok(other))
+        return;
+    g_autofree char *name = setup_disk_name(uuid);
+    g_autofree char *other_name = setup_disk_name(other);
+    if (name == NULL)
+        return;
+    close_window(app, uuid);
+    g_autoptr(GDateTime) when = g_date_time_new_from_unix_local(made);
+    /* TRANSLATORS: a date in strftime's form, as "28 Nov". */
+    g_autofree char *day = when ? g_date_time_format(when, _("%-d %b")) : g_strdup("?");
+    const char *other_shown = other_name != NULL ? other_name : _("another disk");
+
+    /* TRANSLATORS: %s is the name the user gave the disk. */
+    g_autofree char *title = g_strdup_printf(_("Not room for a new copy on %s"), name);
+    /* TRANSLATORS: %1$s is this disk's name, %2$s the other disk's, %3$s
+     * the day the other disk's backup was made, as "28 Nov". */
+    g_autofree char *text = g_strdup_printf(
+        _("There is not room on %1$s for a new copy beside the one already there.\n\n"
+          "%2$s has a whole copy of the backup from %3$s. The program can remove the copy on %1$s first, "
+          "and then write the new one. Until the new one is finished, the copy on %2$s is the only whole "
+          "one.\n\n"
+          "You can also choose fewer folders for the copies, or use a larger disk."),
+        name, other_shown, day);
+
+    GtkWidget *page = adw_status_page_new();
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
+    g_autofree char *escaped = g_markup_escape_text(text, -1);
+    adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
+
+    GtkWidget *window = adw_application_window_new(GTK_APPLICATION(app));
+    GtkWidget *cancel = gtk_button_new_with_mnemonic(_("_Cancel"));
+    g_signal_connect(cancel, "clicked", G_CALLBACK(on_cancel_clicked), window);
+    GtkWidget *go = gtk_button_new_with_mnemonic(_("_Remove and Write"));
+    gtk_widget_add_css_class(go, "destructive-action");
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(go), "app.write-first");
+    gtk_actionable_set_action_target(GTK_ACTIONABLE(go), "s", uuid);
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_halign(buttons, GTK_ALIGN_CENTER);
+    gtk_box_append(GTK_BOX(buttons), cancel);
+    gtk_box_append(GTK_BOX(buttons), go);
+    adw_status_page_set_child(ADW_STATUS_PAGE(page), buttons);
+
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), page);
+    gtk_window_set_title(GTK_WINDOW(window), title);
+    gtk_window_set_default_size(GTK_WINDOW(window), 440, 440);
+    adw_application_window_set_content(ADW_APPLICATION_WINDOW(window), view);
+    g_object_set_data_full(G_OBJECT(window), "extstore-uuid", g_strdup(uuid), g_free);
+    gtk_window_set_default_widget(GTK_WINDOW(window), cancel);
+    /* Opened by the user's click on the message, so it may come forward. */
+    gtk_window_present(GTK_WINDOW(window));
+}
+
+static void on_write_first(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
+{
+    start_write(app, g_variant_get_string(param, NULL), GAUDIT_XS_WRITE_FIRST);
 }
 
 static void on_write(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer app)
@@ -1348,6 +1443,8 @@ int main(int argc, char *argv[])
         { "show-scan", on_show_scan, "s", NULL, NULL, { 0 } },
         { "stop-scan", on_stop_scan, "s", NULL, NULL, { 0 } },
         { "removed", on_removed, "s", NULL, NULL, { 0 } },
+        { "show-room", on_show_room, "(ssx)", NULL, NULL, { 0 } },
+        { "write-first", on_write_first, "s", NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);

@@ -37,6 +37,31 @@ int xs_archive_ok(const char *s)
     return 1;
 }
 
+static int folder_chars(const char *s, size_t max)
+{
+    size_t n = strlen(s);
+    if (n == 0 || n > max || s[0] == '.')
+        return 0;
+    for (const char *p = s; *p; p++)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') ||
+              strchr("._:+-", *p)))
+            return 0;
+    return 1;
+}
+
+int xs_folder_ok(const char *s)
+{
+    return folder_chars(s, XS_FOLDER_MAX);
+}
+
+void xs_folder_name(const char *archive, const char *sel, int other, char out[XS_FOLDER_MAX + 1])
+{
+    if (other)
+        snprintf(out, XS_FOLDER_MAX + 1, "%s+%.8s", archive, sel);
+    else
+        snprintf(out, XS_FOLDER_MAX + 1, "%s", archive);
+}
+
 int xs_sha_ok(const char *s)
 {
     if (strlen(s) != 64)
@@ -116,10 +141,10 @@ int xs_notes_read(int dirfd, int manifest, xs_copy *c)
 {
     char *buf;
     size_t len;
-    char name[XS_ARCHIVE_MAX + 1] = "";
-    memcpy(name, c->name, sizeof name);
+    char folder[XS_FOLDER_MAX + 1] = "";
+    memcpy(folder, c->folder, sizeof folder);
     xs_copy_clear(c);
-    memcpy(c->name, name, sizeof name);
+    memcpy(c->folder, folder, sizeof folder);
     if (read_small(dirfd, manifest ? "manifest" : "progress", &buf, &len) != 0)
         return -1;
     if (strlen(buf) != len) {   /* a NUL inside */
@@ -180,13 +205,21 @@ int xs_notes_read(int dirfd, int manifest, xs_copy *c)
         }
     }
     free(buf);
-    if (rc == 0 && (!archive[0] || !c->selection[0] || strcmp(archive, c->name) != 0))
+    char own[XS_FOLDER_MAX + 1], other[XS_FOLDER_MAX + 1];
+    if (rc == 0 && archive[0] && c->selection[0]) {
+        xs_folder_name(archive, c->selection, 0, own);
+        xs_folder_name(archive, c->selection, 1, other);
+    }
+    if (rc == 0 &&
+        (!archive[0] || !c->selection[0] || (strcmp(folder, own) != 0 && strcmp(folder, other) != 0)))
         rc = -1;
+    if (rc == 0)
+        snprintf(c->name, sizeof c->name, "%s", archive);
     if (rc == 0 && manifest && (end < 0 || (size_t)end != c->n_parts || c->n_parts == 0))
         rc = -1;
     if (rc != 0) {
         xs_copy_clear(c);
-        memcpy(c->name, name, sizeof name);
+        memcpy(c->folder, folder, sizeof folder);
     }
     return rc;
 }
@@ -242,7 +275,7 @@ static int copy_older(const void *a, const void *b)
     const xs_copy *x = a, *y = b;
     if (x->made != y->made)
         return x->made < y->made ? -1 : 1;
-    return strcmp(x->name, y->name);
+    return strcmp(x->folder, y->folder);
 }
 
 /* Each part noted is there, a file of the size noted. */
@@ -272,18 +305,18 @@ int xs_list(int topfd, xs_copy **copies, size_t *n)
     struct dirent *e;
     while ((e = readdir(d))) {
         struct stat st;
-        if (!xs_archive_ok(e->d_name) || fstatat(topfd, e->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0 ||
+        if (!xs_folder_ok(e->d_name) || fstatat(topfd, e->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0 ||
             !S_ISDIR(st.st_mode))
             continue;
         int cfd = openat(topfd, e->d_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
         if (cfd < 0)
             continue;
         xs_copy c = { 0 };
-        memcpy(c.name, e->d_name, strlen(e->d_name) + 1);   /* xs_archive_ok: at most XS_ARCHIVE_MAX */
+        memcpy(c.folder, e->d_name, strlen(e->d_name) + 1);   /* xs_folder_ok: at most XS_FOLDER_MAX */
         if (xs_notes_read(cfd, 1, &c) == 0)
             c.complete = 1;
-        else
-            (void)xs_notes_read(cfd, 0, &c);
+        else if (xs_notes_read(cfd, 0, &c) != 0)
+            snprintf(c.name, sizeof c.name, "%.*s", XS_ARCHIVE_MAX, c.folder);   /* unread: by its folder */
         c.damaged = !sizes_ok(cfd, &c);
         close(cfd);
         xs_copy *grown = realloc(*copies, (*n + 1) * sizeof *grown);
@@ -312,11 +345,11 @@ static int ours(const char *n)
            (len > 16 && !strcmp(n + len - 16, ".zst.age.partial"));
 }
 
-int xs_remove(int topfd, const char *name)
+int xs_remove(int topfd, const char *folder)
 {
-    if (!xs_archive_ok(name))
+    if (!xs_folder_ok(folder))
         return -1;
-    int cfd = openat(topfd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    int cfd = openat(topfd, folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     if (cfd < 0)
         return -1;
     DIR *d = fdopendir(cfd);
@@ -331,7 +364,7 @@ int xs_remove(int topfd, const char *name)
         if (ours(e->d_name))
             unlinkat(dirfd(d), e->d_name, 0);
     closedir(d);
-    return unlinkat(topfd, name, AT_REMOVEDIR);
+    return unlinkat(topfd, folder, AT_REMOVEDIR);
 }
 
 uint64_t xs_free(int fd)

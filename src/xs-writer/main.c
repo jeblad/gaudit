@@ -15,6 +15,7 @@
 #endif
 #include "disks.h"
 #include "mount.h"
+#include "record.h"
 #include "session.h"
 
 #include <errno.h>
@@ -116,7 +117,8 @@ int main(void)
         return 1;
     }
     Disk disk = { .disks = &disks, .lock = -1 };
-    int rc = xs_session(conn, conn, open_disk, &disk);
+    const xs_session_opts opts = { .record = "/" XS_RECORD_PATH, .disks = &disks };
+    int rc = xs_session(conn, conn, open_disk, &disk, &opts);
     if (disk.mounted)
         (void)xs_disk_unmount(disk.dir);
     if (disk.lock >= 0)

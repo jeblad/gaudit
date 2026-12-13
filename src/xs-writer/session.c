@@ -6,6 +6,7 @@
 #include "session.h"
 
 #include "disks.h"
+#include "record.h"
 #include "sha256.h"
 #include "store.h"
 
@@ -30,7 +31,20 @@ typedef struct {
     int curfd;
     int writing;     /* a new or resumed copy is open */
     int gone;        /* the user's side closed its end, or went away */
+    int first;       /* the copies here were removed before this one, as the user said */
+    char uuid[65];
+    const xs_session_opts *opts;
 } S;
+
+static uint64_t free_of(const S *s)
+{
+    return s->opts && s->opts->free_bytes ? s->opts->free_bytes(s->rootfd) : xs_free(s->rootfd);
+}
+
+static int64_t now_of(const S *s)
+{
+    return s->opts && s->opts->now ? s->opts->now : (int64_t)time(NULL);
+}
 
 /* --- Reading and saying ----------------------------------------------------- */
 
@@ -193,7 +207,9 @@ char *xs_readme_text(void)
         XS_README_MARK "\n\n"
         "# Copies of your backup\n\n"
         "This disk holds encrypted copies of your backup, written by gAudit. Each copy is a folder "
-        "in gaudit-extstore/, named after the Borg archive it was made from. It holds the copy in "
+        "in gaudit-extstore/, named after the Borg archive it was made from; when the same archive was "
+        "copied again with other folders chosen, the name ends with + and eight more letters. It holds "
+        "the copy in "
         "parts (part-0000.zst.age, part-0001.zst.age, …) and a manifest. A folder without a manifest "
         "is a copy that was not finished.\n\n"
         "## What you need\n\n"
@@ -232,10 +248,10 @@ static int good(const xs_copy *c)
     return c->complete && !c->damaged;
 }
 
-/* Removes copies to make room for a new copy named keep: unfinished ones,
+/* Removes copies to make room for a new copy in the folder keep: unfinished ones,
  * then the oldest finished ones by keep_n, or while there is not room for
  * one as large as the newest plus a tenth; never the last good one. */
-static int make_room(S *s, const char *keep, uint64_t keep_n, uint64_t *need)
+static int make_room(S *s, const char *keep, uint64_t keep_n, uint64_t *need, int last_too)
 {
     xs_copy *c;
     size_t n;
@@ -244,33 +260,33 @@ static int make_room(S *s, const char *keep, uint64_t keep_n, uint64_t *need)
     size_t n_good = 0;
     uint64_t newest = 0;
     for (size_t i = 0; i < n; i++) {
-        if (strcmp(c[i].name, keep) == 0)
+        if (strcmp(c[i].folder, keep) == 0)
             continue;
         if (!c[i].complete) {
-            if (xs_remove(s->topfd, c[i].name) == 0)
+            if (xs_remove(s->topfd, c[i].folder) == 0)
                 say(s, "removed %s", c[i].name);
-            c[i].name[0] = '\0';
+            c[i].folder[0] = '\0';
         } else if (good(&c[i])) {
             n_good++;
             newest = c[i].bytes;
         }
     }
     *need = newest + newest / 10;
-    for (size_t i = 0; i < n && n_good > 1; i++) {
-        if (!c[i].name[0] || !c[i].complete || strcmp(c[i].name, keep) == 0)
+    for (size_t i = 0; i < n && n_good > (last_too ? 0u : 1u); i++) {
+        if (!c[i].folder[0] || !c[i].complete || strcmp(c[i].folder, keep) == 0)
             continue;
         int by_count = keep_n > 0 && n_good >= keep_n;
-        int by_room = keep_n == 0 && xs_free(s->rootfd) < *need;
+        int by_room = keep_n == 0 && free_of(s) < *need;
         if (!by_count && !by_room)
             break;
-        if (xs_remove(s->topfd, c[i].name) == 0) {
+        if (xs_remove(s->topfd, c[i].folder) == 0) {
             say(s, "removed %s", c[i].name);
             if (good(&c[i]))
                 n_good--;
         }
     }
     xs_copies_free(c, n);
-    return keep_n == 0 && xs_free(s->rootfd) < *need ? 1 : 0;
+    return keep_n == 0 && free_of(s) < *need ? 1 : 0;
 }
 
 /* Room for one more part: while there is not, the oldest good copy other
@@ -278,16 +294,16 @@ static int make_room(S *s, const char *keep, uint64_t keep_n, uint64_t *need)
  * the part is tried all the same: the last is often smaller. */
 static void room_for_part(S *s)
 {
-    while (xs_free(s->rootfd) < XS_PART_MAX) {
+    while (free_of(s) < XS_PART_MAX) {
         xs_copy *c;
         size_t n;
         if (xs_list(s->topfd, &c, &n) != 0)
             return;
         size_t n_good = 0, oldest = n;
         for (size_t i = 0; i < n; i++)
-            if (good(&c[i]) && strcmp(c[i].name, s->cur.name) != 0 && n_good++ == 0)
+            if (good(&c[i]) && strcmp(c[i].folder, s->cur.folder) != 0 && n_good++ == 0)
                 oldest = i;
-        int rc = n_good > 1 ? xs_remove(s->topfd, c[oldest].name) : -1;
+        int rc = n_good > (s->first ? 0u : 1u) ? xs_remove(s->topfd, c[oldest].folder) : -1;
         if (rc == 0)
             say(s, "removed %s", c[oldest].name);
         xs_copies_free(c, n);
@@ -313,7 +329,7 @@ static int state(S *s)
     }
     xs_copies_free(c, n);
     if (rc == 0)
-        rc = say(s, "free %" PRIu64 " %d", xs_free(s->rootfd), xs_readonly(s->rootfd));
+        rc = say(s, "free %" PRIu64 " %d", free_of(s), xs_readonly(s->rootfd));
     return rc == 0 ? say(s, "end") : -1;
 }
 
@@ -326,42 +342,116 @@ static void close_cur(S *s)
     s->writing = 0;
 }
 
-static int cmd_new(S *s, char **w)
+/* 1 when folder holds a finished copy, read into have. */
+static int finished_in(S *s, const char *folder, xs_copy *have)
+{
+    int cfd = openat(s->topfd, folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (cfd < 0)
+        return 0;
+    snprintf(have->folder, sizeof have->folder, "%s", folder);
+    int ok = xs_notes_read(cfd, 1, have) == 0;
+    close(cfd);
+    return ok;
+}
+
+/* Whether the whole copies here, but for the one in keep, could go first
+ * to make room (need) for a new one: only when that would make room, and
+ * another disk has a whole copy not older than the newest here, by root's
+ * record. Its record, or -1. */
+static int could_go_first(S *s, const char *keep, uint64_t need, xs_record *rec)
+{
+    if (!s->opts || !s->opts->record || !s->opts->disks || xs_record_read(s->opts->record, rec) != 0)
+        return -1;
+    xs_copy *c;
+    size_t n;
+    if (xs_list(s->topfd, &c, &n) != 0)
+        return -1;
+    size_t n_good = 0;
+    uint64_t freed = 0;
+    int64_t newest = INT64_MIN;
+    for (size_t i = 0; i < n; i++)
+        if (good(&c[i]) && strcmp(c[i].folder, keep) != 0) {
+            n_good++;
+            freed += c[i].bytes;
+            if (c[i].made > newest)
+                newest = c[i].made;
+        }
+    xs_copies_free(c, n);
+    if (n_good == 0 || free_of(s) + freed < need)
+        return -1;
+    return xs_record_other(rec, s->opts->disks, s->uuid, newest, now_of(s));
+}
+
+static int cmd_new(S *s, char **w, size_t n_words)
 {
     xs_copy c = { 0 };
-    uint64_t keep;
+    uint64_t keep, first = 0;
     if (!xs_archive_ok(w[1]) || parse_i64(w[2], &c.made) != 0 || !xs_sha_ok(w[3]) || !xs_recipient_ok(w[4]) ||
-        parse_u64(w[5], &keep) != 0 || keep > 1000)
+        parse_u64(w[5], &keep) != 0 || keep > 1000 || (n_words == 7 && (parse_u64(w[6], &first) != 0 || first > 1)))
         return -1;
     close_cur(s);
     if (xs_readonly(s->rootfd))
         return say(s, "error readonly");
-    /* Finished already, with the same folders: nothing to write. */
-    int cfd = openat(s->topfd, w[1], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (cfd >= 0) {
+    /* Finished already, with the same folders: nothing to write. One
+     * finished with other folders stays: the new one goes in a folder of
+     * its own, so it is never removed before the new one is finished. */
+    char own[XS_FOLDER_MAX + 1], folder[XS_FOLDER_MAX + 1];
+    xs_folder_name(w[1], w[3], 0, own);
+    int own_finished = 0;
+    for (int other = 0; other < 2; other++) {
+        xs_folder_name(w[1], w[3], other, folder);
         xs_copy have = { 0 };
-        snprintf(have.name, sizeof have.name, "%s", w[1]);
-        int done = xs_notes_read(cfd, 1, &have) == 0 && strcmp(have.selection, w[3]) == 0;
+        int finished = 0;
+        if (finished_in(s, folder, &have)) {
+            finished = 1;
+            if (strcmp(have.selection, w[3]) == 0) {
+                xs_copy_clear(&have);
+                return say(s, "already");
+            }
+        }
         xs_copy_clear(&have);
-        close(cfd);
-        if (done)
-            return say(s, "already");
+        if (!other)
+            own_finished = finished;
+        else if (finished)
+            return say(s, "error io %d", EEXIST);   /* another selection with the same first eight */
     }
+    xs_folder_name(w[1], w[3], own_finished, folder);
     char *readme = xs_readme_text();
     if (readme)
         (void)xs_readme(s->rootfd, readme, strlen(readme));
     free(readme);
     uint64_t need = 0;
-    int full = make_room(s, w[1], keep, &need);
+    int full = make_room(s, folder, keep, &need, 0);
     if (full < 0)
         return say(s, "error io %d", errno);
-    if (full)
-        return say(s, "error noroom %" PRIu64, need);
-    (void)xs_remove(s->topfd, w[1]);   /* an unfinished one of the same archive */
-    if (mkdirat(s->topfd, w[1], 0755) != 0 ||
-        (s->curfd = openat(s->topfd, w[1], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) < 0)
+    if (full) {
+        /* Not room for two: the copies here may go first, once the user
+         * has said yes and while another disk has a whole copy. */
+        xs_record rec;
+        int other = could_go_first(s, folder, need, &rec);
+        if (first && other >= 0) {
+            /* This disk has no whole copy from now on, until this one is
+             * finished: it no longer stands in for another. */
+            if (xs_record_note(s->opts->record, s->uuid, NULL, 0, 0) != 0)
+                return say(s, "error io %d", errno);
+            s->first = 1;
+            fprintf(stderr, "gaudit-xs-writer: the copies on %s are removed first, as the user said yes; "
+                            "the copy on %s stands in\n", s->uuid, rec.w[other].uuid);
+            full = make_room(s, folder, keep, &need, 1);
+            if (full < 0)
+                return say(s, "error io %d", errno);
+        }
+        if (full && !first && other >= 0)
+            return say(s, "error noroom %" PRIu64 " %s %" PRId64, need, rec.w[other].uuid, rec.w[other].made);
+        if (full)
+            return say(s, "error noroom %" PRIu64, need);
+    }
+    (void)xs_remove(s->topfd, folder);   /* an unfinished one, never a finished one (above) */
+    if (mkdirat(s->topfd, folder, 0755) != 0 ||
+        (s->curfd = openat(s->topfd, folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)) < 0)
         return say(s, "error io %d", errno);
     snprintf(c.name, sizeof c.name, "%s", w[1]);
+    snprintf(c.folder, sizeof c.folder, "%s", folder);
     memcpy(c.selection, w[3], 65);
     snprintf(c.recipient, sizeof c.recipient, "%s", w[4]);
     s->cur = c;
@@ -376,17 +466,29 @@ static int cmd_resume(S *s, char **w)
     close_cur(s);
     if (xs_readonly(s->rootfd))
         return say(s, "error readonly");
-    int cfd = openat(s->topfd, w[1], O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (cfd < 0)
-        return say(s, "error notfound");
+    /* The unfinished copy of this archive with these folders: in the
+     * archive's own folder, or the one beside a finished copy. */
+    int cfd = -1, seen = 0;
     xs_copy c = { 0 };
-    snprintf(c.name, sizeof c.name, "%s", w[1]);
-    struct stat st;
-    if (fstatat(cfd, "manifest", &st, AT_SYMLINK_NOFOLLOW) == 0 || xs_notes_read(cfd, 0, &c) != 0 ||
-        strcmp(c.selection, w[2]) != 0 || (c.recipient[0] && strcmp(c.recipient, w[3]) != 0)) {
+    for (int other = 0; other < 2 && cfd < 0; other++) {
+        char folder[XS_FOLDER_MAX + 1];
+        xs_folder_name(w[1], w[2], other, folder);
+        int fd = openat(s->topfd, folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        if (fd < 0)
+            continue;
+        seen = 1;
         xs_copy_clear(&c);
-        close(cfd);
-        return say(s, "error mismatch");
+        snprintf(c.folder, sizeof c.folder, "%s", folder);
+        struct stat st;
+        if (fstatat(fd, "manifest", &st, AT_SYMLINK_NOFOLLOW) != 0 && xs_notes_read(fd, 0, &c) == 0 &&
+            strcmp(c.selection, w[2]) == 0 && (!c.recipient[0] || strcmp(c.recipient, w[3]) == 0))
+            cfd = fd;
+        else
+            close(fd);
+    }
+    if (cfd < 0) {
+        xs_copy_clear(&c);
+        return say(s, seen ? "error mismatch" : "error notfound");
     }
     /* The parts written already, read back from the disk: it was perhaps
      * taken out while they were written. */
@@ -535,11 +637,16 @@ static int cmd_finish(S *s)
         return say(s, "error io %d", errno);
     unlinkat(s->curfd, "progress", 0);
     fsync(s->curfd);
+    /* Noted in root's record: this disk has a whole copy, which may stand
+     * in while another disk's copies go first. */
+    if (s->opts && s->opts->record &&
+        xs_record_note(s->opts->record, s->uuid, s->cur.name, s->cur.made, now_of(s)) != 0)
+        fprintf(stderr, "gaudit-xs-writer: %s could not be noted: %s\n", s->opts->record, strerror(errno));
     close_cur(s);
     return say(s, "done");
 }
 
-int xs_session(int in, int out, xs_open_disk open_disk, void *data)
+int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_session_opts *opts)
 {
     S *s = calloc(1, sizeof *s);
     if (!s)
@@ -547,6 +654,7 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data)
     s->in = in;
     s->out = out;
     s->rootfd = s->topfd = s->curfd = -1;
+    s->opts = opts;
     int rc = -1;
     char line[XS_LINE + 1];
     char *w[7];
@@ -557,6 +665,7 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data)
         goto out;
     }
     const char *code = "disk";
+    snprintf(s->uuid, sizeof s->uuid, "%s", w[2]);
     s->rootfd = open_disk(w[2], &code, data);
     if (s->rootfd < 0) {
         say(s, "error %s", code);
@@ -572,10 +681,10 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data)
     for (;;) {
         if (read_line(s, line) != 0)
             break;   /* the user's side went away: an unfinished copy stays */
-        size_t n = words(line, w, 6);
+        size_t n = words(line, w, 7);
         int r;
-        if (n == 6 && strcmp(w[0], "new") == 0)
-            r = cmd_new(s, w);
+        if ((n == 6 || n == 7) && strcmp(w[0], "new") == 0)
+            r = cmd_new(s, w, n);
         else if (n == 4 && strcmp(w[0], "resume") == 0)
             r = cmd_resume(s, w);
         else if (n == 1 && strcmp(w[0], "part") == 0)

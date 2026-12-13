@@ -51,6 +51,7 @@ static void job_free(Job *job)
     g_free(job->uuid);
     g_free(job->result.message);
     g_free(job->result.archive);
+    g_free(job->result.offer_uuid);
     g_free(job->result.missing);
     for (size_t i = 0; i < G_N_ELEMENTS(job->env); i++)
         g_free(job->env[i]);
@@ -380,8 +381,15 @@ static void fail_with(Job *job, const char *said)
     }
     guint64 need = 0;
     const char *code = g_str_has_prefix(said, "error ") ? said + 6 : "";
-    if (g_str_has_prefix(code, "noroom "))
+    if (g_str_has_prefix(code, "noroom ")) {
+        char uuid[65];
+        long long made;
         need = g_ascii_strtoull(code + 7, NULL, 10);
+        if (sscanf(code, "noroom %*s %64s %lld", uuid, &made) == 2 && gaudit_xs_uuid_ok(uuid)) {
+            job->result.offer_uuid = g_strdup(uuid);
+            job->result.offer_made = made;
+        }
+    }
     g_autofree char *c = g_strdup(code);
     char *sp = strchr(c, ' ');
     if (sp && strncmp(c, "io", 2) != 0)
@@ -582,6 +590,9 @@ static void write_copy(Job *job)
     char line[LINE_MAX_ + 2];
     if (job->mode == GAUDIT_XS_WRITE_RESUME && st.unfinished == NULL)
         job->mode = GAUDIT_XS_WRITE_NEW;   /* nothing to go on with */
+    gboolean go_first = job->mode == GAUDIT_XS_WRITE_FIRST;
+    if (go_first)
+        job->mode = GAUDIT_XS_WRITE_NEW;
     if (job->mode == GAUDIT_XS_WRITE_RESUME) {
         if (strcmp(st.unfinished_sel, selection) != 0) {
             fail(job, writer_message("mismatch", 0));
@@ -609,8 +620,8 @@ static void write_copy(Job *job)
             conn_close(&c);
             return;
         }
-        snprintf(line, sizeof line, "new %s %" G_GINT64_FORMAT " %s %s %u\n", job->result.archive,
-                 job->result.made, selection, job->cfg.recipient, job->cfg.keep);
+        snprintf(line, sizeof line, "new %s %" G_GINT64_FORMAT " %s %s %u%s\n", job->result.archive,
+                 job->result.made, selection, job->cfg.recipient, job->cfg.keep, go_first ? " 1" : "");
         said = conn_say(&c, line) == 0 ? answer(job, &c) : NULL;
         if (said && strcmp(said, "already") == 0) {
             job->result.ok = TRUE;

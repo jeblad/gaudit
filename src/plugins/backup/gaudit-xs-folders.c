@@ -14,6 +14,7 @@
 #include "extstore.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-task-page.h"
+#include "gaudit-window.h"
 
 #include <string.h>
 
@@ -24,13 +25,12 @@ typedef struct {
     gboolean exclude;
     char *selected;           /* the selected folder, or NULL */
     char *draft;              /* a path typed and not saved yet */
-    char *said;
     gboolean busy, filling, fresh;
     GObject *keep;
     void (*recollect)(gpointer);
     /* weak */
     AdwPreferencesGroup *group;
-    GtkWidget *list, *add_row, *entry, *note, *note_row;
+    GtkWidget *list, *add_row, *entry;
 } Edit;
 
 static void bind(GtkWidget **slot, GtkWidget *w)
@@ -47,12 +47,11 @@ static void edit_unref(gpointer p)
     Edit *e = p;
     if (--e->refs > 0)
         return;
-    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, &e->note, &e->note_row, (GtkWidget **)&e->group };
+    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, (GtkWidget **)&e->group };
     for (gsize i = 0; i < G_N_ELEMENTS(slots); i++)
         bind(slots[i], NULL);
     g_free(e->selected);
     g_free(e->draft);
-    g_free(e->said);
     g_free(e);
 }
 
@@ -63,14 +62,23 @@ static void page_gone(gpointer p)
     edit_unref(e);
 }
 
+/* What a change came to, as a toast: the group itself only has rows. A
+ * warning (not done, refused, a typing error) stays until it is closed;
+ * what went as asked goes by itself. */
+static void toast(Edit *e, const char *text, gboolean warning)
+{
+    GtkRoot *root = text != NULL && e->group != NULL ? gtk_widget_get_root(GTK_WIDGET(e->group)) : NULL;
+    if (root == NULL || !GAUDIT_IS_WINDOW(root))
+        return;
+    if (warning)
+        gaudit_window_toast_warning(GAUDIT_WINDOW(root), text);
+    else
+        gaudit_window_toast(GAUDIT_WINDOW(root), text);
+}
+
 static void say(Edit *e, const char *text)
 {
-    g_free(e->said);
-    e->said = g_strdup(text);
-    if (e->note != NULL) {
-        gtk_label_set_text(GTK_LABEL(e->note), text != NULL ? text : "");
-        gtk_widget_set_visible(e->note_row, text != NULL);
-    }
+    toast(e, text, TRUE);
 }
 
 static void fill(Edit *e)
@@ -166,8 +174,7 @@ static void on_path_enter(GtkWidget *entry, gpointer data)
     if (strcmp(text, e->selected) == 0)
         return;
     if (!gaudit_xs_path_ok(text)) {
-        say(e, P_("A folder is written as its full path, starting with /, without parts that are . or .., and "
-                  "without characters that are not shown."));
+        say(e, P_("Write the whole path, starting with /, without . or .. parts"));
         return;
     }
     start(e, ACT_REPLACE, e->selected, text);
@@ -300,22 +307,10 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     adw_entry_row_add_suffix(ADW_ENTRY_ROW(entry), bin);
     adw_preferences_group_add(group, entry);
 
-    GtkWidget *note = gtk_label_new(e->said);
-    gtk_label_set_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(note), 0.0f);
-    gtk_widget_set_margin_top(note, 12);
-    gtk_widget_set_margin_bottom(note, 12);
-    gtk_widget_set_margin_start(note, 12);
-    gtk_widget_set_margin_end(note, 12);
-    GtkWidget *note_row = plain_row(note);
-    gtk_widget_set_visible(note_row, e->said != NULL);
-    adw_preferences_group_add(group, note_row);
 
     bind((GtkWidget **)&e->group, GTK_WIDGET(group));
     bind(&e->add_row, add_row);
     bind(&e->entry, entry);
-    bind(&e->note, note);
-    bind(&e->note_row, note_row);
     g_signal_connect(add, "clicked", G_CALLBACK(on_add), e);
     g_signal_connect(entry, "changed", G_CALLBACK(on_path_changed), e);
     g_signal_connect(entry, "entry-activated", G_CALLBACK(on_path_enter), e);

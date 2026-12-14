@@ -62,45 +62,61 @@ static int quoted(FILE *out, const char *s)
 /* argv as the user, with the environment Borg and secret-tool need to
  * reach the keyring; input on stdin (or /dev/null), stdout kept in out
  * (at most size - 1 bytes, or thrown away). Its exit status, or -1. */
+/* In the child: the environment Borg and secret-tool need to reach the
+ * keyring, stdin and stdout as given (or /dev/null), then argv. */
+static void child(char *const argv[], const char *home, const char *token, const char *repo_env, int in, int out)
+{
+    unsigned uid = (unsigned)getuid();
+    char e_home[PATH_MAX + 8], e_run[64], e_bus[96], e_pass[160], e_repo[GAUDIT_XS_PATH_MAX + 16];
+    snprintf(e_home, sizeof e_home, "HOME=%s", home);
+    snprintf(e_run, sizeof e_run, "XDG_RUNTIME_DIR=/run/user/%u", uid);
+    snprintf(e_bus, sizeof e_bus, "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%u/bus", uid);
+    char *env[8];
+    size_t e = 0;
+    env[e++] = e_home;
+    env[e++] = (char *)"LC_ALL=C.UTF-8";
+    env[e++] = (char *)"PATH=/usr/bin:/bin";
+    env[e++] = e_run;
+    env[e++] = e_bus;
+    if (token) {
+        snprintf(e_pass, sizeof e_pass, "BORG_PASSCOMMAND=%s lookup gaudit-borg %s", SECRET_TOOL, token);
+        env[e++] = e_pass;
+    }
+    if (repo_env) {
+        snprintf(e_repo, sizeof e_repo, "BORG_REPO=%s", repo_env);
+        env[e++] = e_repo;
+    }
+    env[e] = NULL;
+    int null = open("/dev/null", O_RDWR | O_CLOEXEC);
+    if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || null < 0 || dup2(in >= 0 ? in : null, STDIN_FILENO) < 0 ||
+        dup2(out >= 0 ? out : null, STDOUT_FILENO) < 0 || dup2(null, STDERR_FILENO) < 0 || chdir("/") != 0)
+        _exit(126);
+    execve(argv[0], argv, env);
+    _exit(127);
+}
+
+static int wait_for(pid_t pid)
+{
+    int status;
+    while (waitpid(pid, &status, 0) < 0)
+        if (errno != EINTR)
+            return -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+/* argv as the user (child); input on stdin (or /dev/null), stdout kept in
+ * out (at most size - 1 bytes, or thrown away). Its exit status, or -1. */
 static int run(char *const argv[], const char *home, const char *token, const char *repo_env,
                const char *input, size_t input_len, char *out, size_t size)
 {
     int in[2] = { -1, -1 }, o[2] = { -1, -1 };
     if ((input && pipe2(in, O_CLOEXEC) != 0) || (out && pipe2(o, O_CLOEXEC) != 0))
         return -1;
-    unsigned uid = (unsigned)getuid();
     pid_t pid = fork();
     if (pid < 0)
         return -1;
-    if (pid == 0) {
-        char e_home[PATH_MAX + 8], e_run[64], e_bus[96], e_pass[160], e_repo[GAUDIT_XS_PATH_MAX + 16];
-        snprintf(e_home, sizeof e_home, "HOME=%s", home);
-        snprintf(e_run, sizeof e_run, "XDG_RUNTIME_DIR=/run/user/%u", uid);
-        snprintf(e_bus, sizeof e_bus, "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%u/bus", uid);
-        char *env[8];
-        size_t e = 0;
-        env[e++] = e_home;
-        env[e++] = (char *)"LC_ALL=C.UTF-8";
-        env[e++] = (char *)"PATH=/usr/bin:/bin";
-        env[e++] = e_run;
-        env[e++] = e_bus;
-        if (token) {
-            snprintf(e_pass, sizeof e_pass, "BORG_PASSCOMMAND=%s lookup gaudit-borg %s", SECRET_TOOL, token);
-            env[e++] = e_pass;
-        }
-        if (repo_env) {
-            snprintf(e_repo, sizeof e_repo, "BORG_REPO=%s", repo_env);
-            env[e++] = e_repo;
-        }
-        env[e] = NULL;
-        int null = open("/dev/null", O_RDWR | O_CLOEXEC);
-        if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || null < 0 ||
-            dup2(input ? in[0] : null, STDIN_FILENO) < 0 || dup2(out ? o[1] : null, STDOUT_FILENO) < 0 ||
-            dup2(null, STDERR_FILENO) < 0 || chdir("/") != 0)
-            _exit(126);
-        execve(argv[0], argv, env);
-        _exit(127);
-    }
+    if (pid == 0)
+        child(argv, home, token, repo_env, input ? in[0] : -1, out ? o[1] : -1);
     if (input) {
         close(in[0]);
         size_t done = 0;
@@ -126,11 +142,46 @@ static int run(char *const argv[], const char *home, const char *token, const ch
         out[len] = '\0';
         close(o[0]);
     }
-    int status;
-    while (waitpid(pid, &status, 0) < 0)
-        if (errno != EINTR)
-            return -1;
-    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    return wait_for(pid);
+}
+
+/* argv as the user, its stdout one number per line, summed as it comes:
+ * the listing of a large archive is too long to keep. -1 on anything else
+ * than digits and newlines, or when it fails. */
+static long long run_sum(char *const argv[], const char *home, const char *token)
+{
+    int o[2];
+    if (pipe2(o, O_CLOEXEC) != 0)
+        return -1;
+    pid_t pid = fork();
+    if (pid < 0)
+        return -1;
+    if (pid == 0)
+        child(argv, home, token, NULL, -1, o[1]);
+    close(o[1]);
+    long long sum = 0, v = 0;
+    int bad = 0;
+    char buf[16384];
+    ssize_t n;
+    while ((n = read(o[0], buf, sizeof buf)) > 0 || (n < 0 && errno == EINTR)) {
+        for (ssize_t i = 0; i < n && !bad; i++) {
+            if (buf[i] >= '0' && buf[i] <= '9') {
+                if (v > 100000000000000LL)
+                    bad = 1;
+                v = v * 10 + (buf[i] - '0');
+            } else if (buf[i] == '\n') {
+                if (sum > 1000000000000000000LL - v)
+                    bad = 1;
+                sum += v;
+                v = 0;
+            } else {
+                bad = 1;
+            }
+        }
+    }
+    close(o[0]);
+    int rc = wait_for(pid);
+    return bad || v != 0 || rc != 0 ? -1 : sum;
 }
 
 static int read_stdin(char *buf, size_t size, size_t *len)
@@ -224,6 +275,61 @@ static int secret(const char *home, const char *repo)
         return fflush(stdout) == 0 ? 0 : 1;
     }
     printf("(xs-secret (result \"ok\") (token \"%s\"))\n", token);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+
+/* --- size ------------------------------------------------------------------- */
+
+/* About how large a copy of the repository's newest archive is, for the
+ * setup page to say what the copies will take at a cloud service. The
+ * passphrase from the keyring by its token, as a copy is written. */
+static int load(const char *home, gaudit_xs_config *cfg);
+
+/* About how large a copy is: the newest archive's compressed size, or,
+ * when the setup for this backup takes only some folders or leaves some
+ * out, the files those give, as Borg lists them with the same patterns as
+ * the copy (write.c), at the archive's own rate of compression. */
+static int size(const char *home, const char *repo, const char *token)
+{
+    if (!gaudit_xs_path_ok(repo) || !gaudit_xs_secret_ok(token))
+        return 2;
+    static char out[256 * 1024];
+    char *info[] = { (char *)BORG, (char *)"info", (char *)"--json", (char *)"--last", (char *)"1", (char *)repo, NULL };
+    int rc = run(info, home, token, NULL, NULL, 0, out, sizeof out);
+    long long bytes = rc == 0 ? gaudit_xs_info_size(out) : -1;
+    long long original = rc == 0 ? gaudit_xs_info_number(out, "original_size") : -1;
+    char name[128];
+    static gaudit_xs_config cfg;
+    if (bytes >= 0 && original > 0 && gaudit_xs_info_name(out, name, sizeof name) == 0 && load(home, &cfg) == 0
+        && strcmp(cfg.repo, repo) == 0 && (cfg.n_includes > 0 || cfg.n_excludes > 0)) {
+        static char args[2 * GAUDIT_XS_FOLDERS_MAX + 8][GAUDIT_XS_PATH_MAX + 16];
+        char *list[2 * GAUDIT_XS_FOLDERS_MAX + 10];
+        size_t n = 0;
+        list[n++] = (char *)BORG;
+        list[n++] = (char *)"list";
+        list[n++] = (char *)"--format={size}{NL}";
+        for (size_t i = 0; i < cfg.n_excludes; i++) {
+            snprintf(args[n], sizeof args[n], "--exclude=pp:%s", cfg.excludes[i] + 1);
+            list[n] = args[n];
+            n++;
+        }
+        snprintf(args[n], sizeof args[n], "%s::%s", repo, name);
+        list[n] = args[n];
+        n++;
+        for (size_t i = 0; i < cfg.n_includes; i++) {
+            snprintf(args[n], sizeof args[n], "pp:%s", cfg.includes[i] + 1);
+            list[n] = args[n];
+            n++;
+        }
+        list[n] = NULL;
+        long long sum = run_sum(list, home, token);
+        /* At the archive's rate; a sum past it would be a fault. */
+        bytes = sum < 0 || sum > original ? -1 : (long long)((double)sum * (double)bytes / (double)original);
+    }
+    if (bytes < 0)
+        puts("(xs-size (result \"failed\"))");
+    else
+        printf("(xs-size (result \"ok\") (bytes %lld))\n", bytes);
     return fflush(stdout) == 0 ? 0 : 1;
 }
 
@@ -411,15 +517,69 @@ static int write_file(const char *path, const char *text, size_t len, mode_t mod
 
 /* 1 when a unit file there is the program's own (its first line), 0 when
  * there is none, -1 when it is someone else's or a link. */
-static int unit_ours(const char *path)
+static int unit_marked(const char *path, const char *mark)
 {
     int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0)
         return errno == ENOENT ? 0 : -1;
-    char head[sizeof UNIT_MARK];
-    ssize_t n = read(fd, head, sizeof head - 1);
+    size_t len = strlen(mark);
+    char head[128];
+    ssize_t n = len < sizeof head ? read(fd, head, len) : -1;
     close(fd);
-    return n == (ssize_t)(sizeof head - 1) && memcmp(head, UNIT_MARK, sizeof head - 1) == 0 ? 1 : -1;
+    return n == (ssize_t)len && memcmp(head, mark, len) == 0 ? 1 : -1;
+}
+
+static int unit_ours(const char *path)
+{
+    return unit_marked(path, UNIT_MARK);
+}
+
+/* 1 when the file at path is exactly text, 0 when there is none, -1 when
+ * it is something else or a link. */
+static int unit_exactly(const char *path, const char *text)
+{
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return errno == ENOENT ? 0 : -1;
+    size_t len = strlen(text);
+    char have[2048];
+    ssize_t n = len < sizeof have ? read(fd, have, sizeof have) : -1;
+    close(fd);
+    return n == (ssize_t)len && memcmp(have, text, len) == 0 ? 1 : -1;
+}
+
+/* The cloud folder's timer and service: written while a cloud folder is
+ * chosen, taken away when not, each only while it is exactly the
+ * program's text; want -1 only looks. 1 written or removed, 0 nothing to
+ * do, -1 one of them is something else (then nothing is done). *had: the
+ * timer is the program's. */
+static int cloud_units(const char *units, int want, int *had)
+{
+    char timer[PATH_MAX + 64], service[PATH_MAX + 64], ttext[1024], stext[1024];
+    snprintf(timer, sizeof timer, "%s/" GAUDIT_XS_CLOUD_UNIT ".timer", units);
+    snprintf(service, sizeof service, "%s/" GAUDIT_XS_CLOUD_UNIT ".service", units);
+    int tl = gaudit_xs_cloud_timer_text(ttext, sizeof ttext);
+    int sl = gaudit_xs_cloud_service_text(GAUDIT_COPIES_PATH, stext, sizeof stext);
+    if (tl < 0 || sl < 0)
+        return -1;
+    int t = unit_exactly(timer, ttext), s = unit_exactly(service, stext);
+    *had = t == 1;
+    if (t < 0 || s < 0)
+        return -1;
+    if (want < 0)
+        return 0;   /* only looked */
+    if (!want) {
+        if (t)
+            unlink(timer);
+        if (s)
+            unlink(service);
+        return t || s;
+    }
+    if (t && s)
+        return 0;
+    if (write_file(service, stext, (size_t)sl, 0644) != 0 || write_file(timer, ttext, (size_t)tl, 0644) != 0)
+        return -1;
+    return 1;
 }
 
 static void systemctl(const char *home, const char *verb, const char *unit)
@@ -430,9 +590,17 @@ static void systemctl(const char *home, const char *verb, const char *unit)
     run(argv, home, NULL, NULL, NULL, 0, NULL, 0);
 }
 
+/* enable or disable, and start or stop with it. */
+static void systemctl_now(const char *home, const char *verb, const char *unit)
+{
+    char *argv[] = { (char *)SYSTEMCTL, (char *)"--user", (char *)verb, (char *)"--now", (char *)unit, NULL };
+    run(argv, home, NULL, NULL, NULL, 0, NULL, 0);
+}
+
 /* The setup written, and a unit for each of its disks; units for disks no
- * longer in it taken away (the program's own only). -1 when the setup
- * could not be written, and nothing else is done. */
+ * longer in it taken away (the program's own only), and the cloud folder's
+ * timer written or taken away. -1 when the setup could not be written, and
+ * nothing else is done. */
 static int apply(const char *home, const char *text, size_t len, const gaudit_xs_config *cfgp, unsigned *n_written,
                  unsigned *n_removed, unsigned *n_foreign)
 {
@@ -453,7 +621,7 @@ static int apply(const char *home, const char *text, size_t len, const gaudit_xs
     unsigned written = 0, foreign = 0;
     for (size_t i = 0; i < cfg.n_disks; i++) {
         char name[128], unit_path[PATH_MAX + 128], unit[2048];
-        int ulen = gaudit_xs_unit_text(cfg.disks[i].uuid, GAUDIT_DISKS_PATH, unit, sizeof unit);
+        int ulen = gaudit_xs_unit_text(cfg.disks[i].uuid, GAUDIT_COPIES_PATH, unit, sizeof unit);
         if (gaudit_xs_unit_name(cfg.disks[i].uuid, name, sizeof name) < 0 || ulen < 0)
             continue;
         snprintf(unit_path, sizeof unit_path, "%s/%s", units, name);
@@ -495,12 +663,25 @@ static int apply(const char *home, const char *text, size_t len, const gaudit_xs
         snprintf(p, sizeof p, "%s/%s", units, gone[i]);
         unlink(p);
     }
+    /* The cloud folder's timer, stopped before its files go. */
+    int cloud_had = 0;
+    if (!cfg.cloud[0] && cloud_units(units, -1, &cloud_had) == 0 && cloud_had)
+        systemctl_now(home, "disable", GAUDIT_XS_CLOUD_UNIT ".timer");
+    int cloud = cloud_units(units, cfg.cloud[0] != '\0', &cloud_had);
+    if (cloud < 0)
+        foreign++;
+    else if (cloud > 0 && !cfg.cloud[0])
+        n_gone++;
+    else if (cloud > 0)
+        written++;
     systemctl(home, "daemon-reload", NULL);
     for (size_t i = 0; i < cfg.n_disks; i++) {
         char name[128];
         if (gaudit_xs_unit_name(cfg.disks[i].uuid, name, sizeof name) >= 0)
             systemctl(home, "enable", name);
     }
+    if (cfg.cloud[0] && cloud >= 0)
+        systemctl_now(home, "enable", GAUDIT_XS_CLOUD_UNIT ".timer");
     *n_written = written;
     *n_removed = n_gone;
     *n_foreign = foreign;
@@ -602,7 +783,8 @@ static int disk_change(const char *home, const char *act, const char *uuid, cons
     } else if (strcmp(act, "remove") == 0) {
         if (at < 0)
             return disk_done("unchanged");
-        if (cfg.n_disks <= 1)
+        /* The last disk only while a cloud folder takes the copies. */
+        if (cfg.n_disks <= 1 && cfg.cloud[0] == '\0')
             return disk_done("last");
         memmove(&cfg.disks[at], &cfg.disks[at + 1], (cfg.n_disks - (size_t)at - 1) * sizeof cfg.disks[0]);
         cfg.n_disks--;
@@ -669,6 +851,175 @@ static int folder_change(const char *home, const char *act, const char *kind, co
     return disk_done("ok");
 }
 
+static int cloud_now(const char *home, const gaudit_xs_config *cfg, gaudit_xs_cloud_copy *copies);
+static int drop_slot(const char *home, gaudit_xs_config *cfg, int at);
+
+/* extstore slot add | name ID [NAME] | mark ID | unmark ID | remove ID | off: the
+ * cloud folder's pool, the setup file only, but for off, which takes the
+ * cloud folder away as the setup page's None does: its timer goes, and the
+ * copies at the service are kept. Never while no disk takes the copies. add: a new position at the end, with
+ * an id not in use. name: the user's name for it, none for the default.
+ * mark: it goes with its copy when the next copy is written (gaudit-copies
+ * removes them), never the last kept; unmark takes that back. */
+static int slot_change(const char *home, int argc, char *argv[])
+{
+    gaudit_xs_config cfg;
+    const char *act = argv[3];
+    if (load(home, &cfg) != 0 || cfg.cloud[0] == '\0')
+        return disk_done("no-setup");
+    if (strcmp(act, "off") == 0 && argc == 4) {
+        if (cfg.n_disks == 0)
+            return disk_done("last");
+        cfg.cloud[0] = '\0';
+        cfg.cloud_keep = 0;
+        cfg.n_slots = 0;
+        static char text[INPUT_MAX];
+        unsigned written, removed, foreign;
+        int len = gaudit_xs_format(&cfg, text, sizeof text);
+        if (len < 0 || apply(home, text, (size_t)len, &cfg, &written, &removed, &foreign) != 0)
+            return disk_done("failed");
+        return disk_done(foreign ? "foreign" : "ok");
+    }
+    if (strcmp(act, "add") == 0 && argc == 4) {
+        if (cfg.n_slots >= GAUDIT_XS_CLOUD_KEEP_MAX)
+            return disk_done("full");
+        unsigned id = 1;
+        for (int again = 1; again;) {
+            again = 0;
+            for (size_t i = 0; i < cfg.n_slots; i++)
+                if (cfg.slots[i].id == id) {
+                    id++;
+                    again = 1;
+                }
+        }
+        if (id > GAUDIT_XS_SLOT_ID_MAX)
+            return disk_done("full");
+        memset(&cfg.slots[cfg.n_slots], 0, sizeof cfg.slots[0]);
+        cfg.slots[cfg.n_slots++].id = id;
+        cfg.cloud_keep = (unsigned)cfg.n_slots;
+    } else if (argc == 5 && strcmp(act, "remove") == 0) {
+        /* A position with no copy goes at once: there is nothing to wait for. */
+        char *end;
+        unsigned long id = strtoul(argv[4], &end, 10);
+        int at = -1;
+        for (size_t i = 0; *end == '\0' && i < cfg.n_slots; i++)
+            if (cfg.slots[i].id == id)
+                at = (int)i;
+        if (at < 0)
+            return disk_done("missing");
+        if (!cfg.slots[at].marked && gaudit_xs_cloud_kept(&cfg) <= 1)
+            return disk_done("last");
+        static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
+        int n = cloud_now(home, &cfg, copies);
+        for (int i = 0; i < n; i++)
+            if (copies[i].slot == id)
+                return disk_done("busy");
+        return disk_done(drop_slot(home, &cfg, at) == 0 ? "ok" : "failed");
+    } else if ((argc == 5 || argc == 6) && (strcmp(act, "name") == 0 || strcmp(act, "mark") == 0
+                                           || strcmp(act, "unmark") == 0)) {
+        char *end;
+        unsigned long id = strtoul(argv[4], &end, 10);
+        int at = -1;
+        for (size_t i = 0; *end == '\0' && i < cfg.n_slots; i++)
+            if (cfg.slots[i].id == id)
+                at = (int)i;
+        if (at < 0)
+            return disk_done("missing");
+        if (strcmp(act, "name") == 0) {
+            const char *name = argc == 6 ? argv[5] : "";
+            if (!gaudit_xs_slot_name_ok(name))
+                return 2;
+            snprintf(cfg.slots[at].name, sizeof cfg.slots[at].name, "%s", name);
+        } else if (argc != 5) {
+            return 2;
+        } else if (strcmp(act, "mark") == 0) {
+            if (cfg.slots[at].marked)
+                return disk_done("unchanged");
+            if (gaudit_xs_cloud_kept(&cfg) <= 1)
+                return disk_done("last");
+            cfg.slots[at].marked = 1;
+        } else {
+            if (!cfg.slots[at].marked)
+                return disk_done("unchanged");
+            cfg.slots[at].marked = 0;
+        }
+    } else {
+        return 2;
+    }
+    static char out[INPUT_MAX];
+    char path_conf[PATH_MAX];
+    int len = gaudit_xs_format(&cfg, out, sizeof out);
+    if (len < 0 || gaudit_xs_config_path(home, path_conf, sizeof path_conf) < 0
+        || write_file(path_conf, out, (size_t)len, 0600) != 0)
+        return disk_done("failed");
+    return disk_done("ok");
+}
+
+/* The copies in the cloud folder now, each in its position. Listing the
+ * folder is fine here, a mount too: the user asked for this change. */
+static int cloud_now(const char *home, const gaudit_xs_config *cfg, gaudit_xs_cloud_copy *copies)
+{
+    static gaudit_xs_cloud_copy before[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int nb = gaudit_xs_cloud_record_read(home, before, GAUDIT_XS_CLOUD_COPIES_MAX);
+    int n = gaudit_xs_cloud_list(cfg->cloud, copies, GAUDIT_XS_CLOUD_COPIES_MAX);
+    if (n > 0)
+        gaudit_xs_cloud_assign(cfg, copies, (unsigned)n, before, nb > 0 ? (unsigned)nb : 0);
+    return n;
+}
+
+/* The setup without position at, and the record as the folder is now. */
+static int drop_slot(const char *home, gaudit_xs_config *cfg, int at)
+{
+    if (at >= 0) {
+        memmove(&cfg->slots[at], &cfg->slots[at + 1], (cfg->n_slots - (size_t)at - 1) * sizeof cfg->slots[0]);
+        cfg->n_slots--;
+        cfg->cloud_keep = (unsigned)cfg->n_slots;
+    }
+    static char out[INPUT_MAX];
+    char path_conf[PATH_MAX];
+    int len = gaudit_xs_format(cfg, out, sizeof out);
+    if (len < 0 || gaudit_xs_config_path(home, path_conf, sizeof path_conf) < 0
+        || write_file(path_conf, out, (size_t)len, 0600) != 0)
+        return -1;
+    static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = cloud_now(home, cfg, copies);
+    if (n >= 0)
+        (void)gaudit_xs_cloud_record_write(home, copies, (unsigned)n);
+    return 0;
+}
+
+/* extstore copy delete NAME: one copy the program wrote in the cloud
+ * folder, deleted now at the user's word (the service then deletes it at
+ * its end too), with its position, if it has one. Not one being written,
+ * and not the last position kept: that one stops the copies instead. */
+static int copy_delete(const char *home, const char *name)
+{
+    gaudit_xs_config cfg;
+    if (!gaudit_xs_copy_name_ok(name))
+        return 2;
+    if (load(home, &cfg) != 0 || cfg.cloud[0] == '\0')
+        return disk_done("no-setup");
+    static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = cloud_now(home, &cfg, copies);
+    int c = -1;
+    for (int i = 0; i < n; i++)
+        if (strcmp(copies[i].name, name) == 0)
+            c = i;
+    if (c < 0)
+        return disk_done("missing");
+    if (copies[c].state != GAUDIT_XS_COPY_WHOLE)
+        return disk_done("busy");
+    int at = -1;
+    for (size_t k = 0; copies[c].slot != 0 && k < cfg.n_slots; k++)
+        if (cfg.slots[k].id == copies[c].slot)
+            at = (int)k;
+    if (at >= 0 && !cfg.slots[at].marked && gaudit_xs_cloud_kept(&cfg) <= 1)
+        return disk_done("last");
+    if (gaudit_xs_cloud_remove(cfg.cloud, name) != 0)
+        return disk_done("failed");
+    return disk_done(drop_slot(home, &cfg, at) == 0 ? "ok" : "failed");
+}
+
 int gaudit_extstore_mode(int argc, char *argv[])
 {
     struct passwd *pw = getpwuid(getuid());
@@ -680,12 +1031,18 @@ int gaudit_extstore_mode(int argc, char *argv[])
         return secret(pw->pw_dir, argv[3]);
     if (argc == 3 && strcmp(argv[2], "disks") == 0)
         return disks();
+    if (argc == 5 && strcmp(argv[2], "size") == 0)
+        return size(pw->pw_dir, argv[3], argv[4]);
     if (argc == 3 && strcmp(argv[2], "setup") == 0)
         return setup(pw->pw_dir);
     if (argc == 6 && strcmp(argv[2], "folder") == 0)
         return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], NULL);
     if (argc == 7 && strcmp(argv[2], "folder") == 0)
         return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], argv[6]);
+    if (argc == 5 && strcmp(argv[2], "copy") == 0 && strcmp(argv[3], "delete") == 0)
+        return copy_delete(pw->pw_dir, argv[4]);
+    if (argc >= 4 && argc <= 6 && strcmp(argv[2], "slot") == 0)
+        return slot_change(pw->pw_dir, argc, argv);
     if ((argc == 5 || argc == 6) && strcmp(argv[2], "disk") == 0)
         return disk_change(pw->pw_dir, argv[3], argv[4], argc == 6 ? argv[5] : "");
     return 2;

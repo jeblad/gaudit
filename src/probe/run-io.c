@@ -50,7 +50,8 @@ static int conf_valid(const gaudit_conf_report *c)
 {
     return plain_word(c->template_id)
         && (strcmp(c->action, "on") == 0 || strcmp(c->action, "remove") == 0
-            || strcmp(c->action, "add") == 0 || strcmp(c->action, "set") == 0)
+            || strcmp(c->action, "add") == 0 || strcmp(c->action, "set") == 0
+            || strcmp(c->action, "wipe") == 0)
         && gaudit_conf_result_known(c->result);
 }
 

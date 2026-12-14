@@ -4,13 +4,14 @@
 #   orchestrator/  the "backup" mode, as the user
 #   rules/         the report, in Guile (run by gaudit-engine)
 target_sources(gaudit_probe PRIVATE common/backup.c common/bk-own.c common/vorta-lines.c common/extstore.c
-                                    common/bk-choice.c)
+                                    common/bk-choice.c ${PROJECT_SOURCE_DIR}/src/helper/sha256.c)
 target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/backend)
 target_sources(gaudit-orchestrator PRIVATE orchestrator/backup-mode.c orchestrator/extstore-mode.c)
 target_include_directories(gaudit-orchestrator PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/orchestrator)
 target_sources(gaudit PRIVATE plugin.c gaudit-backup.c gaudit-extstore-page.c gaudit-setup-first.c gaudit-xs-disks.c
-                              gaudit-xs-folders.c)
+                              gaudit-xs-folders.c
+                              gaudit-xs-cloud.c)
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Its own text domain: the report and the fix pages.

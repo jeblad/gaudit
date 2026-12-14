@@ -37,7 +37,7 @@ long long gaudit_av_again_seconds(int again)
 /* Where disks are mounted: /run/media/<user> (udisks on most systems) and
  * /media/<user> (on some). systemd watches them, so nothing of the
  * program's own runs meanwhile; it starts the service not once per
- * change and sometimes before the mount, which gaudit-disks allows for. */
+ * change and sometimes before the mount, which gaudit-disk-scan allows for. */
 int gaudit_av_disks_path_text(char *buf, size_t len)
 {
     int n = snprintf(buf, len,

@@ -22,12 +22,15 @@ src/gui/gaudit-category.c
 src/gui/gaudit-environ-page.c
 src/gui/gaudit-self.c
 src/gui/gaudit-sourceless-page.c
-src/disks/main.c
+src/disks/companion.c
+src/disks/copies.c
+src/disks/disk-scan.c
 src/disks/write.c
 src/disks/scan.c
 src/disks/scan-run.c
 data/gaudit.desktop.in
-data/gaudit-disks.desktop.in
+data/gaudit-copies.desktop.in
+data/gaudit-disk-scan.desktop.in
 src/places-notify/main.c
 data/gaudit-places-notify.desktop.in
 data/gaudit.policy.in

@@ -3,6 +3,7 @@
 
 #include "gaudit-folders.h"
 #include "gaudit-task-page.h"
+#include "gaudit-window.h"
 
 #include <glib/gi18n.h>
 #include <string.h>
@@ -19,7 +20,7 @@
 typedef struct {
     const GauditTaskInfo *task;
     AdwPreferencesGroup *group;  /* weak; the widgets below are in it */
-    GtkWidget *list, *add, *add_row, *entry, *note, *note_row;
+    GtkWidget *list, *add, *add_row, *entry;
     GPtrArray *rows;             /* the folders' rows, after the home folder's */
     char *selected;              /* the selected folder, or NULL */
     gboolean filling;            /* the widgets are being filled, not changed by the user */
@@ -36,10 +37,28 @@ static void folders_free(gpointer p)
     g_free(f);
 }
 
+/* What a change came to, as a toast: the group itself only has rows. A
+ * warning (not done, refused, a typing error) stays until it is closed;
+ * what went as asked goes by itself. */
+static void toast(Folders *f, const char *text, gboolean warning)
+{
+    GtkRoot *root = text != NULL && f->group != NULL ? gtk_widget_get_root(GTK_WIDGET(f->group)) : NULL;
+    if (root == NULL || !GAUDIT_IS_WINDOW(root))
+        return;
+    if (warning)
+        gaudit_window_toast_warning(GAUDIT_WINDOW(root), text);
+    else
+        gaudit_window_toast(GAUDIT_WINDOW(root), text);
+}
+
 static void say(Folders *f, const char *text)
 {
-    gtk_label_set_text(GTK_LABEL(f->note), text != NULL ? text : "");
-    gtk_widget_set_visible(f->note_row, text != NULL);
+    toast(f, text, TRUE);
+}
+
+static void info(Folders *f, const char *text)
+{
+    toast(f, text, FALSE);
 }
 
 static void on_row_activated(AdwActionRow *row, gpointer data);
@@ -137,10 +156,10 @@ static void taken(Folders *f, GauditFolderResult r, const char *kept)
     }
     /* A disk that is not plugged in is a good reason, a typing error is
      * not: said either way, and the folder kept. */
-    say(f, r == GAUDIT_FOLDER_OK && !g_file_test(kept, G_FILE_TEST_IS_DIR)
-               ? _("There is no such folder now. It is searched when it is there, for example once "
-                   "its disk is plugged in.")
-               : refused_text(r));
+    if (r == GAUDIT_FOLDER_OK && !g_file_test(kept, G_FILE_TEST_IS_DIR))
+        info(f, _("Not there now: it is searched once its disk is plugged in"));
+    else
+        say(f, refused_text(r));
 }
 
 /* --- Adding ------------------------------------------------------------------ */
@@ -278,17 +297,6 @@ GtkWidget *gaudit_folders_group_new(const GauditTaskInfo *task)
                                    _("Remove from the List"), -1);
     adw_entry_row_add_suffix(ADW_ENTRY_ROW(f->entry), bin);
     adw_preferences_group_add(group, f->entry);
-
-    f->note = gtk_label_new(NULL);
-    gtk_label_set_wrap(GTK_LABEL(f->note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(f->note), 0.0f);
-    gtk_widget_set_margin_top(f->note, 12);
-    gtk_widget_set_margin_bottom(f->note, 12);
-    gtk_widget_set_margin_start(f->note, 12);
-    gtk_widget_set_margin_end(f->note, 12);
-    f->note_row = plain_row(f->note);
-    adw_preferences_group_add(group, f->note_row);
-    say(f, NULL);
 
     f->list = gtk_widget_get_ancestor(f->entry, GTK_TYPE_LIST_BOX);
     gtk_list_box_set_selection_mode(GTK_LIST_BOX(f->list), GTK_SELECTION_SINGLE);

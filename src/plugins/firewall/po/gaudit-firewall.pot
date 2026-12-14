@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:45+0100\n"
+"POT-Creation-Date: 2026-12-14 19:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -456,154 +456,145 @@ msgid ""
 msgstr ""
 
 #: src/plugins/firewall/gaudit-places.c:127
-msgid ""
-"A file of the same name is there that the program did not write, so nothing "
-"more was changed."
+msgid "Stopped: a file of the same name is not the program's"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:130
-msgid ""
-"The list has been changed since the program wrote it, so nothing was changed."
+#: src/plugins/firewall/gaudit-places.c:129
+msgid "Nothing changed: the list was changed by something else"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:132
-msgid ""
-"A folder on the way is missing or not the administrator's alone, so nothing "
-"was written."
+#: src/plugins/firewall/gaudit-places.c:131
+msgid "Nothing written: a folder on the way is missing or not safe"
+msgstr ""
+
+#: src/plugins/firewall/gaudit-places.c:133
+msgid "Not done: something the program needs is missing, such as nft"
 msgstr ""
 
 #: src/plugins/firewall/gaudit-places.c:134
-msgid ""
-"Not done: something the program needs is missing, such as nft or the program "
-"itself."
-msgstr ""
-
-#: src/plugins/firewall/gaudit-places.c:136
 msgid "It did not work, and nothing was changed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:142
+#: src/plugins/firewall/gaudit-places.c:140
 msgid ""
 "Not undone: what was set aside for it is gone, as after a restart. You can "
 "switch it on and add the places anew."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:147
+#: src/plugins/firewall/gaudit-places.c:145
 msgid "Switched on again, with your places as they were."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:149
+#: src/plugins/firewall/gaudit-places.c:147
 msgid ""
 "Switched on. Every network is kept closed until you add a place you trust. "
 "Add the network the computer is on now with the plus sign under Places in "
 "the report."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:151
+#: src/plugins/firewall/gaudit-places.c:149
 msgid ""
 "Switched off. The places you had added are removed, but you can undo this. "
 "The firewall's own rules decide everywhere again."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:182
+#: src/plugins/firewall/gaudit-places.c:180
 msgid "Go back and open this page again to see it as it is now."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:230
+#: src/plugins/firewall/gaudit-places.c:228
 msgid ""
 "The program could not set up its notifications, so it will not tell you when "
 "the computer is on a network not on your list."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:232
+#: src/plugins/firewall/gaudit-places.c:230
 msgid "The program could not remove its notifications from your account."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:234
+#: src/plugins/firewall/gaudit-places.c:232
 msgid ""
 "The program will tell you when the computer is on a network not on your list."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:259
-#: src/plugins/firewall/gaudit-places-edit.c:267
+#: src/plugins/firewall/gaudit-places.c:257
 msgid "Nothing was changed, since the administrator password was not given."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:277
+#: src/plugins/firewall/gaudit-places.c:275
 msgid "The program is looking at the network again…"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:297
-#: src/plugins/firewall/gaudit-places-edit.c:310
+#: src/plugins/firewall/gaudit-places.c:295
 msgid ""
 "Waiting for administrator rights. Use the switch in the header bar; the "
 "program then goes on by itself."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:345
+#: src/plugins/firewall/gaudit-places.c:343
 msgid "Undo"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:346
+#: src/plugins/firewall/gaudit-places.c:344
 msgid "Switch Off Again"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:346
+#: src/plugins/firewall/gaudit-places.c:344
 msgid "Switch On Again, With Your Places"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:353
+#: src/plugins/firewall/gaudit-places.c:351
 msgid "Switch Off"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:353
+#: src/plugins/firewall/gaudit-places.c:351
 msgid "Switch On"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:367
+#: src/plugins/firewall/gaudit-places.c:365
 msgid "The program has not looked at the network yet."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:369
+#: src/plugins/firewall/gaudit-places.c:367
 msgid "The program meant to close the local network, but could not."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:372
+#: src/plugins/firewall/gaudit-places.c:370
 msgid "The computer is at a place on your list that you trust."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:373
+#: src/plugins/firewall/gaudit-places.c:371
 msgid ""
 "The computer is at a place on your list that you do not trust, so it is kept "
 "closed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:375
+#: src/plugins/firewall/gaudit-places.c:373
 msgid ""
 "The computer is at a place not on your list, so the local network is closed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:377
+#: src/plugins/firewall/gaudit-places.c:375
 msgid ""
 "The network the computer is on now looks like a place on your list, but does "
 "not add up, so it is kept closed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:379
+#: src/plugins/firewall/gaudit-places.c:377
 msgid "The network cannot be recognized right now, so it is kept closed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:404
+#: src/plugins/firewall/gaudit-places.c:402
 msgid "Keep Unknown Networks Closed"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:409
+#: src/plugins/firewall/gaudit-places.c:407
 msgid ""
 "Every network this computer joins can reach the services on it, a café's or "
 "a hotel's as much as your home's."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:411
+#: src/plugins/firewall/gaudit-places.c:409
 msgid ""
 "Switched on, the program turns away new connections from the local network "
 "everywhere, except at places you have added and trust. What this computer "
@@ -611,7 +602,7 @@ msgid ""
 "no place is known, so every network is kept closed until you add one."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:416
+#: src/plugins/firewall/gaudit-places.c:414
 msgid ""
 "Switching on needs administrator rights, so use the switch in the header "
 "bar. The program writes these files, and Undo removes them again:\n"
@@ -622,7 +613,7 @@ msgid ""
 "network changes"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:425
+#: src/plugins/firewall/gaudit-places.c:423
 msgid ""
 "The places are listed under Places in the report, where you add, name, "
 "change and remove them. At a place you trust, the firewall's own rules "
@@ -631,7 +622,7 @@ msgid ""
 "trust is only remembered, and kept closed."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:430
+#: src/plugins/firewall/gaudit-places.c:428
 msgid ""
 "A place is recognized by its router and the network's name, or that it is by "
 "cable, so add your home once for each way you connect. That holds against "
@@ -642,11 +633,11 @@ msgid ""
 "networks on it, but not the rest."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:461
+#: src/plugins/firewall/gaudit-places.c:459
 msgid "Switched On"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places.c:467
+#: src/plugins/firewall/gaudit-places.c:465
 msgid ""
 "The program runs at start-up, before sleep and when the network changes. "
 "Switching off removes its files and your places, and the firewall's own "
@@ -654,90 +645,93 @@ msgid ""
 "on anew or restart the computer."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:123
+#: src/plugins/firewall/gaudit-places-edit.c:136
 msgid "Removed once administrator rights are given"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:124
+#: src/plugins/firewall/gaudit-places-edit.c:137
 msgid "Changed once administrator rights are given"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:197
+#: src/plugins/firewall/gaudit-places-edit.c:210
 msgid "The name could not be saved."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:227
-msgid ""
-"A name can be up to 64 bytes long, without quotation marks or backslashes."
+#: src/plugins/firewall/gaudit-places-edit.c:240
+msgid "At most 64 bytes, without quotation marks or backslashes"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:270
-msgid ""
-"Added, and not trusted until you say so. Give it a name of your own if you "
-"like."
+#: src/plugins/firewall/gaudit-places-edit.c:280
+msgid "Nothing changed: the administrator password was not given"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:273
-msgid ""
-"Not added: the router did not answer, or the network could not be recognized "
-"fully. Try again once the network has settled."
+#: src/plugins/firewall/gaudit-places-edit.c:282
+msgid "Added, and not trusted until you say so"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:367
+#: src/plugins/firewall/gaudit-places-edit.c:284
+msgid "Not added: the network could not be recognized. Try again shortly"
+msgstr ""
+
+#: src/plugins/firewall/gaudit-places-edit.c:318
+msgid "Waiting for administrator rights: use the switch in the header bar"
+msgstr ""
+
+#: src/plugins/firewall/gaudit-places-edit.c:374
 #, c-format
 msgid "Remove “%s”?"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:368
+#: src/plugins/firewall/gaudit-places-edit.c:375
 msgid "Remove the Place?"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:370
+#: src/plugins/firewall/gaudit-places-edit.c:377
 msgid ""
 "The network is then kept closed, as any unknown one. You can add the place "
 "again only while the computer is there."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:372
+#: src/plugins/firewall/gaudit-places-edit.c:379
 msgid "_Cancel"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:372
+#: src/plugins/firewall/gaudit-places-edit.c:379
 msgid "_Remove"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:460
+#: src/plugins/firewall/gaudit-places-edit.c:467
 msgid "Name"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:461
+#: src/plugins/firewall/gaudit-places-edit.c:468
 msgid "Press Enter to save the name"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:462
+#: src/plugins/firewall/gaudit-places-edit.c:469
 msgid "Trusted"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:462
+#: src/plugins/firewall/gaudit-places-edit.c:469
 msgid "Not Trusted"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:465
+#: src/plugins/firewall/gaudit-places-edit.c:472
 msgid ""
 "Trusted: the firewall's own rules decide here. Not trusted: kept closed, as "
 "an unknown network."
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:471
-#: src/plugins/firewall/gaudit-places-edit.c:473
+#: src/plugins/firewall/gaudit-places-edit.c:478
+#: src/plugins/firewall/gaudit-places-edit.c:480
 msgid "Remove From the List"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:534
+#: src/plugins/firewall/gaudit-places-edit.c:529
 msgid "Add the Network the Computer Is On Now"
 msgstr ""
 
-#: src/plugins/firewall/gaudit-places-edit.c:535
+#: src/plugins/firewall/gaudit-places-edit.c:530
 msgid "The network the computer is on now is already on the list"
 msgstr ""
 

@@ -22,6 +22,7 @@
 #include <signal.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
 #include <sys/socket.h>
@@ -85,8 +86,80 @@ static int open_disk(const char *uuid, const char **code, void *data)
     return fd;
 }
 
-int main(void)
+/* gaudit-xs-writer --wipe <uuid> <uid>: run by the helper as root, with
+ * the administrator password, when the user takes a disk out of the
+ * rotation and asks for its copies to be deleted too. Never through the
+ * socket, which the account can reach without a password. Only a disk on
+ * root's list, kept for that account; the program's own copies, its
+ * README and its folder, nothing else; the disk is forgotten in the
+ * record, so it never stands in for another. Exit 0 done, 3 not plugged
+ * in, 4 in use or mounted elsewhere, 2 refused, 1 failed. */
+static int wipe(const char *uuid, const char *uid_text)
 {
+    char *end;
+    unsigned long uid = strtoul(uid_text, &end, 10);
+    xs_disks disks;
+    if (getuid() != 0 || geteuid() != 0 || *end != '\0' || end == uid_text || !xs_uuid_ok(uuid)
+        || read_list(&disks) != 0 || disks.uid != (uid_t)uid || !xs_disks_has(&disks, uuid)) {
+        fprintf(stderr, "gaudit-xs-writer: wipe refused\n");
+        return 2;
+    }
+    struct stat st;
+    if ((mkdir(RUN_DIR, 0700) != 0 && errno != EEXIST) || lstat(RUN_DIR, &st) != 0 || !S_ISDIR(st.st_mode) ||
+        st.st_uid != 0 || (st.st_mode & 077) || xs_private_mounts() != 0) {
+        fprintf(stderr, "gaudit-xs-writer: %s\n", strerror(errno));
+        return 1;
+    }
+    Disk disk = { .disks = &disks, .lock = -1 };
+    const char *code = NULL;
+    int rootfd = open_disk(uuid, &code, &disk);
+    int rc = 0;
+    if (rootfd < 0) {
+        rc = code != NULL && strcmp(code, "disk") == 0 ? 3
+             : code != NULL && (strcmp(code, "busy") == 0 || strcmp(code, "mounted") == 0) ? 4
+                                                                                          : 1;
+    } else {
+        /* Forgotten first: a disk half emptied never stands in for another. */
+        if (xs_record_note("/" XS_RECORD_PATH, uuid, NULL, 0, 0) != 0)
+            rc = 1;
+        int top = rc == 0 ? openat(rootfd, XS_TOP, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : -1;
+        if (top >= 0) {
+            xs_copy *c = NULL;
+            size_t n = 0;
+            if (xs_list(top, &c, &n) == 0) {
+                for (size_t i = 0; i < n; i++)
+                    if (c[i].folder[0] && xs_remove(top, c[i].folder) != 0)
+                        rc = 1;
+                xs_copies_free(c, n);
+            } else {
+                rc = 1;
+            }
+            close(top);
+            if (rc == 0 && unlinkat(rootfd, XS_TOP, AT_REMOVEDIR) != 0 && errno != ENOENT)
+                rc = 1;   /* something not the program's is left in it */
+        } else if (rc == 0 && errno != ENOENT) {
+            rc = 1;
+        }
+        if (xs_readme_remove(rootfd) < 0)
+            rc = 1;
+        syncfs(rootfd);
+        close(rootfd);
+        fprintf(stderr, "gaudit-xs-writer: the copies on %s were deleted at the user's word%s\n", uuid,
+                rc == 0 ? "" : ", not all of them");
+    }
+    if (disk.mounted)
+        (void)xs_disk_unmount(disk.dir);
+    if (disk.lock >= 0)
+        close(disk.lock);
+    return rc;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc == 4 && strcmp(argv[1], "--wipe") == 0)
+        return wipe(argv[2], argv[3]);
+    if (argc != 1)
+        return 2;
     umask(022);
     /* The user's side going away is said by write's EPIPE, never a signal
      * that would end the program before the disk is unmounted. */

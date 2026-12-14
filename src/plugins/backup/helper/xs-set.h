@@ -53,3 +53,10 @@ int gaudit_xs_service_text(const char *program, char *buf, size_t size);
  * or NULL for the last two (tests) to run nothing. */
 gaudit_conf_result gaudit_xs_set(const gaudit_conf_env *env, gaudit_xs_set_op op, uid_t uid, const char *uuid,
                                  const char *program, const char *systemctl, const char *udevadm);
+
+/* Deletes the program's copies on a disk on the list, for the account that
+ * asked, by running program (gaudit-xs-writer) with --wipe: the disk
+ * mounted where only it sees it. Before the disk is taken off the list.
+ * removed: done; not-there: the disk is not plugged in; precondition: it
+ * is in use or mounted elsewhere; error: anything else. */
+gaudit_conf_result gaudit_xs_wipe(uid_t uid, const char *uuid, const char *program);

@@ -102,3 +102,6 @@ int xs_note_write(int dirfd, const char *name, const char *text, size_t len);
  * 0 left alone, -1 failed. */
 #define XS_README_MARK "<!-- written by gAudit: copies to external disks -->"
 int xs_readme(int rootfd, const char *text, size_t len);
+/* Removes the README at the disk's root when it is the program's own (it
+ * starts with the mark), never another. 1 removed, 0 left alone, -1 failed. */
+int xs_readme_remove(int rootfd);

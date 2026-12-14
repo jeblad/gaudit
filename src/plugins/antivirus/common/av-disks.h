@@ -2,7 +2,7 @@
 /* Scanning a disk put in (see AGENTS.md, "Scanning a
  * disk that is put in"): off until the user switches it on, on Antivirus'
  * page. Switched on, a user path unit watches the folders disks are
- * mounted under and starts gaudit-disks, which asks whether to scan a
+ * mounted under and starts gaudit-disk-scan, which asks whether to scan a
  * removable disk not scanned within its time limit. The limit in the
  * service's own text is for a disk without one of its own, which is chosen
  * in the report; switched on, it is a day. Plain C, no GLib. */
@@ -30,7 +30,7 @@ const char *gaudit_av_again_id(int again);
 int gaudit_av_again_from_id(const char *id);
 long long gaudit_av_again_seconds(int again);
 
-/* The two units' text, for gaudit-disks at exe (absolute and plain). 0, or -1. */
+/* The two units' text, for gaudit-disk-scan at exe (absolute and plain). 0, or -1. */
 int gaudit_av_disks_path_text(char *buf, size_t len);
 int gaudit_av_disks_service_text(const char *exe, int again, char *buf, size_t len);
 
@@ -52,7 +52,7 @@ int gaudit_av_parse_disks(const char *line, int *state, int *again, int *undo);
 
 /* --- The disks the program knows -------------------------
  *
- * Those scanned, from the notes gaudit-disks keeps under
+ * Those scanned, from the notes gaudit-disk-scan keeps under
  * home/.local/state/gaudit/disk-scan/ (when last scanned in full, what was
  * found, whether a scan is not finished); those never asked about; and
  * those the user has named or added. One line each:
@@ -131,7 +131,7 @@ void gaudit_av_list_drop(const char *home);
  *
  * ~/.config/gaudit/disk-scan-exceptions, a line per disk: its filesystem
  * UUID, then, after a space, its volume name when known ('#' a comment);
- * read by gaudit-disks, which takes the first word only. Edited in the
+ * read by gaudit-disk-scan, which takes the first word only. Edited in the
  * report only, never from the notification. */
 #define GAUDIT_AV_EXCEPT_MAX 32
 

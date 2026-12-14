@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 11:45+0100\n"
+"POT-Creation-Date: 2026-12-14 19:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -513,8 +513,8 @@ msgid ""
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:759
-#: src/plugins/antivirus/gaudit-av-disks.c:188
-#: src/plugins/antivirus/gaudit-av-disks.c:735
+#: src/plugins/antivirus/gaudit-av-disks.c:201
+#: src/plugins/antivirus/gaudit-av-disks.c:753
 msgid "Scan Now"
 msgstr ""
 
@@ -524,151 +524,150 @@ msgid ""
 "found."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:126
+#: src/plugins/antivirus/gaudit-av-disks.c:139
 msgid "The disk is not plugged in"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:127
+#: src/plugins/antivirus/gaudit-av-disks.c:140
 msgid "The disk is being written to"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:128
-#: src/plugins/antivirus/gaudit-av-disks.c:737
+#: src/plugins/antivirus/gaudit-av-disks.c:141
+#: src/plugins/antivirus/gaudit-av-disks.c:755
 msgid "Eject"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:188
+#: src/plugins/antivirus/gaudit-av-disks.c:201
 msgid "Plug the disk in to scan it"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:224
+#: src/plugins/antivirus/gaudit-av-disks.c:237
 #: src/plugins/antivirus/gaudit-av-disks-page.c:80
 msgid "It could not be changed."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:281
-msgid ""
-"A name can be up to 127 bytes long, without quotation marks or backslashes."
+#: src/plugins/antivirus/gaudit-av-disks.c:294
+msgid "At most 127 bytes, without quotation marks or backslashes"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:325
+#: src/plugins/antivirus/gaudit-av-disks.c:338
 #, c-format
 msgid "Remove “%s”?"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:327
+#: src/plugins/antivirus/gaudit-av-disks.c:340
 msgid ""
 "ClamAV found something on this disk. Removed from the list, the program no "
 "longer says so. The file is still on the disk."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:329
+#: src/plugins/antivirus/gaudit-av-disks.c:342
 msgid "_Cancel"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:329
+#: src/plugins/antivirus/gaudit-av-disks.c:342
 msgid "_Remove"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:353
+#: src/plugins/antivirus/gaudit-av-disks.c:367
 msgid "Scan started: a notification says how it goes"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:353
+#: src/plugins/antivirus/gaudit-av-disks.c:369
 msgid "The scan could not be started"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:365
+#: src/plugins/antivirus/gaudit-av-disks.c:382
 msgid "Wait for the notification that says the disk can be taken out"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:366
+#: src/plugins/antivirus/gaudit-av-disks.c:384
 msgid "The disk could not be ejected"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:468
+#: src/plugins/antivirus/gaudit-av-disks.c:486
 #: src/plugins/antivirus/rules/report.scm:351
 msgid "A disk without a name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:470
+#: src/plugins/antivirus/gaudit-av-disks.c:488
 #, c-format
 msgid "ID %s"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:522
+#: src/plugins/antivirus/gaudit-av-disks.c:540
 msgid "The disks could not be listed"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:523
+#: src/plugins/antivirus/gaudit-av-disks.c:541
 msgid "No other disk is plugged in"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:525
+#: src/plugins/antivirus/gaudit-av-disks.c:543
 msgid "Plug the disk in, wait until Files shows it, and open this again."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:540
-#: src/plugins/antivirus/gaudit-av-disks.c:714
+#: src/plugins/antivirus/gaudit-av-disks.c:558
+#: src/plugins/antivirus/gaudit-av-disks.c:732
 msgid "Add a Disk"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:546
+#: src/plugins/antivirus/gaudit-av-disks.c:564
 msgid "Disks Plugged In"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:548
+#: src/plugins/antivirus/gaudit-av-disks.c:566
 msgid "Those on the list already are not shown."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:550
+#: src/plugins/antivirus/gaudit-av-disks.c:568
 msgid "Looking for disks…"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:722
+#: src/plugins/antivirus/gaudit-av-disks.c:740
 msgid "Name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:723
+#: src/plugins/antivirus/gaudit-av-disks.c:741
 msgid "Press Enter to save the name"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:744
 msgid "Never Ask"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:744
 msgid "Again after an hour"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:726
+#: src/plugins/antivirus/gaudit-av-disks.c:744
 msgid "Again after 4 hours"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:727
+#: src/plugins/antivirus/gaudit-av-disks.c:745
 msgid "Again after 8 hours"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:727
+#: src/plugins/antivirus/gaudit-av-disks.c:745
 msgid "Again after a day"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:727
+#: src/plugins/antivirus/gaudit-av-disks.c:745
 msgid "Again after 4 days"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:728
+#: src/plugins/antivirus/gaudit-av-disks.c:746
 msgid "Again after a week"
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:731
+#: src/plugins/antivirus/gaudit-av-disks.c:749
 msgid ""
 "How long after a scan the program asks again when the disk is plugged in. "
 "Never is for a disk that never leaves the computer: one that is lent out may "
 "come back with more on it."
 msgstr ""
 
-#: src/plugins/antivirus/gaudit-av-disks.c:739
+#: src/plugins/antivirus/gaudit-av-disks.c:757
 msgid "Remove from the List"
 msgstr ""
 

@@ -461,6 +461,13 @@ static void test_files_not_ours(void)
     CHECK(xs_readme(root, text, strlen(text)) == 0);
     CHECK(!strcmp(slurp("README.md"), "my notes\n"));
     CHECK(xs_readme(root, "not marked", 10) == -1);
+    /* Deleting the copies takes the README only when it is the program's. */
+    CHECK(xs_readme_remove(root) == 0 && !strcmp(slurp("README.md"), "my notes\n"));
+    unlink(p);
+    CHECK(xs_readme_remove(root) == 0);   /* none */
+    CHECK(xs_readme(root, text, strlen(text)) == 1);
+    CHECK(xs_readme_remove(root) == 1 && access(p, F_OK) != 0);
+    CHECK(symlink("elsewhere", p) == 0 && xs_readme_remove(root) == -1);   /* never through a link */
     unlink(p);
     CHECK(xs_readme(root, text, strlen(text)) == 1);
     free(text);
@@ -723,8 +730,77 @@ static void test_first(void)
     opts = NULL;
 }
 
-int main(void)
+/* gaudit-xs-folder: the same session as the user, on a folder. */
+static const char *folder_prog;
+
+static void start_folder(C *c, const char *dir)
 {
+    int sv[2];
+    memset(c, 0, sizeof *c);
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sv) != 0)
+        abort();
+    c->child = fork();
+    if (c->child == 0) {
+        dup2(sv[1], 0);
+        dup2(sv[1], 1);
+        execl(folder_prog, folder_prog, dir, (char *)NULL);
+        _exit(127);
+    }
+    close(sv[1]);
+    c->fd = sv[0];
+    struct timeval tv = { 5, 0 };
+    setsockopt(c->fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+}
+
+static void test_folder(void)
+{
+    if (!folder_prog)
+        return;
+    char dir[128];
+    snprintf(dir, sizeof dir, "%s-cloud", disk);
+    CHECK(mkdir(dir, 0700) == 0);
+    C c;
+    start_folder(&c, dir);
+    sendf(&c, "gaudit-xs 1 0");
+    CHECK(!strcmp(recv_line(&c), "ready"));
+    const char *l;
+    while (strcmp((l = recv_line(&c)), "end") != 0 && l[0])
+        ;
+    sendf(&c, "new arch-c 5000 " SEL " " RECIPIENT " 2");
+    CHECK(!strcmp(recv_line(&c), "ok"));
+    send_part(&c, "cloud part", 4, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 10"));
+    sendf(&c, "finish");
+    CHECK(!strcmp(recv_line(&c), "done"));
+    sendf(&c, "quit");
+    int status;
+    close(c.fd);
+    waitpid(c.child, &status, 0);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    char p[256];
+    snprintf(p, sizeof p, "%s/" XS_TOP "/arch-c/manifest", dir);
+    struct stat st;
+    CHECK(stat(p, &st) == 0 && (st.st_mode & 077) == 0);   /* the user's own only */
+
+    /* Not a folder of the user's own, or a relative path: refused. */
+    start_folder(&c, "/");
+    CHECK(!strcmp(recv_line(&c), "error disk"));
+    close(c.fd);
+    waitpid(c.child, &status, 0);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) != 0);
+    start_folder(&c, "relative");
+    close(c.fd);
+    waitpid(c.child, &status, 0);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 2);
+
+    char cmd[256];
+    snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", dir);
+    CHECK(system(cmd) == 0);
+}
+
+int main(int argc, char *argv[])
+{
+    folder_prog = argc > 1 ? argv[1] : NULL;
     snprintf(disk, sizeof disk, "/tmp/gaudit-xs-writer-XXXXXX");
     if (!mkdtemp(disk))
         return 1;
@@ -740,6 +816,7 @@ int main(void)
     test_finish_reads_back();
     test_other_folders();
     test_first();
+    test_folder();
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", disk);
     if (system(cmd) != 0)

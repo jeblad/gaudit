@@ -190,6 +190,20 @@ static int run(char *const argv[])
     return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 }
 
+gaudit_conf_result gaudit_xs_wipe(uid_t uid, const char *uuid, const char *program)
+{
+    char uid_text[24];
+    snprintf(uid_text, sizeof uid_text, "%u", (unsigned)uid);
+    if (program == NULL || program[0] != '/' || !xs_uuid_ok(uuid))
+        return GAUDIT_CONF_ERROR;
+    char *argv[] = { (char *)program, (char *)"--wipe", (char *)uuid, uid_text, NULL };
+    int rc = run(argv);
+    return rc == 0   ? GAUDIT_CONF_REMOVED
+           : rc == 3 ? GAUDIT_CONF_NOT_THERE
+           : rc == 4 ? GAUDIT_CONF_PRECONDITION
+                     : GAUDIT_CONF_ERROR;
+}
+
 static int systemctl(const char *path, const char *verb, const char *opt, const char *unit)
 {
     if (path == NULL)

@@ -67,6 +67,18 @@ typedef struct GauditXsWriting GauditXsWriting;
 GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *uuid,
                            GauditXsWriteMode mode, GauditXsWriteDone done, gpointer data);
 
+/* The same, to a folder of the user's own (a cloud folder, absolute) with
+ * gaudit-xs-folder as the user, keeping keep copies there (1 to 4): an
+ * unfinished copy there is gone on with, else a new one written. */
+GauditXsWriting *gaudit_xs_write_folder_start(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
+                                              GauditXsWriteDone done, gpointer data);
+/* The newest backup written once more, to fill a position of the cloud
+ * folder's pool at the user's word: with selection, the fingerprint of the
+ * same folders for that position (gaudit_xs_selection_fill), so the writer
+ * takes it as a copy of its own. Always a new copy. */
+GauditXsWriting *gaudit_xs_write_folder_fill(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
+                                             const char *selection, GauditXsWriteDone done, gpointer data);
+
 /* How far it has come, at any time until done: to_disk is what the kernel
  * has written to the disk since the start. What has been handed over may
  * still be in memory for minutes, so to_disk decides between the parts that

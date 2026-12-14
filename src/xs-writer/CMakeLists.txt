@@ -13,3 +13,9 @@ target_include_directories(gaudit_xs_store PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 add_executable(gaudit-xs-writer main.c)
 target_link_libraries(gaudit-xs-writer PRIVATE gaudit_xs_store)
 install(TARGETS gaudit-xs-writer RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)
+
+# gaudit-xs-folder: the same session as the user, with a folder of the
+# user's own as its disk (a cloud folder), started by gaudit-copies.
+add_executable(gaudit-xs-folder folder.c)
+target_link_libraries(gaudit-xs-folder PRIVATE gaudit_xs_store)
+install(TARGETS gaudit-xs-folder RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)

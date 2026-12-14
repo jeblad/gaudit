@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Secondary Copies
+Comment=Writes the secondary copies of your backup, to external disks when they are plugged in and to a cloud folder
+Exec=@GAUDIT_COPIES_PATH@ --gapplication-service
+Icon=@GAUDIT_APP_ID@
+Categories=Utility;
+DBusActivatable=true
+X-GNOME-UsesNotifications=true

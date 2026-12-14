@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=@GAUDIT_APP_ID@.Disks
-Exec=@GAUDIT_DISKS_PATH@ --gapplication-service

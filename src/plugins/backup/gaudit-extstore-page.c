@@ -1,20 +1,28 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Copies to External Disks: the page in Backup's folder that sets them up
- * (see AGENTS.md, "A secondary copy on external disks").
+/* Secondary copies: the page in Backup's folder that sets them up (see
+ * AGENTS.md, "A secondary copy on external disks" and "Copies in a cloud
+ * folder").
  *
- * With no setup yet, a sequence: the backup the copies come from (its
- * passphrase typed once when another program set it up, sent straight to
- * the keyring), the age key (its private part shown once), the disks put
- * in now, and the period; then Set Up, which the orchestrator writes as
- * the user (gaudit-orchestrator extstore …). With a setup, what it is, and
- * Set Up Again. The disks, and the folders the copies take or leave out,
- * are changed in the report itself (gaudit-xs-disks.c, gaudit-xs-folders.c). */
+ * With no setup yet, a sequence: first what both targets share, the
+ * backup the copies come from (its passphrase typed once when another
+ * program set it up, sent straight to the keyring) and the age key (its
+ * private part shown once); then where the copies go, the external disks,
+ * a cloud folder or both. The disks: those put in now, and the period. The
+ * cloud folder: one the Cloud Services collection found, how many copies
+ * are kept there, with the room they take, and how often. Then Set Up,
+ * which the orchestrator writes as the user (gaudit-orchestrator extstore
+ * …), and the disks protected through the helper. With a setup, what it
+ * is; the cloud folder chosen, changed or taken away, with Apply and
+ * Undo; and Set Up Again. The disks, and the folders the copies take or
+ * leave out, are changed in the report itself (gaudit-xs-disks.c,
+ * gaudit-xs-folders.c). */
 #include "config.h"
 
 #include "gaudit-backup.h"
 
 #include "backup.h"
 #include "bk-own.h"
+#include "cloud.h"
 #include "cloud-folders.h"
 #include "extstore.h"
 #include "gaudit-orchestrator.h"
@@ -28,6 +36,7 @@
 #define P_(s) g_dgettext(GAUDIT_BACKUP_DOMAIN, s)
 
 #define MAX_REPOS 8
+#define MAX_CLOUDS 16
 
 typedef struct {
     char path[GAUDIT_XS_PATH_MAX];
@@ -36,15 +45,30 @@ typedef struct {
 } Repo;
 
 typedef struct {
+    char path[GAUDIT_XS_PATH_MAX];
+    char label[GAUDIT_XS_PATH_MAX + 64];
+} Cloud;
+
+typedef struct {
     int refs;
     GtkWidget *box;      /* weak */
     GtkWidget *last;     /* weak: what comes last, to add after */
     GtkWidget *repo_dropdown, *pass_entry, *key_check, *period_dropdown;   /* weak, may be NULL */
+    GtkWidget *disks_check, *cloud_check;                                    /* weak: where the copies go */
+    GtkWidget *cloud_dropdown, *keep_dropdown, *profile_dropdown;           /* weak: the cloud folder */
+    GtkWidget *apply_button, *undo_button, *cloud_result;                   /* weak: changed with a setup */
     Repo repos[MAX_REPOS];
     guint n_repos;
+    Cloud clouds[MAX_CLOUDS];
+    guint n_clouds;
+    gboolean cloud_none;    /* the folder dropdown starts with None (a setup there) */
+    long long copy_bytes;   /* about how large a copy is; -1 not known */
     gaudit_xs_config cfg;   /* what is being set up, or what is set up */
     gaudit_xs_config old;   /* the setup there before Set Up Again, kept from */
-    gboolean have_setup, have_old;
+    gaudit_xs_config opened;   /* the setup as the page opened with it, for Undo */
+    gaudit_xs_config want;     /* what Apply writes, while it does */
+    gboolean have_setup, have_old, want_disks, want_cloud, writing;
+    guint step;             /* the sequence's last step heading */
 } Setup;
 
 static Setup *setup_ref(Setup *s)
@@ -79,6 +103,14 @@ static void setup_unref(gpointer p)
     clear_weak(&s->pass_entry);
     clear_weak(&s->key_check);
     clear_weak(&s->period_dropdown);
+    clear_weak(&s->disks_check);
+    clear_weak(&s->cloud_check);
+    clear_weak(&s->cloud_dropdown);
+    clear_weak(&s->keep_dropdown);
+    clear_weak(&s->profile_dropdown);
+    clear_weak(&s->apply_button);
+    clear_weak(&s->undo_button);
+    clear_weak(&s->cloud_result);
     g_free(s);
 }
 
@@ -109,6 +141,15 @@ static void heading(Setup *s, const char *text)
     GtkWidget *l = say(s, text);
     gtk_widget_add_css_class(l, "heading");
     gtk_widget_set_margin_top(l, 12);
+}
+
+/* The sequence's next step, numbered through: which steps there are
+ * depends on where the copies go. */
+static void step(Setup *s, const char *text)
+{
+    /* TRANSLATORS: a step's number and its title, as "3. The Disks". */
+    g_autofree char *t = g_strdup_printf(P_("%u. %s"), ++s->step, text);
+    heading(s, t);
 }
 
 static GtkWidget *button(Setup *s, const char *label, gboolean is_default, GCallback cb)
@@ -185,18 +226,23 @@ static void run_done(gboolean broken, gpointer data)
 
 /* Runs gaudit-orchestrator extstore <args>, with input on its stdin when
  * given; done gets its lines. */
-static void run(Setup *s, const char *const *args, const char *input,
-                void (*done)(Setup *s, GPtrArray *lines))
+static void run_for(Setup *s, const char *const *args, const char *input, void (*done)(Setup *s, GPtrArray *lines),
+                    unsigned seconds)
 {
     Run *r = g_new0(Run, 1);
     r->s = setup_ref(s);
     r->lines = g_ptr_array_new_with_free_func(g_free);
     r->done = done;
-    GauditOrchestrator *o = gaudit_orchestrator_start(args, 120, input != NULL, run_line, run_done, r);
+    GauditOrchestrator *o = gaudit_orchestrator_start(args, seconds, input != NULL, run_line, run_done, r);
     if (o != NULL && input != NULL) {
         gaudit_orchestrator_send(o, input);
         gaudit_orchestrator_close_input(o);
     }
+}
+
+static void run(Setup *s, const char *const *args, const char *input, void (*done)(Setup *s, GPtrArray *lines))
+{
+    run_for(s, args, input, done, 120);
 }
 
 static const char *first(GPtrArray *lines, const char *head)
@@ -234,40 +280,62 @@ static void ask_protect(Setup *s);
 static void on_again(GtkButton *b, Setup *s)
 {
     used(GTK_WIDGET(b));
+    /* The cloud folder's part above is over: the sequence decides anew. */
+    GtkWidget **old[] = { &s->cloud_dropdown, &s->keep_dropdown, &s->profile_dropdown, &s->apply_button,
+                          &s->undo_button };
+    for (size_t i = 0; i < G_N_ELEMENTS(old); i++) {
+        if (*old[i] != NULL)
+            gtk_widget_set_sensitive(*old[i], FALSE);
+        clear_weak(old[i]);
+    }
+    clear_weak(&s->cloud_result);
     start_sequence(s);
 }
 
+static void cloud_section(Setup *s);
+
 static void show_setup(Setup *s)
 {
-    GString *disks = g_string_new(NULL);
-    for (size_t i = 0; i < s->cfg.n_disks; i++)
-        g_string_append_printf(disks, "%s%s", i ? ", " : "", s->cfg.disks[i].name);
     heading(s, P_("The Setup"));
-    g_autofree char *offered = g_strdup_printf(
-        /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B". */
-        P_("A copy is offered when one of these disks is plugged in: %s."), disks->str);
     g_autofree char *from = g_strdup_printf(
         /* TRANSLATORS: %s is the backup's folder. */
         P_("The copies come from the backup in %s."), s->cfg.repo);
-    g_autofree char *what = g_strjoin(
-        " ", offered,
-        s->cfg.period == GAUDIT_XS_WEEK ? P_("Each week is one disk's turn.")
-                                        : P_("Each day is one disk's turn."),
-        from, NULL);
-    g_string_free(disks, TRUE);
-    say(s, what);
-    one_disk_note(s);
+    if (s->cfg.n_disks > 0) {
+        GString *disks = g_string_new(NULL);
+        for (size_t i = 0; i < s->cfg.n_disks; i++)
+            g_string_append_printf(disks, "%s%s", i ? ", " : "", s->cfg.disks[i].name);
+        g_autofree char *offered = g_strdup_printf(
+            /* TRANSLATORS: %s is the disks' names, as "EXTSTORE_A, EXTSTORE_B". */
+            P_("A copy is offered when one of these disks is plugged in: %s."), disks->str);
+        g_string_free(disks, TRUE);
+        g_autofree char *what = g_strjoin(
+            " ", offered,
+            s->cfg.period == GAUDIT_XS_WEEK ? P_("Each week is one disk's turn.")
+                                            : P_("Each day is one disk's turn."),
+            from, NULL);
+        say(s, what);
+        one_disk_note(s);
+    } else {
+        g_autofree char *what = g_strjoin(" ", P_("No disk is chosen: the copies go to the cloud folder only."), from, NULL);
+        say(s, what);
+    }
     /* The disks and the folders the copies take are changed in the report,
-     * in the group Secondary Copies and the two after it. */
+     * in the group Secondary Copies on External Disks and the two groups of folders. */
     say(s, P_("The disks, and the folders the copies take or leave out, are changed in the report."));
+    cloud_section(s);
+    heading(s, P_("Set Up Again"));
+    say(s, P_("Choose the backup, the key and where the copies go anew."));
     button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
 }
 
 /* --- The sequence -------------------------------------------------------------- */
 
 static void ask_key(Setup *s);
+static void ask_targets(Setup *s);
 static void ask_disks(Setup *s);
 static void ask_period(Setup *s);
+static void ask_cloud(Setup *s);
+static void finish_setup(Setup *s);
 
 static void secret_done(Setup *s, GPtrArray *lines)
 {
@@ -345,7 +413,7 @@ static void on_repo_chosen(GtkButton *b, Setup *s)
 
 static void ask_repo(Setup *s)
 {
-    heading(s, P_("1. The Backup"));
+    step(s, P_("The Backup"));
     if (s->n_repos == 0) {
         say(s, P_("No Borg backup on this computer was found. The copies are made from one, so set up a "
                   "backup first, with Pika Backup, Vorta or the program's own, then open this page again."));
@@ -373,7 +441,7 @@ static void on_key_kept(GtkButton *b, Setup *s)
         return;
     used(GTK_WIDGET(b));
     gtk_widget_set_sensitive(s->key_check, FALSE);
-    ask_disks(s);
+    ask_targets(s);
 }
 
 static void key_check_toggled(GtkCheckButton *c, Setup *s)
@@ -429,7 +497,7 @@ static void on_keep_key(GtkButton *b, Setup *s)
     g_strlcpy(s->cfg.recipient, s->old.recipient, sizeof s->cfg.recipient);
     say(s, P_("The key is kept. The copies are encrypted to it as before, and the private part you keep "
               "still opens them all."));
-    ask_disks(s);
+    ask_targets(s);
 }
 
 static void on_new_key(GtkButton *b, Setup *s)
@@ -437,14 +505,14 @@ static void on_new_key(GtkButton *b, Setup *s)
     GtkWidget *other = g_object_get_data(G_OBJECT(b), "gaudit-other");
     if (other != NULL)
         used(other);
-    say(s, P_("The copies already on the disks stay encrypted to the old key: keep its private part too, "
+    say(s, P_("The copies already written stay encrypted to the old key: keep its private part too, "
               "as long as they are there."));
     on_make_key(b, s);
 }
 
 static void ask_key(Setup *s)
 {
-    heading(s, P_("2. The Key"));
+    step(s, P_("The Key"));
     say(s, P_("The copies are encrypted with a key of their own, so a disk that is lost tells nothing. The "
               "program makes the key; you keep its private part."));
     if (s->have_old && gaudit_xs_recipient_ok(s->old.recipient)) {
@@ -466,6 +534,266 @@ static void ask_key(Setup *s)
         return;
     }
     button(s, P_("Make the Key"), TRUE, G_CALLBACK(on_make_key));
+}
+
+/* --- Where the copies go ------------------------------------------------------ */
+
+static void targets_toggled(GtkCheckButton *c, Setup *s)
+{
+    GtkWidget *next = g_object_get_data(G_OBJECT(c), "gaudit-next");
+    if (next != NULL && s->disks_check != NULL && s->cloud_check != NULL)
+        gtk_widget_set_sensitive(next, gtk_check_button_get_active(GTK_CHECK_BUTTON(s->disks_check)) ||
+                                       gtk_check_button_get_active(GTK_CHECK_BUTTON(s->cloud_check)));
+}
+
+static void on_targets_next(GtkButton *b, Setup *s)
+{
+    if (s->disks_check == NULL || s->cloud_check == NULL)
+        return;
+    s->want_disks = gtk_check_button_get_active(GTK_CHECK_BUTTON(s->disks_check));
+    s->want_cloud = gtk_check_button_get_active(GTK_CHECK_BUTTON(s->cloud_check));
+    if (!s->want_disks && !s->want_cloud)
+        return;
+    used(GTK_WIDGET(b));
+    gtk_widget_set_sensitive(s->disks_check, FALSE);
+    gtk_widget_set_sensitive(s->cloud_check, FALSE);
+    if (s->want_disks)
+        ask_disks(s);
+    else
+        ask_cloud(s);
+}
+
+/* Each is in use when a place is chosen for it; both may be. */
+static void ask_targets(Setup *s)
+{
+    step(s, P_("Where the Copies Go"));
+    say(s, P_("Disks that take turns are the best guard: a disk that is taken out is out of reach of anything "
+              "on this computer, ransomware too. A cloud service's folder on this computer guards against fire "
+              "and theft, but not against ransomware, since your account can change it. You can choose both."));
+    GtkWidget *disks = gtk_check_button_new_with_label(P_("External disks or USB sticks"));
+    GtkWidget *cloud = gtk_check_button_new_with_label(P_("A cloud service's folder"));
+    /* Set up again: where they went before; otherwise the disks. */
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(disks), !s->have_old || s->old.n_disks > 0);
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(cloud), s->have_old && s->old.cloud[0] != '\0');
+    append(s, disks);
+    append(s, cloud);
+    set_weak(&s->disks_check, disks);
+    set_weak(&s->cloud_check, cloud);
+    GtkWidget *next = button(s, P_("Next"), TRUE, G_CALLBACK(on_targets_next));
+    g_object_set_data(G_OBJECT(disks), "gaudit-next", next);
+    g_object_set_data(G_OBJECT(cloud), "gaudit-next", next);
+    CONNECT(disks, "toggled", targets_toggled, s);
+    CONNECT(cloud, "toggled", targets_toggled, s);
+}
+
+/* --- The cloud folder --------------------------------------------------------- */
+
+/* The folders the Cloud Services collection found this session, each with
+ * the service it is for. A folder mounted by rclone counts as any other. */
+static void find_clouds(Setup *s)
+{
+    s->n_clouds = 0;
+    const GauditTaskInfo *task = gaudit_task_by_id("core.cloud");
+    GPtrArray *lines = task != NULL ? gaudit_cache_lines(task, NULL) : NULL;
+    for (guint i = 0; lines != NULL && i < lines->len && s->n_clouds < MAX_CLOUDS; i++) {
+        gaudit_cloud_line l;
+        if (gaudit_cloud_parse_line(g_ptr_array_index(lines, i), &l, NULL) != 1 || l.path[0] == '\0'
+            || (l.how != 0 && l.how != 1 && l.how != 3))
+            continue;
+        g_autofree char *path = g_str_has_prefix(l.path, "~/") ? g_build_filename(g_get_home_dir(), l.path + 2, NULL)
+                                                                : g_strdup(l.path);
+        if (!gaudit_xs_path_ok(path) || !g_file_test(path, G_FILE_TEST_IS_DIR))
+            continue;
+        gboolean dup = FALSE;
+        for (guint k = 0; k < s->n_clouds; k++)
+            dup |= strcmp(s->clouds[k].path, path) == 0;
+        if (dup)
+            continue;
+        Cloud *c = &s->clouds[s->n_clouds++];
+        g_strlcpy(c->path, path, sizeof c->path);
+        g_snprintf(c->label, sizeof c->label, "%s · %s", path, l.name[0] != '\0' ? l.name : l.service);
+    }
+}
+
+/* "2 copies · about 31 GB", once the size of a copy is known. */
+static char *keep_label(unsigned n, long long bytes)
+{
+    /* TRANSLATORS: how many copies are kept in the cloud folder. */
+    g_autofree char *count = g_strdup_printf(g_dngettext(GAUDIT_BACKUP_DOMAIN, "%u copy", "%u copies", n), n);
+    if (bytes <= 0)
+        return g_steal_pointer(&count);
+    /* With one kept, the one before stays until the new one is whole: two. */
+    g_autofree char *room = g_format_size((guint64)bytes * (n == 1 ? 2 : n));
+    /* TRANSLATORS: how many copies, and the room they take, as "2 copies · about 31 GB". */
+    return g_strdup_printf(P_("%s · about %s"), count, room);
+}
+
+static void keep_labels(Setup *s)
+{
+    if (s->keep_dropdown == NULL)
+        return;
+    GtkStringList *list = GTK_STRING_LIST(gtk_drop_down_get_model(GTK_DROP_DOWN(s->keep_dropdown)));
+    guint at = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->keep_dropdown));
+    char *items[GAUDIT_XS_CLOUD_KEEP_MAX + 1] = { NULL };
+    for (unsigned n = 1; n <= GAUDIT_XS_CLOUD_KEEP_MAX; n++)
+        items[n - 1] = keep_label(n, s->copy_bytes);
+    gtk_string_list_splice(list, 0, g_list_model_get_n_items(G_LIST_MODEL(list)), (const char *const *)items);
+    for (unsigned n = 0; n < GAUDIT_XS_CLOUD_KEEP_MAX; n++)
+        g_free(items[n]);
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(s->keep_dropdown), at);
+}
+
+static void size_done(Setup *s, GPtrArray *lines)
+{
+    const char *l = first(lines, "(xs-size ");
+    g_autofree char *result = l ? field(l, "result") : NULL;
+    if (g_strcmp0(result, "ok") == 0 && number(l, "bytes") > 0) {
+        s->copy_bytes = (long long)number(l, "bytes");
+        keep_labels(s);
+    }
+}
+
+/* About how large a copy is, from Borg, for the room the copies take: of
+ * the folders the copies take, as the setup has them. */
+static void ask_size(Setup *s)
+{
+    if (s->copy_bytes > 0 || !gaudit_xs_path_ok(s->cfg.repo) || !gaudit_xs_secret_ok(s->cfg.secret))
+        return;
+    /* Listing the files of a large archive, for the folders the copies
+     * take, can take some minutes. */
+    const char *args[] = { "extstore", "size", s->cfg.repo, s->cfg.secret, NULL };
+    run_for(s, args, NULL, size_done, 600);
+}
+
+/* The dropdowns for the cloud folder, how many copies and how often. With
+ * a setup, the folder's starts with None, and its own folder is there
+ * even when the collection did not find it this time. */
+static void cloud_choices(Setup *s, const gaudit_xs_config *now)
+{
+    GtkStringList *names = gtk_string_list_new(NULL);
+    if (s->cloud_none)
+        gtk_string_list_append(names, P_("None"));
+    if (now != NULL && now->cloud[0] != '\0') {
+        gboolean found = FALSE;
+        for (guint k = 0; k < s->n_clouds; k++)
+            found |= strcmp(s->clouds[k].path, now->cloud) == 0;
+        if (!found && s->n_clouds < MAX_CLOUDS) {
+            memmove(&s->clouds[1], &s->clouds[0], s->n_clouds * sizeof s->clouds[0]);
+            g_strlcpy(s->clouds[0].path, now->cloud, sizeof s->clouds[0].path);
+            g_strlcpy(s->clouds[0].label, now->cloud, sizeof s->clouds[0].label);
+            s->n_clouds++;
+        }
+    }
+    for (guint k = 0; k < s->n_clouds; k++)
+        gtk_string_list_append(names, s->clouds[k].label);
+    GtkWidget *dd = gtk_drop_down_new(G_LIST_MODEL(names), NULL);
+    gtk_widget_set_halign(dd, GTK_ALIGN_START);
+    append(s, dd);
+    set_weak(&s->cloud_dropdown, dd);
+
+    say(s, P_("Each copy is the whole backup, and the room it takes at the service is room you pay for. With one "
+              "copy kept, the old one stays until the new one is whole, so the service holds two. When the service "
+              "is full, the upload stops while the copy on this computer looks fine."));
+    /* Once copies are kept there, how many is changed in the report, one
+     * at a time, where each copy has its row. */
+    if (s->cloud_none && now != NULL && now->cloud[0] != '\0') {
+        say(s, P_("How many copies are kept is changed in the report, in the group Secondary Copies in the Cloud."));
+        set_weak(&s->keep_dropdown, NULL);
+    } else {
+        GtkStringList *keep = gtk_string_list_new(NULL);
+        for (unsigned n = 1; n <= GAUDIT_XS_CLOUD_KEEP_MAX; n++) {
+            g_autofree char *label = keep_label(n, s->copy_bytes);
+            gtk_string_list_append(keep, label);
+        }
+        GtkWidget *kd = gtk_drop_down_new(G_LIST_MODEL(keep), NULL);
+        gtk_widget_set_halign(kd, GTK_ALIGN_START);
+        append(s, kd);
+        set_weak(&s->keep_dropdown, kd);
+    }
+
+    say(s, P_("A copy is written by itself, only while the computer is on mains power. A slow connection limits "
+              "how often one can be uploaded."));
+    const char *every[] = { P_("Every week (suggested)"), P_("About every two weeks"), P_("Every month"), NULL };
+    GtkWidget *pd = gtk_drop_down_new_from_strings(every);
+    gtk_widget_set_halign(pd, GTK_ALIGN_START);
+    append(s, pd);
+    set_weak(&s->profile_dropdown, pd);
+
+    guint at = 0;
+    for (guint k = 0; now != NULL && now->cloud[0] != '\0' && k < s->n_clouds; k++)
+        if (strcmp(s->clouds[k].path, now->cloud) == 0)
+            at = k + (s->cloud_none ? 1 : 0);
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(dd), at);
+    if (now != NULL && now->cloud[0] != '\0') {
+        if (s->keep_dropdown != NULL)
+            gtk_drop_down_set_selected(GTK_DROP_DOWN(s->keep_dropdown), now->cloud_keep - 1);
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(pd), (guint)now->cloud_profile);
+    }
+    ask_size(s);
+}
+
+/* What the dropdowns say, into cfg's cloud fields. */
+static void cloud_chosen(Setup *s, gaudit_xs_config *cfg)
+{
+    guint at = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->cloud_dropdown));
+    if (s->cloud_none && at == 0) {
+        cfg->cloud[0] = '\0';
+        cfg->cloud_keep = 0;
+        cfg->n_slots = 0;
+        cfg->cloud_profile = GAUDIT_XS_CLOUD_WEEK;
+        return;
+    }
+    at -= s->cloud_none ? 1 : 0;
+    if (at >= s->n_clouds) {
+        cfg->cloud[0] = '\0';
+        return;
+    }
+    g_strlcpy(cfg->cloud, s->clouds[at].path, sizeof cfg->cloud);
+    /* How many is chosen here only while no pool is there: then its
+     * positions are 1 to N, unnamed. Otherwise the pool stays as it is. */
+    if (s->keep_dropdown != NULL || s->cfg.n_slots == 0) {
+        cfg->cloud_keep = s->keep_dropdown != NULL ? gtk_drop_down_get_selected(GTK_DROP_DOWN(s->keep_dropdown)) + 1
+                                                   : 1;
+        cfg->n_slots = 0;
+    }
+    guint p = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->profile_dropdown));
+    cfg->cloud_profile = p == 1 ? GAUDIT_XS_CLOUD_FORTNIGHT : p == 2 ? GAUDIT_XS_CLOUD_MONTH : GAUDIT_XS_CLOUD_WEEK;
+}
+
+static void on_cloud_set_up(GtkButton *b, Setup *s)
+{
+    if (s->cloud_dropdown == NULL || s->keep_dropdown == NULL || s->profile_dropdown == NULL)
+        return;
+    used(GTK_WIDGET(b));
+    gtk_widget_set_sensitive(s->cloud_dropdown, FALSE);
+    gtk_widget_set_sensitive(s->keep_dropdown, FALSE);
+    gtk_widget_set_sensitive(s->profile_dropdown, FALSE);
+    cloud_chosen(s, &s->cfg);
+    finish_setup(s);
+}
+
+static void on_without_cloud(GtkButton *b, Setup *s)
+{
+    used(GTK_WIDGET(b));
+    s->cfg.cloud[0] = '\0';
+    finish_setup(s);
+}
+
+static void ask_cloud(Setup *s)
+{
+    step(s, P_("The Cloud Folder"));
+    if (s->n_clouds == 0) {
+        say(s, P_("No cloud service's folder was found on this computer. Set one up with the service's own program, "
+                  "or with rclone under Cloud Services, then open this page again."));
+        if (s->want_disks)
+            button(s, P_("Set Up Without It"), TRUE, G_CALLBACK(on_without_cloud));
+        return;
+    }
+    say(s, P_("The copies go in a folder of their own, gaudit-extstore, in the cloud folder you choose. The "
+              "service's own program uploads them; the program needs no network for it."));
+    s->cloud_none = FALSE;
+    cloud_choices(s, s->have_old ? &s->old : NULL);
+    button(s, P_("Set Up"), TRUE, G_CALLBACK(on_cloud_set_up));
 }
 
 /* A suggested name for the disk at position i: letters, never numbers.
@@ -529,7 +857,7 @@ static void on_look(GtkButton *b, Setup *s)
 
 static void ask_disks(Setup *s)
 {
-    heading(s, P_("3. The Disks"));
+    step(s, P_("The Disks"));
     say(s, P_("Plug in a disk or USB stick to use, then press Look for Disks. Do it once for each; two or more "
               "take turns. Each is known by its own identity, whatever it is named, and only the program's "
               "own folder on it is ever written to."));
@@ -545,6 +873,17 @@ static void on_set_up(GtkButton *b, Setup *s)
     gtk_widget_set_sensitive(s->period_dropdown, FALSE);
     s->cfg.period = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->period_dropdown)) == 1 ? GAUDIT_XS_DAY
                                                                                      : GAUDIT_XS_WEEK;
+    if (s->want_cloud)
+        ask_cloud(s);
+    else
+        finish_setup(s);
+}
+
+/* Everything chosen: the setup written. */
+static void finish_setup(Setup *s)
+{
+    if (s->cfg.n_disks == 0)
+        s->cfg.period = GAUDIT_XS_WEEK;   /* no disk takes turns, but the file names a period */
     s->cfg.keep = 0;
     /* Cloud folders left out from the start. */
     s->cfg.n_excludes = 0;
@@ -574,7 +913,7 @@ static void one_disk_note(Setup *s)
 static void ask_period(Setup *s)
 {
     one_disk_note(s);
-    heading(s, P_("4. How Often"));
+    step(s, P_("How Often"));
     say(s, P_("Each period is one disk's turn. When you plug in a disk, the program says whether it is its turn, "
               "and offers to write the copy."));
     const char *items[] = { P_("A week each"), P_("A day each"), NULL };
@@ -582,7 +921,7 @@ static void ask_period(Setup *s)
     gtk_widget_set_halign(dd, GTK_ALIGN_START);
     append(s, dd);
     set_weak(&s->period_dropdown, dd);
-    button(s, P_("Set Up"), TRUE, G_CALLBACK(on_set_up));
+    button(s, s->want_cloud ? P_("Next") : P_("Set Up"), TRUE, G_CALLBACK(on_set_up));
 }
 
 /* --- 5. Protecting the disks, through the helper --------------------------------- */
@@ -643,7 +982,7 @@ static void on_protect(GtkButton *b, Setup *s)
  * the copies; the writer writes to no other disk. */
 static void ask_protect(Setup *s)
 {
-    heading(s, P_("5. Protect the Disks"));
+    step(s, P_("Protect the Disks"));
     say(s, P_("Programs on your account can change everything on a disk they can open, the copies too. So the "
               "program keeps the disks from being opened on this computer, and writes the copies itself. A disk "
               "plugged in now is ejected first. It asks for the administrator password."));
@@ -659,6 +998,12 @@ static void write_done(Setup *s, GPtrArray *lines)
         return;
     }
     s->have_setup = TRUE;
+    if (s->cfg.cloud[0] != '\0')
+        say(s, P_("A copy is written to the cloud folder within a day, while the computer is on mains power."));
+    if (s->cfg.n_disks == 0) {
+        say(s, P_("Set up. Cloud folders are left out; what is copied is changed in the report."));
+        return;
+    }
     say(s, P_("Set up. Cloud folders are left out; what is copied, and the disks, are changed in the report."));
     ask_protect(s);
 }
@@ -671,7 +1016,150 @@ static void start_sequence(Setup *s)
     }
     gaudit_xs_config fresh = { 0 };
     s->cfg = fresh;
+    s->step = 0;
+    s->want_disks = s->want_cloud = FALSE;
+    s->copy_bytes = -1;
     ask_repo(s);
+}
+
+/* --- The cloud folder, with a setup: Apply and Undo -------------------------------- */
+
+static gboolean same_cloud(const gaudit_xs_config *a, const gaudit_xs_config *b)
+{
+    if (strcmp(a->cloud, b->cloud) != 0)
+        return FALSE;
+    return a->cloud[0] == '\0' || (a->cloud_keep == b->cloud_keep && a->cloud_profile == b->cloud_profile);
+}
+
+/* Apply while the dropdowns say something else than what is written;
+ * Undo while what is written is not what the page opened with. */
+static void cloud_buttons(Setup *s)
+{
+    if (s->cloud_dropdown == NULL || s->apply_button == NULL || s->undo_button == NULL)
+        return;
+    gaudit_xs_config chosen = s->cfg;
+    cloud_chosen(s, &chosen);
+    gtk_widget_set_sensitive(s->apply_button, !s->writing && !same_cloud(&chosen, &s->cfg));
+    gtk_widget_set_sensitive(s->undo_button, !s->writing && !same_cloud(&s->cfg, &s->opened));
+    /* How many and how often say nothing without a folder. */
+    gboolean any = chosen.cloud[0] != '\0';
+    if (s->keep_dropdown != NULL)
+        gtk_widget_set_sensitive(s->keep_dropdown, !s->writing && any);
+    if (s->profile_dropdown != NULL)
+        gtk_widget_set_sensitive(s->profile_dropdown, !s->writing && any);
+}
+
+static void cloud_changed(G_GNUC_UNUSED GObject *o, G_GNUC_UNUSED GParamSpec *p, Setup *s)
+{
+    cloud_buttons(s);
+}
+
+static void cloud_result(Setup *s, const char *text)
+{
+    if (s->cloud_result != NULL)
+        gtk_label_set_text(GTK_LABEL(s->cloud_result), text);
+}
+
+static void apply_done(Setup *s, GPtrArray *lines)
+{
+    s->writing = FALSE;
+    const char *l = first(lines, "(xs-setup ");
+    g_autofree char *result = l ? field(l, "result") : NULL;
+    if (g_strcmp0(result, "ok") != 0) {
+        cloud_result(s, P_("The setup could not be written. Nothing was changed."));
+    } else {
+        gboolean had = s->cfg.cloud[0] != '\0';
+        s->cfg = s->want;
+        cloud_result(s, s->cfg.cloud[0] != '\0'
+                            ? P_("Written. A copy is written to the cloud folder within a day, while the computer is "
+                                 "on mains power.")
+                        : had ? P_("Written. No more copies are written to the cloud folder; those there are kept.")
+                              : P_("Written."));
+    }
+    cloud_buttons(s);
+}
+
+static void write_cloud(Setup *s, const gaudit_xs_config *cloud_from)
+{
+    s->want = s->cfg;
+    g_strlcpy(s->want.cloud, cloud_from->cloud, sizeof s->want.cloud);
+    s->want.cloud_keep = cloud_from->cloud_keep;
+    s->want.cloud_profile = cloud_from->cloud_profile;
+    if (s->want.cloud[0] == '\0' && s->want.n_disks == 0) {
+        cloud_result(s, P_("No disk is chosen either, so the copies would stop altogether. Add a disk in the report "
+                           "first, or use Set Up Again."));
+        return;
+    }
+    char text[64 * 1024];
+    if (gaudit_xs_format(&s->want, text, sizeof text) < 0) {
+        cloud_result(s, P_("The setup could not be made. Nothing was written."));
+        return;
+    }
+    s->writing = TRUE;
+    cloud_result(s, "");
+    cloud_buttons(s);
+    const char *args[] = { "extstore", "setup", NULL };
+    run(s, args, text, apply_done);
+}
+
+static void on_cloud_apply(G_GNUC_UNUSED GtkButton *b, Setup *s)
+{
+    if (s->cloud_dropdown == NULL)
+        return;
+    gaudit_xs_config chosen = s->cfg;
+    cloud_chosen(s, &chosen);
+    write_cloud(s, &chosen);
+}
+
+/* Back to what the page opened with: the dropdowns too. */
+static void on_cloud_undo(G_GNUC_UNUSED GtkButton *b, Setup *s)
+{
+    if (s->cloud_dropdown == NULL)
+        return;
+    guint at = 0;
+    for (guint k = 0; s->opened.cloud[0] != '\0' && k < s->n_clouds; k++)
+        if (strcmp(s->clouds[k].path, s->opened.cloud) == 0)
+            at = k + 1;
+    gtk_drop_down_set_selected(GTK_DROP_DOWN(s->cloud_dropdown), at);
+    if (s->opened.cloud[0] != '\0') {
+        if (s->keep_dropdown != NULL)
+            gtk_drop_down_set_selected(GTK_DROP_DOWN(s->keep_dropdown), s->opened.cloud_keep - 1);
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(s->profile_dropdown), (guint)s->opened.cloud_profile);
+    }
+    write_cloud(s, &s->opened);
+}
+
+/* The cloud folder is in use when one is chosen; None takes it away, and
+ * the copies there are kept. A conf page's buttons: Undo far left, Apply
+ * on the right. */
+static void cloud_section(Setup *s)
+{
+    heading(s, P_("Copies in a Cloud Folder"));
+    say(s, P_("An extra copy in a cloud service's folder on this computer, which the service's own program uploads. "
+              "It guards against fire and theft, not against ransomware: your account can change the folder."));
+    s->cloud_none = TRUE;
+    s->copy_bytes = -1;
+    cloud_choices(s, &s->cfg);
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *undo = gaudit_action_button_new(P_("Undo"), FALSE, FALSE);
+    GtkWidget *apply = gaudit_action_button_new(P_("Apply"), FALSE, TRUE);
+    gtk_widget_set_tooltip_text(undo, P_("Put the cloud folder back as it was when the page opened"));
+    gtk_widget_set_hexpand(undo, TRUE);
+    gtk_widget_set_halign(undo, GTK_ALIGN_START);
+    gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(row), apply);
+    append(s, row);
+    set_weak(&s->undo_button, undo);
+    set_weak(&s->apply_button, apply);
+    CONNECT(undo, "clicked", on_cloud_undo, s);
+    CONNECT(apply, "clicked", on_cloud_apply, s);
+    GtkWidget *result = say(s, "");
+    set_weak(&s->cloud_result, result);
+    CONNECT(s->cloud_dropdown, "notify::selected", cloud_changed, s);
+    if (s->keep_dropdown != NULL)
+        CONNECT(s->keep_dropdown, "notify::selected", cloud_changed, s);
+    CONNECT(s->profile_dropdown, "notify::selected", cloud_changed, s);
+    cloud_buttons(s);
 }
 
 /* --- The page ------------------------------------------------------------------- */
@@ -718,11 +1206,12 @@ static gboolean load_setup(gaudit_xs_config *cfg)
 AdwNavigationPage *gaudit_backup_extstore_page(void)
 {
     AdwNavigationPage *page = gaudit_fix_page_new(
-        P_("Copies to External Disks"),
-        P_("Besides the backup on this computer, an extra copy on disks or USB sticks kept "
-           "elsewhere. A disk in a drawer survives a fire, a theft or a broken computer."),
-        P_("Two or more disks take turns. When one is plugged in, a notification offers to write the newest "
-           "backup to it, encrypted. Nothing runs between times, and nothing is written without your click."),
+        P_("Secondary Copies"),
+        P_("Besides the backup on this computer, an extra copy kept elsewhere: on disks or USB sticks in a "
+           "drawer, which survive a fire, a theft or a broken computer, or in a cloud service's folder."),
+        P_("Disks take turns. When one is plugged in, a notification offers to write the newest backup to it, "
+           "encrypted, and nothing is written without your click. A copy to a cloud folder is written by itself, "
+           "encrypted, on mains power."),
         NULL, NULL, NULL, NULL, NULL, NULL);
     GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
     GtkWidget *anchor = g_object_get_data(G_OBJECT(page), "gaudit-fix-how");
@@ -734,8 +1223,11 @@ AdwNavigationPage *gaudit_backup_extstore_page(void)
     set_weak(&s->last, anchor);
     g_object_set_data_full(G_OBJECT(page), "gaudit-extstore-setup", s, setup_unref);
     find_repos(s);
+    find_clouds(s);
+    s->copy_bytes = -1;
     if (load_setup(&s->cfg)) {
         s->have_setup = TRUE;
+        s->opened = s->cfg;
         show_setup(s);
     } else {
         start_sequence(s);

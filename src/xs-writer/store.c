@@ -473,3 +473,19 @@ int xs_readme(int rootfd, const char *text, size_t len)
     }
     return xs_note_write(rootfd, "README.md", text, len) == 0 ? 1 : -1;
 }
+
+int xs_readme_remove(int rootfd)
+{
+    size_t mark = strlen(XS_README_MARK);
+    int fd = openat(rootfd, "README.md", O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0)
+        return errno == ENOENT ? 0 : -1;
+    char head[64] = "";
+    struct stat st;
+    ssize_t n = read(fd, head, mark);
+    int regular = fstat(fd, &st) == 0 && S_ISREG(st.st_mode);
+    close(fd);
+    if (!regular || n != (ssize_t)mark || memcmp(head, XS_README_MARK, mark) != 0)
+        return 0;   /* the user's own */
+    return unlinkat(rootfd, "README.md", 0) == 0 ? 1 : -1;
+}

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@GAUDIT_APP_ID@.Copies
+Exec=@GAUDIT_COPIES_PATH@ --gapplication-service

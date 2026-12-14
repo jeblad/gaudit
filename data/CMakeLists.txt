@@ -7,14 +7,22 @@ gaudit_i18n_merge(desktop
   ${CMAKE_CURRENT_BINARY_DIR}/gaudit.desktop.in
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop)
 
-# The companion for a disk put in (copies to it, scanning it): a desktop file of its own
-# (GNOME shows a notification's buttons only for an app it knows) and a
-# D-Bus service, so GNOME can start it when the notification is clicked.
-configure_file(gaudit-disks.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disks.desktop.in @ONLY)
+# The companions, gaudit-copies and gaudit-disk-scan, a name each in GNOME,
+# so each has its notifications apart: Secondary Copies (to external disks
+# and a cloud folder) and Disk Scan (a disk plugged in, for Antivirus). Each a desktop
+# file of its own (GNOME shows a notification's buttons only for an app it
+# knows) and a D-Bus service, so GNOME can start it when the notification
+# is clicked.
+configure_file(gaudit-copies.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-copies.desktop.in @ONLY)
 gaudit_i18n_merge(desktop
-  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disks.desktop.in
-  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop)
-configure_file(gaudit-disks.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service @ONLY)
+  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-copies.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.desktop)
+configure_file(gaudit-copies.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.service @ONLY)
+configure_file(gaudit-disk-scan.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disk-scan.desktop.in @ONLY)
+gaudit_i18n_merge(desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-disk-scan.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.desktop)
+configure_file(gaudit-disk-scan.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.service @ONLY)
 
 # The companion that tells what Places decided: the same, for the same reason.
 configure_file(gaudit-places-notify.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-places-notify.desktop.in @ONLY)
@@ -44,7 +52,8 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled
 add_custom_target(data ALL DEPENDS
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
-  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled)
 
@@ -55,9 +64,11 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.policy
         DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.desktop
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.desktop
+              ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Disks.service
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.service
+              ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

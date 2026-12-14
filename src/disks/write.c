@@ -35,11 +35,14 @@
 typedef struct GauditXsWriting {
     gaudit_xs_config cfg;
     char *uuid;
+    char *folder;        /* a folder of the user's own (a cloud folder), not a disk; NULL for a disk */
+    unsigned keep;       /* how many copies are kept there; 0 as many as there is room for */
     /* How far it has come, read by the main loop while this is written. */
     _Atomic guint64 resumed_from, finished, handed_over, expected;
     /* What is checked while nothing is written (GauditXsChecking). */
     _Atomic int checking;
     GauditXsWriteMode mode;
+    char selection[65];  /* "" for the setup's own; set to fill a position of the pool */
     GauditXsWriteDone done;
     gpointer data;
     GauditXsWriteResult result;
@@ -49,6 +52,7 @@ typedef struct GauditXsWriting {
 static void job_free(Job *job)
 {
     g_free(job->uuid);
+    g_free(job->folder);
     g_free(job->result.message);
     g_free(job->result.archive);
     g_free(job->result.offer_uuid);
@@ -169,6 +173,7 @@ static void fail(Job *job, char *message)
 
 typedef struct {
     int fd;
+    pid_t pid;           /* gaudit-xs-folder, for a folder; 0 for the writer's socket */
     char buf[4096];
     size_t start, end;
 } Conn;
@@ -192,6 +197,27 @@ static int conn_open(Conn *c, const char *uuid)
     char line[128];
     int n = snprintf(line, sizeof line, "gaudit-xs 1 %s\n", uuid);
     return write_all(c->fd, line, (size_t)n);
+}
+
+/* For a folder: the writer's session run as the user (gaudit-xs-folder),
+ * on one end of a socket pair. -1 when it could not be started. */
+static int conn_open_folder(Conn *c, Job *job)
+{
+    memset(c, 0, sizeof *c);
+    c->fd = -1;
+    int sv[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sv) != 0)
+        return -1;
+    char *argv[] = { (char *)GAUDIT_XS_FOLDER_PATH, job->folder, NULL };
+    c->pid = spawn(job, argv, sv[1], sv[1]);
+    close(sv[1]);
+    if (c->pid < 0) {
+        close(sv[0]);
+        c->pid = 0;
+        return -1;
+    }
+    c->fd = sv[0];
+    return write_all(c->fd, "gaudit-xs 1 0\n", 14);
 }
 
 /* Says quit, and waits until the writer has closed its end, which it does
@@ -218,6 +244,9 @@ static void conn_close(Conn *c)
         close(c->fd);
     }
     c->fd = -1;
+    if (c->pid > 0)
+        (void)wait_for(c->pid);
+    c->pid = 0;
 }
 
 /* The next line, without its newline, or NULL when the writer has gone. */
@@ -328,7 +357,7 @@ static char *writer_message(const char *code, guint64 need)
 {
     if (strcmp(code, "denied") == 0 || strcmp(code, "disk") == 0)
         return g_strdup(_("The disk is not protected, so no copy is written to it. Protect it in the report on "
-                          "backups, under Secondary Copies."));
+                          "backups, under Secondary Copies on External Disks."));
     if (strcmp(code, "busy") == 0)
         return g_strdup(_("A copy is being written to the disk already."));
     if (strcmp(code, "mounted") == 0)
@@ -510,25 +539,14 @@ static int newest_archive(Job *job, char **archive, gint64 *made)
     return 0;
 }
 
-/* What the setup chose to copy, as a fingerprint: a copy is the same only
- * when its archive and its folders are. */
-static void selection_of(const gaudit_xs_config *cfg, char out[65])
+/* What the setup chose to copy, as a fingerprint (extstore.h); one of its
+ * own when a position of the cloud folder's pool is filled. */
+static void selection_of(const Job *job, char out[65])
 {
-    GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
-    if (cfg->n_includes == 0)
-        g_checksum_update(sum, (const guchar *)"all\n", 4);
-    for (size_t i = 0; i < cfg->n_includes; i++) {
-        g_checksum_update(sum, (const guchar *)"include ", 8);
-        g_checksum_update(sum, (const guchar *)cfg->includes[i], (gssize)strlen(cfg->includes[i]));
-        g_checksum_update(sum, (const guchar *)"\n", 1);
-    }
-    for (size_t i = 0; i < cfg->n_excludes; i++) {
-        g_checksum_update(sum, (const guchar *)"exclude ", 8);
-        g_checksum_update(sum, (const guchar *)cfg->excludes[i], (gssize)strlen(cfg->excludes[i]));
-        g_checksum_update(sum, (const guchar *)"\n", 1);
-    }
-    g_strlcpy(out, g_checksum_get_string(sum), 65);
-    g_checksum_free(sum);
+    if (job->selection[0])
+        memcpy(out, job->selection, 65);
+    else
+        gaudit_xs_selection(&job->cfg, out);
 }
 
 /* Reads exactly len bytes from fd, or fewer at its end. */
@@ -563,11 +581,15 @@ static void write_copy(Job *job)
         return;
     }
 
-    /* The writer opens the disk; nothing here ever does. */
+    /* The writer opens the disk; nothing here ever does. A folder is the
+     * same session, run as the user. */
     Conn c;
-    if (conn_open(&c, job->uuid) != 0) {
-        fail(job, g_strdup(_("The writer for the copies is not switched on, so no copy is written. Protect the disk "
-                             "in the report on backups, under Secondary Copies.")));
+    if (job->folder != NULL ? conn_open_folder(&c, job) != 0 : conn_open(&c, job->uuid) != 0) {
+        conn_close(&c);
+        fail(job, job->folder != NULL
+                      ? g_strdup(_("The program that writes the copies could not be started."))
+                      : g_strdup(_("The writer for the copies is not switched on, so no copy is written. Protect "
+                                   "the disk in the report on backups, under Secondary Copies on External Disks.")));
         return;
     }
     const char *said = conn_line(&c);
@@ -585,11 +607,16 @@ static void write_copy(Job *job)
     job->expected = st.newest_bytes;
 
     char selection[65];
-    selection_of(&job->cfg, selection);
+    selection_of(job, selection);
     g_autoptr(GArray) done = g_array_new(FALSE, TRUE, sizeof(Part));
     char line[LINE_MAX_ + 2];
     if (job->mode == GAUDIT_XS_WRITE_RESUME && st.unfinished == NULL)
         job->mode = GAUDIT_XS_WRITE_NEW;   /* nothing to go on with */
+    /* A folder is written by a timer, with nobody to ask: an unfinished
+     * copy with other folders chosen is left for the rotation, and a new
+     * one written. */
+    if (job->folder != NULL && job->mode == GAUDIT_XS_WRITE_RESUME && strcmp(st.unfinished_sel, selection) != 0)
+        job->mode = GAUDIT_XS_WRITE_NEW;
     gboolean go_first = job->mode == GAUDIT_XS_WRITE_FIRST;
     if (go_first)
         job->mode = GAUDIT_XS_WRITE_NEW;
@@ -621,7 +648,7 @@ static void write_copy(Job *job)
             return;
         }
         snprintf(line, sizeof line, "new %s %" G_GINT64_FORMAT " %s %s %u%s\n", job->result.archive,
-                 job->result.made, selection, job->cfg.recipient, job->cfg.keep, go_first ? " 1" : "");
+                 job->result.made, selection, job->cfg.recipient, job->keep, go_first ? " 1" : "");
         said = conn_say(&c, line) == 0 ? answer(job, &c) : NULL;
         if (said && strcmp(said, "already") == 0) {
             job->result.ok = TRUE;
@@ -869,6 +896,7 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
     Job *job = g_new0(Job, 1);
     job->cfg = *cfg;
     job->uuid = g_strdup(uuid);
+    job->keep = cfg->keep;
     job->mode = mode;
     job->checking = mode == GAUDIT_XS_WRITE_RESUME ? GAUDIT_XS_CHECKING_RESUMED : GAUDIT_XS_CHECKING_NONE;
     job->done = done;
@@ -879,4 +907,41 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
     g_task_run_in_thread(task, thread_func);
     g_object_unref(task);
     return job;
+}
+
+static GauditXsWriting *folder_start(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
+                                     const char *selection, GauditXsWriteDone done, gpointer data)
+{
+    signal(SIGPIPE, SIG_IGN);
+    Job *job = g_new0(Job, 1);
+    job->cfg = *cfg;
+    job->uuid = g_strdup("0");
+    job->folder = g_strdup(folder);
+    job->keep = keep;
+    if (selection != NULL)
+        g_strlcpy(job->selection, selection, sizeof job->selection);
+    /* An unfinished copy there is gone on with, else a new one; a position
+     * filled is always a new one. */
+    job->mode = selection != NULL ? GAUDIT_XS_WRITE_NEW : GAUDIT_XS_WRITE_RESUME;
+    job->checking = GAUDIT_XS_CHECKING_RESUMED;
+    job->done = done;
+    job->data = data;
+    job_env(job);
+    GTask *task = g_task_new(NULL, NULL, thread_done, job);
+    g_task_set_task_data(task, job, NULL);
+    g_task_run_in_thread(task, thread_func);
+    g_object_unref(task);
+    return job;
+}
+
+GauditXsWriting *gaudit_xs_write_folder_start(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
+                                              GauditXsWriteDone done, gpointer data)
+{
+    return folder_start(cfg, folder, keep, NULL, done, data);
+}
+
+GauditXsWriting *gaudit_xs_write_folder_fill(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
+                                             const char *selection, GauditXsWriteDone done, gpointer data)
+{
+    return folder_start(cfg, folder, keep, selection, done, data);
 }

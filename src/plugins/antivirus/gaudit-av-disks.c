@@ -7,6 +7,7 @@
 #include "gaudit-antivirus.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-task-page.h"
+#include "gaudit-window.h"
 
 #include <string.h>
 
@@ -20,7 +21,6 @@ typedef struct {
     int refs;
     char selected[40];      /* the disk's UUID, "" for none */
     char *draft;            /* a name typed and not saved yet, or NULL */
-    char *said;             /* what the last change said, or NULL */
     char asked_scan[40];    /* the disk a scan was just asked for, or "" */
     gboolean busy;          /* a change is under way */
     gboolean filling;       /* the widgets are being filled, not changed by the user */
@@ -38,7 +38,7 @@ typedef struct {
     guint ejecting;         /* looks left before Eject may be pressed again */
     /* weak: the latest widgets */
     AdwPreferencesGroup *group;
-    GtkWidget *list, *add_row, *entry, *ask, *scan, *eject, *note, *note_row;
+    GtkWidget *list, *add_row, *entry, *ask, *scan, *eject;
 } Edit;
 
 /* A disk is taken as written to until it has been quiet this long: the
@@ -60,13 +60,12 @@ static void edit_unref(gpointer p)
     Edit *e = p;
     if (--e->refs > 0)
         return;
-    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, &e->ask, &e->scan, &e->eject, &e->note, &e->note_row,
+    GtkWidget **slots[] = { &e->list, &e->add_row, &e->entry, &e->ask, &e->scan, &e->eject,
                             (GtkWidget **)&e->group };
     for (gsize i = 0; i < G_N_ELEMENTS(slots); i++)
         bind(slots[i], NULL);
     g_hash_table_unref(e->listed);
     g_free(e->draft);
-    g_free(e->said);
     g_free(e);
 }
 
@@ -94,14 +93,28 @@ static void page_gone(gpointer p)
     edit_unref(e);
 }
 
+/* What a change came to, as a toast: the group itself only has rows. A
+ * warning (not done, refused, a typing error) stays until it is closed;
+ * what went as asked goes by itself. */
+static void toast(Edit *e, const char *text, gboolean warning)
+{
+    GtkRoot *root = text != NULL && e->group != NULL ? gtk_widget_get_root(GTK_WIDGET(e->group)) : NULL;
+    if (root == NULL || !GAUDIT_IS_WINDOW(root))
+        return;
+    if (warning)
+        gaudit_window_toast_warning(GAUDIT_WINDOW(root), text);
+    else
+        gaudit_window_toast(GAUDIT_WINDOW(root), text);
+}
+
 static void say(Edit *e, const char *text)
 {
-    g_free(e->said);
-    e->said = g_strdup(text);
-    if (e->note != NULL) {
-        gtk_label_set_text(GTK_LABEL(e->note), text != NULL ? text : "");
-        gtk_widget_set_visible(e->note_row, text != NULL);
-    }
+    toast(e, text, TRUE);
+}
+
+static void info(Edit *e, const char *text)
+{
+    toast(e, text, FALSE);
 }
 
 /* The disk's own name stands in the field until the user gives another. */
@@ -278,7 +291,7 @@ static void on_name_enter(GtkWidget *entry, gpointer data)
         return;
     g_autofree char *text = g_strstrip(g_strdup(gtk_editable_get_text(GTK_EDITABLE(entry))));
     if (!gaudit_av_label_ok(text)) {
-        say(e, P_("A name can be up to 127 bytes long, without quotation marks or backslashes."));
+        say(e, P_("At most 127 bytes, without quotation marks or backslashes"));
         return;
     }
     /* The disk's own name is no name of the user's. */
@@ -339,7 +352,7 @@ static void on_bin(GtkButton *b, gpointer data)
 
 /* --- A scan now, and Eject ---------------------------------------------------------
  *
- * The same as in the notification: gaudit-disks' actions, over D-Bus
+ * The same as in the notification: gaudit-disk-scan' actions, over D-Bus
  * (org.freedesktop.Application), which starts it when it is not running. It
  * says in its own notifications how it goes. */
 
@@ -350,7 +363,10 @@ static void scan_called(GObject *source, GAsyncResult *res, gpointer data)
     g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), res, &err);
     if (v == NULL)
         e->asked_scan[0] = '\0';
-    say(e, v != NULL ? P_("Scan started: a notification says how it goes") : P_("The scan could not be started"));
+    if (v != NULL)
+        info(e, P_("Scan started: a notification says how it goes"));
+    else
+        say(e, P_("The scan could not be started"));
     fill(e);
     edit_unref(e);
 }
@@ -362,8 +378,10 @@ static void eject_called(GObject *source, GAsyncResult *res, gpointer data)
     g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), res, &err);
     if (v == NULL)
         e->ejecting = 0;
-    say(e, v != NULL ? P_("Wait for the notification that says the disk can be taken out")
-                     : P_("The disk could not be ejected"));
+    if (v != NULL)
+        info(e, P_("Wait for the notification that says the disk can be taken out"));
+    else
+        say(e, P_("The disk could not be ejected"));
     fill(e);
     edit_unref(e);
 }
@@ -374,7 +392,7 @@ static gboolean ask_companion(Edit *e, const char *action, GAsyncReadyCallback d
     GDBusConnection *bus = app != NULL ? g_application_get_dbus_connection(app) : NULL;
     if (bus == NULL || !gaudit_av_uuid_ok(e->selected))
         return FALSE;
-    const char *name = GAUDIT_APP_ID ".Disks";
+    const char *name = GAUDIT_APP_ID ".DiskScan";
     g_autofree char *path = g_strconcat("/", name, NULL);
     g_strdelimit(path, ".", '/');
     g_strdelimit(path, "-", '_');
@@ -620,7 +638,7 @@ static gboolean has_focus(GtkWidget *w)
 
 /* --- Following what happens while the page is there -------------------------------
  *
- * gaudit-disks writes a disk's note when a scan is done, and a disk may be
+ * gaudit-disk-scan writes a disk's note when a scan is done, and a disk may be
  * plugged in or taken out; then it is collected anew. The notes of a scan
  * going on are passed over. */
 
@@ -740,16 +758,6 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     adw_entry_row_add_suffix(ADW_ENTRY_ROW(entry), bin);
     adw_preferences_group_add(group, entry);
 
-    GtkWidget *note = gtk_label_new(e->said);
-    gtk_label_set_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(note), 0.0f);
-    gtk_widget_set_margin_top(note, 12);
-    gtk_widget_set_margin_bottom(note, 12);
-    gtk_widget_set_margin_start(note, 12);
-    gtk_widget_set_margin_end(note, 12);
-    GtkWidget *note_row = plain_row(note);
-    gtk_widget_set_visible(note_row, e->said != NULL);
-    adw_preferences_group_add(group, note_row);
 
     bind((GtkWidget **)&e->group, GTK_WIDGET(group));
     bind(&e->add_row, add_row);
@@ -757,8 +765,6 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     bind(&e->ask, ask);
     bind(&e->scan, scan);
     bind(&e->eject, eject);
-    bind(&e->note, note);
-    bind(&e->note_row, note_row);
     g_signal_connect(add, "clicked", G_CALLBACK(on_add), e);
     g_signal_connect(entry, "changed", G_CALLBACK(on_name_changed), e);
     g_signal_connect(entry, "entry-activated", G_CALLBACK(on_name_enter), e);

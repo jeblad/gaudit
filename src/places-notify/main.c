@@ -744,7 +744,7 @@ int main(int argc, char *argv[])
 
     g_set_application_name(_("Places"));
     g_autoptr(AdwApplication) app = adw_application_new(PLACES_ID, G_APPLICATION_DEFAULT_FLAGS);
-    /* gAudit's own icons, compiled in, as in gaudit-disks. */
+    /* gAudit's own icons, compiled in, as in gaudit-copies. */
     g_application_set_resource_base_path(G_APPLICATION(app), "/io/github/jeblad/gaudit");
     const GActionEntry entries[] = {
         { "open", on_open, NULL, NULL, NULL, { 0 } },

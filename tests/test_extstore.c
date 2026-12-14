@@ -3,13 +3,18 @@
  * the device unit's name (extstore.h). */
 #define _POSIX_C_SOURCE 200809L
 #include "av-disks.h"
+#include "backup.h"
 #include "extstore.h"
+#include "../src/helper/sha256.h"
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 static int failures;
 
@@ -146,6 +151,469 @@ static long day_of(int y, int m, int d)
     return gaudit_xs_local_day(mktime(&tm));
 }
 
+/* The cloud folder: one line, last, the path with spaces; with no disk
+ * too, but one of them must be there. */
+/* The cloud folder's timer and service, and when a copy is due. */
+static void test_cloud_timer(void)
+{
+    char buf[2048];
+    const char *exe = "/usr/libexec/gaudit/gaudit-disks";
+    int n = gaudit_xs_cloud_service_text(exe, buf, sizeof buf);
+    CHECK(n > 0 && (size_t)n == strlen(buf));
+    CHECK(strncmp(buf, GAUDIT_XS_CLOUD_MARK "\n", strlen(GAUDIT_XS_CLOUD_MARK) + 1) == 0);
+    CHECK(strstr(buf, "\nExecStart=/usr/libexec/gaudit/gaudit-disks cloud\n") != NULL);
+    CHECK(strstr(buf, "\nConditionACPower=true\n") != NULL);
+    CHECK(strstr(buf, "\nType=oneshot\n") != NULL);
+    CHECK(gaudit_xs_cloud_service_text("/opt/my tools/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_cloud_service_text("/opt/%h/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_cloud_service_text("relative/x", buf, sizeof buf) == -1);
+    CHECK(gaudit_xs_cloud_service_text(exe, buf, 40) == -1);
+    n = gaudit_xs_cloud_timer_text(buf, sizeof buf);
+    CHECK(n > 0 && strncmp(buf, GAUDIT_XS_CLOUD_MARK "\n", strlen(GAUDIT_XS_CLOUD_MARK) + 1) == 0);
+    CHECK(strstr(buf, "\nOnCalendar=daily\n") != NULL && strstr(buf, "\nPersistent=true\n") != NULL);
+    CHECK(strstr(buf, "\nWantedBy=timers.target\n") != NULL);
+    CHECK(gaudit_xs_cloud_timer_text(buf, 40) == -1);
+
+    /* What borg info --json says, the archive's own figure and not the
+     * cache's before it. */
+    CHECK(gaudit_xs_info_size("{\"cache\": {\"stats\": {\"compressed_size\": 99}}, \"archives\": [{\"name\": \"x\", "
+                              "\"stats\": {\"compressed_size\": 15400000000, \"original_size\": 3}}]}") == 15400000000LL);
+    CHECK(gaudit_xs_info_size("{\"archives\": [{\"stats\": {\"compressed_size\":\n  42}}]}") == 42);
+    CHECK(gaudit_xs_info_size("{\"archives\": []}") == -1);
+    CHECK(gaudit_xs_info_size("{\"archives\": [{\"stats\": {\"compressed_size\": \"7\"}}]}") == -1);
+    CHECK(gaudit_xs_info_size(NULL) == -1);
+    CHECK(gaudit_xs_info_number("{\"archives\": [{\"name\": \"x\", \"stats\": {\"original_size\": 120, "
+                                "\"compressed_size\": 60}}]}", "original_size") == 120);
+    {
+        char name[128];
+        CHECK(gaudit_xs_info_name("{\"repository\": {\"name\": \"no\"}, \"archives\": [{\"name\": "
+                                  "\"host-2026-12-14T03:00:01\"}]}", name, sizeof name) == 0
+              && strcmp(name, "host-2026-12-14T03:00:01") == 0);
+        /* Never a name the writer would not take. */
+        CHECK(gaudit_xs_info_name("{\"archives\": [{\"name\": \"a b\"}]}", name, sizeof name) == -1);
+        CHECK(gaudit_xs_info_name("{\"archives\": [{\"name\": \"--x\\\"\"}]}", name, sizeof name) == -1);
+        CHECK(gaudit_xs_info_name("{\"archives\": [{\"name\": \".x\"}]}", name, sizeof name) == -1);
+        CHECK(gaudit_xs_info_name("{\"archives\": []}", name, sizeof name) == -1);
+    }
+
+    CHECK(gaudit_xs_cloud_days(GAUDIT_XS_CLOUD_WEEK) == 7);
+    CHECK(gaudit_xs_cloud_days(GAUDIT_XS_CLOUD_FORTNIGHT) == 14);
+    CHECK(gaudit_xs_cloud_days(GAUDIT_XS_CLOUD_MONTH) == 30);
+    CHECK(gaudit_xs_cloud_days((gaudit_xs_cloud_profile)7) == 0);
+    const long long now = 1800000000LL, day = 86400;
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, 0, now));                 /* never written */
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, now + day, now));         /* a clock set back */
+    CHECK(!gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, now - 6 * day, now));
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, now - 7 * day, now));
+    /* The timer's random hour never puts it off a whole day. */
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, now - 7 * day + 3600, now));
+    CHECK(!gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_WEEK, now - 6 * day - day / 4, now));
+    CHECK(!gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_FORTNIGHT, now - 13 * day, now));
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_FORTNIGHT, now - 14 * day, now));
+    CHECK(!gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_MONTH, now - 29 * day, now));
+    CHECK(gaudit_xs_cloud_due(GAUDIT_XS_CLOUD_MONTH, now - 30 * day, now));
+    CHECK(!gaudit_xs_cloud_due((gaudit_xs_cloud_profile)7, 0, now));
+}
+
+/* The cloud folder in the collection: there or not, and what the program
+ * keeps in it, counted from the files, never through a link. */
+static void put(const char *dir, const char *name, size_t size)
+{
+    char p[1200];
+    snprintf(p, sizeof p, "%s/%s", dir, name);
+    FILE *f = fopen(p, "w");
+    for (size_t i = 0; f && i < size; i++)
+        fputc('x', f);
+    if (f)
+        fclose(f);
+}
+
+static void test_cloud_collect(void)
+{
+    char tmpl[] = "/tmp/gaudit-xsc-XXXXXX";
+    char *home = mkdtemp(tmpl);
+    CHECK(home != NULL);
+    if (!home)
+        return;
+    char p[1200], q[1300], out[8192];
+    snprintf(p, sizeof p, "%s/.config", home);
+    mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/.config/gaudit", home);
+    mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/.config/gaudit/extstore.conf", home);
+    FILE *f = fopen(p, "w");
+    fprintf(f, "%scloud 2 fortnight %s/Cloud Drive\n", good, home);
+    fclose(f);
+    const long long now = 1796097000 + 3 * 86400 + 5;
+
+    /* Not there: said so, and nothing read. */
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+    fclose(f);
+    char want[2048];
+    snprintf(want, sizeof want,
+             "(bk-xs-cloud (keep 2) (every \"fortnight\") (here 0) (written 0) (made 0) (days -1) (read 0) "
+             "(copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 1) (service \"\") (path \"%s/Cloud Drive\"))\n", home);
+    const char *line = strstr(out, "(bk-xs-cloud ");
+    CHECK(line != NULL && strncmp(line, want, strlen(want)) == 0);   /* then the positions */
+    CHECK(line != NULL && strstr(line, "(bk-xs-cloud-slot (id 2) (marked 0) (state \"empty\")") != NULL);
+    gaudit_xs_cloud_line c;
+    CHECK(line != NULL && gaudit_xs_parse_cloud_line(want, &c) == 0 && c.keep == 2
+          && c.profile == GAUDIT_XS_CLOUD_FORTNIGHT && c.here == 0 && c.days == -1);
+    CHECK(gaudit_bk_line(want, NULL) == 0);
+
+    /* Two finished copies, one unfinished, and a link that is not followed. */
+    const char *dirs[] = { "Cloud Drive", "Cloud Drive/gaudit-extstore", "Cloud Drive/gaudit-extstore/a",
+                           "Cloud Drive/gaudit-extstore/b", "Cloud Drive/gaudit-extstore/c", "elsewhere" };
+    for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
+        snprintf(p, sizeof p, "%s/%s", home, dirs[i]);
+        mkdir(p, 0700);
+    }
+    snprintf(p, sizeof p, "%s/Cloud Drive/gaudit-extstore/a", home);
+    put(p, "part-00001.age", 100);
+    put(p, "manifest", 10);
+    snprintf(q, sizeof q, "%s/manifest", p);
+    struct timespec old[2] = { { 1796000000, 0 }, { 1796000000, 0 } };
+    utimensat(AT_FDCWD, q, old, 0);
+    snprintf(p, sizeof p, "%s/Cloud Drive/gaudit-extstore/b", home);
+    put(p, "part-00001.age", 50);
+    put(p, "manifest", 10);
+    snprintf(p, sizeof p, "%s/Cloud Drive/gaudit-extstore/c", home);
+    put(p, "part-00001.age", 30);
+    put(p, "progress", 5);
+    snprintf(p, sizeof p, "%s/elsewhere", home);
+    put(p, "manifest", 1000);
+    snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/d", home);
+    CHECK(symlink(p, q) == 0);
+    CHECK(gaudit_xs_state_write(home, GAUDIT_XS_CLOUD_STATE, 1796093308, 1796097000) == 0);
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+    fclose(f);
+    snprintf(want, sizeof want,
+             "(bk-xs-cloud (keep 2) (every \"fortnight\") (here 1) (written 1796097000) (made 1796093308) (days 3) "
+             "(read 1) (copies 2) (last-bytes 60) (bytes 205) (unfinished 1) (changes 1) (service \"\") (path \"%s/Cloud Drive\"))\n", home);
+    line = strstr(out, "(bk-xs-cloud ");
+    CHECK(line != NULL && strncmp(line, want, strlen(want)) == 0);
+    CHECK(line != NULL && gaudit_xs_parse_cloud_line(want, &c) == 0 && c.copies == 2 && c.last_bytes == 60
+          && c.bytes == 205 && c.unfinished == 1 && c.read == 1);
+    char round[2048];
+    CHECK(gaudit_xs_format_cloud_line(&c, round, sizeof round) == 0 && strcmp(round, want) == 0);
+    /* Then a line per position of the pool: with no record, the new
+     * copies take them oldest first, and the oldest gives way (the writer
+     * lets it go at the next copy); the link is not a copy. */
+    {
+        unsigned n = 0, n_whole = 0, n_under = 0, n_old = 0, whole_at = 0;
+        const char *at = line != NULL ? strchr(line, '\n') : NULL;
+        while (at != NULL && at[1] != '\0') {
+            const char *l = at + 1;
+            at = strchr(l, '\n');
+            char one[512];
+            size_t len = at != NULL ? (size_t)(at - l) : strlen(l);
+            if (len >= sizeof one)
+                break;
+            memcpy(one, l, len);
+            one[len] = '\0';
+            gaudit_xs_old_line ol;
+            if (gaudit_xs_parse_old_line(one, &ol) == 0) {
+                /* a, given way to b: the copy before, of b's position. */
+                CHECK(gaudit_bk_line(one, NULL) == 0 && ol.bytes == 110 && ol.days == 4 && ol.of == whole_at);
+                n_old++;
+                continue;
+            }
+            gaudit_xs_slot_line sl;
+            CHECK(gaudit_xs_parse_slot_line(one, &sl) == 0 && gaudit_bk_line(one, NULL) == 0);
+            CHECK(sl.id == n + 1 && !sl.marked && sl.name[0] == '\0');
+            if (sl.state == GAUDIT_XS_SLOT_WHOLE && sl.bytes == 60) {
+                n_whole++;
+                whole_at = sl.id;
+            }
+            n_under += sl.state == GAUDIT_XS_SLOT_UNFINISHED && sl.bytes == 35;
+            n++;
+        }
+        CHECK(n == 2 && n_whole == 1 && n_under == 1 && n_old == 1);
+    }
+
+    /* The program's own record: as listed, read back newest first. */
+    {
+        snprintf(p, sizeof p, "%s/Cloud Drive", home);
+        gaudit_xs_cloud_copy listed[GAUDIT_XS_CLOUD_COPIES_MAX], back[GAUDIT_XS_CLOUD_COPIES_MAX];
+        int n = gaudit_xs_cloud_list(p, listed, GAUDIT_XS_CLOUD_COPIES_MAX);
+        CHECK(n == 3 && listed[2].state == GAUDIT_XS_COPY_WHOLE && listed[2].written == 1796000000
+              && strcmp(listed[2].name, "a") == 0);
+        CHECK(gaudit_xs_cloud_record_write(home, listed, (unsigned)n) == 0);
+        CHECK(gaudit_xs_cloud_record_read(home, back, GAUDIT_XS_CLOUD_COPIES_MAX) == n);
+        CHECK(memcmp(listed, back, (size_t)n * sizeof listed[0]) == 0);
+        CHECK(gaudit_xs_cloud_record_read(home, back, 2) == -1);   /* more than asked for */
+        /* No copy written yet is none, not unknown. */
+        snprintf(p, sizeof p, "%s/elsewhere", home);
+        CHECK(gaudit_xs_cloud_list(p, listed, GAUDIT_XS_CLOUD_COPIES_MAX) == 0);
+        snprintf(p, sizeof p, "%s/nowhere", home);
+        CHECK(gaudit_xs_cloud_list(p, listed, GAUDIT_XS_CLOUD_COPIES_MAX) == -1);
+        /* A record changed by hand is not read. */
+        snprintf(q, sizeof q, "%s/.local/state/gaudit/extstore/cloud-copies", home);
+        FILE *rf = fopen(q, "w");
+        fputs("gaudit-xs-cloud-copies 2\ncopy 5 -1 0 0 a\n", rf);
+        fclose(rf);
+        CHECK(gaudit_xs_cloud_record_read(home, back, GAUDIT_XS_CLOUD_COPIES_MAX) == -1);
+        rf = fopen(q, "w");
+        fputs("gaudit-xs-cloud-copies 2\ncopy 5 10 0 1 a b\n", rf);
+        fclose(rf);
+        CHECK(gaudit_xs_cloud_record_read(home, back, GAUDIT_XS_CLOUD_COPIES_MAX) == -1);
+    }
+    {
+        gaudit_xs_slot_line sl = { .id = 7, .state = GAUDIT_XS_SLOT_EMPTY, .days = -1 };
+        snprintf(sl.name, sizeof sl.name, "Hytta, blå");
+        char sb[512];
+        CHECK(gaudit_xs_format_slot_line(&sl, sb, sizeof sb) == 0
+              && !strcmp(sb, "(bk-xs-cloud-slot (id 7) (marked 0) (state \"empty\") (days -1) (bytes 0) (copy \"\") (name \"Hytta, blå\"))\n"));
+        gaudit_xs_slot_line back;
+        CHECK(gaudit_xs_parse_slot_line(sb, &back) == 0 && back.id == 7 && !strcmp(back.name, "Hytta, blå"));
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 0) (marked 0) (state \"empty\") (days -1) (bytes 0) (copy \"\") (name \"\"))", NULL) == -1);
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 1) (marked 0) (state \"gone\") (days -1) (bytes 0) (copy \"\") (name \"\"))", NULL) == -1);
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 1) (marked 2) (state \"empty\") (days -1) (bytes 0) (copy \"\") (name \"\"))", NULL) == -1);
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 1) (marked 0) (state \"empty\") (days -1) (bytes 0) (copy \"\") (name \" a\"))", NULL) == -1);
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 1) (marked 0) (state \"empty\") (days -1) (bytes 0) (name \"\"))", NULL) == -1);
+        CHECK(gaudit_xs_parse_slot_line("(bk-xs-cloud-slot (id 1) (marked 0) (state \"whole\") (days 1) (bytes 9) (copy \"../a\") (name \"\"))", NULL) == -1);
+        gaudit_xs_old_line ol = { .of = 2, .days = 3, .bytes = 9 };
+        snprintf(ol.copy, sizeof ol.copy, "h-2026");
+        CHECK(gaudit_xs_format_old_line(&ol, sb, sizeof sb) == 0
+              && !strcmp(sb, "(bk-xs-cloud-old (of 2) (days 3) (bytes 9) (copy \"h-2026\"))\n"));
+        gaudit_xs_old_line ob;
+        CHECK(gaudit_xs_parse_old_line(sb, &ob) == 0 && ob.of == 2 && !strcmp(ob.copy, "h-2026"));
+        CHECK(gaudit_xs_parse_old_line("(bk-xs-cloud-old (of 2) (days 3) (bytes 9))", NULL) == -1);
+    }
+
+    /* The fingerprint of the folders, the same as gaudit-disks has always
+     * made it; a position filled once more has one of its own. */
+    {
+        gaudit_xs_config sc = { 0 };
+        char plain[65], other[65], fill[65], fill2[65];
+        gaudit_xs_selection(&sc, plain);
+        char want_all[65];
+        gaudit_sha256_hex("all\n", 4, want_all);
+        CHECK(!strcmp(plain, want_all));
+        sc.n_includes = 1;
+        snprintf(sc.includes[0], sizeof sc.includes[0], "/home/u/Documents");
+        gaudit_xs_selection(&sc, other);
+        char want_inc[65];
+        gaudit_sha256_hex("include /home/u/Documents\n", 26, want_inc);
+        CHECK(!strcmp(other, want_inc));
+        gaudit_xs_selection_fill(plain, 2, fill);
+        gaudit_xs_selection_fill(plain, 3, fill2);
+        CHECK(strcmp(fill, plain) != 0 && strcmp(fill, fill2) != 0);
+        CHECK(gaudit_xs_selection_is(plain, plain) && gaudit_xs_selection_is(fill, plain)
+              && !gaudit_xs_selection_is(other, plain) && !gaudit_xs_selection_is("", plain));
+    }
+
+    /* Positions kept from the record; a new copy takes a free one, else the
+     * oldest's; a marked position never takes a new one. */
+    {
+        gaudit_xs_config pc = { 0 };
+        pc.cloud_keep = 3;
+        pc.n_slots = 3;
+        pc.slots[0].id = 4;
+        pc.slots[1].id = 2;
+        pc.slots[2].id = 9;
+        gaudit_xs_cloud_copy was[2] = { { .name = "old", .written = 100, .state = GAUDIT_XS_COPY_WHOLE, .slot = 9 },
+                                        { .name = "mid", .written = 200, .state = GAUDIT_XS_COPY_WHOLE, .slot = 4 } };
+        gaudit_xs_cloud_copy is[3] = { { .name = "new", .written = 300, .state = GAUDIT_XS_COPY_WHOLE },
+                                       { .name = "mid", .written = 200, .state = GAUDIT_XS_COPY_WHOLE },
+                                       { .name = "old", .written = 100, .state = GAUDIT_XS_COPY_WHOLE } };
+        gaudit_xs_cloud_assign(&pc, is, 3, was, 2);
+        CHECK(is[0].slot == 2 && is[1].slot == 4 && is[2].slot == 9);
+        /* Full: the next one takes the oldest's position. */
+        gaudit_xs_cloud_copy is2[4] = { { .name = "newer", .written = 400, .state = GAUDIT_XS_COPY_UNFINISHED },
+                                        is[0], is[1], is[2] };
+        gaudit_xs_cloud_assign(&pc, is2, 4, is, 3);
+        CHECK(is2[0].slot == 9 && is2[1].slot == 2 && is2[2].slot == 4 && is2[3].slot == 0);
+        /* Marked: its copy stays in it, a new one goes elsewhere. */
+        pc.slots[1].marked = 1;
+        gaudit_xs_cloud_copy is3[2] = { { .name = "x", .written = 500, .state = GAUDIT_XS_COPY_WHOLE },
+                                        { .name = "mid", .written = 200, .state = GAUDIT_XS_COPY_WHOLE } };
+        gaudit_xs_cloud_copy was3[1] = { { .name = "mid", .written = 200, .state = GAUDIT_XS_COPY_WHOLE, .slot = 2 } };
+        gaudit_xs_cloud_assign(&pc, is3, 2, was3, 1);
+        CHECK(is3[1].slot == 2 && is3[0].slot == 4);
+    }
+
+    /* Nothing to bring up to date: every position holds a whole copy made
+     * with the folders the setup has now (one filled once more counts too).
+     * A folder chosen anew, or a position marked, is a change again. */
+    {
+        gaudit_xs_config cf;
+        unsigned bad;
+        char cpath[1300], ctext[8192];
+        snprintf(cpath, sizeof cpath, "%s/.config/gaudit/extstore.conf", home);
+        FILE *cfp = fopen(cpath, "r");
+        size_t clen = cfp ? fread(ctext, 1, sizeof ctext, cfp) : 0;
+        if (cfp)
+            fclose(cfp);
+        CHECK(gaudit_xs_parse(ctext, clen, &cf, &bad) == 0);
+        char plain[65], fill[65];
+        gaudit_xs_selection(&cf, plain);
+        gaudit_xs_selection_fill(plain, 2, fill);
+        const char *names[] = { "a", "b" };
+        const char *sels[] = { plain, fill };
+        for (int i = 0; i < 2; i++) {
+            snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/%s/manifest", home, names[i]);
+            FILE *mf = fopen(q, "w");
+            fprintf(mf, "gaudit-extstore-manifest 1\narchive %s\nmade 1\nselection %s\n", names[i], sels[i]);
+            fclose(mf);
+        }
+        snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/c/progress", home);
+        unlink(q);
+        snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/c/part-00001.age", home);
+        unlink(q);
+        snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/c", home);
+        CHECK(rmdir(q) == 0);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 0)") != NULL);
+        /* Other folders chosen: no copy has them. */
+        cfp = fopen(cpath, "w");
+        fwrite(ctext, 1, clen, cfp);
+        fclose(cfp);
+        cf.n_includes = 1;
+        snprintf(cf.includes[0], sizeof cf.includes[0], "/home/u/Documents");
+        CHECK(gaudit_xs_config_write(home, &cf) == 0);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 1)") != NULL);
+        cf.n_includes = 0;
+        cf.slots[1].marked = 1;
+        CHECK(gaudit_xs_config_write(home, &cf) == 0);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 1)") != NULL);
+    }
+
+    /* Removing one copy: its files and its folder, nothing else. */
+    {
+        snprintf(p, sizeof p, "%s/Cloud Drive", home);
+        CHECK(gaudit_xs_cloud_remove(p, "b") == 0);
+        snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/b", home);
+        struct stat st;
+        CHECK(lstat(q, &st) != 0);
+        snprintf(q, sizeof q, "%s/Cloud Drive/gaudit-extstore/a/manifest", home);
+        CHECK(lstat(q, &st) == 0);
+        CHECK(gaudit_xs_cloud_remove(p, "d") == -1);   /* the link */
+        snprintf(q, sizeof q, "%s/elsewhere/manifest", home);
+        CHECK(lstat(q, &st) == 0);
+        CHECK(gaudit_xs_cloud_remove(p, "../a") == -1);
+    }
+
+    /* Refused. */
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 5) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 0) (service \"\") (path \"/a\"))", &c) == -1);
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"daily\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 0) (service \"\") (path \"/a\"))", &c) == -1);
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (path \"a\"))", &c) == -1);
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 0) (service \"jottacloud\") (path \"/a\"))", &c) == 0
+          && strcmp(c.service, "jottacloud") == 0);
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 0) (service \"Jotta\") (path \"/a\"))", &c) == -1);
+    /* Not read, yet copies counted: not a line the collection makes. */
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 0) (copies 2) (last-bytes 0) (bytes 0) (unfinished 0) (changes 0) (service \"\") (path \"/a\"))", &c) == -1);
+    CHECK(gaudit_xs_parse_cloud_line("(bk-xs-cloud (keep 1) (every \"week\") (here 1) (written 0) (made 0) (days -1) "
+                                     "(read 1) (copies 1) (last-bytes 9) (bytes 5) (unfinished 0) (changes 0) (service \"\") (path \"/a\"))", &c) == -1);
+    char cmd[1300];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", home);
+    CHECK(system(cmd) == 0);
+}
+
+static void test_cloud(void)
+{
+    char text[4096];
+    gaudit_xs_config cfg;
+    unsigned bad;
+    snprintf(text, sizeof text, "%scloud 2 fortnight /home/someone/Cloud/Proton Drive\n", good);
+    CHECK(gaudit_xs_parse(text, strlen(text), &cfg, &bad) == 0);
+    CHECK(!strcmp(cfg.cloud, "/home/someone/Cloud/Proton Drive") && cfg.cloud_keep == 2 &&
+          cfg.cloud_profile == GAUDIT_XS_CLOUD_FORTNIGHT && cfg.n_disks == 2);
+    char out[4096];
+    /* Without slot lines, positions 1 and 2, unnamed, written out. */
+    CHECK(cfg.n_slots == 2 && cfg.slots[0].id == 1 && cfg.slots[1].id == 2 && !cfg.slots[1].marked
+          && cfg.slots[1].name[0] == '\0');
+    char with_slots[4200];
+    snprintf(with_slots, sizeof with_slots, "%sslot 1 -\nslot 2 -\n", text);
+    CHECK(gaudit_xs_format(&cfg, out, sizeof out) == (int)strlen(with_slots) && !strcmp(out, with_slots));
+
+    /* Named, one marked, in their own order; read back as written. */
+    snprintf(text, sizeof text, "%scloud 3 week /home/someone/Jottacloud\nslot 4 - Hytta\nslot 2 x\n"
+             "slot 7 - Jotta, den blå\n", good);
+    CHECK(gaudit_xs_parse(text, strlen(text), &cfg, &bad) == 0 && cfg.n_slots == 3 && cfg.slots[0].id == 4
+          && !strcmp(cfg.slots[0].name, "Hytta") && cfg.slots[1].marked && cfg.slots[1].name[0] == '\0'
+          && !strcmp(cfg.slots[2].name, "Jotta, den blå") && gaudit_xs_cloud_kept(&cfg) == 2);
+    CHECK(gaudit_xs_format(&cfg, out, sizeof out) == (int)strlen(text) && !strcmp(out, text));
+    const char *const bad_slots[] = {
+        "cloud 2 week /a\nslot 1 -\n",                 /* fewer than N */
+        "cloud 1 week /a\nslot 1 -\nslot 2 -\n",      /* more */
+        "cloud 2 week /a\nslot 1 -\nslot 1 -\n",      /* twice */
+        "cloud 1 week /a\nslot 1 x\n",                 /* none kept */
+        "cloud 1 week /a\nslot 0 -\n",
+        "cloud 1 week /a\nslot 100 -\n",
+        "cloud 1 week /a\nslot 01 -\n",
+        "cloud 1 week /a\nslot 1 y\n",
+        "cloud 1 week /a\nslot 1 - \n",                /* an empty name is no name */
+        "cloud 1 week /a\nslot 1 -  A\n",
+        "cloud 1 week /a\nslot 1 - A \n",
+        "cloud 1 week /a\nslot 1 - A\"B\n",
+        "cloud 1 week /a\nslot 1 - A\xe2\x80\x8b" "B\n",   /* zero width */
+        "slot 1 -\ncloud 1 week /a\n",                 /* before the cloud line */
+    };
+    for (size_t i = 0; i < sizeof bad_slots / sizeof bad_slots[0]; i++) {
+        snprintf(text, sizeof text, "%s%s", good, bad_slots[i]);
+        if (parses(text))
+            fprintf(stderr, "taken: %s\n", bad_slots[i]);
+        CHECK(!parses(text));
+    }
+    CHECK(gaudit_xs_slot_name_ok("") && gaudit_xs_slot_name_ok("Jottacloud #2")
+          && !gaudit_xs_slot_name_ok("012345678901234567890123456789012345678901234567890123456789012345"));
+
+    /* No disk, only the cloud folder. */
+    char *nodisk = with_line(10, NULL);
+    char only[4096];
+    snprintf(only, sizeof only, "%.*scloud 1 week /home/someone/Dropbox\n",
+             (int)(strstr(nodisk, "disk ") - nodisk), nodisk);
+    CHECK(parses(only));
+    CHECK(gaudit_xs_parse(only, strlen(only), &cfg, &bad) == 0 && cfg.n_disks == 0);
+    char only_slots[4200];
+    snprintf(only_slots, sizeof only_slots, "%sslot 1 -\n", only);
+    CHECK(gaudit_xs_format(&cfg, out, sizeof out) > 0 && !strcmp(out, only_slots));
+    /* Neither: refused, as before. */
+    snprintf(only, sizeof only, "%.*s", (int)(strstr(nodisk, "disk ") - nodisk), nodisk);
+    CHECK(!parses(only));
+    gaudit_xs_config none = cfg;
+    none.cloud[0] = '\0';
+    CHECK(gaudit_xs_format(&none, out, sizeof out) == -1);
+
+    const char *const bad_lines[] = {
+        "cloud 0 week /home/someone/Dropbox",      /* at least one */
+        "cloud 5 week /home/someone/Dropbox",      /* at most four */
+        "cloud 12 week /home/someone/Dropbox",
+        "cloud 2 daily /home/someone/Dropbox",     /* not a profile */
+        "cloud 2 week relative/Dropbox",
+        "cloud 2 week /home/someone/Dropbox/",
+        "cloud 2  week /home/someone/Dropbox",     /* not as written */
+        "cloud 2 week  /home/someone/Dropbox",
+        "cloud 2 week",
+    };
+    for (size_t i = 0; i < sizeof bad_lines / sizeof bad_lines[0]; i++) {
+        snprintf(text, sizeof text, "%s%s\n", good, bad_lines[i]);
+        CHECK(!parses(text));
+    }
+    /* Last, and once. */
+    snprintf(text, sizeof text, "%scloud 1 week /a/b\ncloud 1 week /c/d\n", good);
+    CHECK(!parses(text));
+    snprintf(text, sizeof text, "%scloud 1 week /a/b\ndisk 5E6F-7A8B EXTSTORE_3\n", good);
+    CHECK(!parses(text));
+}
+
 static void test_rotation(void)
 {
     setenv("TZ", "Europe/Oslo", 1);
@@ -268,6 +736,46 @@ static void test_state_and_lines(void)
     CHECK(gaudit_xs_state_read(home, "9F32-795D", &made, &written) == 0);
     CHECK(made == 1796093308 && written == 1796097000);
     CHECK(gaudit_xs_state_write(home, "../x", 1, 1) == -1);
+    /* A copy under way: the mark while its process lives, never a key that
+     * is not a disk's or the cloud folder's. Skipped without a runtime
+     * folder of the user's own. */
+    {
+        char run[64];
+        snprintf(run, sizeof run, "/run/user/%u", (unsigned)getuid());
+        if (access(run, W_OK) == 0) {
+            /* Counted for the program its process runs, and that one only. */
+            char self[PATH_MAX];
+            ssize_t sl = readlink("/proc/self/exe", self, sizeof self - 1);
+            self[sl > 0 ? sl : 0] = '\0';
+            CHECK(gaudit_xs_writing_set("1A2B-3C4D", 1) == 0 && gaudit_xs_writing_under_way("1A2B-3C4D", self) == 1);
+            CHECK(gaudit_xs_writing_under_way("1A2B-3C4D", "/usr/bin/true") == 0);
+            CHECK(gaudit_xs_writing_set("1A2B-3C4D", 0) == 0 && gaudit_xs_writing_under_way("1A2B-3C4D", self) == 0);
+            CHECK(gaudit_xs_writing_set("1A2B-3C4D", 0) == 0);   /* none: fine */
+            CHECK(gaudit_xs_writing_set("../x", 1) == -1 && gaudit_xs_writing_under_way("../x", self) == 0);
+            /* A mark left by a process that is gone says nothing. */
+            char mark[128];
+            snprintf(mark, sizeof mark, "%s/gaudit/writing-cloud", run);
+            FILE *mf = fopen(mark, "w");
+            if (mf != NULL) {
+                fputs("2147483646\n", mf);
+                fclose(mf);
+                CHECK(gaudit_xs_writing_under_way("cloud", self) == 0);
+                unlink(mark);
+            }
+        }
+    }
+    /* With the fingerprint of the folders; an old note has none. */
+    {
+        char sel[65], got[65];
+        gaudit_sha256_hex("all\n", 4, sel);
+        CHECK(gaudit_xs_state_read_sel(home, "9F32-795D", &made, &written, got) == 0 && got[0] == '\0');
+        CHECK(gaudit_xs_state_write_sel(home, "9F32-795D", 7, 8, sel) == 0);
+        CHECK(gaudit_xs_state_read_sel(home, "9F32-795D", &made, &written, got) == 0 && made == 7 && written == 8
+              && !strcmp(got, sel));
+        CHECK(gaudit_xs_state_read(home, "9F32-795D", &made, &written) == 0 && made == 7);
+        CHECK(gaudit_xs_state_write_sel(home, "9F32-795D", 7, 8, "nothex") == -1);
+        CHECK(gaudit_xs_state_write(home, "9F32-795D", 1796093308, 1796097000) == 0);
+    }
     CHECK(gaudit_xs_state_write(home, "9F32-795D", -1, 1) == -1);
 
     /* No setup: one line saying so. */
@@ -296,9 +804,9 @@ static void test_state_and_lines(void)
     fclose(f);
     CHECK(strstr(out, "(bk-xs (configured 1) (period \"week\") (disks 2))\n") == out);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"EXTSTORE_1\") (name \"\") (written 1796097000) "
-                      "(made 1796093308) (days 2) (kept 0))\n") != NULL);
+                      "(made 1796093308) (days 2) (kept 0) (changes 1))\n") != NULL);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"\") (written 0) (made 0) "
-                      "(days -1) (kept 0))\n") != NULL);
+                      "(days -1) (kept 0) (changes 1))\n") != NULL);
     /* The user's own name for a disk, from the names Antivirus' disks
      * keep too: one name for a disk in both lists. */
     CHECK(gaudit_av_known_set(home, "1A2B-3C4D", NULL, "Blue stick", 1) == 0);
@@ -306,7 +814,7 @@ static void test_state_and_lines(void)
     CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
     fclose(f);
     CHECK(strstr(out, "(bk-xs-disk (uuid \"1A2B-3C4D\") (volume \"EXTSTORE_2\") (name \"Blue stick\") (written 0) "
-                      "(made 0) (days -1) (kept 0))\n") != NULL);
+                      "(made 0) (days -1) (kept 0) (changes 1))\n") != NULL);
 
     /* The folders, after the disks, in the order of the setup; none of
      * them is a folder on this test's computer. */
@@ -356,19 +864,19 @@ static void test_state_and_lines(void)
         f = fmemopen(out, sizeof out, "w");
         CHECK(gaudit_xs_collect(home, home, 1796097000 + 2 * 86400 + 5, f) == 0);
         fclose(f);
-        CHECK(strstr(out, "(made 1796093308) (days 2) (kept 1))\n") != NULL);
-        CHECK(strstr(out, "(name \"Blue stick\") (written 0) (made 0) (days -1) (kept 0))\n") != NULL);
+        CHECK(strstr(out, "(made 1796093308) (days 2) (kept 1) (changes 1))\n") != NULL);
+        CHECK(strstr(out, "(name \"Blue stick\") (written 0) (made 0) (days -1) (kept 0) (changes 1))\n") != NULL);
     }
 
     gaudit_xs_disk_line d;
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") "
-                                    "(written 5) (made 4) (days 0) (kept 1))", &d) == 0);
+                                    "(written 5) (made 4) (days 0) (kept 1) (changes 0))", &d) == 0);
     CHECK(strcmp(d.uuid, "9F32-795D") == 0 && strcmp(d.volume, "MY STICK") == 0 && strcmp(d.name, "Mine") == 0
           && d.written == 5 && d.made == 4 && d.kept == 1);
     char round[512];
     CHECK(gaudit_xs_format_disk_line(&d, round, sizeof round) == 0
           && strcmp(round, "(bk-xs-disk (uuid \"9F32-795D\") (volume \"MY STICK\") (name \"Mine\") (written 5) "
-                           "(made 4) (days 0) (kept 1))\n") == 0);
+                           "(made 4) (days 0) (kept 1) (changes 0))\n") == 0);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written -5) "
                                     "(made 4) (days 0))", &d) == -1);
     CHECK(gaudit_xs_parse_disk_line("(bk-xs-disk (uuid \"9F32-795D\") (volume \"A\") (name \"\") (written 5) "
@@ -425,6 +933,9 @@ int main(void)
     test_state_and_lines();
     test_keygen();
     test_parse();
+    test_cloud();
+    test_cloud_timer();
+    test_cloud_collect();
     test_rotation();
     test_minutes_left();
     test_device_unit();

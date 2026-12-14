@@ -20,6 +20,13 @@
 ;;                      (bk-xs (configured 0|1) (period "week"|"day"|"") (disks N))
 ;;                      (bk-xs-disk (uuid "...") (volume "...") (name "...") (written N) (made N) (days D) (kept 0|1))
 ;;                      (bk-xs-folder (kind "include"|"exclude") (here 0|1) (path "/..."))
+;;                      (bk-xs-cloud (keep N) (every "week"|"fortnight"|"month") (here 0|1) (written N) (made N)
+;;                                   (days D) (read 0|1|2) (copies N) (last-bytes N) (bytes N) (unfinished 0|1)
+;;                                   (service "...") (path "/..."))
+;;                          the secondary copies' cloud folder, when one is chosen
+;;                      (bk-xs-cloud-slot (id N) (marked 0|1) (state "whole"|"unfinished"|"empty"|"unknown")
+;;                                        (days D) (bytes N) (name "..."))
+;;                          one per position of its pool, in the setup's order
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
 ;; After Antivirus: the front ends (Deja Dup, Pika
@@ -64,7 +71,9 @@
 
 (define (section title description . extra)
   ;; extra: (summary MSG), Home's subtitle while all in it is fine, or #f.
-  (append (list 'section (list 'title (msg title)) (list 'description (msg description)))
+  ;; description: a msgid, or a message made with msg or msgn.
+  (append (list 'section (list 'title (msg title))
+                (list 'description (if (pair? description) description (msg description))))
           (keep-true extra)))
 
 (define (keep-true lst)
@@ -297,9 +306,13 @@
          (n-unkept (if xs-on
                        (length (keep (lambda (e) (= (field (cdr e) 'kept) 0)) (entries-of 'bk-xs-disk entries)))
                        0))
+         ;; The cloud folder for the secondary copies: gone, or its copy overdue.
+         (cloud (and xs-on (first-entry 'bk-xs-cloud entries)))
+         (cloud-gone (and cloud (= (field (cdr cloud) 'here) 0)))
+         (cloud-late (and cloud (not cloud-gone) (cloud-overdue? (cdr cloud))))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0))
+                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late)
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -312,6 +325,8 @@
                       ((> n-overdue 0) (msg (G_ "A backup is overdue")))
                       ((> n-skipped 0) (msg (G_ "Something in your home folder is not backed up")))
                       ((> n-unkept 0) (msg (G_ "A disk for the secondary copies is not protected")))
+                      (cloud-gone (msg (G_ "The cloud folder for the secondary copies is not there")))
+                      (cloud-late (msg (G_ "The secondary copy in the cloud is overdue")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
@@ -386,6 +401,7 @@
      ;; The secondary copies on external disks: a row per disk, when it last
      ;; got a copy; one chevron, in the header, to their shared setup.
      (secondary-copies entries)
+     (cloud-copies entries)
      (secondary-folders entries)
      ;; Backups are to wait for mains power.
      (let ((battery (entries-of-battery sets)))
@@ -401,8 +417,7 @@
      ;; backup gets very slow.
      (cloud-in-backups entries sets)
      ;; What is mounted in the home folder.
-     (mounts-in-home entries sets)
-     (list (list 'note (msg (G_ "Only backups set up with Pika Backup, Déjà Dup, Vorta or the program itself are seen; a backup made another way, by a script of your own or another program, is not. A backup that is up to date says nothing of whether it can be brought back: try restoring a file now and then.")))))))))
+     (mounts-in-home entries sets))))))
 
 ;; The sets that run on battery, for their advice rows.
 (define (entries-of-battery sets)
@@ -419,11 +434,23 @@
     (cond ((not xs) '())
           ((= (field (cdr xs) 'configured) 0)
            (list (section (G_ "Secondary Copies")
-                          (G_ "An extra copy on disks or USB sticks kept elsewhere, in case something takes the computer and its backup with it. It is the last line of defense if everything goes wrong.")
+                          (G_ "An extra copy on disks kept elsewhere, or in a cloud folder. It is the last line of defense if everything goes wrong.")
                           (list 'fix 'extstore (list 'item (car xs)))
                           (list 'more "Backup-Secondary-Copies"))
                  (row 'advice (msg (G_ "Secondary copies are not switched on"))
                       (msg (G_ "Two USB sticks that take turns are enough")))))
+          ;; Only the cloud folder: no disk is chosen. A disk taken out is
+          ;; out of reach of what runs on the account; the cloud folder is not.
+          ((null? disks)
+           (list (section (G_ "Secondary Copies on External Disks")
+                          (G_ "An extra copy on disks kept elsewhere, which take turns. It is the last line of defense if everything goes wrong.")
+                          (list 'fix 'extstore (list 'item (car xs)))
+                          (list 'edit 'xs-disks)
+                          (list 'more "Backup-Secondary-Copies"))
+                 (with-short
+                  (row 'advice (msg (G_ "No disk is chosen"))
+                       (msg (G_ "A disk taken out is out of reach of ransomware")))
+                  (msg (G_ "No disk is chosen")))))
           (else
            (let ((newest (let loop ((ds disks) (best #f))
                            (cond ((null? ds) best)
@@ -431,10 +458,10 @@
                                        (or (not best) (< (field (cdar ds) 'days) best)))
                                   (loop (cdr ds) (field (cdar ds) 'days)))
                                  (else (loop (cdr ds) best))))))
-             (cons (section (G_ "Secondary Copies")
+             (cons (section (G_ "Secondary Copies on External Disks")
                             (if (equal? (field (cdr xs) 'period) "day")
-                                (G_ "An extra copy on disks kept elsewhere, each day one disk's turn. It is the last line of defense if everything goes wrong.")
-                                (G_ "An extra copy on disks kept elsewhere, each week one disk's turn. It is the last line of defense if everything goes wrong."))
+                                (G_ "An extra copy on disks kept elsewhere, each day one disk's turn. The last line of defense if everything goes wrong.")
+                                (G_ "An extra copy on disks kept elsewhere, each week one disk's turn. The last line of defense if everything goes wrong."))
                             (and newest
                                  (list 'summary (msg (G_ "The newest copy was written {when}")
                                                      (list 'when (ago newest)))))
@@ -474,6 +501,157 @@
                                  (msg (G_ "{disk} has no copy yet") (list 'disk name)))))))
                         disks))))))))
 
+;; The secondary copies in a cloud folder: the folder, the newest copy, and
+;; the room the copies take at the service. The program sees the folder on
+;; this computer only, so the group says what it cannot see.
+(define (cloud-days every)
+  (cond ((equal? every "week") 7) ((equal? every "fortnight") 14) (else 30)))
+
+(define (cloud-every every)
+  (cond ((equal? every "week") (msg (G_ "every week")))
+        ((equal? every "fortnight") (msg (G_ "about every two weeks")))
+        (else (msg (G_ "every month")))))
+
+;; Overdue as a scheduled backup is: twice its interval and a day.
+(define (cloud-overdue? c)
+  (and (>= (field c 'days) 0) (> (field c 'days) (+ (* 2 (cloud-days (field c 'every))) 1))))
+
+;; A size in decimal units, rounded: copies are counted in gigabytes.
+(define (size-msg b)
+  (cond ((>= b 1000000000) (msg (G_ "{n} GB") (list 'n (quotient (+ b 500000000) 1000000000))))
+        ((>= b 1000000) (msg (G_ "{n} MB") (list 'n (quotient (+ b 500000) 1000000))))
+        (else (msg (G_ "{n} kB") (list 'n (max 1 (quotient (+ b 500) 1000)))))))
+
+;; The services as Cloud Services names them, by its ids.
+(define (cloud-service-name id)
+  (let ((known (assoc id '(("dropbox" . "Dropbox") ("nextcloud" . "Nextcloud") ("owncloud" . "ownCloud")
+                           ("mega" . "MEGA") ("pcloud" . "pCloud") ("tresorit" . "Tresorit")
+                           ("onedrive" . "OneDrive") ("google-drive" . "Google Drive")
+                           ("jottacloud" . "Jottacloud") ("proton-drive" . "Proton Drive")
+                           ("webdav" . "WebDAV")))))
+    (and known (cdr known))))
+
+;; Where the copies are, for a row's title: the service, else the folder.
+(define (cloud-where c)
+  (or (cloud-service-name (field c 'service)) (field c 'path)))
+
+;; A position's title: the name the user gave it, else the service and
+;; its number.
+(define (slot-title l where)
+  (if (> (string-length (field l 'name)) 0)
+      (list 'text (field l 'name))
+      (msg (G_ "{where} #{n}") (list 'where where) (list 'n (field l 'id)))))
+
+;; The copy before, in no position: with one copy kept it stays until the
+;; new one is whole, so the service holds both. Its row is named after the
+;; position whose newer copy took its place; it can be selected to be
+;; deleted, but has no name of its own.
+(define (cloud-old-rows c slots olds)
+  (let ((where (cloud-where c)))
+    (map (lambda (x)
+           (let* ((o (cdr x))
+                  (pos (let find ((ss slots))
+                         (cond ((null? ss) #f)
+                               ((= (field (cdar ss) 'id) (field o 'of)) (cdar ss))
+                               (else (find (cdr ss))))))
+                  (title (if pos
+                             (msg (G_ "{name}, the copy before") (list 'name (slot-title pos where)))
+                             (list 'text where))))
+             (row 'ok title
+                  (list 'join (msg (G_ "Written {when}") (list 'when (ago (field o 'days))))
+                        (msg (G_ "takes {size}") (list 'size (size-msg (field o 'bytes))))
+                        (msg (G_ "goes when the next copy is written")))
+                  (list 'item (car x)))))
+         olds)))
+
+;; One row per position of the pool, in the setup's order, titled with the
+;; name the user gave it, else the service and its number: when its copy
+;; was written, or that it is not finished or not written yet, whether it is
+;; marked for removal, and the room the copy takes. A marked one goes, with
+;; its copy, when the next copy is written. Each row has its position's line
+;; as its item, so the group can be changed in the report itself.
+(define (cloud-slot-rows c slots)
+  (let* ((where (cloud-where c))
+         (has-copy (any-of (lambda (x) (member (field (cdr x) 'state) '("whole" "unfinished"))) slots))
+         (wholes (keep (lambda (x) (equal? (field (cdr x) 'state) "whole")) slots))
+         (newest (let loop ((xs wholes) (best #f))
+                   (cond ((null? xs) best)
+                         ((or (not best) (< (field (cdar xs) 'days) best)) (loop (cdr xs) (field (cdar xs) 'days)))
+                         (else (loop (cdr xs) best))))))
+    (let loop ((xs slots) (first-empty #t))
+      (if (null? xs)
+          '()
+          (let* ((x (car xs)) (l (cdr x)) (item (list 'item (car x)))
+                 (state (field l 'state)) (marked (= (field l 'marked) 1)) (days (field l 'days))
+                 (title (slot-title l where))
+                 (mark (if marked
+                           (list (msg (G_ "marked for removal")) (msg (G_ "goes when the next copy is written")))
+                           '()))
+                 (takes (list (msg (G_ "takes {size}") (list 'size (size-msg (field l 'bytes))))))
+                 (overdue (and (equal? state "whole") newest (= days newest)
+                               (cloud-overdue? (list 'c (list 'days days) (list 'every (field c 'every))))))
+                 (subtitle
+                  (cons 'join
+                        (cond ((equal? state "whole")
+                               (append (list (msg (G_ "Written {when}") (list 'when (ago days)))) mark takes
+                                       (if overdue
+                                           (list (msg (G_ "a new one is overdue: the program writes one only while the computer is on mains power")))
+                                           '())))
+                              ((equal? state "unfinished") (append (list (msg (G_ "Not finished yet"))) mark takes))
+                              ((equal? state "unknown") (append (list (msg (G_ "Not known until the next copy is written"))) mark))
+                              (else (append (list (msg (G_ "Not written yet"))) mark)))))
+                 (r (cond (overdue
+                           (with-short (row 'warning title subtitle item) (msg (G_ "The copy in the cloud is overdue"))))
+                          (marked
+                           (with-short (row 'advice title subtitle item) (msg (G_ "Marked for removal"))))
+                          ((and (equal? state "empty") (not has-copy) first-empty)
+                           (with-short (row 'advice title subtitle item) (msg (G_ "No copy in the cloud yet"))))
+                          ((equal? state "unknown") (row 'advice title subtitle item))
+                          ((equal? state "whole")
+                           (with-short (row 'ok title subtitle item)
+                                       (msg (G_ "In the cloud, {when}") (list 'when (ago days)))))
+                          (else (row 'ok title subtitle item)))))
+            (cons r (loop (cdr xs) (and first-empty (not (equal? state "empty"))))))))))
+
+;; The cloud's group, there whenever the secondary copies are set up. With
+;; no cloud folder chosen, one row says so, as a fact: the disks are what is
+;; recommended, and room at a service costs.
+(define (cloud-copies entries)
+  (let ((xs (first-entry 'bk-xs entries))
+        (e (first-entry 'bk-xs-cloud entries)))
+    (cond
+     ((or (not xs) (= (field (cdr xs) 'configured) 0)) '())
+     ((not e)
+      (list (section (G_ "Secondary Copies in the Cloud")
+                     (G_ "An extra copy in a cloud service's folder, which its program uploads. It guards against fire and theft, not ransomware.")
+                     (list 'info)
+                     (list 'fix 'extstore (list 'item (car xs)))
+                     (list 'more "Backup-Secondary-Copies"))
+            (row 'advice (msg (G_ "No cloud folder is chosen"))
+                 (msg (G_ "Copies can also go to a cloud service's folder")))))
+     (else
+      (let* ((c (cdr e)) (days (field c 'days)) (here (= (field c 'here) 1)) (how (field c 'read))
+             (keep-n (field c 'keep)) (slots (entries-of 'bk-xs-cloud-slot entries)))
+        (cons (section (G_ "Secondary Copies in the Cloud")
+                       (msgn (N_ "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware."
+                                 "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware.")
+                             keep-n (list 'every (cloud-every (field c 'every))) (list 'n keep-n))
+                       (and here (>= days 0) (not (cloud-overdue? c))
+                            (list 'summary (msg (G_ "The newest copy was written {when}") (list 'when (ago days)))))
+                       (list 'fix 'extstore (list 'item (car xs)))
+                       ;; How many copies are kept is changed here.
+                       (list 'edit 'xs-cloud)
+                       (list 'more "Backup-Secondary-Copies"))
+              (append
+               (cond ((not here)
+                      (list (with-short
+                             (row 'warning (list 'text (field c 'path))
+                                  (msg (G_ "Not there now, so no copy is written to it: is the service's program set up, or the folder mounted?")))
+                             (msg (G_ "The cloud folder is not there")))))
+                     (else (append (cloud-slot-rows c slots)
+                                   (cloud-old-rows c slots (entries-of 'bk-xs-cloud-old entries)))))
+               )))))))
+
 ;; What the secondary copies take: two groups, changed in the report as the
 ;; disks are, while the copies are switched on. Facts only, with no row on
 ;; Home, while every folder is on this computer; one that is not is a
@@ -503,7 +681,7 @@
                                             folders))))
           (append
            (cons (section (G_ "Folders in the Secondary Copies")
-                          (G_ "Only these folders are copied. With none, the whole backup is. If the storage medium has little room, you can limit the secondary copies to what matters most.")
+                          (G_ "Only these folders are copied; with none, the whole backup is. Limit them when the disk or the cloud has little room.")
                           (and (not (gone? "include")) (list 'info)) (list 'edit 'xs-include))
                  (if (null? (of "include"))
                      (list (row 'ok (msg (G_ "The whole backup")) (msg (G_ "No folder is chosen, so all of it is copied"))))
@@ -548,7 +726,7 @@
         (if (null? rows)
             '()
             (cons (section (G_ "Cloud Folders in Backups")
-                           (G_ "A backup that takes in cloud folders fetches their files over the network each time, which makes it very slow; the service keeps those files already."))
+                           (G_ "A backup fetches cloud folders over the network each time, which makes it slow. The service keeps those files already."))
                   (reverse rows)))
         (let* ((cs (clouds-of n entries))
                (tool (field (cdar ss) 'tool)))

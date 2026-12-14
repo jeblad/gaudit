@@ -3,3 +3,4 @@ src/plugins/backup/gaudit-extstore-page.c
 src/plugins/backup/gaudit-setup-first.c
 src/plugins/backup/gaudit-xs-disks.c
 src/plugins/backup/gaudit-xs-folders.c
+src/plugins/backup/gaudit-xs-cloud.c

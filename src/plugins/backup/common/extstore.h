@@ -18,7 +18,20 @@
  *                          gaudit-borg TOKEN (32 hex digits), never the passphrase
  *   include /absolute/path zero or more: only these, else the whole archive
  *   exclude /absolute/path zero or more: left out of what is copied
- *   disk UUID NAME         one or more, in the order of the rotation
+ *   disk UUID NAME         zero or more, in the order of the rotation
+ *   cloud N PROFILE /path  at most one: copies in a cloud folder (AGENTS.md,
+ *                          "Copies in a cloud folder"), N positions in its
+ *                          pool (1 to 4), written week|fortnight|month; the
+ *                          path last, since it may hold spaces
+ *   slot ID -|x [NAME]     after it, none or exactly N: the pool's positions
+ *                          in order, ID 1 to 99, each once, never reused
+ *                          while it is there; x marked for removal (it goes
+ *                          with its copy when the next copy is written); the
+ *                          name the user gave it, none for the default. With
+ *                          no slot line, positions 1 to N, unnamed
+ *
+ * A target is in use when it has a place: at least one disk, or the cloud
+ * folder; one of them must be there.
  *
  * Nothing else is accepted: not a comment, not a blank line, not a key
  * twice, not a line out of order. It lies in the user's own area, so
@@ -39,6 +52,9 @@
 #define GAUDIT_XS_RECIPIENT_LEN 62  /* "age1" and 58 bech32 characters */
 #define GAUDIT_XS_KEEP_MAX 1000
 #define GAUDIT_XS_SECRET_LEN 32     /* the keyring token, hex */
+#define GAUDIT_XS_CLOUD_KEEP_MAX 4
+#define GAUDIT_XS_SLOT_ID_MAX 99
+#define GAUDIT_XS_SLOT_NAME_MAX 64   /* bytes */
 
 typedef enum {
     GAUDIT_XS_DAY,
@@ -49,6 +65,13 @@ typedef struct {
     char uuid[GAUDIT_XS_UUID_MAX + 1];
     char name[GAUDIT_XS_NAME_MAX + 1];
 } gaudit_xs_disk;
+
+/* How often a copy is written to the cloud folder: fixed profiles. */
+typedef enum {
+    GAUDIT_XS_CLOUD_WEEK,
+    GAUDIT_XS_CLOUD_FORTNIGHT,
+    GAUDIT_XS_CLOUD_MONTH,
+} gaudit_xs_cloud_profile;
 
 typedef struct {
     gaudit_xs_period_kind period;
@@ -62,7 +85,36 @@ typedef struct {
     char excludes[GAUDIT_XS_FOLDERS_MAX][GAUDIT_XS_PATH_MAX];
     size_t n_disks;
     gaudit_xs_disk disks[GAUDIT_XS_DISKS_MAX];
+    char cloud[GAUDIT_XS_PATH_MAX];   /* the cloud folder, "" when none is chosen */
+    unsigned cloud_keep;              /* copies kept there, 1 to GAUDIT_XS_CLOUD_KEEP_MAX */
+    gaudit_xs_cloud_profile cloud_profile;
+    /* The pool's positions, cloud_keep of them once parsed; 0 to format
+     * means positions 1 to cloud_keep, unnamed. */
+    size_t n_slots;
+    struct {
+        unsigned id;
+        int marked;
+        char name[GAUDIT_XS_SLOT_NAME_MAX + 1];
+    } slots[GAUDIT_XS_CLOUD_KEEP_MAX];
 } gaudit_xs_config;
+
+/* A position's name as the user may give it: at most 64 bytes of valid
+ * UTF-8, no control or invisible characters, no " or \, no space at either
+ * end. "" is the default. */
+int gaudit_xs_slot_name_ok(const char *s);
+/* Positions not marked for removal: how many copies the writer keeps. */
+unsigned gaudit_xs_cloud_kept(const gaudit_xs_config *cfg);
+
+/* What the setup chose to copy, as a fingerprint (64 hex digits): a copy is
+ * the same as another only when its archive and its folders are. The
+ * writer refuses to write the same copy twice. */
+void gaudit_xs_selection(const gaudit_xs_config *cfg, char out[65]);
+/* The same folders, written once more into the cloud folder's position id
+ * when the user asks to fill the pool: a fingerprint of its own, so the
+ * writer takes it as another copy and keeps it in a folder of its own. */
+void gaudit_xs_selection_fill(const char base[65], unsigned id, char out[65]);
+/* Whether sel is base, or base written once more into some position. */
+int gaudit_xs_selection_is(const char *sel, const char base[65]);
 
 /* Each part checked on its own. */
 int gaudit_xs_uuid_ok(const char *s);
@@ -110,8 +162,44 @@ int gaudit_xs_device_unit(const char *uuid, char *buf, size_t size);
 int gaudit_xs_unit_name(const char *uuid, char *buf, size_t size);
 int gaudit_xs_unit_text(const char *uuid, const char *exe, char *buf, size_t size);
 
+/* The cloud folder's user units, gaudit-xs-cloud.timer and .service in
+ * ~/.config/systemd/user, there while a cloud folder is chosen. The timer
+ * runs each day, at a random time within the hour and after the computer
+ * was off; the service only on mains power, and "gaudit-copies cloud" then
+ * writes a copy only when one is due by the profile in the setup file
+ * (gaudit_xs_cloud_due), or goes on with one left unfinished. So the text
+ * is the same for every profile, and a skipped day on battery is made up
+ * the next. Each returns its length, or -1. */
+#define GAUDIT_XS_CLOUD_UNIT "gaudit-xs-cloud"
+#define GAUDIT_XS_CLOUD_MARK "# Written by gAudit: copies to a cloud folder, on a schedule."
+#define GAUDIT_XS_CLOUD_STATE "0"   /* the state notes' key for the cloud folder (gaudit_xs_state_write) */
+int gaudit_xs_cloud_service_text(const char *exe, char *buf, size_t size);
+int gaudit_xs_cloud_timer_text(char *buf, size_t size);
+
+/* Days between copies for the profile: 7, 14 or 30; 0 out of range. */
+unsigned gaudit_xs_cloud_days(gaudit_xs_cloud_profile profile);
+
+/* Whether a copy is due at now, the last written at written (0: never).
+ * Half a day early counts, so the timer's random time never puts it off a
+ * whole day. */
+int gaudit_xs_cloud_due(gaudit_xs_cloud_profile profile, long long written, long long now);
+
+/* About how large a copy of the newest archive is: its compressed size
+ * from "borg info --json --last 1", the first "compressed_size" after
+ * "archives". The copy is that archive as tar, compressed again with
+ * zstd, so it is said as "about". -1 when not found. */
+long long gaudit_xs_info_size(const char *json);
+/* The first number under key after "archives" (original_size,
+ * compressed_size), or -1; the newest archive's name, only when it is a
+ * name the writer takes (letters, digits, ._:+-), 0 or -1. */
+long long gaudit_xs_info_number(const char *json, const char *key);
+int gaudit_xs_info_name(const char *json, char *buf, size_t size);
+
 /* Where the setup file lies under a home folder; -1 when it does not fit. */
 int gaudit_xs_config_path(const char *home, char *buf, size_t size);
+/* Writes the setup file anew, as the user, never through a link: a file
+ * beside it first, then put in its place. 0 or -1. */
+int gaudit_xs_config_write(const char *home, const gaudit_xs_config *cfg);
 
 /* An age private key as age-keygen writes it: "AGE-SECRET-KEY-1" and 58
  * upper-case bech32 characters. */
@@ -151,9 +239,46 @@ int gaudit_xs_minutes_left(unsigned long long done, unsigned long long total, un
  *       after the disks, one per folder the copies take only, or leave out;
  *       here: it is a folder on this computer now. The copies take the path
  *       as it is in the backup, so one that is not here may still be in an
- *       older backup, or be a typing error */
+ *       older backup, or be a typing error
+ *   (bk-xs-cloud (keep N) (every "week"|"fortnight"|"month") (here 0|1) (written N) (made N) (days D)
+ *                (read 0|1|2) (copies N) (last-bytes N) (bytes N) (unfinished 0|1) (changes 0|1)
+ *                (service "…") (path "/…"))
+ *       last, while a cloud folder is chosen. here: the folder is there now.
+ *       written, made, days as for a disk, from the note under the key
+ *       GAUDIT_XS_CLOUD_STATE. read: 1 the copies in it were looked at, only
+ *       when the folder is on the home folder's filesystem, since listing
+ *       a mount would fetch it over the network; 2 they are known from the
+ *       program's own record (gaudit_xs_cloud_record_read); then copies is how many
+ *       finished ones there are, last-bytes what the newest takes, bytes
+ *       what everything the program keeps there takes, and unfinished
+ *       whether one is left unfinished; all 0 when not known. service: the
+ *       service whose folder it is, as Cloud Services names it. changes:
+ *       a position is marked or has no copy, or the newest copy was made
+ *       with other folders than the setup has now, so a copy written now
+ *       would change something; 1 when what is there is not known. The pool's
+ *       positions follow, one line each (bk-xs-cloud-slot) */
 int gaudit_xs_state_write(const char *home, const char *uuid, long long made, long long written);
 int gaudit_xs_state_read(const char *home, const char *uuid, long long *made, long long *written);
+/* The same, with the fingerprint of the folders the copy was made with
+ * (gaudit_xs_selection), so a disk can be told whether a copy written now
+ * would differ; sel "" read from a note that has none. */
+int gaudit_xs_state_write_sel(const char *home, const char *uuid, long long made, long long written,
+                              const char *sel);
+int gaudit_xs_state_read_sel(const char *home, const char *uuid, long long *made, long long *written, char sel[65]);
+
+/* While gaudit-copies writes a copy, a mark in /run/user/<uid>/gaudit
+ * (writing-<key>, key a disk's UUID or "cloud") holds its process id, so
+ * the report can tell a copy is under way. Gone at logout. set: on or off,
+ * 0 or -1; under_way: 1 while the mark is there and its process lives and
+ * runs program (gaudit-copies, absolute). */
+int gaudit_xs_writing_set(const char *key, int on);
+int gaudit_xs_writing_under_way(const char *key, const char *program);
+/* How the copy ended, left beside the mark as it goes, for the report to
+ * say where the user started it (done-<key>): "ok", "already" (nothing new
+ * to write) or "failed", and for a failure what it said, one line. take
+ * reads it and takes it away: 0, or -1 when there is none. */
+int gaudit_xs_writing_result_set(const char *key, const char *code, const char *message);
+int gaudit_xs_writing_result_take(const char *key, char *code, size_t code_size, char *message, size_t message_size);
 
 typedef struct {
     int configured;
@@ -167,6 +292,7 @@ typedef struct {
     char name[128];
     long long written, made, days;
     int kept;
+    int changes;   /* a copy written to it now would differ: none noted, or other folders */
 } gaudit_xs_disk_line;
 
 int gaudit_xs_format_summary(const gaudit_xs_summary *s, char *buf, size_t size);
@@ -178,6 +304,103 @@ int gaudit_xs_parse_disk_line(const char *line, gaudit_xs_disk_line *out);
  * it is a folder now, 0 not. */
 int gaudit_xs_format_folder_line(int exclude, int here, const char *path, char *buf, size_t size);
 int gaudit_xs_parse_folder_line(const char *line, int *exclude, int *here, char *path, size_t size);
+
+typedef struct {
+    char path[GAUDIT_XS_PATH_MAX];
+    unsigned keep;
+    gaudit_xs_cloud_profile profile;
+    int here, read, unfinished;
+    long long written, made, days;
+    unsigned copies;
+    long long last_bytes, bytes;
+    int changes;        /* the pool or the folders changed since the newest copy: a copy now would write */
+    char service[16];   /* the Cloud Services collection's id for the folder's service, "" not known */
+} gaudit_xs_cloud_line;
+
+int gaudit_xs_format_cloud_line(const gaudit_xs_cloud_line *c, char *buf, size_t size);
+int gaudit_xs_parse_cloud_line(const char *line, gaudit_xs_cloud_line *out);
+
+/* The copies the program keeps in the cloud folder, one per folder under
+ * gaudit-extstore, never through a link. whole: its manifest is there and
+ * nothing says it is under way, written when the manifest was; unfinished:
+ * under way, written when its newest file was; other: neither (left over,
+ * removed at the next copy). */
+#define GAUDIT_XS_CLOUD_COPIES_MAX 16
+typedef enum { GAUDIT_XS_COPY_WHOLE, GAUDIT_XS_COPY_UNFINISHED, GAUDIT_XS_COPY_OTHER } gaudit_xs_copy_state;
+#define GAUDIT_XS_COPY_NAME_MAX 109   /* the writer's folder names: an archive's, and "+" and 8 more */
+typedef struct {
+    char name[GAUDIT_XS_COPY_NAME_MAX + 1];   /* its folder's name: letters, digits and ._:+- */
+    long long written;   /* seconds since the epoch, 0 when not known */
+    long long bytes;
+    gaudit_xs_copy_state state;
+    unsigned slot;       /* the pool's position it is in (its id), 0 for none */
+    char sel[65];        /* the fingerprint of its folders, from its notes; "" not known */
+} gaudit_xs_cloud_copy;
+
+/* Newest first, at most max; 0 with no copy there yet, -1 when the folder
+ * cannot be read. The caller decides whether it may be read. */
+int gaudit_xs_cloud_list(const char *folder, gaudit_xs_cloud_copy *out, unsigned max);
+/* copies, last-bytes, bytes and unfinished of the line, from a list. */
+void gaudit_xs_cloud_sum(const gaudit_xs_cloud_copy *copies, unsigned n, gaudit_xs_cloud_line *c);
+/* Both at once, as the folder has it now. */
+void gaudit_xs_cloud_copies(const char *folder, gaudit_xs_cloud_line *c);
+
+/* The program's own record of the copies in the cloud folder, under
+ * ~/.local/state/gaudit/extstore, written each time a copy has been
+ * written there, so the report can say what is there when listing the
+ * folder would fetch it over the network. In the user's area, so anything
+ * on the account can change it: it says what the program saw last. */
+int gaudit_xs_cloud_record_write(const char *home, const gaudit_xs_cloud_copy *copies, unsigned n);
+int gaudit_xs_cloud_record_read(const char *home, gaudit_xs_cloud_copy *copies, unsigned max);
+
+/* Which position of the pool each copy is in: one the record had keeps
+ * its position while that is there; a new one, oldest first, takes a
+ * position not marked for removal that has no copy, else the one whose copy
+ * is oldest, which then has none (the writer lets it go at the next copy).
+ * before: the record as it was, for the positions the copies had. */
+void gaudit_xs_cloud_assign(const gaudit_xs_config *cfg, gaudit_xs_cloud_copy *copies, unsigned n,
+                            const gaudit_xs_cloud_copy *before, unsigned n_before);
+
+/* Removes one copy the program wrote in the cloud folder: its folder under
+ * gaudit-extstore and the files in it, never through a link; 0 or -1. */
+int gaudit_xs_cloud_remove(const char *folder, const char *name);
+/* A copy's folder name as the writer makes it: letters, digits and
+ * ._:+-, not starting with a dot. */
+int gaudit_xs_copy_name_ok(const char *s);
+
+/* One line per position of the pool, in the setup's order, after the cloud
+ * line:
+ *   (bk-xs-cloud-slot (id N) (marked 0|1) (state "whole"|"unfinished"|"empty"|"unknown")
+ *                     (days D) (bytes N) (copy "…") (name "…"))
+ * state: its copy whole, being written, none yet, or not known (a mount,
+ * and no record yet); days since it was written, -1 when not known; bytes
+ * what it takes; copy its copy's folder name, "" for none; name as the
+ * user gave it, "" for the default. */
+typedef enum { GAUDIT_XS_SLOT_EMPTY, GAUDIT_XS_SLOT_WHOLE, GAUDIT_XS_SLOT_UNFINISHED, GAUDIT_XS_SLOT_UNKNOWN } gaudit_xs_slot_state;
+typedef struct {
+    unsigned id;
+    int marked;
+    gaudit_xs_slot_state state;
+    long long days, bytes;
+    char copy[GAUDIT_XS_COPY_NAME_MAX + 1];
+    char name[GAUDIT_XS_SLOT_NAME_MAX + 1];
+} gaudit_xs_slot_line;
+int gaudit_xs_format_slot_line(const gaudit_xs_slot_line *l, char *buf, size_t size);
+int gaudit_xs_parse_slot_line(const char *line, gaudit_xs_slot_line *out);
+
+/* A whole copy in no position: with one copy kept, the one before stays
+ * until the new one is whole, so the service holds both. After the
+ * positions:
+ *   (bk-xs-cloud-old (of N) (days D) (bytes N) (copy "…"))
+ * of: the position whose newer copy took its place, 0 when none; copy its
+ * folder name. */
+typedef struct {
+    unsigned of;
+    long long days, bytes;
+    char copy[GAUDIT_XS_COPY_NAME_MAX + 1];
+} gaudit_xs_old_line;
+int gaudit_xs_format_old_line(const gaudit_xs_old_line *l, char *buf, size_t size);
+int gaudit_xs_parse_old_line(const char *line, gaudit_xs_old_line *out);
 
 /* Whether the disk is kept from the account: the writer's socket unit is
  * there, and the udev rule names the disk. root: "" for the system, or a

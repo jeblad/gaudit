@@ -50,6 +50,7 @@ struct _GauditWindow {
      * command: they stay until the user closes them, the switch is
      * pressed, or the run no longer waits. */
     GHashTable *admin_toasts;
+    GPtrArray *warning_toasts;   /* warnings on the page shown now: gone when it is left */
     /* The user/administrator switch, in the content's header bar on every
      * page, left of Reload. GtkBox each, holding "gaudit-as-user" (a button) and
      * "gaudit-elevated" (a menu button); "gaudit-collapsed-only" on the
@@ -1091,6 +1092,8 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
     adw_header_bar_pack_end(header, switch_new(self, FALSE));
 }
 
+static void on_content_page_changed(GObject *nav, GParamSpec *pspec, gpointer data);
+
 /* Pages pushed inside a plugin (a run, a fix) get the plugin in their title. */
 static void on_content_pushed(AdwNavigationView *nav, gpointer user_data)
 {
@@ -1685,6 +1688,7 @@ static void gaudit_window_dispose(GObject *object)
         g_object_weak_unref(g_ptr_array_index(win->switches, i), switch_gone, win);
     g_clear_pointer(&win->switches, g_ptr_array_unref);
     g_clear_object(&GAUDIT_WINDOW(object)->settings);
+    g_clear_pointer(&win->warning_toasts, g_ptr_array_unref);
     if (win->admin_toasts != NULL) {
         /* Gone with the window: nothing of theirs should reach it after. */
         GHashTableIter it;
@@ -1758,6 +1762,7 @@ static void gaudit_window_init(GauditWindow *self)
     self->content = ADW_NAVIGATION_VIEW(adw_navigation_view_new());
     g_signal_connect(self->content, "popped", G_CALLBACK(on_content_popped), self);
     g_signal_connect(self->content, "pushed", G_CALLBACK(on_content_pushed), self);
+    g_signal_connect(self->content, "notify::visible-page", G_CALLBACK(on_content_page_changed), self);
     static const GActionEntry entries[] = {
         { .name = "about-plugin", .activate = on_about_plugin },
         { .name = "plugin-info", .activate = on_plugin_info },
@@ -1944,6 +1949,41 @@ void gaudit_window_toast(GauditWindow *self, const char *text)
     GtkWidget *overlay = adw_application_window_get_content(ADW_APPLICATION_WINDOW(self));
     if (ADW_IS_TOAST_OVERLAY(overlay))
         adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay), adw_toast_new(text));
+}
+
+static void on_warning_dismissed(AdwToast *toast, gpointer data)
+{
+    GauditWindow *self = data;
+    if (self->warning_toasts != NULL)
+        g_ptr_array_remove(self->warning_toasts, toast);
+}
+
+void gaudit_window_toast_warning(GauditWindow *self, const char *text)
+{
+    g_return_if_fail(GAUDIT_IS_WINDOW(self) && text != NULL);
+    GtkWidget *overlay = adw_application_window_get_content(ADW_APPLICATION_WINDOW(self));
+    if (!ADW_IS_TOAST_OVERLAY(overlay))
+        return;
+    AdwToast *toast = adw_toast_new(text);
+    adw_toast_set_timeout(toast, 0);
+    if (self->warning_toasts == NULL)
+        self->warning_toasts = g_ptr_array_new_with_free_func(g_object_unref);
+    g_ptr_array_add(self->warning_toasts, g_object_ref(toast));
+    g_signal_connect_object(toast, "dismissed", G_CALLBACK(on_warning_dismissed), self, 0);
+    adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay), toast);
+}
+
+/* Leaving a page takes its warnings away: they are about what was done on
+ * it. */
+static void on_content_page_changed(G_GNUC_UNUSED GObject *nav, G_GNUC_UNUSED GParamSpec *pspec, gpointer data)
+{
+    GauditWindow *self = data;
+    if (self->warning_toasts == NULL)
+        return;
+    g_autoptr(GPtrArray) all = self->warning_toasts;
+    self->warning_toasts = NULL;
+    for (guint i = 0; i < all->len; i++)
+        adw_toast_dismiss(g_ptr_array_index(all, i));
 }
 
 static void on_admin_toast_dismissed(AdwToast *toast, gpointer data)

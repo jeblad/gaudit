@@ -8,6 +8,7 @@
 #include "firewall.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-task-page.h"
+#include "gaudit-window.h"
 #include "gaudit-report.h"
 #include "gaudit-report-run.h"
 #include "gaudit-session.h"
@@ -26,13 +27,12 @@
  * a bin. When the collection changes, the rows and this are changed where
  * they stand, so nothing moves and the name being typed keeps its cursor.
  * Where the whole report is built anew (its groups are others), the
- * selected place, a name half typed, what was said and a change under way
- * are kept on the page. */
+ * selected place, a name half typed and a change under way are kept on
+ * the page; what a change came to is a toast. */
 typedef struct {
     int refs;
     char selected[9];       /* the place's id, "" for none */
     char *draft;            /* a name typed and not saved yet, or NULL */
-    char *said;             /* what the last change said, or NULL */
     gboolean busy;          /* a change is under way */
     char waits[9];          /* the place whose change waits for administrator rights, or "" */
     gboolean waits_gone;    /* ... to be removed, else to be changed */
@@ -45,7 +45,7 @@ typedef struct {
     gaudit_fw_place place;  /* the selected one, as the collection has it */
     /* weak: the latest widgets */
     AdwPreferencesGroup *group;                        /* the rows below are in it */
-    GtkWidget *list, *add, *add_row, *entry, *trust, *bin, *note, *note_row;
+    GtkWidget *list, *add, *add_row, *entry, *trust, *bin;
 } Edit;
 
 static void bind(GtkWidget **slot, GtkWidget *w)
@@ -63,22 +63,35 @@ static void edit_unref(gpointer p)
     if (--e->refs > 0)
         return;
     GtkWidget **slots[] = { &e->list, &e->add, &e->add_row, &e->entry,
-                            &e->trust, &e->bin, &e->note, &e->note_row, (GtkWidget **)&e->group };
+                            &e->trust, &e->bin, (GtkWidget **)&e->group };
     for (gsize i = 0; i < G_N_ELEMENTS(slots); i++)
         bind(slots[i], NULL);
     g_free(e->draft);
-    g_free(e->said);
     g_free(e);
+}
+
+/* What a change came to, as a toast: the group itself only has rows. A
+ * warning (not done, refused, a typing error) stays until it is closed;
+ * what went as asked goes by itself. */
+static void toast(Edit *e, const char *text, gboolean warning)
+{
+    GtkRoot *root = text != NULL && e->group != NULL ? gtk_widget_get_root(GTK_WIDGET(e->group)) : NULL;
+    if (root == NULL || !GAUDIT_IS_WINDOW(root))
+        return;
+    if (warning)
+        gaudit_window_toast_warning(GAUDIT_WINDOW(root), text);
+    else
+        gaudit_window_toast(GAUDIT_WINDOW(root), text);
 }
 
 static void say(Edit *e, const char *text)
 {
-    g_free(e->said);
-    e->said = g_strdup(text);
-    if (e->note != NULL) {
-        gtk_label_set_text(GTK_LABEL(e->note), text != NULL ? text : "");
-        gtk_widget_set_visible(e->note_row, text != NULL);
-    }
+    toast(e, text, TRUE);
+}
+
+static void info(Edit *e, const char *text)
+{
+    toast(e, text, FALSE);
 }
 
 /* The network's own name stands in the field until the user gives another. */
@@ -224,7 +237,7 @@ static void on_name_enter(GtkWidget *entry, gpointer data)
         return;
     g_autofree char *text = g_strstrip(g_strdup(gtk_editable_get_text(GTK_EDITABLE(entry))));
     if (text[0] != '\0' && !gaudit_place_name_ok(text)) {
-        say(e, P_("A name can be up to 64 bytes long, without quotation marks or backslashes."));
+        say(e, P_("At most 64 bytes, without quotation marks or backslashes"));
         return;
     }
     /* The network's own name is no name of the user's. */
@@ -264,14 +277,11 @@ static void on_done(gaudit_run_status status, const GauditRunResult *result, gpo
     e->waits[0] = '\0';
     show_waiting(e);
     if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
-        say(e, P_("Nothing was changed, since the administrator password was not given."));
+        say(e, P_("Nothing changed: the administrator password was not given"));
     else if (good)
-        say(e, run->act == ACT_ADD
-                   ? P_("Added, and not trusted until you say so. Give it a name of your own if you like.")
-                   : NULL);
+        info(e, run->act == ACT_ADD ? P_("Added, and not trusted until you say so") : NULL);
     else if (run->act == ACT_ADD && strcmp(r, "precondition") == 0)
-        say(e, P_("Not added: the router did not answer, or the network could not be recognized "
-                  "fully. Try again once the network has settled."));
+        say(e, P_("Not added: the network could not be recognized. Try again shortly"));
     else
         say(e, gaudit_places_failed_text(r));
     if (good && run->act == ACT_ADD)
@@ -305,10 +315,7 @@ static void start(Edit *e, Act act, const char *id, int open, const char *comman
     e->busy = TRUE;
     e->refs++;
     /* The row keeps saying what is so until the change is made. */
-    say(e, gaudit_session_elevated()
-               ? NULL
-               : P_("Waiting for administrator rights. Use the switch in the header bar; the program then "
-                    "goes on by itself."));
+    info(e, gaudit_session_elevated() ? NULL : P_("Waiting for administrator rights: use the switch in the header bar"));
     if (e->entry != NULL)
         gtk_widget_set_sensitive(e->entry, FALSE);
     if (e->add != NULL)
@@ -444,7 +451,7 @@ static GtkWidget *plain_row(GtkWidget *child)
 }
 
 /* The rows at the end of the group, once: the plus sign or the selected
- * place, in the same spot, and what is said. The state fills them. */
+ * place, in the same spot. The state fills them. */
 static void build(Edit *e, AdwPreferencesGroup *group)
 {
     GtkWidget *add = gtk_button_new_from_icon_name("list-add-symbolic");
@@ -475,25 +482,13 @@ static void build(Edit *e, AdwPreferencesGroup *group)
     gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(entry), FALSE);
     adw_preferences_group_add(group, entry);
 
-    GtkWidget *note = gtk_label_new(e->said);
-    gtk_label_set_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(note), 0.0f);
-    gtk_widget_set_margin_top(note, 12);
-    gtk_widget_set_margin_bottom(note, 12);
-    gtk_widget_set_margin_start(note, 12);
-    gtk_widget_set_margin_end(note, 12);
-    GtkWidget *note_row = plain_row(note);
-    gtk_widget_set_visible(note_row, e->said != NULL);
-    adw_preferences_group_add(group, note_row);
 
     bind((GtkWidget **)&e->group, GTK_WIDGET(group));
     bind(&e->add, add);
     bind(&e->add_row, add_row);
-    bind(&e->note_row, note_row);
     bind(&e->entry, entry);
     bind(&e->trust, trust);
     bind(&e->bin, bin);
-    bind(&e->note, note);
     g_signal_connect(add, "clicked", G_CALLBACK(on_add), e);
     g_signal_connect(entry, "changed", G_CALLBACK(on_name_changed), e);
     g_signal_connect(entry, "entry-activated", G_CALLBACK(on_name_enter), e);

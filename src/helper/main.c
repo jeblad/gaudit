@@ -36,6 +36,9 @@
  *             secondary copies, kept from the account that asked
  *             (xs-set.h; in a session only, since they take an argument):
  *             one (conf ...) line
+ *   xs-disk-wipe <uuid>: deletes the program's copies on such a disk, at
+ *             the user's word, before it is taken out (xs-set.h): one
+ *             (conf ...) line, action "wipe"
  *   flatpak-auto-daily, -2days, -weekly, -2weeks, flatpak-auto-off
  *             set up, change or remove gAudit's own timer that updates
  *             every account's Flatpak apps (fp-auto-system.h; root, as
@@ -478,6 +481,13 @@ static long asker_uid(pid_t pid)
 static void xs_disks_change(void *ctx)
 {
     (void)ctx;
+    if (strcmp(xs_command, "xs-disk-wipe") == 0) {
+        gaudit_conf_result w = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                               : gaudit_xs_wipe((uid_t)xs_account, xs_arg, GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer");
+        printf("(conf (template \"%s\") (action \"wipe\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+               gaudit_conf_result_name(w));
+        return;
+    }
     gaudit_xs_set_op op = strcmp(xs_command, "xs-disk-add") == 0      ? GAUDIT_XS_SET_ADD
                           : strcmp(xs_command, "xs-disk-remove") == 0 ? GAUDIT_XS_SET_REMOVE
                                                                        : GAUDIT_XS_SET_OFF;
@@ -691,6 +701,10 @@ static const check_def netguard_off_checks[] = { { "netguard-off", { .unconfined
 /* The program's own list, as root: it reads the place and asks the router
  * (a packet socket), writes through the register, then runs nft. */
 static const check_def xs_checks[] = { { "xs-disks", { .unconfined = 1 }, xs_disks_change, 60 * 1000L, 0 } };
+/* Deleting the copies on a slow stick can take a while. */
+static const check_def xs_wipe_checks[] = {
+    { "xs-disks", { .unconfined = 1 }, xs_disks_change, 10 * 60 * 1000L, 0 },
+};
 static const check_def netguard_place_checks[] = {
     { "netguard-place", { .unconfined = 1 }, netguard_place, 60 * 1000L, 0 },
 };
@@ -911,6 +925,7 @@ static const struct {
     { "xs-disk-add", xs_checks, 1 },
     { "xs-disk-remove", xs_checks, 1 },
     { "xs-off", xs_checks, 1 },
+    { "xs-disk-wipe", xs_wipe_checks, 1 },
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },

@@ -154,7 +154,7 @@ int gaudit_antivirus_collect(const char *root, const char *home, const char *use
     char units[1100];
     snprintf(units, sizeof units, "%s/.config/systemd/user", home);
     int again = -1;
-    int dstate = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &again);
+    int dstate = gaudit_av_disks_find(units, GAUDIT_DISK_SCAN_PATH, &again);
     if (gaudit_av_format_disks(dstate, again, dstate != 1 && gaudit_av_list_aside(home) >= 0, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return 1;
     /* And each disk the program knows. */
@@ -241,13 +241,13 @@ static int disks_user(const char *home, unsigned uid, const char *act)
     int on = strcmp(act, "off") != 0, back = strcmp(act, "restore") == 0;
     int was = -1, again = back ? gaudit_av_list_aside(home) : GAUDIT_AV_AGAIN_1D, r = 0;
     snprintf(units, sizeof units, "%s/.config/systemd/user", home);
-    int state = gaudit_av_disks_find(units, GAUDIT_DISKS_PATH, &was);
+    int state = gaudit_av_disks_find(units, GAUDIT_DISK_SCAN_PATH, &was);
     if (back && again < 0) {
         snprintf(result, sizeof result, "gone");
     } else {
         if (!on)
             (void)user_systemctl(sc, home, uid, "disable", 1, GAUDIT_AV_DISKS_PATH);
-        r = gaudit_av_disks_files(home, GAUDIT_DISKS_PATH, on ? again : -1, result, sizeof result);
+        r = gaudit_av_disks_files(home, GAUDIT_DISK_SCAN_PATH, on ? again : -1, result, sizeof result);
         if (r == 0 && (user_systemctl(sc, home, uid, "daemon-reload", 0, NULL) != 0
                        || (on && user_systemctl(sc, home, uid, "enable", 1, GAUDIT_AV_DISKS_PATH) != 0))) {
             snprintf(result, sizeof result, "error");

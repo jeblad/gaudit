@@ -124,15 +124,13 @@ gboolean gaudit_places_result_good(const char *r)
 const char *gaudit_places_failed_text(const char *r)
 {
     if (strcmp(r, "foreign") == 0)
-        return P_("A file of the same name is there that the program did not write, so nothing more was "
-                  "changed.");
+        return P_("Stopped: a file of the same name is not the program's");
     if (strcmp(r, "edited") == 0)
-        return P_("The list has been changed since the program wrote it, so nothing was changed.");
+        return P_("Nothing changed: the list was changed by something else");
     if (strcmp(r, "unsafe") == 0)
-        return P_("A folder on the way is missing or not the administrator's alone, so nothing was written.");
+        return P_("Nothing written: a folder on the way is missing or not safe");
     if (strcmp(r, "precondition") == 0)
-        return P_("Not done: something the program needs is missing, such as nft or the program "
-                  "itself.");
+        return P_("Not done: something the program needs is missing, such as nft");
     return P_("It did not work, and nothing was changed.");
 }
 

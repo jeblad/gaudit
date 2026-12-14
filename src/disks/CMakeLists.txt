@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# gaudit-disks: when a disk is put in, offers a copy to it (a disk
-# registered for secondary copies) or a scan of it (one not trusted now). A GApplication, started by a user unit bound
-# to the disk's device unit, and by GNOME over D-Bus when its notification
-# is clicked (data/gaudit-disks.*).
+# The companions, two programs with a name each in GNOME, so their
+# notifications are apart: gaudit-copies (Secondary Copies) offers a copy to
+# a disk registered for them when it is plugged in, and writes the copies to
+# a cloud folder; gaudit-disk-scan (Disk Scan) offers a scan of a disk
+# plugged in that is not trusted now. GApplications, started by user units
+# and by GNOME over D-Bus when a notification is clicked
+# (data/gaudit-copies.*, data/gaudit-disk-scan.*).
 pkg_check_modules(ADWAITA REQUIRED IMPORTED_TARGET gtk4 libadwaita-1>=1.5)
 # gAudit's icons, compiled in as in the GUI (data/gaudit.gresource.xml).
 find_program(GLIB_COMPILE_RESOURCES glib-compile-resources REQUIRED)
@@ -18,10 +21,18 @@ add_custom_command(
   DEPENDS ${GAUDIT_RESOURCE_XML} ${GAUDIT_RESOURCE_DEPS}
   VERBATIM)
 
-add_executable(gaudit-disks main.c write.c part.c scan.c scan-run.c holders.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
-               ${CMAKE_CURRENT_BINARY_DIR}/gaudit-resources.c)
-target_include_directories(gaudit-disks PRIVATE ${PROJECT_SOURCE_DIR}/src/gui
+# What both share: the home folder, the setup, where a disk is mounted.
+add_library(gaudit_companion STATIC companion.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-environ.c
+                                    ${CMAKE_CURRENT_BINARY_DIR}/gaudit-resources.c)
+target_include_directories(gaudit_companion PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/gui
                                                    ${PROJECT_SOURCE_DIR}/src/plugins/backup/common
                                                    ${PROJECT_SOURCE_DIR}/src/plugins/antivirus/common)
-target_link_libraries(gaudit-disks PRIVATE PkgConfig::ADWAITA gaudit_probe gaudit_config)
-install(TARGETS gaudit-disks RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)
+target_link_libraries(gaudit_companion PUBLIC PkgConfig::ADWAITA gaudit_probe gaudit_config)
+
+# Secondary Copies: to external disks and to a cloud folder.
+add_executable(gaudit-copies copies.c write.c part.c)
+target_link_libraries(gaudit-copies PRIVATE gaudit_companion)
+# Disk Scan: a disk plugged in, for Antivirus.
+add_executable(gaudit-disk-scan disk-scan.c scan.c scan-run.c holders.c)
+target_link_libraries(gaudit-disk-scan PRIVATE gaudit_companion)
+install(TARGETS gaudit-copies gaudit-disk-scan RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/gaudit)

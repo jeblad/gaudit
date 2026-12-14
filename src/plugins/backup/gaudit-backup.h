@@ -47,6 +47,10 @@ GtkWidget *gaudit_backup_xs_disks_edit(GPtrArray *lines, GPtrArray *rows, GObjec
  * changed in their own group of the report (edit xs-include, xs-exclude). */
 GtkWidget *gaudit_backup_xs_folders_edit(gboolean exclude, GPtrArray *lines, GPtrArray *rows, GObject *keep,
                                          AdwPreferencesGroup *group, void (*recollect)(gpointer));
+/* How many copies are kept in the cloud folder, changed in its own group of
+ * the report (edit xs-cloud): one more, or one fewer. */
+GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObject *keep, AdwPreferencesGroup *group,
+                                       void (*recollect)(gpointer));
 /* GauditTaskInfo.group_edit for Backup. */
 GtkWidget *gaudit_backup_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
                                     AdwPreferencesGroup *group);

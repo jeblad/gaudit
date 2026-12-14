@@ -1117,6 +1117,8 @@ GtkWidget *gaudit_backup_group_edit(const char *edit_id, GPtrArray *lines, GPtrA
 {
     if (strcmp(edit_id, "xs-disks") == 0)
         return gaudit_backup_xs_disks_edit(lines, rows, keep, group, recollect);
+    if (strcmp(edit_id, "xs-cloud") == 0)
+        return gaudit_backup_xs_cloud_edit(lines, rows, keep, group, recollect);
     if (strcmp(edit_id, "xs-include") == 0 || strcmp(edit_id, "xs-exclude") == 0)
         return gaudit_backup_xs_folders_edit(strcmp(edit_id, "xs-exclude") == 0, lines, rows, keep, group, recollect);
     return NULL;

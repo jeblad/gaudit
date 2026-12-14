@@ -59,6 +59,9 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
 
 /* A short in-app message at the bottom of the window. */
 void gaudit_window_toast(GauditWindow *self, const char *text);
+/* A warning (something did not go as asked): it stays until the user
+ * closes it, so it is not missed. */
+void gaudit_window_toast_warning(GauditWindow *self, const char *text);
 /* A toast that a run waits for administrator rights, one per key (the
  * run's command): no time limit, so it stays until the user closes it or
  * it is withdrawn, for one key or every one (key NULL). */

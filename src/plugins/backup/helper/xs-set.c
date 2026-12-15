@@ -411,6 +411,43 @@ static int root_dir(const gaudit_conf_env *env, const char *rel, mode_t mode)
     return 0;
 }
 
+/* The copies to go that are gone from the container already (the writer
+ * took them out at a copy): their lines taken away, since they say
+ * nothing any more. Only when the container could be read; one that is
+ * not there holds no copy. */
+static void prune_drops(const gaudit_conf_env *env, xs_disks *d)
+{
+    char path[512];
+    if (!d->box[0] || d->n_drop == 0 || joined(env, d->box + 1, path, sizeof path) != 0)
+        return;
+    size_t l = strlen(path);
+    if (snprintf(path + l, sizeof path - l, "/%s", XS_BOX_FILE) >= (int)(sizeof path - l))
+        return;
+    static xs_box_copy copies[XS_BOX_COPIES_MAX];
+    int n = 0;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd >= 0) {
+        n = xs_box_list(fd, copies, XS_BOX_COPIES_MAX);
+        close(fd);
+    } else if (errno != ENOENT) {
+        return;
+    }
+    if (n < 0)
+        return;
+    size_t kept = 0;
+    for (size_t i = 0; i < d->n_drop; i++) {
+        int there = 0;
+        for (int k = 0; k < n; k++)
+            there |= strcmp(copies[k].folder, d->drop[i]) == 0;
+        if (there) {
+            if (kept != i)
+                memcpy(d->drop[kept], d->drop[i], sizeof d->drop[0]);
+            kept++;
+        }
+    }
+    d->n_drop = kept;
+}
+
 /* Root's pool, readable by all, beside the box status: written after the
  * list, taken away with the box. Not through the register: like the
  * status, it only says what the list says. */
@@ -502,6 +539,7 @@ gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned
         return GAUDIT_CONF_UNSAFE;
     d.box_keep = keep;
     snprintf(d.box, sizeof d.box, "/%s", GAUDIT_XS_BOX_DIR);
+    prune_drops(env, &d);
     acc = write_all(env, &d, program, needs, 2);
     if (fine(acc))
         pool_status(env, &d);
@@ -582,6 +620,7 @@ gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gau
             return GAUDIT_CONF_ERROR;
     }
     d.box_keep = keep;
+    prune_drops(env, &d);
     char prog_rel[256];
     snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
     const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL } };
@@ -617,6 +656,7 @@ gaudit_conf_result gaudit_xs_box_pool_set(const gaudit_conf_env *env, uid_t uid,
     d.n_drop = n;
     for (size_t i = 0; i < n; i++)
         snprintf(d.drop[i], sizeof d.drop[i], "%s", drops[i]);
+    prune_drops(env, &d);
     char prog_rel[256];
     snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
     const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL } };

@@ -609,12 +609,20 @@ int main(void)
                 CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 3\n") == 0);
                 const char *two[] = { "c-2", "c-9" };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, two, 2, prog), GAUDIT_CONF_WRITTEN);
-                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 2 /var/backups/gaudit\ndrop c-2\ndrop c-9\n") != NULL);
+                /* One not in the container is no copy to drop: left out. */
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 2 /var/backups/gaudit\ndrop c-2\n") != NULL
+                      && strstr(get("etc/gaudit/xs-disks"), "c-9") == NULL);
+                /* The writer took c-2 out at a copy: its line goes at the next change. */
+                CHECK(xs_box_remove(boxdir, "c-2", status) == 0);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "drop c-2\n") != NULL);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 2, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\n") == 0);
                 const char *twice[] = { "c-2", "c-2" };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, twice, 2, prog), GAUDIT_CONF_ERROR);
                 const char *badname[] = { "../c" };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, badname, 1, prog), GAUDIT_CONF_ERROR);
-                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, no_drops, 0, prog), GAUDIT_CONF_WRITTEN);
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, no_drops, 0, prog), GAUDIT_CONF_UNCHANGED);
                 free(staging);
                 free(boxdir);
                 free(status);

@@ -597,6 +597,24 @@ int main(void)
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_DELETE, "../c-2", 2, prog), GAUDIT_CONF_ERROR);
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 5, prog), GAUDIT_CONF_ERROR);
                 CHECK_R(gaudit_xs_box_pool(&env, 1001, GAUDIT_XS_POOL_KEEP, NULL, 2, prog), GAUDIT_CONF_PRECONDITION);
+                /* Root's pool, readable by all, follows the list. */
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\n") == 0);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_MARK, "c-2", 1, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 1\ndrop c-2\n") == 0);
+                /* Put in line with the user's pool at once: keep and exactly these. */
+                const char *no_drops[] = { NULL };
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 3, no_drops, 0, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 3 /var/backups/gaudit\n") != NULL
+                      && strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 3\n") == 0);
+                const char *two[] = { "c-2", "c-9" };
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, two, 2, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 2 /var/backups/gaudit\ndrop c-2\ndrop c-9\n") != NULL);
+                const char *twice[] = { "c-2", "c-2" };
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, twice, 2, prog), GAUDIT_CONF_ERROR);
+                const char *badname[] = { "../c" };
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, badname, 1, prog), GAUDIT_CONF_ERROR);
+                CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, no_drops, 0, prog), GAUDIT_CONF_WRITTEN);
                 free(staging);
                 free(boxdir);
                 free(status);
@@ -614,6 +632,7 @@ int main(void)
                 fprintf(stderr, "box off: %s\n", gaudit_conf_result_name(off));
             CHECK(off == GAUDIT_CONF_WRITTEN || off == GAUDIT_CONF_REMOVED);
             CHECK(!exists("etc/gaudit/xs-upload") && !exists("etc/systemd/system/gaudit-xs-upload.path"));
+            CHECK(!exists("var/lib/gaudit-xs-public/pool"));
             CHECK(strcmp(get("etc/gaudit/xs-disks"), "gaudit-xs-disks 1\nuid 1000\ndisk 1234-ABCD\n") == 0);
             CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"), "ReadWritePaths") == NULL);
             CHECK(exists("var/backups/gaudit/copies.tar"));

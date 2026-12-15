@@ -8,5 +8,5 @@
   (bk-xs (configured 1) (period "week") (disks 0))
   (bk-xs-cloud (keep 1) (every "month") (here 1) (written 0) (made 0) (days -1) (read 1) (copies 0) (last-bytes 0) (bytes 0) (unfinished 0) (changes 1) (service "jottacloud") (path "/var/backups/gaudit"))
   (bk-xs-cloud-slot (id 1) (marked 0) (state "empty") (days -1) (bytes 0) (copy "") (name ""))
-  (bk-xs-box (keep 1) (every "month") (read 0) (days -1) (upload "none") (upload-days -1) (changes 1))
+  (bk-xs-box (keep 1) (every "month") (read 0) (days -1) (upload "none") (upload-days -1) (changes 1) (pool 1))
   (bk-end (sets 2) (more 0))))

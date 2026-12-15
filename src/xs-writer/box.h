@@ -69,6 +69,12 @@ int xs_box_remove(const char *box_dir, const char *folder, const char *status);
  * writer's state folder is root's alone): made by the helper. */
 #define XS_PUBLIC_DIR "var/lib/gaudit-xs-public"
 #define XS_BOX_STATUS_PATH XS_PUBLIC_DIR "/box"
+/* Root's pool, as its list has it, for the report to compare with the
+ * user's (nothing in it that the box status does not show already):
+ *   gaudit-xs-pool 1
+ *   keep 2
+ *   drop <folder>      one per copy to go at the next */
+#define XS_POOL_STATUS_PATH XS_PUBLIC_DIR "/pool"
 
 /* After a copy is whole in the staging folder (folder under topfd): added
  * to the container in box_dir, taken out of staging, the oldest dropped

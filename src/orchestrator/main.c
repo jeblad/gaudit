@@ -756,7 +756,11 @@ static int on_gui_line(char *line, void *ctx)
         else if (ok && i == RUN_XS_BOX_ON)
             ok = n == 2 && strlen(args[0]) == 1 && args[0][0] >= '1' && args[0][0] <= '4'
                  && xs_upload_remote_ok(args[1]);
-        else if (ok && i == RUN_XS_BOX_POOL) {
+        else if (ok && i == RUN_XS_BOX_POOL && n >= 2 && strcmp(args[0], "set") == 0) {
+            ok = n <= 2 + XS_BOX_KEEP_MAX && strlen(args[1]) == 1 && args[1][0] >= '1' && args[1][0] <= '4';
+            for (size_t a = 2; ok && a < n; a++)
+                ok = xs_box_folder_ok(args[a]);
+        } else if (ok && i == RUN_XS_BOX_POOL) {
             const char *num = n == 2 ? args[1] : n == 3 ? args[2] : "";
             ok = strlen(num) == 1 && num[0] >= '1' && num[0] <= '4'
                  && ((n == 2 && strcmp(args[0], "keep") == 0)

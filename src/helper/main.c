@@ -489,10 +489,20 @@ static long asker_uid(pid_t pid)
 static unsigned xs_box_keep;
 static char *xs_box_remote;
 static char *xs_pool_op, *xs_pool_folder;   /* xs-box-pool: keep|mark|unmark|delete, and the copy */
+static const char *xs_pool_drops[XS_BOX_KEEP_MAX];   /* xs-box-pool set: the copies to go */
+static size_t xs_pool_n_drops;
 
 static void xs_disks_change(void *ctx)
 {
     (void)ctx;
+    if (strcmp(xs_command, "xs-box-pool") == 0 && strcmp(xs_pool_op, "set") == 0) {
+        gaudit_conf_result p = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                               : gaudit_xs_box_pool_set(&system_env, (uid_t)xs_account, xs_box_keep, xs_pool_drops,
+                                                        xs_pool_n_drops, GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer");
+        printf("(conf (template \"%s\") (action \"pool\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+               gaudit_conf_result_name(p));
+        return;
+    }
     if (strcmp(xs_command, "xs-box-pool") == 0) {
         gaudit_xs_pool_op op = strcmp(xs_pool_op, "mark") == 0     ? GAUDIT_XS_POOL_MARK
                                : strcmp(xs_pool_op, "unmark") == 0 ? GAUDIT_XS_POOL_UNMARK
@@ -1137,6 +1147,25 @@ static int session(long caller)
          * copy's folder and a number; checked again where it is used. */
         if (i >= 0 && strcmp(name, "xs-box-pool") == 0) {
             xs_pool_op = strtok_r(NULL, " ", &save);
+            /* set <n> [copy ...]: root's pool put in line with the user's. */
+            if (xs_pool_op != NULL && strcmp(xs_pool_op, "set") == 0) {
+                char *num = strtok_r(NULL, " ", &save);
+                int bad = num == NULL || strlen(num) != 1 || num[0] < '1' || num[0] > '4';
+                xs_pool_n_drops = 0;
+                for (char *f = strtok_r(NULL, " ", &save); !bad && f != NULL; f = strtok_r(NULL, " ", &save))
+                    bad = xs_pool_n_drops >= XS_BOX_KEEP_MAX || !xs_box_folder_ok(f)
+                          || !(xs_pool_drops[xs_pool_n_drops++] = f);
+                if (bad) {
+                    reason = "bad-command";
+                    status = 1;
+                    break;
+                }
+                xs_box_keep = (unsigned)(num[0] - '0');
+                xs_command = name;
+                run_command(i, caller);
+                gaudit_lease_renew(&lease, gaudit_lease_now());
+                continue;
+            }
             int keep_op = xs_pool_op != NULL && strcmp(xs_pool_op, "keep") == 0;
             int folder_op = xs_pool_op != NULL && (strcmp(xs_pool_op, "mark") == 0 || strcmp(xs_pool_op, "unmark") == 0
                                                    || strcmp(xs_pool_op, "delete") == 0);

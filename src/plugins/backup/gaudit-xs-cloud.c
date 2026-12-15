@@ -43,7 +43,8 @@ typedef struct {
     char *draft;              /* a name typed and not saved yet */
     unsigned n_slots, n_kept, n_disks;
     gboolean changes;         /* a copy written now would change something */
-    gboolean root;            /* kept by root: only the run icon, the container being root's */
+    gboolean root;            /* kept by root: changes to the pool go through the helper */
+    gboolean apart;           /* kept by root, root's pool not the user's: an error to put right first */
     gint64 asked_at;          /* when a run was asked for, until gaudit-copies marks it under way */
     gboolean was_writing;     /* a copy was under way at the last look */
     gboolean ran;             /* started here: how it ended is said here too */
@@ -234,10 +235,12 @@ static void watch_marks(Edit *e)
  * is; each gray while it has nothing to do, its tooltip saying why. */
 static void fill(Edit *e)
 {
-    gboolean one = e->selected != 0 || e->selected_old;
+    gboolean one = !e->apart && (e->selected != 0 || e->selected_old);
     e->filling = TRUE;
+    /* Root's pool apart from the user's: nothing to add, run or change
+     * until it is put right; its row is the group's last meanwhile. */
     if (e->add_row != NULL)
-        gtk_widget_set_visible(e->add_row, !one);
+        gtk_widget_set_visible(e->add_row, !one && !e->apart);
     if (e->add != NULL) {
         gboolean room = e->n_slots < GAUDIT_XS_CLOUD_KEEP_MAX;
         gtk_widget_set_sensitive(e->add, !e->busy && room);
@@ -779,6 +782,7 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
     e->n_slots = e->n_kept = e->n_disks = 0;
     e->changes = FALSE;
     e->root = FALSE;
+    e->apart = FALSE;
     /* A report made again: what it says is now. */
     e->awaiting = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
@@ -793,6 +797,7 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
         else if (gaudit_xs_parse_box_line(g_ptr_array_index(lines, i), &bl) == 0) {
             e->root = TRUE;
             e->changes = bl.changes;
+            e->apart = bl.pool == 2;
         }
         else if (gaudit_xs_parse_slot_line(g_ptr_array_index(lines, i), &l) == 0) {
             e->n_slots++;
@@ -818,6 +823,8 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
             gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), FALSE);
             continue;
         }
+        /* While root's pool is apart, the positions wait for it. */
+        gtk_widget_set_sensitive(row, !e->apart);
         if (g_object_get_data(o, "gaudit-xs-row") == NULL) {
             g_signal_connect(row, "activated", G_CALLBACK(on_row_activated), e);
             g_object_set_data(o, "gaudit-xs-row", GINT_TO_POINTER(1));
@@ -833,6 +840,8 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
             || (is_old && e->selected_old && g_strcmp0(old.copy, e->selected_copy) == 0))
             chosen = GTK_LIST_BOX_ROW(row);
     }
+    if (e->apart)
+        chosen = NULL;
     take_row(e, chosen);
     if (chosen == NULL)
         g_clear_pointer(&e->draft, g_free);

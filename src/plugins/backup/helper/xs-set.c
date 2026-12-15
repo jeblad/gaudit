@@ -411,6 +411,33 @@ static int root_dir(const gaudit_conf_env *env, const char *rel, mode_t mode)
     return 0;
 }
 
+/* Root's pool, readable by all, beside the box status: written after the
+ * list, taken away with the box. Not through the register: like the
+ * status, it only says what the list says. */
+static void pool_status(const gaudit_conf_env *env, const xs_disks *d)
+{
+    char path[512], tmp[540], text[1024];
+    if (joined(env, XS_POOL_STATUS_PATH, path, sizeof path) != 0)
+        return;
+    if (!d->box[0]) {
+        (void)unlink(path);
+        return;
+    }
+    int len = snprintf(text, sizeof text, "gaudit-xs-pool 1\nkeep %u\n", d->box_keep);
+    for (size_t i = 0; len > 0 && (size_t)len < sizeof text && i < d->n_drop; i++)
+        len += snprintf(text + len, sizeof text - (size_t)len, "drop %s\n", d->drop[i]);
+    if (len < 0 || (size_t)len >= sizeof text)
+        return;
+    snprintf(tmp, sizeof tmp, "%s.partial", path);
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0644);
+    if (fd < 0)
+        return;
+    int ok = write(fd, text, (size_t)len) == len && fchmod(fd, 0644) == 0 && fsync(fd) == 0;
+    ok &= close(fd) == 0;
+    if (!ok || rename(tmp, path) != 0)
+        (void)unlink(tmp);
+}
+
 gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned keep, const char *remote,
                                  const char *program, const char *uploader, const char *sctl)
 {
@@ -449,6 +476,7 @@ gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned
         d.box[0] = '\0';
         d.box_keep = 0;
         d.n_drop = 0;
+        pool_status(env, &d);
         if (d.n == 0)
             return fold(acc, switch_off(env, sctl, NULL));
         acc = fold(acc, write_all(env, &d, program, needs, 1));
@@ -475,6 +503,8 @@ gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned
     d.box_keep = keep;
     snprintf(d.box, sizeof d.box, "/%s", GAUDIT_XS_BOX_DIR);
     acc = write_all(env, &d, program, needs, 2);
+    if (fine(acc))
+        pool_status(env, &d);
 
     static char text[4096];
     for (int f = 0; f < 3 && fine(acc); f++) {
@@ -556,6 +586,42 @@ gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gau
     snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
     const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL } };
     gaudit_conf_result acc = write_all(env, &d, program, needs, 1);
+    if (fine(acc))
+        pool_status(env, &d);
     /* Taken out of the container, it is gone whatever the list says. */
     return op == GAUDIT_XS_POOL_DELETE && fine(acc) ? GAUDIT_CONF_REMOVED : acc;
+}
+
+gaudit_conf_result gaudit_xs_box_pool_set(const gaudit_conf_env *env, uid_t uid, unsigned keep,
+                                          const char *const *drops, size_t n, const char *program)
+{
+    if (env == NULL || env->root == NULL || uid == 0 || keep < 1 || keep > XS_BOX_KEEP_MAX || !plain_path(program)
+        || n > XS_BOX_KEEP_MAX || (n > 0 && drops == NULL))
+        return GAUDIT_CONF_ERROR;
+    for (size_t i = 0; i < n; i++) {
+        if (drops[i] == NULL || !xs_box_folder_ok(drops[i]))
+            return GAUDIT_CONF_ERROR;
+        for (size_t k = 0; k < i; k++)
+            if (strcmp(drops[k], drops[i]) == 0)
+                return GAUDIT_CONF_ERROR;
+    }
+    xs_disks d;
+    int have = list_read(env, &d);
+    if (have < 0)
+        return GAUDIT_CONF_FOREIGN;
+    if (have == 0 || !d.box[0])
+        return GAUDIT_CONF_NOT_THERE;
+    if (d.uid != uid)
+        return GAUDIT_CONF_PRECONDITION;
+    d.box_keep = keep;
+    d.n_drop = n;
+    for (size_t i = 0; i < n; i++)
+        snprintf(d.drop[i], sizeof d.drop[i], "%s", drops[i]);
+    char prog_rel[256];
+    snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
+    const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL } };
+    gaudit_conf_result acc = write_all(env, &d, program, needs, 1);
+    if (fine(acc))
+        pool_status(env, &d);
+    return acc;
 }

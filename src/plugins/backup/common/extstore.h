@@ -414,7 +414,7 @@ int gaudit_xs_parse_old_line(const char *line, gaudit_xs_old_line *out);
  * status says, and the uploader's last run, both readable by all in
  * /var/lib/gaudit-xs-public. Instead of bk-xs-cloud and its positions:
  *   (bk-xs-box (keep N) (every "week"|"fortnight"|"month") (read 0|1) (days D)
- *              (upload "ok"|"failed"|"nothing"|"none") (upload-days D) (changes 0|1))
+ *              (upload "ok"|"failed"|"nothing"|"none") (upload-days D) (changes 0|1) (pool 0|1|2))
  *   (bk-xs-box-copy (days D) (bytes N) (uploaded 0|1) (copy "…"))
  * read: the writer's status was there; days since the newest whole copy
  * was written, -1 for none; upload: how the uploader's last run ended,
@@ -422,7 +422,10 @@ int gaudit_xs_parse_old_line(const char *line, gaudit_xs_old_line *out);
  * copy line per whole copy in the container, newest first; uploaded: the
  * uploader's last status has it at the remote. changes: a copy written now
  * would differ, as the companion's note tells: none noted, or one made with
- * other folders than chosen now; a new backup is not seen here. */
+ * other folders than chosen now; a new backup is not seen here. pool: root's
+ * pool as its list says (in the status open to all) against the user's:
+ * 1 the same (as many kept as positions not marked, and to go at the next
+ * exactly the copies of the marked ones), 2 not, 0 not read. */
 #define GAUDIT_XS_BOX_COPIES_MAX 8
 typedef struct {
     unsigned keep;
@@ -432,6 +435,7 @@ typedef struct {
     char upload[8];
     long long upload_days;
     int changes;
+    int pool;
 } gaudit_xs_box_line;
 typedef struct {
     long long days, bytes;
@@ -454,6 +458,10 @@ int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max
  * copy at the remote; -1 a run ended after it and failed; 0 not yet (none
  * ended since, or one that began before the copy was there). */
 int gaudit_xs_upload_after(const char *root, const char *copy, long long since);
+
+/* Root's pool from its status under root: how many it keeps, and the
+ * copies to go at the next (at most 4). 0, or -1 when it cannot be read. */
+int gaudit_xs_pool_read(const char *root, unsigned *keep, char (*drops)[GAUDIT_XS_COPY_NAME_MAX + 1], unsigned *n);
 
 /* The writer's status of the container ("gaudit-xs-box 1", then "copy
  * <folder> <written> <bytes>" per whole copy, oldest first): the copies,

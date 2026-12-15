@@ -1763,19 +1763,20 @@ int gaudit_xs_format_box_line(const gaudit_xs_box_line *b, char *buf, size_t siz
 {
     if (b->keep < 1 || b->keep > GAUDIT_XS_CLOUD_KEEP_MAX || (unsigned)b->profile > GAUDIT_XS_CLOUD_MONTH
         || (b->read != 0 && b->read != 1) || b->days < -1 || b->upload_days < -1 || !upload_result_ok(b->upload)
-        || (b->changes != 0 && b->changes != 1))
+        || (b->changes != 0 && b->changes != 1) || b->pool < 0 || b->pool > 2)
         return -1;
     int n = snprintf(buf, size,
                      "(bk-xs-box (keep %u) (every \"%s\") (read %d) (days %lld) (upload \"%s\") (upload-days %lld) "
-                     "(changes %d))\n",
-                     b->keep, cloud_every[b->profile], b->read, b->days, b->upload, b->upload_days, b->changes);
+                     "(changes %d) (pool %d))\n",
+                     b->keep, cloud_every[b->profile], b->read, b->days, b->upload, b->upload_days, b->changes,
+                     b->pool);
     return n < 0 || (size_t)n >= size ? -1 : 0;
 }
 
 int gaudit_xs_parse_box_line(const char *line, gaudit_xs_box_line *out)
 {
     char copy[512], every[16], upload[16];
-    long long v[5];
+    long long v[6];
     size_t len = strlen(line);
     if (len > 0 && line[len - 1] == '\n')
         len--;
@@ -1791,6 +1792,7 @@ int gaudit_xs_parse_box_line(const char *line, gaudit_xs_box_line *out)
         { .key = "upload", .text = upload, .text_len = sizeof upload },
         { .key = "upload-days", .value = &v[3], .min = -1, .max = 10000000 },
         { .key = "changes", .value = &v[4], .max = 1 },
+        { .key = "pool", .value = &v[5], .max = 2 },
     };
     if (gaudit_sexpr_parse(copy, "bk-xs-box", f, sizeof f / sizeof f[0]) != 0 || !upload_result_ok(upload))
         return -1;
@@ -1808,6 +1810,7 @@ int gaudit_xs_parse_box_line(const char *line, gaudit_xs_box_line *out)
         memcpy(out->upload, upload, strlen(upload) + 1);   /* upload_result_ok: at most 7 */
         out->upload_days = v[3];
         out->changes = (int)v[4];
+        out->pool = (int)v[5];
     }
     return 0;
 }
@@ -1985,7 +1988,36 @@ int gaudit_xs_upload_after(const char *root, const char *copy, long long since)
     return 0;
 }
 
-static int collect_box(const gaudit_xs_config *cfg, const char *home, const char *root, long long now, FILE *out)
+int gaudit_xs_pool_read(const char *root, unsigned *keep, char (*drops)[GAUDIT_XS_COPY_NAME_MAX + 1], unsigned *n)
+{
+    char *text = read_status(root, "var/lib/gaudit-xs-public/pool");
+    if (text == NULL)
+        return -1;
+    int rc = 0;
+    *n = 0;
+    *keep = 0;
+    char *at = text, *l = next_line(&at);
+    if (l == NULL || strcmp(l, "gaudit-xs-pool 1") != 0)
+        rc = -1;
+    l = rc == 0 ? next_line(&at) : NULL;
+    char tail;
+    if (rc == 0 && (l == NULL || sscanf(l, "keep %u%c", keep, &tail) != 1 || *keep < 1 || *keep > GAUDIT_XS_CLOUD_KEEP_MAX))
+        rc = -1;
+    while (rc == 0 && (l = next_line(&at)) != NULL) {
+        char name[GAUDIT_XS_COPY_NAME_MAX + 2];
+        if (*n >= GAUDIT_XS_CLOUD_KEEP_MAX || sscanf(l, "drop %110s%c", name, &tail) != 1 || !copy_name_ok(name))
+            rc = -1;
+        else
+            memcpy(drops[(*n)++], name, strlen(name) + 1);
+    }
+    if (rc == 0 && *at != '\0')
+        rc = -1;
+    free(text);
+    return rc;
+}
+
+static int collect_box(const gaudit_xs_config *cfg, const char *home, const char *root, long long now, FILE *out,
+                       int pool)
 {
     static gaudit_xs_box_entry copies[GAUDIT_XS_BOX_COPIES_MAX];
     static char at_remote[64][GAUDIT_XS_COPY_NAME_MAX + 1];
@@ -2023,6 +2055,7 @@ static int collect_box(const gaudit_xs_config *cfg, const char *home, const char
         b.changes = n == 0 || gaudit_xs_state_read_sel(home, GAUDIT_XS_CLOUD_STATE, &made, &written, noted) != 0
                     || !gaudit_xs_selection_is(noted, plain);
     }
+    b.pool = pool;
     if (gaudit_xs_format_box_line(&b, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
         return -1;
     for (int i = n - 1; i >= 0; i--) {
@@ -2314,9 +2347,29 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
                 if (gaudit_xs_format_old_line(&o, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
                     return -1;
             }
-            /* Kept by root: also what root uploaded, per copy. */
-            if (cfg.cloud_root && collect_box(&cfg, home, root, now, out) != 0)
-                return -1;
+            /* Kept by root: also what root uploaded, per copy, and whether
+             * root's pool is the user's: as many kept as positions not
+             * marked, and to go exactly the copies of the marked ones
+             * (one root's list names that is gone already counts not). */
+            if (cfg.cloud_root) {
+                static char drops[GAUDIT_XS_CLOUD_KEEP_MAX][GAUDIT_XS_COPY_NAME_MAX + 1];
+                unsigned keep, nd;
+                int pool = 0;
+                if (gaudit_xs_pool_read(root, &keep, drops, &nd) == 0) {
+                    int same = keep == gaudit_xs_cloud_kept(&cfg);
+                    for (int i = 0; same && i < n; i++) {
+                        int marked = 0, listed = 0;
+                        for (size_t k = 0; k < cfg.n_slots; k++)
+                            marked |= copies[i].slot == cfg.slots[k].id && cfg.slots[k].marked;
+                        for (unsigned d = 0; d < nd; d++)
+                            listed |= strcmp(drops[d], copies[i].name) == 0;
+                        same = marked == listed;
+                    }
+                    pool = same ? 1 : 2;
+                }
+                if (collect_box(&cfg, home, root, now, out, pool) != 0)
+                    return -1;
+            }
         }
     }
     return 0;

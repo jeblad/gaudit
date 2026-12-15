@@ -536,14 +536,14 @@ static void test_box_collect(void)
     snprintf(b.upload, sizeof b.upload, "failed");
     char line[512], round[512];
     CHECK(gaudit_xs_format_box_line(&b, line, sizeof line) == 0);
-    CHECK(strcmp(line, "(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"failed\") (upload-days 0) (changes 1))\n") == 0);
+    CHECK(strcmp(line, "(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"failed\") (upload-days 0) (changes 1) (pool 0))\n") == 0);
     gaudit_xs_box_line bb;
     CHECK(gaudit_xs_parse_box_line(line, &bb) == 0 && bb.keep == 2 && bb.profile == GAUDIT_XS_CLOUD_MONTH
           && !strcmp(bb.upload, "failed") && bb.days == 3 && bb.changes == 1);
     CHECK(gaudit_xs_format_box_line(&bb, round, sizeof round) == 0 && !strcmp(round, line));
     CHECK(gaudit_bk_line(line, NULL) == 0);
-    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 5) (every \"month\") (read 1) (days 3) (upload \"ok\") (upload-days 0) (changes 0))", NULL) == -1);
-    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"maybe\") (upload-days 0) (changes 0))", NULL) == -1);
+    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 5) (every \"month\") (read 1) (days 3) (upload \"ok\") (upload-days 0) (changes 0) (pool 0))", NULL) == -1);
+    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"maybe\") (upload-days 0) (changes 0) (pool 0))", NULL) == -1);
     gaudit_xs_box_copy_line c = { .days = 1, .bytes = 42, .uploaded = 1 };
     snprintf(c.copy, sizeof c.copy, "h-2026-12-01+0123abcd");
     CHECK(gaudit_xs_format_box_copy_line(&c, line, sizeof line) == 0);
@@ -594,7 +594,7 @@ static void test_box_collect(void)
     f = fmemopen(out, sizeof out, "w");
     CHECK(gaudit_xs_collect(home, home, now, f) == 0);
     fclose(f);
-    CHECK(strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 0) (days -1) (upload \"none\") (upload-days -1) (changes 1))\n") != NULL);
+    CHECK(strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 0) (days -1) (upload \"none\") (upload-days -1) (changes 1) (pool 0))\n") != NULL);
     /* The same lines as for a cloud folder: the service the setup names,
      * and its positions. */
     CHECK(strstr(out, "(bk-xs-cloud (keep 2) (every \"week\") (here 1)") != NULL);
@@ -612,7 +612,7 @@ static void test_box_collect(void)
     f = fmemopen(out, sizeof out, "w");
     CHECK(gaudit_xs_collect(home, home, now, f) == 0);
     fclose(f);
-    const char *bl = strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 1) (days 1) (upload \"failed\") (upload-days 2) (changes 1))\n");
+    const char *bl = strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 1) (days 1) (upload \"failed\") (upload-days 2) (changes 1) (pool 0))\n");
     CHECK(bl != NULL);
     /* Newest first. */
     const char *c1 = strstr(out, "(bk-xs-box-copy (days 1) (bytes 20) (uploaded 0) (copy \"new\"))\n");
@@ -652,7 +652,48 @@ static void test_box_collect(void)
         f = fmemopen(out, sizeof out, "w");
         CHECK(gaudit_xs_collect(home, home, now, f) == 0);
         fclose(f);
-        CHECK(strstr(out, "(upload-days 2) (changes 0))\n") != NULL);
+        CHECK(strstr(out, "(upload-days 2) (changes 0) (pool 0))\n") != NULL);
+    }
+    /* Root's pool against the user's: the same, then a copy root is to
+     * drop that no position of the user's is marked for, then as many
+     * kept on both sides but for a copy gone already. */
+    {
+        snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/pool", home);
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 2\n");
+        fclose(f);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 0) (pool 1))\n") != NULL);
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 2\ndrop new\n");
+        fclose(f);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 0) (pool 2))\n") != NULL);
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 2\ndrop gone-already\n");
+        fclose(f);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 0) (pool 1))\n") != NULL);
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 1\n");
+        fclose(f);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(changes 0) (pool 2))\n") != NULL);
+        unsigned keep, nd;
+        char drops[4][GAUDIT_XS_COPY_NAME_MAX + 1];
+        CHECK(gaudit_xs_pool_read(home, &keep, drops, &nd) == 0 && keep == 1 && nd == 0);
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 9\n");
+        fclose(f);
+        CHECK(gaudit_xs_pool_read(home, &keep, drops, &nd) == -1);
     }
     /* A status through a link is not read. */
     snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/box", home);

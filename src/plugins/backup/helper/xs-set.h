@@ -87,3 +87,7 @@ gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned
 typedef enum { GAUDIT_XS_POOL_KEEP, GAUDIT_XS_POOL_MARK, GAUDIT_XS_POOL_UNMARK, GAUDIT_XS_POOL_DELETE } gaudit_xs_pool_op;
 gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gaudit_xs_pool_op op, const char *folder,
                                       unsigned keep, const char *program);
+/* Root's pool put in line with the user's, when the two differ: keep, and
+ * exactly the copies to go at the next (n at most XS_BOX_KEEP_MAX). */
+gaudit_conf_result gaudit_xs_box_pool_set(const gaudit_conf_env *env, uid_t uid, unsigned keep,
+                                          const char *const *drops, size_t n, const char *program);

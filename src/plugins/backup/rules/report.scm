@@ -28,7 +28,7 @@
 ;;                                        (days D) (bytes N) (name "..."))
 ;;                          one per position of its pool, in the setup's order
 ;;                      (bk-xs-box (keep N) (every "...") (read 0|1) (days D) (upload "ok"|"failed"|"nothing"|"none")
-;;                                 (upload-days D) (changes 0|1))
+;;                                 (upload-days D) (changes 0|1) (pool 0|1|2))
 ;;                          kept by root, after bk-xs-cloud and its positions: the container, and the uploader's last run
 ;;                      (bk-xs-box-copy (days D) (bytes N) (uploaded 0|1) (copy "..."))
 ;;                          one per whole copy in the container, newest first
@@ -317,10 +317,12 @@
          (cloud-late (and cloud (not cloud-gone) (cloud-overdue? (cdr cloud))))
          ;; Kept by root: the last upload failed.
          (box (and xs-on (first-entry 'bk-xs-box entries)))
+         ;; Root's pool not the user's.
+         (box-apart (and box (= (field (cdr box) 'pool) 2)))
          (box-failed (and box (equal? (field (cdr box) 'upload) "failed")))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late box-failed)
+                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late box-failed box-apart)
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -336,6 +338,7 @@
                       (cloud-gone (msg (G_ "The cloud folder for the secondary copies is not there")))
                       (cloud-late (msg (G_ "The secondary copy in the cloud is overdue")))
                       (box-failed (msg (G_ "The secondary copies could not be uploaded")))
+                      (box-apart (msg (G_ "Root keeps other copies than the report shows")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
@@ -685,6 +688,16 @@
                                (list 'join (msg (G_ "The last one failed {when}") (list 'when (ago (field (cdr box) 'upload-days))))
                                      (msg (G_ "root's login at the service, or the remote's name, may be wrong"))))
                           (msg (G_ "The upload failed"))))
+                   '())
+               ;; Kept by root, root's pool not the user's: an error to put right
+               ;; before the copies can rotate as they should. Last, where the
+               ;; plus sign's row is; the editor takes that row away meanwhile.
+               (if (and box (= (field (cdr box) 'pool) 2))
+                   (list (with-short
+                          (row 'warning (msg (G_ "Root keeps other copies than shown here"))
+                               (msg (G_ "Root follows its own list, which a change did not reach"))
+                               (fix 'xs-pool (car box)))
+                          (msg (G_ "Root keeps other copies than the report shows"))))
                    '()))))))))
 
 ;; What the secondary copies take: two groups, changed in the report as the

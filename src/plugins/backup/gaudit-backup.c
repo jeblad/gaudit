@@ -975,6 +975,115 @@ static void on_cloud_undo(GtkButton *b, gpointer data)
 /* A local filesystem mounted in the home folder that the program's own
  * backup skips, since it stays within one: a warning,
  * since it looks as if it were backed up. */
+/* --- Root's pool put in line with the user's ------------------------------ */
+
+typedef struct {
+    int refs;                     /* the page's, and a run's while it is under way */
+    GtkWidget *button, *result;   /* weak */
+    char *command;
+} PoolFix;
+
+static void pool_fix_free(gpointer p)
+{
+    PoolFix *f = p;
+    if (--f->refs > 0)
+        return;
+    if (f->button != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(f->button), (gpointer *)&f->button);
+    if (f->result != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(f->result), (gpointer *)&f->result);
+    g_free(f->command);
+    g_free(f);
+}
+
+static void pool_fix_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    PoolFix *f = data;
+    const char *res = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF
+                          ? result->conf.result
+                          : "error";
+    gboolean good = strcmp(res, "written") == 0 || strcmp(res, "unchanged") == 0;
+    /* The group under it made anew, so it is as it should be on the way
+     * back: the positions and the plus sign again. */
+    if (good)
+        recollect(NULL);
+    if (f->result != NULL)
+        gtk_label_set_text(GTK_LABEL(f->result),
+                           good ? P_("Done. Root's list is now as the report shows.")
+                           : status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED
+                               ? P_("Nothing changed: the administrator password was not given.")
+                               : P_("It could not be changed."));
+    /* Once done it stays gray; refused, it may be tried again. */
+    if (f->button != NULL && !good)
+        gtk_widget_set_sensitive(f->button, TRUE);
+    pool_fix_free(f);
+}
+
+static void on_pool_fix(GtkButton *b, PoolFix *f)
+{
+    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    if (f->result != NULL)
+        gtk_label_set_text(GTK_LABEL(f->result), gaudit_session_elevated()
+                                                     ? ""
+                                                     : P_("Waiting for administrator rights. Use the switch in the "
+                                                          "header bar; the program then goes on by itself."));
+    f->refs++;
+    if (!gaudit_session_run(f->command, NULL, pool_fix_done, f)) {
+        f->refs--;
+        gtk_widget_set_sensitive(GTK_WIDGET(b), TRUE);
+        if (f->result != NULL)
+            gtk_label_set_text(GTK_LABEL(f->result), P_("It is already in progress."));
+    }
+}
+
+/* What root keeps put in line with the pool the report shows: as many as
+ * positions not marked, and to go at the next exactly the copies of the
+ * marked ones. The user's pool is what the user sees and changed; root's
+ * list is what the writer follows. */
+static AdwNavigationPage *pool_page(GPtrArray *lines)
+{
+    unsigned keep = 0;
+    g_autoptr(GString) cmd = g_string_new(NULL);
+    g_autoptr(GString) drops = g_string_new(NULL);
+    for (guint i = 0; lines != NULL && i < lines->len; i++) {
+        gaudit_xs_slot_line l;
+        if (gaudit_xs_parse_slot_line(g_ptr_array_index(lines, i), &l) != 0)
+            continue;
+        if (!l.marked)
+            keep++;
+        else if (l.state == GAUDIT_XS_SLOT_WHOLE && l.copy[0])
+            g_string_append_printf(drops, " %s", l.copy);
+    }
+    AdwNavigationPage *page = gaudit_fix_page_new(
+        P_("Root Keeps Other Copies"),
+        P_("Root keeps the copies by a list of its own, which says how many it keeps and which go at the next copy. "
+           "A change you made did not reach it, so it keeps other copies than the report shows."),
+        P_("Put root's list in line with the report: as many kept as positions not marked for removal, and at the "
+           "next copy, the copies of the marked ones go. It asks for the administrator password."),
+        NULL, NULL, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL || keep < 1 || keep > GAUDIT_XS_CLOUD_KEEP_MAX)
+        return page;
+    g_string_printf(cmd, "run xs-box-pool set %u%s", keep, drops->str);
+    PoolFix *f = g_new0(PoolFix, 1);
+    f->refs = 1;
+    f->command = g_strdup(cmd->str);
+    GtkWidget *button = gaudit_action_button_new(P_("Put It in Line"), FALSE, TRUE);
+    gtk_widget_set_halign(button, GTK_ALIGN_END);
+    GtkWidget *result = gtk_label_new("");
+    gtk_label_set_wrap(GTK_LABEL(result), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(result), 0.0f);
+    gtk_box_append(GTK_BOX(box), button);
+    gtk_box_append(GTK_BOX(box), result);
+    f->button = button;
+    f->result = result;
+    g_object_add_weak_pointer(G_OBJECT(button), (gpointer *)&f->button);
+    g_object_add_weak_pointer(G_OBJECT(result), (gpointer *)&f->result);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-pool-fix", f, pool_fix_free);
+    g_signal_connect(button, "clicked", G_CALLBACK(on_pool_fix), f);
+    return page;
+}
+
 static AdwNavigationPage *skipped_page(GPtrArray *lines, guint item)
 {
     unsigned set, n;
@@ -1142,6 +1251,8 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return cloud_page(lines, item, TRUE);
     if (strcmp(fix_id, "skipped") == 0)
         return skipped_page(lines, item);
+    if (strcmp(fix_id, "xs-pool") == 0)
+        return gaudit_xs_parse_box_line(g_ptr_array_index(lines, item), NULL) == 0 ? pool_page(lines) : NULL;
     if (strcmp(fix_id, "extstore") == 0 || strcmp(fix_id, "extstore-cloud") == 0)
         return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0
                    ? gaudit_backup_extstore_page(strcmp(fix_id, "extstore-cloud") == 0)

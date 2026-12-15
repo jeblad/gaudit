@@ -27,6 +27,11 @@
 ;;                      (bk-xs-cloud-slot (id N) (marked 0|1) (state "whole"|"unfinished"|"empty"|"unknown")
 ;;                                        (days D) (bytes N) (name "..."))
 ;;                          one per position of its pool, in the setup's order
+;;                      (bk-xs-box (keep N) (every "...") (read 0|1) (days D) (upload "ok"|"failed"|"nothing"|"none")
+;;                                 (upload-days D) (changes 0|1))
+;;                          kept by root, after bk-xs-cloud and its positions: the container, and the uploader's last run
+;;                      (bk-xs-box-copy (days D) (bytes N) (uploaded 0|1) (copy "..."))
+;;                          one per whole copy in the container, newest first
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
 ;; After Antivirus: the front ends (Deja Dup, Pika
@@ -310,9 +315,12 @@
          (cloud (and xs-on (first-entry 'bk-xs-cloud entries)))
          (cloud-gone (and cloud (= (field (cdr cloud) 'here) 0)))
          (cloud-late (and cloud (not cloud-gone) (cloud-overdue? (cdr cloud))))
+         ;; Kept by root: the last upload failed.
+         (box (and xs-on (first-entry 'bk-xs-box entries)))
+         (box-failed (and box (equal? (field (cdr box) 'upload) "failed")))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late)
+                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late box-failed)
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -327,6 +335,7 @@
                       ((> n-unkept 0) (msg (G_ "A disk for the secondary copies is not protected")))
                       (cloud-gone (msg (G_ "The cloud folder for the secondary copies is not there")))
                       (cloud-late (msg (G_ "The secondary copy in the cloud is overdue")))
+                      (box-failed (msg (G_ "The secondary copies could not be uploaded")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
@@ -570,7 +579,7 @@
 ;; marked for removal, and the room the copy takes. A marked one goes, with
 ;; its copy, when the next copy is written. Each row has its position's line
 ;; as its item, so the group can be changed in the report itself.
-(define (cloud-slot-rows c slots)
+(define (cloud-slot-rows c slots at-service)
   (let* ((where (cloud-where c))
          (has-copy (any-of (lambda (x) (member (field (cdr x) 'state) '("whole" "unfinished"))) slots))
          (wholes (keep (lambda (x) (equal? (field (cdr x) 'state) "whole")) slots))
@@ -587,7 +596,12 @@
                  (mark (if marked
                            (list (msg (G_ "marked for removal")) (msg (G_ "goes when the next copy is written")))
                            '()))
-                 (takes (list (msg (G_ "takes {size}") (list 'size (size-msg (field l 'bytes))))))
+                 (takes (append
+                         (list (msg (G_ "takes {size}") (list 'size (size-msg (field l 'bytes)))))
+                         ;; Kept by root, whether root has uploaded it is known.
+                         (cond ((not at-service) '())
+                               ((member (field l 'copy) at-service) (list (msg (G_ "at the service"))))
+                               (else (list (msg (G_ "not uploaded yet")))))))
                  (overdue (and (equal? state "whole") newest (= days newest)
                                (cloud-overdue? (list 'c (list 'days days) (list 'every (field c 'every))))))
                  (subtitle
@@ -625,32 +639,53 @@
       (list (section (G_ "Secondary Copies in the Cloud")
                      (G_ "An extra copy in a cloud service's folder, which its program uploads. It guards against fire and theft, not ransomware.")
                      (list 'info)
-                     (list 'fix 'extstore (list 'item (car xs)))
+                     (list 'fix 'extstore-cloud (list 'item (car xs)))
                      (list 'more "Backup-Secondary-Copies"))
             (row 'advice (msg (G_ "No cloud folder is chosen"))
                  (msg (G_ "Copies can also go to a cloud service's folder")))))
      (else
       (let* ((c (cdr e)) (days (field c 'days)) (here (= (field c 'here) 1)) (how (field c 'read))
-             (keep-n (field c 'keep)) (slots (entries-of 'bk-xs-cloud-slot entries)))
+             (keep-n (field c 'keep)) (slots (entries-of 'bk-xs-cloud-slot entries))
+             ;; Kept by root: the same pool, and what root has uploaded.
+             (box (first-entry 'bk-xs-box entries))
+             (at-service (and box (map (lambda (x) (field (cdr x) 'copy))
+                                       (keep (lambda (x) (= (field (cdr x) 'uploaded) 1))
+                                             (entries-of 'bk-xs-box-copy entries))))))
         (cons (section (G_ "Secondary Copies in the Cloud")
-                       (msgn (N_ "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware."
-                                 "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware.")
-                             keep-n (list 'every (cloud-every (field c 'every))) (list 'n keep-n))
+                       (if box
+                           (msgn (N_ "A copy {every}, {n} kept by root and uploaded to the service, out of reach of your account."
+                                     "A copy {every}, {n} kept by root and uploaded to the service, out of reach of your account.")
+                                 keep-n (list 'every (cloud-every (field c 'every))) (list 'n keep-n))
+                           (msgn (N_ "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware."
+                                     "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware.")
+                                 keep-n (list 'every (cloud-every (field c 'every))) (list 'n keep-n)))
                        (and here (>= days 0) (not (cloud-overdue? c))
                             (list 'summary (msg (G_ "The newest copy was written {when}") (list 'when (ago days)))))
-                       (list 'fix 'extstore (list 'item (car xs)))
+                       (list 'fix 'extstore-cloud (list 'item (car xs)))
                        ;; How many copies are kept is changed here.
                        (list 'edit 'xs-cloud)
-                       (list 'more "Backup-Secondary-Copies"))
+                       (list 'more (if box "Backup-Secondary-Copies-Kept-by-Root" "Backup-Secondary-Copies")))
               (append
-               (cond ((not here)
+               (cond ((and (not here) box)
+                      (list (with-short
+                             (row 'warning (list 'text (field c 'path))
+                                  (msg (G_ "Not there now, so no copy is kept: was it moved or removed?")))
+                             (msg (G_ "The folder for the copies kept by root is not there")))))
+                     ((not here)
                       (list (with-short
                              (row 'warning (list 'text (field c 'path))
                                   (msg (G_ "Not there now, so no copy is written to it: is the service's program set up, or the folder mounted?")))
                              (msg (G_ "The cloud folder is not there")))))
-                     (else (append (cloud-slot-rows c slots)
+                     (else (append (cloud-slot-rows c slots at-service)
                                    (cloud-old-rows c slots (entries-of 'bk-xs-cloud-old entries)))))
-               )))))))
+               ;; Kept by root, an upload that failed.
+               (if (and box (equal? (field (cdr box) 'upload) "failed"))
+                   (list (with-short
+                          (row 'warning (msg (G_ "The upload to the service"))
+                               (list 'join (msg (G_ "The last one failed {when}") (list 'when (ago (field (cdr box) 'upload-days))))
+                                     (msg (G_ "root's login at the service, or the remote's name, may be wrong"))))
+                          (msg (G_ "The upload failed"))))
+                   '()))))))))
 
 ;; What the secondary copies take: two groups, changed in the report as the
 ;; disks are, while the copies are switched on. Facts only, with no row on

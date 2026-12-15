@@ -15,7 +15,7 @@ gboolean gaudit_backup_line(const char *line, gboolean *last);
 AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
 /* Copies to External Disks: its page in Backup's folder (gaudit-extstore-page.c). */
-AdwNavigationPage *gaudit_backup_extstore_page(void);
+AdwNavigationPage *gaudit_backup_extstore_page(gboolean cloud);
 /* Set Up a Backup, which page 2 shows in place of the report while no
  * backup is set up (gaudit-setup-first.c); see GauditTaskInfo.first. */
 GtkWidget *gaudit_backup_first(GPtrArray *lines, GtkWidget *shown);

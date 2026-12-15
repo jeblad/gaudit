@@ -867,6 +867,16 @@ static int slot_change(const char *home, int argc, char *argv[])
     const char *act = argv[3];
     if (load(home, &cfg) != 0 || cfg.cloud[0] == '\0')
         return disk_done("no-setup");
+    /* Which copy is in which position, noted as it stands before the
+     * change, so a position keeps its copy through it: copies the record
+     * has never seen would otherwise be given out anew, and a copy could
+     * move out of the position the change was about. */
+    {
+        static gaudit_xs_cloud_copy held[GAUDIT_XS_CLOUD_COPIES_MAX];
+        int nh = cloud_now(home, &cfg, held);
+        if (nh >= 0)
+            (void)gaudit_xs_cloud_record_write(home, held, (unsigned)nh);
+    }
     if (strcmp(act, "off") == 0 && argc == 4) {
         if (cfg.n_disks == 0)
             return disk_done("last");
@@ -961,7 +971,9 @@ static int cloud_now(const char *home, const gaudit_xs_config *cfg, gaudit_xs_cl
 {
     static gaudit_xs_cloud_copy before[GAUDIT_XS_CLOUD_COPIES_MAX];
     int nb = gaudit_xs_cloud_record_read(home, before, GAUDIT_XS_CLOUD_COPIES_MAX);
-    int n = gaudit_xs_cloud_list(cfg->cloud, copies, GAUDIT_XS_CLOUD_COPIES_MAX);
+    /* Kept by root: the container's copies, from the writer's status. */
+    int n = cfg->cloud_root ? gaudit_xs_box_list("", copies, GAUDIT_XS_CLOUD_COPIES_MAX)
+                            : gaudit_xs_cloud_list(cfg->cloud, copies, GAUDIT_XS_CLOUD_COPIES_MAX);
     if (n > 0)
         gaudit_xs_cloud_assign(cfg, copies, (unsigned)n, before, nb > 0 ? (unsigned)nb : 0);
     return n;
@@ -999,6 +1011,9 @@ static int copy_delete(const char *home, const char *name)
         return 2;
     if (load(home, &cfg) != 0 || cfg.cloud[0] == '\0')
         return disk_done("no-setup");
+    /* Kept by root, a copy is taken out by the helper, with the password. */
+    if (cfg.cloud_root)
+        return disk_done("root");
     static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
     int n = cloud_now(home, &cfg, copies);
     int c = -1;

@@ -1142,9 +1142,10 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return cloud_page(lines, item, TRUE);
     if (strcmp(fix_id, "skipped") == 0)
         return skipped_page(lines, item);
-    if (strcmp(fix_id, "extstore") == 0)
-        return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0 ? gaudit_backup_extstore_page()
-                                                                                    : NULL;
+    if (strcmp(fix_id, "extstore") == 0 || strcmp(fix_id, "extstore-cloud") == 0)
+        return gaudit_xs_parse_summary(g_ptr_array_index(lines, item), NULL) == 0
+                   ? gaudit_backup_extstore_page(strcmp(fix_id, "extstore-cloud") == 0)
+                   : NULL;
     gaudit_bk_set s;
     if (gaudit_bk_parse_set(g_ptr_array_index(lines, item), &s) != 0)
         return NULL;

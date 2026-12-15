@@ -64,6 +64,16 @@ typedef struct {
     const xs_disks *disks;    /* the disks on root's list */
     int64_t now;              /* 0 for the clock; set by the tests */
     uint64_t (*free_bytes)(int rootfd);   /* NULL for the filesystem's; set by the tests */
+    /* Called once a copy is whole (its manifest written), with the folder
+     * it is in under topfd: the container takes it from there (box.h). 0,
+     * or an errno, said as error io. NULL for none. */
+    int (*whole)(int topfd, const char *folder, void *data);
+    void *whole_data;
+    /* Whether a whole copy in folder is kept elsewhere (the container): 1
+     * with this selection, 2 with another, 0 none; with whole_data. NULL
+     * for none. So the same copy is never written twice, and one of the
+     * same archive with other folders goes in a folder of its own. */
+    int (*has_copy)(const char *folder, const char *selection, void *data);
 } xs_session_opts;
 int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_session_opts *opts);
 

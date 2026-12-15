@@ -13,6 +13,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include "box.h"
 #include "disks.h"
 #include "mount.h"
 #include "record.h"
@@ -37,6 +38,7 @@ typedef struct {
     char dir[128];
     int mounted;
     int lock;
+    int box;      /* the target is the container's staging, not a disk */
 } Disk;
 
 static void refuse(int out, const char *code)
@@ -62,9 +64,73 @@ static int read_list(xs_disks *d)
     return n > 0 && n == st.st_size ? xs_disks_parse(buf, (size_t)n, d) : -1;
 }
 
+/* The container's staging folder, where a copy is written before it goes
+ * into the container: root's, closed to everyone else, made as needed. */
+static int open_staging(const xs_disks *d, const char **code)
+{
+    char path[XS_BOX_PATH_MAX + 16];
+    snprintf(path, sizeof path, "%s/staging", d->box);
+    int dir = open(d->box, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat st;
+    if (dir < 0 || fstat(dir, &st) != 0 || st.st_uid != 0 || (st.st_mode & 077) != 0) {
+        if (dir >= 0)
+            close(dir);
+        *code = "disk";
+        return -1;
+    }
+    if (mkdirat(dir, "staging", 0700) != 0 && errno != EEXIST) {
+        close(dir);
+        *code = "io";
+        return -1;
+    }
+    int fd = openat(dir, "staging", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    close(dir);
+    if (fd < 0 || fstat(fd, &st) != 0 || st.st_uid != 0 || (st.st_mode & 077) != 0) {
+        if (fd >= 0)
+            close(fd);
+        *code = "disk";
+        return -1;
+    }
+    return fd;
+}
+
+/* Only for the container: a disk's copy stays on the disk. */
+static int box_whole(int topfd, const char *folder, void *data)
+{
+    const Disk *disk = data;
+    if (!disk->box)
+        return 0;
+    return xs_box_take(topfd, folder, disk->disks->box, disk->disks->box_keep,
+                       (const char (*)[128])disk->disks->drop, disk->disks->n_drop, "/" XS_BOX_STATUS_PATH);
+}
+
+/* Only for the container: what it holds, for the same copy never twice. */
+static int box_has(const char *folder, const char *selection, void *data)
+{
+    const Disk *disk = data;
+    return disk->box ? xs_box_has(disk->disks->box, folder, selection) : 0;
+}
+
 static int open_disk(const char *uuid, const char **code, void *data)
 {
     Disk *disk = data;
+    /* Kept by root: the container's staging, no disk to mount. One session
+     * at a time, by the same lock. */
+    if (strcmp(uuid, XS_BOX_KEY) == 0) {
+        if (!disk->disks->box[0]) {
+            *code = "disk";
+            return -1;
+        }
+        char lock[160];
+        snprintf(lock, sizeof lock, RUN_DIR "/%s.lock", XS_BOX_KEY);
+        disk->lock = open(lock, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0600);
+        if (disk->lock < 0 || flock(disk->lock, LOCK_EX | LOCK_NB) != 0) {
+            *code = "busy";
+            return -1;
+        }
+        disk->box = 1;
+        return open_staging(disk->disks, code);
+    }
     if (!xs_disks_has(disk->disks, uuid)) {
         *code = "disk";
         return -1;
@@ -190,7 +256,8 @@ int main(int argc, char *argv[])
         return 1;
     }
     Disk disk = { .disks = &disks, .lock = -1 };
-    const xs_session_opts opts = { .record = "/" XS_RECORD_PATH, .disks = &disks };
+    const xs_session_opts opts = { .record = "/" XS_RECORD_PATH, .disks = &disks, .whole = box_whole,
+                                   .whole_data = &disk, .has_copy = box_has };
     int rc = xs_session(conn, conn, open_disk, &disk, &opts);
     if (disk.mounted)
         (void)xs_disk_unmount(disk.dir);

@@ -23,6 +23,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+static int service_ok(const char *s);
+
 #define TEXT_MAX (64 * 1024)
 
 static int is_hex(char c)
@@ -365,8 +367,7 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
                 /* The last line, at most once. */
                 char keep[4], profile[12];
                 int at = 0;
-                if (cfg->cloud[0] || sscanf(value, "%3[0-9] %11[a-z] %n", keep, profile, &at) != 2 || at == 0 ||
-                    !gaudit_xs_path_ok(value + at))
+                if (cfg->cloud[0] || sscanf(value, "%3[0-9] %11[a-z] %n", keep, profile, &at) != 2 || at == 0)
                     return -1;
                 if (strlen(keep) != 1 || keep[0] < '1' || keep[0] > '0' + GAUDIT_XS_CLOUD_KEEP_MAX)
                     return -1;
@@ -384,7 +385,26 @@ int gaudit_xs_parse(const char *text, size_t len, gaudit_xs_config *cfg, unsigne
                 int hn = snprintf(head, sizeof head, "%s %s ", keep, profile);
                 if (hn != at || strncmp(value, head, (size_t)hn) != 0)
                     return -1;
-                snprintf(cfg->cloud, sizeof cfg->cloud, "%s", value + at);
+                /* Kept by root: the container's folder after "root", and
+                 * the service before it when known. */
+                const char *path = value + at;
+                if (strncmp(path, "root ", 5) == 0) {
+                    cfg->cloud_root = 1;
+                    path += 5;
+                    if (*path != '/') {
+                        size_t sl = strcspn(path, " ");
+                        if (sl == 0 || sl >= sizeof cfg->cloud_service || path[sl] != ' ')
+                            return -1;
+                        memcpy(cfg->cloud_service, path, sl);
+                        cfg->cloud_service[sl] = '\0';
+                        if (!service_ok(cfg->cloud_service))
+                            return -1;
+                        path += sl + 1;
+                    }
+                }
+                if (!gaudit_xs_path_ok(path))
+                    return -1;
+                snprintf(cfg->cloud, sizeof cfg->cloud, "%s", path);
             } else if (take(line, "disk", value, sizeof value)) {
                 char *sp = strchr(value, ' ');
                 if (!sp || cfg->n_disks == GAUDIT_XS_DISKS_MAX || cfg->cloud[0])
@@ -459,7 +479,10 @@ int gaudit_xs_format(const gaudit_xs_config *cfg, char *buf, size_t size)
         if (cfg->cloud_keep < 1 || cfg->cloud_keep > GAUDIT_XS_CLOUD_KEEP_MAX ||
             (unsigned)cfg->cloud_profile > GAUDIT_XS_CLOUD_MONTH || !gaudit_xs_path_ok(cfg->cloud))
             return -1;
-        w = snprintf(buf + at, size - at, "cloud %u %s %s\n", cfg->cloud_keep, profiles[cfg->cloud_profile],
+        if (cfg->cloud_service[0] && (!cfg->cloud_root || !service_ok(cfg->cloud_service)))
+            return -1;
+        w = snprintf(buf + at, size - at, "cloud %u %s %s%s%s%s\n", cfg->cloud_keep, profiles[cfg->cloud_profile],
+                     cfg->cloud_root ? "root " : "", cfg->cloud_service, cfg->cloud_service[0] ? " " : "",
                      cfg->cloud);
         if (w < 0 || (size_t)w >= size - at)
             return -1;
@@ -1722,6 +1745,277 @@ int gaudit_xs_parse_old_line(const char *line, gaudit_xs_old_line *out)
     return 0;
 }
 
+/* --- Kept by root -------------------------------------------------------- */
+
+static const char *const upload_results[] = { "ok", "failed", "nothing", "none" };
+
+static int upload_result_ok(const char *s)
+{
+    for (size_t i = 0; i < sizeof upload_results / sizeof upload_results[0]; i++)
+        if (strcmp(s, upload_results[i]) == 0)
+            return 1;
+    return 0;
+}
+
+int gaudit_xs_format_box_line(const gaudit_xs_box_line *b, char *buf, size_t size)
+{
+    if (b->keep < 1 || b->keep > GAUDIT_XS_CLOUD_KEEP_MAX || (unsigned)b->profile > GAUDIT_XS_CLOUD_MONTH
+        || (b->read != 0 && b->read != 1) || b->days < -1 || b->upload_days < -1 || !upload_result_ok(b->upload)
+        || (b->changes != 0 && b->changes != 1))
+        return -1;
+    int n = snprintf(buf, size,
+                     "(bk-xs-box (keep %u) (every \"%s\") (read %d) (days %lld) (upload \"%s\") (upload-days %lld) "
+                     "(changes %d))\n",
+                     b->keep, cloud_every[b->profile], b->read, b->days, b->upload, b->upload_days, b->changes);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_xs_parse_box_line(const char *line, gaudit_xs_box_line *out)
+{
+    char copy[512], every[16], upload[16];
+    long long v[5];
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+        len--;
+    if (len == 0 || len >= sizeof copy || memchr(line, '\n', len) != NULL)
+        return -1;
+    memcpy(copy, line, len);
+    copy[len] = '\0';
+    const gaudit_sexpr_field f[] = {
+        { .key = "keep", .value = &v[0], .min = 1, .max = GAUDIT_XS_CLOUD_KEEP_MAX },
+        { .key = "every", .text = every, .text_len = sizeof every },
+        { .key = "read", .value = &v[1], .max = 1 },
+        { .key = "days", .value = &v[2], .min = -1, .max = 10000000 },
+        { .key = "upload", .text = upload, .text_len = sizeof upload },
+        { .key = "upload-days", .value = &v[3], .min = -1, .max = 10000000 },
+        { .key = "changes", .value = &v[4], .max = 1 },
+    };
+    if (gaudit_sexpr_parse(copy, "bk-xs-box", f, sizeof f / sizeof f[0]) != 0 || !upload_result_ok(upload))
+        return -1;
+    int profile = -1;
+    for (int i = 0; i <= (int)GAUDIT_XS_CLOUD_MONTH; i++)
+        if (strcmp(every, cloud_every[i]) == 0)
+            profile = i;
+    if (profile < 0)
+        return -1;
+    if (out) {
+        out->keep = (unsigned)v[0];
+        out->profile = (gaudit_xs_cloud_profile)profile;
+        out->read = (int)v[1];
+        out->days = v[2];
+        memcpy(out->upload, upload, strlen(upload) + 1);   /* upload_result_ok: at most 7 */
+        out->upload_days = v[3];
+        out->changes = (int)v[4];
+    }
+    return 0;
+}
+
+int gaudit_xs_format_box_copy_line(const gaudit_xs_box_copy_line *c, char *buf, size_t size)
+{
+    if (c->days < -1 || c->bytes < 0 || (c->uploaded != 0 && c->uploaded != 1) || !copy_name_ok(c->copy))
+        return -1;
+    int n = snprintf(buf, size, "(bk-xs-box-copy (days %lld) (bytes %lld) (uploaded %d) (copy \"%s\"))\n", c->days,
+                     c->bytes, c->uploaded, c->copy);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_xs_parse_box_copy_line(const char *line, gaudit_xs_box_copy_line *out)
+{
+    char copy[512], name[GAUDIT_XS_COPY_NAME_MAX + 1];
+    long long v[3];
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+        len--;
+    if (len == 0 || len >= sizeof copy || memchr(line, '\n', len) != NULL)
+        return -1;
+    memcpy(copy, line, len);
+    copy[len] = '\0';
+    const gaudit_sexpr_field f[] = {
+        { .key = "days", .value = &v[0], .min = -1, .max = 10000000 },
+        { .key = "bytes", .value = &v[1], .max = 100000000000000000LL },
+        { .key = "uploaded", .value = &v[2], .max = 1 },
+        { .key = "copy", .text = name, .text_len = sizeof name },
+    };
+    if (gaudit_sexpr_parse(copy, "bk-xs-box-copy", f, sizeof f / sizeof f[0]) != 0 || !copy_name_ok(name))
+        return -1;
+    if (out) {
+        out->days = v[0];
+        out->bytes = v[1];
+        out->uploaded = (int)v[2];
+        snprintf(out->copy, sizeof out->copy, "%s", name);
+    }
+    return 0;
+}
+
+/* The next line of text, cut at its newline; NULL at the end. */
+static char *next_line(char **at)
+{
+    char *l = *at;
+    if (l == NULL || *l == '\0')
+        return NULL;
+    char *nl = strchr(l, '\n');
+    if (nl == NULL)
+        return NULL;   /* a line without its newline: not whole */
+    *nl = '\0';
+    *at = nl + 1;
+    return l;
+}
+
+int gaudit_xs_box_status_parse(const char *text, gaudit_xs_box_entry *out, int max)
+{
+    char *copy = strdup(text), *at = copy;
+    if (copy == NULL)
+        return -1;
+    char *l = next_line(&at);
+    int n = 0;
+    if (l == NULL || strcmp(l, "gaudit-xs-box 1") != 0)
+        n = -1;
+    while (n >= 0 && (l = next_line(&at)) != NULL) {
+        char name[GAUDIT_XS_COPY_NAME_MAX + 2], tail;
+        long long written, bytes;
+        if (n >= max || sscanf(l, "copy %110s %lld %lld%c", name, &written, &bytes, &tail) != 3
+            || !copy_name_ok(name) || written < 0 || bytes < 0) {
+            n = -1;
+            break;
+        }
+        memcpy(out[n].copy, name, strlen(name) + 1);   /* copy_name_ok: within it */
+        out[n].written = written;
+        out[n].bytes = bytes;
+        n++;
+    }
+    if (n >= 0 && *at != '\0')
+        n = -1;
+    free(copy);
+    return n;
+}
+
+int gaudit_xs_upload_status_parse(const char *text, long long *ended, char result[8],
+                                  char (*names)[GAUDIT_XS_COPY_NAME_MAX + 1], int max, int *n)
+{
+    char *copy = strdup(text), *at = copy;
+    if (copy == NULL)
+        return -1;
+    int rc = 0;
+    char *l = next_line(&at);
+    if (l == NULL || strcmp(l, "gaudit-xs-upload 1") != 0)
+        rc = -1;
+    char res[16], tail;
+    l = rc == 0 ? next_line(&at) : NULL;
+    if (rc == 0 && (l == NULL || sscanf(l, "ended %lld %15s%c", ended, res, &tail) != 2 || *ended < 0
+                    || strcmp(res, "none") == 0 || !upload_result_ok(res)))
+        rc = -1;
+    *n = 0;
+    while (rc == 0 && (l = next_line(&at)) != NULL) {
+        char name[GAUDIT_XS_COPY_NAME_MAX + 2];
+        if (*n >= max || sscanf(l, "copy %110s%c", name, &tail) != 1 || !copy_name_ok(name)) {
+            rc = -1;
+            break;
+        }
+        memcpy(names[*n], name, strlen(name) + 1);
+        (*n)++;
+    }
+    if (rc == 0 && *at != '\0')
+        rc = -1;
+    if (rc == 0)
+        memcpy(result, res, strlen(res) + 1);
+    free(copy);
+    return rc;
+}
+
+/* A status file readable by all, read whole (never through a link); NULL
+ * when it is not there or too large. */
+static char *read_status(const char *root, const char *path)
+{
+    char full[4096];
+    snprintf(full, sizeof full, "%s/%s", root, path);
+    int fd = open(full, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return NULL;
+    char *buf = malloc(65536);
+    size_t len = 0;
+    ssize_t r;
+    while (buf != NULL && len < 65535 && (r = read(fd, buf + len, 65535 - len)) > 0)
+        len += (size_t)r;
+    close(fd);
+    if (buf == NULL || len >= 65535 || memchr(buf, '\0', len) != NULL) {
+        free(buf);
+        return NULL;
+    }
+    buf[len] = '\0';
+    return buf;
+}
+
+int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max)
+{
+    static gaudit_xs_box_entry e[GAUDIT_XS_BOX_COPIES_MAX];
+    char *text = read_status(root, "var/lib/gaudit-xs-public/box");
+    int n = text != NULL ? gaudit_xs_box_status_parse(text, e, GAUDIT_XS_BOX_COPIES_MAX) : -1;
+    free(text);
+    if (n < 0)
+        return -1;
+    unsigned k = 0;
+    for (int i = n - 1; i >= 0 && k < max; i--, k++) {
+        memset(&out[k], 0, sizeof out[k]);
+        memcpy(out[k].name, e[i].copy, strlen(e[i].copy) + 1);
+        out[k].written = e[i].written;
+        out[k].bytes = e[i].bytes;
+        out[k].state = GAUDIT_XS_COPY_WHOLE;
+    }
+    return (int)k;
+}
+
+static int collect_box(const gaudit_xs_config *cfg, const char *home, const char *root, long long now, FILE *out)
+{
+    static gaudit_xs_box_entry copies[GAUDIT_XS_BOX_COPIES_MAX];
+    static char at_remote[64][GAUDIT_XS_COPY_NAME_MAX + 1];
+    char buf[512];
+    gaudit_xs_box_line b = { .keep = cfg->cloud_keep, .profile = cfg->cloud_profile, .days = -1, .upload_days = -1 };
+    snprintf(b.upload, sizeof b.upload, "none");
+    char *text = read_status(root, "var/lib/gaudit-xs-public/box");
+    int n = text != NULL ? gaudit_xs_box_status_parse(text, copies, GAUDIT_XS_BOX_COPIES_MAX) : -1;
+    free(text);
+    b.read = n >= 0;
+    if (n < 0)
+        n = 0;
+    for (int i = 0; i < n; i++) {
+        long long d = now > copies[i].written ? (now - copies[i].written) / 86400 : 0;
+        if (b.days < 0 || d < b.days)
+            b.days = d;
+    }
+    long long ended = 0;
+    char result[8];
+    int nr = 0;
+    text = read_status(root, "var/lib/gaudit-xs-public/upload");
+    if (text != NULL && gaudit_xs_upload_status_parse(text, &ended, result, at_remote, 64, &nr) == 0) {
+        snprintf(b.upload, sizeof b.upload, "%s", result);
+        b.upload_days = now > ended ? (now - ended) / 86400 : 0;
+    } else {
+        nr = 0;
+    }
+    free(text);
+    /* Whether a copy now would differ, as for a disk: none noted, or one
+     * made with other folders. */
+    {
+        char noted[65], plain[65];
+        long long made, written;
+        gaudit_xs_selection(cfg, plain);
+        b.changes = n == 0 || gaudit_xs_state_read_sel(home, GAUDIT_XS_CLOUD_STATE, &made, &written, noted) != 0
+                    || !gaudit_xs_selection_is(noted, plain);
+    }
+    if (gaudit_xs_format_box_line(&b, buf, sizeof buf) != 0 || fputs(buf, out) < 0)
+        return -1;
+    for (int i = n - 1; i >= 0; i--) {
+        gaudit_xs_box_copy_line c = { .bytes = copies[i].bytes };
+        c.days = now > copies[i].written ? (now - copies[i].written) / 86400 : 0;
+        snprintf(c.copy, sizeof c.copy, "%s", copies[i].copy);
+        for (int k = 0; k < nr; k++)
+            c.uploaded |= strcmp(at_remote[k], c.copy) == 0;
+        if (gaudit_xs_format_box_copy_line(&c, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
+            return -1;
+    }
+    return 0;
+}
+
 static const char *const slot_states[] = { "empty", "whole", "unfinished", "unknown" };
 
 int gaudit_xs_format_slot_line(const gaudit_xs_slot_line *l, char *buf, size_t size)
@@ -1875,13 +2169,23 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
         snprintf(c.path, sizeof c.path, "%s", cfg.cloud);
         c.keep = cfg.cloud_keep;
         c.profile = cfg.cloud_profile;
-        c.here = is_dir(cfg.cloud);
+        /* Kept by root, under root, as the writer's status is read. */
+        if (cfg.cloud_root) {
+            char rp[PATH_MAX];
+            snprintf(rp, sizeof rp, "%s%s", root, cfg.cloud);
+            c.here = is_dir(rp);
+        } else {
+            c.here = is_dir(cfg.cloud);
+        }
         /* Whose folder it is: the Cloud Services finding it is, or lies
          * under, the nearest. */
         static gaudit_cloud_findings found;
         gaudit_cloud_where cw = { .home = home, .mounts = NULL, .root = root };
         size_t best = 0;
-        if (gaudit_cloud_find(&cw, &found) == 0)
+        /* Kept by root: the service the setup names. */
+        if (cfg.cloud_root)
+            snprintf(c.service, sizeof c.service, "%s", cfg.cloud_service);
+        else if (gaudit_cloud_find(&cw, &found) == 0)
             for (unsigned i = 0; i < found.n; i++) {
                 size_t pl = strlen(found.f[i].path);
                 while (pl > 1 && found.f[i].path[pl - 1] == '/')
@@ -1897,16 +2201,23 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
         /* Listing a mount (rclone and the like) would fetch it over the
          * network: read only on the home folder's own filesystem. */
         struct stat hs, cs;
-        c.read = c.here && stat(home, &hs) == 0 && stat(cfg.cloud, &cs) == 0 && hs.st_dev == cs.st_dev;
+        c.read = !cfg.cloud_root && c.here && stat(home, &hs) == 0 && stat(cfg.cloud, &cs) == 0 && hs.st_dev == cs.st_dev;
         /* Otherwise from the program's own record, made each time a copy
          * was written there (gaudit-copies cloud). Either way, which position
          * each copy is in comes from the record. */
         static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX], before[GAUDIT_XS_CLOUD_COPIES_MAX];
         int nb = gaudit_xs_cloud_record_read(home, before, GAUDIT_XS_CLOUD_COPIES_MAX);
-        int n = c.read ? gaudit_xs_cloud_list(cfg.cloud, copies, GAUDIT_XS_CLOUD_COPIES_MAX) : -1;
+        /* Kept by root: the container's copies, from the writer's status
+         * readable by all; the positions as for a cloud folder. */
+        int n = cfg.cloud_root ? gaudit_xs_box_list(root, copies, GAUDIT_XS_CLOUD_COPIES_MAX)
+                : c.read       ? gaudit_xs_cloud_list(cfg.cloud, copies, GAUDIT_XS_CLOUD_COPIES_MAX)
+                               : -1;
+        if (cfg.cloud_root && n >= 0)
+            c.read = 1;
         if (n < 0) {
             c.read = 0;
-            if (nb >= 0) {
+            /* Kept by root, the cloud folder's record says nothing of it. */
+            if (nb >= 0 && !cfg.cloud_root) {
                 memcpy(copies, before, (size_t)nb * sizeof copies[0]);
                 n = nb;
                 c.read = 2;
@@ -1934,6 +2245,16 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
             c.changes = c.read == 0 || !same;
             for (size_t k = 0; k < cfg.n_slots; k++)
                 c.changes |= cfg.slots[k].marked || !held[k];
+            /* Kept by root, a copy's folders are not seen from here: the
+             * companion's note of the last says them, as for a disk. A place
+             * with no copy is not filled, since the container keeps each
+             * copy once. */
+            if (cfg.cloud_root) {
+                char noted[65];
+                long long nm, nw;
+                c.changes = n <= 0 || gaudit_xs_state_read_sel(home, GAUDIT_XS_CLOUD_STATE, &nm, &nw, noted) != 0
+                            || !gaudit_xs_selection_is(noted, plain);
+            }
         }
         /* Within the longest line the GUI takes, as for the folders. */
         if (gaudit_xs_format_cloud_line(&c, cbuf, sizeof cbuf) == 0 && strlen(cbuf) < 2000) {
@@ -1972,6 +2293,9 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
                 if (gaudit_xs_format_old_line(&o, buf, sizeof buf) == 0 && fputs(buf, out) < 0)
                     return -1;
             }
+            /* Kept by root: also what root uploaded, per copy. */
+            if (cfg.cloud_root && collect_box(&cfg, home, root, now, out) != 0)
+                return -1;
         }
     }
     return 0;

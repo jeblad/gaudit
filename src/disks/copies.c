@@ -486,10 +486,37 @@ static void cloud_after(const Writing *w, gboolean written)
     int nb = gaudit_xs_cloud_record_read(home, before, GAUDIT_XS_CLOUD_COPIES_MAX);
     if (nb < 0)
         nb = 0;
-    int n = gaudit_xs_cloud_list(w->folder, now, GAUDIT_XS_CLOUD_COPIES_MAX);
+    /* Kept by root: the container's copies, from the writer's status; which
+     * is in which position is noted as for a cloud folder. The pool is
+     * changed through the helper, not here. */
+    int n = cfg.cloud_root ? gaudit_xs_box_list("", now, GAUDIT_XS_CLOUD_COPIES_MAX)
+                           : gaudit_xs_cloud_list(w->folder, now, GAUDIT_XS_CLOUD_COPIES_MAX);
     if (n < 0)
         return;
     gaudit_xs_cloud_assign(&cfg, now, (unsigned)n, before, (unsigned)nb);
+    if (cfg.cloud_root) {
+        /* A position marked for removal goes once the writer has taken its
+         * copy out (root's list said which), as for a cloud folder. */
+        gboolean dropped = FALSE;
+        for (size_t k = 0; written && k < cfg.n_slots;) {
+            gboolean held = FALSE;
+            for (int i = 0; i < n; i++)
+                held |= now[i].slot == cfg.slots[k].id;
+            if (!cfg.slots[k].marked || held || gaudit_xs_cloud_kept(&cfg) < 1) {
+                k++;
+                continue;
+            }
+            memmove(&cfg.slots[k], &cfg.slots[k + 1], (cfg.n_slots - k - 1) * sizeof cfg.slots[0]);
+            cfg.n_slots--;
+            cfg.cloud_keep = (unsigned)cfg.n_slots;
+            dropped = TRUE;
+        }
+        if (dropped && gaudit_xs_config_write(home, &cfg) != 0)
+            g_warning("the positions marked for removal could not be taken out of the setup");
+        if (gaudit_xs_cloud_record_write(home, now, (unsigned)n) != 0)
+            g_warning("the record of the copies kept by root could not be written");
+        return;
+    }
 
     gboolean changed = FALSE;
     for (size_t k = 0; written && k < cfg.n_slots;) {
@@ -535,7 +562,9 @@ static gboolean cloud_fill_next(Writing *w)
     static gaudit_xs_cloud_copy before[GAUDIT_XS_CLOUD_COPIES_MAX], now[GAUDIT_XS_CLOUD_COPIES_MAX];
     const char *home = home_dir();
     gaudit_xs_config cfg;
-    if (home == NULL || w->folder == NULL || load_config(&cfg) != 0 || strcmp(cfg.cloud, w->folder) != 0)
+    /* Kept by root, the container keeps each copy once: nothing to fill. */
+    if (home == NULL || w->folder == NULL || load_config(&cfg) != 0 || strcmp(cfg.cloud, w->folder) != 0
+        || cfg.cloud_root)
         return FALSE;
     int nb = gaudit_xs_cloud_record_read(home, before, GAUDIT_XS_CLOUD_COPIES_MAX);
     int n = gaudit_xs_cloud_list(w->folder, now, GAUDIT_XS_CLOUD_COPIES_MAX);
@@ -780,7 +809,10 @@ static void cloud_copy(GApplication *app, gboolean now)
     long long made, written;
     if (gaudit_xs_state_read(home, GAUDIT_XS_CLOUD_STATE, &made, &written) != 0)
         written = 0;
-    if (!now && !cloud_unfinished(cfg.cloud) && !gaudit_xs_cloud_due(cfg.cloud_profile, written, (long long)time(NULL)))
+    /* Kept by root, its staging is root's to read: an unfinished copy there
+     * is gone on with when the next is due. */
+    if (!now && (cfg.cloud_root || !cloud_unfinished(cfg.cloud))
+        && !gaudit_xs_cloud_due(cfg.cloud_profile, written, (long long)time(NULL)))
         return;
     g_autofree char *id = notification_id(CLOUD_KEY);
     struct stat st;
@@ -801,8 +833,18 @@ static void cloud_copy(GApplication *app, gboolean now)
     w->name = g_strdup(_("the cloud folder"));
     w->cloud = TRUE;
     w->now = now;
-    w->folder = g_strdup(cfg.cloud);
     g_application_hold(app);
+    /* Kept by root: to the writer, which keeps the container; the pool,
+     * its positions and the record are the cloud folder's only. */
+    if (cfg.cloud_root) {
+        /* With the folders it is made with, so the report can tell
+         * whether a copy written now would differ. */
+        gaudit_xs_selection(&cfg, w->sel);
+        w->folder = g_strdup(cfg.cloud);
+        w->copy = gaudit_xs_write_box_start(&cfg, write_done, w);
+        return;
+    }
+    w->folder = g_strdup(cfg.cloud);
     w->copy = gaudit_xs_write_folder_start(&cfg, cfg.cloud, gaudit_xs_cloud_kept(&cfg), write_done, w);
 }
 

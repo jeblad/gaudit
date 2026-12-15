@@ -23,6 +23,11 @@
  *                          "Copies in a cloud folder"), N positions in its
  *                          pool (1 to 4), written week|fortnight|month; the
  *                          path last, since it may hold spaces
+ *   cloud N PROFILE root [SERVICE] /path
+ *                          the same, kept by root ("Kept by root"): the path
+ *                          the container's folder, as on root's list; the
+ *                          copies go to gaudit-xs-writer's target 0, and
+ *                          root's list says how many it keeps
  *   slot ID -|x [NAME]     after it, none or exactly N: the pool's positions
  *                          in order, ID 1 to 99, each once, never reused
  *                          while it is there; x marked for removal (it goes
@@ -86,6 +91,8 @@ typedef struct {
     size_t n_disks;
     gaudit_xs_disk disks[GAUDIT_XS_DISKS_MAX];
     char cloud[GAUDIT_XS_PATH_MAX];   /* the cloud folder, "" when none is chosen */
+    int cloud_root;                   /* kept by root: cloud is the container's folder */
+    char cloud_service[16];           /* kept by root: the service, as Cloud Services names it ("jottacloud"); "" not known */
     unsigned cloud_keep;              /* copies kept there, 1 to GAUDIT_XS_CLOUD_KEEP_MAX */
     gaudit_xs_cloud_profile cloud_profile;
     /* The pool's positions, cloud_keep of them once parsed; 0 to format
@@ -401,6 +408,59 @@ typedef struct {
 } gaudit_xs_old_line;
 int gaudit_xs_format_old_line(const gaudit_xs_old_line *l, char *buf, size_t size);
 int gaudit_xs_parse_old_line(const char *line, gaudit_xs_old_line *out);
+
+/* Kept by root ("Kept by root"): the container's copies, as the writer's
+ * status says, and the uploader's last run, both readable by all in
+ * /var/lib/gaudit-xs-public. Instead of bk-xs-cloud and its positions:
+ *   (bk-xs-box (keep N) (every "week"|"fortnight"|"month") (read 0|1) (days D)
+ *              (upload "ok"|"failed"|"nothing"|"none") (upload-days D) (changes 0|1))
+ *   (bk-xs-box-copy (days D) (bytes N) (uploaded 0|1) (copy "…"))
+ * read: the writer's status was there; days since the newest whole copy
+ * was written, -1 for none; upload: how the uploader's last run ended,
+ * "none" when it has not run, upload-days how long ago, -1 then. One
+ * copy line per whole copy in the container, newest first; uploaded: the
+ * uploader's last status has it at the remote. changes: a copy written now
+ * would differ, as the companion's note tells: none noted, or one made with
+ * other folders than chosen now; a new backup is not seen here. */
+#define GAUDIT_XS_BOX_COPIES_MAX 8
+typedef struct {
+    unsigned keep;
+    gaudit_xs_cloud_profile profile;
+    int read;
+    long long days;
+    char upload[8];
+    long long upload_days;
+    int changes;
+} gaudit_xs_box_line;
+typedef struct {
+    long long days, bytes;
+    int uploaded;
+    char copy[GAUDIT_XS_COPY_NAME_MAX + 1];
+} gaudit_xs_box_copy_line;
+int gaudit_xs_format_box_line(const gaudit_xs_box_line *b, char *buf, size_t size);
+int gaudit_xs_parse_box_line(const char *line, gaudit_xs_box_line *out);
+int gaudit_xs_format_box_copy_line(const gaudit_xs_box_copy_line *c, char *buf, size_t size);
+int gaudit_xs_parse_box_copy_line(const char *line, gaudit_xs_box_copy_line *out);
+
+/* The container's whole copies, newest first, from the writer's status
+ * under root ("" for the system): as the cloud folder's are listed, each
+ * whole, its fingerprint not known. At most max; -1 when the status cannot
+ * be read. */
+int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max);
+
+/* The writer's status of the container ("gaudit-xs-box 1", then "copy
+ * <folder> <written> <bytes>" per whole copy, oldest first): the copies,
+ * at most max, or -1 when it is not that. */
+typedef struct {
+    char copy[GAUDIT_XS_COPY_NAME_MAX + 1];
+    long long written, bytes;
+} gaudit_xs_box_entry;
+int gaudit_xs_box_status_parse(const char *text, gaudit_xs_box_entry *out, int max);
+/* The uploader's status ("gaudit-xs-upload 1", "ended <seconds>
+ * ok|failed|nothing", then "copy <folder>" per copy at the remote): 0 with
+ * ended, result and the names (at most max, *n of them), or -1. */
+int gaudit_xs_upload_status_parse(const char *text, long long *ended, char result[8],
+                                  char (*names)[GAUDIT_XS_COPY_NAME_MAX + 1], int max, int *n);
 
 /* Whether the disk is kept from the account: the writer's socket unit is
  * there, and the udev rule names the disk. root: "" for the system, or a

@@ -72,6 +72,12 @@ GauditXsWriting *gaudit_xs_write_start(const gaudit_xs_config *cfg, const char *
  * unfinished copy there is gone on with, else a new one written. */
 GauditXsWriting *gaudit_xs_write_folder_start(const gaudit_xs_config *cfg, const char *folder, unsigned keep,
                                               GauditXsWriteDone done, gpointer data);
+/* The same, to the container kept by root (AGENTS.md, "Kept by root"):
+ * through gaudit-xs-writer's socket, its target 0, as the user's side of a
+ * disk's copy; an unfinished copy in its staging is gone on with when it
+ * has the same folders, else a new one written. */
+GauditXsWriting *gaudit_xs_write_box_start(const gaudit_xs_config *cfg, GauditXsWriteDone done, gpointer data);
+
 /* The newest backup written once more, to fill a position of the cloud
  * folder's pool at the user's word: with selection, the fingerprint of the
  * same folders for that position (gaudit_xs_selection_fill), so the writer

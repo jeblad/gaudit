@@ -43,6 +43,7 @@ typedef struct {
     char *draft;              /* a name typed and not saved yet */
     unsigned n_slots, n_kept, n_disks;
     gboolean changes;         /* a copy written now would change something */
+    gboolean root;            /* kept by root: only the run icon, the container being root's */
     gint64 asked_at;          /* when a run was asked for, until gaudit-copies marks it under way */
     gboolean was_writing;     /* a copy was under way at the last look */
     gboolean ran;             /* started here: how it ended is said here too */
@@ -150,9 +151,9 @@ static void say_result(Edit *e)
         return;
     e->ran = FALSE;
     if (strcmp(code, "ok") == 0)
-        info(e, P_("The copy is written to the cloud folder"));
+        info(e, e->root ? P_("The copy is written, and root uploads it") : P_("The copy is written to the cloud folder"));
     else if (strcmp(code, "already") == 0)
-        info(e, P_("The cloud folder has the newest copy already"));
+        info(e, e->root ? P_("Root keeps the newest copy already") : P_("The cloud folder has the newest copy already"));
     else if (message[0])
         say(e, message);
     else
@@ -284,6 +285,8 @@ typedef enum { ACT_ADD, ACT_NAME, ACT_MARK, ACT_UNMARK, ACT_OFF, ACT_REMOVE, ACT
 typedef struct {
     Edit *e;
     Act act;
+    unsigned slot;     /* the position it concerns, 0 for none */
+    gboolean deleted;  /* kept by root: its copy taken out by the helper, the position to go */
     char result[16];
 } Run;
 
@@ -311,7 +314,8 @@ static void on_done(gboolean broken, gpointer data)
         say(e, P_("Stopped, but another program's timer of the same name was left alone"));
     } else if (good) {
         g_clear_pointer(&e->draft, g_free);
-        info(e, r->act == ACT_MARK     ? P_("Marked for removal: it goes when the next copy is written")
+        info(e, r->deleted             ? P_("Deleted, here and at the service")
+                : r->act == ACT_MARK   ? P_("Marked for removal: it goes when the next copy is written")
                 : r->act == ACT_OFF    ? P_("The copies to the cloud folder are stopped")
                 : r->act == ACT_DELETE ? P_("Deleted: the service deletes it at its end too")
                                        : NULL);
@@ -328,24 +332,116 @@ static void on_done(gboolean broken, gpointer data)
     g_free(r);
 }
 
+static const char *const act_names[] = { "add", "name", "mark", "unmark", "off", "remove", "delete" };
+
+/* The user's side of a change: the setup's positions, through the
+ * orchestrator. Kept by root, after the helper's part. */
+static void start_orchestrator(Run *r, unsigned id, const char *name, const char *copy)
+{
+    g_autofree char *ids = g_strdup_printf("%u", id);
+    const char *slot_args[] = { "extstore", "slot", act_names[r->act],
+                                r->act == ACT_ADD || r->act == ACT_OFF ? NULL : ids,
+                                r->act == ACT_NAME && name != NULL && name[0] ? name : NULL, NULL };
+    const char *copy_args[] = { "extstore", "copy", "delete", copy, NULL };
+    gaudit_orchestrator_start(r->act == ACT_DELETE ? copy_args : slot_args, 30, FALSE, on_line, on_done, r);
+}
+
+/* Kept by root: the helper's part done, with the password. Then the
+ * position on the user's side; a copy taken out of no position is all. */
+static void root_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    Run *r = data;
+    Edit *e = r->e;
+    const char *res = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF
+                          ? result->conf.result
+                          : "error";
+    gboolean good = strcmp(res, "written") == 0 || strcmp(res, "unchanged") == 0 || strcmp(res, "removed") == 0
+                    || (r->act == ACT_OFF && strcmp(res, "not-there") == 0);
+    if (good && e->keep != NULL && (r->act != ACT_DELETE || r->slot != 0)) {
+        if (r->act == ACT_DELETE) {
+            r->act = ACT_REMOVE;   /* its copy gone, the position goes */
+            r->deleted = TRUE;
+        }
+        start_orchestrator(r, r->slot, NULL, NULL);
+        return;
+    }
+    e->busy = FALSE;
+    if (good)
+        info(e, P_("Deleted, here and at the service"));
+    else if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
+        say(e, P_("Nothing changed: the administrator password was not given"));
+    else
+        say(e, P_("It could not be changed."));
+    fill(e);
+    if (good)
+        e->recollect(NULL);
+    edit_unref(e);
+    g_free(r);
+}
+
+/* Kept by root, the pool is root's: how many it keeps, and which copy
+ * goes, are changed through the helper with the password, then the
+ * positions as for a cloud folder. keep: the positions not taken out once
+ * the change is made. */
+static gboolean start_root(Run *r)
+{
+    Edit *e = r->e;
+    const char *copy = e->selected_whole ? e->selected_copy : NULL;
+    unsigned keep = e->n_kept;
+    g_autofree char *cmd = NULL;
+    switch (r->act) {
+    case ACT_ADD:
+        cmd = g_strdup_printf("run xs-box-pool keep %u", keep + 1);
+        break;
+    case ACT_REMOVE:
+        cmd = g_strdup_printf("run xs-box-pool keep %u", e->selected_marked ? keep : keep - 1);
+        break;
+    case ACT_MARK:
+        cmd = copy != NULL ? g_strdup_printf("run xs-box-pool mark %s %u", copy, keep - 1)
+                           : g_strdup_printf("run xs-box-pool keep %u", keep - 1);
+        break;
+    case ACT_UNMARK:
+        cmd = copy != NULL ? g_strdup_printf("run xs-box-pool unmark %s %u", copy, keep + 1)
+                           : g_strdup_printf("run xs-box-pool keep %u", keep + 1);
+        break;
+    case ACT_DELETE:
+        if (e->selected_copy == NULL)
+            return FALSE;
+        cmd = g_strdup_printf("run xs-box-pool delete %s %u", e->selected_copy,
+                              e->selected != 0 && !e->selected_marked ? keep - 1 : keep);
+        break;
+    case ACT_OFF:
+        cmd = g_strdup("run xs-box-off");
+        break;
+    default:
+        return FALSE;
+    }
+    return gaudit_session_run(cmd, NULL, root_done, r);
+}
+
 static void start(Edit *e, Act act, const char *name)
 {
-    static const char *const names[] = { "add", "name", "mark", "unmark", "off", "remove", "delete" };
     if (e->busy || (act != ACT_ADD && act != ACT_OFF && act != ACT_DELETE && e->selected == 0)
         || (act == ACT_DELETE && e->selected_copy == NULL))
         return;
     Run *r = g_new0(Run, 1);
     r->e = e;
     r->act = act;
+    r->slot = e->selected;
     e->busy = TRUE;
     e->refs++;
     fill(e);
-    g_autofree char *id = g_strdup_printf("%u", e->selected);
-    g_autofree char *copy = g_strdup(e->selected_copy);
-    const char *slot_args[] = { "extstore", "slot", names[act], act == ACT_ADD || act == ACT_OFF ? NULL : id,
-                                act == ACT_NAME && name[0] ? name : NULL, NULL };
-    const char *copy_args[] = { "extstore", "copy", "delete", copy, NULL };
-    gaudit_orchestrator_start(act == ACT_DELETE ? copy_args : slot_args, 30, FALSE, on_line, on_done, r);
+    if (e->root && act != ACT_NAME) {
+        if (!start_root(r)) {
+            e->busy = FALSE;
+            say(e, P_("It could not be changed."));
+            fill(e);
+            edit_unref(e);
+            g_free(r);
+        }
+        return;
+    }
+    start_orchestrator(r, e->selected, name, e->selected_copy);
 }
 
 static void on_add(G_GNUC_UNUSED GtkButton *b, gpointer data)
@@ -444,8 +540,10 @@ static void on_bin(GtkButton *b, gpointer data)
             return;
         g_autofree char *heading = g_strdup_printf(P_("Delete “%s”?"), title);
         AdwDialog *dialog = adw_alert_dialog_new(
-            heading, P_("It is deleted from the cloud folder now, and the service deletes it at its end too, which "
-                        "frees the room it takes there. It cannot be brought back."));
+            heading, e->root ? P_("Root deletes it now, here and at the service, which frees the room it takes there. "
+                                  "It cannot be brought back. It asks for the administrator password.")
+                             : P_("It is deleted from the cloud folder now, and the service deletes it at its end too, "
+                                  "which frees the room it takes there. It cannot be brought back."));
         adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "delete", P_("_Delete"),
                                        NULL);
         adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -465,9 +563,12 @@ static void on_bin(GtkButton *b, gpointer data)
         }
         g_autofree char *heading = g_strdup_printf(P_("Take “%s” Out of the Pool?"), title);
         AdwDialog *dialog = adw_alert_dialog_new(
-            heading, P_("Delete Now deletes its copy from the cloud folder, and the service deletes it at its end too, "
-                        "which frees the room. Keep It Until Then leaves the copy there until the next copy is "
-                        "written."));
+            heading, e->root ? P_("Delete Now has root delete its copy, here and at the service, which frees the room. "
+                                  "Keep It Until Then leaves the copy until the next copy is written. Either asks for "
+                                  "the administrator password.")
+                             : P_("Delete Now deletes its copy from the cloud folder, and the service deletes it at its "
+                                  "end too, which frees the room. Keep It Until Then leaves the copy there until the "
+                                  "next copy is written."));
         adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "mark",
                                        P_("_Keep It Until Then"), "delete", P_("_Delete Now"), NULL);
         adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -476,10 +577,15 @@ static void on_bin(GtkButton *b, gpointer data)
     }
     if (e->n_disks == 0)
         return;
-    AdwDialog *dialog = adw_alert_dialog_new(
-        P_("Stop the Copies to the Cloud Folder?"),
-        P_("No more copies are written to the cloud folder. The copies there stay; to free the room, delete them "
-           "one by one in the report first. The disks go on taking the copies."));
+    AdwDialog *dialog = e->root
+        ? adw_alert_dialog_new(P_("Stop the Copies to the Cloud?"),
+                               P_("No more copies are kept by root. The copies here and at the service stay; to free "
+                                  "the room, delete them one by one in the report first. The disks go on taking the "
+                                  "copies. It asks for the administrator password."))
+        : adw_alert_dialog_new(
+              P_("Stop the Copies to the Cloud Folder?"),
+              P_("No more copies are written to the cloud folder. The copies there stay; to free the room, delete "
+                 "them one by one in the report first. The disks go on taking the copies."));
     adw_alert_dialog_add_responses(ADW_ALERT_DIALOG(dialog), "cancel", P_("_Cancel"), "off", P_("_Stop"), NULL);
     adw_alert_dialog_set_response_appearance(ADW_ALERT_DIALOG(dialog), "off", ADW_RESPONSE_DESTRUCTIVE);
     ask(e, GTK_WIDGET(b), dialog);
@@ -668,16 +774,22 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
      * report was made from. */
     e->n_slots = e->n_kept = e->n_disks = 0;
     e->changes = FALSE;
+    e->root = FALSE;
     /* A report made again: what it says is now. */
     e->awaiting = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
         gaudit_xs_slot_line l;
         gaudit_xs_summary sum;
         static gaudit_xs_cloud_line cl;
+        gaudit_xs_box_line bl;
         if (gaudit_xs_parse_summary(g_ptr_array_index(lines, i), &sum) == 0)
             e->n_disks = sum.disks;
         else if (gaudit_xs_parse_cloud_line(g_ptr_array_index(lines, i), &cl) == 0)
             e->changes = cl.changes && cl.here;
+        else if (gaudit_xs_parse_box_line(g_ptr_array_index(lines, i), &bl) == 0) {
+            e->root = TRUE;
+            e->changes = bl.changes;
+        }
         else if (gaudit_xs_parse_slot_line(g_ptr_array_index(lines, i), &l) == 0) {
             e->n_slots++;
             e->n_kept += !l.marked;

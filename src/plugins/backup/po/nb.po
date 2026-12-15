@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-backup\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 19:58+0100\n"
+"POT-Creation-Date: 2026-12-15 07:58+0100\n"
 "PO-Revision-Date: 2026-11-23 05:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -432,10 +432,10 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:549
 #: src/plugins/backup/gaudit-backup.c:959
-#: src/plugins/backup/gaudit-xs-disks.c:636
-#: src/plugins/backup/gaudit-xs-cloud.c:444
-#: src/plugins/backup/gaudit-xs-cloud.c:466
-#: src/plugins/backup/gaudit-xs-cloud.c:478
+#: src/plugins/backup/gaudit-xs-disks.c:639
+#: src/plugins/backup/gaudit-xs-cloud.c:547
+#: src/plugins/backup/gaudit-xs-cloud.c:572
+#: src/plugins/backup/gaudit-xs-cloud.c:589
 msgid "_Cancel"
 msgstr "_Avbryt"
 
@@ -559,7 +559,7 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:700
 #: src/plugins/backup/gaudit-backup.c:1090
-#: src/plugins/backup/gaudit-extstore-page.c:1144
+#: src/plugins/backup/gaudit-extstore-page.c:1430
 msgid "Undo"
 msgstr "Angre"
 
@@ -568,7 +568,7 @@ msgid "Restore the Previous State"
 msgstr "Gjenopprett forrige tilstand"
 
 #: src/plugins/backup/gaudit-backup.c:703
-#: src/plugins/backup/gaudit-extstore-page.c:1145
+#: src/plugins/backup/gaudit-extstore-page.c:1431
 msgid "Apply"
 msgstr "Bruk"
 
@@ -893,11 +893,11 @@ msgstr "Sett mappene tilbake i sikkerhetskopien"
 msgid "Leave Them Out"
 msgstr "Utelat dem"
 
-#: src/plugins/backup/gaudit-backup.c:1178
+#: src/plugins/backup/gaudit-backup.c:1179
 msgid "Back Up Now"
 msgstr "Ta sikkerhetskopi nå"
 
-#: src/plugins/backup/gaudit-backup.c:1179
+#: src/plugins/backup/gaudit-backup.c:1180
 msgid ""
 "The backup has started. It goes on by itself; check again later to see it "
 "done."
@@ -905,63 +905,63 @@ msgstr ""
 "Sikkerhetskopien har startet. Den fortsetter av seg selv; sjekk igjen senere "
 "for å se at den ble ferdig."
 
-#: src/plugins/backup/gaudit-extstore-page.c:151
+#: src/plugins/backup/gaudit-extstore-page.c:163
 #, c-format
 msgid "%u. %s"
 msgstr "%u. %s"
 
-#: src/plugins/backup/gaudit-extstore-page.c:265
-#: src/plugins/backup/gaudit-extstore-page.c:1095
+#: src/plugins/backup/gaudit-extstore-page.c:277
+#: src/plugins/backup/gaudit-extstore-page.c:1364
 msgid "The setup could not be made. Nothing was written."
 msgstr "Oppsettet kunne ikke lages. Ingenting ble skrevet."
 
-#: src/plugins/backup/gaudit-extstore-page.c:299
+#: src/plugins/backup/gaudit-extstore-page.c:320
 msgid "The Setup"
 msgstr "Oppsettet"
 
-#: src/plugins/backup/gaudit-extstore-page.c:302
+#: src/plugins/backup/gaudit-extstore-page.c:323
 #, c-format
 msgid "The copies come from the backup in %s."
 msgstr "Kopiene lages fra sikkerhetskopien i %s."
 
-#: src/plugins/backup/gaudit-extstore-page.c:309
+#: src/plugins/backup/gaudit-extstore-page.c:330
 #, c-format
 msgid "A copy is offered when one of these disks is plugged in: %s."
 msgstr "En kopi tilbys når en av disse diskene settes inn: %s."
 
-#: src/plugins/backup/gaudit-extstore-page.c:313
+#: src/plugins/backup/gaudit-extstore-page.c:334
 msgid "Each week is one disk's turn."
 msgstr "Hver uke er det én disks tur."
 
-#: src/plugins/backup/gaudit-extstore-page.c:314
+#: src/plugins/backup/gaudit-extstore-page.c:335
 msgid "Each day is one disk's turn."
 msgstr "Hver dag er det én disks tur."
 
-#: src/plugins/backup/gaudit-extstore-page.c:319
+#: src/plugins/backup/gaudit-extstore-page.c:340
 msgid "No disk is chosen: the copies go to the cloud folder only."
 msgstr "Ingen disk er valgt, så kopiene går bare til skymappen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:324
+#: src/plugins/backup/gaudit-extstore-page.c:345
 msgid ""
 "The disks, and the folders the copies take or leave out, are changed in the "
 "report."
 msgstr ""
 "Diskene, og mappene kopiene tar med eller holder utenfor, endres i rapporten."
 
-#: src/plugins/backup/gaudit-extstore-page.c:326
-#: src/plugins/backup/gaudit-extstore-page.c:328
+#: src/plugins/backup/gaudit-extstore-page.c:346
+#: src/plugins/backup/gaudit-extstore-page.c:348
 msgid "Set Up Again"
 msgstr "Sett opp på nytt"
 
-#: src/plugins/backup/gaudit-extstore-page.c:327
+#: src/plugins/backup/gaudit-extstore-page.c:347
 msgid "Choose the backup, the key and where the copies go anew."
 msgstr "Velg sikkerhetskopien, nøkkelen og hvor kopiene skal, på nytt."
 
-#: src/plugins/backup/gaudit-extstore-page.c:347
+#: src/plugins/backup/gaudit-extstore-page.c:367
 msgid "The passphrase opens the backup. It is kept in your keyring."
 msgstr "Passfrasen åpner sikkerhetskopien. Den er lagret i nøkkelringen din."
 
-#: src/plugins/backup/gaudit-extstore-page.c:352
+#: src/plugins/backup/gaudit-extstore-page.c:372
 msgid ""
 "That passphrase does not open the backup, so it was not kept. Open this page "
 "again to try once more."
@@ -969,12 +969,12 @@ msgstr ""
 "Den passfrasen åpner ikke sikkerhetskopien, så den ble ikke lagret. Åpne "
 "denne siden igjen for å prøve på nytt."
 
-#: src/plugins/backup/gaudit-extstore-page.c:354
+#: src/plugins/backup/gaudit-extstore-page.c:374
 msgid "No passphrase was typed. Open this page again to try once more."
 msgstr ""
 "Ingen passfrase ble skrevet inn. Åpne denne siden igjen for å prøve på nytt."
 
-#: src/plugins/backup/gaudit-extstore-page.c:356
+#: src/plugins/backup/gaudit-extstore-page.c:376
 msgid ""
 "The passphrase could not be checked or kept. Are Borg and secret-tool "
 "installed?"
@@ -982,7 +982,7 @@ msgstr ""
 "Passfrasen kunne ikke sjekkes eller lagres. Er Borg og secret-tool "
 "installert?"
 
-#: src/plugins/backup/gaudit-extstore-page.c:402
+#: src/plugins/backup/gaudit-extstore-page.c:422
 #, c-format
 msgid ""
 "Type the passphrase you chose when the backup was set up in %s. Not a new "
@@ -994,15 +994,15 @@ msgstr ""
 "en gang og lagres i nøkkelringen din, så ingenting spørres om når en kopi "
 "skrives."
 
-#: src/plugins/backup/gaudit-extstore-page.c:411
+#: src/plugins/backup/gaudit-extstore-page.c:431
 msgid "Check the Passphrase"
 msgstr "Sjekk passfrasen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:416
+#: src/plugins/backup/gaudit-extstore-page.c:436
 msgid "The Backup"
 msgstr "Sikkerhetskopien"
 
-#: src/plugins/backup/gaudit-extstore-page.c:418
+#: src/plugins/backup/gaudit-extstore-page.c:438
 msgid ""
 "No Borg backup on this computer was found. The copies are made from one, so "
 "set up a backup first, with Pika Backup, Vorta or the program's own, then "
@@ -1012,7 +1012,7 @@ msgstr ""
 "fra en slik, så sett opp en sikkerhetskopi først, med Pika Backup, Vorta "
 "eller programmets egen, og åpne så denne siden igjen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:422
+#: src/plugins/backup/gaudit-extstore-page.c:442
 msgid ""
 "The copies are made from the newest archive of a Borg backup on this "
 "computer."
@@ -1020,31 +1020,32 @@ msgstr ""
 "Kopiene lages fra det nyeste arkivet i en Borg-sikkerhetskopi på denne "
 "datamaskinen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:427
+#: src/plugins/backup/gaudit-extstore-page.c:447
 msgid "the program's own"
 msgstr "programmets egen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:435
-#: src/plugins/backup/gaudit-extstore-page.c:478
-#: src/plugins/backup/gaudit-extstore-page.c:582
-#: src/plugins/backup/gaudit-extstore-page.c:865
-#: src/plugins/backup/gaudit-extstore-page.c:924
+#: src/plugins/backup/gaudit-extstore-page.c:455
+#: src/plugins/backup/gaudit-extstore-page.c:498
+#: src/plugins/backup/gaudit-extstore-page.c:602
+#: src/plugins/backup/gaudit-extstore-page.c:854
+#: src/plugins/backup/gaudit-extstore-page.c:1125
+#: src/plugins/backup/gaudit-extstore-page.c:1184
 #: src/plugins/backup/gaudit-setup-first.c:648
 #: src/plugins/backup/gaudit-setup-first.c:824
 msgid "Next"
 msgstr "Neste"
 
-#: src/plugins/backup/gaudit-extstore-page.c:463
+#: src/plugins/backup/gaudit-extstore-page.c:483
 msgid ""
 "The program age is not installed. On Debian and Ubuntu: sudo apt install age"
 msgstr ""
 "Programmet age er ikke installert. Debian og Ubuntu: sudo apt install age"
 
-#: src/plugins/backup/gaudit-extstore-page.c:464
+#: src/plugins/backup/gaudit-extstore-page.c:484
 msgid "A key could not be made."
 msgstr "En nøkkel kunne ikke lages."
 
-#: src/plugins/backup/gaudit-extstore-page.c:470
+#: src/plugins/backup/gaudit-extstore-page.c:490
 msgid ""
 "This is the private key. It is shown once, now, and kept nowhere by the "
 "program. Without it you cannot read the copies. Write it down, or store it "
@@ -1054,11 +1055,11 @@ msgstr ""
 "vare på den. Uten den kan du ikke lese kopiene. Skriv den ned, eller lagre "
 "den i en passordbehandler du når selv når denne datamaskinen ikke virker."
 
-#: src/plugins/backup/gaudit-extstore-page.c:475
+#: src/plugins/backup/gaudit-extstore-page.c:495
 msgid "I have written it down or stored it safely"
 msgstr "Jeg har skrevet den ned eller lagret den trygt"
 
-#: src/plugins/backup/gaudit-extstore-page.c:498
+#: src/plugins/backup/gaudit-extstore-page.c:518
 msgid ""
 "The key is kept. The copies are encrypted to it as before, and the private "
 "part you keep still opens them all."
@@ -1066,7 +1067,7 @@ msgstr ""
 "Nøkkelen beholdes. Kopiene krypteres til den som før, og den private delen "
 "du har, åpner fortsatt alle."
 
-#: src/plugins/backup/gaudit-extstore-page.c:508
+#: src/plugins/backup/gaudit-extstore-page.c:528
 msgid ""
 "The copies already written stay encrypted to the old key: keep its private "
 "part too, as long as they are there."
@@ -1074,11 +1075,11 @@ msgstr ""
 "Kopiene som allerede er skrevet, er fortsatt kryptert til den gamle "
 "nøkkelen. Ta vare på den private delen av den også, så lenge de finnes."
 
-#: src/plugins/backup/gaudit-extstore-page.c:515
+#: src/plugins/backup/gaudit-extstore-page.c:535
 msgid "The Key"
 msgstr "Nøkkelen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:516
+#: src/plugins/backup/gaudit-extstore-page.c:536
 msgid ""
 "The copies are encrypted with a key of their own, so a disk that is lost "
 "tells nothing. The program makes the key; you keep its private part."
@@ -1086,7 +1087,7 @@ msgstr ""
 "Kopiene krypteres med en egen nøkkel, så en disk som kommer bort, røper "
 "ingenting. Programmet lager nøkkelen; du tar vare på den private delen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:521
+#: src/plugins/backup/gaudit-extstore-page.c:541
 msgid ""
 "A key is set up already. Keep it, so one private key opens every copy, also "
 "those already on the disks."
@@ -1094,23 +1095,23 @@ msgstr ""
 "En nøkkel er allerede satt opp. Behold den, så én privat nøkkel åpner alle "
 "kopiene, også dem som allerede ligger på diskene."
 
-#: src/plugins/backup/gaudit-extstore-page.c:525
+#: src/plugins/backup/gaudit-extstore-page.c:545
 msgid "Make a New Key"
 msgstr "Lag en ny nøkkel"
 
-#: src/plugins/backup/gaudit-extstore-page.c:526
+#: src/plugins/backup/gaudit-extstore-page.c:546
 msgid "Keep the Key"
 msgstr "Behold nøkkelen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:536
+#: src/plugins/backup/gaudit-extstore-page.c:556
 msgid "Make the Key"
 msgstr "Lag nøkkelen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:569
+#: src/plugins/backup/gaudit-extstore-page.c:589
 msgid "Where the Copies Go"
 msgstr "Hvor kopiene skal"
 
-#: src/plugins/backup/gaudit-extstore-page.c:570
+#: src/plugins/backup/gaudit-extstore-page.c:590
 msgid ""
 "Disks that take turns are the best guard: a disk that is taken out is out of "
 "reach of anything on this computer, ransomware too. A cloud service's folder "
@@ -1122,24 +1123,31 @@ msgstr ""
 "en skytjeneste verner mot brann og tyveri. Den verner ikke mot "
 "løsepengevirus, for kontoen din kan endre den. Du kan velge begge."
 
-#: src/plugins/backup/gaudit-extstore-page.c:573
+#: src/plugins/backup/gaudit-extstore-page.c:593
 msgid "External disks or USB sticks"
 msgstr "Eksterne disker eller USB-pinner"
 
-#: src/plugins/backup/gaudit-extstore-page.c:574
+#: src/plugins/backup/gaudit-extstore-page.c:594
 msgid "A cloud service's folder"
 msgstr "Mappen til en skytjeneste"
 
-#: src/plugins/backup/gaudit-extstore-page.c:628
+#: src/plugins/backup/gaudit-extstore-page.c:642
+#, c-format
+msgid "%u copy"
+msgid_plural "%u copies"
+msgstr[0] "%u kopi"
+msgstr[1] "%u kopier"
+
+#: src/plugins/backup/gaudit-extstore-page.c:648
 #, c-format
 msgid "%s · about %s"
 msgstr "%s · om lag %s"
 
-#: src/plugins/backup/gaudit-extstore-page.c:675
+#: src/plugins/backup/gaudit-extstore-page.c:695
 msgid "None"
 msgstr "Ingen"
 
-#: src/plugins/backup/gaudit-extstore-page.c:694
+#: src/plugins/backup/gaudit-extstore-page.c:714
 msgid ""
 "Each copy is the whole backup, and the room it takes at the service is room "
 "you pay for. With one copy kept, the old one stays until the new one is "
@@ -1151,7 +1159,7 @@ msgstr ""
 "er hel, så tjenesten har to. Når tjenesten er full, stopper opplastingen, "
 "mens kopien på denne datamaskinen ser fin ut."
 
-#: src/plugins/backup/gaudit-extstore-page.c:700
+#: src/plugins/backup/gaudit-extstore-page.c:720
 msgid ""
 "How many copies are kept is changed in the report, in the group Secondary "
 "Copies in the Cloud."
@@ -1159,7 +1167,8 @@ msgstr ""
 "Hvor mange kopier som beholdes, endres i rapporten under Sekundærkopier i "
 "skyen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:714
+#: src/plugins/backup/gaudit-extstore-page.c:734
+#: src/plugins/backup/gaudit-extstore-page.c:1041
 msgid ""
 "A copy is written by itself, only while the computer is on mains power. A "
 "slow connection limits how often one can be uploaded."
@@ -1167,23 +1176,22 @@ msgstr ""
 "En kopi skrives av seg selv, bare mens datamaskinen går på strøm. En treg "
 "forbindelse begrenser hvor ofte en kopi kan lastes opp."
 
-#: src/plugins/backup/gaudit-extstore-page.c:716
+#: src/plugins/backup/gaudit-extstore-page.c:736
+#: src/plugins/backup/gaudit-extstore-page.c:1043
 msgid "Every week (suggested)"
 msgstr "Hver uke (foreslått)"
 
-#: src/plugins/backup/gaudit-extstore-page.c:716
+#: src/plugins/backup/gaudit-extstore-page.c:736
+#: src/plugins/backup/gaudit-extstore-page.c:1043
 msgid "About every two weeks"
 msgstr "Omtrent annenhver uke"
 
-#: src/plugins/backup/gaudit-extstore-page.c:716
+#: src/plugins/backup/gaudit-extstore-page.c:736
+#: src/plugins/backup/gaudit-extstore-page.c:1043
 msgid "Every month"
 msgstr "Hver måned"
 
-#: src/plugins/backup/gaudit-extstore-page.c:784
-msgid "The Cloud Folder"
-msgstr "Skymappen"
-
-#: src/plugins/backup/gaudit-extstore-page.c:786
+#: src/plugins/backup/gaudit-extstore-page.c:808
 msgid ""
 "No cloud service's folder was found on this computer. Set one up with the "
 "service's own program, or with rclone under Cloud Services, then open this "
@@ -1193,11 +1201,11 @@ msgstr ""
 "med tjenestens eget program eller med rclone under Skytjenester. Åpne så "
 "denne siden igjen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:789
+#: src/plugins/backup/gaudit-extstore-page.c:811
 msgid "Set Up Without It"
 msgstr "Sett opp uten den"
 
-#: src/plugins/backup/gaudit-extstore-page.c:792
+#: src/plugins/backup/gaudit-extstore-page.c:814
 msgid ""
 "The copies go in a folder of their own, gaudit-extstore, in the cloud folder "
 "you choose. The service's own program uploads them; the program needs no "
@@ -1207,17 +1215,230 @@ msgstr ""
 "Tjenestens eget program laster dem opp, og programmet trenger ikke nettet "
 "til det."
 
-#: src/plugins/backup/gaudit-extstore-page.c:796
-#: src/plugins/backup/gaudit-extstore-page.c:924
+#: src/plugins/backup/gaudit-extstore-page.c:818
+#: src/plugins/backup/gaudit-extstore-page.c:1052
+#: src/plugins/backup/gaudit-extstore-page.c:1184
 msgid "Set Up"
 msgstr "Sett opp"
 
+#: src/plugins/backup/gaudit-extstore-page.c:839
+msgid "The Cloud"
+msgstr "Skyen"
+
 #: src/plugins/backup/gaudit-extstore-page.c:840
+msgid ""
+"Kept by root, the copies are out of reach of your account, here and at the "
+"service, so ransomware that runs as you cannot touch them. It takes the "
+"administrator password, and a login at the service for root."
+msgstr ""
+"Når root tar vare på kopiene, kan ikke kontoen din nå dem. Det gjelder både "
+"her og hos tjenesten. Løsepengevirus som kjører som deg, kan derfor ikke "
+"røre dem. Det krever administratorpassordet og en egen innlogging hos "
+"tjenesten for root."
+
+#: src/plugins/backup/gaudit-extstore-page.c:843
+msgid ""
+"In a cloud service's folder, your account can change the copies, and what it "
+"changes is uploaded too. It guards against fire and theft, not against "
+"ransomware."
+msgstr ""
+"Kontoen din kan endre kopiene når de ligger i mappen til en skytjeneste, og "
+"det den endrer, lastes også opp. Det verner mot brann og tyveri, men ikke "
+"mot løsepengevirus."
+
+#: src/plugins/backup/gaudit-extstore-page.c:845
+msgid "Kept by root (recommended)"
+msgstr "Root tar vare på dem (anbefalt)"
+
+#: src/plugins/backup/gaudit-extstore-page.c:846
+msgid "In a cloud service's folder"
+msgstr "Mappen til en skytjeneste"
+
+#: src/plugins/backup/gaudit-extstore-page.c:914
+msgid "Nothing was set up: the administrator password was not given."
+msgstr "Ingenting ble satt opp: administratorpassordet ble ikke gitt."
+
+#: src/plugins/backup/gaudit-extstore-page.c:916
+msgid ""
+"Nothing was set up: a file the program would write was changed by something "
+"else."
+msgstr ""
+"Ingenting ble satt opp: en fil programmet skulle skrive, er endret av noe "
+"annet."
+
+#: src/plugins/backup/gaudit-extstore-page.c:918
+msgid ""
+"Nothing was set up: gaudit-xs-writer or gaudit-xs-upload is not installed, "
+"or another account's copies are set up already."
+msgstr ""
+"Ingenting ble satt opp: gaudit-xs-writer eller gaudit-xs-upload er ikke "
+"installert, eller en annen konto har satt opp kopier fra før."
+
+#: src/plugins/backup/gaudit-extstore-page.c:921
+msgid "Nothing was set up: a folder on the way is not root's alone."
+msgstr "Ingenting ble satt opp: en mappe på veien er ikke roots alene."
+
+#: src/plugins/backup/gaudit-extstore-page.c:925
+msgid ""
+"It could not be set up. Try again; if it fails again, the helper's log says "
+"why."
+msgstr ""
+"Det kunne ikke settes opp. Prøv igjen. Mislykkes det igjen, står grunnen i "
+"loggen til hjelperen."
+
+#: src/plugins/backup/gaudit-extstore-page.c:938
+msgid "archivemount is not installed yet. Install it above first."
+msgstr "archivemount er ikke installert ennå. Installer det ovenfor først."
+
+#: src/plugins/backup/gaudit-extstore-page.c:945
+msgid ""
+"There is not room here for that many copies, and one more while a new one is "
+"written. Choose fewer, or make room first."
+msgstr ""
+"Her er det ikke plass til så mange kopier, pluss én til mens en ny skrives. "
+"Velg færre, eller gjør plass først."
+
+#
+#: src/plugins/backup/gaudit-extstore-page.c:967
+#: src/plugins/backup/gaudit-extstore-page.c:1236
+#: src/plugins/backup/gaudit-extstore-page.c:1493
+msgid ""
+"Waiting for administrator rights. Use the switch in the header bar; the "
+"program then goes on by itself."
+msgstr ""
+"Venter på administratorrettigheter. Bruk bryteren i tittellinjen, så "
+"fortsetter programmet av seg selv."
+
+#: src/plugins/backup/gaudit-extstore-page.c:972
+msgid "It is being set up already."
+msgstr "Det settes opp allerede."
+
+#: src/plugins/backup/gaudit-extstore-page.c:978
+msgid ""
+"The copies are kept in /var/backups/gaudit, a folder only root can open. "
+"Root uploads them with rclone and a login of its own, to a place at the "
+"service that is not synced to this computer."
+msgstr ""
+"Kopiene ligger i /var/backups/gaudit, en mappe bare root kan åpne. Root "
+"laster dem opp med rclone og en egen innlogging, til et sted hos tjenesten "
+"som ikke synkroniseres til denne datamaskinen."
+
+#: src/plugins/backup/gaudit-extstore-page.c:982
+msgid ""
+"archivemount, which root uses to read the copies when it uploads them, is "
+"not installed:"
+msgstr ""
+"Root bruker archivemount til å lese kopiene når de lastes opp, og det er "
+"ikke installert:"
+
+#: src/plugins/backup/gaudit-extstore-page.c:984
+msgid "rclone, which uploads them, is not installed:"
+msgstr "rclone laster dem opp, og det er ikke installert:"
+
+#: src/plugins/backup/gaudit-extstore-page.c:988
+msgid ""
+"Root needs a login at the service of its own, never yours. With Jottacloud, "
+"first make a login token: log in on its web site, open Settings, then "
+"Security, find \"Personal login token\" and press Generate. Copy what it "
+"shows. It can be used only once."
+msgstr ""
+"Root trenger sin egen innlogging hos tjenesten, aldri din. Med Jottacloud "
+"lager du først et innloggingstoken. Logg inn på nettstedet, åpne Settings og "
+"så Security, finn «Personal login token» og trykk Generate. Kopier det som "
+"vises. Det kan bare brukes én gang."
+
+#: src/plugins/backup/gaudit-extstore-page.c:991
+msgid ""
+"Then run rclone config for root in a terminal. It asks one thing at a time; "
+"answer like this:"
+msgstr ""
+"Kjør så rclone config for root i en terminal. Den spør om én ting om gangen. "
+"Svar slik:"
+
+#: src/plugins/backup/gaudit-extstore-page.c:995
+msgid ""
+"New remote. Never Set configuration password: it locks the file with a "
+"password, and root's upload runs by itself, so nothing could type it. Only "
+"root can read the file already."
+msgstr ""
+"Nytt lager. Velg aldri Set configuration password. Det låser filen med et "
+"passord, og roots opplasting går av seg selv, så ingenting kan skrive det "
+"inn. Bare root kan lese filen fra før."
+
+#: src/plugins/backup/gaudit-extstore-page.c:999
+msgid ""
+"Type the name, not the number: the numbers in the list change between "
+"versions of rclone."
+msgstr ""
+"Skriv navnet, ikke tallet: tallene i listen endrer seg mellom versjoner av "
+"rclone."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1000
+msgid "Press Enter, to leave it empty."
+msgstr "Trykk Enter, så det står tomt."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1003
+msgid "Standard authentication."
+msgstr "Standard innlogging."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1004
+msgid "Paste the token you made"
+msgstr "Lim inn tokenet du laget"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1006
+msgid ""
+"The Archive section, which is apart from what is synced to your computers."
+msgstr ""
+"Archive-delen, som holdes atskilt fra det som synkroniseres til "
+"datamaskinene dine."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1008
+msgid "Quit config."
+msgstr "Avslutt oppsettet."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1010
+msgid "rclone asks"
+msgstr "rclone spør"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1010
+msgid "You type"
+msgstr "Du skriver"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1011
+msgid ""
+"Turn on two-factor login at the service too. Otherwise anyone with your "
+"password could empty it from a browser."
+msgstr ""
+"Slå også på tofaktorinnlogging hos tjenesten. Ellers kan alle som har "
+"passordet ditt, tømme den fra en nettleser."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1013
+msgid ""
+"Then the remote's name as you gave it, a colon, and a folder of its own "
+"there:"
+msgstr "Skriv så navnet du ga lageret i rclone, et kolon og en egen mappe der:"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1021
+msgid ""
+"Each copy is the whole backup. It takes room both here and at the service, "
+"and the room at the service is room you pay for. While a new copy is "
+"written, there is one more here."
+msgstr ""
+"Hver kopi er hele sikkerhetskopien. Den tar plass både her og hos tjenesten, "
+"og plassen hos tjenesten er plass du betaler for. Mens en ny kopi skrives, "
+"ligger det én til her."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1028
+#, c-format
+msgid "There is %s free where they are kept."
+msgstr "Der de ligger, er det %s ledig."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1100
 #, c-format
 msgid "Added: %s, %s."
 msgstr "Lagt til: %s, %s."
 
-#: src/plugins/backup/gaudit-extstore-page.c:842
+#: src/plugins/backup/gaudit-extstore-page.c:1102
 #, c-format
 msgid ""
 "Added: a disk of %2$s, as %1$s. Give it that name in Disks, so you know it "
@@ -1226,15 +1447,15 @@ msgstr ""
 "Lagt til: en disk på %2$s, som %1$s. Gi den det navnet i Disker, så du "
 "kjenner den igjen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:848
+#: src/plugins/backup/gaudit-extstore-page.c:1108
 msgid "No new disk was found. Is it plugged in, and shown in Files?"
 msgstr "Ingen ny disk ble funnet. Er den satt inn, og vises den i Filer?"
 
-#: src/plugins/backup/gaudit-extstore-page.c:860
+#: src/plugins/backup/gaudit-extstore-page.c:1120
 msgid "The Disks"
 msgstr "Diskene"
 
-#: src/plugins/backup/gaudit-extstore-page.c:861
+#: src/plugins/backup/gaudit-extstore-page.c:1121
 msgid ""
 "Plug in a disk or USB stick to use, then press Look for Disks. Do it once "
 "for each; two or more take turns. Each is known by its own identity, "
@@ -1246,11 +1467,11 @@ msgstr ""
 "sin egen identitet, uansett hva den heter, og bare programmets egen mappe på "
 "den blir skrevet til."
 
-#: src/plugins/backup/gaudit-extstore-page.c:864
+#: src/plugins/backup/gaudit-extstore-page.c:1124
 msgid "Look for Disks"
 msgstr "Se etter disker"
 
-#: src/plugins/backup/gaudit-extstore-page.c:907
+#: src/plugins/backup/gaudit-extstore-page.c:1167
 msgid ""
 "One disk works, but there are two things to know. It needs room for two "
 "copies, since the old one is removed only once the new one is written. And "
@@ -1262,11 +1483,11 @@ msgstr ""
 "kopi skrives, står den eneste ved datamaskinen. En disk til som bytter på, "
 "holder alltid én unna."
 
-#: src/plugins/backup/gaudit-extstore-page.c:916
+#: src/plugins/backup/gaudit-extstore-page.c:1176
 msgid "How Often"
 msgstr "Hvor ofte"
 
-#: src/plugins/backup/gaudit-extstore-page.c:917
+#: src/plugins/backup/gaudit-extstore-page.c:1177
 msgid ""
 "Each period is one disk's turn. When you plug in a disk, the program says "
 "whether it is its turn, and offers to write the copy."
@@ -1274,15 +1495,15 @@ msgstr ""
 "Hver periode er én disks tur. Når du setter inn en disk, sier programmet om "
 "det er dens tur, og tilbyr å skrive kopien."
 
-#: src/plugins/backup/gaudit-extstore-page.c:919
+#: src/plugins/backup/gaudit-extstore-page.c:1179
 msgid "A week each"
 msgstr "En uke hver"
 
-#: src/plugins/backup/gaudit-extstore-page.c:919
+#: src/plugins/backup/gaudit-extstore-page.c:1179
 msgid "A day each"
 msgstr "En dag hver"
 
-#: src/plugins/backup/gaudit-extstore-page.c:960
+#: src/plugins/backup/gaudit-extstore-page.c:1220
 msgid ""
 "Protected. The next time one of the disks is plugged in, a notification "
 "offers to write a copy to it."
@@ -1290,20 +1511,11 @@ msgstr ""
 "Beskyttet. Neste gang en av diskene settes inn, tilbyr en varsling å skrive "
 "en kopi til den."
 
-#
-#: src/plugins/backup/gaudit-extstore-page.c:976
-msgid ""
-"Waiting for administrator rights. Use the switch in the header bar; the "
-"program then goes on by itself."
-msgstr ""
-"Venter på administratorrettigheter. Bruk bryteren i tittellinjen, så "
-"fortsetter programmet av seg selv."
-
-#: src/plugins/backup/gaudit-extstore-page.c:985
+#: src/plugins/backup/gaudit-extstore-page.c:1245
 msgid "Protect the Disks"
 msgstr "Beskytt diskene"
 
-#: src/plugins/backup/gaudit-extstore-page.c:986
+#: src/plugins/backup/gaudit-extstore-page.c:1246
 msgid ""
 "Programs on your account can change everything on a disk they can open, the "
 "copies too. So the program keeps the disks from being opened on this "
@@ -1315,28 +1527,36 @@ msgstr ""
 "og skriver kopiene selv. En disk som står i nå, løses ut først. Det ber om "
 "administratorpassordet."
 
-#: src/plugins/backup/gaudit-extstore-page.c:989
+#: src/plugins/backup/gaudit-extstore-page.c:1249
 msgid "Protect"
 msgstr "Beskytt"
 
-#: src/plugins/backup/gaudit-extstore-page.c:997
+#: src/plugins/backup/gaudit-extstore-page.c:1257
 msgid "The setup could not be written."
 msgstr "Oppsettet kunne ikke skrives."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1002
+#: src/plugins/backup/gaudit-extstore-page.c:1262
+msgid ""
+"A copy is written within a day, while the computer is on mains power, and "
+"root uploads it."
+msgstr ""
+"En kopi skrives innen et døgn mens datamaskinen går på strøm, og root laster "
+"den opp."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1264
 msgid ""
 "A copy is written to the cloud folder within a day, while the computer is on "
 "mains power."
 msgstr ""
 "En kopi skrives til skymappen innen et døgn, mens datamaskinen går på strøm."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1004
+#: src/plugins/backup/gaudit-extstore-page.c:1266
 msgid ""
 "Set up. Cloud folders are left out; what is copied is changed in the report."
 msgstr ""
 "Satt opp. Skymapper holdes utenfor, og hva som kopieres, endres i rapporten."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1007
+#: src/plugins/backup/gaudit-extstore-page.c:1269
 msgid ""
 "Set up. Cloud folders are left out; what is copied, and the disks, are "
 "changed in the report."
@@ -1344,11 +1564,19 @@ msgstr ""
 "Satt opp. Skymapper holdes utenfor. Hva som kopieres, og diskene, endres i "
 "rapporten."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1069
+#: src/plugins/backup/gaudit-extstore-page.c:1331
 msgid "The setup could not be written. Nothing was changed."
 msgstr "Oppsettet kunne ikke skrives. Ingenting ble endret."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1074
+#: src/plugins/backup/gaudit-extstore-page.c:1336
+msgid ""
+"Written. A copy is written within a day, while the computer is on mains "
+"power, and root uploads it."
+msgstr ""
+"Skrevet. En kopi skrives innen et døgn mens datamaskinen går på strøm, og "
+"root laster den opp."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1339
 msgid ""
 "Written. A copy is written to the cloud folder within a day, while the "
 "computer is on mains power."
@@ -1356,7 +1584,7 @@ msgstr ""
 "Skrevet. En kopi skrives til skymappen innen et døgn, mens datamaskinen går "
 "på strøm."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1076
+#: src/plugins/backup/gaudit-extstore-page.c:1341
 msgid ""
 "Written. No more copies are written to the cloud folder; those there are "
 "kept."
@@ -1364,11 +1592,12 @@ msgstr ""
 "Skrevet. Det skrives ikke flere kopier til skymappen, og de som ligger der, "
 "blir liggende."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1077
+#: src/plugins/backup/gaudit-extstore-page.c:1342
 msgid "Written."
 msgstr "Skrevet."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1089
+#: src/plugins/backup/gaudit-extstore-page.c:1358
+#: src/plugins/backup/gaudit-extstore-page.c:1486
 msgid ""
 "No disk is chosen either, so the copies would stop altogether. Add a disk in "
 "the report first, or use Set Up Again."
@@ -1376,11 +1605,11 @@ msgstr ""
 "Ingen disk er valgt heller, så kopiene ville stoppet helt. Legg til en disk "
 "i rapporten først, eller bruk Sett opp på nytt."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1137
+#: src/plugins/backup/gaudit-extstore-page.c:1423
 msgid "Copies in a Cloud Folder"
 msgstr "Kopier i en skymappe"
 
-#: src/plugins/backup/gaudit-extstore-page.c:1138
+#: src/plugins/backup/gaudit-extstore-page.c:1424
 msgid ""
 "An extra copy in a cloud service's folder on this computer, which the "
 "service's own program uploads. It guards against fire and theft, not against "
@@ -1390,16 +1619,93 @@ msgstr ""
 "tjenestens eget program laster opp. Den verner mot brann og tyveri, men ikke "
 "mot løsepengevirus, for kontoen din kan endre mappen."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1146
+#: src/plugins/backup/gaudit-extstore-page.c:1432
 msgid "Put the cloud folder back as it was when the page opened"
 msgstr "Sett skymappen tilbake slik den var da siden ble åpnet"
 
-#: src/plugins/backup/gaudit-extstore-page.c:1209
-#: src/plugins/backup/rules/report.scm:436
+#: src/plugins/backup/gaudit-extstore-page.c:1450
+#: src/plugins/backup/gaudit-extstore-page.c:1501
+msgid "Copies Kept by Root"
+msgstr "Kopier som root tar vare på"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1451
+msgid ""
+"Kept by root, the copies are out of reach of your account, here and at the "
+"service, so ransomware that runs as you cannot touch them. The disks stay as "
+"they are."
+msgstr ""
+"Når root tar vare på kopiene, kan ikke kontoen din nå dem. Det gjelder både "
+"her og hos tjenesten. Løsepengevirus som kjører som deg, kan derfor ikke "
+"røre dem. Diskene blir som de er."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1453
+msgid "Keep Them by Root"
+msgstr "La root ta vare på dem"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1473
+msgid "Nothing changed: the administrator password was not given."
+msgstr "Ingenting ble endret: administratorpassordet ble ikke gitt."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1475
+msgid "It could not be switched off. Nothing was changed."
+msgstr "Det kunne ikke slås av. Ingenting ble endret."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1504
+#, c-format
+msgid ""
+"%u copy is kept in /var/backups/gaudit, which only root can open, and root "
+"uploads it to the service."
+msgid_plural ""
+"%u copies are kept in /var/backups/gaudit, which only root can open, and "
+"root uploads them to the service."
+msgstr[0] ""
+"%u kopi ligger i /var/backups/gaudit, som bare root kan åpne. Root laster "
+"den opp til tjenesten."
+msgstr[1] ""
+"%u kopier ligger i /var/backups/gaudit, som bare root kan åpne. Root laster "
+"dem opp til tjenesten."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1510
+msgid ""
+"Switching off stops new copies. Those kept here and at the service stay."
+msgstr ""
+"Når du slår av, skrives ingen nye kopier. De som ligger her og hos "
+"tjenesten, blir liggende."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1511
+msgid "Switch Off"
+msgstr "Slå av"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1561
+#: src/plugins/backup/rules/report.scm:639
+#: src/plugins/backup/rules/report.scm:654
+msgid "Secondary Copies in the Cloud"
+msgstr "Sekundærkopier i skyen"
+
+#: src/plugins/backup/gaudit-extstore-page.c:1562
+msgid ""
+"An extra copy of the backup at a cloud service, which survives a fire, a "
+"theft or a broken computer."
+msgstr ""
+"En ekstra kopi av sikkerhetskopien hos en skytjeneste. Den overlever brann, "
+"tyveri og en ødelagt datamaskin."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1563
+msgid ""
+"Kept by root, the copies are out of reach of your account, and root uploads "
+"them with a login of its own. In a cloud service's folder, the service's "
+"program uploads them, and your account can change them."
+msgstr ""
+"Når root tar vare på kopiene, kan ikke kontoen din nå dem, og root laster "
+"dem opp med sin egen innlogging. Ligger de i mappen til en skytjeneste, "
+"laster tjenestens program dem opp, og kontoen din kan endre dem."
+
+#: src/plugins/backup/gaudit-extstore-page.c:1566
+#: src/plugins/backup/rules/report.scm:445
 msgid "Secondary Copies"
 msgstr "Sekundærkopier"
 
-#: src/plugins/backup/gaudit-extstore-page.c:1210
+#: src/plugins/backup/gaudit-extstore-page.c:1567
 msgid ""
 "Besides the backup on this computer, an extra copy kept elsewhere: on disks "
 "or USB sticks in a drawer, which survive a fire, a theft or a broken "
@@ -1410,7 +1716,7 @@ msgstr ""
 "skuff, som overlever en brann, et tyveri eller en ødelagt datamaskin. Den "
 "kan også ligge i mappen til en skytjeneste."
 
-#: src/plugins/backup/gaudit-extstore-page.c:1212
+#: src/plugins/backup/gaudit-extstore-page.c:1569
 msgid ""
 "Disks take turns. When one is plugged in, a notification offers to write the "
 "newest backup to it, encrypted, and nothing is written without your click. A "
@@ -1868,126 +2174,129 @@ msgstr "Grafisk program"
 msgid "Backup Solution"
 msgstr "Sikkerhetskopiløsning"
 
-#: src/plugins/backup/gaudit-xs-disks.c:152
+#: src/plugins/backup/gaudit-xs-disks.c:155
 #, c-format
 msgid "A copy is being written to %s"
 msgstr "En kopi skrives til %s nå"
 
-#: src/plugins/backup/gaudit-xs-disks.c:153
+#: src/plugins/backup/gaudit-xs-disks.c:156
 #, c-format
 msgid "Protect %s first, then plug it in"
 msgstr "Beskytt %s først, og sett den så inn"
 
-#: src/plugins/backup/gaudit-xs-disks.c:154
+#: src/plugins/backup/gaudit-xs-disks.c:157
 #, c-format
 msgid "Plug in %s to write the copy"
 msgstr "Sett inn %s for å skrive kopien"
 
-#: src/plugins/backup/gaudit-xs-disks.c:155
+#: src/plugins/backup/gaudit-xs-disks.c:158
 #, c-format
 msgid "Write a Copy to %s Now"
 msgstr "Skriv en kopi til %s nå"
 
-#: src/plugins/backup/gaudit-xs-disks.c:180
+#: src/plugins/backup/gaudit-xs-disks.c:183
 msgid ""
 "The last disk cannot be taken out: switch the copies off on their page "
 "instead"
 msgstr ""
 "Den siste disken kan ikke tas ut. Slå heller av kopiene på siden for dem"
 
-#: src/plugins/backup/gaudit-xs-disks.c:182
-#: src/plugins/backup/gaudit-xs-disks.c:889
+#: src/plugins/backup/gaudit-xs-disks.c:185
+#: src/plugins/backup/gaudit-xs-disks.c:892
 msgid "Take Out of the Rotation"
 msgstr "Ta ut av rotasjonen"
 
-#: src/plugins/backup/gaudit-xs-disks.c:228
+#: src/plugins/backup/gaudit-xs-disks.c:231
 msgid "Changed, but another program's unit of the same name was left alone"
 msgstr "Endret, men en enhet med samme navn fra et annet program ble latt være"
 
-#: src/plugins/backup/gaudit-xs-disks.c:229
+#: src/plugins/backup/gaudit-xs-disks.c:232
 msgid "The last disk cannot be taken out."
 msgstr "Den siste disken kan ikke tas ut."
 
-#: src/plugins/backup/gaudit-xs-disks.c:230
+#: src/plugins/backup/gaudit-xs-disks.c:233
 msgid "There are as many disks as the copies can take."
 msgstr "Det er allerede så mange disker som kopiene kan bruke."
 
-#: src/plugins/backup/gaudit-xs-disks.c:231
-#: src/plugins/backup/gaudit-xs-disks.c:432
+#: src/plugins/backup/gaudit-xs-disks.c:234
+#: src/plugins/backup/gaudit-xs-disks.c:435
 #: src/plugins/backup/gaudit-xs-folders.c:133
-#: src/plugins/backup/gaudit-xs-cloud.c:317
+#: src/plugins/backup/gaudit-xs-cloud.c:326
+#: src/plugins/backup/gaudit-xs-cloud.c:374
+#: src/plugins/backup/gaudit-xs-cloud.c:437
 msgid "It could not be changed."
 msgstr "Det kunne ikke endres."
 
-#: src/plugins/backup/gaudit-xs-disks.c:420
+#: src/plugins/backup/gaudit-xs-disks.c:423
 msgid "Not protected: the administrator password was not given"
 msgstr "Ikke beskyttet: administratorpassordet ble ikke gitt"
 
-#: src/plugins/backup/gaudit-xs-disks.c:421
+#: src/plugins/backup/gaudit-xs-disks.c:424
+#: src/plugins/backup/gaudit-xs-cloud.c:372
 msgid "Nothing changed: the administrator password was not given"
 msgstr "Ingenting ble endret: administratorpassordet ble ikke gitt"
 
-#: src/plugins/backup/gaudit-xs-disks.c:425
+#: src/plugins/backup/gaudit-xs-disks.c:428
 msgid "Not protected: the disk is in use. Close what uses it and try again"
 msgstr ""
 "Ikke beskyttet: disken er i bruk. Lukk det som bruker den, og prøv igjen"
 
-#: src/plugins/backup/gaudit-xs-disks.c:427
+#: src/plugins/backup/gaudit-xs-disks.c:430
 msgid "Not protected: it cannot be unmounted. Protect it while it is out"
 msgstr ""
 "Ikke beskyttet: den kan ikke avmonteres. Beskytt den mens den er tatt ut"
 
-#: src/plugins/backup/gaudit-xs-disks.c:429
+#: src/plugins/backup/gaudit-xs-disks.c:432
 msgid "Not protected: another account's disks are protected already"
 msgstr "Ikke beskyttet: diskene til en annen konto er beskyttet allerede"
 
-#: src/plugins/backup/gaudit-xs-disks.c:431
+#: src/plugins/backup/gaudit-xs-disks.c:434
 msgid "Left alone: the list of protected disks was changed by something else"
 msgstr "Latt være: listen over beskyttede disker er endret av noe annet"
 
-#: src/plugins/backup/gaudit-xs-disks.c:445
+#: src/plugins/backup/gaudit-xs-disks.c:448
 msgid "Nothing deleted: the administrator password was not given"
 msgstr "Ingenting ble slettet: administratorpassordet ble ikke gitt"
 
-#: src/plugins/backup/gaudit-xs-disks.c:447
+#: src/plugins/backup/gaudit-xs-disks.c:450
 msgid "Nothing deleted: plug the disk in first"
 msgstr "Ingenting ble slettet: sett inn disken først"
 
-#: src/plugins/backup/gaudit-xs-disks.c:449
+#: src/plugins/backup/gaudit-xs-disks.c:452
 msgid "Nothing deleted: the disk is in use. Try again shortly"
 msgstr "Ingenting ble slettet: disken er i bruk. Prøv igjen om litt"
 
-#: src/plugins/backup/gaudit-xs-disks.c:451
+#: src/plugins/backup/gaudit-xs-disks.c:454
 msgid "Not all was deleted. The disk is still in the rotation"
 msgstr "Ikke alt ble slettet. Disken er fortsatt med i rotasjonen"
 
 #
-#: src/plugins/backup/gaudit-xs-disks.c:471
-#: src/plugins/backup/gaudit-xs-disks.c:508
+#: src/plugins/backup/gaudit-xs-disks.c:474
+#: src/plugins/backup/gaudit-xs-disks.c:511
 msgid "Waiting for administrator rights: use the switch in the header bar"
 msgstr "Venter på administratorrettigheter: bruk bryteren i tittellinjen"
 
-#: src/plugins/backup/gaudit-xs-disks.c:520
+#: src/plugins/backup/gaudit-xs-disks.c:523
 msgid "Writing a copy: a notification says how it goes"
 msgstr "En kopi skrives: en varsling sier hvordan det går"
 
-#: src/plugins/backup/gaudit-xs-disks.c:524
-#: src/plugins/backup/gaudit-xs-disks.c:539
-#: src/plugins/backup/gaudit-xs-cloud.c:361
-#: src/plugins/backup/gaudit-xs-cloud.c:376
+#: src/plugins/backup/gaudit-xs-disks.c:527
+#: src/plugins/backup/gaudit-xs-disks.c:542
+#: src/plugins/backup/gaudit-xs-cloud.c:462
+#: src/plugins/backup/gaudit-xs-cloud.c:477
 msgid "The copy could not be started"
 msgstr "Kopien kunne ikke startes"
 
-#: src/plugins/backup/gaudit-xs-disks.c:581
+#: src/plugins/backup/gaudit-xs-disks.c:584
 msgid "At most 127 bytes, without quotation marks or backslashes"
 msgstr "Høyst 127 byte, uten anførselstegn eller omvendt skråstrek"
 
-#: src/plugins/backup/gaudit-xs-disks.c:623
+#: src/plugins/backup/gaudit-xs-disks.c:626
 #, c-format
 msgid "Take “%s” Out of the Rotation?"
 msgstr "Ta «%s» ut av rotasjonen?"
 
-#: src/plugins/backup/gaudit-xs-disks.c:630
+#: src/plugins/backup/gaudit-xs-disks.c:633
 msgid ""
 "The other disks take turns without it. Take Out leaves the copies on it; "
 "Delete the Copies deletes them too, which asks for the administrator "
@@ -1997,7 +2306,7 @@ msgstr ""
 "kopiene sletter dem også. Det krever administratorpassordet og kan ikke "
 "angres."
 
-#: src/plugins/backup/gaudit-xs-disks.c:633
+#: src/plugins/backup/gaudit-xs-disks.c:636
 msgid ""
 "The other disks take turns without it. The copies on it stay; to delete them "
 "too, plug it in first."
@@ -2005,50 +2314,50 @@ msgstr ""
 "De andre diskene bytter på uten den. Kopiene på den blir liggende. Vil du "
 "slette dem også, setter du den inn først."
 
-#: src/plugins/backup/gaudit-xs-disks.c:635
+#: src/plugins/backup/gaudit-xs-disks.c:638
 msgid "The other disks take turns without it. The copies on it stay."
 msgstr "De andre diskene bytter på uten den. Kopiene på den blir liggende."
 
-#: src/plugins/backup/gaudit-xs-disks.c:636
+#: src/plugins/backup/gaudit-xs-disks.c:639
 msgid "_Take Out"
 msgstr "_Ta ut"
 
-#: src/plugins/backup/gaudit-xs-disks.c:638
+#: src/plugins/backup/gaudit-xs-disks.c:641
 msgid "_Delete the Copies"
 msgstr "_Slett kopiene"
 
-#: src/plugins/backup/gaudit-xs-disks.c:702
+#: src/plugins/backup/gaudit-xs-disks.c:705
 #, c-format
 msgid "ID %s"
 msgstr "ID %s"
 
-#: src/plugins/backup/gaudit-xs-disks.c:748
+#: src/plugins/backup/gaudit-xs-disks.c:751
 msgid "A disk without a name"
 msgstr "En disk uten navn"
 
-#: src/plugins/backup/gaudit-xs-disks.c:754
+#: src/plugins/backup/gaudit-xs-disks.c:757
 msgid "The disks could not be listed"
 msgstr "Diskene kunne ikke listes opp"
 
-#: src/plugins/backup/gaudit-xs-disks.c:755
+#: src/plugins/backup/gaudit-xs-disks.c:758
 msgid "No other disk is plugged in"
 msgstr "Ingen annen disk er satt inn"
 
-#: src/plugins/backup/gaudit-xs-disks.c:757
+#: src/plugins/backup/gaudit-xs-disks.c:760
 msgid "Plug the disk in, wait until Files shows it, and open this again."
 msgstr "Sett inn disken, vent til Filer viser den, og åpne dette igjen."
 
-#: src/plugins/backup/gaudit-xs-disks.c:772
-#: src/plugins/backup/gaudit-xs-disks.c:872
-#: src/plugins/backup/gaudit-xs-disks.c:873
+#: src/plugins/backup/gaudit-xs-disks.c:775
+#: src/plugins/backup/gaudit-xs-disks.c:875
+#: src/plugins/backup/gaudit-xs-disks.c:876
 msgid "Add a Disk"
 msgstr "Legg til en disk"
 
-#: src/plugins/backup/gaudit-xs-disks.c:778
+#: src/plugins/backup/gaudit-xs-disks.c:781
 msgid "Disks Plugged In"
 msgstr "Disker som er satt inn"
 
-#: src/plugins/backup/gaudit-xs-disks.c:780
+#: src/plugins/backup/gaudit-xs-disks.c:783
 msgid ""
 "Those that take turns already are not shown. A disk added takes its turn "
 "after the others."
@@ -2056,31 +2365,31 @@ msgstr ""
 "Disker som allerede bytter på, vises ikke. En disk som legges til, får tur "
 "etter de andre."
 
-#: src/plugins/backup/gaudit-xs-disks.c:783
+#: src/plugins/backup/gaudit-xs-disks.c:786
 msgid "Looking for disks…"
 msgstr "Ser etter disker …"
 
-#: src/plugins/backup/gaudit-xs-disks.c:876
-#: src/plugins/backup/gaudit-xs-cloud.c:137
-#: src/plugins/backup/gaudit-xs-cloud.c:603
+#: src/plugins/backup/gaudit-xs-disks.c:879
+#: src/plugins/backup/gaudit-xs-cloud.c:141
+#: src/plugins/backup/gaudit-xs-cloud.c:714
 msgid "Write a Copy Now"
 msgstr "Skriv en kopi nå"
 
-#: src/plugins/backup/gaudit-xs-disks.c:886
-#: src/plugins/backup/gaudit-xs-cloud.c:613
+#: src/plugins/backup/gaudit-xs-disks.c:889
+#: src/plugins/backup/gaudit-xs-cloud.c:724
 msgid "Name"
 msgstr "Navn"
 
-#: src/plugins/backup/gaudit-xs-disks.c:887
-#: src/plugins/backup/gaudit-xs-cloud.c:614
+#: src/plugins/backup/gaudit-xs-disks.c:890
+#: src/plugins/backup/gaudit-xs-cloud.c:725
 msgid "Press Enter to save the name"
 msgstr "Trykk Enter for å lagre navnet"
 
-#: src/plugins/backup/gaudit-xs-disks.c:892
+#: src/plugins/backup/gaudit-xs-disks.c:895
 msgid "_Protect"
 msgstr "_Beskytt"
 
-#: src/plugins/backup/gaudit-xs-disks.c:895
+#: src/plugins/backup/gaudit-xs-disks.c:898
 msgid ""
 "Keep programs on your account from opening the disk, so they cannot change "
 "the copies on it. Asks for the administrator password."
@@ -2088,17 +2397,17 @@ msgstr ""
 "Hindrer programmer på kontoen din i å åpne disken, så de ikke kan endre "
 "kopiene på den. Ber om administratorpassordet."
 
-#: src/plugins/backup/gaudit-xs-disks.c:939
+#: src/plugins/backup/gaudit-xs-disks.c:942
 #, c-format
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/plugins/backup/gaudit-xs-disks.c:941
+#: src/plugins/backup/gaudit-xs-disks.c:944
 #, c-format
 msgid "%s has the newest copy already"
 msgstr "%s har den nyeste kopien allerede"
 
-#: src/plugins/backup/gaudit-xs-disks.c:943
+#: src/plugins/backup/gaudit-xs-disks.c:946
 #, c-format
 msgid "The copy to %s failed"
 msgstr "Kopien til %s mislyktes"
@@ -2143,86 +2452,105 @@ msgstr "Trykk Enter for å lagre stien"
 msgid "Remove From the List"
 msgstr "Fjern fra listen"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:137
+#: src/plugins/backup/gaudit-xs-cloud.c:141
 msgid "A copy is being written"
 msgstr "En kopi skrives nå"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:150
+#: src/plugins/backup/gaudit-xs-cloud.c:154
+msgid "The copy is written, and root uploads it"
+msgstr "Kopien er skrevet, og root laster den opp"
+
+#: src/plugins/backup/gaudit-xs-cloud.c:154
 msgid "The copy is written to the cloud folder"
 msgstr "Kopien er skrevet til skymappen"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:152
+#: src/plugins/backup/gaudit-xs-cloud.c:156
+msgid "Root keeps the newest copy already"
+msgstr "Root har den nyeste kopien fra før"
+
+#: src/plugins/backup/gaudit-xs-cloud.c:156
 msgid "The cloud folder has the newest copy already"
 msgstr "Skymappen har den nyeste kopien allerede"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:156
+#: src/plugins/backup/gaudit-xs-cloud.c:160
 msgid "The copy to the cloud folder failed"
 msgstr "Kopien til skymappen mislyktes"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:234
-#: src/plugins/backup/gaudit-xs-cloud.c:601
+#: src/plugins/backup/gaudit-xs-cloud.c:240
+#: src/plugins/backup/gaudit-xs-cloud.c:712
 msgid "Add a Copy to the Pool"
 msgstr "Legg til en kopi i puljen"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:235
+#: src/plugins/backup/gaudit-xs-cloud.c:241
 msgid "The pool takes at most 4 copies"
 msgstr "Puljen tar høyst 4 kopier"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:262
+#: src/plugins/backup/gaudit-xs-cloud.c:268
 msgid "Delete This Copy"
 msgstr "Slett denne kopien"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:266
+#: src/plugins/backup/gaudit-xs-cloud.c:272
 msgid "Take It Out of the Pool"
 msgstr "Ta den ut av puljen"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:267
+#: src/plugins/backup/gaudit-xs-cloud.c:273
 msgid "Stop the Copies to the Cloud Folder"
 msgstr "Stopp kopiene til skymappen"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:268
+#: src/plugins/backup/gaudit-xs-cloud.c:274
 msgid "At least one copy is kept while no disk takes the copies"
 msgstr "Minst én kopi beholdes så lenge ingen disk tar kopiene"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:306
+#: src/plugins/backup/gaudit-xs-cloud.c:314
 msgid "Stopped, but another program's timer of the same name was left alone"
 msgstr ""
 "Stoppet, men en timer med samme navn fra et annet program ble latt være"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:309
+#: src/plugins/backup/gaudit-xs-cloud.c:317
+#: src/plugins/backup/gaudit-xs-cloud.c:370
+msgid "Deleted, here and at the service"
+msgstr "Slettet, både her og hos tjenesten"
+
+#: src/plugins/backup/gaudit-xs-cloud.c:318
 msgid "Marked for removal: it goes when the next copy is written"
 msgstr "Merket for sletting: den forsvinner når neste kopi skrives"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:310
+#: src/plugins/backup/gaudit-xs-cloud.c:319
 msgid "The copies to the cloud folder are stopped"
 msgstr "Kopiene til skymappen er stoppet"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:311
+#: src/plugins/backup/gaudit-xs-cloud.c:320
 msgid "Deleted: the service deletes it at its end too"
 msgstr "Slettet: tjenesten sletter den hos seg også"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:314
+#: src/plugins/backup/gaudit-xs-cloud.c:323
 msgid "The pool takes at most 4 copies."
 msgstr "Puljen tar høyst 4 kopier."
 
-#: src/plugins/backup/gaudit-xs-cloud.c:315
+#: src/plugins/backup/gaudit-xs-cloud.c:324
 msgid "At least one copy is kept."
 msgstr "Minst én kopi beholdes."
 
-#: src/plugins/backup/gaudit-xs-cloud.c:316
+#: src/plugins/backup/gaudit-xs-cloud.c:325
 msgid "Not deleted: a copy is being written there"
 msgstr "Ikke slettet: en kopi skrives der nå"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:357
+#: src/plugins/backup/gaudit-xs-cloud.c:458
 msgid "Writing a copy: a notification says when it is done"
 msgstr "En kopi skrives: en varsling sier fra når den er ferdig"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:440
+#: src/plugins/backup/gaudit-xs-cloud.c:541
 #, c-format
 msgid "Delete “%s”?"
 msgstr "Slette «%s»?"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:442
+#: src/plugins/backup/gaudit-xs-cloud.c:543
+msgid ""
+"Root deletes it now, here and at the service, which frees the room it takes "
+"there. It cannot be brought back. It asks for the administrator password."
+msgstr "Root sletter den nå, både her og hos tjenesten. Da blir plassen den tar der, ledig. Den kan ikke hentes tilbake. Det krever administratorpassordet."
+
+#: src/plugins/backup/gaudit-xs-cloud.c:545
 msgid ""
 "It is deleted from the cloud folder now, and the service deletes it at its "
 "end too, which frees the room it takes there. It cannot be brought back."
@@ -2230,16 +2558,23 @@ msgstr ""
 "Den slettes fra skymappen nå, og tjenesten sletter den hos seg også. Da blir "
 "plassen den tar der, ledig. Den kan ikke hentes tilbake."
 
-#: src/plugins/backup/gaudit-xs-cloud.c:444
+#: src/plugins/backup/gaudit-xs-cloud.c:547
 msgid "_Delete"
 msgstr "_Slett"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:461
+#: src/plugins/backup/gaudit-xs-cloud.c:564
 #, c-format
 msgid "Take “%s” Out of the Pool?"
 msgstr "Ta «%s» ut av puljen?"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:463
+#: src/plugins/backup/gaudit-xs-cloud.c:566
+msgid ""
+"Delete Now has root delete its copy, here and at the service, which frees "
+"the room. Keep It Until Then leaves the copy until the next copy is written. "
+"Either asks for the administrator password."
+msgstr "Slett nå får root til å slette kopien, både her og hos tjenesten. Da blir plassen ledig. Behold den til da lar kopien ligge til neste kopi skrives. Begge krever administratorpassordet."
+
+#: src/plugins/backup/gaudit-xs-cloud.c:569
 msgid ""
 "Delete Now deletes its copy from the cloud folder, and the service deletes "
 "it at its end too, which frees the room. Keep It Until Then leaves the copy "
@@ -2249,19 +2584,30 @@ msgstr ""
 "også. Da blir plassen ledig. Behold den til da lar kopien ligge til neste "
 "kopi skrives."
 
-#: src/plugins/backup/gaudit-xs-cloud.c:467
+#: src/plugins/backup/gaudit-xs-cloud.c:573
 msgid "_Keep It Until Then"
 msgstr "_Behold den til da"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:467
+#: src/plugins/backup/gaudit-xs-cloud.c:573
 msgid "_Delete Now"
 msgstr "Slett _nå"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:475
+#: src/plugins/backup/gaudit-xs-cloud.c:581
+msgid "Stop the Copies to the Cloud?"
+msgstr "Stoppe kopiene til skyen?"
+
+#: src/plugins/backup/gaudit-xs-cloud.c:582
+msgid ""
+"No more copies are kept by root. The copies here and at the service stay; to "
+"free the room, delete them one by one in the report first. The disks go on "
+"taking the copies. It asks for the administrator password."
+msgstr "Root tar ikke vare på flere kopier. Kopiene her og hos tjenesten blir liggende. Vil du frigjøre plassen, sletter du dem én og én i rapporten først. Diskene fortsetter å ta kopiene. Det krever administratorpassordet."
+
+#: src/plugins/backup/gaudit-xs-cloud.c:586
 msgid "Stop the Copies to the Cloud Folder?"
 msgstr "Stoppe kopiene til skymappen?"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:476
+#: src/plugins/backup/gaudit-xs-cloud.c:587
 msgid ""
 "No more copies are written to the cloud folder. The copies there stay; to "
 "free the room, delete them one by one in the report first. The disks go on "
@@ -2271,214 +2617,218 @@ msgstr ""
 "liggende. Vil du frigjøre plassen, sletter du dem én og én i rapporten "
 "først. Diskene fortsetter å ta kopiene."
 
-#: src/plugins/backup/gaudit-xs-cloud.c:478
+#: src/plugins/backup/gaudit-xs-cloud.c:589
 msgid "_Stop"
 msgstr "_Stopp"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:499
+#: src/plugins/backup/gaudit-xs-cloud.c:610
 msgid "At most 64 bytes, without quotation marks or backslashes"
 msgstr "Høyst 64 byte, uten anførselstegn eller omvendt skråstrek"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:616
+#: src/plugins/backup/gaudit-xs-cloud.c:727
 msgid "Mark for Removal"
 msgstr "Merk for sletting"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:618
+#: src/plugins/backup/gaudit-xs-cloud.c:729
 msgid "Keep It"
 msgstr "Behold den"
 
-#: src/plugins/backup/gaudit-xs-cloud.c:620
+#: src/plugins/backup/gaudit-xs-cloud.c:731
 msgid "Keep it in the pool after all"
 msgstr "Behold den i puljen likevel"
 
-#: src/plugins/backup/rules/report.scm:111
+#: src/plugins/backup/rules/report.scm:116
 msgid "today"
 msgstr "i dag"
 
-#: src/plugins/backup/rules/report.scm:112
+#: src/plugins/backup/rules/report.scm:117
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
-#: src/plugins/backup/rules/report.scm:116
+#: src/plugins/backup/rules/report.scm:121
 msgid "every hour"
 msgstr "hver time"
 
-#: src/plugins/backup/rules/report.scm:117
-#: src/plugins/backup/rules/report.scm:121
+#: src/plugins/backup/rules/report.scm:122
+#: src/plugins/backup/rules/report.scm:126
 msgid "every day"
 msgid_plural "every {n} days"
 msgstr[0] "hver dag"
 msgstr[1] "hver {n}. dag"
 
-#: src/plugins/backup/rules/report.scm:118
-#: src/plugins/backup/rules/report.scm:511
+#: src/plugins/backup/rules/report.scm:123
+#: src/plugins/backup/rules/report.scm:520
 msgid "every week"
 msgstr "hver uke"
 
-#: src/plugins/backup/rules/report.scm:119
-#: src/plugins/backup/rules/report.scm:513
+#: src/plugins/backup/rules/report.scm:124
+#: src/plugins/backup/rules/report.scm:522
 msgid "every month"
 msgstr "hver måned"
 
-#: src/plugins/backup/rules/report.scm:122
+#: src/plugins/backup/rules/report.scm:127
 msgid "on a schedule"
 msgstr "etter en plan"
 
-#: src/plugins/backup/rules/report.scm:161
+#: src/plugins/backup/rules/report.scm:166
 msgid "The program's own backup to {where}"
 msgstr "Programmets egen sikkerhetskopi til {where}"
 
-#: src/plugins/backup/rules/report.scm:162
+#: src/plugins/backup/rules/report.scm:167
 msgid "{tool} to {where}"
 msgstr "{tool} til {where}"
 
-#: src/plugins/backup/rules/report.scm:163
+#: src/plugins/backup/rules/report.scm:168
 msgid "{tool} to the disk {drive}"
 msgstr "{tool} til disken {drive}"
 
-#: src/plugins/backup/rules/report.scm:165
-#: src/plugins/backup/rules/report.scm:173
-#: src/plugins/backup/rules/report.scm:386
+#: src/plugins/backup/rules/report.scm:170
+#: src/plugins/backup/rules/report.scm:178
+#: src/plugins/backup/rules/report.scm:395
 msgid "{tool}"
 msgstr "{tool}"
 
-#: src/plugins/backup/rules/report.scm:172
+#: src/plugins/backup/rules/report.scm:177
 msgid "The program's own backup"
 msgstr "Programmets egen sikkerhetskopi"
 
-#: src/plugins/backup/rules/report.scm:177
+#: src/plugins/backup/rules/report.scm:182
 msgid "to {where}"
 msgstr "til {where}"
 
-#: src/plugins/backup/rules/report.scm:178
+#: src/plugins/backup/rules/report.scm:183
 msgid "to the disk {drive}"
 msgstr "til disken {drive}"
 
-#: src/plugins/backup/rules/report.scm:187
+#: src/plugins/backup/rules/report.scm:192
 msgid "last {when}"
 msgstr "sist {when}"
 
-#: src/plugins/backup/rules/report.scm:188
+#: src/plugins/backup/rules/report.scm:193
 msgid "none made yet"
 msgstr "ingen laget ennå"
 
-#: src/plugins/backup/rules/report.scm:200
+#: src/plugins/backup/rules/report.scm:205
 msgid ""
 "On the same disk as your files, so it does not survive that disk failing"
 msgstr "På samme disk som filene dine, så den overlever ikke at disken svikter"
 
-#: src/plugins/backup/rules/report.scm:201
+#: src/plugins/backup/rules/report.scm:206
 msgid "{set} is on the same disk as your files"
 msgstr "{set} er på samme disk som filene dine"
 
-#: src/plugins/backup/rules/report.scm:205
+#: src/plugins/backup/rules/report.scm:210
 msgid ""
 "Its schedule is switched on, but nothing starts the program that runs it, so "
 "no backup is made by itself · {last}"
 msgstr "Tidsplanen er slått på, men ingenting starter den · {last}"
 
-#: src/plugins/backup/rules/report.scm:208
+#: src/plugins/backup/rules/report.scm:213
 msgid "{set} never runs by itself"
 msgstr "{set} kjører aldri av seg selv"
 
-#: src/plugins/backup/rules/report.scm:212
+#: src/plugins/backup/rules/report.scm:217
 msgid "Its last run failed · {last}"
 msgstr "Siste kjøring mislyktes · {last}"
 
-#: src/plugins/backup/rules/report.scm:213
+#: src/plugins/backup/rules/report.scm:218
 msgid "{set}: its last run failed"
 msgstr "{set}: siste kjøring mislyktes"
 
-#: src/plugins/backup/rules/report.scm:217
+#: src/plugins/backup/rules/report.scm:222
 msgid "Runs {every}, but no backup has been made yet"
 msgstr "Kjører {every}, men ingen sikkerhetskopi er laget ennå"
 
-#: src/plugins/backup/rules/report.scm:218
+#: src/plugins/backup/rules/report.scm:223
 msgid "{set}: none made yet"
 msgstr "{set}: ingen laget ennå"
 
-#: src/plugins/backup/rules/report.scm:222
+#: src/plugins/backup/rules/report.scm:227
 msgid "Runs {every}, but the last backup was {when}"
 msgstr "Kjører {every}, men siste sikkerhetskopi var {when}"
 
-#: src/plugins/backup/rules/report.scm:225
+#: src/plugins/backup/rules/report.scm:230
 msgid "{set} is overdue"
 msgstr "{set} er forsinket"
 
-#: src/plugins/backup/rules/report.scm:227
+#: src/plugins/backup/rules/report.scm:232
 msgid "Runs {every} · {last}"
 msgstr "Kjører {every} · {last}"
 
-#: src/plugins/backup/rules/report.scm:230
+#: src/plugins/backup/rules/report.scm:235
 msgid "Switched off · {last}"
 msgstr "Slått av · {last}"
 
-#: src/plugins/backup/rules/report.scm:232
+#: src/plugins/backup/rules/report.scm:237
 msgid "Run by hand · {last}"
 msgstr "Kjøres for hånd · {last}"
 
-#: src/plugins/backup/rules/report.scm:318
+#: src/plugins/backup/rules/report.scm:326
 msgid "The backups could not be read"
 msgstr "Sikkerhetskopiene kunne ikke leses"
 
-#: src/plugins/backup/rules/report.scm:319
-#: src/plugins/backup/rules/report.scm:339
+#: src/plugins/backup/rules/report.scm:327
+#: src/plugins/backup/rules/report.scm:348
 msgid "No backup found"
 msgstr "Fant ingen sikkerhetskopi"
 
-#: src/plugins/backup/rules/report.scm:320
-#: src/plugins/backup/rules/report.scm:361
+#: src/plugins/backup/rules/report.scm:328
+#: src/plugins/backup/rules/report.scm:370
 msgid "The program's own backup cannot run"
 msgstr "Programmets egen sikkerhetskopi kan ikke kjøre"
 
-#: src/plugins/backup/rules/report.scm:321
+#: src/plugins/backup/rules/report.scm:329
 msgid "A backup is on the same disk as your files"
 msgstr "En sikkerhetskopi ligger på samme disk som filene dine"
 
-#: src/plugins/backup/rules/report.scm:322
+#: src/plugins/backup/rules/report.scm:330
 msgid "A backup's last run failed"
 msgstr "Siste kjøring av en sikkerhetskopi mislyktes"
 
-#: src/plugins/backup/rules/report.scm:323
+#: src/plugins/backup/rules/report.scm:331
 msgid "A backup never runs by itself"
 msgstr "En sikkerhetskopi kjører aldri av seg selv"
 
-#: src/plugins/backup/rules/report.scm:324
-#: src/plugins/backup/rules/report.scm:373
+#: src/plugins/backup/rules/report.scm:332
+#: src/plugins/backup/rules/report.scm:382
 msgid "No backup is up to date"
 msgstr "Ingen sikkerhetskopi er oppdatert"
 
-#: src/plugins/backup/rules/report.scm:325
+#: src/plugins/backup/rules/report.scm:333
 msgid "A backup is overdue"
 msgstr "En sikkerhetskopi er forsinket"
 
-#: src/plugins/backup/rules/report.scm:326
+#: src/plugins/backup/rules/report.scm:334
 msgid "Something in your home folder is not backed up"
 msgstr "Noe i hjemmemappa blir ikke sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:327
+#: src/plugins/backup/rules/report.scm:335
 msgid "A disk for the secondary copies is not protected"
 msgstr "En disk for sekundærkopiene er ikke beskyttet"
 
-#: src/plugins/backup/rules/report.scm:328
+#: src/plugins/backup/rules/report.scm:336
 msgid "The cloud folder for the secondary copies is not there"
 msgstr "Skymappen for sekundærkopiene finnes ikke"
 
-#: src/plugins/backup/rules/report.scm:329
+#: src/plugins/backup/rules/report.scm:337
 msgid "The secondary copy in the cloud is overdue"
 msgstr "Sekundærkopien i skyen er forsinket"
 
-#: src/plugins/backup/rules/report.scm:330
+#: src/plugins/backup/rules/report.scm:338
+msgid "The secondary copies could not be uploaded"
+msgstr "Sekundærkopiene kunne ikke lastes opp"
+
+#: src/plugins/backup/rules/report.scm:339
 msgid "A folder for the secondary copies is not on this computer"
 msgstr "En mappe for sekundærkopiene finnes ikke på datamaskinen"
 
-#: src/plugins/backup/rules/report.scm:331
+#: src/plugins/backup/rules/report.scm:340
 msgid "Your files are backed up"
 msgstr "Filene dine er sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:334
+#: src/plugins/backup/rules/report.scm:343
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -2490,22 +2840,22 @@ msgstr ""
 "Programmer som Pika Backup og Déjà Dup setter den opp; selve kopiene lages "
 "av Borg, duplicity eller restic."
 
-#: src/plugins/backup/rules/report.scm:338
-#: src/plugins/backup/rules/report.scm:344
+#: src/plugins/backup/rules/report.scm:347
+#: src/plugins/backup/rules/report.scm:353
 msgid "Backups"
 msgstr "Sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:338
+#: src/plugins/backup/rules/report.scm:347
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 "Hver sikkerhetskopi som er satt opp nå, hvor den går, og når den sist ble "
 "laget."
 
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:349
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr "Ingenting programmet kjenner til kopierer filene dine et annet sted"
 
-#: src/plugins/backup/rules/report.scm:344
+#: src/plugins/backup/rules/report.scm:353
 msgid ""
 "Each program for backups, how its backups are made, where they go, and when "
 "the last was made."
@@ -2513,21 +2863,21 @@ msgstr ""
 "Hvert program for sikkerhetskopi: hvordan sikkerhetskopiene lages, hvor de "
 "lagres, og når den siste ble laget."
 
-#: src/plugins/backup/rules/report.scm:348
+#: src/plugins/backup/rules/report.scm:357
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 "Filene dine er sikkerhetskopiert · med programmets egen sikkerhetskopi, "
 "{when}"
 
-#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:359
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr "Filene dine er sikkerhetskopiert · med {tool}, {when}"
 
-#: src/plugins/backup/rules/report.scm:355
+#: src/plugins/backup/rules/report.scm:364
 msgid "Backups made with {tool} cannot be read yet"
 msgstr "Sikkerhetskopier laget med {tool} kan ikke leses ennå"
 
-#: src/plugins/backup/rules/report.scm:357
+#: src/plugins/backup/rules/report.scm:366
 msgid ""
 "The program sees that it is installed, but not yet what it has set up. "
 "Whether your files are backed up is not known"
@@ -2535,15 +2885,15 @@ msgstr ""
 "Programmet ser at det er installert, men ennå ikke hva det har satt opp. Om "
 "filene dine er sikkerhetskopiert, er ikke kjent"
 
-#: src/plugins/backup/rules/report.scm:362
+#: src/plugins/backup/rules/report.scm:371
 msgid "Borg is not installed, but its schedule is still there"
 msgstr "Borg er ikke installert, men timeplanen er der fortsatt"
 
-#: src/plugins/backup/rules/report.scm:366
+#: src/plugins/backup/rules/report.scm:375
 msgid "Two programs back up your files by themselves"
 msgstr "To programmer sikkerhetskopierer filene dine av seg selv"
 
-#: src/plugins/backup/rules/report.scm:367
+#: src/plugins/backup/rules/report.scm:376
 msgid ""
 "The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
@@ -2553,15 +2903,15 @@ msgstr ""
 "er nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for "
 "hånd er i orden"
 
-#: src/plugins/backup/rules/report.scm:376
+#: src/plugins/backup/rules/report.scm:385
 msgid "The newest was made {when}"
 msgstr "Den nyeste ble laget {when}"
 
-#: src/plugins/backup/rules/report.scm:377
+#: src/plugins/backup/rules/report.scm:386
 msgid "None has been made yet"
 msgstr "Ingen er laget ennå"
 
-#: src/plugins/backup/rules/report.scm:388
+#: src/plugins/backup/rules/report.scm:397
 msgid ""
 "Saves the system, not your files: it leaves your home folder out unless it "
 "is set to take it in"
@@ -2569,27 +2919,27 @@ msgstr ""
 "Tar vare på systemet, ikke filene dine: hjemmemappen holdes utenfor hvis den "
 "ikke er satt til å ta den med"
 
-#: src/plugins/backup/rules/report.scm:390
+#: src/plugins/backup/rules/report.scm:399
 msgid "Its backups are not read yet"
 msgstr "Sikkerhetskopiene leses ikke ennå"
 
-#: src/plugins/backup/rules/report.scm:391
+#: src/plugins/backup/rules/report.scm:400
 msgid "No backup found in it"
 msgstr "Fant ingen sikkerhetskopi i det"
 
-#: src/plugins/backup/rules/report.scm:398
+#: src/plugins/backup/rules/report.scm:407
 msgid "More backups are set up than are shown"
 msgstr "Flere sikkerhetskopier er satt opp enn det som vises"
 
-#: src/plugins/backup/rules/report.scm:399
+#: src/plugins/backup/rules/report.scm:408
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr "Programmet viser høyst 16, og utelater dem det ikke kunne lese"
 
-#: src/plugins/backup/rules/report.scm:410
+#: src/plugins/backup/rules/report.scm:419
 msgid "Waiting for Mains Power"
 msgstr "Venter på strøm"
 
-#: src/plugins/backup/rules/report.scm:411
+#: src/plugins/backup/rules/report.scm:420
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
@@ -2597,15 +2947,15 @@ msgstr ""
 "En sikkerhetskopi som kjører på batteri, kan tømme det, og stoppe halvveis "
 "når det går tomt."
 
-#: src/plugins/backup/rules/report.scm:413
+#: src/plugins/backup/rules/report.scm:422
 msgid "{tool} also runs on battery"
 msgstr "{tool} kjører også på batteri"
 
-#: src/plugins/backup/rules/report.scm:414
+#: src/plugins/backup/rules/report.scm:423
 msgid "A backup can wait until the computer is plugged in"
 msgstr "En sikkerhetskopi kan vente til datamaskinen er koblet til strøm"
 
-#: src/plugins/backup/rules/report.scm:437
+#: src/plugins/backup/rules/report.scm:446
 msgid ""
 "An extra copy on disks kept elsewhere, or in a cloud folder. It is the last "
 "line of defense if everything goes wrong."
@@ -2613,20 +2963,20 @@ msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, eller i en skymappe. "
 "Den er siste forsvarslinje om alt går galt."
 
-#: src/plugins/backup/rules/report.scm:440
+#: src/plugins/backup/rules/report.scm:449
 msgid "Secondary copies are not switched on"
 msgstr "Sekundærkopier er ikke slått på"
 
-#: src/plugins/backup/rules/report.scm:441
+#: src/plugins/backup/rules/report.scm:450
 msgid "Two USB sticks that take turns are enough"
 msgstr "To USB-pinner som bytter på, er nok"
 
-#: src/plugins/backup/rules/report.scm:445
-#: src/plugins/backup/rules/report.scm:461
+#: src/plugins/backup/rules/report.scm:454
+#: src/plugins/backup/rules/report.scm:470
 msgid "Secondary Copies on External Disks"
 msgstr "Sekundærkopier på eksterne disker"
 
-#: src/plugins/backup/rules/report.scm:446
+#: src/plugins/backup/rules/report.scm:455
 msgid ""
 "An extra copy on disks kept elsewhere, which take turns. It is the last line "
 "of defense if everything goes wrong."
@@ -2634,16 +2984,16 @@ msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, og som bytter på. Den "
 "er siste forsvarslinje om alt går galt."
 
-#: src/plugins/backup/rules/report.scm:451
-#: src/plugins/backup/rules/report.scm:453
+#: src/plugins/backup/rules/report.scm:460
+#: src/plugins/backup/rules/report.scm:462
 msgid "No disk is chosen"
 msgstr "Ingen disk er valgt"
 
-#: src/plugins/backup/rules/report.scm:452
+#: src/plugins/backup/rules/report.scm:461
 msgid "A disk taken out is out of reach of ransomware"
 msgstr "En disk som er tatt ut, kan ikke nås av løsepengevirus"
 
-#: src/plugins/backup/rules/report.scm:463
+#: src/plugins/backup/rules/report.scm:472
 msgid ""
 "An extra copy on disks kept elsewhere, each day one disk's turn. The last "
 "line of defense if everything goes wrong."
@@ -2651,7 +3001,7 @@ msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver dag én disks "
 "tur. Siste forsvarslinje om alt går galt."
 
-#: src/plugins/backup/rules/report.scm:464
+#: src/plugins/backup/rules/report.scm:473
 msgid ""
 "An extra copy on disks kept elsewhere, each week one disk's turn. The last "
 "line of defense if everything goes wrong."
@@ -2659,16 +3009,16 @@ msgstr ""
 "En ekstra kopi på disker som oppbevares et annet sted, hver uke én disks "
 "tur. Siste forsvarslinje om alt går galt."
 
-#: src/plugins/backup/rules/report.scm:466
-#: src/plugins/backup/rules/report.scm:640
+#: src/plugins/backup/rules/report.scm:475
+#: src/plugins/backup/rules/report.scm:663
 msgid "The newest copy was written {when}"
 msgstr "Den nyeste kopien ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:476
+#: src/plugins/backup/rules/report.scm:485
 msgid "Only one disk"
 msgstr "Bare én disk"
 
-#: src/plugins/backup/rules/report.scm:477
+#: src/plugins/backup/rules/report.scm:486
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
@@ -2676,7 +3026,7 @@ msgstr ""
 "Mens en kopi skrives, står den eneste ved datamaskinen; en disk til som "
 "bytter på, holder alltid én unna"
 
-#: src/plugins/backup/rules/report.scm:487
+#: src/plugins/backup/rules/report.scm:496
 msgid ""
 "not protected, so programs on your account could change the copies on it, "
 "and none is written until it is: select it and press Protect"
@@ -2684,110 +3034,113 @@ msgstr ""
 "ikke beskyttet, så programmer på kontoen din kunne endret kopiene på den, og "
 "ingen kopi skrives før den er det: velg den og trykk Beskytt"
 
-#: src/plugins/backup/rules/report.scm:489
+#: src/plugins/backup/rules/report.scm:498
 msgid "{disk} is not protected"
 msgstr "{disk} er ikke beskyttet"
 
-#: src/plugins/backup/rules/report.scm:493
+#: src/plugins/backup/rules/report.scm:502
 msgid "the last copy was written {when}"
 msgstr "siste kopi ble skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:495
+#: src/plugins/backup/rules/report.scm:504
 msgid "{disk}, {when}"
 msgstr "{disk}, {when}"
 
-#: src/plugins/backup/rules/report.scm:499
+#: src/plugins/backup/rules/report.scm:508
 msgid "no copy has been written to it yet"
 msgstr "ingen kopi er skrevet til den ennå"
 
-#: src/plugins/backup/rules/report.scm:501
+#: src/plugins/backup/rules/report.scm:510
 msgid "{disk} has no copy yet"
 msgstr "{disk} har ingen kopi ennå"
 
-#: src/plugins/backup/rules/report.scm:512
+#: src/plugins/backup/rules/report.scm:521
 msgid "about every two weeks"
 msgstr "omtrent annenhver uke"
 
-#: src/plugins/backup/rules/report.scm:521
+#: src/plugins/backup/rules/report.scm:530
 msgid "{n} GB"
 msgstr "{n} GB"
 
-#: src/plugins/backup/rules/report.scm:522
+#: src/plugins/backup/rules/report.scm:531
 msgid "{n} MB"
 msgstr "{n} MB"
 
-#: src/plugins/backup/rules/report.scm:523
+#: src/plugins/backup/rules/report.scm:532
 msgid "{n} kB"
 msgstr "{n} kB"
 
-#: src/plugins/backup/rules/report.scm:543
+#: src/plugins/backup/rules/report.scm:552
 msgid "{where} #{n}"
 msgstr "{where} #{n}"
 
-#: src/plugins/backup/rules/report.scm:558
+#: src/plugins/backup/rules/report.scm:567
 msgid "{name}, the copy before"
 msgstr "{name}, forrige kopi"
 
-#: src/plugins/backup/rules/report.scm:561
-#: src/plugins/backup/rules/report.scm:596
+#: src/plugins/backup/rules/report.scm:570
+#: src/plugins/backup/rules/report.scm:610
 msgid "Written {when}"
 msgstr "Skrevet {when}"
 
-#: src/plugins/backup/rules/report.scm:562
-#: src/plugins/backup/rules/report.scm:590
+#: src/plugins/backup/rules/report.scm:571
+#: src/plugins/backup/rules/report.scm:600
 msgid "takes {size}"
 msgstr "tar {size}"
 
-#: src/plugins/backup/rules/report.scm:563
-#: src/plugins/backup/rules/report.scm:588
+#: src/plugins/backup/rules/report.scm:572
+#: src/plugins/backup/rules/report.scm:597
 msgid "goes when the next copy is written"
 msgstr "forsvinner når neste kopi skrives"
 
-#: src/plugins/backup/rules/report.scm:588
+#: src/plugins/backup/rules/report.scm:597
 msgid "marked for removal"
 msgstr "merket for sletting"
 
-#: src/plugins/backup/rules/report.scm:598
+#: src/plugins/backup/rules/report.scm:603
+msgid "at the service"
+msgstr "hos tjenesten"
+
+#: src/plugins/backup/rules/report.scm:604
+msgid "not uploaded yet"
+msgstr "ikke lastet opp ennå"
+
+#: src/plugins/backup/rules/report.scm:612
 msgid ""
 "a new one is overdue: the program writes one only while the computer is on "
 "mains power"
 msgstr ""
 "en ny er forsinket: programmet skriver en bare mens datamaskinen går på strøm"
 
-#: src/plugins/backup/rules/report.scm:600
+#: src/plugins/backup/rules/report.scm:614
 msgid "Not finished yet"
 msgstr "Ikke ferdig ennå"
 
-#: src/plugins/backup/rules/report.scm:601
+#: src/plugins/backup/rules/report.scm:615
 msgid "Not known until the next copy is written"
 msgstr "Ikke kjent før neste kopi skrives"
 
-#: src/plugins/backup/rules/report.scm:602
+#: src/plugins/backup/rules/report.scm:616
 msgid "Not written yet"
 msgstr "Ennå ikke skrevet"
 
-#: src/plugins/backup/rules/report.scm:604
+#: src/plugins/backup/rules/report.scm:618
 msgid "The copy in the cloud is overdue"
 msgstr "Kopien i skyen er forsinket"
 
-#: src/plugins/backup/rules/report.scm:606
+#: src/plugins/backup/rules/report.scm:620
 msgid "Marked for removal"
 msgstr "Merket for sletting"
 
-#: src/plugins/backup/rules/report.scm:608
+#: src/plugins/backup/rules/report.scm:622
 msgid "No copy in the cloud yet"
 msgstr "Ingen kopi i skyen ennå"
 
-#: src/plugins/backup/rules/report.scm:612
+#: src/plugins/backup/rules/report.scm:626
 msgid "In the cloud, {when}"
 msgstr "Skrevet til skyen {when}"
 
-#: src/plugins/backup/rules/report.scm:625
-#: src/plugins/backup/rules/report.scm:635
-msgid "Secondary Copies in the Cloud"
-msgstr "Sekundærkopier i skyen"
-
-#: src/plugins/backup/rules/report.scm:626
+#: src/plugins/backup/rules/report.scm:640
 msgid ""
 "An extra copy in a cloud service's folder, which its program uploads. It "
 "guards against fire and theft, not ransomware."
@@ -2795,15 +3148,29 @@ msgstr ""
 "En ekstra kopi i mappen til en skytjeneste, som programmet dens laster opp. "
 "Den verner mot brann og tyveri, ikke løsepengevirus."
 
-#: src/plugins/backup/rules/report.scm:630
+#: src/plugins/backup/rules/report.scm:644
 msgid "No cloud folder is chosen"
 msgstr "Ingen skymappe er valgt"
 
-#: src/plugins/backup/rules/report.scm:631
+#: src/plugins/backup/rules/report.scm:645
 msgid "Copies can also go to a cloud service's folder"
 msgstr "Kopiene kan også gå til mappen til en skytjeneste"
 
-#: src/plugins/backup/rules/report.scm:636
+#: src/plugins/backup/rules/report.scm:656
+msgid ""
+"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
+"of your account."
+msgid_plural ""
+"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
+"of your account."
+msgstr[0] ""
+"En kopi {every}. Root tar vare på {n} og laster den opp til tjenesten, der "
+"kontoen din ikke når den."
+msgstr[1] ""
+"En kopi {every}. Root tar vare på {n} og laster dem opp til tjenesten, der "
+"kontoen din ikke når dem."
+
+#: src/plugins/backup/rules/report.scm:659
 msgid ""
 "A copy {every} to a cloud service's folder, {n} kept. It guards against fire "
 "and theft, not ransomware."
@@ -2817,7 +3184,16 @@ msgstr[1] ""
 "En kopi {every} til mappen til en skytjeneste, {n} beholdes. Den verner mot "
 "brann og tyveri, ikke løsepengevirus."
 
-#: src/plugins/backup/rules/report.scm:649
+#: src/plugins/backup/rules/report.scm:672
+msgid "Not there now, so no copy is kept: was it moved or removed?"
+msgstr ""
+"Den finnes ikke nå, så ingen kopi tas vare på. Er den flyttet eller fjernet?"
+
+#: src/plugins/backup/rules/report.scm:673
+msgid "The folder for the copies kept by root is not there"
+msgstr "Mappen for kopiene som root tar vare på, finnes ikke"
+
+#: src/plugins/backup/rules/report.scm:677
 msgid ""
 "Not there now, so no copy is written to it: is the service's program set up, "
 "or the folder mounted?"
@@ -2825,19 +3201,35 @@ msgstr ""
 "Ikke der nå, så ingen kopi skrives til den. Er tjenestens program satt opp, "
 "eller er mappen montert?"
 
-#: src/plugins/backup/rules/report.scm:650
+#: src/plugins/backup/rules/report.scm:678
 msgid "The cloud folder is not there"
 msgstr "Skymappen finnes ikke"
 
-#: src/plugins/backup/rules/report.scm:669
+#: src/plugins/backup/rules/report.scm:684
+msgid "The upload to the service"
+msgstr "Opplastingen til tjenesten"
+
+#: src/plugins/backup/rules/report.scm:685
+msgid "The last one failed {when}"
+msgstr "Den siste mislyktes {when}"
+
+#: src/plugins/backup/rules/report.scm:686
+msgid "root's login at the service, or the remote's name, may be wrong"
+msgstr "kanskje er roots innlogging hos tjenesten eller navnet på lageret feil"
+
+#: src/plugins/backup/rules/report.scm:687
+msgid "The upload failed"
+msgstr "Opplastingen mislyktes"
+
+#: src/plugins/backup/rules/report.scm:704
 msgid "Left out, with everything in it"
 msgstr "Holdes utenfor, med alt den inneholder"
 
-#: src/plugins/backup/rules/report.scm:670
+#: src/plugins/backup/rules/report.scm:705
 msgid "Copied, with everything in it"
 msgstr "Kopieres, med alt den inneholder"
 
-#: src/plugins/backup/rules/report.scm:677
+#: src/plugins/backup/rules/report.scm:712
 msgid ""
 "not on this computer now: check how it is written, or whether its disk is "
 "plugged in"
@@ -2845,15 +3237,15 @@ msgstr ""
 "ikke på datamaskinen nå: sjekk hvordan den er skrevet, eller om disken den "
 "ligger på, er satt inn"
 
-#: src/plugins/backup/rules/report.scm:679
+#: src/plugins/backup/rules/report.scm:714
 msgid "{folder} is not on this computer"
 msgstr "{folder} finnes ikke på datamaskinen"
 
-#: src/plugins/backup/rules/report.scm:683
+#: src/plugins/backup/rules/report.scm:718
 msgid "Folders in the Secondary Copies"
 msgstr "Mapper i sekundærkopiene"
 
-#: src/plugins/backup/rules/report.scm:684
+#: src/plugins/backup/rules/report.scm:719
 msgid ""
 "Only these folders are copied; with none, the whole backup is. Limit them "
 "when the disk or the cloud has little room."
@@ -2861,43 +3253,43 @@ msgstr ""
 "Bare disse mappene kopieres. Uten noen kopieres hele sikkerhetskopien. "
 "Begrens dem når disken eller skyen har lite plass."
 
-#: src/plugins/backup/rules/report.scm:687
+#: src/plugins/backup/rules/report.scm:722
 msgid "The whole backup"
 msgstr "Hele sikkerhetskopien"
 
-#: src/plugins/backup/rules/report.scm:687
+#: src/plugins/backup/rules/report.scm:722
 msgid "No folder is chosen, so all of it is copied"
 msgstr "Ingen mappe er valgt, så alt kopieres"
 
-#: src/plugins/backup/rules/report.scm:689
+#: src/plugins/backup/rules/report.scm:724
 msgid "Left Out of the Secondary Copies"
 msgstr "Holdt utenfor sekundærkopiene"
 
-#: src/plugins/backup/rules/report.scm:690
+#: src/plugins/backup/rules/report.scm:725
 msgid "Folders left out of the copies, with everything in them."
 msgstr "Mapper som utelates fra kopiene, med alt de inneholder."
 
-#: src/plugins/backup/rules/report.scm:693
+#: src/plugins/backup/rules/report.scm:728
 msgid "Nothing is left out"
 msgstr "Ingenting holdes utenfor"
 
-#: src/plugins/backup/rules/report.scm:693
+#: src/plugins/backup/rules/report.scm:728
 msgid "No folder is chosen to leave out"
 msgstr "Ingen mappe er valgt å holde utenfor"
 
-#: src/plugins/backup/rules/report.scm:707
+#: src/plugins/backup/rules/report.scm:742
 msgid "volume name {volume}"
 msgstr "volumnavn {volume}"
 
-#: src/plugins/backup/rules/report.scm:709
+#: src/plugins/backup/rules/report.scm:744
 msgid "ID {uuid}"
 msgstr "ID {uuid}"
 
-#: src/plugins/backup/rules/report.scm:728
+#: src/plugins/backup/rules/report.scm:763
 msgid "Cloud Folders in Backups"
 msgstr "Skymapper i sikkerhetskopier"
 
-#: src/plugins/backup/rules/report.scm:729
+#: src/plugins/backup/rules/report.scm:764
 msgid ""
 "A backup fetches cloud folders over the network each time, which makes it "
 "slow. The service keeps those files already."
@@ -2905,32 +3297,32 @@ msgstr ""
 "En sikkerhetskopi henter skymapper over nettet hver gang, og det gjør den "
 "treg. Tjenesten tar allerede vare på de filene."
 
-#: src/plugins/backup/rules/report.scm:740
+#: src/plugins/backup/rules/report.scm:775
 msgid "The program's own backup takes in cloud folders"
 msgstr "Programmets egen sikkerhetskopi tar med skymapper"
 
-#: src/plugins/backup/rules/report.scm:741
+#: src/plugins/backup/rules/report.scm:776
 msgid "{tool} backs up cloud folders"
 msgstr "{tool} tar sikkerhetskopi av skymapper"
 
-#: src/plugins/backup/rules/report.scm:742
 #: src/plugins/backup/rules/report.scm:777
+#: src/plugins/backup/rules/report.scm:812
 msgid "{folders} · fetched over the network each time"
 msgstr "{folders} · hentes over nettet hver gang"
 
-#: src/plugins/backup/rules/report.scm:745
+#: src/plugins/backup/rules/report.scm:780
 msgid "The program's own backup takes in {folders}"
 msgstr "Programmets egen sikkerhetskopi tar med {folders}"
 
-#: src/plugins/backup/rules/report.scm:746
+#: src/plugins/backup/rules/report.scm:781
 msgid "{tool} backs up {folders}"
 msgstr "{tool} tar sikkerhetskopi av {folders}"
 
-#: src/plugins/backup/rules/report.scm:764
+#: src/plugins/backup/rules/report.scm:799
 msgid "Mounted in Your Home Folder"
 msgstr "Montert i hjemmemappa"
 
-#: src/plugins/backup/rules/report.scm:765
+#: src/plugins/backup/rules/report.scm:800
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
@@ -2938,31 +3330,63 @@ msgstr ""
 "Disker og nettverksmapper som er montert inne i hjemmemappa, og hva "
 "sikkerhetskopiene gjør med dem."
 
-#: src/plugins/backup/rules/report.scm:775
+#: src/plugins/backup/rules/report.scm:810
 msgid "The program's own backup takes in network folders"
 msgstr "Programmets egen sikkerhetskopi tar med nettverksmapper"
 
-#: src/plugins/backup/rules/report.scm:776
+#: src/plugins/backup/rules/report.scm:811
 msgid "{tool} backs up network folders"
 msgstr "{tool} tar sikkerhetskopi av nettverksmapper"
 
-#: src/plugins/backup/rules/report.scm:779
+#: src/plugins/backup/rules/report.scm:814
 msgid "{folders} fetched over the network"
 msgstr "{folders} hentes over nettet"
 
-#: src/plugins/backup/rules/report.scm:784
+#: src/plugins/backup/rules/report.scm:819
 msgid "The program's own backup leaves out {folders}"
 msgstr "Programmets egen sikkerhetskopi utelater {folders}"
 
-#: src/plugins/backup/rules/report.scm:785
+#: src/plugins/backup/rules/report.scm:820
 msgid "Another filesystem mounted there: what is on it is not backed up"
 msgstr ""
 "Et annet filsystem er montert der: det som ligger på det, blir ikke "
 "sikkerhetskopiert"
 
-#: src/plugins/backup/rules/report.scm:787
+#: src/plugins/backup/rules/report.scm:822
 msgid "{folders} not backed up"
 msgstr "{folders} sikkerhetskopieres ikke"
+
+#~ msgid "Copies kept by root cannot be added or removed here yet"
+#~ msgstr ""
+#~ "Kopier som root tar vare på, kan ikke legges til eller fjernes her ennå"
+
+#~ msgid "Copy #{n}"
+#~ msgstr "Kopi #{n}"
+
+#~ msgid "Kept by root, {when}"
+#~ msgstr "Hos root, skrevet {when}"
+
+#~ msgid "Last uploaded {when}"
+#~ msgstr "Sist lastet opp {when}"
+
+#~ msgid "Nothing uploaded yet"
+#~ msgstr "Ingenting er lastet opp ennå"
+
+#~ msgid "No copy written yet"
+#~ msgstr "Ingen kopi er skrevet ennå"
+
+#~ msgid "A copy is written while on mains power"
+#~ msgstr "En kopi skrives mens datamaskinen går på strøm"
+
+#~ msgid "It could not be set up. Nothing was changed."
+#~ msgstr "Det kunne ikke settes opp. Ingenting ble endret."
+
+#~ msgid ""
+#~ "Root needs a login at the service of its own, never yours. Run this in a "
+#~ "terminal, and answer as when you set up rclone for yourself:"
+#~ msgstr ""
+#~ "Root trenger sin egen innlogging hos tjenesten, aldri din. Kjør dette i "
+#~ "en terminal, og svar som når du setter opp rclone for deg selv:"
 
 #~ msgid "Write a copy to the cloud folder now, without waiting for its turn"
 #~ msgstr "Skriv en kopi til skymappen nå, uten å vente på tur"

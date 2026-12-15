@@ -409,6 +409,12 @@ static int cmd_new(S *s, char **w, size_t n_words)
                 return say(s, "already");
             }
         }
+        int kept = s->opts && s->opts->has_copy ? s->opts->has_copy(folder, w[3], s->opts->whole_data) : 0;
+        if (kept == 1) {
+            xs_copy_clear(&have);
+            return say(s, "already");
+        }
+        finished |= kept == 2;
         xs_copy_clear(&have);
         if (!other)
             own_finished = finished;
@@ -642,7 +648,15 @@ static int cmd_finish(S *s)
     if (s->opts && s->opts->record &&
         xs_record_note(s->opts->record, s->uuid, s->cur.name, s->cur.made, now_of(s)) != 0)
         fprintf(stderr, "gaudit-xs-writer: %s could not be noted: %s\n", s->opts->record, strerror(errno));
+    char folder[XS_FOLDER_MAX + 1];
+    snprintf(folder, sizeof folder, "%s", s->cur.folder);
     close_cur(s);
+    /* Kept by root: the whole copy goes from staging into the container. */
+    if (s->opts && s->opts->whole) {
+        int werr = s->opts->whole(s->topfd, folder, s->opts->whole_data);
+        if (werr != 0)
+            return say(s, "error io %d", werr);
+    }
     return say(s, "done");
 }
 

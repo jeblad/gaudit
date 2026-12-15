@@ -36,6 +36,7 @@ typedef struct GauditXsWriting {
     gaudit_xs_config cfg;
     char *uuid;
     char *folder;        /* a folder of the user's own (a cloud folder), not a disk; NULL for a disk */
+    gboolean box;        /* the container kept by root (the writer's target 0), not a disk */
     unsigned keep;       /* how many copies are kept there; 0 as many as there is room for */
     /* How far it has come, read by the main loop while this is written. */
     _Atomic guint64 resumed_from, finished, handed_over, expected;
@@ -615,7 +616,8 @@ static void write_copy(Job *job)
     /* A folder is written by a timer, with nobody to ask: an unfinished
      * copy with other folders chosen is left for the rotation, and a new
      * one written. */
-    if (job->folder != NULL && job->mode == GAUDIT_XS_WRITE_RESUME && strcmp(st.unfinished_sel, selection) != 0)
+    if ((job->folder != NULL || job->box) && job->mode == GAUDIT_XS_WRITE_RESUME
+        && strcmp(st.unfinished_sel, selection) != 0)
         job->mode = GAUDIT_XS_WRITE_NEW;
     gboolean go_first = job->mode == GAUDIT_XS_WRITE_FIRST;
     if (go_first)
@@ -923,6 +925,28 @@ static GauditXsWriting *folder_start(const gaudit_xs_config *cfg, const char *fo
     /* An unfinished copy there is gone on with, else a new one; a position
      * filled is always a new one. */
     job->mode = selection != NULL ? GAUDIT_XS_WRITE_NEW : GAUDIT_XS_WRITE_RESUME;
+    job->checking = GAUDIT_XS_CHECKING_RESUMED;
+    job->done = done;
+    job->data = data;
+    job_env(job);
+    GTask *task = g_task_new(NULL, NULL, thread_done, job);
+    g_task_set_task_data(task, job, NULL);
+    g_task_run_in_thread(task, thread_func);
+    g_object_unref(task);
+    return job;
+}
+
+GauditXsWriting *gaudit_xs_write_box_start(const gaudit_xs_config *cfg, GauditXsWriteDone done, gpointer data)
+{
+    signal(SIGPIPE, SIG_IGN);
+    Job *job = g_new0(Job, 1);
+    job->cfg = *cfg;
+    job->uuid = g_strdup("0");
+    job->box = TRUE;
+    /* Staging holds the one copy under way: as many as there is room for,
+     * and root's list says how many the container keeps. */
+    job->keep = 0;
+    job->mode = GAUDIT_XS_WRITE_RESUME;
     job->checking = GAUDIT_XS_CHECKING_RESUMED;
     job->done = done;
     job->data = data;

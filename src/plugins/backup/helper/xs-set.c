@@ -2,6 +2,9 @@
 /* The disks for secondary copies, kept from the account. See xs-set.h. */
 #include "xs-set.h"
 
+#include "box.h"
+#include "upload.h"
+
 #include "disks.h"
 
 #include <ctype.h>
@@ -126,10 +129,10 @@ static int plain_path(const char *p)
     return 1;
 }
 
-int gaudit_xs_service_text(const char *program, char *buf, size_t size)
+int gaudit_xs_service_text(const char *program, const char *box, char *buf, size_t size)
 {
     int len = 0;
-    if (!plain_path(program))
+    if (!plain_path(program) || (box != NULL && !plain_path(box)))
         return -1;
     ADD("# Written by gAudit: one gaudit-xs-writer for each connection to its\n"
         "# socket. It mounts a disk for secondary copies where only it sees it,\n"
@@ -153,7 +156,7 @@ int gaudit_xs_service_text(const char *program, char *buf, size_t size)
         "PrivateTmp=yes\n"
         "PrivateNetwork=yes\n"
         "NoNewPrivileges=yes\n"
-        "CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH\n"
+        "CapabilityBoundingSet=CAP_SYS_ADMIN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH%s\n"
         "RestrictAddressFamilies=AF_UNIX\n"
         "SystemCallArchitectures=native\n"
         "LockPersonality=yes\n"
@@ -163,7 +166,10 @@ int gaudit_xs_service_text(const char *program, char *buf, size_t size)
         "IOSchedulingClass=best-effort\n"
         "IOSchedulingPriority=7\n"
         "RuntimeMaxSec=12h\n",
-        program);
+        program, box != NULL ? " CAP_LINUX_IMMUTABLE" : "");
+    /* Kept by root: the container's folder, and the statuses for the report. */
+    if (box != NULL)
+        ADD("ReadWritePaths=%s /" XS_PUBLIC_DIR "\n", box);
     return len;
 }
 
@@ -291,7 +297,7 @@ static gaudit_conf_result write_all(const gaudit_conf_env *env, const xs_disks *
         default:
             snprintf(path, sizeof path, UNIT_DIR "%s", GAUDIT_XS_SERVICE);
             values = "service";
-            len = gaudit_xs_service_text(program, text, sizeof text);
+            len = gaudit_xs_service_text(program, d->box[0] ? d->box : NULL, text, sizeof text);
             break;
         }
         if (len < 0)
@@ -383,4 +389,173 @@ gaudit_conf_result gaudit_xs_set(const gaudit_conf_env *env, gaudit_xs_set_op op
     if (systemctl(sctl, "daemon-reload", NULL, NULL) != 0 || systemctl(sctl, "enable", "--now", GAUDIT_XS_SOCKET) != 0)
         return GAUDIT_CONF_ERROR;
     return acc;
+}
+
+/* --- Kept by root ------------------------------------------------------------------ */
+
+/* A folder made root's with mode, or left as it is when it is already
+ * root's and that mode; never through a link. 0, or -1. */
+static int root_dir(const gaudit_conf_env *env, const char *rel, mode_t mode)
+{
+    char p[512];
+    struct stat st;
+    if (joined(env, rel, p, sizeof p) != 0)
+        return -1;
+    if (mkdir(p, mode) != 0 && errno != EEXIST)
+        return -1;
+    if (lstat(p, &st) != 0 || !S_ISDIR(st.st_mode))
+        return -1;
+    /* In the tests the folders are the test's own. */
+    if (env->owner == 0 && (st.st_uid != 0 || (st.st_mode & 07777) != mode) && (chown(p, 0, 0) != 0 || chmod(p, mode) != 0))
+        return -1;
+    return 0;
+}
+
+gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned keep, const char *remote,
+                                 const char *program, const char *uploader, const char *sctl)
+{
+    if (env == NULL || env->root == NULL || uid == 0 || keep > XS_BOX_KEEP_MAX || !plain_path(program)
+        || !plain_path(uploader) || (keep > 0 && (remote == NULL || !xs_upload_remote_ok(remote))))
+        return GAUDIT_CONF_ERROR;
+    xs_disks d;
+    int have = list_read(env, &d);
+    if (have < 0)
+        return GAUDIT_CONF_FOREIGN;
+    if (have == 0) {
+        if (keep == 0)
+            return GAUDIT_CONF_NOT_THERE;
+        memset(&d, 0, sizeof d);
+        d.uid = uid;
+    }
+    if (d.uid != uid)
+        return GAUDIT_CONF_PRECONDITION;
+
+    char prog_rel[256], up_rel[256];
+    snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
+    snprintf(up_rel, sizeof up_rel, "%s", uploader + 1);
+    const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL },
+                                         { up_rel, GAUDIT_EXPECT_PRESENT, NULL } };
+    gaudit_conf_result acc = GAUDIT_CONF_NOT_THERE;
+
+    if (keep == 0) {
+        /* Off: the uploader's part taken away; the folder and the
+         * container kept, their copies never deleted by the program. */
+        (void)systemctl(sctl, "disable", "--now", XS_UPLOAD_PATH_UNIT);
+        acc = fold(acc, gaudit_conf_remove(env, UNIT_DIR XS_UPLOAD_PATH_UNIT));
+        acc = fold(acc, gaudit_conf_remove(env, UNIT_DIR XS_UPLOAD_SERVICE));
+        acc = fold(acc, gaudit_conf_remove(env, XS_UPLOAD_SETUP_PATH));
+        if (!d.box[0] && fine(acc))
+            return acc;
+        d.box[0] = '\0';
+        d.box_keep = 0;
+        d.n_drop = 0;
+        if (d.n == 0)
+            return fold(acc, switch_off(env, sctl, NULL));
+        acc = fold(acc, write_all(env, &d, program, needs, 1));
+        if (fine(acc))
+            (void)systemctl(sctl, "daemon-reload", NULL, NULL);
+        return acc;
+    }
+
+    /* On: both programs there, before anything is made or written, so a
+     * refusal leaves nothing behind; then the folders, root's, then the
+     * files, through the register, each checking both again. */
+    for (int k = 0; k < 2; k++) {
+        char p[512];
+        struct stat st;
+        if (joined(env, k == 0 ? prog_rel : up_rel, p, sizeof p) != 0 || lstat(p, &st) != 0 || !S_ISREG(st.st_mode)
+            || st.st_uid != env->owner)
+            return GAUDIT_CONF_PRECONDITION;
+    }
+    char etc[512];
+    if (joined(env, "etc/gaudit", etc, sizeof etc) != 0 || (mkdir(etc, 0755) != 0 && errno != EEXIST)
+        || root_dir(env, "var/backups", 0755) != 0 || root_dir(env, GAUDIT_XS_BOX_DIR, 0700) != 0
+        || root_dir(env, "var/lib", 0755) != 0 || root_dir(env, XS_PUBLIC_DIR, 0755) != 0)
+        return GAUDIT_CONF_UNSAFE;
+    d.box_keep = keep;
+    snprintf(d.box, sizeof d.box, "/%s", GAUDIT_XS_BOX_DIR);
+    acc = write_all(env, &d, program, needs, 2);
+
+    static char text[4096];
+    for (int f = 0; f < 3 && fine(acc); f++) {
+        const char *path, *values;
+        int len;
+        mode_t mode = 0644;
+        if (f == 0) {
+            path = XS_UPLOAD_SETUP_PATH;
+            values = "upload-setup";
+            mode = 0600;
+            len = snprintf(text, sizeof text, "gaudit-xs-upload 1\nremote %s\n", remote);
+        } else if (f == 1) {
+            path = UNIT_DIR XS_UPLOAD_SERVICE;
+            values = "upload-service";
+            len = xs_upload_service_text(uploader, text, sizeof text);
+        } else {
+            path = UNIT_DIR XS_UPLOAD_PATH_UNIT;
+            values = "upload-path";
+            len = xs_upload_path_text(text, sizeof text);
+        }
+        if (len < 0 || (size_t)len >= sizeof text)
+            return GAUDIT_CONF_ERROR;
+        gaudit_conf_plan plan = {
+            .path = path, .template_id = GAUDIT_XS_TEMPLATE, .values = values, .content = text,
+            .len = (size_t)len, .mode = mode, .expect = needs, .n_expect = 2,
+        };
+        acc = fold(acc, gaudit_conf_write(env, &plan));
+    }
+    if (!fine(acc))
+        return acc;
+    if (systemctl(sctl, "daemon-reload", NULL, NULL) != 0 || systemctl(sctl, "enable", "--now", GAUDIT_XS_SOCKET) != 0
+        || systemctl(sctl, "enable", "--now", XS_UPLOAD_PATH_UNIT) != 0)
+        return GAUDIT_CONF_ERROR;
+    return acc;
+}
+
+gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gaudit_xs_pool_op op, const char *folder,
+                                      unsigned keep, const char *program)
+{
+    if (env == NULL || env->root == NULL || uid == 0 || keep < 1 || keep > XS_BOX_KEEP_MAX || !plain_path(program)
+        || (op != GAUDIT_XS_POOL_KEEP && (folder == NULL || !xs_box_folder_ok(folder))))
+        return GAUDIT_CONF_ERROR;
+    xs_disks d;
+    int have = list_read(env, &d);
+    if (have < 0)
+        return GAUDIT_CONF_FOREIGN;
+    if (have == 0 || !d.box[0])
+        return GAUDIT_CONF_NOT_THERE;
+    if (d.uid != uid)
+        return GAUDIT_CONF_PRECONDITION;
+    int at = -1;
+    for (size_t i = 0; folder != NULL && i < d.n_drop; i++)
+        if (strcmp(d.drop[i], folder) == 0)
+            at = (int)i;
+    if (op == GAUDIT_XS_POOL_MARK && at < 0) {
+        if (d.n_drop >= XS_BOX_KEEP_MAX)
+            return GAUDIT_CONF_PRECONDITION;
+        snprintf(d.drop[d.n_drop++], sizeof d.drop[0], "%s", folder);
+    } else if ((op == GAUDIT_XS_POOL_UNMARK || op == GAUDIT_XS_POOL_DELETE) && at >= 0) {
+        memmove(&d.drop[at], &d.drop[at + 1], (d.n_drop - (size_t)at - 1) * sizeof d.drop[0]);
+        d.n_drop--;
+    }
+    /* Taken out now: the container is root's, under the root the tests
+     * give; its status for the report and the uploader. */
+    if (op == GAUDIT_XS_POOL_DELETE) {
+        char dir[512], status[512];
+        if (joined(env, d.box + 1, dir, sizeof dir) != 0 || joined(env, XS_BOX_STATUS_PATH, status, sizeof status) != 0)
+            return GAUDIT_CONF_ERROR;
+        int rc = xs_box_remove(dir, folder, status);
+        if (rc == ENOENT)
+            return GAUDIT_CONF_NOT_THERE;
+        if (rc == EPERM)
+            return GAUDIT_CONF_UNSAFE;
+        if (rc != 0)
+            return GAUDIT_CONF_ERROR;
+    }
+    d.box_keep = keep;
+    char prog_rel[256];
+    snprintf(prog_rel, sizeof prog_rel, "%s", program + 1);
+    const gaudit_conf_expect needs[] = { { prog_rel, GAUDIT_EXPECT_PRESENT, NULL } };
+    gaudit_conf_result acc = write_all(env, &d, program, needs, 1);
+    /* Taken out of the container, it is gone whatever the list says. */
+    return op == GAUDIT_XS_POOL_DELETE && fine(acc) ? GAUDIT_CONF_REMOVED : acc;
 }

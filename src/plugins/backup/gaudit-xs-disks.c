@@ -1036,7 +1036,8 @@ GtkWidget *gaudit_backup_xs_disks_edit(GPtrArray *lines, GPtrArray *rows, GObjec
     e->n_disks = 0;
     e->cloud = FALSE;
     for (guint i = 0; i < lines->len; i++)
-        e->cloud |= gaudit_xs_parse_cloud_line(g_ptr_array_index(lines, i), NULL) == 0;
+        e->cloud |= gaudit_xs_parse_cloud_line(g_ptr_array_index(lines, i), NULL) == 0
+                   || gaudit_xs_parse_box_line(g_ptr_array_index(lines, i), NULL) == 0;
     /* A report made again: what it says is now. */
     e->awaiting = FALSE;
     /* The disk whose turn it is now, as gaudit-copies counts it: the disks

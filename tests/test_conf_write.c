@@ -14,6 +14,7 @@
 #include "ssh-brake-set.h"
 #include "netguard-set.h"
 #include "xs-set.h"
+#include "box.h"
 #include "ssh-brake.h"
 
 #include <fcntl.h>
@@ -530,13 +531,103 @@ int main(void)
         CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_OFF, 0, NULL, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
         CHECK(!exists("etc/gaudit"));
 
+        /* The copies for the cloud kept by root: on with no disk, its line
+         * on root's list, its folders, the uploader's setup and units; the
+         * writer able to write there; off again, the folder and container
+         * kept. */
+        {
+            const char *up = "/usr/libexec/gaudit/gaudit-xs-upload";
+            CHECK_R(gaudit_xs_box(&env, me, 2, "jotta:gaudit-copies", prog, up, NULL), GAUDIT_CONF_PRECONDITION);
+            /* Refused for want of the uploader: nothing made or written. */
+            CHECK(!exists("etc/gaudit/xs-disks") && !exists("var/backups/gaudit") && !exists("var/lib/gaudit-xs-public"));
+            CHECK(!exists("etc/systemd/system/gaudit-xs-writer@.service"));
+            put("usr/libexec/gaudit/gaudit-xs-upload", "");
+            CHECK_R(gaudit_xs_box(&env, me, 2, "jotta:", prog, up, NULL), GAUDIT_CONF_ERROR);
+            CHECK_R(gaudit_xs_box(&env, me, 5, "jotta:x", prog, up, NULL), GAUDIT_CONF_ERROR);
+            CHECK_R(gaudit_xs_box(&env, 0, 2, "jotta:x", prog, up, NULL), GAUDIT_CONF_ERROR);
+            /* Off while it is not on: nothing of it there, nothing wrong. */
+            gaudit_conf_result none = gaudit_xs_box(&env, me, 0, NULL, prog, up, NULL);
+            CHECK(none == GAUDIT_CONF_NOT_THERE || none == GAUDIT_CONF_REMOVED);
+            CHECK(!exists("etc/gaudit/xs-upload"));
+            CHECK_R(gaudit_xs_box(&env, me, 2, "jotta:gaudit-copies", prog, up, NULL), GAUDIT_CONF_WRITTEN);
+            CHECK(strcmp(get("etc/gaudit/xs-disks"), "gaudit-xs-disks 1\nuid 1000\nbox 2 /var/backups/gaudit\n") == 0);
+            CHECK(strcmp(get("etc/gaudit/xs-upload"), "gaudit-xs-upload 1\nremote jotta:gaudit-copies\n") == 0);
+            struct stat bs;
+            CHECK(stat(at("etc/gaudit/xs-upload"), &bs) == 0 && (bs.st_mode & 07777) == 0600);
+            CHECK(stat(at("var/backups/gaudit"), &bs) == 0 && S_ISDIR(bs.st_mode) && (bs.st_mode & 07777) == 0700);
+            CHECK(stat(at("var/lib/gaudit-xs-public"), &bs) == 0 && (bs.st_mode & 07777) == 0755);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"),
+                         "ReadWritePaths=/var/backups/gaudit /var/lib/gaudit-xs-public\n") != NULL);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"), " CAP_LINUX_IMMUTABLE\n") != NULL);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-upload.service"), "ExecStart=/usr/libexec/gaudit/gaudit-xs-upload\n") != NULL);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-upload.path"), "PathChanged=/var/lib/gaudit-xs-public/box\n") != NULL);
+            /* Another account's: refused. */
+            CHECK_R(gaudit_xs_box(&env, 1001, 2, "jotta:x", prog, up, NULL), GAUDIT_CONF_PRECONDITION);
+
+            /* The pool, changed at the user's word: how many root keeps, a
+             * copy marked to go at the next, taken back, and one taken out
+             * of the container now, its status written anew. */
+            {
+                mkdir(at("var/backups/gaudit/staging"), 0700);
+                mkdir(at("var/backups/gaudit/staging/c-1"), 0700);
+                mkdir(at("var/backups/gaudit/staging/c-2"), 0700);
+                put("var/backups/gaudit/staging/c-1/part-0000.zst.age", "one");
+                put("var/backups/gaudit/staging/c-1/manifest", "m1");
+                put("var/backups/gaudit/staging/c-2/part-0000.zst.age", "two");
+                put("var/backups/gaudit/staging/c-2/manifest", "m2");
+                char *staging = strdup(at("var/backups/gaudit/staging")), *boxdir = strdup(at("var/backups/gaudit")),
+                     *status = strdup(at("var/lib/gaudit-xs-public/box"));
+                int top = open(staging, O_RDONLY | O_DIRECTORY);
+                CHECK(xs_box_take(top, "c-1", boxdir, 2, NULL, 0, status) == 0);
+                CHECK(xs_box_take(top, "c-2", boxdir, 2, NULL, 0, status) == 0);
+                close(top);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 3, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 3 /var/backups/gaudit\n") != NULL);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_MARK, "c-1", 2, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "box 2 /var/backups/gaudit\ndrop c-1\n") != NULL);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_UNMARK, "c-1", 3, prog), GAUDIT_CONF_WRITTEN);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_MARK, "c-1", 2, prog), GAUDIT_CONF_WRITTEN);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_DELETE, "c-1", 2, prog), GAUDIT_CONF_REMOVED);
+                CHECK(strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
+                CHECK(strstr(get("var/lib/gaudit-xs-public/box"), "copy c-1 ") == NULL
+                      && strstr(get("var/lib/gaudit-xs-public/box"), "copy c-2 ") != NULL);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_DELETE, "c-1", 2, prog), GAUDIT_CONF_NOT_THERE);
+                /* Refused: a name not a copy's, a number out of range, another account. */
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_DELETE, "../c-2", 2, prog), GAUDIT_CONF_ERROR);
+                CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 5, prog), GAUDIT_CONF_ERROR);
+                CHECK_R(gaudit_xs_box_pool(&env, 1001, GAUDIT_XS_POOL_KEEP, NULL, 2, prog), GAUDIT_CONF_PRECONDITION);
+                free(staging);
+                free(boxdir);
+                free(status);
+                unlink(at("var/backups/gaudit/copies.tar"));
+            }
+            /* A disk added keeps the container's line, and the writer its access. */
+            CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_ADD, me, "1234-ABCD", prog, NULL, NULL), GAUDIT_CONF_WRITTEN);
+            CHECK(strcmp(get("etc/gaudit/xs-disks"),
+                         "gaudit-xs-disks 1\nuid 1000\ndisk 1234-ABCD\nbox 2 /var/backups/gaudit\n") == 0);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"), "ReadWritePaths=/var/backups/gaudit") != NULL);
+            /* Off: the uploader gone, the disk and its writer kept, the folder kept. */
+            put("var/backups/gaudit/copies.tar", "x");
+            gaudit_conf_result off = gaudit_xs_box(&env, me, 0, NULL, prog, up, NULL);
+            if (off != GAUDIT_CONF_WRITTEN && off != GAUDIT_CONF_REMOVED)
+                fprintf(stderr, "box off: %s\n", gaudit_conf_result_name(off));
+            CHECK(off == GAUDIT_CONF_WRITTEN || off == GAUDIT_CONF_REMOVED);
+            CHECK(!exists("etc/gaudit/xs-upload") && !exists("etc/systemd/system/gaudit-xs-upload.path"));
+            CHECK(strcmp(get("etc/gaudit/xs-disks"), "gaudit-xs-disks 1\nuid 1000\ndisk 1234-ABCD\n") == 0);
+            CHECK(strstr(get("etc/systemd/system/gaudit-xs-writer@.service"), "ReadWritePaths") == NULL);
+            CHECK(exists("var/backups/gaudit/copies.tar"));
+            CHECK_R(gaudit_xs_set(&env, GAUDIT_XS_SET_OFF, 0, NULL, NULL, NULL, NULL), GAUDIT_CONF_REMOVED);
+        }
+
         /* The texts refuse what they must. */
         char text[256];
         const char *quoted[] = { "1234\"); polkit" };
         CHECK(gaudit_xs_polkit_text(quoted, 1, text, sizeof text) == -1);
         CHECK(gaudit_xs_udev_text(quoted, 1, text, sizeof text) == -1);
         CHECK(gaudit_xs_socket_text(0, text, sizeof text) == -1);
-        CHECK(gaudit_xs_service_text("/usr/lib exec/x", text, sizeof text) == -1);
+        CHECK(gaudit_xs_service_text("/usr/lib exec/x", NULL, text, sizeof text) == -1);
+        CHECK(gaudit_xs_service_text("/usr/x", "/var/backups/ga udit", text, sizeof text) == -1);
     }
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);

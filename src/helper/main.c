@@ -39,6 +39,13 @@
  *   xs-disk-wipe <uuid>: deletes the program's copies on such a disk, at
  *             the user's word, before it is taken out (xs-set.h): one
  *             (conf ...) line, action "wipe"
+ *   xs-box-on <keep> <remote>, xs-box-off: the copies for the cloud kept
+ *             by root, on with keep copies and the rclone remote they go
+ *             to, or off (xs-set.h): one (conf ...) line, action "add" or
+ *             "remove"
+ *   xs-box-pool keep <n> | mark|unmark|delete <copy> <n>: their pool, at
+ *             the user's word (xs-set.h): one (conf ...) line, action
+ *             "pool"
  *   flatpak-auto-daily, -2days, -weekly, -2weeks, flatpak-auto-off
  *             set up, change or remove gAudit's own timer that updates
  *             every account's Flatpak apps (fp-auto-system.h; root, as
@@ -66,6 +73,7 @@
 #include "netguard-set.h"
 #include "disks.h"
 #include "xs-set.h"
+#include "upload.h"
 #include "netguard.h"
 #include "ssh-brake.h"
 #include "integrity.h"
@@ -478,9 +486,35 @@ static long asker_uid(pid_t pid)
     return u != NULL && sscanf(u + 6, "%lu", &real) == 1 ? (long)real : -1;
 }
 
+static unsigned xs_box_keep;
+static char *xs_box_remote;
+static char *xs_pool_op, *xs_pool_folder;   /* xs-box-pool: keep|mark|unmark|delete, and the copy */
+
 static void xs_disks_change(void *ctx)
 {
     (void)ctx;
+    if (strcmp(xs_command, "xs-box-pool") == 0) {
+        gaudit_xs_pool_op op = strcmp(xs_pool_op, "mark") == 0     ? GAUDIT_XS_POOL_MARK
+                               : strcmp(xs_pool_op, "unmark") == 0 ? GAUDIT_XS_POOL_UNMARK
+                               : strcmp(xs_pool_op, "delete") == 0 ? GAUDIT_XS_POOL_DELETE
+                                                                    : GAUDIT_XS_POOL_KEEP;
+        gaudit_conf_result p = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                               : gaudit_xs_box_pool(&system_env, (uid_t)xs_account, op, xs_pool_folder, xs_box_keep,
+                                                    GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer");
+        printf("(conf (template \"%s\") (action \"pool\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+               gaudit_conf_result_name(p));
+        return;
+    }
+    if (strncmp(xs_command, "xs-box-", 7) == 0) {
+        int on = strcmp(xs_command, "xs-box-on") == 0;
+        gaudit_conf_result b = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                               : gaudit_xs_box(&system_env, (uid_t)xs_account, on ? xs_box_keep : 0, xs_box_remote,
+                                               GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer",
+                                               GAUDIT_PKGLIBEXECDIR "/gaudit-xs-upload", "/usr/bin/systemctl");
+        printf("(conf (template \"%s\") (action \"%s\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+               on ? "add" : "remove", gaudit_conf_result_name(b));
+        return;
+    }
     if (strcmp(xs_command, "xs-disk-wipe") == 0) {
         gaudit_conf_result w = xs_account <= 0 ? GAUDIT_CONF_ERROR
                                : gaudit_xs_wipe((uid_t)xs_account, xs_arg, GAUDIT_PKGLIBEXECDIR "/gaudit-xs-writer");
@@ -815,6 +849,9 @@ static const check_def install_deja_dup_duplicity_checks[] = {
 static const check_def install_borg_checks[] = {
     { "install-borgbackup", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
 };
+static const check_def install_archivemount_checks[] = {
+    { "install-archivemount", { .unconfined = 1 }, apt_exec, APT_TIMEOUT_MS, 0 },
+};
 static const check_def clamd_enable_checks[] = {
     { "clamd-enable",      { .unconfined = 1 }, apt_exec, 5 * 60 * 1000L, 0 },
 };
@@ -926,12 +963,16 @@ static const struct {
     { "xs-disk-remove", xs_checks, 1 },
     { "xs-off", xs_checks, 1 },
     { "xs-disk-wipe", xs_wipe_checks, 1 },
+    { "xs-box-on", xs_checks, 1 },
+    { "xs-box-off", xs_checks, 1 },
+    { "xs-box-pool", xs_checks, 1 },
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },
     { "install-clamav-daemon", install_clamd_checks, 1 },
     { "clamd-enable", clamd_enable_checks, 1 },
     { "install-borgbackup", install_borg_checks, 1 },
+    { "install-archivemount", install_archivemount_checks, 1 },
     { "install-clamav", install_clamav_checks, 1 },
     { "install-ufw", install_ufw_checks, 1 },
     { "ufw-unit-enable", ufw_unit_enable_checks, 1 },
@@ -1088,6 +1129,48 @@ static int session(long caller)
                 break;
             }
             netguard_command = name;
+            run_command(i, caller);
+            gaudit_lease_renew(&lease, gaudit_lease_now());
+            continue;
+        }
+        /* Their pool: keep and a number, or mark, unmark or delete, a
+         * copy's folder and a number; checked again where it is used. */
+        if (i >= 0 && strcmp(name, "xs-box-pool") == 0) {
+            xs_pool_op = strtok_r(NULL, " ", &save);
+            int keep_op = xs_pool_op != NULL && strcmp(xs_pool_op, "keep") == 0;
+            int folder_op = xs_pool_op != NULL && (strcmp(xs_pool_op, "mark") == 0 || strcmp(xs_pool_op, "unmark") == 0
+                                                   || strcmp(xs_pool_op, "delete") == 0);
+            xs_pool_folder = folder_op ? strtok_r(NULL, " ", &save) : NULL;
+            char *num = strtok_r(NULL, " ", &save);
+            if ((!keep_op && !folder_op) || (folder_op && (xs_pool_folder == NULL || !xs_box_folder_ok(xs_pool_folder)))
+                || num == NULL || strlen(num) != 1 || num[0] < '1' || num[0] > '4'
+                || strtok_r(NULL, " ", &save) != NULL) {
+                reason = "bad-command";
+                status = 1;
+                break;
+            }
+            xs_box_keep = (unsigned)(num[0] - '0');
+            xs_command = name;
+            run_command(i, caller);
+            gaudit_lease_renew(&lease, gaudit_lease_now());
+            continue;
+        }
+        /* The copies for the cloud kept by root: a number and a remote, or
+         * nothing; each checked again where it is used. */
+        if (i >= 0 && strncmp(name, "xs-box-", 7) == 0) {
+            int on = strcmp(name, "xs-box-on") == 0;
+            char *keep = strtok_r(NULL, " ", &save);
+            xs_box_remote = on ? strtok_r(NULL, " ", &save) : NULL;
+            if ((on ? keep == NULL || xs_box_remote == NULL || strlen(keep) != 1 || keep[0] < '1' || keep[0] > '4'
+                        || !xs_upload_remote_ok(xs_box_remote)
+                    : keep != NULL)
+                || strtok_r(NULL, " ", &save) != NULL) {
+                reason = "bad-command";
+                status = 1;
+                break;
+            }
+            xs_box_keep = on ? (unsigned)(keep[0] - '0') : 0;
+            xs_command = name;
             run_command(i, caller);
             gaudit_lease_renew(&lease, gaudit_lease_now());
             continue;

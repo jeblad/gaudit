@@ -125,89 +125,11 @@ static void command(Setup *s, const char *cmd)
     append(s, gaudit_command_field_new(cmd));
 }
 
-/* rclone config asks one thing at a time; what to answer, one row each, so
- * what to type stands out. ask: rclone's own prompt, shown as it is
- * (literal), or the question in words where its exact text is not known
- * here. type: what to type, NULL for Enter alone; typed: shown as it is
- * (monospace), else in words. */
-typedef struct {
-    const char *ask;
-    gboolean literal;
-    const char *type;
-    gboolean typed;
-    const char *note;   /* may be NULL */
-} Answer;
-
-static GtkWidget *answer_label(const char *text, gboolean literal, gboolean strong)
-{
-    GtkWidget *l = gtk_label_new(text);
-    gtk_label_set_use_markup(GTK_LABEL(l), FALSE);
-    gtk_label_set_use_underline(GTK_LABEL(l), FALSE);
-    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
-    gtk_label_set_wrap_mode(GTK_LABEL(l), PANGO_WRAP_WORD_CHAR);
-    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
-    gtk_widget_set_valign(l, GTK_ALIGN_BASELINE_FILL);
-    if (literal) {
-        gtk_widget_add_css_class(l, "monospace");
-        gtk_widget_set_direction(l, GTK_TEXT_DIR_LTR);
-        gtk_label_set_selectable(GTK_LABEL(l), TRUE);
-    }
-    if (strong) {
-        PangoAttrList *attrs = pango_attr_list_new();
-        pango_attr_list_insert(attrs, pango_attr_weight_new(PANGO_WEIGHT_BOLD));
-        gtk_label_set_attributes(GTK_LABEL(l), attrs);
-        pango_attr_list_unref(attrs);
-    }
-    return l;
-}
+typedef GauditAnswer Answer;
 
 static void answers(Setup *s, const Answer *a, size_t n)
 {
-    GtkWidget *grid = gtk_grid_new();
-    gtk_grid_set_column_spacing(GTK_GRID(grid), 18);
-    gtk_grid_set_row_spacing(GTK_GRID(grid), 4);
-    GtkWidget *head_ask = answer_label(P_("rclone asks"), FALSE, FALSE);
-    GtkWidget *head_type = answer_label(P_("You type"), FALSE, FALSE);
-    gtk_widget_add_css_class(head_ask, "caption-heading");
-    gtk_widget_add_css_class(head_type, "caption-heading");
-    gtk_grid_attach(GTK_GRID(grid), head_ask, 0, 0, 1, 1);
-    gtk_grid_attach(GTK_GRID(grid), head_type, 1, 0, 1, 1);
-    int row = 1;
-    for (size_t i = 0; i < n; i++) {
-        GtkWidget *ask = answer_label(a[i].ask, a[i].literal, FALSE);
-        gtk_widget_set_hexpand(ask, TRUE);
-        if (i > 0)
-            gtk_widget_set_margin_top(ask, 8);
-        gtk_grid_attach(GTK_GRID(grid), ask, 0, row, 1, 1);
-        GtkWidget *type;
-        if (a[i].type == NULL) {
-            type = gtk_shortcut_label_new("Return");
-            gtk_widget_set_halign(type, GTK_ALIGN_START);
-            gtk_widget_set_valign(type, GTK_ALIGN_CENTER);
-        } else {
-            type = answer_label(a[i].type, a[i].typed, a[i].typed);
-        }
-        if (i > 0)
-            gtk_widget_set_margin_top(type, 8);
-        gtk_grid_attach(GTK_GRID(grid), type, 1, row, 1, 1);
-        row++;
-        if (a[i].note != NULL) {
-            GtkWidget *note = answer_label(a[i].note, FALSE, FALSE);
-            gtk_widget_add_css_class(note, "dim-label");
-            gtk_widget_add_css_class(note, "caption");
-            gtk_grid_attach(GTK_GRID(grid), note, 0, row, 2, 1);
-            row++;
-        }
-    }
-    /* In a card, with margins inside it. */
-    GtkWidget *pad = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    gtk_widget_add_css_class(pad, "card");
-    gtk_widget_set_margin_start(grid, 12);
-    gtk_widget_set_margin_end(grid, 12);
-    gtk_widget_set_margin_top(grid, 12);
-    gtk_widget_set_margin_bottom(grid, 12);
-    gtk_box_append(GTK_BOX(pad), grid);
-    append(s, pad);
+    append(s, gaudit_answers_new(P_("rclone asks"), P_("You type"), a, n));
 }
 
 /* The first and last rows, the same for every setup. */

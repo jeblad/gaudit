@@ -526,6 +526,131 @@ static void test_cloud_collect(void)
     CHECK(system(cmd) == 0);
 }
 
+/* Kept by root: the lines, the two statuses, and the collector reading
+ * them from a tree the test builds, in place of the cloud folder's. */
+static void test_box_collect(void)
+{
+    /* The lines round-trip, and refuse what they should. */
+    gaudit_xs_box_line b = { .keep = 2, .profile = GAUDIT_XS_CLOUD_MONTH, .read = 1, .days = 3, .upload_days = 0,
+                             .changes = 1 };
+    snprintf(b.upload, sizeof b.upload, "failed");
+    char line[512], round[512];
+    CHECK(gaudit_xs_format_box_line(&b, line, sizeof line) == 0);
+    CHECK(strcmp(line, "(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"failed\") (upload-days 0) (changes 1))\n") == 0);
+    gaudit_xs_box_line bb;
+    CHECK(gaudit_xs_parse_box_line(line, &bb) == 0 && bb.keep == 2 && bb.profile == GAUDIT_XS_CLOUD_MONTH
+          && !strcmp(bb.upload, "failed") && bb.days == 3 && bb.changes == 1);
+    CHECK(gaudit_xs_format_box_line(&bb, round, sizeof round) == 0 && !strcmp(round, line));
+    CHECK(gaudit_bk_line(line, NULL) == 0);
+    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 5) (every \"month\") (read 1) (days 3) (upload \"ok\") (upload-days 0) (changes 0))", NULL) == -1);
+    CHECK(gaudit_xs_parse_box_line("(bk-xs-box (keep 2) (every \"month\") (read 1) (days 3) (upload \"maybe\") (upload-days 0) (changes 0))", NULL) == -1);
+    gaudit_xs_box_copy_line c = { .days = 1, .bytes = 42, .uploaded = 1 };
+    snprintf(c.copy, sizeof c.copy, "h-2026-12-01+0123abcd");
+    CHECK(gaudit_xs_format_box_copy_line(&c, line, sizeof line) == 0);
+    gaudit_xs_box_copy_line cc;
+    CHECK(gaudit_xs_parse_box_copy_line(line, &cc) == 0 && cc.uploaded == 1 && cc.bytes == 42
+          && !strcmp(cc.copy, c.copy));
+    CHECK(gaudit_bk_line(line, NULL) == 0);
+    CHECK(gaudit_xs_parse_box_copy_line("(bk-xs-box-copy (days 1) (bytes 4) (uploaded 1) (copy \"../x\"))", NULL) == -1);
+
+    /* The statuses: strict, a line cut short or a bad name refused. */
+    gaudit_xs_box_entry e[8];
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\ncopy a 100 5\ncopy b 200 6\n", e, 8) == 2
+          && !strcmp(e[1].copy, "b") && e[1].written == 200 && e[1].bytes == 6);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\n", e, 8) == 0);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\ncopy a 100 5", e, 8) == -1);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\ncopy .a 100 5\n", e, 8) == -1);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\ncopy a 100 5 x\n", e, 8) == -1);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 2\n", e, 8) == -1);
+    CHECK(gaudit_xs_box_status_parse("gaudit-xs-box 1\ncopy a 1 1\ncopy b 1 1\n", e, 1) == -1);
+    long long ended;
+    char result[8], names[4][GAUDIT_XS_COPY_NAME_MAX + 1];
+    int n;
+    CHECK(gaudit_xs_upload_status_parse("gaudit-xs-upload 1\nended 500 ok\ncopy a\n", &ended, result, names, 4, &n) == 0
+          && ended == 500 && !strcmp(result, "ok") && n == 1 && !strcmp(names[0], "a"));
+    CHECK(gaudit_xs_upload_status_parse("gaudit-xs-upload 1\nended 500 none\n", &ended, result, names, 4, &n) == -1);
+    CHECK(gaudit_xs_upload_status_parse("gaudit-xs-upload 1\n", &ended, result, names, 4, &n) == -1);
+    CHECK(gaudit_xs_upload_status_parse("gaudit-xs-upload 1\nended 500 ok\ncopy a/b\n", &ended, result, names, 4, &n) == -1);
+
+    /* The collector, with the statuses under a root the test made. */
+    char tmpl[] = "/tmp/gaudit-xsb-XXXXXX";
+    char *home = mkdtemp(tmpl);
+    CHECK(home != NULL);
+    if (!home)
+        return;
+    char p[1200], out[8192];
+    const char *dirs[] = { ".config", ".config/gaudit", "var", "var/lib", "var/lib/gaudit-xs-public", "var/backups",
+                           "var/backups/gaudit" };
+    for (size_t i = 0; i < sizeof dirs / sizeof *dirs; i++) {
+        snprintf(p, sizeof p, "%s/%s", home, dirs[i]);
+        mkdir(p, 0700);
+    }
+    snprintf(p, sizeof p, "%s/.config/gaudit/extstore.conf", home);
+    FILE *f = fopen(p, "w");
+    fprintf(f, "%scloud 2 week root jottacloud /var/backups/gaudit\n", good);
+    fclose(f);
+    const long long now = 1796097000;
+    /* No status yet: nothing read, nothing uploaded, and no positions. */
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+    fclose(f);
+    CHECK(strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 0) (days -1) (upload \"none\") (upload-days -1) (changes 1))\n") != NULL);
+    /* The same lines as for a cloud folder: the service the setup names,
+     * and its positions. */
+    CHECK(strstr(out, "(bk-xs-cloud (keep 2) (every \"week\") (here 1)") != NULL);
+    CHECK(strstr(out, "(service \"jottacloud\") (path \"/var/backups/gaudit\"))\n") != NULL);
+    CHECK(strstr(out, "(bk-xs-cloud-slot (id 2) (marked 0) (state \"empty\")") != NULL);
+    /* Two copies, the older one at the remote, the last upload failed. */
+    snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/box", home);
+    f = fopen(p, "w");
+    fprintf(f, "gaudit-xs-box 1\ncopy old %lld 10\ncopy new %lld 20\n", now - 9 * 86400, now - 86400);
+    fclose(f);
+    snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/upload", home);
+    f = fopen(p, "w");
+    fprintf(f, "gaudit-xs-upload 1\nended %lld failed\ncopy old\n", now - 2 * 86400);
+    fclose(f);
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+    fclose(f);
+    const char *bl = strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 1) (days 1) (upload \"failed\") (upload-days 2) (changes 1))\n");
+    CHECK(bl != NULL);
+    /* Newest first. */
+    const char *c1 = strstr(out, "(bk-xs-box-copy (days 1) (bytes 20) (uploaded 0) (copy \"new\"))\n");
+    const char *c2 = strstr(out, "(bk-xs-box-copy (days 9) (bytes 10) (uploaded 1) (copy \"old\"))\n");
+    CHECK(bl != NULL && c1 != NULL && c2 != NULL && bl < c1 && c1 < c2);
+    /* Each copy in a position, the newer taking the second. */
+    CHECK(strstr(out, "(bk-xs-cloud-slot (id 1) (marked 0) (state \"whole\") (days 9) (bytes 10) (copy \"old\")") != NULL);
+    CHECK(strstr(out, "(bk-xs-cloud-slot (id 2) (marked 0) (state \"whole\") (days 1) (bytes 20) (copy \"new\")") != NULL);
+    /* A copy noted with the folders chosen now: nothing to bring up to date. */
+    {
+        gaudit_xs_config cf;
+        unsigned bad;
+        snprintf(p, sizeof p, "%s/.config/gaudit/extstore.conf", home);
+        FILE *cfp = fopen(p, "r");
+        static char ctext[8192];
+        size_t clen = cfp ? fread(ctext, 1, sizeof ctext, cfp) : 0;
+        if (cfp)
+            fclose(cfp);
+        CHECK(gaudit_xs_parse(ctext, clen, &cf, &bad) == 0);
+        char sel[65];
+        gaudit_xs_selection(&cf, sel);
+        CHECK(gaudit_xs_state_write_sel(home, GAUDIT_XS_CLOUD_STATE, now - 86400, now - 86400, sel) == 0);
+        f = fmemopen(out, sizeof out, "w");
+        CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+        fclose(f);
+        CHECK(strstr(out, "(upload-days 2) (changes 0))\n") != NULL);
+    }
+    /* A status through a link is not read. */
+    snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/box", home);
+    char q[1300];
+    snprintf(q, sizeof q, "%s/var/lib/gaudit-xs-public/box.real", home);
+    CHECK(rename(p, q) == 0 && symlink(q, p) == 0);
+    f = fmemopen(out, sizeof out, "w");
+    CHECK(gaudit_xs_collect(home, home, now, f) == 0);
+    fclose(f);
+    CHECK(strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 0)") != NULL);
+}
+
 static void test_cloud(void)
 {
     char text[4096];
@@ -542,6 +667,33 @@ static void test_cloud(void)
     char with_slots[4200];
     snprintf(with_slots, sizeof with_slots, "%sslot 1 -\nslot 2 -\n", text);
     CHECK(gaudit_xs_format(&cfg, out, sizeof out) == (int)strlen(with_slots) && !strcmp(out, with_slots));
+
+    /* Kept by root: the container's folder after "root", read back as
+     * written; never a relative one. */
+    {
+        char rtext[4096], rout[4096];
+        snprintf(rtext, sizeof rtext, "%scloud 2 week root /var/backups/gaudit\nslot 1 -\nslot 2 -\n", good);
+        CHECK(gaudit_xs_parse(rtext, strlen(rtext), &cfg, &bad) == 0 && cfg.cloud_root
+              && !strcmp(cfg.cloud, "/var/backups/gaudit") && cfg.cloud_keep == 2);
+        CHECK(gaudit_xs_format(&cfg, rout, sizeof rout) == (int)strlen(rtext) && !strcmp(rout, rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 2 week root var/backups\n", good);
+        CHECK(!parses(rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 2 week rooted /var/backups\n", good);
+        CHECK(!parses(rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 2 week /home/u/Cloud\n", good);
+        CHECK(gaudit_xs_parse(rtext, strlen(rtext), &cfg, &bad) == 0 && !cfg.cloud_root);
+        /* The service, for the rows' titles; read back as written. */
+        snprintf(rtext, sizeof rtext, "%scloud 1 week root jottacloud /var/backups/gaudit\nslot 1 - Hytta\n", good);
+        CHECK(gaudit_xs_parse(rtext, strlen(rtext), &cfg, &bad) == 0 && cfg.cloud_root
+              && !strcmp(cfg.cloud_service, "jottacloud") && !strcmp(cfg.cloud, "/var/backups/gaudit"));
+        CHECK(gaudit_xs_format(&cfg, rout, sizeof rout) == (int)strlen(rtext) && !strcmp(rout, rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 1 week root Jotta /var/backups/gaudit\n", good);
+        CHECK(!parses(rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 1 week root jottacloud  /var/backups/gaudit\n", good);
+        CHECK(!parses(rtext));
+        snprintf(rtext, sizeof rtext, "%scloud 1 week jottacloud /var/backups/gaudit\n", good);
+        CHECK(!parses(rtext));
+    }
 
     /* Named, one marked, in their own order; read back as written. */
     snprintf(text, sizeof text, "%scloud 3 week /home/someone/Jottacloud\nslot 4 - Hytta\nslot 2 x\n"
@@ -936,6 +1088,7 @@ int main(void)
     test_cloud();
     test_cloud_timer();
     test_cloud_collect();
+    test_box_collect();
     test_rotation();
     test_minutes_left();
     test_device_unit();

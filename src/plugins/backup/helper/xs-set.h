@@ -46,7 +46,10 @@ typedef enum {
 int gaudit_xs_polkit_text(const char *const *uuids, size_t n, char *buf, size_t size);
 int gaudit_xs_udev_text(const char *const *uuids, size_t n, char *buf, size_t size);
 int gaudit_xs_socket_text(uid_t uid, char *buf, size_t size);
-int gaudit_xs_service_text(const char *program, char *buf, size_t size);
+/* box: the container's folder (absolute) when the copies for the cloud are
+ * kept by root, NULL for none: the writer may then write there and to the
+ * folder open to all, and set the container's append-only mark. */
+int gaudit_xs_service_text(const char *program, const char *box, char *buf, size_t size);
 
 /* uid: the account that asked, from the kernel, never from what it says;
  * uuid: for add and remove. program, systemctl and udevadm: absolute paths,
@@ -60,3 +63,27 @@ gaudit_conf_result gaudit_xs_set(const gaudit_conf_env *env, gaudit_xs_set_op op
  * removed: done; not-there: the disk is not plugged in; precondition: it
  * is in use or mounted elsewhere; error: anything else. */
 gaudit_conf_result gaudit_xs_wipe(uid_t uid, const char *uuid, const char *program);
+
+/* The copies for the cloud kept by root (AGENTS.md, "Kept by root"), on
+ * with keep (1 to 4) copies and remote (xs_upload_remote_ok), or off with
+ * keep 0. On: the container's line on root's list, its folder
+ * (/var/backups/gaudit, root's alone) and the folder open to all for the
+ * statuses, the writer able to write there, and gaudit-xs-upload's setup
+ * and units, through the register. Off: all of that taken away but the
+ * folder and the container, whose copies are never deleted by the program;
+ * with no disk left, the writer too. program and uploader: absolute; sctl
+ * NULL in the tests. */
+#define GAUDIT_XS_BOX_DIR "var/backups/gaudit"
+gaudit_conf_result gaudit_xs_box(const gaudit_conf_env *env, uid_t uid, unsigned keep, const char *remote,
+                                 const char *program, const char *uploader, const char *sctl);
+
+/* The pool of the copies kept by root changed at the user's word, with the
+ * password, so it looks and works as a cloud folder's: keep the number of
+ * copies root keeps (1 to 4: the user's positions not taken out); mark a
+ * copy (folder) to go when the next copy is whole, before the oldest;
+ * unmark takes that back; delete takes it out of the container now, and
+ * the uploader then removes it at the remote. Each sets keep too. Only for
+ * the account whose copies they are. program: the writer, for its unit. */
+typedef enum { GAUDIT_XS_POOL_KEEP, GAUDIT_XS_POOL_MARK, GAUDIT_XS_POOL_UNMARK, GAUDIT_XS_POOL_DELETE } gaudit_xs_pool_op;
+gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gaudit_xs_pool_op op, const char *folder,
+                                      unsigned keep, const char *program);

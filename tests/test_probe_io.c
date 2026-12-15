@@ -72,6 +72,10 @@ int main(void)
     CHECK(gaudit_run_parse_line("(conf (template \"core.firewall.places\") (action \"add\") (result \"precondition\"))", &ev) == 0
           && strcmp(ev.conf.action, "add") == 0);
     CHECK(gaudit_run_parse_line("(conf (template \"core.firewall.places\") (action \"set\") (result \"written\"))", &ev) == 0);
+    /* The pool of the copies kept by root. */
+    CHECK(gaudit_run_parse_line("(conf (template \"core.backup.xs\") (action \"pool\") (result \"removed\"))", &ev) == 0
+          && strcmp(ev.conf.action, "pool") == 0);
+    CHECK(gaudit_run_parse_line("(conf (template \"t\") (action \"pools\") (result \"written\"))", &ev) != 0);
     CHECK(gaudit_run_parse_line("(end (status 4))", &ev) != 0);           /* no such status */
     CHECK(gaudit_run_parse_line("(elevated (on 2))", &ev) != 0);
     CHECK(gaudit_run_parse_line("(elevated (on 1) (on 1))", &ev) != 0);

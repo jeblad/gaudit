@@ -51,6 +51,22 @@ GtkWidget *gaudit_command_field_new_run(const char *command, const char *const *
 GtkWidget *gaudit_command_field_new_step(const char *command, const char *const *run_args,
                                          const char *failed);
 
+/* What to answer a program that asks one thing at a time (rclone config):
+ * ask, the program's own heading for the question, shown as it writes it
+ * when literal; type, what to type, NULL for Enter alone, shown as it is
+ * (monospace, bold) when typed, else in words; note under the row, may be
+ * NULL. */
+typedef struct {
+    const char *ask;
+    gboolean literal;
+    const char *type;
+    gboolean typed;
+    const char *note;
+} GauditAnswer;
+
+/* The answers as a table in a card, with the two columns' headings. */
+GtkWidget *gaudit_answers_new(const char *ask_heading, const char *type_heading, const GauditAnswer *a, size_t n);
+
 /* Called once a fix run from a command field has succeeded (e.g. to check
  * the finding again). */
 typedef void (*GauditFixedFn)(gpointer user_data);

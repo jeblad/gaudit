@@ -47,6 +47,8 @@
 #include "netguard.h"
 #include "sandbox.h"
 #include "vendor.h"
+#include "disks.h"
+#include "upload.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -167,6 +169,18 @@ static const struct {
     { "run xs-disk-add",         NULL,                     5 * 60 * 1000L },
     { "run xs-disk-remove",      NULL,                     5 * 60 * 1000L },
     { "run xs-off",              "xs-off\n",               5 * 60 * 1000L },
+    /* "run xs-disk-wipe <uuid>": the copies on a disk deleted, with the
+     * password, before it is taken out. */
+    { "run xs-disk-wipe",        NULL,                     15 * 60 * 1000L },
+    /* The copies for the cloud kept by root: "run xs-box-on <keep>
+     * <remote>", "run xs-box-off"; archivemount, which the uploader and a
+     * restore need. */
+    { "run xs-box-on",           NULL,                     5 * 60 * 1000L },
+    { "run xs-box-off",          "xs-box-off\n",           5 * 60 * 1000L },
+    { "run install-archivemount", "install-archivemount\n", 50 * 60 * 1000L },
+    /* Their pool, at the user's word: "run xs-box-pool keep <n>", or
+     * "mark|unmark|delete <copy> <n>". */
+    { "run xs-box-pool",         NULL,                     5 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -183,7 +197,8 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_INSTALL_CLAMD, RUN_CLAMD_ENABLE, RUN_INSTALL_BORG, RUN_INSTALL_CLAMAV, RUN_INSTALL_UFW,
        RUN_UFW_UNIT_ENABLE,
        RUN_INSTALL_FIREWALLD, RUN_INSTALL_VORTA, RUN_INSTALL_DEJA_DUP, RUN_INSTALL_RESTIC, RUN_INSTALL_DUPLICITY, RUN_INSTALL_DEJA_DUP_DUPLICITY,
-       RUN_XS_ADD, RUN_XS_REMOVE, RUN_XS_OFF, RUN_KINDS };
+       RUN_XS_ADD, RUN_XS_REMOVE, RUN_XS_OFF, RUN_XS_WIPE, RUN_XS_BOX_ON, RUN_XS_BOX_OFF, RUN_INSTALL_ARCHIVEMOUNT,
+       RUN_XS_BOX_POOL, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
@@ -192,7 +207,7 @@ static int is_exec_kind(int kind)
     return (kind >= RUN_APT_UPDATE && kind <= RUN_ADD_PPA) || kind == RUN_SNAP_DISCONNECT
            || kind == RUN_FRESHCLAM_ENABLE || kind == RUN_INSTALL_CLAMTK
            || kind == RUN_INSTALL_CLAMD || kind == RUN_CLAMD_ENABLE || kind == RUN_INSTALL_BORG
-           || (kind >= RUN_INSTALL_CLAMAV && kind <= RUN_INSTALL_DEJA_DUP_DUPLICITY);
+           || (kind >= RUN_INSTALL_CLAMAV && kind <= RUN_INSTALL_DEJA_DUP_DUPLICITY) || kind == RUN_INSTALL_ARCHIVEMOUNT;
 }
 
 static int is_place_kind(int kind)
@@ -202,7 +217,7 @@ static int is_place_kind(int kind)
 
 static int is_xs_kind(int kind)
 {
-    return kind == RUN_XS_ADD || kind == RUN_XS_REMOVE;
+    return kind == RUN_XS_ADD || kind == RUN_XS_REMOVE || kind == RUN_XS_WIPE;
 }
 
 /* The runs whose request carries arguments after its words. */
@@ -211,7 +226,8 @@ static int takes_args(int kind)
     return kind == RUN_REINSTALL || kind == RUN_ADD_PPA || kind == RUN_VENDOR_VERIFY
            || kind == RUN_VENDOR_INSTALL
            || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP)  /* service-lock among them */
-           || kind == RUN_SNAP_DISCONNECT || is_place_kind(kind) || is_xs_kind(kind);
+           || kind == RUN_SNAP_DISCONNECT || is_place_kind(kind) || is_xs_kind(kind) || kind == RUN_XS_BOX_ON
+           || kind == RUN_XS_BOX_POOL;
 }
 
 static int is_vendor_kind(int kind)
@@ -582,8 +598,10 @@ static int on_helper_line(char *line, void *ctx)
     const char *place_action = st->kind == RUN_NG_PLACE_ADD ? "add"
                              : st->kind == RUN_NG_PLACE_REMOVE ? "remove"
                              : st->kind == RUN_NG_PLACE_SET ? "set"
-                             : st->kind == RUN_XS_ADD ? "add"
-                             : st->kind == RUN_XS_REMOVE || st->kind == RUN_XS_OFF ? "remove" : NULL;
+                             : st->kind == RUN_XS_ADD || st->kind == RUN_XS_BOX_ON ? "add"
+                             : st->kind == RUN_XS_REMOVE || st->kind == RUN_XS_OFF || st->kind == RUN_XS_BOX_OFF ? "remove"
+                             : st->kind == RUN_XS_WIPE ? "wipe"
+                             : st->kind == RUN_XS_BOX_POOL ? "pool" : NULL;
     if (conf_on || conf_remove || place_action != NULL) {
         const char *want = place_action != NULL ? place_action : conf_on ? "on" : "remove";
         gaudit_run_event ev;
@@ -715,13 +733,14 @@ static int on_gui_line(char *line, void *ctx)
         if (!takes_args(i) || strncmp(line, runs[i].request, rl) != 0 || line[rl] != ' ')
             continue;
         const char *op_name = runs[i].request + 4;  /* after "run " */
-        const gaudit_apt_op *op = is_vendor_kind(i) || is_place_kind(i) || is_xs_kind(i) ? NULL
-                                                                                        : gaudit_apt_op_find(op_name);
+        int own_args = is_vendor_kind(i) || is_place_kind(i) || is_xs_kind(i) || i == RUN_XS_BOX_ON
+                       || i == RUN_XS_BOX_POOL;
+        const gaudit_apt_op *op = own_args ? NULL : gaudit_apt_op_find(op_name);
         char copy[sizeof st->helper_line];
         snprintf(copy, sizeof copy, "%s", line + rl + 1);
         const char *args[GAUDIT_APT_MAX_PACKAGES];
         size_t n = 0;
-        int ok = op != NULL || is_vendor_kind(i) || is_place_kind(i) || is_xs_kind(i);
+        int ok = op != NULL || own_args;
         char *save = NULL;
         for (char *p = strtok_r(copy, " ", &save); ok && p != NULL; p = strtok_r(NULL, " ", &save))
             ok = n < GAUDIT_APT_MAX_PACKAGES && (args[n++] = p) != NULL;
@@ -734,6 +753,17 @@ static int on_gui_line(char *line, void *ctx)
             ok = gaudit_ng_place_args_ok(op_name, args, n);
         else if (ok && is_xs_kind(i))
             ok = n == 1 && gaudit_xs_uuid_ok(args[0]);
+        else if (ok && i == RUN_XS_BOX_ON)
+            ok = n == 2 && strlen(args[0]) == 1 && args[0][0] >= '1' && args[0][0] <= '4'
+                 && xs_upload_remote_ok(args[1]);
+        else if (ok && i == RUN_XS_BOX_POOL) {
+            const char *num = n == 2 ? args[1] : n == 3 ? args[2] : "";
+            ok = strlen(num) == 1 && num[0] >= '1' && num[0] <= '4'
+                 && ((n == 2 && strcmp(args[0], "keep") == 0)
+                     || (n == 3 && (strcmp(args[0], "mark") == 0 || strcmp(args[0], "unmark") == 0
+                                    || strcmp(args[0], "delete") == 0)
+                         && xs_box_folder_ok(args[1])));
+        }
         else if (ok)
             ok = gaudit_apt_op_args_ok(op, args, n);
         if (!ok)

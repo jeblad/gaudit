@@ -30,10 +30,14 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
+#include "apt-ops.h"
+#include "upload.h"
 
 #include <string.h>
+#include <sys/statvfs.h>
 
 #define P_(s) g_dgettext(GAUDIT_BACKUP_DOMAIN, s)
+#define PN_(one, many, n) g_dngettext(GAUDIT_BACKUP_DOMAIN, one, many, n)
 
 #define MAX_REPOS 8
 #define MAX_CLOUDS 16
@@ -57,6 +61,7 @@ typedef struct {
     GtkWidget *disks_check, *cloud_check;                                    /* weak: where the copies go */
     GtkWidget *cloud_dropdown, *keep_dropdown, *profile_dropdown;           /* weak: the cloud folder */
     GtkWidget *apply_button, *undo_button, *cloud_result;                   /* weak: changed with a setup */
+    GtkWidget *root_check, *folder_check, *remote_entry, *box_button, *waiting;   /* weak: kept by root */
     Repo repos[MAX_REPOS];
     guint n_repos;
     Cloud clouds[MAX_CLOUDS];
@@ -68,6 +73,8 @@ typedef struct {
     gaudit_xs_config opened;   /* the setup as the page opened with it, for Undo */
     gaudit_xs_config want;     /* what Apply writes, while it does */
     gboolean have_setup, have_old, want_disks, want_cloud, writing;
+    gboolean box_apply;     /* kept by root chosen with a setup: only the cloud's line changes */
+    gboolean cloud_page;    /* opened from the cloud's group: its part only */
     guint step;             /* the sequence's last step heading */
 } Setup;
 
@@ -111,6 +118,11 @@ static void setup_unref(gpointer p)
     clear_weak(&s->apply_button);
     clear_weak(&s->undo_button);
     clear_weak(&s->cloud_result);
+    clear_weak(&s->root_check);
+    clear_weak(&s->folder_check);
+    clear_weak(&s->remote_entry);
+    clear_weak(&s->box_button);
+    clear_weak(&s->waiting);
     g_free(s);
 }
 
@@ -293,9 +305,18 @@ static void on_again(GtkButton *b, Setup *s)
 }
 
 static void cloud_section(Setup *s);
+static void box_section(Setup *s);
 
 static void show_setup(Setup *s)
 {
+    /* From the cloud's group: the cloud's part, and nothing of the disks. */
+    if (s->cloud_page) {
+        if (s->cfg.cloud_root)
+            box_section(s);
+        else
+            cloud_section(s);
+        return;
+    }
     heading(s, P_("The Setup"));
     g_autofree char *from = g_strdup_printf(
         /* TRANSLATORS: %s is the backup's folder. */
@@ -322,7 +343,6 @@ static void show_setup(Setup *s)
     /* The disks and the folders the copies take are changed in the report,
      * in the group Secondary Copies on External Disks and the two groups of folders. */
     say(s, P_("The disks, and the folders the copies take or leave out, are changed in the report."));
-    cloud_section(s);
     heading(s, P_("Set Up Again"));
     say(s, P_("Choose the backup, the key and where the copies go anew."));
     button(s, P_("Set Up Again"), FALSE, G_CALLBACK(on_again));
@@ -619,7 +639,7 @@ static void find_clouds(Setup *s)
 static char *keep_label(unsigned n, long long bytes)
 {
     /* TRANSLATORS: how many copies are kept in the cloud folder. */
-    g_autofree char *count = g_strdup_printf(g_dngettext(GAUDIT_BACKUP_DOMAIN, "%u copy", "%u copies", n), n);
+    g_autofree char *count = g_strdup_printf(PN_("%u copy", "%u copies", n), n);
     if (bytes <= 0)
         return g_steal_pointer(&count);
     /* With one kept, the one before stays until the new one is whole: two. */
@@ -779,9 +799,11 @@ static void on_without_cloud(GtkButton *b, Setup *s)
     finish_setup(s);
 }
 
-static void ask_cloud(Setup *s)
+static void ask_box(Setup *s);
+static void write_cloud(Setup *s, const gaudit_xs_config *cloud_from);
+
+static void ask_folder(Setup *s)
 {
-    step(s, P_("The Cloud Folder"));
     if (s->n_clouds == 0) {
         say(s, P_("No cloud service's folder was found on this computer. Set one up with the service's own program, "
                   "or with rclone under Cloud Services, then open this page again."));
@@ -792,8 +814,246 @@ static void ask_cloud(Setup *s)
     say(s, P_("The copies go in a folder of their own, gaudit-extstore, in the cloud folder you choose. The "
               "service's own program uploads them; the program needs no network for it."));
     s->cloud_none = FALSE;
-    cloud_choices(s, s->have_old ? &s->old : NULL);
+    cloud_choices(s, s->have_old && !s->old.cloud_root ? &s->old : NULL);
     button(s, P_("Set Up"), TRUE, G_CALLBACK(on_cloud_set_up));
+}
+
+static void on_way_next(GtkButton *b, Setup *s)
+{
+    if (s->root_check == NULL || s->folder_check == NULL)
+        return;
+    used(GTK_WIDGET(b));
+    gboolean root = gtk_check_button_get_active(GTK_CHECK_BUTTON(s->root_check));
+    gtk_widget_set_sensitive(s->root_check, FALSE);
+    gtk_widget_set_sensitive(s->folder_check, FALSE);
+    if (root)
+        ask_box(s);
+    else
+        ask_folder(s);
+}
+
+/* Two ways to the cloud: kept by root, the one recommended, or as the
+ * user, through a cloud service's folder on this computer. */
+static void ask_cloud(Setup *s)
+{
+    step(s, P_("The Cloud"));
+    say(s, P_("Kept by root, the copies are out of reach of your account, here and at the service, so ransomware "
+              "that runs as you cannot touch them. It takes the administrator password, and a login at the "
+              "service for root."));
+    say(s, P_("In a cloud service's folder, your account can change the copies, and what it changes is uploaded "
+              "too. It guards against fire and theft, not against ransomware."));
+    GtkWidget *root = gtk_check_button_new_with_label(P_("Kept by root (recommended)"));
+    GtkWidget *folder = gtk_check_button_new_with_label(P_("In a cloud service's folder"));
+    gtk_check_button_set_group(GTK_CHECK_BUTTON(folder), GTK_CHECK_BUTTON(root));
+    gboolean was_folder = s->have_old && s->old.cloud[0] != '\0' && !s->old.cloud_root;
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(was_folder ? folder : root), TRUE);
+    append(s, root);
+    append(s, folder);
+    set_weak(&s->root_check, root);
+    set_weak(&s->folder_check, folder);
+    button(s, P_("Next"), TRUE, G_CALLBACK(on_way_next));
+}
+
+/* --- Kept by root ------------------------------------------------------------------- */
+
+#define BOX_DIR "/var/backups/gaudit"
+#define ARCHIVEMOUNT "/usr/bin/archivemount"
+#define RCLONE "/usr/bin/rclone"
+
+/* Free room where the container goes: on its folder's filesystem, or the
+ * nearest folder above it that is there; -1 when not known. */
+static long long box_free(void)
+{
+    const char *at[] = { BOX_DIR, "/var/backups", "/var" };
+    struct statvfs v;
+    for (size_t i = 0; i < G_N_ELEMENTS(at); i++)
+        if (statvfs(at[i], &v) == 0)
+            return (long long)v.f_bavail * (long long)v.f_frsize;
+    return -1;
+}
+
+/* A package to install: op of the shared table, to copy or run (Debian's
+ * systems), else the system's own command, to copy. */
+static void install_field(Setup *s, const char *op, const char *names, const char *what)
+{
+    const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();
+    const gaudit_apt_op *o =
+        op != NULL && pkg != NULL && g_strcmp0(pkg->name, "debian") == 0 ? gaudit_apt_op_find(op) : NULL;
+    char shown[256];
+    say(s, what);
+    if (o != NULL && gaudit_apt_op_shown(o, NULL, 0, shown, sizeof shown) == 0) {
+        const char *run_args[] = { "session", "run", o->name, NULL };
+        append(s, gaudit_command_field_new_step(shown, run_args, NULL));
+    } else if (pkg != NULL && pkg->manual_install_command != NULL) {
+        g_autofree char *command = g_strdup_printf("%s %s", pkg->manual_install_command, names);
+        append(s, gaudit_command_field_new(command));
+    }
+}
+
+static void box_entry_changed(GtkEditable *e, Setup *s)
+{
+    if (s->box_button != NULL)
+        gtk_widget_set_sensitive(s->box_button, xs_upload_remote_ok(gtk_editable_get_text(e)));
+}
+
+static void box_on_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    Setup *s = data;
+    const char *r = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF
+                        ? result->conf.result
+                        : "error";
+    if (s->waiting != NULL)
+        gtk_widget_set_visible(s->waiting, FALSE);
+    if (s->box != NULL) {
+        if ((g_strcmp0(r, "written") == 0 || g_strcmp0(r, "unchanged") == 0) && s->box_apply) {
+            gaudit_xs_config chosen = s->want;
+            write_cloud(s, &chosen);
+        } else if (g_strcmp0(r, "written") == 0 || g_strcmp0(r, "unchanged") == 0)
+            finish_setup(s);
+        else if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
+            say(s, P_("Nothing was set up: the administrator password was not given."));
+        else if (g_strcmp0(r, "foreign") == 0 || g_strcmp0(r, "edited") == 0)
+            say(s, P_("Nothing was set up: a file the program would write was changed by something else."));
+        else if (g_strcmp0(r, "precondition") == 0)
+            say(s, P_("Nothing was set up: gaudit-xs-writer or gaudit-xs-upload is not installed, or another "
+                      "account's copies are set up already."));
+        else if (g_strcmp0(r, "unsafe") == 0)
+            say(s, P_("Nothing was set up: a folder on the way is not root's alone."));
+        else
+            /* The files may be written while systemctl failed: a new try
+             * finds them unchanged and starts the units again. */
+            say(s, P_("It could not be set up. Try again; if it fails again, the helper's log says why."));
+    }
+    setup_unref(s);
+}
+
+static void on_box_set_up(GtkButton *b, Setup *s)
+{
+    if (s->remote_entry == NULL || s->keep_dropdown == NULL || s->profile_dropdown == NULL)
+        return;
+    const char *remote = gtk_editable_get_text(GTK_EDITABLE(s->remote_entry));
+    if (!xs_upload_remote_ok(remote))
+        return;
+    if (!g_file_test(ARCHIVEMOUNT, G_FILE_TEST_IS_EXECUTABLE)) {
+        say(s, P_("archivemount is not installed yet. Install it above first."));
+        return;
+    }
+    unsigned keep = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->keep_dropdown)) + 1;
+    long long room = box_free();
+    /* The copies kept, and one more while a new one is written. */
+    if (s->copy_bytes > 0 && room >= 0 && (long long)(keep + 1) * s->copy_bytes > room) {
+        say(s, P_("There is not room here for that many copies, and one more while a new one is written. "
+                  "Choose fewer, or make room first."));
+        return;
+    }
+    used(GTK_WIDGET(b));
+    gtk_widget_set_sensitive(s->remote_entry, FALSE);
+    gtk_widget_set_sensitive(s->keep_dropdown, FALSE);
+    gtk_widget_set_sensitive(s->profile_dropdown, FALSE);
+    /* In the sequence, into what is set up; with a setup, only the cloud's
+     * part, written once the helper has done its part. */
+    gaudit_xs_config *to = s->box_apply ? &s->want : &s->cfg;
+    if (s->box_apply)
+        *to = s->cfg;
+    g_strlcpy(to->cloud, BOX_DIR, sizeof to->cloud);
+    to->cloud_root = 1;
+    /* Root's login is set up for Jottacloud on this page, so far. */
+    g_strlcpy(to->cloud_service, "jottacloud", sizeof to->cloud_service);
+    to->cloud_keep = keep;
+    to->n_slots = 0;
+    guint p = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->profile_dropdown));
+    to->cloud_profile = p == 1 ? GAUDIT_XS_CLOUD_FORTNIGHT : p == 2 ? GAUDIT_XS_CLOUD_MONTH : GAUDIT_XS_CLOUD_WEEK;
+    if (!gaudit_session_elevated())
+        set_weak(&s->waiting, say(s, P_("Waiting for administrator rights. Use the switch in the header bar; the "
+                                        "program then goes on by itself.")));
+    g_autofree char *cmd = g_strdup_printf("run xs-box-on %u %s", keep, remote);
+    if (!gaudit_session_run(cmd, NULL, box_on_done, setup_ref(s))) {
+        setup_unref(s);
+        say(s, P_("It is being set up already."));
+    }
+}
+
+static void ask_box(Setup *s)
+{
+    say(s, P_("The copies are kept in /var/backups/gaudit, a folder only root can open. Root uploads them with rclone "
+              "and a login of its own, to a place at the service that is not synced to this computer."));
+    if (!g_file_test(ARCHIVEMOUNT, G_FILE_TEST_IS_EXECUTABLE))
+        install_field(s, "install-archivemount", "archivemount",
+                      P_("archivemount, which root uses to read the copies when it uploads them, is not installed:"));
+    if (!g_file_test(RCLONE, G_FILE_TEST_IS_EXECUTABLE))
+        install_field(s, NULL, "rclone", P_("rclone, which uploads them, is not installed:"));
+    /* Jottacloud's, as on the rclone page under Cloud Services: rclone's
+     * own headings, from its Jottacloud documentation and source
+     * (backend/jottacloud, 2026-11-20). */
+    say(s, P_("Root needs a login at the service of its own, never yours. With Jottacloud, first make a login "
+              "token: log in on its web site, open Settings, then Security, find \"Personal login token\" and "
+              "press Generate. Copy what it shows. It can be used only once."));
+    say(s, P_("Then run rclone config for root in a terminal. It asks one thing at a time; answer like this:"));
+    append(s, gaudit_command_field_new("sudo rclone config --config /etc/gaudit/rclone.conf"));
+    const GauditAnswer a[] = {
+        { "No remotes found, make a new one?", TRUE, "n", TRUE,
+          P_("New remote. Never Set configuration password: it locks the file with a password, and root's "
+             "upload runs by itself, so nothing could type it. Only root can read the file already.") },
+        { "Enter name for new remote.", TRUE, "jotta", TRUE, NULL },
+        { "Option Storage.", TRUE, "jottacloud", TRUE,
+          P_("Type the name, not the number: the numbers in the list change between versions of rclone.") },
+        { "Option client_id.", TRUE, NULL, FALSE, P_("Press Enter, to leave it empty.") },
+        { "Option client_secret.", TRUE, NULL, FALSE, NULL },
+        { "Edit advanced config?", TRUE, "n", TRUE, NULL },
+        { "Option config_type.", TRUE, "standard", TRUE, P_("Standard authentication.") },
+        { "Option config_login_token.", TRUE, P_("Paste the token you made"), FALSE, NULL },
+        { "Use a non-standard device/mountpoint?", TRUE, "n", TRUE,
+          P_("The Archive section, which is apart from what is synced to your computers.") },
+        { "Keep this \"jotta\" remote?", TRUE, "y", TRUE, NULL },
+        { "Current remotes", TRUE, "q", TRUE, P_("Quit config.") },
+    };
+    append(s, gaudit_answers_new(P_("rclone asks"), P_("You type"), a, G_N_ELEMENTS(a)));
+    say(s, P_("Turn on two-factor login at the service too. Otherwise anyone with your password could empty it "
+              "from a browser."));
+    say(s, P_("Then the remote's name as you gave it, a colon, and a folder of its own there:"));
+    GtkWidget *e = gtk_entry_new();
+    gtk_editable_set_text(GTK_EDITABLE(e), "jotta:gaudit-copies");
+    gtk_widget_set_halign(e, GTK_ALIGN_START);
+    gtk_editable_set_width_chars(GTK_EDITABLE(e), 32);
+    append(s, e);
+    set_weak(&s->remote_entry, e);
+
+    say(s, P_("Each copy is the whole backup. It takes room both here and at the service, and the room at the "
+              "service is room you pay for. While a new copy is written, there is one more here."));
+    long long room = box_free();
+    if (room >= 0) {
+        g_autofree char *free_text = g_format_size((guint64)room);
+        g_autofree char *line = g_strdup_printf(
+            /* TRANSLATORS: %s is free room on a disk, as "120 GB". */
+            P_("There is %s free where they are kept."), free_text);
+        say(s, line);
+    }
+    GtkStringList *keep = gtk_string_list_new(NULL);
+    for (unsigned n = 1; n <= GAUDIT_XS_CLOUD_KEEP_MAX; n++) {
+        g_autofree char *label = keep_label(n, s->copy_bytes);
+        gtk_string_list_append(keep, label);
+    }
+    GtkWidget *kd = gtk_drop_down_new(G_LIST_MODEL(keep), NULL);
+    gtk_widget_set_halign(kd, GTK_ALIGN_START);
+    append(s, kd);
+    set_weak(&s->keep_dropdown, kd);
+
+    say(s, P_("A copy is written by itself, only while the computer is on mains power. A slow connection limits "
+              "how often one can be uploaded."));
+    const char *every[] = { P_("Every week (suggested)"), P_("About every two weeks"), P_("Every month"), NULL };
+    GtkWidget *pd = gtk_drop_down_new_from_strings(every);
+    gtk_widget_set_halign(pd, GTK_ALIGN_START);
+    append(s, pd);
+    set_weak(&s->profile_dropdown, pd);
+    if (s->have_old && s->old.cloud_root) {
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(kd), s->old.cloud_keep - 1);
+        gtk_drop_down_set_selected(GTK_DROP_DOWN(pd), (guint)s->old.cloud_profile);
+    }
+    GtkWidget *set_up = button(s, P_("Set Up"), TRUE, G_CALLBACK(on_box_set_up));
+    gtk_widget_set_sensitive(set_up, xs_upload_remote_ok(gtk_editable_get_text(GTK_EDITABLE(e))));
+    set_weak(&s->box_button, set_up);
+    CONNECT(e, "changed", box_entry_changed, s);
+    ask_size(s);
 }
 
 /* A suggested name for the disk at position i: letters, never numbers.
@@ -998,7 +1258,9 @@ static void write_done(Setup *s, GPtrArray *lines)
         return;
     }
     s->have_setup = TRUE;
-    if (s->cfg.cloud[0] != '\0')
+    if (s->cfg.cloud_root)
+        say(s, P_("A copy is written within a day, while the computer is on mains power, and root uploads it."));
+    else if (s->cfg.cloud[0] != '\0')
         say(s, P_("A copy is written to the cloud folder within a day, while the computer is on mains power."));
     if (s->cfg.n_disks == 0) {
         say(s, P_("Set up. Cloud folders are left out; what is copied is changed in the report."));
@@ -1070,7 +1332,10 @@ static void apply_done(Setup *s, GPtrArray *lines)
     } else {
         gboolean had = s->cfg.cloud[0] != '\0';
         s->cfg = s->want;
-        cloud_result(s, s->cfg.cloud[0] != '\0'
+        cloud_result(s, s->cfg.cloud_root
+                            ? P_("Written. A copy is written within a day, while the computer is on mains power, "
+                                 "and root uploads it.")
+                        : s->cfg.cloud[0] != '\0'
                             ? P_("Written. A copy is written to the cloud folder within a day, while the computer is "
                                  "on mains power.")
                         : had ? P_("Written. No more copies are written to the cloud folder; those there are kept.")
@@ -1083,7 +1348,11 @@ static void write_cloud(Setup *s, const gaudit_xs_config *cloud_from)
 {
     s->want = s->cfg;
     g_strlcpy(s->want.cloud, cloud_from->cloud, sizeof s->want.cloud);
+    s->want.cloud_root = cloud_from->cloud_root;
+    g_strlcpy(s->want.cloud_service, cloud_from->cloud_service, sizeof s->want.cloud_service);
     s->want.cloud_keep = cloud_from->cloud_keep;
+    if (s->want.cloud_root)
+        s->want.n_slots = 0;   /* the pool's positions are the cloud folder's only */
     s->want.cloud_profile = cloud_from->cloud_profile;
     if (s->want.cloud[0] == '\0' && s->want.n_disks == 0) {
         cloud_result(s, P_("No disk is chosen either, so the copies would stop altogether. Add a disk in the report "
@@ -1129,6 +1398,23 @@ static void on_cloud_undo(G_GNUC_UNUSED GtkButton *b, Setup *s)
     write_cloud(s, &s->opened);
 }
 
+/* Kept by root instead, with a setup: the cloud folder's part above is
+ * over, and only the cloud's line changes. */
+static void on_box_start(GtkButton *b, Setup *s)
+{
+    used(GTK_WIDGET(b));
+    GtkWidget **old[] = { &s->cloud_dropdown, &s->keep_dropdown, &s->profile_dropdown, &s->apply_button,
+                          &s->undo_button };
+    for (size_t i = 0; i < G_N_ELEMENTS(old); i++) {
+        if (*old[i] != NULL)
+            gtk_widget_set_sensitive(*old[i], FALSE);
+        clear_weak(old[i]);
+    }
+    s->box_apply = TRUE;
+    ask_box(s);
+    set_weak(&s->cloud_result, say(s, ""));
+}
+
 /* The cloud folder is in use when one is chosen; None takes it away, and
  * the copies there are kept. A conf page's buttons: Undo far left, Apply
  * on the right. */
@@ -1160,6 +1446,72 @@ static void cloud_section(Setup *s)
         CONNECT(s->keep_dropdown, "notify::selected", cloud_changed, s);
     CONNECT(s->profile_dropdown, "notify::selected", cloud_changed, s);
     cloud_buttons(s);
+
+    heading(s, P_("Copies Kept by Root"));
+    say(s, P_("Kept by root, the copies are out of reach of your account, here and at the service, so ransomware "
+              "that runs as you cannot touch them. The disks stay as they are."));
+    button(s, P_("Keep Them by Root"), FALSE, G_CALLBACK(on_box_start));
+}
+
+/* Kept by root, switched off: the helper takes away what it set up, then
+ * the setup no longer names the container. The copies here and at the
+ * service stay. */
+static void box_off_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    Setup *s = data;
+    const char *r = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF
+                        ? result->conf.result
+                        : "error";
+    if (s->waiting != NULL)
+        gtk_widget_set_visible(s->waiting, FALSE);
+    if (s->box != NULL) {
+        if (g_strcmp0(r, "removed") == 0 || g_strcmp0(r, "not-there") == 0) {
+            gaudit_xs_config none = { 0 };
+            none.cloud_profile = GAUDIT_XS_CLOUD_WEEK;
+            write_cloud(s, &none);
+        } else if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED) {
+            cloud_result(s, P_("Nothing changed: the administrator password was not given."));
+        } else {
+            cloud_result(s, P_("It could not be switched off. Nothing was changed."));
+        }
+        if (s->apply_button != NULL)
+            gtk_widget_set_sensitive(s->apply_button, s->cfg.cloud_root);
+    }
+    setup_unref(s);
+}
+
+static void on_box_off(GtkButton *b, Setup *s)
+{
+    if (s->cfg.n_disks == 0) {
+        cloud_result(s, P_("No disk is chosen either, so the copies would stop altogether. Add a disk in the report "
+                           "first, or use Set Up Again."));
+        return;
+    }
+    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    cloud_result(s, "");
+    if (!gaudit_session_elevated())
+        cloud_result(s, P_("Waiting for administrator rights. Use the switch in the header bar; the program then "
+                           "goes on by itself."));
+    if (!gaudit_session_run("run xs-box-off", NULL, box_off_done, setup_ref(s)))
+        setup_unref(s);
+}
+
+static void box_section(Setup *s)
+{
+    heading(s, P_("Copies Kept by Root"));
+    g_autofree char *what = g_strdup_printf(
+        /* TRANSLATORS: %u is how many copies are kept. */
+        PN_("%u copy is kept in /var/backups/gaudit, which only root can open, and root uploads it to the service.",
+            "%u copies are kept in /var/backups/gaudit, which only root can open, and root uploads them to the "
+            "service.",
+            s->cfg.cloud_keep),
+        s->cfg.cloud_keep);
+    say(s, what);
+    say(s, P_("Switching off stops new copies. Those kept here and at the service stay."));
+    GtkWidget *off = button(s, P_("Switch Off"), TRUE, G_CALLBACK(on_box_off));
+    set_weak(&s->apply_button, off);
+    GtkWidget *result = say(s, "");
+    set_weak(&s->cloud_result, result);
 }
 
 /* --- The page ------------------------------------------------------------------- */
@@ -1203,9 +1555,14 @@ static gboolean load_setup(gaudit_xs_config *cfg)
            g_file_get_contents(path, &text, &len, NULL) && gaudit_xs_parse(text, len, cfg, &bad) == 0;
 }
 
-AdwNavigationPage *gaudit_backup_extstore_page(void)
+AdwNavigationPage *gaudit_backup_extstore_page(gboolean cloud)
 {
-    AdwNavigationPage *page = gaudit_fix_page_new(
+    AdwNavigationPage *page = cloud ? gaudit_fix_page_new(
+        P_("Secondary Copies in the Cloud"),
+        P_("An extra copy of the backup at a cloud service, which survives a fire, a theft or a broken computer."),
+        P_("Kept by root, the copies are out of reach of your account, and root uploads them with a login of its "
+           "own. In a cloud service's folder, the service's program uploads them, and your account can change them."),
+        NULL, NULL, NULL, NULL, NULL, NULL) : gaudit_fix_page_new(
         P_("Secondary Copies"),
         P_("Besides the backup on this computer, an extra copy kept elsewhere: on disks or USB sticks in a "
            "drawer, which survive a fire, a theft or a broken computer, or in a cloud service's folder."),
@@ -1219,6 +1576,7 @@ AdwNavigationPage *gaudit_backup_extstore_page(void)
         return page;
     Setup *s = g_new0(Setup, 1);
     s->refs = 1;
+    s->cloud_page = cloud;
     set_weak(&s->box, box);
     set_weak(&s->last, anchor);
     g_object_set_data_full(G_OBJECT(page), "gaudit-extstore-setup", s, setup_unref);

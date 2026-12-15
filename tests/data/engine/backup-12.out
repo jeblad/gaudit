@@ -5,7 +5,7 @@
 (section (title (msg "Secondary Copies on External Disks")) (description (msg "An extra copy on disks kept elsewhere, each week one disk's turn. The last line of defense if everything goes wrong.")) (summary (msg "The newest copy was written {when}" (when (msg "today")))) (fix extstore (item 4)) (edit xs-disks) (more "Backup-Secondary-Copies"))
 (row (verdict advice) (title (msg "Only one disk")) (subtitle (msg "While a copy is written, the only one stands by the computer; a second disk that takes turns keeps one away")))
 (row (verdict ok) (title (text "BIGDISK")) (subtitle (join (upcase (msg "ID {uuid}" (uuid "5C6D-7E8F"))) (msg "the last copy was written {when}" (when (msg "today"))))) (item 5) (short (msg "{disk}, {when}" (disk "BIGDISK") (when (msg "today")))))
-(section (title (msg "Secondary Copies in the Cloud")) (description (msg "An extra copy in a cloud service's folder, which its program uploads. It guards against fire and theft, not ransomware.")) (info) (fix extstore (item 4)) (more "Backup-Secondary-Copies"))
+(section (title (msg "Secondary Copies in the Cloud")) (description (msg "An extra copy in a cloud service's folder, which its program uploads. It guards against fire and theft, not ransomware.")) (info) (fix extstore-cloud (item 4)) (more "Backup-Secondary-Copies"))
 (row (verdict advice) (title (msg "No cloud folder is chosen")) (subtitle (msg "Copies can also go to a cloud service's folder")))
 (section (title (msg "Folders in the Secondary Copies")) (description (msg "Only these folders are copied; with none, the whole backup is. Limit them when the disk or the cloud has little room.")) (info) (edit xs-include))
 (row (verdict ok) (title (msg "The whole backup")) (subtitle (msg "No folder is chosen, so all of it is copied")))

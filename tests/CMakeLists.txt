@@ -486,6 +486,12 @@ if(TARGET gaudit_appimage_read)
 endif()
 
 # gaudit-xs-writer: the session with the user's side and the copies it keeps.
+# The container for secondary copies kept by root: added at its end, dropped
+# from its head, read back by tar itself.
+add_executable(test_xs_box test_xs_box.c)
+target_link_libraries(test_xs_box PRIVATE gaudit_xs_store)
+add_test(NAME xs-box COMMAND test_xs_box)
+
 add_executable(test_xs_writer test_xs_writer.c)
 target_include_directories(test_xs_writer PRIVATE ${PROJECT_SOURCE_DIR}/src/helper)
 target_link_libraries(test_xs_writer PRIVATE gaudit_xs_store)

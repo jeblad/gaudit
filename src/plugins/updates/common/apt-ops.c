@@ -74,6 +74,9 @@ static const char *const install_clamd_argv[] = { APT_GET, "install", "clamav-da
 /* Backup's (core.backup): Borg, and secret-tool, which
  * keeps the program's backup's passphrase in GNOME Keyring. */
 static const char *const install_borg_argv[] = { APT_GET, "install", "borgbackup", "libsecret-tools", NULL };
+/* The secondary copies kept by root: archivemount, which mounts their
+ * container for the uploader and for a restore. */
+static const char *const install_archivemount_argv[] = { APT_GET, "install", "archivemount", NULL };
 static const char *const clamd_enable_argv[] = {
     "/usr/bin/systemctl", "enable", "--now", "clamav-daemon.service", NULL,
 };
@@ -164,6 +167,7 @@ static const gaudit_apt_op ops[] = {
     { "install-clamav-daemon", install_clamd_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "clamd-enable",       clamd_enable_argv,    GAUDIT_APT_ARGS_NONE, NULL },
     { "install-borgbackup", install_borg_argv,    GAUDIT_APT_ARGS_NONE, NULL },
+    { "install-archivemount", install_archivemount_argv, GAUDIT_APT_ARGS_NONE, NULL },
     { "install-clamav",     install_clamav_argv,  GAUDIT_APT_ARGS_NONE, NULL },
     { "install-ufw",        install_ufw_argv,     GAUDIT_APT_ARGS_NONE, NULL },
     { "ufw-unit-enable",    ufw_unit_enable_argv, GAUDIT_APT_ARGS_NONE, NULL },

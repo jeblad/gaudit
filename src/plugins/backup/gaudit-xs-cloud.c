@@ -138,7 +138,9 @@ static void fill_write(Edit *e)
      * before the copy, so nothing is offered until the new one is in. */
     gtk_widget_set_visible(e->write, !e->awaiting && (e->changes || busy));
     gtk_widget_set_sensitive(e->write, !e->busy && !busy);
-    gtk_widget_set_tooltip_text(e->write, busy ? P_("A copy is being written") : P_("Write a Copy Now"));
+    gtk_widget_set_tooltip_text(e->write, busy ? (e->root ? P_("A copy is being written or uploaded")
+                                                          : P_("A copy is being written"))
+                                               : P_("Write a Copy Now"));
 }
 
 /* How a run started here ended, as a toast where it was started: the
@@ -151,7 +153,9 @@ static void say_result(Edit *e)
         return;
     e->ran = FALSE;
     if (strcmp(code, "ok") == 0)
-        info(e, e->root ? P_("The copy is written, and root uploads it") : P_("The copy is written to the cloud folder"));
+        info(e, e->root ? P_("The copy is at the service") : P_("The copy is written to the cloud folder"));
+    else if (strcmp(code, "kept") == 0)
+        info(e, P_("Root keeps the copy; it is not at the service yet"));
     else if (strcmp(code, "already") == 0)
         info(e, e->root ? P_("Root keeps the newest copy already") : P_("The cloud folder has the newest copy already"));
     else if (message[0])

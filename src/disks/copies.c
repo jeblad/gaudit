@@ -316,6 +316,11 @@ typedef struct {
     struct { gint64 at; guint64 written; } seen[6];   /* the last minutes, for the speed now */
     guint n_seen;
     char *progress;               /* how far it has come, as the message says it; NULL before the first */
+    gboolean root;                /* to the cloud, kept by root: root uploads it, not the service's program */
+    char *box_copy;               /* kept by root, written: its folder, waited for at the service */
+    long long box_since;          /* when it was whole in the container */
+    gint64 box_waited;            /* when the wait began, monotonic */
+    char *box_ending;             /* what the message says of the backup besides, " · " joined; may be NULL */
     GtkWidget *page;              /* weak: the window's, while it is open */
     gboolean cloud;               /* to the cloud folder: no disk, and one message at the end */
     char *folder;                 /* the cloud folder, for the program's record of its copies */
@@ -339,8 +344,9 @@ static void writing_page_fill(Writing *w)
 {
     if (w->page == NULL)
         return;
-    g_autofree char *text = g_strdup_printf("%s\n\n%s", w->progress != NULL ? w->progress : _("Starting…"),
-                                            keep_in_text());
+    /* A copy to the cloud has no disk to keep in. */
+    const char *progress = w->progress != NULL ? w->progress : _("Starting…");
+    g_autofree char *text = w->cloud ? g_strdup(progress) : g_strdup_printf("%s\n\n%s", progress, keep_in_text());
     g_autofree char *escaped = g_markup_escape_text(text, -1);
     adw_status_page_set_description(ADW_STATUS_PAGE(w->page), escaped);
 }
@@ -386,7 +392,7 @@ static void writing_progress_send(Writing *w)
     g_autofree char *id = notification_id(w->uuid);
     g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
     g_autoptr(GNotification) n = g_notification_new(title);
-    g_notification_set_body(n, w->progress);
+    g_notification_set_body(n, w->progress != NULL ? w->progress : _("Starting…"));
     g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
     g_notification_set_default_action_and_target(n, "app.show-writing", "s", w->uuid);
     g_application_send_notification(w->app, id, n);
@@ -397,15 +403,33 @@ static void writing_progress_send(Writing *w)
  * long is left at the speed of the last minutes: a stick is often fast at
  * first and slow after that. It is replaced, at low priority, so it stays
  * in the list without popping up again. */
+static void progress_update(Writing *w, guint64 to_disk);
+
 static gboolean write_tick(gpointer data)
 {
     Writing *w = data;
     unsigned long long sectors = 0;
     unsigned under_way;
-    guint64 written, total;
     if (gaudit_av_written(w->uuid, &sectors, &under_way) != 0 || sectors < w->sectors)
         return G_SOURCE_CONTINUE;
-    gaudit_xs_write_progress(w->copy, (sectors - w->sectors) * 512, &written, &total);
+    progress_update(w, (sectors - w->sectors) * 512);
+    return G_SOURCE_CONTINUE;
+}
+
+/* A copy to the cloud the user asked for, each minute: what the writer
+ * has taken, by what was handed over and what is read back, since no disk
+ * of its own can be counted. Not one the timer writes: then only how it
+ * ended is said. */
+static gboolean cloud_tick(gpointer data)
+{
+    progress_update(data, G_MAXUINT64 / 2);
+    return G_SOURCE_CONTINUE;
+}
+
+static void progress_update(Writing *w, guint64 to_disk)
+{
+    guint64 written, total;
+    gaudit_xs_write_progress(w->copy, to_disk, &written, &total);
     /* Nothing is written while what is on the disk is checked, which can
      * take minutes: said once, instead of a count that stands still. */
     GauditXsChecking checking = gaudit_xs_write_checking(w->copy);
@@ -417,10 +441,10 @@ static gboolean write_tick(gpointer data)
             w->progress = g_strdup(text);
             writing_progress_send(w);
         }
-        return G_SOURCE_CONTINUE;
+        return;
     }
     if (written == 0)
-        return G_SOURCE_CONTINUE;
+        return;
     if (w->n_seen == G_N_ELEMENTS(w->seen)) {
         memmove(&w->seen[0], &w->seen[1], (w->n_seen - 1) * sizeof w->seen[0]);
         w->n_seen--;
@@ -451,7 +475,6 @@ static gboolean write_tick(gpointer data)
     g_free(w->progress);
     w->progress = g_strdup(body->str);
     writing_progress_send(w);
-    return G_SOURCE_CONTINUE;
 }
 
 /* The copy is no longer under way. */
@@ -468,6 +491,8 @@ static void writing_end(Writing *w)
     g_free(w->name);
     g_free(w->progress);
     g_free(w->folder);
+    g_free(w->box_copy);
+    g_free(w->box_ending);
     g_free(w);
 }
 
@@ -589,11 +614,81 @@ static gboolean cloud_fill_next(Writing *w)
     return FALSE;
 }
 
+#define UPLOAD_LOOK_SECONDS 30
+#define UPLOAD_WAIT_HOURS 6
+
+/* Kept by root: the copy is done when it is at the service. The message
+ * says so then, the state it ends in, never that an upload is under way
+ * when it may be over by the time it is read. */
+static void box_ending(Writing *w, int how)
+{
+    g_autofree char *id = notification_id(w->uuid);
+    const char *title, *more;
+    if (how > 0) {
+        title = _("The copy is at the service");
+        more = NULL;
+        w->result = "ok";
+    } else if (how < 0) {
+        title = _("The upload to the service failed");
+        more = _("root's login at the service, or the remote's name, may be wrong");
+        w->result = "failed";
+        g_free(w->result_message);
+        w->result_message = g_strdup(more);
+    } else {
+        title = _("Root keeps the copy");
+        more = _("it is not at the service yet; the report says when it is");
+        w->result = "kept";
+    }
+    g_autofree char *body = w->box_ending != NULL && more != NULL ? g_strjoin(" · ", w->box_ending, more, NULL)
+                            : g_strdup(w->box_ending != NULL ? w->box_ending : more != NULL ? more : "");
+    g_autoptr(GNotification) n = g_notification_new(title);
+    if (body[0])
+        g_notification_set_body(n, body);
+    g_application_send_notification(w->app, id, n);
+    note_sent(w->uuid, how > 0);
+    writing_end(w);
+}
+
+static gboolean upload_tick(gpointer data)
+{
+    Writing *w = data;
+    int how = gaudit_xs_upload_after("", w->box_copy, w->box_since);
+    if (how == 0 && g_get_monotonic_time() - w->box_waited < (gint64)UPLOAD_WAIT_HOURS * 3600 * G_USEC_PER_SEC)
+        return G_SOURCE_CONTINUE;
+    w->tick = 0;
+    box_ending(w, how);
+    return G_SOURCE_REMOVE;
+}
+
+/* Kept by root and written: wait for root's upload. The newest copy in the
+ * container is this one. Asked for by the user, the message says that it
+ * is uploaded meanwhile; written by the timer, nothing is said until the
+ * end. FALSE when the copy cannot be told: then it ends at once. */
+static gboolean box_wait(Writing *w, const char *ending)
+{
+    static gaudit_xs_cloud_copy now[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = gaudit_xs_box_list("", now, GAUDIT_XS_CLOUD_COPIES_MAX);
+    if (n <= 0)
+        return FALSE;
+    w->box_copy = g_strdup(now[0].name);
+    w->box_since = now[0].written > 0 ? now[0].written : (long long)time(NULL);
+    w->box_waited = g_get_monotonic_time();
+    w->box_ending = ending != NULL && ending[0] ? g_strdup(ending) : NULL;
+    if (w->now) {
+        g_free(w->progress);
+        w->progress = g_strdup(_("Uploading to the service…"));
+        writing_progress_send(w);
+    }
+    w->tick = g_timeout_add_seconds(UPLOAD_LOOK_SECONDS, upload_tick, w);
+    return TRUE;
+}
+
 static void write_done(const GauditXsWriteResult *r, gpointer data)
 {
     Writing *w = data;
     if (w->tick != 0)
         g_source_remove(w->tick);
+    w->tick = 0;
     /* Asked for by the user, a run also takes the marked positions away
      * when nothing new was written, and fills those with no copy. */
     if (w->cloud)
@@ -609,7 +704,8 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     if (w->cloud && r->ok && r->already) {
         if (w->now && w->fills == 0) {
             g_autofree char *nid = notification_id(w->uuid);
-            g_autoptr(GNotification) n = g_notification_new(_("The cloud folder has the newest copy already"));
+            g_autoptr(GNotification) n = g_notification_new(w->root ? _("Root keeps the newest copy already")
+                                                                     : _("The cloud folder has the newest copy already"));
             g_notification_set_body(n, _("Nothing new has been backed up since the last copy"));
             g_application_send_notification(w->app, nid, n);
         }
@@ -640,9 +736,27 @@ static void write_done(const GauditXsWriteResult *r, gpointer data)
     if (r->ok && r->missing != NULL)
         /* TRANSLATORS: %s is one or more folders' names. */
         g_ptr_array_insert(parts, 0, g_strdup_printf(_("Not in the backup: %s"), r->missing));
-    if (w->cloud && r->ok) {
+    if (w->cloud && w->root && r->ok) {
+        /* Noted as for any copy: when, and with which folders. */
+        const char *home = home_dir();
+        if (home != NULL)
+            gaudit_xs_state_write_sel(home, GAUDIT_XS_CLOUD_STATE, r->made, (long long)time(NULL),
+                                      w->sel[0] ? w->sel : NULL);
+        /* Done when it is at the service: said then. */
+        g_ptr_array_add(parts, NULL);
+        g_autofree char *ending = g_strjoinv(" · ", (char **)parts->pdata);
+        g_ptr_array_free(parts, TRUE);
+        if (box_wait(w, ending))
+            return;
+        box_ending(w, 0);
+        return;
+    } else if (w->cloud && r->ok) {
+        /* Written here; at the service once its own program has uploaded
+         * it, which the program does not see. */
         title = g_strdup(_("The copy is written to the cloud folder"));
-        g_ptr_array_add(parts, g_strdup(_("the cloud service uploads it")));
+        g_ptr_array_add(parts, g_strdup(_("at the service once its program has uploaded it")));
+    } else if (w->cloud && w->root) {
+        title = g_strdup(_("The copy to the cloud failed"));
     } else if (w->cloud) {
         title = g_strdup(_("The copy to the cloud folder failed"));
         g_ptr_array_set_size(parts, 0);
@@ -830,9 +944,15 @@ static void cloud_copy(GApplication *app, gboolean now)
     (void)gaudit_xs_writing_set(CLOUD_KEY, 1);
     w->app = app;
     w->uuid = g_strdup(CLOUD_KEY);
-    w->name = g_strdup(_("the cloud folder"));
+    w->name = g_strdup(cfg.cloud_root ? _("the cloud") : _("the cloud folder"));
     w->cloud = TRUE;
+    w->root = cfg.cloud_root;
     w->now = now;
+    /* Asked for: how far it has come, each minute, as for a disk. */
+    if (now) {
+        w->tick = g_timeout_add_seconds(TICK_SECONDS, cloud_tick, w);
+        writing_progress_send(w);   /* "Starting…" until the first minute */
+    }
     g_application_hold(app);
     /* Kept by root: to the writer, which keeps the container; the pool,
      * its positions and the record are the cloud folder's only. */
@@ -875,8 +995,19 @@ static gboolean on_stop_signal(gpointer app)
         while (g_hash_table_iter_next(&iter, NULL, &value)) {
             Writing *w = value;
             g_autofree char *id = notification_id(w->uuid);
+            /* Kept by root and written, waiting for the upload: the copy
+             * is safe, and root uploads it without the companion. */
+            if (w->box_copy != NULL) {
+                g_autoptr(GNotification) kept = g_notification_new(_("Root keeps the copy"));
+                g_notification_set_body(kept, _("it is not at the service yet; the report says when it is"));
+                g_application_send_notification(app, id, kept);
+                note_sent(w->uuid, FALSE);
+                (void)gaudit_xs_writing_set(w->uuid, 0);
+                continue;
+            }
             /* TRANSLATORS: %s is the name the user gave the disk. */
-            g_autofree char *title = w->cloud ? g_strdup(_("The copy to the cloud folder was stopped"))
+            g_autofree char *title = w->cloud && w->root ? g_strdup(_("The copy to the cloud was stopped"))
+                                     : w->cloud          ? g_strdup(_("The copy to the cloud folder was stopped"))
                                               : g_strdup_printf(_("The copy to %s was stopped"), w->name);
             g_autoptr(GNotification) n = g_notification_new(title);
             g_notification_set_body(n, w->cloud ? _("It goes on by itself within a day, when the computer is on mains power.")

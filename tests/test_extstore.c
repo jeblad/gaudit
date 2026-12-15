@@ -618,6 +618,20 @@ static void test_box_collect(void)
     const char *c1 = strstr(out, "(bk-xs-box-copy (days 1) (bytes 20) (uploaded 0) (copy \"new\"))\n");
     const char *c2 = strstr(out, "(bk-xs-box-copy (days 9) (bytes 10) (uploaded 1) (copy \"old\"))\n");
     CHECK(bl != NULL && c1 != NULL && c2 != NULL && bl < c1 && c1 < c2);
+    /* Whether the uploader has finished with a copy: a run that ended
+     * before it was there says nothing; one after, failed, says so. */
+    CHECK(gaudit_xs_upload_after(home, "old", now - 3 * 86400) == -1);
+    CHECK(gaudit_xs_upload_after(home, "old", now - 86400) == 0);
+    snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/upload", home);
+    f = fopen(p, "w");
+    fprintf(f, "gaudit-xs-upload 1\nended %lld ok\ncopy old\ncopy new\n", now - 60);
+    fclose(f);
+    CHECK(gaudit_xs_upload_after(home, "new", now - 600) == 1);
+    CHECK(gaudit_xs_upload_after(home, "newer", now - 600) == 0);   /* begun before it was there */
+    CHECK(gaudit_xs_upload_after(home, "new", now) == 0);
+    f = fopen(p, "w");
+    fprintf(f, "gaudit-xs-upload 1\nended %lld failed\ncopy old\n", now - 2 * 86400);
+    fclose(f);
     /* Each copy in a position, the newer taking the second. */
     CHECK(strstr(out, "(bk-xs-cloud-slot (id 1) (marked 0) (state \"whole\") (days 9) (bytes 10) (copy \"old\")") != NULL);
     CHECK(strstr(out, "(bk-xs-cloud-slot (id 2) (marked 0) (state \"whole\") (days 1) (bytes 20) (copy \"new\")") != NULL);

@@ -282,7 +282,8 @@ int gaudit_xs_writing_set(const char *key, int on);
 int gaudit_xs_writing_under_way(const char *key, const char *program);
 /* How the copy ended, left beside the mark as it goes, for the report to
  * say where the user started it (done-<key>): "ok", "already" (nothing new
- * to write) or "failed", and for a failure what it said, one line. take
+ * to write), "failed", or "kept" (kept by root, not at the service within
+ * the time the companion waits), and for a failure what it said, one line. take
  * reads it and takes it away: 0, or -1 when there is none. */
 int gaudit_xs_writing_result_set(const char *key, const char *code, const char *message);
 int gaudit_xs_writing_result_take(const char *key, char *code, size_t code_size, char *message, size_t message_size);
@@ -447,6 +448,12 @@ int gaudit_xs_parse_box_copy_line(const char *line, gaudit_xs_box_copy_line *out
  * whole, its fingerprint not known. At most max; -1 when the status cannot
  * be read. */
 int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max);
+
+/* Whether the uploader has finished with copy since since (seconds since
+ * the epoch), by its status under root: 1 a run ended after it with the
+ * copy at the remote; -1 a run ended after it and failed; 0 not yet (none
+ * ended since, or one that began before the copy was there). */
+int gaudit_xs_upload_after(const char *root, const char *copy, long long since);
 
 /* The writer's status of the container ("gaudit-xs-box 1", then "copy
  * <folder> <written> <bytes>" per whole copy, oldest first): the copies,

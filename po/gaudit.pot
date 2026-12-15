@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 07:57+0100\n"
+"POT-Creation-Date: 2026-12-15 08:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -418,7 +418,7 @@ msgid ""
 msgstr ""
 
 #: src/gui/gaudit-window.c:1626 src/gui/gaudit-task-page.c:773
-#: src/disks/copies.c:953
+#: src/disks/copies.c:1084
 msgid "_Cancel"
 msgstr ""
 
@@ -2465,168 +2465,208 @@ msgstr ""
 msgid "Write the Copy"
 msgstr ""
 
-#: src/disks/copies.c:334
+#: src/disks/copies.c:339
 msgid "Do not take it out until the program says it is done."
 msgstr ""
 
-#: src/disks/copies.c:342
+#: src/disks/copies.c:348 src/disks/copies.c:395
 msgid "Starting…"
 msgstr ""
 
-#: src/disks/copies.c:358 src/disks/copies.c:387 src/disks/copies.c:732
+#: src/disks/copies.c:364 src/disks/copies.c:393 src/disks/copies.c:846
 #, c-format
 msgid "Writing the copy to %s"
 msgstr ""
 
-#: src/disks/copies.c:413
+#: src/disks/copies.c:437
 msgid "Checking what is written already…"
 msgstr ""
 
-#: src/disks/copies.c:414
+#: src/disks/copies.c:438
 msgid "Checking the copy on the disk…"
 msgstr ""
 
-#: src/disks/copies.c:438
+#: src/disks/copies.c:462
 #, c-format
 msgid "%s of about %s"
 msgstr ""
 
-#: src/disks/copies.c:441
+#: src/disks/copies.c:465
 #, c-format
 msgid "%s written"
 msgstr ""
 
-#: src/disks/copies.c:445
+#: src/disks/copies.c:469
 msgid "less than 5 minutes left"
 msgstr ""
 
-#: src/disks/copies.c:447
+#: src/disks/copies.c:471
 #, c-format
 msgid "about %d minutes left"
 msgstr ""
 
-#: src/disks/copies.c:450
+#: src/disks/copies.c:474
 #, c-format
 msgid "about %d h %d min left"
 msgstr ""
 
-#: src/disks/copies.c:612
+#: src/disks/copies.c:628
+msgid "The copy is at the service"
+msgstr ""
+
+#: src/disks/copies.c:632
+msgid "The upload to the service failed"
+msgstr ""
+
+#: src/disks/copies.c:633
+msgid "root's login at the service, or the remote's name, may be wrong"
+msgstr ""
+
+#: src/disks/copies.c:638 src/disks/copies.c:1001
+msgid "Root keeps the copy"
+msgstr ""
+
+#: src/disks/copies.c:639 src/disks/copies.c:1002
+msgid "it is not at the service yet; the report says when it is"
+msgstr ""
+
+#: src/disks/copies.c:679
+msgid "Uploading to the service…"
+msgstr ""
+
+#: src/disks/copies.c:707
+msgid "Root keeps the newest copy already"
+msgstr ""
+
+#: src/disks/copies.c:708
 msgid "The cloud folder has the newest copy already"
 msgstr ""
 
-#: src/disks/copies.c:613
+#: src/disks/copies.c:709
 msgid "Nothing new has been backed up since the last copy"
 msgstr ""
 
-#: src/disks/copies.c:634 src/disks/copies.c:931
+#: src/disks/copies.c:730 src/disks/copies.c:1062
 #, c-format
 msgid "%-d %b"
 msgstr ""
 
-#: src/disks/copies.c:636
+#: src/disks/copies.c:732
 #, c-format
 msgid "From %s"
 msgstr ""
 
-#: src/disks/copies.c:642
+#: src/disks/copies.c:738
 #, c-format
 msgid "Not in the backup: %s"
 msgstr ""
 
-#: src/disks/copies.c:644
+#: src/disks/copies.c:756
 msgid "The copy is written to the cloud folder"
 msgstr ""
 
-#: src/disks/copies.c:645
-msgid "the cloud service uploads it"
+#: src/disks/copies.c:757
+msgid "at the service once its program has uploaded it"
 msgstr ""
 
-#: src/disks/copies.c:647 src/disks/copies.c:821
+#: src/disks/copies.c:759
+msgid "The copy to the cloud failed"
+msgstr ""
+
+#: src/disks/copies.c:761 src/disks/copies.c:935
 msgid "The copy to the cloud folder failed"
 msgstr ""
 
-#: src/disks/copies.c:652
+#: src/disks/copies.c:766
 #, c-format
 msgid "%s has the newest copy already"
 msgstr ""
 
-#: src/disks/copies.c:653
+#: src/disks/copies.c:767
 msgid "nothing written"
 msgstr ""
 
-#: src/disks/copies.c:655
+#: src/disks/copies.c:769
 #, c-format
 msgid "The copy is written to %s"
 msgstr ""
 
-#: src/disks/copies.c:658 src/disks/copies.c:935
+#: src/disks/copies.c:772 src/disks/copies.c:1066
 #, c-format
 msgid "Not room for a new copy on %s"
 msgstr ""
 
-#: src/disks/copies.c:660
+#: src/disks/copies.c:774
 msgid "Another disk has a whole copy, so the old one here can go first"
 msgstr ""
 
-#: src/disks/copies.c:662
+#: src/disks/copies.c:776
 #, c-format
 msgid "The copy to %s failed"
 msgstr ""
 
-#: src/disks/copies.c:668
+#: src/disks/copies.c:782
 #, c-format
 msgid "%u older removed"
 msgid_plural "%u older removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/disks/copies.c:672
+#: src/disks/copies.c:786
 msgid "it can be taken out"
 msgstr ""
 
-#: src/disks/copies.c:725
+#: src/disks/copies.c:839
 msgid "The copy was not written"
 msgstr ""
 
-#: src/disks/copies.c:801
+#: src/disks/copies.c:915
 msgid "A copy to the cloud folder is being written already"
 msgstr ""
 
-#: src/disks/copies.c:802
+#: src/disks/copies.c:916
 msgid "What was chosen since it began comes in the next copy"
 msgstr ""
 
-#: src/disks/copies.c:823
+#: src/disks/copies.c:937
 #, c-format
 msgid "The folder %s is not there"
 msgstr ""
 
-#: src/disks/copies.c:833
+#: src/disks/copies.c:947
+msgid "the cloud"
+msgstr ""
+
+#: src/disks/copies.c:947
 msgid "the cloud folder"
 msgstr ""
 
-#: src/disks/copies.c:879
+#: src/disks/copies.c:1009
+msgid "The copy to the cloud was stopped"
+msgstr ""
+
+#: src/disks/copies.c:1010
 msgid "The copy to the cloud folder was stopped"
 msgstr ""
 
-#: src/disks/copies.c:880
+#: src/disks/copies.c:1011
 #, c-format
 msgid "The copy to %s was stopped"
 msgstr ""
 
-#: src/disks/copies.c:882
+#: src/disks/copies.c:1013
 msgid "It goes on by itself within a day, when the computer is on mains power."
 msgstr ""
 
-#: src/disks/copies.c:883
+#: src/disks/copies.c:1014
 msgid "Plug the disk in again to go on with it."
 msgstr ""
 
-#: src/disks/copies.c:932
+#: src/disks/copies.c:1063
 msgid "another disk"
 msgstr ""
 
-#: src/disks/copies.c:939
+#: src/disks/copies.c:1070
 #, c-format
 msgid ""
 "There is not room on %1$s for a new copy beside the one already there.\n"
@@ -2638,34 +2678,34 @@ msgid ""
 "You can also choose fewer folders for the copies, or use a larger disk."
 msgstr ""
 
-#: src/disks/copies.c:955
+#: src/disks/copies.c:1086
 msgid "_Remove and Write"
 msgstr ""
 
-#: src/disks/copies.c:1003
+#: src/disks/copies.c:1134
 msgid ""
 "Only the program opens the disk, and only while it writes a copy. So you can "
 "take it out at any time when no copy is being written."
 msgstr ""
 
-#: src/disks/copies.c:1019
+#: src/disks/copies.c:1150
 msgid "Write a _New Copy"
 msgstr ""
 
-#: src/disks/copies.c:1024
+#: src/disks/copies.c:1155
 msgid "_Continue"
 msgstr ""
 
-#: src/disks/copies.c:1024
+#: src/disks/copies.c:1155
 msgid "_Write the Copy"
 msgstr ""
 
-#: src/disks/copies.c:1066 src/disks/copies.c:1088
+#: src/disks/copies.c:1197 src/disks/copies.c:1219
 #: data/gaudit-copies.desktop.in:3
 msgid "Secondary Copies"
 msgstr ""
 
-#: src/disks/copies.c:1068
+#: src/disks/copies.c:1199
 msgid ""
 "When one of your external disks for secondary copies is plugged in, the "
 "program offers to write a copy to it, and it writes the copies to a cloud "

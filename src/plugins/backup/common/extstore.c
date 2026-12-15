@@ -1011,7 +1011,8 @@ int gaudit_xs_writing_result_set(const char *key, const char *code, const char *
 {
     char dir[96], path[160], tmp[176];
     if (writing_path(key, dir, sizeof dir, 1) != 0 || code == NULL
-        || (strcmp(code, "ok") != 0 && strcmp(code, "already") != 0 && strcmp(code, "failed") != 0))
+        || (strcmp(code, "ok") != 0 && strcmp(code, "already") != 0 && strcmp(code, "failed") != 0
+            && strcmp(code, "kept") != 0))
         return -1;
     int n = snprintf(path, sizeof path, "%s/done-%s", dir, key);
     if (n < 0 || (size_t)n >= sizeof path)
@@ -1064,7 +1065,8 @@ int gaudit_xs_writing_result_take(const char *key, char *code, size_t code_size,
     if (nl == NULL || nl2 == NULL || nl2[1] != '\0')
         return -1;
     *nl = *nl2 = '\0';
-    if (strcmp(text, "ok") != 0 && strcmp(text, "already") != 0 && strcmp(text, "failed") != 0)
+    if (strcmp(text, "ok") != 0 && strcmp(text, "already") != 0 && strcmp(text, "failed") != 0
+        && strcmp(text, "kept") != 0)
         return -1;
     snprintf(code, code_size, "%s", text);
     snprintf(message, message_size, "%s", nl + 1);
@@ -1962,6 +1964,25 @@ int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max
         out[k].state = GAUDIT_XS_COPY_WHOLE;
     }
     return (int)k;
+}
+
+int gaudit_xs_upload_after(const char *root, const char *copy, long long since)
+{
+    static char names[64][GAUDIT_XS_COPY_NAME_MAX + 1];
+    long long ended = 0;
+    char result[8];
+    int n = 0;
+    char *text = read_status(root, "var/lib/gaudit-xs-public/upload");
+    int ok = text != NULL && gaudit_xs_upload_status_parse(text, &ended, result, names, 64, &n) == 0;
+    free(text);
+    if (!ok || ended < since)
+        return 0;
+    if (strcmp(result, "failed") == 0)
+        return -1;
+    for (int i = 0; i < n; i++)
+        if (strcmp(names[i], copy) == 0)
+            return 1;
+    return 0;
 }
 
 static int collect_box(const gaudit_xs_config *cfg, const char *home, const char *root, long long now, FILE *out)

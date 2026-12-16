@@ -463,6 +463,17 @@ static void pool_status(const gaudit_conf_env *env, const xs_disks *d)
     int len = snprintf(text, sizeof text, "gaudit-xs-pool 1\nkeep %u\n", d->box_keep);
     for (size_t i = 0; len > 0 && (size_t)len < sizeof text && i < d->n_drop; i++)
         len += snprintf(text + len, sizeof text - (size_t)len, "drop %s\n", d->drop[i]);
+    /* Where root uploads them, from its own setup, checked as it is read. */
+    char setup[512], remote[XS_UPLOAD_REMOTE_MAX + 1];
+    if (len > 0 && (size_t)len < sizeof text && joined(env, XS_UPLOAD_SETUP_PATH, setup, sizeof setup) == 0) {
+        int fd = open(setup, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+        char buf[1024];
+        ssize_t n = fd >= 0 ? read(fd, buf, sizeof buf) : -1;
+        if (fd >= 0)
+            close(fd);
+        if (n > 0 && (size_t)n < sizeof buf && xs_upload_parse(buf, (size_t)n, remote, sizeof remote) == 0)
+            len += snprintf(text + len, sizeof text - (size_t)len, "remote %s\n", remote);
+    }
     if (len < 0 || (size_t)len >= sizeof text)
         return;
     snprintf(tmp, sizeof tmp, "%s.partial", path);
@@ -664,4 +675,33 @@ gaudit_conf_result gaudit_xs_box_pool_set(const gaudit_conf_env *env, uid_t uid,
     if (fine(acc))
         pool_status(env, &d);
     return acc;
+}
+
+gaudit_conf_result gaudit_xs_box_upload(const gaudit_conf_env *env, uid_t uid, gaudit_xs_upload_op op,
+                                        const char *uploader, const char *sctl)
+{
+    if (env == NULL || env->root == NULL || uid == 0 || (uploader != NULL && !plain_path(uploader)))
+        return GAUDIT_CONF_ERROR;
+    xs_disks d;
+    int have = list_read(env, &d);
+    if (have < 0)
+        return GAUDIT_CONF_FOREIGN;
+    if (have == 0 || !d.box[0])
+        return GAUDIT_CONF_NOT_THERE;
+    if (d.uid != uid)
+        return GAUDIT_CONF_PRECONDITION;
+    if (op == GAUDIT_XS_UPLOAD_PAUSE) {
+        /* The path unit first, so nothing starts it again; then a run under
+         * way stopped: its status stays as it was, its own copies known. */
+        if (systemctl(sctl, "disable", "--now", XS_UPLOAD_PATH_UNIT) != 0
+            || systemctl(sctl, "stop", NULL, XS_UPLOAD_SERVICE) != 0)
+            return GAUDIT_CONF_ERROR;
+        return GAUDIT_CONF_WRITTEN;
+    }
+    if (op == GAUDIT_XS_UPLOAD_RESUME)
+        return systemctl(sctl, "enable", "--now", XS_UPLOAD_PATH_UNIT) == 0 ? GAUDIT_CONF_WRITTEN : GAUDIT_CONF_ERROR;
+    if (uploader == NULL)
+        return GAUDIT_CONF_WRITTEN;
+    char *argv[] = { (char *)uploader, (char *)"--purge-own", NULL };
+    return run(argv) == 0 ? GAUDIT_CONF_REMOVED : GAUDIT_CONF_ERROR;
 }

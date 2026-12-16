@@ -40,7 +40,7 @@ typedef struct {
     char drop[XS_BOX_KEEP_MAX][128];   /* copies' folder names, to go at the next copy */
 } xs_disks;
 
-/* A copy's folder name in the container: letters, digits and ._+-, not
+/* A copy's folder name in the container: letters, digits and ._:+-, not
  * starting with a dot, at most 127. */
 int xs_box_folder_ok(const char *s);
 

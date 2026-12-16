@@ -490,11 +490,23 @@ static unsigned xs_box_keep;
 static char *xs_box_remote;
 static char *xs_pool_op, *xs_pool_folder;   /* xs-box-pool: keep|mark|unmark|delete, and the copy */
 static const char *xs_pool_drops[XS_BOX_KEEP_MAX];   /* xs-box-pool set: the copies to go */
+static char *xs_upload_op;   /* xs-box-upload: pause, resume or purge */
 static size_t xs_pool_n_drops;
 
 static void xs_disks_change(void *ctx)
 {
     (void)ctx;
+    if (strcmp(xs_command, "xs-box-upload") == 0) {
+        gaudit_xs_upload_op op = strcmp(xs_upload_op, "pause") == 0    ? GAUDIT_XS_UPLOAD_PAUSE
+                                 : strcmp(xs_upload_op, "resume") == 0 ? GAUDIT_XS_UPLOAD_RESUME
+                                                                       : GAUDIT_XS_UPLOAD_PURGE;
+        gaudit_conf_result u = xs_account <= 0 ? GAUDIT_CONF_ERROR
+                               : gaudit_xs_box_upload(&system_env, (uid_t)xs_account, op,
+                                                      GAUDIT_PKGLIBEXECDIR "/gaudit-xs-upload", "/usr/bin/systemctl");
+        printf("(conf (template \"%s\") (action \"pool\") (result \"%s\"))\n", GAUDIT_XS_TEMPLATE,
+               gaudit_conf_result_name(u));
+        return;
+    }
     if (strcmp(xs_command, "xs-box-pool") == 0 && strcmp(xs_pool_op, "set") == 0) {
         gaudit_conf_result p = xs_account <= 0 ? GAUDIT_CONF_ERROR
                                : gaudit_xs_box_pool_set(&system_env, (uid_t)xs_account, xs_box_keep, xs_pool_drops,
@@ -976,6 +988,7 @@ static const struct {
     { "xs-box-on", xs_checks, 1 },
     { "xs-box-off", xs_checks, 1 },
     { "xs-box-pool", xs_checks, 1 },
+    { "xs-box-upload", xs_wipe_checks, 1 },   /* removing at the service can take a while */
     { "snap-disconnect", snap_disconnect_checks, 1 },
     { "freshclam-enable", freshclam_enable_checks, 1 },
     { "install-clamtk", install_clamtk_checks, 1 },
@@ -1139,6 +1152,22 @@ static int session(long caller)
                 break;
             }
             netguard_command = name;
+            run_command(i, caller);
+            gaudit_lease_renew(&lease, gaudit_lease_now());
+            continue;
+        }
+        /* The uploader, while the copies are moved: pause, resume or purge. */
+        if (i >= 0 && strcmp(name, "xs-box-upload") == 0) {
+            xs_upload_op = strtok_r(NULL, " ", &save);
+            if (xs_upload_op == NULL
+                || (strcmp(xs_upload_op, "pause") != 0 && strcmp(xs_upload_op, "resume") != 0
+                    && strcmp(xs_upload_op, "purge") != 0)
+                || strtok_r(NULL, " ", &save) != NULL) {
+                reason = "bad-command";
+                status = 1;
+                break;
+            }
+            xs_command = name;
             run_command(i, caller);
             gaudit_lease_renew(&lease, gaudit_lease_now());
             continue;

@@ -66,6 +66,37 @@ static int tar_out_has(const char *line)
     return strstr(buf, line) != NULL;
 }
 
+/* What xs_box_read gave: each file's name and size, and the bytes that
+ * came, each checked against the letter its test file was filled with. */
+struct reader {
+    int n;
+    char names[8][100];
+    uint64_t sizes[8], got[8];
+    int bad;
+};
+
+static int read_file(void *ctx, const char *name, uint64_t size)
+{
+    struct reader *r = ctx;
+    if (r->n >= 8)
+        return -1;
+    snprintf(r->names[r->n], sizeof r->names[0], "%s", name);
+    r->sizes[r->n] = size;
+    r->got[r->n++] = 0;
+    return 0;
+}
+
+static int read_data(void *ctx, const void *data, size_t len)
+{
+    struct reader *r = ctx;
+    const unsigned char *d = data;
+    char want = strcmp(r->names[r->n - 1], "manifest") == 0 ? 'm' : 'f';
+    for (size_t i = 0; i < len; i++)
+        r->bad += d[i] != (unsigned char)want;
+    r->got[r->n - 1] += len;
+    return 0;
+}
+
 int main(void)
 {
     snprintf(root, sizeof root, "/tmp/gaudit-box-XXXXXX");
@@ -211,6 +242,32 @@ int main(void)
         CHECK(bn == 2 && !strcmp(bc[0].folder, "a-2") && !strcmp(bc[1].folder, "a-6") && bc[1].start == bc[0].end
               && bc[0].bytes == 4060 && bc[1].bytes == 7090 && bc[1].whole);
         close(bfd);
+        /* A copy read out: the manifest first, then its parts, no padding,
+         * every byte as written. */
+        {
+            struct reader rd = { 0 };
+            bfd = open(bp, O_RDONLY);
+            CHECK(xs_box_read(bfd, "a-6", read_file, read_data, &rd) == 0);
+            CHECK(rd.n == 2 && !strcmp(rd.names[0], "manifest") && !strcmp(rd.names[1], "part-0000.zst.age")
+                  && rd.sizes[0] == 90 && rd.sizes[1] == 7000 && rd.got[0] == 90 && rd.got[1] == 7000 && rd.bad == 0);
+            CHECK(xs_box_read(bfd, "a-5", read_file, read_data, &rd) == ENOENT);
+            CHECK(xs_box_read(bfd, "../a", read_file, read_data, &rd) == EINVAL);
+            close(bfd);
+        }
+        /* An archive's name with colons, as the program's own backup makes
+         * them, is taken as any other. */
+        memcpy(root, staging, strlen(staging) + 1);
+        put("h-2026-12-15T03:00:01", "part-0000.zst.age", 10, 'g');
+        put("h-2026-12-15T03:00:01", "manifest", 5, 'm');
+        memcpy(root, save, strlen(save) + 1);
+        CHECK(xs_box_take(top, "h-2026-12-15T03:00:01", box, 4, NULL, 0, status) == 0);
+        bfd = open(bp, O_RDONLY);
+        bn = xs_box_list(bfd, bc, 8);
+        CHECK(bn == 3 && !strcmp(bc[2].folder, "h-2026-12-15T03:00:01") && bc[2].whole);
+        close(bfd);
+        bd = open(box, O_RDONLY | O_DIRECTORY);
+        CHECK(xs_box_drop(bd, "copies.tar", "h-2026-12-15T03:00:01") == 0);
+        close(bd);
         /* Not taken where others may open the folder. */
         chmod(box, 0750);
         put("staging/a-4", "manifest", 10, 'm');

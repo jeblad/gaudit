@@ -12,7 +12,7 @@
  *
  *   /etc/gaudit/xs-upload       root's, 0600:
  *     gaudit-xs-upload 1
- *     remote jotta:gaudit-copies
+ *     remote jotta:gaudit-extstore
  *   /etc/gaudit/rclone.conf     root's, 0600: the remote's login, made by
  *                               the user with sudo rclone config
  *

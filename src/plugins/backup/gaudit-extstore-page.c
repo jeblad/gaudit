@@ -896,6 +896,122 @@ static void box_entry_changed(GtkEditable *e, Setup *s)
         gtk_widget_set_sensitive(s->box_button, xs_upload_remote_ok(gtk_editable_get_text(e)));
 }
 
+/* --- Moving the copies between the two ways ------------------------------------ */
+
+static void move_offer(Setup *s, gboolean to_root, const char *folder);
+
+/* The companion asked to begin the move. */
+static void move_called(GObject *source, GAsyncResult *res, gpointer data)
+{
+    Setup *s = data;
+    g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), res, NULL);
+    if (s->box != NULL)
+        say(s, v != NULL ? P_("The move has begun. The report says how far it has come, and what to do once it is done.")
+                         : P_("The program that moves the copies could not be reached."));
+    setup_unref(s);
+}
+
+static void move_planned(Setup *s, GPtrArray *lines)
+{
+    const char *l = first(lines, "(xs-disk-done ");
+    g_autofree char *result = l ? field(l, "result") : NULL;
+    if (g_strcmp0(result, "ok") != 0) {
+        say(s, g_strcmp0(result, "empty") == 0 ? P_("There is no whole copy to move.")
+                                               : P_("The move could not be planned. Nothing was changed."));
+        return;
+    }
+    GApplication *app = g_application_get_default();
+    GDBusConnection *bus = app != NULL ? g_application_get_dbus_connection(app) : NULL;
+    if (bus == NULL) {
+        say(s, P_("The program that moves the copies could not be reached."));
+        return;
+    }
+    const char *name = GAUDIT_APP_ID ".Copies";
+    g_autofree char *path = g_strconcat("/", name, NULL);
+    g_strdelimit(path, ".", '/');
+    g_strdelimit(path, "-", '_');
+    GVariant *params = g_variant_new("(s@av@a{sv})", "move", g_variant_new_array(G_VARIANT_TYPE_VARIANT, NULL, 0),
+                                     g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0));
+    g_dbus_connection_call(bus, name, path, "org.freedesktop.Application", "ActivateAction", params, NULL,
+                           G_DBUS_CALL_FLAGS_NONE, 10000, NULL, move_called, setup_ref(s));
+}
+
+static void on_move_begin(GtkButton *b, Setup *s)
+{
+    used(GTK_WIDGET(b));
+    const char *way = g_object_get_data(G_OBJECT(b), "gaudit-move-way");
+    const char *folder = g_object_get_data(G_OBJECT(b), "gaudit-move-folder");
+    if (way == NULL || folder == NULL)
+        return;
+    const char *args[] = { "extstore", "move", "plan", way, folder, NULL };
+    run(s, args, NULL, move_planned);
+}
+
+/* What the move takes, said before anything is done: how many copies, how
+ * much room here while it goes on, and at the service. Nothing begins until
+ * the user says so, and not at all without room for the whole pool once
+ * more (the old copies stay until the move is confirmed). */
+static void move_offer(Setup *s, gboolean to_root, const char *folder)
+{
+    static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = to_root ? gaudit_xs_cloud_list(folder, copies, GAUDIT_XS_CLOUD_COPIES_MAX)
+                    : gaudit_xs_box_list("", copies, GAUDIT_XS_CLOUD_COPIES_MAX);
+    guint64 total = 0, biggest = 0;
+    unsigned whole = 0;
+    for (int i = 0; i < n; i++)
+        if (copies[i].state == GAUDIT_XS_COPY_WHOLE) {
+            whole++;
+            total += (guint64)copies[i].bytes;
+            biggest = MAX(biggest, (guint64)copies[i].bytes);
+        }
+    heading(s, P_("Move the Copies"));
+    if (whole == 0) {
+        say(s, P_("There is no whole copy to move."));
+        return;
+    }
+    /* Into the container a copy is first whole in staging beside it. */
+    guint64 need = total + (to_root ? biggest : 0);
+    long long room = -1;
+    struct statvfs v;
+    if (to_root)
+        room = box_free();
+    else if (statvfs(folder, &v) == 0)
+        room = (long long)v.f_bavail * (long long)v.f_frsize;
+    g_autofree char *size = g_format_size(total);
+    g_autofree char *what = g_strdup_printf(
+        /* TRANSLATORS: %u copies, %s their size, the last %s where they go. */
+        PN_("%u copy, about %s, is moved %s. It can take long: wait with large jobs on this computer while it goes on.",
+            "%u copies, about %s, are moved %s, one at a time. It can take long: wait with large jobs on this computer "
+            "while it goes on.",
+            whole),
+        whole, size, to_root ? P_("to root") : P_("to the cloud folder"));
+    say(s, what);
+    if (room >= 0) {
+        g_autofree char *need_s = g_format_size(need);
+        g_autofree char *free_s = g_format_size((guint64)room);
+        if ((guint64)room < need) {
+            g_autofree char *missing = g_format_size(need - (guint64)room);
+            g_autofree char *no = g_strdup_printf(
+                /* TRANSLATORS: three sizes: needed, free, and missing. */
+                P_("It needs about %s here, and %s is free: about %s more is needed. Keep fewer copies first, or make "
+                   "room."),
+                need_s, free_s, missing);
+            say(s, no);
+            return;
+        }
+        g_autofree char *left = g_format_size((guint64)room - need);
+        g_autofree char *yes = g_strdup_printf(
+            /* TRANSLATORS: three sizes: needed, free now, and free while it goes on. */
+            P_("It needs about %s here, and %s is free, so about %s is left while it goes on."), need_s, free_s, left);
+        say(s, yes);
+    }
+    say(s, P_("The old copies stay, here and at the service, until you confirm that the new ones are there. Until "
+              "then the copies take room twice at the service too."));
+    GtkWidget *b = button(s, P_("Move the Copies"), TRUE, G_CALLBACK(on_move_begin));
+    g_object_set_data(G_OBJECT(b), "gaudit-move-way", (gpointer)(to_root ? "root" : "folder"));
+    g_object_set_data_full(G_OBJECT(b), "gaudit-move-folder", g_strdup(folder), g_free);
+}
+
 static void box_on_done(gaudit_run_status status, const GauditRunResult *result, gpointer data)
 {
     Setup *s = data;
@@ -906,8 +1022,21 @@ static void box_on_done(gaudit_run_status status, const GauditRunResult *result,
         gtk_widget_set_visible(s->waiting, FALSE);
     if (s->box != NULL) {
         if ((g_strcmp0(r, "written") == 0 || g_strcmp0(r, "unchanged") == 0) && s->box_apply) {
-            gaudit_xs_config chosen = s->want;
-            write_cloud(s, &chosen);
+            /* Copies in the cloud folder: moved, and the setup switched once
+             * the move is confirmed; none, switched now. */
+            static gaudit_xs_cloud_copy have[GAUDIT_XS_CLOUD_COPIES_MAX];
+            int nh = s->cfg.cloud[0] && !s->cfg.cloud_root
+                         ? gaudit_xs_cloud_list(s->cfg.cloud, have, GAUDIT_XS_CLOUD_COPIES_MAX)
+                         : 0;
+            gboolean any = FALSE;
+            for (int i = 0; i < nh; i++)
+                any |= have[i].state == GAUDIT_XS_COPY_WHOLE;
+            if (any) {
+                move_offer(s, TRUE, s->cfg.cloud);
+            } else {
+                gaudit_xs_config chosen = s->want;
+                write_cloud(s, &chosen);
+            }
         } else if (g_strcmp0(r, "written") == 0 || g_strcmp0(r, "unchanged") == 0)
             finish_setup(s);
         else if (status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED)
@@ -929,7 +1058,10 @@ static void box_on_done(gaudit_run_status status, const GauditRunResult *result,
 
 static void on_box_set_up(GtkButton *b, Setup *s)
 {
-    if (s->remote_entry == NULL || s->keep_dropdown == NULL || s->profile_dropdown == NULL)
+    /* From a cloud folder set up already, how many and how often are the
+     * pool's as it is: not asked again. */
+    gboolean given = s->box_apply && s->cfg.cloud[0] && !s->cfg.cloud_root;
+    if (s->remote_entry == NULL || (!given && (s->keep_dropdown == NULL || s->profile_dropdown == NULL)))
         return;
     const char *remote = gtk_editable_get_text(GTK_EDITABLE(s->remote_entry));
     if (!xs_upload_remote_ok(remote))
@@ -938,7 +1070,7 @@ static void on_box_set_up(GtkButton *b, Setup *s)
         say(s, P_("archivemount is not installed yet. Install it above first."));
         return;
     }
-    unsigned keep = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->keep_dropdown)) + 1;
+    unsigned keep = given ? s->cfg.cloud_keep : gtk_drop_down_get_selected(GTK_DROP_DOWN(s->keep_dropdown)) + 1;
     long long room = box_free();
     /* The copies kept, and one more while a new one is written. */
     if (s->copy_bytes > 0 && room >= 0 && (long long)(keep + 1) * s->copy_bytes > room) {
@@ -948,8 +1080,10 @@ static void on_box_set_up(GtkButton *b, Setup *s)
     }
     used(GTK_WIDGET(b));
     gtk_widget_set_sensitive(s->remote_entry, FALSE);
-    gtk_widget_set_sensitive(s->keep_dropdown, FALSE);
-    gtk_widget_set_sensitive(s->profile_dropdown, FALSE);
+    if (s->keep_dropdown != NULL)
+        gtk_widget_set_sensitive(s->keep_dropdown, FALSE);
+    if (s->profile_dropdown != NULL)
+        gtk_widget_set_sensitive(s->profile_dropdown, FALSE);
     /* In the sequence, into what is set up; with a setup, only the cloud's
      * part, written once the helper has done its part. */
     gaudit_xs_config *to = s->box_apply ? &s->want : &s->cfg;
@@ -959,10 +1093,13 @@ static void on_box_set_up(GtkButton *b, Setup *s)
     to->cloud_root = 1;
     /* Root's login is set up for Jottacloud on this page, so far. */
     g_strlcpy(to->cloud_service, "jottacloud", sizeof to->cloud_service);
-    to->cloud_keep = keep;
-    to->n_slots = 0;
-    guint p = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->profile_dropdown));
-    to->cloud_profile = p == 1 ? GAUDIT_XS_CLOUD_FORTNIGHT : p == 2 ? GAUDIT_XS_CLOUD_MONTH : GAUDIT_XS_CLOUD_WEEK;
+    /* Given: the pool's positions, with their names, as they are. */
+    if (!given) {
+        to->cloud_keep = keep;
+        to->n_slots = 0;
+        guint p = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->profile_dropdown));
+        to->cloud_profile = p == 1 ? GAUDIT_XS_CLOUD_FORTNIGHT : p == 2 ? GAUDIT_XS_CLOUD_MONTH : GAUDIT_XS_CLOUD_WEEK;
+    }
     if (!gaudit_session_elevated())
         set_weak(&s->waiting, say(s, P_("Waiting for administrator rights. Use the switch in the header bar; the "
                                         "program then goes on by itself.")));
@@ -1012,7 +1149,8 @@ static void ask_box(Setup *s)
               "from a browser."));
     say(s, P_("Then the remote's name as you gave it, a colon, and a folder of its own there:"));
     GtkWidget *e = gtk_entry_new();
-    gtk_editable_set_text(GTK_EDITABLE(e), "jotta:gaudit-copies");
+    /* The same folder name as on a disk and in a cloud folder (store.h). */
+    gtk_editable_set_text(GTK_EDITABLE(e), "jotta:gaudit-extstore");
     gtk_widget_set_halign(e, GTK_ALIGN_START);
     gtk_editable_set_width_chars(GTK_EDITABLE(e), 32);
     append(s, e);
@@ -1027,6 +1165,22 @@ static void ask_box(Setup *s)
             /* TRANSLATORS: %s is free room on a disk, as "120 GB". */
             P_("There is %s free where they are kept."), free_text);
         say(s, line);
+    }
+    /* From a cloud folder set up already: as many, as often, as now. */
+    if (s->box_apply && s->cfg.cloud[0] && !s->cfg.cloud_root) {
+        g_autofree char *as_now = g_strdup_printf(
+            /* TRANSLATORS: %u copies kept, as in the report's pool. */
+            PN_("As now, %u copy is kept, and written as often as now.",
+                "As now, %u copies are kept, and written as often as now.", s->cfg.cloud_keep),
+            s->cfg.cloud_keep);
+        say(s, as_now);
+        set_weak(&s->keep_dropdown, NULL);
+        set_weak(&s->profile_dropdown, NULL);
+        GtkWidget *set_up = button(s, P_("Set Up"), TRUE, G_CALLBACK(on_box_set_up));
+        gtk_widget_set_sensitive(set_up, xs_upload_remote_ok(gtk_editable_get_text(GTK_EDITABLE(e))));
+        set_weak(&s->box_button, set_up);
+        CONNECT(e, "changed", box_entry_changed, s);
+        return;
     }
     GtkStringList *keep = gtk_string_list_new(NULL);
     for (unsigned n = 1; n <= GAUDIT_XS_CLOUD_KEEP_MAX; n++) {
@@ -1351,8 +1505,10 @@ static void write_cloud(Setup *s, const gaudit_xs_config *cloud_from)
     s->want.cloud_root = cloud_from->cloud_root;
     g_strlcpy(s->want.cloud_service, cloud_from->cloud_service, sizeof s->want.cloud_service);
     s->want.cloud_keep = cloud_from->cloud_keep;
-    if (s->want.cloud_root)
-        s->want.n_slots = 0;   /* the pool's positions are the cloud folder's only */
+    /* The positions, with their names, stay while the number is the same,
+     * whichever way the copies go. */
+    if (s->want.n_slots != s->want.cloud_keep)
+        s->want.n_slots = 0;
     s->want.cloud_profile = cloud_from->cloud_profile;
     if (s->want.cloud[0] == '\0' && s->want.n_disks == 0) {
         cloud_result(s, P_("No disk is chosen either, so the copies would stop altogether. Add a disk in the report "
@@ -1496,6 +1652,18 @@ static void on_box_off(GtkButton *b, Setup *s)
         setup_unref(s);
 }
 
+static void on_move_to_folder(GtkButton *b, Setup *s)
+{
+    if (s->cloud_dropdown == NULL)
+        return;
+    guint at = gtk_drop_down_get_selected(GTK_DROP_DOWN(s->cloud_dropdown));
+    if (at >= s->n_clouds)
+        return;
+    used(GTK_WIDGET(b));
+    gtk_widget_set_sensitive(s->cloud_dropdown, FALSE);
+    move_offer(s, FALSE, s->clouds[at].path);
+}
+
 static void box_section(Setup *s)
 {
     heading(s, P_("Copies Kept by Root"));
@@ -1512,6 +1680,20 @@ static void box_section(Setup *s)
     set_weak(&s->apply_button, off);
     GtkWidget *result = say(s, "");
     set_weak(&s->cloud_result, result);
+    /* The other way: the copies moved to a cloud folder. */
+    if (s->n_clouds > 0) {
+        heading(s, P_("In a Cloud Service's Folder Instead"));
+        say(s, P_("The copies can be moved to a cloud service's folder on this computer, which the service's own "
+                  "program uploads. Your account can change them there."));
+        GtkStringList *names = gtk_string_list_new(NULL);
+        for (guint k = 0; k < s->n_clouds; k++)
+            gtk_string_list_append(names, s->clouds[k].label);
+        GtkWidget *dd = gtk_drop_down_new(G_LIST_MODEL(names), NULL);
+        gtk_widget_set_halign(dd, GTK_ALIGN_START);
+        append(s, dd);
+        set_weak(&s->cloud_dropdown, dd);
+        button(s, P_("See What It Takes"), FALSE, G_CALLBACK(on_move_to_folder));
+    }
 }
 
 /* --- The page ------------------------------------------------------------------- */

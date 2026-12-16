@@ -44,6 +44,12 @@ typedef struct GauditXsWriting {
     _Atomic int checking;
     GauditXsWriteMode mode;
     char selection[65];  /* "" for the setup's own; set to fill a position of the pool */
+    /* Moving a copy that is whole already between the two ways to the
+     * cloud: 1 from the cloud folder to the container, 2 the other way; 0
+     * not a move. copy: its folder's name. stop: asked to stop. */
+    int move;
+    char *copy;
+    _Atomic int stop;
     GauditXsWriteDone done;
     gpointer data;
     GauditXsWriteResult result;
@@ -54,6 +60,7 @@ static void job_free(Job *job)
 {
     g_free(job->uuid);
     g_free(job->folder);
+    g_free(job->copy);
     g_free(job->result.message);
     g_free(job->result.archive);
     g_free(job->result.offer_uuid);
@@ -876,9 +883,300 @@ static void write_copy(Job *job)
     }
 }
 
+/* --- Moving a copy between the two ways to the cloud ------------------------------ */
+
+typedef struct {
+    char archive[ARCHIVE_MAX + 1];
+    gint64 made;
+    char selection[65];
+    char recipient[128];
+    GArray *parts;   /* of MovePart */
+} Manifest;
+
+typedef struct {
+    char name[32];
+    guint64 plain, enc;
+    char plain_sha[65], enc_sha[65];
+} MovePart;
+
+static gboolean sha_ok(const char *s)
+{
+    if (strlen(s) != 64)
+        return FALSE;
+    for (; *s; s++)
+        if (!g_ascii_isxdigit(*s) || g_ascii_isupper(*s))
+            return FALSE;
+    return TRUE;
+}
+
+/* A copy's manifest, as the writer writes it (src/xs-writer/store.c),
+ * checked strictly: 0, or -1. */
+static int manifest_parse(const char *text, Manifest *m)
+{
+    memset(m, 0, sizeof *m);
+    m->parts = g_array_new(FALSE, TRUE, sizeof(MovePart));
+    g_auto(GStrv) lines = g_strsplit(text, "\n", -1);
+    long end = -1;
+    if (lines[0] == NULL || strcmp(lines[0], "gaudit-extstore-copy 1") != 0)
+        return -1;
+    for (guint i = 1; lines[i] != NULL; i++) {
+        const char *l = lines[i];
+        if (l[0] == '\0')
+            continue;
+        if (g_str_has_prefix(l, "archive ")) {
+            if (!archive_ok(l + 8))
+                return -1;
+            g_strlcpy(m->archive, l + 8, sizeof m->archive);
+        } else if (g_str_has_prefix(l, "made ")) {
+            m->made = g_ascii_strtoll(l + 5, NULL, 10);
+        } else if (g_str_has_prefix(l, "selection ")) {
+            if (!sha_ok(l + 10))
+                return -1;
+            g_strlcpy(m->selection, l + 10, sizeof m->selection);
+        } else if (g_str_has_prefix(l, "recipient ")) {
+            if (!gaudit_xs_recipient_ok(l + 10))
+                return -1;
+            g_strlcpy(m->recipient, l + 10, sizeof m->recipient);
+        } else if (g_str_has_prefix(l, "part ")) {
+            MovePart p = { 0 };
+            char want[32];
+            snprintf(want, sizeof want, "part-%04u.zst.age", m->parts->len);
+            if (sscanf(l, "part %31s %" G_GUINT64_FORMAT " %64s %" G_GUINT64_FORMAT " %64s", p.name, &p.plain,
+                       p.plain_sha, &p.enc, p.enc_sha) != 5
+                || strcmp(p.name, want) != 0 || !sha_ok(p.plain_sha) || !sha_ok(p.enc_sha) || p.plain == 0
+                || p.enc == 0 || m->parts->len >= 100000)
+                return -1;
+            g_array_append_val(m->parts, p);
+        } else if (g_str_has_prefix(l, "end ")) {
+            end = strtol(l + 4, NULL, 10);
+        }
+    }
+    return m->archive[0] && m->selection[0] && m->recipient[0] && end >= 0 && (guint)end == m->parts->len
+                   && m->parts->len > 0
+               ? 0
+               : -1;
+}
+
+/* n bytes from the connection, what is buffered first. */
+static int conn_read_raw(Conn *c, char *out, size_t n)
+{
+    while (n > 0) {
+        if (c->end > c->start) {
+            size_t take = MIN(n, c->end - c->start);
+            memcpy(out, c->buf + c->start, take);
+            c->start += take;
+            out += take;
+            n -= take;
+            continue;
+        }
+        ssize_t r = read(c->fd, out, n);
+        if (r < 0 && errno == EINTR)
+            continue;
+        if (r <= 0)
+            return -1;
+        out += r;
+        n -= (size_t)r;
+    }
+    return 0;
+}
+
+/* One file from a get: "file <name> <size>", then its data. Into buf
+ * (grown) when keep is set, else sent on to dst as data lines. sum: of
+ * what came. 0, or -1. */
+static int get_file(Job *job, Conn *src, const char *want, guint64 size, Conn *dst, GString *keep, GChecksum *sum)
+{
+    const char *l = conn_line(src);
+    char name[100];
+    guint64 got_size;
+    if (!l || sscanf(l, "file %99s %" G_GUINT64_FORMAT, name, &got_size) != 2 || strcmp(name, want) != 0
+        || (size > 0 && got_size != size))
+        return -1;
+    g_autofree char *buf = g_malloc(CHUNK);
+    for (guint64 done = 0; done < got_size;) {
+        if (job->stop)
+            return -1;
+        l = conn_line(src);
+        unsigned long n;
+        if (!l || sscanf(l, "data %lu", &n) != 1 || n == 0 || n > CHUNK || n > got_size - done
+            || conn_read_raw(src, buf, n) != 0)
+            return -1;
+        if (sum)
+            g_checksum_update(sum, (const guchar *)buf, (gssize)n);
+        if (keep)
+            g_string_append_len(keep, buf, (gssize)n);
+        if (dst) {
+            char head[32];
+            int h = snprintf(head, sizeof head, "data %lu\n", n);
+            if (write_all(dst->fd, head, (size_t)h) != 0 || write_all(dst->fd, buf, n) != 0)
+                return -1;
+            job->handed_over += n;
+        }
+        done += n;
+    }
+    return 0;
+}
+
+/* A file of the copy in the cloud folder sent on to dst as data lines. */
+static int send_file(Job *job, int dirfd, const MovePart *p, Conn *dst, GChecksum *sum)
+{
+    int fd = openat(dirfd, p->name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    struct stat st;
+    if (fd < 0 || fstat(fd, &st) != 0 || !S_ISREG(st.st_mode) || (guint64)st.st_size != p->enc) {
+        if (fd >= 0)
+            close(fd);
+        return -1;
+    }
+    g_autofree char *buf = g_malloc(CHUNK);
+    int rc = 0;
+    for (guint64 done = 0; rc == 0 && done < p->enc;) {
+        if (job->stop) {
+            rc = -1;
+            break;
+        }
+        ssize_t n = read_full(fd, buf, (size_t)MIN((guint64)CHUNK, p->enc - done));
+        if (n <= 0) {
+            rc = -1;
+            break;
+        }
+        g_checksum_update(sum, (const guchar *)buf, n);
+        char head[32];
+        int h = snprintf(head, sizeof head, "data %zd\n", n);
+        if (write_all(dst->fd, head, (size_t)h) != 0 || write_all(dst->fd, buf, (size_t)n) != 0)
+            rc = -1;
+        done += (guint64)n;
+        job->handed_over += (guint64)n;
+    }
+    close(fd);
+    return rc;
+}
+
+static void move_copy(Job *job)
+{
+    gboolean to_root = job->move == 1;
+    Conn dst, src = { .fd = -1 };
+    int dirfd = -1;
+    Manifest m = { 0 };
+    g_autoptr(GString) text = g_string_new(NULL);
+    const char *said;
+    /* Where it goes: the writer's target 0, or the cloud folder's session. */
+    if (to_root ? conn_open(&dst, "0") != 0 : conn_open_folder(&dst, job) != 0) {
+        conn_close(&dst);
+        fail(job, g_strdup(_("The program that writes the copies could not be reached.")));
+        return;
+    }
+    said = conn_line(&dst);
+    DiskState st;
+    if (!said || strcmp(said, "ready") != 0 || read_state(&dst, &st) != 0) {
+        fail_with(job, said && strcmp(said, "ready") != 0 ? said : NULL);
+        conn_close(&dst);
+        return;
+    }
+    state_clear(&st);
+    /* Where it comes from: the cloud folder's copy, or the container read
+     * out by the writer. The manifest first. */
+    if (to_root) {
+        g_autofree char *dir = g_build_filename(job->folder, "gaudit-extstore", job->copy, NULL);
+        dirfd = open(dir, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+        int mfd = dirfd >= 0 ? openat(dirfd, "manifest", O_RDONLY | O_NOFOLLOW | O_CLOEXEC) : -1;
+        char buf[64 * 1024];
+        ssize_t n = mfd >= 0 ? read_full(mfd, buf, sizeof buf - 1) : -1;
+        if (mfd >= 0)
+            close(mfd);
+        if (n > 0 && (size_t)n < sizeof buf - 1)
+            g_string_append_len(text, buf, n);
+    } else {
+        src.fd = -1;
+        if (conn_open(&src, "0") == 0 && (said = conn_line(&src)) != NULL && strcmp(said, "ready") == 0
+            && read_state(&src, &st) == 0) {
+            state_clear(&st);
+            g_autofree char *get = g_strdup_printf("get %s\n", job->copy);
+            if (conn_say(&src, get) != 0 || get_file(job, &src, "manifest", 0, NULL, text, NULL) != 0)
+                g_string_truncate(text, 0);
+        }
+    }
+    if (text->len == 0 || memchr(text->str, '\0', text->len) != NULL || manifest_parse(text->str, &m) != 0) {
+        fail(job, g_strdup_printf(_("The copy %s could not be read, so it was not moved."), job->copy));
+        goto out;
+    }
+    job->result.archive = g_strdup(m.archive);
+    job->result.made = m.made;
+    for (guint i = 0; i < m.parts->len; i++)
+        job->expected += g_array_index(m.parts, MovePart, i).enc;
+
+    char line[LINE_MAX_ + 2];
+    /* The name it had: with its selection's first eight, or the archive's
+     * own (the writer gives it another if that one is taken). */
+    snprintf(line, sizeof line, "new %s %" G_GINT64_FORMAT " %s %s %u 0 %d\n", m.archive, m.made, m.selection,
+             m.recipient, job->keep, strchr(job->copy, '+') != NULL ? 1 : 0);
+    said = conn_say(&dst, line) == 0 ? answer(job, &dst) : NULL;
+    if (said && strcmp(said, "already") == 0) {
+        job->result.ok = TRUE;
+        job->result.already = TRUE;
+        goto out;
+    }
+    if (!said || strcmp(said, "ok") != 0) {
+        fail_with(job, said);
+        goto out;
+    }
+    for (guint i = 0; i < m.parts->len; i++) {
+        const MovePart *p = &g_array_index(m.parts, MovePart, i);
+        GChecksum *sum = g_checksum_new(G_CHECKSUM_SHA256);
+        int rc = conn_say(&dst, "part\n") == 0 ? 0 : -1;
+        if (rc == 0)
+            rc = to_root ? send_file(job, dirfd, p, &dst, sum) : get_file(job, &src, p->name, p->enc, &dst, NULL, sum);
+        gboolean same = rc == 0 && strcmp(g_checksum_get_string(sum), p->enc_sha) == 0;
+        g_checksum_free(sum);
+        if (job->stop) {
+            fail(job, g_strdup(_("Stopped.")));
+            goto out;
+        }
+        if (!same) {
+            /* Not what its manifest says: never moved as whole. */
+            fail(job, g_strdup_printf(_("The copy %s does not match its own manifest, so it was not moved."),
+                                      job->copy));
+            goto out;
+        }
+        snprintf(line, sizeof line, "end %" G_GUINT64_FORMAT " %s %s\n", p->plain, p->plain_sha, p->enc_sha);
+        said = conn_say(&dst, line) == 0 ? answer(job, &dst) : NULL;
+        guint64 stored = 0;
+        if (!said || sscanf(said, "stored %" G_GUINT64_FORMAT, &stored) != 1 || stored != p->enc) {
+            fail_with(job, said);
+            goto out;
+        }
+        job->result.bytes += p->enc;
+        job->finished = job->handed_over = job->result.bytes;
+        job->result.parts++;
+    }
+    /* The container's read out ends with "end". */
+    if (!to_root && ((said = conn_line(&src)) == NULL || strcmp(said, "end") != 0)) {
+        fail(job, g_strdup_printf(_("The copy %s could not be read, so it was not moved."), job->copy));
+        goto out;
+    }
+    job->checking = GAUDIT_XS_CHECKING_FINISHED;
+    said = conn_say(&dst, "finish\n") == 0 ? answer(job, &dst) : NULL;
+    if (!said || strcmp(said, "done") != 0) {
+        fail_with(job, said);
+        goto out;
+    }
+    job->result.ok = TRUE;
+out:
+    if (m.parts)
+        g_array_unref(m.parts);
+    if (dirfd >= 0)
+        close(dirfd);
+    if (src.fd >= 0)
+        conn_close(&src);
+    conn_close(&dst);
+}
+
 static void thread_func(GTask *task, G_GNUC_UNUSED gpointer source, gpointer data,
                         G_GNUC_UNUSED GCancellable *cancel)
 {
+    if (((Job *)data)->move) {
+        move_copy(data);
+        g_task_return_boolean(task, TRUE);
+        return;
+    }
     write_copy(data);
     g_task_return_boolean(task, TRUE);
 }
@@ -962,6 +1260,33 @@ GauditXsWriting *gaudit_xs_write_folder_start(const gaudit_xs_config *cfg, const
                                               GauditXsWriteDone done, gpointer data)
 {
     return folder_start(cfg, folder, keep, NULL, done, data);
+}
+
+GauditXsWriting *gaudit_xs_move_start(const gaudit_xs_config *cfg, gboolean to_root, const char *folder,
+                                      const char *copy, unsigned keep, GauditXsWriteDone done, gpointer data)
+{
+    signal(SIGPIPE, SIG_IGN);
+    Job *job = g_new0(Job, 1);
+    job->cfg = *cfg;
+    job->uuid = g_strdup("0");
+    job->folder = g_strdup(folder);
+    job->copy = g_strdup(copy);
+    job->move = to_root ? 1 : 2;
+    job->keep = to_root ? 0 : keep;
+    job->checking = GAUDIT_XS_CHECKING_NONE;
+    job->done = done;
+    job->data = data;
+    job_env(job);
+    GTask *task = g_task_new(NULL, NULL, thread_done, job);
+    g_task_set_task_data(task, job, NULL);
+    g_task_run_in_thread(task, thread_func);
+    g_object_unref(task);
+    return job;
+}
+
+void gaudit_xs_write_stop(GauditXsWriting *w)
+{
+    w->stop = 1;
 }
 
 GauditXsWriting *gaudit_xs_write_folder_fill(const gaudit_xs_config *cfg, const char *folder, unsigned keep,

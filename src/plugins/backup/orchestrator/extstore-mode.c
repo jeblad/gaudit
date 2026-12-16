@@ -1035,6 +1035,42 @@ static int copy_delete(const char *home, const char *name)
     return disk_done(drop_slot(home, &cfg, at) == 0 ? "ok" : "failed");
 }
 
+/* extstore move plan root|folder FOLDER: the copies to move between the
+ * two ways to the cloud, whole ones, oldest first, written as the move's
+ * plan (extstore.h), ready to be begun by the companion. To root: from the
+ * cloud folder the setup has (FOLDER, which must be it); to a folder: out
+ * of the container, into FOLDER. extstore move forget: the plan taken
+ * away. */
+static int move_plan(const char *home, const char *way, const char *folder)
+{
+    gaudit_xs_config cfg;
+    if (load(home, &cfg) != 0 || cfg.cloud[0] == '\0')
+        return disk_done("no-setup");
+    int to_root = strcmp(way, "root") == 0;
+    if ((!to_root && strcmp(way, "folder") != 0) || !gaudit_xs_path_ok(folder))
+        return 2;
+    struct stat st;
+    if (lstat(folder, &st) != 0 || !S_ISDIR(st.st_mode))
+        return disk_done("missing");
+    /* From where the copies are now: the other way than the one set up. */
+    if (to_root == cfg.cloud_root || (to_root && strcmp(cfg.cloud, folder) != 0))
+        return disk_done("unchanged");
+    static gaudit_xs_cloud_copy copies[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = to_root ? gaudit_xs_cloud_list(folder, copies, GAUDIT_XS_CLOUD_COPIES_MAX)
+                    : gaudit_xs_box_list("", copies, GAUDIT_XS_CLOUD_COPIES_MAX);
+    if (n < 0)
+        return disk_done("failed");
+    gaudit_xs_move m = { .to_root = to_root, .state = GAUDIT_XS_MOVE_READY };
+    snprintf(m.folder, sizeof m.folder, "%s", folder);
+    /* Listed newest first: oldest first here. */
+    for (int i = n - 1; i >= 0 && m.n < GAUDIT_XS_MOVE_MAX; i--)
+        if (copies[i].state == GAUDIT_XS_COPY_WHOLE)
+            snprintf(m.copies[m.n++].name, sizeof m.copies[0].name, "%s", copies[i].name);
+    if (m.n == 0)
+        return disk_done("empty");
+    return disk_done(gaudit_xs_move_write(home, &m) == 0 ? "ok" : "failed");
+}
+
 int gaudit_extstore_mode(int argc, char *argv[])
 {
     struct passwd *pw = getpwuid(getuid());
@@ -1054,6 +1090,10 @@ int gaudit_extstore_mode(int argc, char *argv[])
         return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], NULL);
     if (argc == 7 && strcmp(argv[2], "folder") == 0)
         return folder_change(pw->pw_dir, argv[3], argv[4], argv[5], argv[6]);
+    if (argc == 6 && strcmp(argv[2], "move") == 0 && strcmp(argv[3], "plan") == 0)
+        return move_plan(pw->pw_dir, argv[4], argv[5]);
+    if (argc == 4 && strcmp(argv[2], "move") == 0 && strcmp(argv[3], "forget") == 0)
+        return disk_done(gaudit_xs_move_remove(pw->pw_dir) == 0 ? "ok" : "failed");
     if (argc == 5 && strcmp(argv[2], "copy") == 0 && strcmp(argv[3], "delete") == 0)
         return copy_delete(pw->pw_dir, argv[4]);
     if (argc >= 4 && argc <= 6 && strcmp(argv[2], "slot") == 0)

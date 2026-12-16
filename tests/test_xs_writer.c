@@ -798,6 +798,104 @@ static void test_folder(void)
     CHECK(system(cmd) == 0);
 }
 
+/* --- A copy read out (the container's get) ---------------------------------------- */
+
+/* n bytes after a line, as they came. */
+static int recv_raw(C *c, char *out, size_t n)
+{
+    size_t got = 0;
+    while (got < n) {
+        if (c->len > 0) {
+            size_t take = c->len < n - got ? c->len : n - got;
+            memcpy(out + got, c->buf, take);
+            memmove(c->buf, c->buf + take, c->len - take);
+            c->len -= take;
+            got += take;
+            continue;
+        }
+        ssize_t r = read(c->fd, c->buf, sizeof c->buf);
+        if (r <= 0)
+            return -1;
+        c->len = (size_t)r;
+    }
+    return 0;
+}
+
+/* Stands in for the container: c-1 has a part and a manifest. */
+static int fake_get(const char *folder, xs_box_file_fn file, xs_box_data_fn data, void *ctx, void *whole_data)
+{
+    (void)whole_data;
+    if (strcmp(folder, "c-1") != 0)
+        return ENOENT;
+    int rc = file(ctx, "part-0000.zst.age", 5);
+    if (rc == 0)
+        rc = data(ctx, "hello", 5);
+    if (rc == 0)
+        rc = file(ctx, "manifest", 3);
+    if (rc == 0)
+        rc = data(ctx, "m1\n", 3);
+    return rc;
+}
+
+static void test_get(void)
+{
+    const xs_session_opts with = { .get = fake_get };
+    opts = &with;
+    C c;
+    CHECK(hello(&c));
+    (void)state(&c);
+    sendf(&c, "get c-1");
+    char raw[8];
+    CHECK(!strcmp(recv_line(&c), "file part-0000.zst.age 5"));
+    CHECK(!strcmp(recv_line(&c), "data 5"));
+    CHECK(recv_raw(&c, raw, 5) == 0 && !memcmp(raw, "hello", 5));
+    CHECK(!strcmp(recv_line(&c), "file manifest 3"));
+    CHECK(!strcmp(recv_line(&c), "data 3"));
+    CHECK(recv_raw(&c, raw, 3) == 0 && !memcmp(raw, "m1\n", 3));
+    CHECK(!strcmp(recv_line(&c), "end"));
+    sendf(&c, "get c-2");
+    CHECK(!strcmp(recv_line(&c), "error notfound"));
+    sendf(&c, "get ../c");
+    CHECK(!strcmp(recv_line(&c), "error protocol"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    /* A disk has nothing to read out. */
+    opts = NULL;
+    CHECK(hello(&c));
+    (void)state(&c);
+    sendf(&c, "get c-1");
+    CHECK(!strcmp(recv_line(&c), "error protocol"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+}
+
+/* A copy moved here keeps its name: with its selection's first eight even
+ * where the archive's own name is free. */
+static void test_keeps_name(void)
+{
+    C c;
+    CHECK(hello(&c));
+    (void)state(&c);
+    sendf(&c, "new arch-9 1000 " SEL " " RECIPIENT " 0 0 1");
+    CHECK(!strcmp(recv_line(&c), "ok"));
+    send_part(&c, "moved", 3, NULL);
+    CHECK(!strcmp(recv_line(&c), "stored 5"));
+    sendf(&c, "finish");
+    CHECK(!strcmp(recv_line(&c), "done"));
+    sendf(&c, "quit");
+    CHECK(stop(&c) == 0);
+    CHECK(exists("gaudit-extstore/arch-9+11111111/manifest"));
+    CHECK(!exists("gaudit-extstore/arch-9"));
+    /* Asked for again: there already, by its own folder. */
+    CHECK(hello(&c));
+    (void)state(&c);
+    sendf(&c, "new arch-9 1000 " SEL " " RECIPIENT " 0 0 1");
+    CHECK(!strcmp(recv_line(&c), "already"));
+    sendf(&c, "new arch-9 1000 " SEL " " RECIPIENT " 0 0 2");
+    CHECK(!strcmp(recv_line(&c), "error protocol"));
+    CHECK(stop(&c) != 0);
+}
+
 int main(int argc, char *argv[])
 {
     folder_prog = argc > 1 ? argv[1] : NULL;
@@ -817,6 +915,8 @@ int main(int argc, char *argv[])
     test_other_folders();
     test_first();
     test_folder();
+    test_get();
+    test_keeps_name();
     char cmd[128];
     snprintf(cmd, sizeof cmd, "rm -rf -- '%s'", disk);
     if (system(cmd) != 0)

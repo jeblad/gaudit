@@ -29,7 +29,7 @@
 #define XS_BOX_COPIES_MAX 64
 
 typedef struct {
-    char folder[128];   /* the copy's folder name: the first part of its entries' names */
+    char folder[128];   /* the copy's folder name: the first part of its entries' names (letters, digits, ._:+-) */
     uint64_t start;     /* its first byte in the container, on a boundary */
     uint64_t end;       /* one past its last, on a boundary */
     uint64_t bytes;     /* what its files take, padding left out */
@@ -41,6 +41,15 @@ typedef struct {
  * when it is not as written (a broken entry, a name not allowed, a copy
  * not on a boundary). */
 int xs_box_list(int fd, xs_box_copy *out, size_t max);
+
+/* The files of the whole copy named folder in the container at fd, the
+ * manifest first, then its parts in the order they lie there, its padding
+ * left out: file for each with its size, then data with its bytes in pieces.
+ * Either may stop it with a value not 0, which is given back. 0, ENOENT
+ * when there is no whole copy of that name, or an errno. */
+typedef int (*xs_box_file_fn)(void *ctx, const char *name, uint64_t size);
+typedef int (*xs_box_data_fn)(void *ctx, const void *data, size_t len);
+int xs_box_read(int fd, const char *folder, xs_box_file_fn file, xs_box_data_fn data, void *ctx);
 
 /* Adds the copy in folder (a folder of the writer's under dirfd) at the
  * end of the container at fd: its regular files in order of name, the
@@ -73,7 +82,9 @@ int xs_box_remove(const char *box_dir, const char *folder, const char *status);
  * user's (nothing in it that the box status does not show already):
  *   gaudit-xs-pool 1
  *   keep 2
- *   drop <folder>      one per copy to go at the next */
+ *   drop <folder>      one per copy to go at the next
+ *   remote <remote>    where root uploads them (its folder at the service),
+ *                      so the user can look there; the login is elsewhere */
 #define XS_POOL_STATUS_PATH XS_PUBLIC_DIR "/pool"
 
 /* After a copy is whole in the staging folder (folder under topfd): added

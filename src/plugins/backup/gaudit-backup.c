@@ -1084,6 +1084,422 @@ static AdwNavigationPage *pool_page(GPtrArray *lines)
     return page;
 }
 
+/* --- A move between the two ways: go on, go back, or confirm ---------------- */
+
+/* Its steps, one after another: "s:" a run through the helper (with the
+ * password), "l:" one done here as the user, "c:" an action of the
+ * companion's. A step that fails stops the rest. */
+typedef struct {
+    int refs;
+    GtkWidget *result;            /* weak */
+    GPtrArray *buttons;           /* weak, grayed while it runs */
+    GPtrArray *steps;
+    guint at;
+    gaudit_xs_move plan;
+    const char *done_text;
+    unsigned keep;                /* how many root keeps, read when the user confirms */
+} MoveFix;
+
+static void move_fix_unref(gpointer p)
+{
+    MoveFix *f = p;
+    if (--f->refs > 0)
+        return;
+    if (f->result != NULL)
+        g_object_remove_weak_pointer(G_OBJECT(f->result), (gpointer *)&f->result);
+    for (guint i = 0; i < f->buttons->len; i++) {
+        GtkWidget **slot = g_ptr_array_index(f->buttons, i);
+        if (*slot != NULL)
+            g_object_remove_weak_pointer(G_OBJECT(*slot), (gpointer *)slot);
+        g_free(slot);
+    }
+    g_ptr_array_unref(f->buttons);
+    if (f->steps)
+        g_ptr_array_unref(f->steps);
+    g_free(f);
+}
+
+static void move_fix_say(MoveFix *f, const char *text)
+{
+    if (f->result != NULL)
+        gtk_label_set_text(GTK_LABEL(f->result), text);
+}
+
+static void move_fix_buttons(MoveFix *f, gboolean on)
+{
+    for (guint i = 0; i < f->buttons->len; i++) {
+        GtkWidget **slot = g_ptr_array_index(f->buttons, i);
+        if (*slot != NULL)
+            gtk_widget_set_sensitive(*slot, on);
+    }
+}
+
+/* The setup's cloud line for the way the copies are moved to. */
+static gboolean move_fix_setup(const MoveFix *f)
+{
+    const char *home = g_get_home_dir();
+    g_autofree char *path = g_build_filename(home, ".config", "gaudit", "extstore.conf", NULL);
+    g_autofree char *text = NULL;
+    gsize len = 0;
+    unsigned bad;
+    gaudit_xs_config cfg;
+    if (!g_file_get_contents(path, &text, &len, NULL) || gaudit_xs_parse(text, len, &cfg, &bad) != 0)
+        return FALSE;
+    /* As many as root keeps, so its pool and the user's agree. */
+    unsigned n = f->keep;
+    if (f->plan.to_root) {
+        g_strlcpy(cfg.cloud, "/var/backups/gaudit", sizeof cfg.cloud);
+        cfg.cloud_root = 1;
+        g_strlcpy(cfg.cloud_service, "jottacloud", sizeof cfg.cloud_service);
+    } else {
+        g_strlcpy(cfg.cloud, f->plan.folder, sizeof cfg.cloud);
+        cfg.cloud_root = 0;
+        cfg.cloud_service[0] = '\0';
+    }
+    /* The pool's positions, with their names, stay while the number is the
+     * same: a copy moved keeps its name, so its position too. */
+    if (cfg.cloud_keep != n || cfg.n_slots != n) {
+        cfg.cloud_keep = n;
+        cfg.n_slots = 0;
+    }
+    return gaudit_xs_config_write(home, &cfg) == 0;
+}
+
+static void move_fix_next(MoveFix *f);
+
+static void move_fix_ran(gaudit_run_status status, const GauditRunResult *result, gpointer data)
+{
+    MoveFix *f = data;
+    const char *res = status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_CONF
+                          ? result->conf.result
+                          : "error";
+    if (strcmp(res, "written") == 0 || strcmp(res, "unchanged") == 0 || strcmp(res, "removed") == 0
+        || strcmp(res, "not-there") == 0) {
+        f->at++;
+        move_fix_next(f);
+    } else {
+        move_fix_say(f, status == GAUDIT_RUN_CANCELLED || status == GAUDIT_RUN_DENIED
+                            ? P_("Stopped: the administrator password was not given. Nothing more was changed.")
+                            : P_("A step could not be done, so the rest was not. Try again."));
+        move_fix_buttons(f, TRUE);
+        recollect(NULL);
+    }
+    move_fix_unref(f);
+}
+
+static void move_fix_called(GObject *source, GAsyncResult *res, gpointer data)
+{
+    MoveFix *f = data;
+    g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), res, NULL);
+    if (v != NULL) {
+        f->at++;
+        move_fix_next(f);
+    } else {
+        move_fix_say(f, P_("The program that moves the copies could not be reached."));
+        move_fix_buttons(f, TRUE);
+    }
+    move_fix_unref(f);
+}
+
+static void move_fix_next(MoveFix *f)
+{
+    if (f->at >= f->steps->len) {
+        move_fix_say(f, f->done_text);
+        recollect(NULL);
+        return;
+    }
+    const char *step = g_ptr_array_index(f->steps, f->at);
+    if (g_str_has_prefix(step, "s:")) {
+        f->refs++;
+        if (!gaudit_session_run(step + 2, NULL, move_fix_ran, f)) {
+            f->refs--;
+            move_fix_say(f, P_("It is already in progress."));
+            move_fix_buttons(f, TRUE);
+        }
+        return;
+    }
+    if (g_str_has_prefix(step, "c:")) {
+        GApplication *app = g_application_get_default();
+        GDBusConnection *bus = app != NULL ? g_application_get_dbus_connection(app) : NULL;
+        if (bus == NULL) {
+            move_fix_say(f, P_("The program that moves the copies could not be reached."));
+            move_fix_buttons(f, TRUE);
+            return;
+        }
+        const char *name = GAUDIT_APP_ID ".Copies";
+        g_autofree char *path = g_strconcat("/", name, NULL);
+        g_strdelimit(path, ".", '/');
+        g_strdelimit(path, "-", '_');
+        GVariant *params = g_variant_new("(s@av@a{sv})", step + 2, g_variant_new_array(G_VARIANT_TYPE_VARIANT, NULL, 0),
+                                         g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0));
+        f->refs++;
+        g_dbus_connection_call(bus, name, path, "org.freedesktop.Application", "ActivateAction", params, NULL,
+                               G_DBUS_CALL_FLAGS_NONE, 10000, NULL, move_fix_called, f);
+        return;
+    }
+    /* Here, as the user. */
+    gboolean ok = TRUE;
+    if (g_str_has_prefix(step, "l:remove ")) {
+        int r = gaudit_xs_cloud_remove(f->plan.folder, step + 9);
+        ok = r == 0 || !g_file_test(f->plan.folder, G_FILE_TEST_IS_DIR);
+    } else if (strcmp(step, "l:setup") == 0) {
+        ok = move_fix_setup(f);
+    } else if (strcmp(step, "l:forget") == 0) {
+        ok = gaudit_xs_move_remove(g_get_home_dir()) == 0;
+    }
+    if (!ok) {
+        move_fix_say(f, P_("A step could not be done, so the rest was not. Try again."));
+        move_fix_buttons(f, TRUE);
+        recollect(NULL);
+        return;
+    }
+    f->at++;
+    move_fix_next(f);
+}
+
+static void move_fix_start(MoveFix *f, GPtrArray *steps, const char *done_text)
+{
+    if (f->steps)
+        g_ptr_array_unref(f->steps);
+    f->steps = steps;
+    f->at = 0;
+    f->done_text = done_text;
+    move_fix_buttons(f, FALSE);
+    move_fix_say(f, gaudit_session_elevated() ? "" : P_("It may ask for the administrator password: use the switch in the header bar."));
+    move_fix_next(f);
+}
+
+/* How many root keeps now, for the helper's steps that take copies out. */
+static unsigned move_fix_keep(void)
+{
+    unsigned keep = 1, nd;
+    static char drops[GAUDIT_XS_CLOUD_KEEP_MAX][GAUDIT_XS_COPY_NAME_MAX + 1];
+    if (gaudit_xs_pool_read("", &keep, drops, &nd) != 0 || keep < 1 || keep > GAUDIT_XS_CLOUD_KEEP_MAX)
+        keep = 1;
+    return keep;
+}
+
+static void on_move_go_on(G_GNUC_UNUSED GtkButton *b, MoveFix *f)
+{
+    GPtrArray *s = g_ptr_array_new_with_free_func(g_free);
+    g_ptr_array_add(s, g_strdup("c:move"));
+    move_fix_start(f, s, P_("The move goes on; the report says how far it has come."));
+}
+
+/* Back to the old way: the new copies made so far taken away, and the way
+ * set up for the move switched off. The old ones are as they were. */
+static void on_move_go_back(G_GNUC_UNUSED GtkButton *b, MoveFix *f)
+{
+    GPtrArray *s = g_ptr_array_new_with_free_func(g_free);
+    unsigned keep = move_fix_keep();
+    for (unsigned i = 0; i < f->plan.n; i++) {
+        if (!f->plan.copies[i].moved)
+            continue;
+        if (f->plan.to_root)
+            g_ptr_array_add(s, g_strdup_printf("s:run xs-box-pool delete %s %u", f->plan.copies[i].name, keep));
+        else
+            g_ptr_array_add(s, g_strdup_printf("l:remove %s", f->plan.copies[i].name));
+    }
+    if (f->plan.to_root)
+        g_ptr_array_add(s, g_strdup("s:run xs-box-off"));
+    g_ptr_array_add(s, g_strdup("l:forget"));
+    move_fix_start(f, s, P_("Back as it was: the new copies are taken away, the old ones are where they were."));
+}
+
+/* Confirmed at the service: the old copies freed, here and there, and the
+ * setup switched to the new way. */
+static void on_move_confirm(G_GNUC_UNUSED GtkButton *b, MoveFix *f)
+{
+    GPtrArray *s = g_ptr_array_new_with_free_func(g_free);
+    f->keep = move_fix_keep();
+    if (f->plan.to_root) {
+        /* The cloud folder's copies: deleted here, and the service deletes
+         * them at its end too. */
+        for (unsigned i = 0; i < f->plan.n; i++)
+            g_ptr_array_add(s, g_strdup_printf("l:remove %s", f->plan.copies[i].name));
+    } else {
+        /* Root's: the uploader paused first, so taking them out here does
+         * not start it uploading the rest again; then at the service, by the
+         * uploader, then here, then its way switched off. */
+        unsigned keep = move_fix_keep();
+        g_ptr_array_add(s, g_strdup("s:run xs-box-upload pause"));
+        g_ptr_array_add(s, g_strdup("s:run xs-box-upload purge"));
+        for (unsigned i = 0; i < f->plan.n; i++)
+            g_ptr_array_add(s, g_strdup_printf("s:run xs-box-pool delete %s %u", f->plan.copies[i].name, keep));
+        g_ptr_array_add(s, g_strdup("s:run xs-box-off"));
+    }
+    g_ptr_array_add(s, g_strdup("l:setup"));
+    g_ptr_array_add(s, g_strdup("l:forget"));
+    move_fix_start(f, s, P_("Done: the old copies are freed, and new copies go the new way."));
+}
+
+static GtkWidget *move_fix_button(MoveFix *f, GtkWidget *box, const char *label, gboolean is_default, GCallback cb)
+{
+    GtkWidget *b = gaudit_action_button_new(label, FALSE, is_default);
+    gtk_widget_set_halign(b, GTK_ALIGN_END);
+    gtk_box_append(GTK_BOX(box), b);
+    GtkWidget **slot = g_new0(GtkWidget *, 1);
+    *slot = b;
+    g_object_add_weak_pointer(G_OBJECT(b), (gpointer *)slot);
+    g_ptr_array_add(f->buttons, slot);
+    g_signal_connect(b, "clicked", cb, f);
+    return b;
+}
+
+/* The rclone remote a folder is mounted from, with the folder's path in
+ * it ("jotta-crypt:" and "" for the mount's top), from the kernel's list
+ * of mounts; NULL when it is not an rclone mount. */
+static char *rclone_remote_of(const char *folder)
+{
+    g_autofree char *mounts = NULL;
+    if (!g_file_get_contents("/proc/self/mounts", &mounts, NULL, NULL))
+        return NULL;
+    char *best = NULL;
+    size_t best_len = 0;
+    g_auto(GStrv) lines = g_strsplit(mounts, "\n", -1);
+    for (guint i = 0; lines[i] != NULL; i++) {
+        g_auto(GStrv) f = g_strsplit(lines[i], " ", 4);
+        if (g_strv_length(f) < 3 || strcmp(f[2], "fuse.rclone") != 0)
+            continue;
+        /* The mount point, its spaces written \040. */
+        GString *at = g_string_new(NULL);
+        for (const char *p = f[1]; *p; p++) {
+            if (p[0] == '\\' && g_ascii_isdigit(p[1]) && g_ascii_isdigit(p[2]) && g_ascii_isdigit(p[3])) {
+                g_string_append_c(at, (char)((p[1] - '0') * 64 + (p[2] - '0') * 8 + (p[3] - '0')));
+                p += 3;
+            } else {
+                g_string_append_c(at, *p);
+            }
+        }
+        size_t n = at->len;
+        if (n > best_len && strncmp(folder, at->str, n) == 0 && (folder[n] == '\0' || folder[n] == '/')) {
+            g_free(best);
+            const char *rest = folder[n] == '/' ? folder + n + 1 : "";
+            const char *src = f[0];
+            gboolean colon = src[strlen(src) - 1] == ':';
+            best = rest[0] ? g_strdup_printf("%s%s%s", src, colon ? "" : "/", rest) : g_strdup(src);
+            best_len = n;
+        }
+        g_string_free(at, TRUE);
+    }
+    return best;
+}
+
+/* What to look for: each copy at its new place, by name and size, and for
+ * an rclone mount the command that lists them as they are at the service. */
+static void move_list(GtkWidget *box, const gaudit_xs_move *plan)
+{
+    static gaudit_xs_cloud_copy now[GAUDIT_XS_CLOUD_COPIES_MAX];
+    int n = plan->to_root ? gaudit_xs_box_list("", now, GAUDIT_XS_CLOUD_COPIES_MAX)
+                          : gaudit_xs_cloud_list(plan->folder, now, GAUDIT_XS_CLOUD_COPIES_MAX);
+    /* What is at the new place now, by its own names there: a copy moved
+     * keeps its name where it is free, but may have had another. */
+    g_autoptr(GString) list = g_string_new(P_("The copies at the new place, each with its manifest and its parts:"));
+    for (int k = n - 1; k >= 0; k--) {
+        if (now[k].state != GAUDIT_XS_COPY_WHOLE)
+            continue;
+        /* Its exact number of bytes too, as the command below sums them. */
+        g_autofree char *size = g_format_size((guint64)now[k].bytes);
+        g_string_append_printf(list, "\n• %s · %s (%" G_GUINT64_FORMAT ")", now[k].name, size, (guint64)now[k].bytes);
+    }
+    GtkWidget *l = gtk_label_new(list->str);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_label_set_selectable(GTK_LABEL(l), TRUE);
+    gtk_box_append(GTK_BOX(box), l);
+    /* Each copy's files summed, as the list above has them. */
+    static const char sum[] = " | awk '{split($4,p,\"/\"); s[p[1]]+=$1} END {for (c in s) print s[c], c}'";
+    if (plan->to_root) {
+        /* Root's place at the service, by root's own login. */
+        char remote[256];
+        if (gaudit_xs_pool_remote("", remote, sizeof remote) != 0)
+            return;
+        GtkWidget *how = gtk_label_new(P_("Root has its own login at the service. This sums each copy's files as they "
+                                          "are there:"));
+        gtk_label_set_wrap(GTK_LABEL(how), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(how), 0.0f);
+        gtk_box_append(GTK_BOX(box), how);
+        g_autofree char *quoted = g_shell_quote(remote);
+        g_autofree char *command = g_strdup_printf("sudo rclone --config /etc/gaudit/rclone.conf lsl %s%s", quoted, sum);
+        gtk_box_append(GTK_BOX(box), gaudit_command_field_new(command));
+        return;
+    }
+    g_autofree char *remote = rclone_remote_of(plan->folder);
+    if (remote == NULL) {
+        GtkWidget *how = gtk_label_new(P_("Look for them in gaudit-extstore, in the service's own program or on its web "
+                                          "page."));
+        gtk_label_set_wrap(GTK_LABEL(how), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(how), 0.0f);
+        gtk_box_append(GTK_BOX(box), how);
+        return;
+    }
+    GtkWidget *how = gtk_label_new(P_("The folder is mounted with rclone, which may encrypt the names at the service. "
+                                      "This sums each copy's files as they are there:"));
+    gtk_label_set_wrap(GTK_LABEL(how), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(how), 0.0f);
+    gtk_box_append(GTK_BOX(box), how);
+    gboolean colon = remote[strlen(remote) - 1] == ':';
+    g_autofree char *target = g_strdup_printf("%s%sgaudit-extstore", remote, colon ? "" : "/");
+    g_autofree char *quoted = g_shell_quote(target);
+    g_autofree char *command = g_strdup_printf("rclone lsl %s%s", quoted, sum);
+    gtk_box_append(GTK_BOX(box), gaudit_command_field_new(command));
+}
+
+static AdwNavigationPage *move_page(void)
+{
+    MoveFix *f = g_new0(MoveFix, 1);
+    f->refs = 1;
+    f->buttons = g_ptr_array_new();
+    if (gaudit_xs_move_read(g_get_home_dir(), &f->plan) != 0) {
+        move_fix_unref(f);
+        return NULL;
+    }
+    gboolean moved = f->plan.state == GAUDIT_XS_MOVE_MOVED;
+    const char *where = f->plan.to_root ? P_("to root") : P_("to the cloud folder");
+    g_autofree char *problem = moved
+        ? g_strdup_printf(P_("The copies are moved %s here. Each is whole at its new place; the old ones are where "
+                             "they were, here and at the service."), where)
+        : g_strdup_printf(P_("The move of the copies %s is not done. The copies moved so far are whole at their new "
+                             "place, and the old ones are all where they were."), where);
+    const char *how = moved
+        ? (f->plan.to_root
+               ? P_("Root uploads them by itself; the report says when each is at the service. Once they are, confirm "
+                    "it here: the copies in the cloud folder are then deleted, here and at the service, and new "
+                    "copies are kept by root. It asks for the administrator password.")
+               : P_("The service's own program uploads them; the program cannot see when it is done. Look in the "
+                    "service's own program or web page that they are there. Then confirm it here: root's copies are "
+                    "removed at the service and here, and new copies go to the cloud folder. It asks for the "
+                    "administrator password."))
+        : P_("Go on from where it stopped, or go back to the old way: the new copies made so far are then taken away, "
+             "and the old ones are as they were.");
+    AdwNavigationPage *page = gaudit_fix_page_new(moved ? P_("Confirm the Move") : P_("The Move Is Not Done"), problem,
+                                                  how, NULL, NULL, NULL, NULL, NULL, NULL);
+    GtkWidget *box = g_object_get_data(G_OBJECT(page), "gaudit-fix-box");
+    if (box == NULL) {
+        move_fix_unref(f);
+        return page;
+    }
+    if (moved) {
+        move_list(box, &f->plan);
+        move_fix_button(f, box, P_("The Copies Are at the Service"), TRUE, G_CALLBACK(on_move_confirm));
+    } else {
+        GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+        GtkWidget *back = move_fix_button(f, row, P_("Go Back to the Old Way"), FALSE, G_CALLBACK(on_move_go_back));
+        gtk_widget_set_hexpand(back, TRUE);
+        gtk_widget_set_halign(back, GTK_ALIGN_START);
+        move_fix_button(f, row, P_("Go On"), TRUE, G_CALLBACK(on_move_go_on));
+        gtk_box_append(GTK_BOX(box), row);
+    }
+    GtkWidget *result = gtk_label_new("");
+    gtk_label_set_wrap(GTK_LABEL(result), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(result), 0.0f);
+    gtk_box_append(GTK_BOX(box), result);
+    f->result = result;
+    g_object_add_weak_pointer(G_OBJECT(result), (gpointer *)&f->result);
+    g_object_set_data_full(G_OBJECT(page), "gaudit-move-fix", f, move_fix_unref);
+    return page;
+}
+
 static AdwNavigationPage *skipped_page(GPtrArray *lines, guint item)
 {
     unsigned set, n;
@@ -1251,6 +1667,8 @@ AdwNavigationPage *gaudit_backup_fix_page(const char *fix_id, GPtrArray *lines, 
         return cloud_page(lines, item, TRUE);
     if (strcmp(fix_id, "skipped") == 0)
         return skipped_page(lines, item);
+    if (strcmp(fix_id, "xs-move") == 0)
+        return gaudit_xs_parse_move_line(g_ptr_array_index(lines, item), NULL) == 0 ? move_page() : NULL;
     if (strcmp(fix_id, "xs-pool") == 0)
         return gaudit_xs_parse_box_line(g_ptr_array_index(lines, item), NULL) == 0 ? pool_page(lines) : NULL;
     if (strcmp(fix_id, "extstore") == 0 || strcmp(fix_id, "extstore-cloud") == 0)

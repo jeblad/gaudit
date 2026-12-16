@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:26+0100\n"
+"POT-Creation-Date: 2026-12-16 05:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -344,9 +344,9 @@ msgstr ""
 #: src/plugins/backup/gaudit-backup.c:549
 #: src/plugins/backup/gaudit-backup.c:959
 #: src/plugins/backup/gaudit-xs-disks.c:639
-#: src/plugins/backup/gaudit-xs-cloud.c:554
-#: src/plugins/backup/gaudit-xs-cloud.c:579
-#: src/plugins/backup/gaudit-xs-cloud.c:596
+#: src/plugins/backup/gaudit-xs-cloud.c:564
+#: src/plugins/backup/gaudit-xs-cloud.c:589
+#: src/plugins/backup/gaudit-xs-cloud.c:606
 msgid "_Cancel"
 msgstr ""
 
@@ -445,8 +445,8 @@ msgid ""
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:700
-#: src/plugins/backup/gaudit-backup.c:1199
-#: src/plugins/backup/gaudit-extstore-page.c:1430
+#: src/plugins/backup/gaudit-backup.c:1615
+#: src/plugins/backup/gaudit-extstore-page.c:1586
 msgid "Undo"
 msgstr ""
 
@@ -455,7 +455,7 @@ msgid "Restore the Previous State"
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:703
-#: src/plugins/backup/gaudit-extstore-page.c:1431
+#: src/plugins/backup/gaudit-extstore-page.c:1587
 msgid "Apply"
 msgstr ""
 
@@ -614,7 +614,7 @@ msgid "Done. Root's list is now as the report shows."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:1014
-#: src/plugins/backup/gaudit-extstore-page.c:1473
+#: src/plugins/backup/gaudit-extstore-page.c:1629
 msgid "Nothing changed: the administrator password was not given."
 msgstr ""
 
@@ -622,22 +622,23 @@ msgstr ""
 #: src/plugins/backup/gaudit-xs-disks.c:234
 #: src/plugins/backup/gaudit-xs-disks.c:435
 #: src/plugins/backup/gaudit-xs-folders.c:133
-#: src/plugins/backup/gaudit-xs-cloud.c:333
-#: src/plugins/backup/gaudit-xs-cloud.c:381
-#: src/plugins/backup/gaudit-xs-cloud.c:444
+#: src/plugins/backup/gaudit-xs-cloud.c:343
+#: src/plugins/backup/gaudit-xs-cloud.c:391
+#: src/plugins/backup/gaudit-xs-cloud.c:454
 msgid "It could not be changed."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:1028
-#: src/plugins/backup/gaudit-extstore-page.c:967
-#: src/plugins/backup/gaudit-extstore-page.c:1236
-#: src/plugins/backup/gaudit-extstore-page.c:1493
+#: src/plugins/backup/gaudit-extstore-page.c:1104
+#: src/plugins/backup/gaudit-extstore-page.c:1390
+#: src/plugins/backup/gaudit-extstore-page.c:1649
 msgid ""
 "Waiting for administrator rights. Use the switch in the header bar; the "
 "program then goes on by itself."
 msgstr ""
 
 #: src/plugins/backup/gaudit-backup.c:1035
+#: src/plugins/backup/gaudit-backup.c:1216
 msgid "It is already in progress."
 msgstr ""
 
@@ -663,7 +664,131 @@ msgstr ""
 msgid "Put It in Line"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1101
+#: src/plugins/backup/gaudit-backup.c:1182
+msgid ""
+"Stopped: the administrator password was not given. Nothing more was changed."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1183
+#: src/plugins/backup/gaudit-backup.c:1251
+msgid "A step could not be done, so the rest was not. Try again."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1198
+#: src/plugins/backup/gaudit-backup.c:1225
+#: src/plugins/backup/gaudit-extstore-page.c:910
+#: src/plugins/backup/gaudit-extstore-page.c:926
+msgid "The program that moves the copies could not be reached."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1268
+msgid ""
+"It may ask for the administrator password: use the switch in the header bar."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1286
+msgid "The move goes on; the report says how far it has come."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1306
+msgid ""
+"Back as it was: the new copies are taken away, the old ones are where they "
+"were."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1333
+msgid "Done: the old copies are freed, and new copies go the new way."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1397
+msgid "The copies at the new place, each with its manifest and its parts:"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1417
+msgid ""
+"Root has its own login at the service. This sums each copy's files as they "
+"are there:"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1429
+msgid ""
+"Look for them in gaudit-extstore, in the service's own program or on its web "
+"page."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1436
+msgid ""
+"The folder is mounted with rclone, which may encrypt the names at the "
+"service. This sums each copy's files as they are there:"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1458
+#: src/plugins/backup/gaudit-extstore-page.c:987
+msgid "to root"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1458
+#: src/plugins/backup/gaudit-extstore-page.c:987
+msgid "to the cloud folder"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1460
+#, c-format
+msgid ""
+"The copies are moved %s here. Each is whole at its new place; the old ones "
+"are where they were, here and at the service."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1462
+#, c-format
+msgid ""
+"The move of the copies %s is not done. The copies moved so far are whole at "
+"their new place, and the old ones are all where they were."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1466
+msgid ""
+"Root uploads them by itself; the report says when each is at the service. "
+"Once they are, confirm it here: the copies in the cloud folder are then "
+"deleted, here and at the service, and new copies are kept by root. It asks "
+"for the administrator password."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1469
+msgid ""
+"The service's own program uploads them; the program cannot see when it is "
+"done. Look in the service's own program or web page that they are there. "
+"Then confirm it here: root's copies are removed at the service and here, and "
+"new copies go to the cloud folder. It asks for the administrator password."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1473
+msgid ""
+"Go on from where it stopped, or go back to the old way: the new copies made "
+"so far are then taken away, and the old ones are as they were."
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1475
+msgid "Confirm the Move"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1475
+msgid "The Move Is Not Done"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1484
+msgid "The Copies Are at the Service"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1487
+msgid "Go Back to the Old Way"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1490
+msgid "Go On"
+msgstr ""
+
+#: src/plugins/backup/gaudit-backup.c:1517
 msgid ""
 "The program's own backup stays within the filesystem your home folder is on, "
 "so that a disk or a network folder mounted inside it is not fetched by "
@@ -673,22 +798,22 @@ msgid ""
 "be backed up in your home folder itself."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1108
+#: src/plugins/backup/gaudit-backup.c:1524
 msgid "A Folder Left Out of the Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1109
+#: src/plugins/backup/gaudit-backup.c:1525
 msgid ""
 "Something mounted in your home folder is not in the program's own backup. It "
 "looks as if it were, since it is in your home folder, but nothing on it is "
 "backed up."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1112
+#: src/plugins/backup/gaudit-backup.c:1528
 msgid "Nothing is changed by this page."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1157
+#: src/plugins/backup/gaudit-backup.c:1573
 msgid ""
 "The program can leave them out of Pika Backup's backups for you: it adds "
 "them to what Pika leaves out, once you have confirmed and while Pika is "
@@ -696,45 +821,45 @@ msgid ""
 "it lists what is left out, and add each folder below."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1161
+#: src/plugins/backup/gaudit-backup.c:1577
 msgid ""
 "The program can leave them out of Déjà Dup's backup for you: it adds them to "
 "Folders to Ignore in Déjà Dup's settings, once you have confirmed. Or do it "
 "yourself in Déjà Dup: Preferences, Folders to Ignore."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1165
+#: src/plugins/backup/gaudit-backup.c:1581
 msgid ""
 "In Déjà Dup: open Preferences, then Folders to Ignore, and add each folder "
 "below."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1167
+#: src/plugins/backup/gaudit-backup.c:1583
 msgid ""
 "The program can leave them out of its own backup: it adds them to what that "
 "backup leaves out, once you have confirmed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1170
+#: src/plugins/backup/gaudit-backup.c:1586
 msgid ""
 "In Vorta: open this backup's profile, and add each folder below to what it "
 "leaves out. The program does not change Vorta's settings: they are in its "
 "own database."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1172
+#: src/plugins/backup/gaudit-backup.c:1588
 msgid "Leave the folders below out of the backup in the program that makes it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1176
+#: src/plugins/backup/gaudit-backup.c:1592
 msgid "Network Folders in a Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1176
+#: src/plugins/backup/gaudit-backup.c:1592
 msgid "Cloud Folders in a Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1177
+#: src/plugins/backup/gaudit-backup.c:1593
 msgid ""
 "This backup takes in folders mounted from another computer over the network. "
 "Each backup fetches all their files again: the backup gets very slow, and "
@@ -742,7 +867,7 @@ msgid ""
 "they are on."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1180
+#: src/plugins/backup/gaudit-backup.c:1596
 msgid ""
 "This backup takes in cloud folders. Their files are kept by the cloud "
 "service already. Where a folder is fetched over the network, each backup "
@@ -750,25 +875,25 @@ msgid ""
 "connection does."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1185
+#: src/plugins/backup/gaudit-backup.c:1601
 msgid ""
 "Leaving them out changes nothing at the cloud service: the files stay there, "
 "and on this computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1200
+#: src/plugins/backup/gaudit-backup.c:1616
 msgid "Put the Folders Back in the Backup"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1204
+#: src/plugins/backup/gaudit-backup.c:1620
 msgid "Leave Them Out"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1290
+#: src/plugins/backup/gaudit-backup.c:1708
 msgid "Back Up Now"
 msgstr ""
 
-#: src/plugins/backup/gaudit-backup.c:1291
+#: src/plugins/backup/gaudit-backup.c:1709
 msgid ""
 "The backup has started. It goes on by itself; check again later to see it "
 "done."
@@ -780,7 +905,7 @@ msgid "%u. %s"
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:277
-#: src/plugins/backup/gaudit-extstore-page.c:1364
+#: src/plugins/backup/gaudit-extstore-page.c:1520
 msgid "The setup could not be made. Nothing was written."
 msgstr ""
 
@@ -882,8 +1007,8 @@ msgstr ""
 #: src/plugins/backup/gaudit-extstore-page.c:498
 #: src/plugins/backup/gaudit-extstore-page.c:602
 #: src/plugins/backup/gaudit-extstore-page.c:854
-#: src/plugins/backup/gaudit-extstore-page.c:1125
-#: src/plugins/backup/gaudit-extstore-page.c:1184
+#: src/plugins/backup/gaudit-extstore-page.c:1279
+#: src/plugins/backup/gaudit-extstore-page.c:1338
 #: src/plugins/backup/gaudit-setup-first.c:648
 #: src/plugins/backup/gaudit-setup-first.c:824
 msgid "Next"
@@ -1000,24 +1125,24 @@ msgid ""
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:734
-#: src/plugins/backup/gaudit-extstore-page.c:1041
+#: src/plugins/backup/gaudit-extstore-page.c:1195
 msgid ""
 "A copy is written by itself, only while the computer is on mains power. A "
 "slow connection limits how often one can be uploaded."
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:736
-#: src/plugins/backup/gaudit-extstore-page.c:1043
+#: src/plugins/backup/gaudit-extstore-page.c:1197
 msgid "Every week (suggested)"
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:736
-#: src/plugins/backup/gaudit-extstore-page.c:1043
+#: src/plugins/backup/gaudit-extstore-page.c:1197
 msgid "About every two weeks"
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:736
-#: src/plugins/backup/gaudit-extstore-page.c:1043
+#: src/plugins/backup/gaudit-extstore-page.c:1197
 msgid "Every month"
 msgstr ""
 
@@ -1040,8 +1165,9 @@ msgid ""
 msgstr ""
 
 #: src/plugins/backup/gaudit-extstore-page.c:818
-#: src/plugins/backup/gaudit-extstore-page.c:1052
-#: src/plugins/backup/gaudit-extstore-page.c:1184
+#: src/plugins/backup/gaudit-extstore-page.c:1179
+#: src/plugins/backup/gaudit-extstore-page.c:1206
+#: src/plugins/backup/gaudit-extstore-page.c:1338
 msgid "Set Up"
 msgstr ""
 
@@ -1071,64 +1197,114 @@ msgstr ""
 msgid "In a cloud service's folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:914
+#: src/plugins/backup/gaudit-extstore-page.c:909
+msgid ""
+"The move has begun. The report says how far it has come, and what to do once "
+"it is done."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:919
+#: src/plugins/backup/gaudit-extstore-page.c:969
+msgid "There is no whole copy to move."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:920
+msgid "The move could not be planned. Nothing was changed."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:967
+#: src/plugins/backup/gaudit-extstore-page.c:1010
+msgid "Move the Copies"
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:983
+#, c-format
+msgid ""
+"%u copy, about %s, is moved %s. It can take long: wait with large jobs on "
+"this computer while it goes on."
+msgid_plural ""
+"%u copies, about %s, are moved %s, one at a time. It can take long: wait "
+"with large jobs on this computer while it goes on."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:996
+#, c-format
+msgid ""
+"It needs about %s here, and %s is free: about %s more is needed. Keep fewer "
+"copies first, or make room."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1005
+#, c-format
+msgid ""
+"It needs about %s here, and %s is free, so about %s is left while it goes on."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1008
+msgid ""
+"The old copies stay, here and at the service, until you confirm that the new "
+"ones are there. Until then the copies take room twice at the service too."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1043
 msgid "Nothing was set up: the administrator password was not given."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:916
+#: src/plugins/backup/gaudit-extstore-page.c:1045
 msgid ""
 "Nothing was set up: a file the program would write was changed by something "
 "else."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:918
+#: src/plugins/backup/gaudit-extstore-page.c:1047
 msgid ""
 "Nothing was set up: gaudit-xs-writer or gaudit-xs-upload is not installed, "
 "or another account's copies are set up already."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:921
+#: src/plugins/backup/gaudit-extstore-page.c:1050
 msgid "Nothing was set up: a folder on the way is not root's alone."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:925
+#: src/plugins/backup/gaudit-extstore-page.c:1054
 msgid ""
 "It could not be set up. Try again; if it fails again, the helper's log says "
 "why."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:938
+#: src/plugins/backup/gaudit-extstore-page.c:1070
 msgid "archivemount is not installed yet. Install it above first."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:945
+#: src/plugins/backup/gaudit-extstore-page.c:1077
 msgid ""
 "There is not room here for that many copies, and one more while a new one is "
 "written. Choose fewer, or make room first."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:972
+#: src/plugins/backup/gaudit-extstore-page.c:1109
 msgid "It is being set up already."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:978
+#: src/plugins/backup/gaudit-extstore-page.c:1115
 msgid ""
 "The copies are kept in /var/backups/gaudit, a folder only root can open. "
 "Root uploads them with rclone and a login of its own, to a place at the "
 "service that is not synced to this computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:982
+#: src/plugins/backup/gaudit-extstore-page.c:1119
 msgid ""
 "archivemount, which root uses to read the copies when it uploads them, is "
 "not installed:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:984
+#: src/plugins/backup/gaudit-extstore-page.c:1121
 msgid "rclone, which uploads them, is not installed:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:988
+#: src/plugins/backup/gaudit-extstore-page.c:1125
 msgid ""
 "Root needs a login at the service of its own, never yours. With Jottacloud, "
 "first make a login token: log in on its web site, open Settings, then "
@@ -1136,99 +1312,106 @@ msgid ""
 "shows. It can be used only once."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:991
+#: src/plugins/backup/gaudit-extstore-page.c:1128
 msgid ""
 "Then run rclone config for root in a terminal. It asks one thing at a time; "
 "answer like this:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:995
+#: src/plugins/backup/gaudit-extstore-page.c:1132
 msgid ""
 "New remote. Never Set configuration password: it locks the file with a "
 "password, and root's upload runs by itself, so nothing could type it. Only "
 "root can read the file already."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:999
+#: src/plugins/backup/gaudit-extstore-page.c:1136
 msgid ""
 "Type the name, not the number: the numbers in the list change between "
 "versions of rclone."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1000
+#: src/plugins/backup/gaudit-extstore-page.c:1137
 msgid "Press Enter, to leave it empty."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1003
+#: src/plugins/backup/gaudit-extstore-page.c:1140
 msgid "Standard authentication."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1004
+#: src/plugins/backup/gaudit-extstore-page.c:1141
 msgid "Paste the token you made"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1006
+#: src/plugins/backup/gaudit-extstore-page.c:1143
 msgid ""
 "The Archive section, which is apart from what is synced to your computers."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1008
+#: src/plugins/backup/gaudit-extstore-page.c:1145
 msgid "Quit config."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1010
+#: src/plugins/backup/gaudit-extstore-page.c:1147
 msgid "rclone asks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1010
+#: src/plugins/backup/gaudit-extstore-page.c:1147
 msgid "You type"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1011
+#: src/plugins/backup/gaudit-extstore-page.c:1148
 msgid ""
 "Turn on two-factor login at the service too. Otherwise anyone with your "
 "password could empty it from a browser."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1013
+#: src/plugins/backup/gaudit-extstore-page.c:1150
 msgid ""
 "Then the remote's name as you gave it, a colon, and a folder of its own "
 "there:"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1021
+#: src/plugins/backup/gaudit-extstore-page.c:1159
 msgid ""
 "Each copy is the whole backup. It takes room both here and at the service, "
 "and the room at the service is room you pay for. While a new copy is "
 "written, there is one more here."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1028
+#: src/plugins/backup/gaudit-extstore-page.c:1166
 #, c-format
 msgid "There is %s free where they are kept."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1100
+#: src/plugins/backup/gaudit-extstore-page.c:1173
+#, c-format
+msgid "As now, %u copy is kept, and written as often as now."
+msgid_plural "As now, %u copies are kept, and written as often as now."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1254
 #, c-format
 msgid "Added: %s, %s."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1102
+#: src/plugins/backup/gaudit-extstore-page.c:1256
 #, c-format
 msgid ""
 "Added: a disk of %2$s, as %1$s. Give it that name in Disks, so you know it "
 "when you see it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1108
+#: src/plugins/backup/gaudit-extstore-page.c:1262
 msgid "No new disk was found. Is it plugged in, and shown in Files?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1120
+#: src/plugins/backup/gaudit-extstore-page.c:1274
 msgid "The Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1121
+#: src/plugins/backup/gaudit-extstore-page.c:1275
 msgid ""
 "Plug in a disk or USB stick to use, then press Look for Disks. Do it once "
 "for each; two or more take turns. Each is known by its own identity, "
@@ -1236,11 +1419,11 @@ msgid ""
 "written to."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1124
+#: src/plugins/backup/gaudit-extstore-page.c:1278
 msgid "Look for Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1167
+#: src/plugins/backup/gaudit-extstore-page.c:1321
 msgid ""
 "One disk works, but there are two things to know. It needs room for two "
 "copies, since the old one is removed only once the new one is written. And "
@@ -1248,35 +1431,35 @@ msgid ""
 "that takes turns keeps one away at all times."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1176
+#: src/plugins/backup/gaudit-extstore-page.c:1330
 msgid "How Often"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1177
+#: src/plugins/backup/gaudit-extstore-page.c:1331
 msgid ""
 "Each period is one disk's turn. When you plug in a disk, the program says "
 "whether it is its turn, and offers to write the copy."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1179
+#: src/plugins/backup/gaudit-extstore-page.c:1333
 msgid "A week each"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1179
+#: src/plugins/backup/gaudit-extstore-page.c:1333
 msgid "A day each"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1220
+#: src/plugins/backup/gaudit-extstore-page.c:1374
 msgid ""
 "Protected. The next time one of the disks is plugged in, a notification "
 "offers to write a copy to it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1245
+#: src/plugins/backup/gaudit-extstore-page.c:1399
 msgid "Protect the Disks"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1246
+#: src/plugins/backup/gaudit-extstore-page.c:1400
 msgid ""
 "Programs on your account can change everything on a disk they can open, the "
 "copies too. So the program keeps the disks from being opened on this "
@@ -1284,106 +1467,106 @@ msgid ""
 "first. It asks for the administrator password."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1249
+#: src/plugins/backup/gaudit-extstore-page.c:1403
 msgid "Protect"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1257
+#: src/plugins/backup/gaudit-extstore-page.c:1411
 msgid "The setup could not be written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1262
+#: src/plugins/backup/gaudit-extstore-page.c:1416
 msgid ""
 "A copy is written within a day, while the computer is on mains power, and "
 "root uploads it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1264
+#: src/plugins/backup/gaudit-extstore-page.c:1418
 msgid ""
 "A copy is written to the cloud folder within a day, while the computer is on "
 "mains power."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1266
+#: src/plugins/backup/gaudit-extstore-page.c:1420
 msgid ""
 "Set up. Cloud folders are left out; what is copied is changed in the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1269
+#: src/plugins/backup/gaudit-extstore-page.c:1423
 msgid ""
 "Set up. Cloud folders are left out; what is copied, and the disks, are "
 "changed in the report."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1331
+#: src/plugins/backup/gaudit-extstore-page.c:1485
 msgid "The setup could not be written. Nothing was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1336
+#: src/plugins/backup/gaudit-extstore-page.c:1490
 msgid ""
 "Written. A copy is written within a day, while the computer is on mains "
 "power, and root uploads it."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1339
+#: src/plugins/backup/gaudit-extstore-page.c:1493
 msgid ""
 "Written. A copy is written to the cloud folder within a day, while the "
 "computer is on mains power."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1341
+#: src/plugins/backup/gaudit-extstore-page.c:1495
 msgid ""
 "Written. No more copies are written to the cloud folder; those there are "
 "kept."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1342
+#: src/plugins/backup/gaudit-extstore-page.c:1496
 msgid "Written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1358
-#: src/plugins/backup/gaudit-extstore-page.c:1486
+#: src/plugins/backup/gaudit-extstore-page.c:1514
+#: src/plugins/backup/gaudit-extstore-page.c:1642
 msgid ""
 "No disk is chosen either, so the copies would stop altogether. Add a disk in "
 "the report first, or use Set Up Again."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1423
+#: src/plugins/backup/gaudit-extstore-page.c:1579
 msgid "Copies in a Cloud Folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1424
+#: src/plugins/backup/gaudit-extstore-page.c:1580
 msgid ""
 "An extra copy in a cloud service's folder on this computer, which the "
 "service's own program uploads. It guards against fire and theft, not against "
 "ransomware: your account can change the folder."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1432
+#: src/plugins/backup/gaudit-extstore-page.c:1588
 msgid "Put the cloud folder back as it was when the page opened"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1450
-#: src/plugins/backup/gaudit-extstore-page.c:1501
+#: src/plugins/backup/gaudit-extstore-page.c:1606
+#: src/plugins/backup/gaudit-extstore-page.c:1669
 msgid "Copies Kept by Root"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1451
+#: src/plugins/backup/gaudit-extstore-page.c:1607
 msgid ""
 "Kept by root, the copies are out of reach of your account, here and at the "
 "service, so ransomware that runs as you cannot touch them. The disks stay as "
 "they are."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1453
+#: src/plugins/backup/gaudit-extstore-page.c:1609
 msgid "Keep Them by Root"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1475
+#: src/plugins/backup/gaudit-extstore-page.c:1631
 msgid "It could not be switched off. Nothing was changed."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1504
+#: src/plugins/backup/gaudit-extstore-page.c:1672
 #, c-format
 msgid ""
 "%u copy is kept in /var/backups/gaudit, which only root can open, and root "
@@ -1394,47 +1577,61 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1510
+#: src/plugins/backup/gaudit-extstore-page.c:1678
 msgid ""
 "Switching off stops new copies. Those kept here and at the service stay."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1511
+#: src/plugins/backup/gaudit-extstore-page.c:1679
 msgid "Switch Off"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1561
-#: src/plugins/backup/rules/report.scm:642
-#: src/plugins/backup/rules/report.scm:657
+#: src/plugins/backup/gaudit-extstore-page.c:1685
+msgid "In a Cloud Service's Folder Instead"
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1686
+msgid ""
+"The copies can be moved to a cloud service's folder on this computer, which "
+"the service's own program uploads. Your account can change them there."
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1695
+msgid "See What It Takes"
+msgstr ""
+
+#: src/plugins/backup/gaudit-extstore-page.c:1743
+#: src/plugins/backup/rules/report.scm:685
+#: src/plugins/backup/rules/report.scm:700
 msgid "Secondary Copies in the Cloud"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1562
+#: src/plugins/backup/gaudit-extstore-page.c:1744
 msgid ""
 "An extra copy of the backup at a cloud service, which survives a fire, a "
 "theft or a broken computer."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1563
+#: src/plugins/backup/gaudit-extstore-page.c:1745
 msgid ""
 "Kept by root, the copies are out of reach of your account, and root uploads "
 "them with a login of its own. In a cloud service's folder, the service's "
 "program uploads them, and your account can change them."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1566
-#: src/plugins/backup/rules/report.scm:448
+#: src/plugins/backup/gaudit-extstore-page.c:1748
+#: src/plugins/backup/rules/report.scm:457
 msgid "Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1567
+#: src/plugins/backup/gaudit-extstore-page.c:1749
 msgid ""
 "Besides the backup on this computer, an extra copy kept elsewhere: on disks "
 "or USB sticks in a drawer, which survive a fire, a theft or a broken "
 "computer, or in a cloud service's folder."
 msgstr ""
 
-#: src/plugins/backup/gaudit-extstore-page.c:1569
+#: src/plugins/backup/gaudit-extstore-page.c:1751
 msgid ""
 "Disks take turns. When one is plugged in, a notification offers to write the "
 "newest backup to it, encrypted, and nothing is written without your click. A "
@@ -1838,7 +2035,7 @@ msgid "Not protected: the administrator password was not given"
 msgstr ""
 
 #: src/plugins/backup/gaudit-xs-disks.c:424
-#: src/plugins/backup/gaudit-xs-cloud.c:379
+#: src/plugins/backup/gaudit-xs-cloud.c:389
 msgid "Nothing changed: the administrator password was not given"
 msgstr ""
 
@@ -1885,8 +2082,8 @@ msgstr ""
 
 #: src/plugins/backup/gaudit-xs-disks.c:527
 #: src/plugins/backup/gaudit-xs-disks.c:542
-#: src/plugins/backup/gaudit-xs-cloud.c:469
-#: src/plugins/backup/gaudit-xs-cloud.c:484
+#: src/plugins/backup/gaudit-xs-cloud.c:479
+#: src/plugins/backup/gaudit-xs-cloud.c:494
 msgid "The copy could not be started"
 msgstr ""
 
@@ -1966,18 +2163,18 @@ msgid "Looking for disks…"
 msgstr ""
 
 #: src/plugins/backup/gaudit-xs-disks.c:879
-#: src/plugins/backup/gaudit-xs-cloud.c:144
-#: src/plugins/backup/gaudit-xs-cloud.c:721
+#: src/plugins/backup/gaudit-xs-cloud.c:152
+#: src/plugins/backup/gaudit-xs-cloud.c:788
 msgid "Write a Copy Now"
 msgstr ""
 
 #: src/plugins/backup/gaudit-xs-disks.c:889
-#: src/plugins/backup/gaudit-xs-cloud.c:731
+#: src/plugins/backup/gaudit-xs-cloud.c:798
 msgid "Name"
 msgstr ""
 
 #: src/plugins/backup/gaudit-xs-disks.c:890
-#: src/plugins/backup/gaudit-xs-cloud.c:732
+#: src/plugins/backup/gaudit-xs-cloud.c:799
 msgid "Press Enter to save the name"
 msgstr ""
 
@@ -2046,387 +2243,431 @@ msgstr ""
 msgid "Remove From the List"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:142
+#: src/plugins/backup/gaudit-xs-cloud.c:150
 msgid "A copy is being written or uploaded"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:143
+#: src/plugins/backup/gaudit-xs-cloud.c:151
 msgid "A copy is being written"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:157
+#: src/plugins/backup/gaudit-xs-cloud.c:165
 msgid "The copy is at the service"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:157
+#: src/plugins/backup/gaudit-xs-cloud.c:165
 msgid "The copy is written to the cloud folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:159
+#: src/plugins/backup/gaudit-xs-cloud.c:167
 msgid "Root keeps the copy; it is not at the service yet"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:161
+#: src/plugins/backup/gaudit-xs-cloud.c:169
 msgid "Root keeps the newest copy already"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:161
+#: src/plugins/backup/gaudit-xs-cloud.c:169
 msgid "The cloud folder has the newest copy already"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:165
+#: src/plugins/backup/gaudit-xs-cloud.c:173
 msgid "The copy to the cloud folder failed"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:247
-#: src/plugins/backup/gaudit-xs-cloud.c:719
+#: src/plugins/backup/gaudit-xs-cloud.c:257
+#: src/plugins/backup/gaudit-xs-cloud.c:786
 msgid "Add a Copy to the Pool"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:248
+#: src/plugins/backup/gaudit-xs-cloud.c:258
 msgid "The pool takes at most 4 copies"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:275
+#: src/plugins/backup/gaudit-xs-cloud.c:285
 msgid "Delete This Copy"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:279
+#: src/plugins/backup/gaudit-xs-cloud.c:289
 msgid "Take It Out of the Pool"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:280
+#: src/plugins/backup/gaudit-xs-cloud.c:290
 msgid "Stop the Copies to the Cloud Folder"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:281
+#: src/plugins/backup/gaudit-xs-cloud.c:291
 msgid "At least one copy is kept while no disk takes the copies"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:321
+#: src/plugins/backup/gaudit-xs-cloud.c:331
 msgid "Stopped, but another program's timer of the same name was left alone"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:324
-#: src/plugins/backup/gaudit-xs-cloud.c:377
+#: src/plugins/backup/gaudit-xs-cloud.c:334
+#: src/plugins/backup/gaudit-xs-cloud.c:387
 msgid "Deleted, here and at the service"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:325
+#: src/plugins/backup/gaudit-xs-cloud.c:335
 msgid "Marked for removal: it goes when the next copy is written"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:326
+#: src/plugins/backup/gaudit-xs-cloud.c:336
 msgid "The copies to the cloud folder are stopped"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:327
+#: src/plugins/backup/gaudit-xs-cloud.c:337
 msgid "Deleted: the service deletes it at its end too"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:330
+#: src/plugins/backup/gaudit-xs-cloud.c:340
 msgid "The pool takes at most 4 copies."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:331
+#: src/plugins/backup/gaudit-xs-cloud.c:341
 msgid "At least one copy is kept."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:332
+#: src/plugins/backup/gaudit-xs-cloud.c:342
 msgid "Not deleted: a copy is being written there"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:465
+#: src/plugins/backup/gaudit-xs-cloud.c:475
 msgid "Writing a copy: a notification says when it is done"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:548
+#: src/plugins/backup/gaudit-xs-cloud.c:558
 #, c-format
 msgid "Delete “%s”?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:550
+#: src/plugins/backup/gaudit-xs-cloud.c:560
 msgid ""
 "Root deletes it now, here and at the service, which frees the room it takes "
 "there. It cannot be brought back. It asks for the administrator password."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:552
+#: src/plugins/backup/gaudit-xs-cloud.c:562
 msgid ""
 "It is deleted from the cloud folder now, and the service deletes it at its "
 "end too, which frees the room it takes there. It cannot be brought back."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:554
+#: src/plugins/backup/gaudit-xs-cloud.c:564
 msgid "_Delete"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:571
+#: src/plugins/backup/gaudit-xs-cloud.c:581
 #, c-format
 msgid "Take “%s” Out of the Pool?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:573
+#: src/plugins/backup/gaudit-xs-cloud.c:583
 msgid ""
 "Delete Now has root delete its copy, here and at the service, which frees "
 "the room. Keep It Until Then leaves the copy until the next copy is written. "
 "Either asks for the administrator password."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:576
+#: src/plugins/backup/gaudit-xs-cloud.c:586
 msgid ""
 "Delete Now deletes its copy from the cloud folder, and the service deletes "
 "it at its end too, which frees the room. Keep It Until Then leaves the copy "
 "there until the next copy is written."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:580
+#: src/plugins/backup/gaudit-xs-cloud.c:590
 msgid "_Keep It Until Then"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:580
+#: src/plugins/backup/gaudit-xs-cloud.c:590
 msgid "_Delete Now"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:588
+#: src/plugins/backup/gaudit-xs-cloud.c:598
 msgid "Stop the Copies to the Cloud?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:589
+#: src/plugins/backup/gaudit-xs-cloud.c:599
 msgid ""
 "No more copies are kept by root. The copies here and at the service stay; to "
 "free the room, delete them one by one in the report first. The disks go on "
 "taking the copies. It asks for the administrator password."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:593
+#: src/plugins/backup/gaudit-xs-cloud.c:603
 msgid "Stop the Copies to the Cloud Folder?"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:594
+#: src/plugins/backup/gaudit-xs-cloud.c:604
 msgid ""
 "No more copies are written to the cloud folder. The copies there stay; to "
 "free the room, delete them one by one in the report first. The disks go on "
 "taking the copies."
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:596
+#: src/plugins/backup/gaudit-xs-cloud.c:606
 msgid "_Stop"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:617
+#: src/plugins/backup/gaudit-xs-cloud.c:627
 msgid "At most 64 bytes, without quotation marks or backslashes"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:734
+#: src/plugins/backup/gaudit-xs-cloud.c:758
+msgid "The move could not be stopped"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:801
 msgid "Mark for Removal"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:736
+#: src/plugins/backup/gaudit-xs-cloud.c:803
 msgid "Keep It"
 msgstr ""
 
-#: src/plugins/backup/gaudit-xs-cloud.c:738
+#: src/plugins/backup/gaudit-xs-cloud.c:805
 msgid "Keep it in the pool after all"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:116
+#: src/plugins/backup/gaudit-xs-cloud.c:909
+msgid "Abort"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:911
+msgid "Stop the move; what is moved so far stays"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:952
+msgid "A copy is moved; the next is under way"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:955
+msgid "The copies are moved; confirm them below"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:957
+#: src/plugins/backup/rules/report.scm:671
+msgid "The move was stopped"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:959
+#: src/plugins/backup/rules/report.scm:670
+msgid "A copy could not be moved"
+msgstr ""
+
+#: src/plugins/backup/gaudit-xs-cloud.c:961
+msgid "Moving the copies; it can take long"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:119
 msgid "today"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:117
+#: src/plugins/backup/rules/report.scm:120
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/backup/rules/report.scm:121
+#: src/plugins/backup/rules/report.scm:124
 msgid "every hour"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:122
-#: src/plugins/backup/rules/report.scm:126
+#: src/plugins/backup/rules/report.scm:125
+#: src/plugins/backup/rules/report.scm:129
 msgid "every day"
 msgid_plural "every {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/backup/rules/report.scm:123
-#: src/plugins/backup/rules/report.scm:523
+#: src/plugins/backup/rules/report.scm:126
+#: src/plugins/backup/rules/report.scm:532
 msgid "every week"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:124
-#: src/plugins/backup/rules/report.scm:525
+#: src/plugins/backup/rules/report.scm:127
+#: src/plugins/backup/rules/report.scm:534
 msgid "every month"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:127
+#: src/plugins/backup/rules/report.scm:130
 msgid "on a schedule"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:166
+#: src/plugins/backup/rules/report.scm:169
 msgid "The program's own backup to {where}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:167
+#: src/plugins/backup/rules/report.scm:170
 msgid "{tool} to {where}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:168
+#: src/plugins/backup/rules/report.scm:171
 msgid "{tool} to the disk {drive}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:170
-#: src/plugins/backup/rules/report.scm:178
-#: src/plugins/backup/rules/report.scm:398
+#: src/plugins/backup/rules/report.scm:173
+#: src/plugins/backup/rules/report.scm:181
+#: src/plugins/backup/rules/report.scm:407
 msgid "{tool}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:177
+#: src/plugins/backup/rules/report.scm:180
 msgid "The program's own backup"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:182
+#: src/plugins/backup/rules/report.scm:185
 msgid "to {where}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:183
+#: src/plugins/backup/rules/report.scm:186
 msgid "to the disk {drive}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:192
+#: src/plugins/backup/rules/report.scm:195
 msgid "last {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:193
+#: src/plugins/backup/rules/report.scm:196
 msgid "none made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:205
+#: src/plugins/backup/rules/report.scm:208
 msgid ""
 "On the same disk as your files, so it does not survive that disk failing"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:206
+#: src/plugins/backup/rules/report.scm:209
 msgid "{set} is on the same disk as your files"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:210
+#: src/plugins/backup/rules/report.scm:213
 msgid ""
 "Its schedule is switched on, but nothing starts the program that runs it, so "
 "no backup is made by itself · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:213
+#: src/plugins/backup/rules/report.scm:216
 msgid "{set} never runs by itself"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:217
+#: src/plugins/backup/rules/report.scm:220
 msgid "Its last run failed · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:218
+#: src/plugins/backup/rules/report.scm:221
 msgid "{set}: its last run failed"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:222
+#: src/plugins/backup/rules/report.scm:225
 msgid "Runs {every}, but no backup has been made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:223
+#: src/plugins/backup/rules/report.scm:226
 msgid "{set}: none made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:227
+#: src/plugins/backup/rules/report.scm:230
 msgid "Runs {every}, but the last backup was {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:230
+#: src/plugins/backup/rules/report.scm:233
 msgid "{set} is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:232
+#: src/plugins/backup/rules/report.scm:235
 msgid "Runs {every} · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:235
+#: src/plugins/backup/rules/report.scm:238
 msgid "Switched off · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:237
+#: src/plugins/backup/rules/report.scm:240
 msgid "Run by hand · {last}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:328
+#: src/plugins/backup/rules/report.scm:334
 msgid "The backups could not be read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:329
-#: src/plugins/backup/rules/report.scm:351
+#: src/plugins/backup/rules/report.scm:335
+#: src/plugins/backup/rules/report.scm:360
 msgid "No backup found"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:330
-#: src/plugins/backup/rules/report.scm:373
+#: src/plugins/backup/rules/report.scm:336
+#: src/plugins/backup/rules/report.scm:382
 msgid "The program's own backup cannot run"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:331
+#: src/plugins/backup/rules/report.scm:337
 msgid "A backup is on the same disk as your files"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:332
+#: src/plugins/backup/rules/report.scm:338
 msgid "A backup's last run failed"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:333
+#: src/plugins/backup/rules/report.scm:339
 msgid "A backup never runs by itself"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:334
-#: src/plugins/backup/rules/report.scm:385
+#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:394
 msgid "No backup is up to date"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:335
+#: src/plugins/backup/rules/report.scm:341
 msgid "A backup is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:336
+#: src/plugins/backup/rules/report.scm:342
 msgid "Something in your home folder is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:337
+#: src/plugins/backup/rules/report.scm:343
 msgid "A disk for the secondary copies is not protected"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:338
+#: src/plugins/backup/rules/report.scm:344
 msgid "The cloud folder for the secondary copies is not there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:339
+#: src/plugins/backup/rules/report.scm:345
 msgid "The secondary copy in the cloud is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:340
+#: src/plugins/backup/rules/report.scm:346
 msgid "The secondary copies could not be uploaded"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:341
-#: src/plugins/backup/rules/report.scm:700
+#: src/plugins/backup/rules/report.scm:347
+#: src/plugins/backup/rules/report.scm:743
 msgid "Root keeps other copies than the report shows"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:342
+#: src/plugins/backup/rules/report.scm:349
+#: src/plugins/backup/rules/report.scm:666
+msgid "The moved copies are to be confirmed"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:674
+msgid "The move of the copies is not done"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:351
 msgid "A folder for the secondary copies is not on this computer"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:343
+#: src/plugins/backup/rules/report.scm:352
 msgid "Your files are backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:346
+#: src/plugins/backup/rules/report.scm:355
 msgid ""
 "A backup is a copy of your files somewhere else, made again and again, so "
 "what is lost or broken here can be brought back. Programs such as Pika "
@@ -2434,293 +2675,323 @@ msgid ""
 "duplicity or restic."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:350
-#: src/plugins/backup/rules/report.scm:356
+#: src/plugins/backup/rules/report.scm:359
+#: src/plugins/backup/rules/report.scm:365
 msgid "Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:350
+#: src/plugins/backup/rules/report.scm:359
 msgid "Each backup set up now, where it goes, and when it was last made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:352
+#: src/plugins/backup/rules/report.scm:361
 msgid "Nothing the program knows of copies your files elsewhere"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:356
+#: src/plugins/backup/rules/report.scm:365
 msgid ""
 "Each program for backups, how its backups are made, where they go, and when "
 "the last was made."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:360
+#: src/plugins/backup/rules/report.scm:369
 msgid "Your files are backed up · by the program's own backup, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:362
+#: src/plugins/backup/rules/report.scm:371
 msgid "Your files are backed up · by {tool}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:367
+#: src/plugins/backup/rules/report.scm:376
 msgid "Backups made with {tool} cannot be read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:369
+#: src/plugins/backup/rules/report.scm:378
 msgid ""
 "The program sees that it is installed, but not yet what it has set up. "
 "Whether your files are backed up is not known"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:374
+#: src/plugins/backup/rules/report.scm:383
 msgid "Borg is not installed, but its schedule is still there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:378
+#: src/plugins/backup/rules/report.scm:387
 msgid "Two programs back up your files by themselves"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:379
+#: src/plugins/backup/rules/report.scm:388
 msgid ""
 "The program's own backup and {tool}'s are both on a schedule. One is enough, "
 "and the program's own can be switched off. An extra backup taken by hand is "
 "fine"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:388
+#: src/plugins/backup/rules/report.scm:397
 msgid "The newest was made {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:389
+#: src/plugins/backup/rules/report.scm:398
 msgid "None has been made yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:400
+#: src/plugins/backup/rules/report.scm:409
 msgid ""
 "Saves the system, not your files: it leaves your home folder out unless it "
 "is set to take it in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:402
+#: src/plugins/backup/rules/report.scm:411
 msgid "Its backups are not read yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:403
+#: src/plugins/backup/rules/report.scm:412
 msgid "No backup found in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:410
+#: src/plugins/backup/rules/report.scm:419
 msgid "More backups are set up than are shown"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:411
+#: src/plugins/backup/rules/report.scm:420
 msgid "The program shows at most 16, and leaves out those it could not read"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:422
+#: src/plugins/backup/rules/report.scm:431
 msgid "Waiting for Mains Power"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:423
+#: src/plugins/backup/rules/report.scm:432
 msgid ""
 "A backup that runs on battery can drain it, and stop half done when it runs "
 "out."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:425
+#: src/plugins/backup/rules/report.scm:434
 msgid "{tool} also runs on battery"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:426
+#: src/plugins/backup/rules/report.scm:435
 msgid "A backup can wait until the computer is plugged in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:449
+#: src/plugins/backup/rules/report.scm:458
 msgid ""
 "An extra copy on disks kept elsewhere, or in a cloud folder. It is the last "
 "line of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:452
+#: src/plugins/backup/rules/report.scm:461
 msgid "Secondary copies are not switched on"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:453
+#: src/plugins/backup/rules/report.scm:462
 msgid "Two USB sticks that take turns are enough"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:457
-#: src/plugins/backup/rules/report.scm:473
+#: src/plugins/backup/rules/report.scm:466
+#: src/plugins/backup/rules/report.scm:482
 msgid "Secondary Copies on External Disks"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:458
+#: src/plugins/backup/rules/report.scm:467
 msgid ""
 "An extra copy on disks kept elsewhere, which take turns. It is the last line "
 "of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:463
-#: src/plugins/backup/rules/report.scm:465
+#: src/plugins/backup/rules/report.scm:472
+#: src/plugins/backup/rules/report.scm:474
 msgid "No disk is chosen"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:464
+#: src/plugins/backup/rules/report.scm:473
 msgid "A disk taken out is out of reach of ransomware"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:475
+#: src/plugins/backup/rules/report.scm:484
 msgid ""
 "An extra copy on disks kept elsewhere, each day one disk's turn. The last "
 "line of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:476
+#: src/plugins/backup/rules/report.scm:485
 msgid ""
 "An extra copy on disks kept elsewhere, each week one disk's turn. The last "
 "line of defense if everything goes wrong."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:478
-#: src/plugins/backup/rules/report.scm:666
+#: src/plugins/backup/rules/report.scm:487
+#: src/plugins/backup/rules/report.scm:709
 msgid "The newest copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:488
+#: src/plugins/backup/rules/report.scm:497
 msgid "Only one disk"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:489
+#: src/plugins/backup/rules/report.scm:498
 msgid ""
 "While a copy is written, the only one stands by the computer; a second disk "
 "that takes turns keeps one away"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:499
+#: src/plugins/backup/rules/report.scm:508
 msgid ""
 "not protected, so programs on your account could change the copies on it, "
 "and none is written until it is: select it and press Protect"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:501
+#: src/plugins/backup/rules/report.scm:510
 msgid "{disk} is not protected"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:505
+#: src/plugins/backup/rules/report.scm:514
 msgid "the last copy was written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:507
+#: src/plugins/backup/rules/report.scm:516
 msgid "{disk}, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:511
+#: src/plugins/backup/rules/report.scm:520
 msgid "no copy has been written to it yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:513
+#: src/plugins/backup/rules/report.scm:522
 msgid "{disk} has no copy yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:524
+#: src/plugins/backup/rules/report.scm:533
 msgid "about every two weeks"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:533
+#: src/plugins/backup/rules/report.scm:542
 msgid "{n} GB"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:534
+#: src/plugins/backup/rules/report.scm:543
 msgid "{n} MB"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:535
+#: src/plugins/backup/rules/report.scm:544
 msgid "{n} kB"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:555
+#: src/plugins/backup/rules/report.scm:564
 msgid "{where} #{n}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:570
+#: src/plugins/backup/rules/report.scm:579
 msgid "{name}, the copy before"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:573
-#: src/plugins/backup/rules/report.scm:613
+#: src/plugins/backup/rules/report.scm:582
+#: src/plugins/backup/rules/report.scm:622
 msgid "Written {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:574
-#: src/plugins/backup/rules/report.scm:603
+#: src/plugins/backup/rules/report.scm:583
+#: src/plugins/backup/rules/report.scm:612
 msgid "takes {size}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:575
-#: src/plugins/backup/rules/report.scm:600
+#: src/plugins/backup/rules/report.scm:584
+#: src/plugins/backup/rules/report.scm:609
 msgid "goes when the next copy is written"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:600
+#: src/plugins/backup/rules/report.scm:609
 msgid "marked for removal"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:606
+#: src/plugins/backup/rules/report.scm:615
 msgid "at the service"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:607
+#: src/plugins/backup/rules/report.scm:616
 msgid "not uploaded yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:615
+#: src/plugins/backup/rules/report.scm:624
 msgid ""
 "a new one is overdue: the program writes one only while the computer is on "
 "mains power"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:617
+#: src/plugins/backup/rules/report.scm:626
 msgid "Not finished yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:618
+#: src/plugins/backup/rules/report.scm:627
 msgid "Not known until the next copy is written"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:619
+#: src/plugins/backup/rules/report.scm:628
 msgid "Not written yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:621
+#: src/plugins/backup/rules/report.scm:630
 msgid "The copy in the cloud is overdue"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:623
+#: src/plugins/backup/rules/report.scm:632
 msgid "Marked for removal"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:625
+#: src/plugins/backup/rules/report.scm:634
 msgid "No copy in the cloud yet"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:629
+#: src/plugins/backup/rules/report.scm:638
 msgid "In the cloud, {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:643
+#: src/plugins/backup/rules/report.scm:652
+msgid "{done} of {n} copy moved"
+msgid_plural "{done} of {n} copies moved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/backup/rules/report.scm:657
+msgid "Moving the copies to root"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:658
+msgid "Moving the copies to the cloud folder"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:659
+msgid "it can take long"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:663
+msgid "Confirm that the copies are at the service"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:664
+msgid "the old ones are freed once you confirm"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:672
+msgid "go on, or back to the old way"
+msgstr ""
+
+#: src/plugins/backup/rules/report.scm:686
 msgid ""
 "An extra copy in a cloud service's folder, which its program uploads. It "
 "guards against fire and theft, not ransomware."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:647
+#: src/plugins/backup/rules/report.scm:690
 msgid "No cloud folder is chosen"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:648
+#: src/plugins/backup/rules/report.scm:691
 msgid "Copies can also go to a cloud service's folder"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:659
+#: src/plugins/backup/rules/report.scm:702
 msgid ""
 "A copy {every}, {n} kept by root and uploaded to the service, out of reach "
 "of your account."
@@ -2730,7 +3001,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/backup/rules/report.scm:662
+#: src/plugins/backup/rules/report.scm:705
 msgid ""
 "A copy {every} to a cloud service's folder, {n} kept. It guards against fire "
 "and theft, not ransomware."
@@ -2740,169 +3011,169 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/backup/rules/report.scm:675
+#: src/plugins/backup/rules/report.scm:718
 msgid "Not there now, so no copy is kept: was it moved or removed?"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:676
+#: src/plugins/backup/rules/report.scm:719
 msgid "The folder for the copies kept by root is not there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:680
+#: src/plugins/backup/rules/report.scm:723
 msgid ""
 "Not there now, so no copy is written to it: is the service's program set up, "
 "or the folder mounted?"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:681
+#: src/plugins/backup/rules/report.scm:724
 msgid "The cloud folder is not there"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:687
+#: src/plugins/backup/rules/report.scm:730
 msgid "The upload to the service"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:688
+#: src/plugins/backup/rules/report.scm:731
 msgid "The last one failed {when}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:689
+#: src/plugins/backup/rules/report.scm:732
 msgid "root's login at the service, or the remote's name, may be wrong"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:690
+#: src/plugins/backup/rules/report.scm:733
 msgid "The upload failed"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:697
+#: src/plugins/backup/rules/report.scm:740
 msgid "Root keeps other copies than shown here"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:698
+#: src/plugins/backup/rules/report.scm:741
 msgid "Root follows its own list, which a change did not reach"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:717
+#: src/plugins/backup/rules/report.scm:763
 msgid "Left out, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:718
+#: src/plugins/backup/rules/report.scm:764
 msgid "Copied, with everything in it"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:725
+#: src/plugins/backup/rules/report.scm:771
 msgid ""
 "not on this computer now: check how it is written, or whether its disk is "
 "plugged in"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:727
+#: src/plugins/backup/rules/report.scm:773
 msgid "{folder} is not on this computer"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:731
+#: src/plugins/backup/rules/report.scm:777
 msgid "Folders in the Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:732
+#: src/plugins/backup/rules/report.scm:778
 msgid ""
 "Only these folders are copied; with none, the whole backup is. Limit them "
 "when the disk or the cloud has little room."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:735
+#: src/plugins/backup/rules/report.scm:781
 msgid "The whole backup"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:735
+#: src/plugins/backup/rules/report.scm:781
 msgid "No folder is chosen, so all of it is copied"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:737
+#: src/plugins/backup/rules/report.scm:783
 msgid "Left Out of the Secondary Copies"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:738
+#: src/plugins/backup/rules/report.scm:784
 msgid "Folders left out of the copies, with everything in them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:741
+#: src/plugins/backup/rules/report.scm:787
 msgid "Nothing is left out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:741
+#: src/plugins/backup/rules/report.scm:787
 msgid "No folder is chosen to leave out"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:755
+#: src/plugins/backup/rules/report.scm:801
 msgid "volume name {volume}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:757
+#: src/plugins/backup/rules/report.scm:803
 msgid "ID {uuid}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:776
+#: src/plugins/backup/rules/report.scm:822
 msgid "Cloud Folders in Backups"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:777
+#: src/plugins/backup/rules/report.scm:823
 msgid ""
 "A backup fetches cloud folders over the network each time, which makes it "
 "slow. The service keeps those files already."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:788
+#: src/plugins/backup/rules/report.scm:834
 msgid "The program's own backup takes in cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:789
+#: src/plugins/backup/rules/report.scm:835
 msgid "{tool} backs up cloud folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:790
-#: src/plugins/backup/rules/report.scm:825
+#: src/plugins/backup/rules/report.scm:836
+#: src/plugins/backup/rules/report.scm:871
 msgid "{folders} · fetched over the network each time"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:793
+#: src/plugins/backup/rules/report.scm:839
 msgid "The program's own backup takes in {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:794
+#: src/plugins/backup/rules/report.scm:840
 msgid "{tool} backs up {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:812
+#: src/plugins/backup/rules/report.scm:858
 msgid "Mounted in Your Home Folder"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:813
+#: src/plugins/backup/rules/report.scm:859
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:823
+#: src/plugins/backup/rules/report.scm:869
 msgid "The program's own backup takes in network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:824
+#: src/plugins/backup/rules/report.scm:870
 msgid "{tool} backs up network folders"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:827
+#: src/plugins/backup/rules/report.scm:873
 msgid "{folders} fetched over the network"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:832
+#: src/plugins/backup/rules/report.scm:878
 msgid "The program's own backup leaves out {folders}"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:833
+#: src/plugins/backup/rules/report.scm:879
 msgid "Another filesystem mounted there: what is on it is not backed up"
 msgstr ""
 
-#: src/plugins/backup/rules/report.scm:835
+#: src/plugins/backup/rules/report.scm:881
 msgid "{folders} not backed up"
 msgstr ""

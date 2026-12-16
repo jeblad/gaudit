@@ -1988,6 +1988,49 @@ int gaudit_xs_upload_after(const char *root, const char *copy, long long since)
     return 0;
 }
 
+/* An rclone remote and folder, as the uploader takes it (upload.h):
+ * <name>:<path>, the name [A-Za-z0-9_-], the path [A-Za-z0-9._-/] with no
+ * part "." or "..", never the remote's root. */
+static int remote_ok(const char *s)
+{
+    size_t n = strlen(s);
+    const char *colon = strchr(s, ':');
+    if (n == 0 || n > 200 || colon == NULL || colon == s || colon[1] == '\0' || colon[1] == '/' || s[n - 1] == '/')
+        return 0;
+    for (const char *p = s; p < colon; p++)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_' || *p == '-'))
+            return 0;
+    for (const char *p = colon + 1; *p;) {
+        size_t l = strcspn(p, "/");
+        if (l == 0 || (l == 1 && p[0] == '.') || (l == 2 && p[0] == '.' && p[1] == '.'))
+            return 0;
+        for (size_t i = 0; i < l; i++)
+            if (!((p[i] >= 'a' && p[i] <= 'z') || (p[i] >= 'A' && p[i] <= 'Z') || (p[i] >= '0' && p[i] <= '9')
+                  || strchr("._-", p[i])))
+                return 0;
+        p += l;
+        if (*p == '/')
+            p++;
+    }
+    return 1;
+}
+
+int gaudit_xs_pool_remote(const char *root, char *out, size_t size)
+{
+    char *text = read_status(root, "var/lib/gaudit-xs-public/pool");
+    if (text == NULL)
+        return -1;
+    int rc = -1;
+    char *at = text, *l;
+    while ((l = next_line(&at)) != NULL)
+        if (strncmp(l, "remote ", 7) == 0 && remote_ok(l + 7) && strlen(l + 7) < size) {
+            memcpy(out, l + 7, strlen(l + 7) + 1);
+            rc = 0;
+        }
+    free(text);
+    return rc;
+}
+
 int gaudit_xs_pool_read(const char *root, unsigned *keep, char (*drops)[GAUDIT_XS_COPY_NAME_MAX + 1], unsigned *n)
 {
     char *text = read_status(root, "var/lib/gaudit-xs-public/pool");
@@ -2005,6 +2048,9 @@ int gaudit_xs_pool_read(const char *root, unsigned *keep, char (*drops)[GAUDIT_X
         rc = -1;
     while (rc == 0 && (l = next_line(&at)) != NULL) {
         char name[GAUDIT_XS_COPY_NAME_MAX + 2];
+        /* Where root uploads them: the last line, read by gaudit_xs_pool_remote. */
+        if (strncmp(l, "remote ", 7) == 0 && remote_ok(l + 7))
+            continue;
         if (*n >= GAUDIT_XS_CLOUD_KEEP_MAX || sscanf(l, "drop %110s%c", name, &tail) != 1 || !copy_name_ok(name))
             rc = -1;
         else
@@ -2351,6 +2397,13 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
              * root's pool is the user's: as many kept as positions not
              * marked, and to go exactly the copies of the marked ones
              * (one root's list names that is gone already counts not). */
+            /* A move between the two ways under way, or to be confirmed. */
+            {
+                static gaudit_xs_move mv;
+                if (gaudit_xs_move_read(home, &mv) == 0 && gaudit_xs_format_move_line(&mv, buf, sizeof buf) == 0
+                    && fputs(buf, out) < 0)
+                    return -1;
+            }
             if (cfg.cloud_root) {
                 static char drops[GAUDIT_XS_CLOUD_KEEP_MAX][GAUDIT_XS_COPY_NAME_MAX + 1];
                 unsigned keep, nd;
@@ -2371,6 +2424,153 @@ int gaudit_xs_collect(const char *home, const char *root, long long now, FILE *o
                     return -1;
             }
         }
+    }
+    return 0;
+}
+
+/* --- Moving the copies between the two ways ---------------------------------------- */
+
+static const char *const move_states[] = { "ready", "running", "stopped", "moved", "failed" };
+
+static int move_path(const char *home, char *buf, size_t size)
+{
+    int n = snprintf(buf, size, "%s/.local/state/gaudit/extstore/move", home);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_xs_move_write(const char *home, const gaudit_xs_move *m)
+{
+    char path[GAUDIT_XS_PATH_MAX + 96], tmp[GAUDIT_XS_PATH_MAX + 112];
+    static char text[GAUDIT_XS_PATH_MAX + 128 + GAUDIT_XS_MOVE_MAX * (GAUDIT_XS_COPY_NAME_MAX + 8)];
+    if (m->n > GAUDIT_XS_MOVE_MAX || (unsigned)m->state > GAUDIT_XS_MOVE_FAILED || !gaudit_xs_path_ok(m->folder)
+        || move_path(home, path, sizeof path) != 0 || make_dirs(home, ".local/state/gaudit/extstore") != 0)
+        return -1;
+    int len = snprintf(text, sizeof text, "gaudit-xs-move 1\nto %s\nstate %s\nfolder %s\n", m->to_root ? "root" : "folder",
+                       move_states[m->state], m->folder);
+    for (unsigned i = 0; len > 0 && (size_t)len < sizeof text && i < m->n; i++) {
+        if (!copy_name_ok(m->copies[i].name))
+            return -1;
+        len += snprintf(text + len, sizeof text - (size_t)len, "copy %d %s\n", m->copies[i].moved ? 1 : 0,
+                        m->copies[i].name);
+    }
+    if (len < 0 || (size_t)len >= sizeof text)
+        return -1;
+    snprintf(tmp, sizeof tmp, "%s.partial", path);
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return -1;
+    int ok = write(fd, text, (size_t)len) == len && fsync(fd) == 0;
+    close(fd);
+    if (!ok || rename(tmp, path) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    return 0;
+}
+
+int gaudit_xs_move_read(const char *home, gaudit_xs_move *m)
+{
+    char path[GAUDIT_XS_PATH_MAX + 96];
+    memset(m, 0, sizeof *m);
+    if (move_path(home, path, sizeof path) != 0)
+        return -1;
+    int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    if (fd < 0)
+        return -1;
+    static char text[GAUDIT_XS_PATH_MAX + 128 + GAUDIT_XS_MOVE_MAX * (GAUDIT_XS_COPY_NAME_MAX + 8) + 1];
+    ssize_t len = read(fd, text, sizeof text - 1);
+    close(fd);
+    if (len <= 0 || (size_t)len >= sizeof text - 1 || memchr(text, '\0', (size_t)len) != NULL)
+        return -1;
+    text[len] = '\0';
+    char *at = text, *l;
+    int line = 0, rc = 0;
+    while (rc == 0 && (l = next_line(&at)) != NULL) {
+        if (line == 0)
+            rc = strcmp(l, "gaudit-xs-move 1") == 0 ? 0 : -1;
+        else if (line == 1)
+            rc = strcmp(l, "to root") == 0 ? (m->to_root = 1, 0) : strcmp(l, "to folder") == 0 ? 0 : -1;
+        else if (line == 2) {
+            rc = -1;
+            for (int s = 0; s <= (int)GAUDIT_XS_MOVE_FAILED; s++)
+                if (strncmp(l, "state ", 6) == 0 && strcmp(l + 6, move_states[s]) == 0) {
+                    m->state = (gaudit_xs_move_state)s;
+                    rc = 0;
+                }
+        } else if (line == 3) {
+            rc = strncmp(l, "folder ", 7) == 0 && gaudit_xs_path_ok(l + 7) ? 0 : -1;
+            if (rc == 0)
+                snprintf(m->folder, sizeof m->folder, "%s", l + 7);
+        } else {
+            rc = m->n < GAUDIT_XS_MOVE_MAX && (strncmp(l, "copy 0 ", 7) == 0 || strncmp(l, "copy 1 ", 7) == 0)
+                         && copy_name_ok(l + 7)
+                     ? 0
+                     : -1;
+            if (rc == 0) {
+                m->copies[m->n].moved = l[5] == '1';
+                snprintf(m->copies[m->n++].name, sizeof m->copies[0].name, "%s", l + 7);
+            }
+        }
+        line++;
+    }
+    if (rc == 0 && (line < 4 || *at != '\0'))
+        rc = -1;
+    return rc;
+}
+
+int gaudit_xs_move_remove(const char *home)
+{
+    char path[GAUDIT_XS_PATH_MAX + 96];
+    if (move_path(home, path, sizeof path) != 0)
+        return -1;
+    return unlink(path) == 0 || errno == ENOENT ? 0 : -1;
+}
+
+int gaudit_xs_format_move_line(const gaudit_xs_move *m, char *buf, size_t size)
+{
+    unsigned moved = 0;
+    for (unsigned i = 0; i < m->n; i++)
+        moved += m->copies[i].moved != 0;
+    if ((unsigned)m->state > GAUDIT_XS_MOVE_FAILED || m->n > GAUDIT_XS_MOVE_MAX)
+        return -1;
+    int n = snprintf(buf, size, "(bk-xs-move (to \"%s\") (state \"%s\") (copies %u) (moved %u))\n",
+                     m->to_root ? "root" : "folder", move_states[m->state], m->n, moved);
+    return n < 0 || (size_t)n >= size ? -1 : 0;
+}
+
+int gaudit_xs_parse_move_line(const char *line, gaudit_xs_move *out)
+{
+    char copy[256], to[16], state[16];
+    long long v[2];
+    size_t len = strlen(line);
+    if (len > 0 && line[len - 1] == '\n')
+        len--;
+    if (len == 0 || len >= sizeof copy || memchr(line, '\n', len) != NULL)
+        return -1;
+    memcpy(copy, line, len);
+    copy[len] = '\0';
+    const gaudit_sexpr_field f[] = {
+        { .key = "to", .text = to, .text_len = sizeof to },
+        { .key = "state", .text = state, .text_len = sizeof state },
+        { .key = "copies", .value = &v[0], .max = GAUDIT_XS_MOVE_MAX },
+        { .key = "moved", .value = &v[1], .max = GAUDIT_XS_MOVE_MAX },
+    };
+    if (gaudit_sexpr_parse(copy, "bk-xs-move", f, sizeof f / sizeof f[0]) != 0 || v[1] > v[0]
+        || (strcmp(to, "root") != 0 && strcmp(to, "folder") != 0))
+        return -1;
+    int s = -1;
+    for (int i = 0; i <= (int)GAUDIT_XS_MOVE_FAILED; i++)
+        if (strcmp(state, move_states[i]) == 0)
+            s = i;
+    if (s < 0)
+        return -1;
+    if (out) {
+        memset(out, 0, sizeof *out);
+        out->to_root = strcmp(to, "root") == 0;
+        out->state = (gaudit_xs_move_state)s;
+        out->n = (unsigned)v[0];
+        for (unsigned i = 0; i < (unsigned)v[1]; i++)
+            out->copies[i].moved = 1;
     }
     return 0;
 }

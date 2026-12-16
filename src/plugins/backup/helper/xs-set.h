@@ -91,3 +91,13 @@ gaudit_conf_result gaudit_xs_box_pool(const gaudit_conf_env *env, uid_t uid, gau
  * exactly the copies to go at the next (n at most XS_BOX_KEEP_MAX). */
 gaudit_conf_result gaudit_xs_box_pool_set(const gaudit_conf_env *env, uid_t uid, unsigned keep,
                                           const char *const *drops, size_t n, const char *program);
+
+/* The uploader, while the copies are moved to a cloud folder: paused, so
+ * it removes nothing at the service as the container empties; started
+ * again; or, once the user has confirmed the copies are at the service,
+ * every copy of its own there removed (uploader --purge-own). Only for the
+ * account whose copies they are. uploader and sctl: absolute, or NULL
+ * (tests) to run nothing. written: done; error: it could not be. */
+typedef enum { GAUDIT_XS_UPLOAD_PAUSE, GAUDIT_XS_UPLOAD_RESUME, GAUDIT_XS_UPLOAD_PURGE } gaudit_xs_upload_op;
+gaudit_conf_result gaudit_xs_box_upload(const gaudit_conf_env *env, uid_t uid, gaudit_xs_upload_op op,
+                                        const char *uploader, const char *sctl);

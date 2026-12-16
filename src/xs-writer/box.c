@@ -20,15 +20,16 @@
 #define BLOCK 512
 #define BUF (1 << 20)
 
-/* Names in the container: letters, digits and ._+-, not starting with a
- * dot but for the padding entry. */
+/* Names in the container: letters, digits and ._:+-, as the writer's
+ * folders have them (an archive's name, as {hostname}-{now} with its
+ * colons), not starting with a dot but for the padding entry. */
 static int name_ok(const char *s, size_t max)
 {
     size_t n = strlen(s);
     if (n == 0 || n > max || (s[0] == '.' && strcmp(s, XS_BOX_PAD) != 0))
         return 0;
     for (; *s; s++)
-        if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("._+-", *s)))
+        if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("._:+-", *s)))
             return 0;
     return 1;
 }
@@ -187,6 +188,55 @@ int xs_box_list(int fd, xs_box_copy *out, size_t max)
     }
     /* A copy not ended (cut short while it was added) is not as written. */
     return cur == NULL ? (int)n : -1;
+}
+
+/* --- Reading a copy out ------------------------------------------------------------- */
+
+int xs_box_read(int fd, const char *folder, xs_box_file_fn file, xs_box_data_fn data, void *ctx)
+{
+    if (folder == NULL || !name_ok(folder, 127) || folder[0] == '.')
+        return EINVAL;
+    xs_box_copy copies[XS_BOX_COPIES_MAX];
+    int n = xs_box_list(fd, copies, XS_BOX_COPIES_MAX);
+    int at = -1;
+    for (int i = 0; i < n; i++)
+        if (strcmp(copies[i].folder, folder) == 0 && copies[i].whole)
+            at = i;
+    if (at < 0)
+        return n < 0 ? EINVAL : ENOENT;
+    char *buf = malloc(BUF);
+    if (buf == NULL)
+        return ENOMEM;
+    int rc = 0;
+    unsigned char h[BLOCK];
+    /* The manifest first, then the rest: what reads it out needs to know
+     * the copy before its parts come. */
+    for (int pass = 0; pass < 2; pass++)
+    for (uint64_t pos = copies[at].start; rc == 0 && pos < copies[at].end;) {
+        char f[128], name[100];
+        uint64_t size;
+        int64_t mtime;
+        if (read_full(fd, h, BLOCK, (off_t)pos) != 0 || read_header(h, f, sizeof f, name, sizeof name, &size, &mtime) != 0) {
+            rc = EIO;
+            break;
+        }
+        pos += BLOCK;
+        int manifest = strcmp(name, "manifest") == 0;
+        if (strcmp(name, XS_BOX_PAD) != 0 && manifest == (pass == 0)) {
+            rc = file(ctx, name, size);
+            for (uint64_t done = 0; rc == 0 && done < size;) {
+                size_t want = size - done < BUF ? (size_t)(size - done) : BUF;
+                if (read_full(fd, buf, want, (off_t)(pos + done)) != 0)
+                    rc = EIO;
+                else
+                    rc = data(ctx, buf, want);
+                done += want;
+            }
+        }
+        pos += (size + BLOCK - 1) / BLOCK * BLOCK;
+    }
+    free(buf);
+    return rc;
 }
 
 /* --- Adding a copy ------------------------------------------------------------------ */

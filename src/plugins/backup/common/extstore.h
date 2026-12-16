@@ -459,9 +459,50 @@ int gaudit_xs_box_list(const char *root, gaudit_xs_cloud_copy *out, unsigned max
  * ended since, or one that began before the copy was there). */
 int gaudit_xs_upload_after(const char *root, const char *copy, long long since);
 
+/* Moving the copies between the two ways to the cloud (AGENTS.md), the
+ * plan and how far it has come, in ~/.local/state/gaudit/extstore/move:
+ *   gaudit-xs-move 1
+ *   to root|folder
+ *   state ready|running|stopped|moved|failed
+ *   folder <the cloud folder: where they come from, or go to>
+ *   copy 0|1 <name>        one per copy, oldest first; 1 moved
+ * ready: confirmed, not begun; running: under way; stopped: stopped by the
+ * user or the computer, to go on with; moved: every copy is at the new
+ * place here, to be confirmed at the service; failed: a copy could not be
+ * moved. In the user's area: it says what the program did, nothing more. */
+#define GAUDIT_XS_MOVE_MAX GAUDIT_XS_CLOUD_COPIES_MAX
+typedef enum {
+    GAUDIT_XS_MOVE_READY,
+    GAUDIT_XS_MOVE_RUNNING,
+    GAUDIT_XS_MOVE_STOPPED,
+    GAUDIT_XS_MOVE_MOVED,
+    GAUDIT_XS_MOVE_FAILED,
+} gaudit_xs_move_state;
+typedef struct {
+    int to_root;
+    gaudit_xs_move_state state;
+    char folder[GAUDIT_XS_PATH_MAX];
+    unsigned n;
+    struct {
+        int moved;
+        char name[GAUDIT_XS_COPY_NAME_MAX + 1];
+    } copies[GAUDIT_XS_MOVE_MAX];
+} gaudit_xs_move;
+/* 0, or -1 (none, or not as written). */
+int gaudit_xs_move_read(const char *home, gaudit_xs_move *m);
+/* For the report, while a move's plan is there:
+ *   (bk-xs-move (to "root"|"folder") (state "ready"|…) (copies N) (moved N)) */
+int gaudit_xs_format_move_line(const gaudit_xs_move *m, char *buf, size_t size);
+int gaudit_xs_parse_move_line(const char *line, gaudit_xs_move *out);
+int gaudit_xs_move_write(const char *home, const gaudit_xs_move *m);
+/* Taken away once the move is confirmed, or given up: 0 or -1. */
+int gaudit_xs_move_remove(const char *home);
+
 /* Root's pool from its status under root: how many it keeps, and the
  * copies to go at the next (at most 4). 0, or -1 when it cannot be read. */
 int gaudit_xs_pool_read(const char *root, unsigned *keep, char (*drops)[GAUDIT_XS_COPY_NAME_MAX + 1], unsigned *n);
+/* Where root uploads them, from the same status: 0, or -1 when not said. */
+int gaudit_xs_pool_remote(const char *root, char *out, size_t size);
 
 /* The writer's status of the container ("gaudit-xs-box 1", then "copy
  * <folder> <written> <bytes>" per whole copy, oldest first): the copies,

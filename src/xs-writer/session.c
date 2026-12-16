@@ -385,9 +385,10 @@ static int could_go_first(S *s, const char *keep, uint64_t need, xs_record *rec)
 static int cmd_new(S *s, char **w, size_t n_words)
 {
     xs_copy c = { 0 };
-    uint64_t keep, first = 0;
+    uint64_t keep, first = 0, form = 0;
     if (!xs_archive_ok(w[1]) || parse_i64(w[2], &c.made) != 0 || !xs_sha_ok(w[3]) || !xs_recipient_ok(w[4]) ||
-        parse_u64(w[5], &keep) != 0 || keep > 1000 || (n_words == 7 && (parse_u64(w[6], &first) != 0 || first > 1)))
+        parse_u64(w[5], &keep) != 0 || keep > 1000 || (n_words >= 7 && (parse_u64(w[6], &first) != 0 || first > 1))
+        || (n_words == 8 && (parse_u64(w[7], &form) != 0 || form > 1)))
         return -1;
     close_cur(s);
     if (xs_readonly(s->rootfd))
@@ -421,7 +422,9 @@ static int cmd_new(S *s, char **w, size_t n_words)
         else if (finished)
             return say(s, "error io %d", EEXIST);   /* another selection with the same first eight */
     }
-    xs_folder_name(w[1], w[3], own_finished, folder);
+    /* A copy moved here keeps the name it had, where that is free: the
+     * archive's own name, or with its selection's first eight. */
+    xs_folder_name(w[1], w[3], own_finished || form == 1, folder);
     char *readme = xs_readme_text();
     if (readme)
         (void)xs_readme(s->rootfd, readme, strlen(readme));
@@ -660,6 +663,55 @@ static int cmd_finish(S *s)
     return say(s, "done");
 }
 
+/* --- Reading a copy out (the container) ------------------------------------------ */
+
+static int put_raw(S *s, const void *buf, size_t len)
+{
+    const char *p = buf;
+    while (len > 0) {
+        ssize_t w = write(s->out, p, len);
+        if (w < 0 && errno == EINTR)
+            continue;
+        if (w < 0 && (errno == EPIPE || errno == ECONNRESET))
+            s->gone = 1;
+        if (w <= 0)
+            return -1;
+        p += w;
+        len -= (size_t)w;
+    }
+    return 0;
+}
+
+static int get_file(void *ctx, const char *name, uint64_t size)
+{
+    return say(ctx, "file %s %llu", name, (unsigned long long)size);
+}
+
+static int get_data(void *ctx, const void *data, size_t len)
+{
+    const char *p = data;
+    while (len > 0) {
+        size_t n = len < XS_CHUNK ? len : XS_CHUNK;
+        if (say(ctx, "data %zu", n) != 0 || put_raw(ctx, p, n) != 0)
+            return -1;
+        p += n;
+        len -= n;
+    }
+    return 0;
+}
+
+static int cmd_get(S *s, char **w)
+{
+    if (s->writing || s->opts == NULL || s->opts->get == NULL || !xs_box_folder_ok(w[1]))
+        return say(s, "error protocol") == 0 ? 0 : -1;
+    int rc = s->opts->get(w[1], get_file, get_data, s, s->opts->whole_data);
+    if (s->gone)
+        return -1;
+    /* Something said half way cannot be taken back: the user's side sees
+     * the error after what came, and throws it away. */
+    return say(s, rc == 0 ? "end" : rc == ENOENT ? "error notfound" : "error io") == 0 ? 0 : -1;
+}
+
 int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_session_opts *opts)
 {
     S *s = calloc(1, sizeof *s);
@@ -671,7 +723,7 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_ses
     s->opts = opts;
     int rc = -1;
     char line[XS_LINE + 1];
-    char *w[7];
+    char *w[8];
 
     if (read_line(s, line) != 0 || words(line, w, 3) != 3 || strcmp(w[0], "gaudit-xs") != 0 ||
         strcmp(w[1], "1") != 0 || !xs_uuid_ok(w[2])) {
@@ -695,9 +747,9 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_ses
     for (;;) {
         if (read_line(s, line) != 0)
             break;   /* the user's side went away: an unfinished copy stays */
-        size_t n = words(line, w, 7);
+        size_t n = words(line, w, 8);
         int r;
-        if ((n == 6 || n == 7) && strcmp(w[0], "new") == 0)
+        if ((n == 6 || n == 7 || n == 8) && strcmp(w[0], "new") == 0)
             r = cmd_new(s, w, n);
         else if (n == 4 && strcmp(w[0], "resume") == 0)
             r = cmd_resume(s, w);
@@ -705,6 +757,8 @@ int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_ses
             r = cmd_part(s, w);
         else if (n == 1 && strcmp(w[0], "finish") == 0)
             r = cmd_finish(s);
+        else if (n == 2 && strcmp(w[0], "get") == 0)
+            r = cmd_get(s, w);
         else if (n == 1 && strcmp(w[0], "quit") == 0) {
             rc = 0;
             break;

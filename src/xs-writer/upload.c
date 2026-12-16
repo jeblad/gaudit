@@ -138,9 +138,18 @@ static void failed(void)
     write_status("failed", prev, nprev);
 }
 
-int main(void)
+int main(int argc, char *argv[])
 {
     umask(077);
+    /* --purge-own: every copy this program put at the remote removed, once,
+     * whatever the container holds: the copies have been moved elsewhere
+     * (a cloud folder) and the user has confirmed they are at the service.
+     * Started by the helper only, at the user's word. */
+    int purge_own = argc == 2 && strcmp(argv[1], "--purge-own") == 0;
+    if (argc > 1 && !purge_own) {
+        fprintf(stderr, "gaudit-xs-upload: no such option\n");
+        return 2;
+    }
     size_t slen;
     char *before = read_root_file("/" XS_UPLOAD_STATUS_PATH, 022, 64 * 1024, &slen);
     nprev = xs_upload_status_copies(before, prev, LIST_MAX);
@@ -171,6 +180,28 @@ int main(void)
         fprintf(stderr, "gaudit-xs-upload: /%s is missing, or others may read it\n", XS_UPLOAD_RCLONE_PATH);
         failed();
         return 1;
+    }
+
+    if (purge_own) {
+        const char *left[LIST_MAX];
+        size_t nl = 0;
+        int rc = 0;
+        for (size_t i = 0; i < nprev; i++) {
+            char target[XS_UPLOAD_REMOTE_MAX + 160];
+            snprintf(target, sizeof target, "%s/%s", remote, prev[i]);
+            char *purge_argv[] = { (char *)RCLONE, (char *)"purge", target, NULL };
+            int pr = run(purge_argv, NULL, 0);
+            /* 3: rclone's "directory not found": gone already. */
+            if (pr != 0 && pr != 3) {
+                rc = 1;
+                left[nl++] = prev[i];   /* still ours, for the next try */
+            } else {
+                fprintf(stderr, "gaudit-xs-upload: %s removed at the remote\n", prev[i]);
+            }
+        }
+        write_status(rc == 0 ? "ok" : "failed", left, nl);
+        free(before);
+        return rc;
     }
 
     /* What the container holds; nothing to do while it holds no whole copy. */

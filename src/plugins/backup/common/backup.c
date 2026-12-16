@@ -1868,6 +1868,7 @@ int gaudit_bk_line(const char *line, int *last)
                    || gaudit_xs_parse_old_line(line, NULL) == 0
                    || gaudit_xs_parse_box_line(line, NULL) == 0
                    || gaudit_xs_parse_box_copy_line(line, NULL) == 0
+                   || gaudit_xs_parse_move_line(line, NULL) == 0
                    || gaudit_bk_parse_cloud(line, &set, path, sizeof path) == 0
                    || gaudit_bk_parse_mount(line, &set, path, sizeof path, NULL) == 0
                ? 0

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 08:40+0100\n"
+"POT-Creation-Date: 2026-12-15 14:16+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -444,7 +444,7 @@ msgstr ""
 "langt, går tapt."
 
 #: src/gui/gaudit-window.c:1626 src/gui/gaudit-task-page.c:773
-#: src/disks/copies.c:1084
+#: src/disks/copies.c:1268
 msgid "_Cancel"
 msgstr "_Avbryt"
 
@@ -3080,7 +3080,7 @@ msgstr "Skriv kopien"
 msgid "Do not take it out until the program says it is done."
 msgstr "Ikke ta den ut før programmet sier at den er ferdig."
 
-#: src/disks/copies.c:348 src/disks/copies.c:395
+#: src/disks/copies.c:348 src/disks/copies.c:395 src/disks/copies.c:1143
 msgid "Starting…"
 msgstr "Starter …"
 
@@ -3097,7 +3097,7 @@ msgstr "Sjekker det som allerede er skrevet …"
 msgid "Checking the copy on the disk…"
 msgstr "Sjekker kopien på disken …"
 
-#: src/disks/copies.c:462
+#: src/disks/copies.c:462 src/disks/copies.c:1050
 #, c-format
 msgid "%s of about %s"
 msgstr "%s av omtrent %s"
@@ -3133,11 +3133,11 @@ msgstr "Opplastingen til tjenesten mislyktes"
 msgid "root's login at the service, or the remote's name, may be wrong"
 msgstr "kanskje er roots innlogging hos tjenesten eller navnet på lageret feil"
 
-#: src/disks/copies.c:638 src/disks/copies.c:1001
+#: src/disks/copies.c:638 src/disks/copies.c:1185
 msgid "Root keeps the copy"
 msgstr "Root tar vare på kopien"
 
-#: src/disks/copies.c:639 src/disks/copies.c:1002
+#: src/disks/copies.c:639 src/disks/copies.c:1186
 msgid "it is not at the service yet; the report says when it is"
 msgstr "den er ikke hos tjenesten ennå; rapporten viser når den er det"
 
@@ -3157,7 +3157,7 @@ msgstr "Skymappen har den nyeste kopien allerede"
 msgid "Nothing new has been backed up since the last copy"
 msgstr "Ingenting nytt er sikkerhetskopiert siden forrige kopi"
 
-#: src/disks/copies.c:730 src/disks/copies.c:1062
+#: src/disks/copies.c:730 src/disks/copies.c:1246
 #, c-format
 msgid "%-d %b"
 msgstr "%-d. %b"
@@ -3184,7 +3184,7 @@ msgstr "hos tjenesten når programmet dens har lastet den opp"
 msgid "The copy to the cloud failed"
 msgstr "Kopien til skyen mislyktes"
 
-#: src/disks/copies.c:761 src/disks/copies.c:935
+#: src/disks/copies.c:761 src/disks/copies.c:949
 msgid "The copy to the cloud folder failed"
 msgstr "Kopien til skymappen mislyktes"
 
@@ -3202,7 +3202,7 @@ msgstr "ingenting skrevet"
 msgid "The copy is written to %s"
 msgstr "Kopien er skrevet til %s"
 
-#: src/disks/copies.c:772 src/disks/copies.c:1066
+#: src/disks/copies.c:772 src/disks/copies.c:1250
 #, c-format
 msgid "Not room for a new copy on %s"
 msgstr "Ikke plass til en ny kopi på %s"
@@ -3239,48 +3239,97 @@ msgstr "En kopi til skymappen skrives allerede"
 msgid "What was chosen since it began comes in the next copy"
 msgstr "Det som er valgt etter at den startet, kommer med i neste kopi"
 
-#: src/disks/copies.c:937
+#: src/disks/copies.c:930
+msgid "The copies are being moved"
+msgstr "Kopiene flyttes"
+
+#: src/disks/copies.c:931
+msgid "No new copy is written until the move is confirmed in the report"
+msgstr "Ingen ny kopi skrives før flyttingen er bekreftet i rapporten"
+
+#: src/disks/copies.c:951
 #, c-format
 msgid "The folder %s is not there"
 msgstr "Mappen %s finnes ikke"
 
 #
-#: src/disks/copies.c:947
+#: src/disks/copies.c:961
 msgid "the cloud"
 msgstr "skyen"
 
 #
-#: src/disks/copies.c:947
+#: src/disks/copies.c:961
 msgid "the cloud folder"
 msgstr "skymappen"
 
-#: src/disks/copies.c:1009
+#: src/disks/copies.c:1048
+#, c-format
+msgid "Copy %u of %u"
+msgstr "Kopi %u av %u"
+
+#: src/disks/copies.c:1052 src/disks/copies.c:1143
+msgid "Moving the copies"
+msgstr "Flytter kopiene"
+
+#: src/disks/copies.c:1084 src/disks/copies.c:1172
+msgid "The move was stopped"
+msgstr "Flyttingen ble stoppet"
+
+#: src/disks/copies.c:1084 src/disks/copies.c:1172
+msgid "The copies moved so far stay where they are now"
+msgstr "Kopiene som er flyttet så langt, blir der de er nå"
+
+#: src/disks/copies.c:1086
+msgid "A copy could not be moved"
+msgstr "En kopi kunne ikke flyttes"
+
+#: src/disks/copies.c:1099
+msgid "The copies are moved"
+msgstr "Kopiene er flyttet"
+
+#: src/disks/copies.c:1100
+msgid ""
+"Confirm in the report on backups that they are at the service; the old ones "
+"are freed then"
+msgstr ""
+"Bekreft i rapporten om sikkerhetskopier at de er hos tjenesten. Da frigjøres "
+"de gamle"
+
+#: src/disks/copies.c:1126
+msgid "A copy to the cloud is being written"
+msgstr "En kopi skrives til skyen"
+
+#: src/disks/copies.c:1127
+msgid "The move begins once it is done; start it again then"
+msgstr "Flyttingen kan begynne når den er ferdig. Start den igjen da"
+
+#: src/disks/copies.c:1193
 msgid "The copy to the cloud was stopped"
 msgstr "Kopien til skyen ble stoppet"
 
-#: src/disks/copies.c:1010
+#: src/disks/copies.c:1194
 msgid "The copy to the cloud folder was stopped"
 msgstr "Kopien til skymappen ble stoppet"
 
-#: src/disks/copies.c:1011
+#: src/disks/copies.c:1195
 #, c-format
 msgid "The copy to %s was stopped"
 msgstr "Kopien til %s ble stoppet"
 
-#: src/disks/copies.c:1013
+#: src/disks/copies.c:1197
 msgid "It goes on by itself within a day, when the computer is on mains power."
 msgstr ""
 "Den fortsetter av seg selv innen et døgn, når datamaskinen går på strøm."
 
-#: src/disks/copies.c:1014
+#: src/disks/copies.c:1198
 msgid "Plug the disk in again to go on with it."
 msgstr "Sett inn disken igjen for å fortsette med den."
 
-#: src/disks/copies.c:1063
+#: src/disks/copies.c:1247
 msgid "another disk"
 msgstr "en annen disk"
 
-#: src/disks/copies.c:1070
+#: src/disks/copies.c:1254
 #, c-format
 msgid ""
 "There is not room on %1$s for a new copy beside the one already there.\n"
@@ -3300,11 +3349,11 @@ msgstr ""
 "\n"
 "Du kan også velge færre mapper for kopiene, eller bruke en større disk."
 
-#: src/disks/copies.c:1086
+#: src/disks/copies.c:1270
 msgid "_Remove and Write"
 msgstr "_Fjern og skriv"
 
-#: src/disks/copies.c:1134
+#: src/disks/copies.c:1318
 msgid ""
 "Only the program opens the disk, and only while it writes a copy. So you can "
 "take it out at any time when no copy is being written."
@@ -3312,24 +3361,24 @@ msgstr ""
 "Bare programmet åpner disken, og bare mens det skriver en kopi. Du kan "
 "derfor ta den ut når som helst så lenge ingen kopi skrives."
 
-#: src/disks/copies.c:1150
+#: src/disks/copies.c:1334
 msgid "Write a _New Copy"
 msgstr "Skriv en _ny kopi"
 
-#: src/disks/copies.c:1155
+#: src/disks/copies.c:1339
 msgid "_Continue"
 msgstr "_Fortsett"
 
-#: src/disks/copies.c:1155
+#: src/disks/copies.c:1339
 msgid "_Write the Copy"
 msgstr "_Skriv kopien"
 
-#: src/disks/copies.c:1197 src/disks/copies.c:1219
+#: src/disks/copies.c:1381 src/disks/copies.c:1403
 #: data/gaudit-copies.desktop.in:3
 msgid "Secondary Copies"
 msgstr "Sekundærkopier"
 
-#: src/disks/copies.c:1199
+#: src/disks/copies.c:1383
 msgid ""
 "When one of your external disks for secondary copies is plugged in, the "
 "program offers to write a copy to it, and it writes the copies to a cloud "
@@ -3485,7 +3534,7 @@ msgstr ""
 "Når en disk som ikke er skannet på en stund, settes inn, tilbyr programmet å "
 "skanne den for virus. Det settes opp i gAudit, under Antivirus."
 
-#: src/disks/write.c:360
+#: src/disks/write.c:367
 msgid ""
 "The disk is not protected, so no copy is written to it. Protect it in the "
 "report on backups, under Secondary Copies on External Disks."
@@ -3493,11 +3542,11 @@ msgstr ""
 "Disken er ikke beskyttet, så ingen kopi skrives til den. Beskytt den i "
 "rapporten om sikkerhetskopier, under Sekundærkopier på eksterne disker."
 
-#: src/disks/write.c:363
+#: src/disks/write.c:370
 msgid "A copy is being written to the disk already."
 msgstr "En kopi skrives allerede til disken."
 
-#: src/disks/write.c:365
+#: src/disks/write.c:372
 msgid ""
 "The disk is mounted on this computer. Take it out, put it in again, and "
 "write the copy then."
@@ -3505,12 +3554,12 @@ msgstr ""
 "Disken er montert på datamaskinen. Ta den ut og sett den inn igjen. Skriv "
 "kopien etterpå."
 
-#: src/disks/write.c:368
+#: src/disks/write.c:375
 msgid "The copies are written only to disks formatted as FAT, exFAT or ext4."
 msgstr ""
 "Kopiene skrives bare til disker som er formatert som FAT, exFAT eller ext4."
 
-#: src/disks/write.c:370
+#: src/disks/write.c:377
 msgid ""
 "The disk is set to read only, often because it was taken out while it was "
 "written. Repair it in Disks (Repair Filesystem), then put it in again."
@@ -3518,7 +3567,7 @@ msgstr ""
 "Disken er satt til kun lesing, ofte fordi den ble tatt ut mens det ble "
 "skrevet. Reparer den i Disker (Reparer filsystem), og sett den inn igjen."
 
-#: src/disks/write.c:374
+#: src/disks/write.c:381
 #, c-format
 msgid ""
 "There is not room for a new copy (about %s) beside the one already on the "
@@ -3527,7 +3576,7 @@ msgstr ""
 "Det er ikke plass til en ny kopi (omtrent %s) ved siden av den som allerede "
 "ligger på disken. Velg færre mapper, eller en større disk."
 
-#: src/disks/write.c:378
+#: src/disks/write.c:385
 msgid ""
 "The disk is full, and no older copy is left to remove but the last. Make "
 "room on the disk, then put it in again and continue the copy."
@@ -3535,7 +3584,7 @@ msgstr ""
 "Disken er full, og ingen eldre kopi er igjen å fjerne utenom den siste. Gjør "
 "plass på disken, sett den inn igjen og fortsett kopien."
 
-#: src/disks/write.c:381
+#: src/disks/write.c:388
 msgid ""
 "What was read back from the disk is not what was written to it. The disk may "
 "be worn out, or hold less than it says. Do not rely on it, nor on older "
@@ -3545,7 +3594,7 @@ msgstr ""
 "Disken kan være utslitt eller ha mindre plass enn den oppgir. Ikke stol på "
 "den, heller ikke på eldre kopier som ligger der."
 
-#: src/disks/write.c:384
+#: src/disks/write.c:391
 msgid ""
 "The unfinished copy could not be read, or the folders chosen have changed "
 "since. Write a new copy instead."
@@ -3553,20 +3602,20 @@ msgstr ""
 "Den uferdige kopien kunne ikke leses, eller mappene som er valgt, er endret "
 "siden. Skriv en ny kopi i stedet."
 
-#: src/disks/write.c:388
+#: src/disks/write.c:395
 #, c-format
 msgid "The copy could not be written to the disk: %s"
 msgstr "Kopien kunne ikke skrives til disken: %s"
 
-#: src/disks/write.c:390
+#: src/disks/write.c:397
 msgid "The writer for the copies refused the copy."
 msgstr "Skriveren for kopiene avviste kopien."
 
-#: src/disks/write.c:409
+#: src/disks/write.c:416
 msgid "The writer for the copies stopped before the copy was written."
 msgstr "Skriveren for kopiene stoppet før kopien var skrevet."
 
-#: src/disks/write.c:516
+#: src/disks/write.c:523
 msgid ""
 "The backup repository could not be read: is it there, and is its passphrase "
 "in the keyring?"
@@ -3574,23 +3623,23 @@ msgstr ""
 "Sikkerhetskopien kunne ikke leses: finnes den, og ligger passfrasen dens i "
 "nøkkelringen?"
 
-#: src/disks/write.c:536
+#: src/disks/write.c:543
 msgid "The backup repository has no archive to copy."
 msgstr "Sikkerhetskopien har ikke noe arkiv å kopiere."
 
-#: src/disks/write.c:577
+#: src/disks/write.c:584
 msgid "Borg 1.x is not installed (the package borgbackup)."
 msgstr "Borg 1.x er ikke installert (pakken borgbackup)."
 
-#: src/disks/write.c:581
+#: src/disks/write.c:588
 msgid "A program the copy needs is missing (age, zstd or secret-tool)."
 msgstr "Et program kopien trenger, mangler (age, zstd eller secret-tool)."
 
-#: src/disks/write.c:591
+#: src/disks/write.c:598
 msgid "The program that writes the copies could not be started."
 msgstr "Programmet som skriver kopiene, kunne ikke startes."
 
-#: src/disks/write.c:592
+#: src/disks/write.c:599
 msgid ""
 "The writer for the copies is not switched on, so no copy is written. Protect "
 "the disk in the report on backups, under Secondary Copies on External Disks."
@@ -3599,7 +3648,7 @@ msgstr ""
 "disken i rapporten om sikkerhetskopier, under Sekundærkopier på eksterne "
 "disker."
 
-#: src/disks/write.c:823
+#: src/disks/write.c:830
 msgid ""
 "The unfinished copy does not match the backup any longer. Write a new copy "
 "instead."
@@ -3607,22 +3656,41 @@ msgstr ""
 "Den uferdige kopien stemmer ikke lenger med sikkerhetskopien. Skriv en ny "
 "kopi i stedet."
 
-#: src/disks/write.c:837
+#: src/disks/write.c:844
 #, c-format
 msgid "Borg could not export the archive (exit code %d)."
 msgstr "Borg kunne ikke eksportere arkivet (avslutningskode %d)."
 
-#: src/disks/write.c:843
+#: src/disks/write.c:850
 msgid "None of the folders chosen for the copies are in the backup."
 msgstr "Ingen av mappene som er valgt for kopiene, finnes i sikkerhetskopien."
 
-#: src/disks/write.c:848
+#: src/disks/write.c:855
 msgid "The copy could not be compressed (zstd failed)."
 msgstr "Kopien kunne ikke komprimeres (zstd feilet)."
 
-#: src/disks/write.c:853
+#: src/disks/write.c:860
 msgid "The backup gave nothing to copy."
 msgstr "Sikkerhetskopien ga ingenting å kopiere."
+
+#: src/disks/write.c:1064
+msgid "The program that writes the copies could not be reached."
+msgstr "Programmet som skriver kopiene, kunne ikke nås."
+
+#: src/disks/write.c:1098 src/disks/write.c:1152
+#, c-format
+msgid "The copy %s could not be read, so it was not moved."
+msgstr "Kopien %s kunne ikke leses, og ble derfor ikke flyttet."
+
+#: src/disks/write.c:1130
+msgid "Stopped."
+msgstr "Stoppet."
+
+#: src/disks/write.c:1135
+#, c-format
+msgid "The copy %s does not match its own manifest, so it was not moved."
+msgstr ""
+"Kopien %s stemmer ikke med sitt eget manifest, og ble derfor ikke flyttet."
 
 #: src/disks/scan-run.c:175
 msgid "ClamAV is not installed."

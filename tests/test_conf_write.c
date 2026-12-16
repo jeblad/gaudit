@@ -597,16 +597,23 @@ int main(void)
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_DELETE, "../c-2", 2, prog), GAUDIT_CONF_ERROR);
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 5, prog), GAUDIT_CONF_ERROR);
                 CHECK_R(gaudit_xs_box_pool(&env, 1001, GAUDIT_XS_POOL_KEEP, NULL, 2, prog), GAUDIT_CONF_PRECONDITION);
+                /* The uploader, while the copies are moved: only the account's,
+                 * nothing run in the tests. */
+                CHECK_R(gaudit_xs_box_upload(&env, me, GAUDIT_XS_UPLOAD_PAUSE, NULL, NULL), GAUDIT_CONF_WRITTEN);
+                CHECK_R(gaudit_xs_box_upload(&env, me, GAUDIT_XS_UPLOAD_RESUME, NULL, NULL), GAUDIT_CONF_WRITTEN);
+                CHECK_R(gaudit_xs_box_upload(&env, me, GAUDIT_XS_UPLOAD_PURGE, NULL, NULL), GAUDIT_CONF_WRITTEN);
+                CHECK_R(gaudit_xs_box_upload(&env, 1001, GAUDIT_XS_UPLOAD_PAUSE, NULL, NULL), GAUDIT_CONF_PRECONDITION);
+                CHECK_R(gaudit_xs_box_upload(&env, me, GAUDIT_XS_UPLOAD_PURGE, "relative/up", NULL), GAUDIT_CONF_ERROR);
                 /* Root's pool, readable by all, follows the list. */
-                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\n") == 0);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\nremote jotta:gaudit-copies\n") == 0);
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_MARK, "c-2", 1, prog), GAUDIT_CONF_WRITTEN);
-                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 1\ndrop c-2\n") == 0);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 1\ndrop c-2\nremote jotta:gaudit-copies\n") == 0);
                 /* Put in line with the user's pool at once: keep and exactly these. */
                 const char *no_drops[] = { NULL };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 3, no_drops, 0, prog), GAUDIT_CONF_WRITTEN);
                 CHECK(strstr(get("etc/gaudit/xs-disks"), "box 3 /var/backups/gaudit\n") != NULL
                       && strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
-                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 3\n") == 0);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 3\nremote jotta:gaudit-copies\n") == 0);
                 const char *two[] = { "c-2", "c-9" };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, two, 2, prog), GAUDIT_CONF_WRITTEN);
                 /* One not in the container is no copy to drop: left out. */
@@ -617,7 +624,7 @@ int main(void)
                 CHECK(strstr(get("etc/gaudit/xs-disks"), "drop c-2\n") != NULL);
                 CHECK_R(gaudit_xs_box_pool(&env, me, GAUDIT_XS_POOL_KEEP, NULL, 2, prog), GAUDIT_CONF_WRITTEN);
                 CHECK(strstr(get("etc/gaudit/xs-disks"), "drop") == NULL);
-                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\n") == 0);
+                CHECK(strcmp(get("var/lib/gaudit-xs-public/pool"), "gaudit-xs-pool 1\nkeep 2\nremote jotta:gaudit-copies\n") == 0);
                 const char *twice[] = { "c-2", "c-2" };
                 CHECK_R(gaudit_xs_box_pool_set(&env, me, 2, twice, 2, prog), GAUDIT_CONF_ERROR);
                 const char *badname[] = { "../c" };

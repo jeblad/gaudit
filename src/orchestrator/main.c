@@ -181,6 +181,9 @@ static const struct {
     /* Their pool, at the user's word: "run xs-box-pool keep <n>", or
      * "mark|unmark|delete <copy> <n>". */
     { "run xs-box-pool",         NULL,                     5 * 60 * 1000L },
+    /* The uploader while the copies are moved: "run xs-box-upload
+     * pause|resume|purge". */
+    { "run xs-box-upload",       NULL,                     15 * 60 * 1000L },
 };
 enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_APT_UPDATE, RUN_APT_UPGRADE, RUN_APT_UPGRADE_UPDATE, RUN_APT_TIMERS,
@@ -198,7 +201,7 @@ enum { RUN_FIREWALL, RUN_INTEGRITY, RUN_ELEVATE, RUN_CONF_ON, RUN_CONF_REMOVE,
        RUN_UFW_UNIT_ENABLE,
        RUN_INSTALL_FIREWALLD, RUN_INSTALL_VORTA, RUN_INSTALL_DEJA_DUP, RUN_INSTALL_RESTIC, RUN_INSTALL_DUPLICITY, RUN_INSTALL_DEJA_DUP_DUPLICITY,
        RUN_XS_ADD, RUN_XS_REMOVE, RUN_XS_OFF, RUN_XS_WIPE, RUN_XS_BOX_ON, RUN_XS_BOX_OFF, RUN_INSTALL_ARCHIVEMOUNT,
-       RUN_XS_BOX_POOL, RUN_KINDS };
+       RUN_XS_BOX_POOL, RUN_XS_BOX_UPLOAD, RUN_KINDS };
 /* The kinds are the table's positions: the two must never drift apart. */
 _Static_assert(sizeof runs / sizeof runs[0] == RUN_KINDS, "runs[] and the RUN_ kinds differ");
 
@@ -227,7 +230,7 @@ static int takes_args(int kind)
            || kind == RUN_VENDOR_INSTALL
            || (kind >= RUN_UFW_ALLOW_SSH && kind <= RUN_UFW_ALLOW_GSCONNECT_UDP)  /* service-lock among them */
            || kind == RUN_SNAP_DISCONNECT || is_place_kind(kind) || is_xs_kind(kind) || kind == RUN_XS_BOX_ON
-           || kind == RUN_XS_BOX_POOL;
+           || kind == RUN_XS_BOX_POOL || kind == RUN_XS_BOX_UPLOAD;
 }
 
 static int is_vendor_kind(int kind)
@@ -601,7 +604,7 @@ static int on_helper_line(char *line, void *ctx)
                              : st->kind == RUN_XS_ADD || st->kind == RUN_XS_BOX_ON ? "add"
                              : st->kind == RUN_XS_REMOVE || st->kind == RUN_XS_OFF || st->kind == RUN_XS_BOX_OFF ? "remove"
                              : st->kind == RUN_XS_WIPE ? "wipe"
-                             : st->kind == RUN_XS_BOX_POOL ? "pool" : NULL;
+                             : st->kind == RUN_XS_BOX_POOL || st->kind == RUN_XS_BOX_UPLOAD ? "pool" : NULL;
     if (conf_on || conf_remove || place_action != NULL) {
         const char *want = place_action != NULL ? place_action : conf_on ? "on" : "remove";
         gaudit_run_event ev;
@@ -734,7 +737,7 @@ static int on_gui_line(char *line, void *ctx)
             continue;
         const char *op_name = runs[i].request + 4;  /* after "run " */
         int own_args = is_vendor_kind(i) || is_place_kind(i) || is_xs_kind(i) || i == RUN_XS_BOX_ON
-                       || i == RUN_XS_BOX_POOL;
+                       || i == RUN_XS_BOX_POOL || i == RUN_XS_BOX_UPLOAD;
         const gaudit_apt_op *op = own_args ? NULL : gaudit_apt_op_find(op_name);
         char copy[sizeof st->helper_line];
         snprintf(copy, sizeof copy, "%s", line + rl + 1);
@@ -756,6 +759,9 @@ static int on_gui_line(char *line, void *ctx)
         else if (ok && i == RUN_XS_BOX_ON)
             ok = n == 2 && strlen(args[0]) == 1 && args[0][0] >= '1' && args[0][0] <= '4'
                  && xs_upload_remote_ok(args[1]);
+        else if (ok && i == RUN_XS_BOX_UPLOAD)
+            ok = n == 1 && (strcmp(args[0], "pause") == 0 || strcmp(args[0], "resume") == 0
+                            || strcmp(args[0], "purge") == 0);
         else if (ok && i == RUN_XS_BOX_POOL && n >= 2 && strcmp(args[0], "set") == 0) {
             ok = n <= 2 + XS_BOX_KEEP_MAX && strlen(args[1]) == 1 && args[1][0] >= '1' && args[1][0] <= '4';
             for (size_t a = 2; ok && a < n; a++)

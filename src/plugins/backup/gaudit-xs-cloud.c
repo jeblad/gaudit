@@ -51,6 +51,9 @@ typedef struct {
     gboolean awaiting;        /* a copy is done, the report not made again yet */
     guint watch;              /* while one is under way: looked at every two seconds */
     GFileMonitor *marks;      /* gaudit-copies's marks: a copy begun by the timer or a notification */
+    GFileMonitor *moves;      /* the move's state file: each step of a move between the two ways */
+    gboolean moving;          /* a move between the two ways is open: the pool waits for it */
+    int move_state, move_moved;   /* as the report said last, -1 none: what changed is a toast */
     gboolean busy, filling, fresh;
     GObject *keep;
     void (*recollect)(gpointer);
@@ -83,6 +86,11 @@ static void edit_unref(gpointer p)
         g_signal_handlers_disconnect_by_data(e->marks, e);
         g_file_monitor_cancel(e->marks);
         g_clear_object(&e->marks);
+    }
+    if (e->moves != NULL) {
+        g_signal_handlers_disconnect_by_data(e->moves, e);
+        g_file_monitor_cancel(e->moves);
+        g_clear_object(&e->moves);
     }
     g_free(e->selected_name);
     g_free(e->selected_copy);
@@ -235,12 +243,14 @@ static void watch_marks(Edit *e)
  * is; each gray while it has nothing to do, its tooltip saying why. */
 static void fill(Edit *e)
 {
-    gboolean one = !e->apart && (e->selected != 0 || e->selected_old);
+    gboolean held = e->apart || e->moving;
+    gboolean one = !held && (e->selected != 0 || e->selected_old);
     e->filling = TRUE;
-    /* Root's pool apart from the user's: nothing to add, run or change
-     * until it is put right; its row is the group's last meanwhile. */
+    /* Root's pool apart from the user's, or a move open: nothing to add,
+     * run or change until it is done; its row is the group's last
+     * meanwhile. */
     if (e->add_row != NULL)
-        gtk_widget_set_visible(e->add_row, !one && !e->apart);
+        gtk_widget_set_visible(e->add_row, !one && !held);
     if (e->add != NULL) {
         gboolean room = e->n_slots < GAUDIT_XS_CLOUD_KEEP_MAX;
         gtk_widget_set_sensitive(e->add, !e->busy && room);
@@ -691,6 +701,63 @@ static gboolean has_focus(GtkWidget *w)
 
 /* --- The group's last rows ------------------------------------------------------ */
 
+/* The move's state file changed: the report made again, so the group
+ * says each step. */
+static void on_move_file(G_GNUC_UNUSED GFileMonitor *m, GFile *file, GFile *other, GFileMonitorEvent ev, gpointer data)
+{
+    Edit *e = data;
+    if (ev == G_FILE_MONITOR_EVENT_RENAMED && other != NULL)
+        file = other;
+    g_autofree char *base = g_file_get_basename(file);
+    if (e->keep == NULL || g_strcmp0(base, "move") != 0
+        || (ev != G_FILE_MONITOR_EVENT_RENAMED && ev != G_FILE_MONITOR_EVENT_CREATED
+            && ev != G_FILE_MONITOR_EVENT_MOVED_IN && ev != G_FILE_MONITOR_EVENT_DELETED
+            && ev != G_FILE_MONITOR_EVENT_CHANGES_DONE_HINT))
+        return;
+    e->recollect(NULL);
+}
+
+static void watch_moves(Edit *e)
+{
+    if (e->moves != NULL)
+        return;
+    g_autofree char *dir = g_build_filename(g_get_home_dir(), ".local", "state", "gaudit", "extstore", NULL);
+    if (g_mkdir_with_parents(dir, 0700) != 0)
+        return;
+    g_autoptr(GFile) f = g_file_new_for_path(dir);
+    e->moves = g_file_monitor_directory(f, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+    if (e->moves != NULL)
+        g_signal_connect(e->moves, "changed", G_CALLBACK(on_move_file), e);
+}
+
+/* Asks the companion for an action of its own, by D-Bus, as the run icon
+ * does. FALSE when it could not be asked. */
+static gboolean companion_action(Edit *e, const char *action, GAsyncReadyCallback done)
+{
+    GApplication *app = g_application_get_default();
+    GDBusConnection *bus = app != NULL ? g_application_get_dbus_connection(app) : NULL;
+    if (bus == NULL)
+        return FALSE;
+    const char *name = GAUDIT_APP_ID ".Copies";
+    g_autofree char *path = g_strconcat("/", name, NULL);
+    g_strdelimit(path, ".", '/');
+    g_strdelimit(path, "-", '_');
+    GVariant *params = g_variant_new("(s@av@a{sv})", action, g_variant_new_array(G_VARIANT_TYPE_VARIANT, NULL, 0),
+                                     g_variant_new_array(G_VARIANT_TYPE("{sv}"), NULL, 0));
+    g_dbus_connection_call(bus, name, path, "org.freedesktop.Application", "ActivateAction", params, NULL,
+                           G_DBUS_CALL_FLAGS_NONE, 10000, NULL, done, e);
+    (void)e;
+    return TRUE;
+}
+
+static void on_move_abort(GtkButton *b, gpointer data)
+{
+    Edit *e = data;
+    gtk_widget_set_sensitive(GTK_WIDGET(b), FALSE);
+    if (!companion_action(e, "move-stop", NULL))
+        say(e, P_("The move could not be stopped"));
+}
+
 static GtkWidget *plain_row(GtkWidget *child)
 {
     GtkWidget *row = adw_preferences_row_new();
@@ -783,6 +850,11 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
     e->changes = FALSE;
     e->root = FALSE;
     e->apart = FALSE;
+    gboolean was_moving = e->moving;
+    int was_state = e->move_state, was_moved = e->move_moved;
+    e->moving = FALSE;
+    e->move_state = -1;
+    e->move_moved = 0;
     /* A report made again: what it says is now. */
     e->awaiting = FALSE;
     for (guint i = 0; lines != NULL && i < lines->len; i++) {
@@ -790,11 +862,17 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
         gaudit_xs_summary sum;
         static gaudit_xs_cloud_line cl;
         gaudit_xs_box_line bl;
+        static gaudit_xs_move mv;
         if (gaudit_xs_parse_summary(g_ptr_array_index(lines, i), &sum) == 0)
             e->n_disks = sum.disks;
         else if (gaudit_xs_parse_cloud_line(g_ptr_array_index(lines, i), &cl) == 0)
             e->changes = cl.changes && cl.here;
-        else if (gaudit_xs_parse_box_line(g_ptr_array_index(lines, i), &bl) == 0) {
+        else if (gaudit_xs_parse_move_line(g_ptr_array_index(lines, i), &mv) == 0) {
+            e->moving = TRUE;
+            e->move_state = (int)mv.state;
+            for (unsigned k = 0; k < mv.n; k++)
+                e->move_moved += mv.copies[k].moved != 0;
+        } else if (gaudit_xs_parse_box_line(g_ptr_array_index(lines, i), &bl) == 0) {
             e->root = TRUE;
             e->changes = bl.changes;
             e->apart = bl.pool == 2;
@@ -821,10 +899,24 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
         if (!is_slot && !is_old) {
             gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(row), FALSE);
             gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), FALSE);
+            /* The move under way: a spinner and Abort on its row. */
+            static gaudit_xs_move rm;
+            if (line != NULL && gaudit_xs_parse_move_line(line, &rm) == 0
+                && (rm.state == GAUDIT_XS_MOVE_READY || rm.state == GAUDIT_XS_MOVE_RUNNING) && ADW_IS_ACTION_ROW(row)
+                && g_object_get_data(o, "gaudit-xs-move") == NULL) {
+                GtkWidget *spinner = adw_spinner_new();
+                adw_action_row_add_prefix(ADW_ACTION_ROW(row), spinner);
+                GtkWidget *abort_button = gtk_button_new_with_label(P_("Abort"));
+                gtk_widget_set_valign(abort_button, GTK_ALIGN_CENTER);
+                gtk_widget_set_tooltip_text(abort_button, P_("Stop the move; what is moved so far stays"));
+                adw_action_row_add_suffix(ADW_ACTION_ROW(row), abort_button);
+                g_signal_connect(abort_button, "clicked", G_CALLBACK(on_move_abort), e);
+                g_object_set_data(o, "gaudit-xs-move", GINT_TO_POINTER(1));
+            }
             continue;
         }
-        /* While root's pool is apart, the positions wait for it. */
-        gtk_widget_set_sensitive(row, !e->apart);
+        /* While root's pool is apart, or a move is open, the positions wait. */
+        gtk_widget_set_sensitive(row, !e->apart && !e->moving);
         if (g_object_get_data(o, "gaudit-xs-row") == NULL) {
             g_signal_connect(row, "activated", G_CALLBACK(on_row_activated), e);
             g_object_set_data(o, "gaudit-xs-row", GINT_TO_POINTER(1));
@@ -840,7 +932,7 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
             || (is_old && e->selected_old && g_strcmp0(old.copy, e->selected_copy) == 0))
             chosen = GTK_LIST_BOX_ROW(row);
     }
-    if (e->apart)
+    if (e->apart || e->moving)
         chosen = NULL;
     take_row(e, chosen);
     if (chosen == NULL)
@@ -854,9 +946,23 @@ GtkWidget *gaudit_backup_xs_cloud_edit(GPtrArray *lines, GPtrArray *rows, GObjec
             gtk_list_box_select_row(GTK_LIST_BOX(e->list), chosen);
         e->filling = FALSE;
     }
+    /* Each step of a move, as a toast: what the report says now against
+     * what it said last. */
+    if (was_moving && e->moving && e->move_moved > was_moved && e->move_state == GAUDIT_XS_MOVE_RUNNING)
+        info(e, P_("A copy is moved; the next is under way"));
+    else if (was_moving && e->moving && was_state != e->move_state) {
+        if (e->move_state == GAUDIT_XS_MOVE_MOVED)
+            info(e, P_("The copies are moved; confirm them below"));
+        else if (e->move_state == GAUDIT_XS_MOVE_STOPPED)
+            say(e, P_("The move was stopped"));
+        else if (e->move_state == GAUDIT_XS_MOVE_FAILED)
+            say(e, P_("A copy could not be moved"));
+    } else if (!was_moving && e->moving && e->move_state == GAUDIT_XS_MOVE_RUNNING)
+        info(e, P_("Moving the copies; it can take long"));
     fill(e);
     follow_write(e);
     watch_marks(e);
+    watch_moves(e);
     if (typing && chosen != NULL)
         g_signal_connect(e->entry, "map", G_CALLBACK(on_entry_map), NULL);
     return e->entry;

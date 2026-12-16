@@ -78,6 +78,22 @@ GauditXsWriting *gaudit_xs_write_folder_start(const gaudit_xs_config *cfg, const
  * has the same folders, else a new one written. */
 GauditXsWriting *gaudit_xs_write_box_start(const gaudit_xs_config *cfg, GauditXsWriteDone done, gpointer data);
 
+/* Moves the whole copy named copy (its folder's name) between the two ways
+ * to the cloud (AGENTS.md, "Moving the copies between the two ways"):
+ * to_root, from the cloud folder (absolute) into the container through
+ * the writer's socket; else out of the container, read through the same
+ * socket (get), into the cloud folder with gaudit-xs-folder, keeping keep
+ * copies there. The copy as it is, its parts never made anew: each part
+ * checked against its manifest on the way, and the copy is whole at its
+ * new place only once the writer there has read every part back and
+ * written its manifest. The old one is left as it is. result.already: it
+ * was there already. */
+GauditXsWriting *gaudit_xs_move_start(const gaudit_xs_config *cfg, gboolean to_root, const char *folder,
+                                      const char *copy, unsigned keep, GauditXsWriteDone done, gpointer data);
+/* Asks a move to stop, at the next piece; done is called as always, not
+ * ok. What is half written at the new place is left as it is. */
+void gaudit_xs_write_stop(GauditXsWriting *w);
+
 /* The newest backup written once more, to fill a position of the cloud
  * folder's pool at the user's word: with selection, the fingerprint of the
  * same folders for that position (gaudit_xs_selection_fill), so the writer

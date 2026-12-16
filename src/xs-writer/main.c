@@ -111,6 +111,26 @@ static int box_has(const char *folder, const char *selection, void *data)
     return disk->box ? xs_box_has(disk->disks->box, folder, selection) : 0;
 }
 
+/* Only for the container: a whole copy read out, to be moved to a cloud
+ * folder. */
+static int box_get(const char *folder, xs_box_file_fn file, xs_box_data_fn data, void *ctx, void *whole_data)
+{
+    const Disk *disk = whole_data;
+    if (!disk->box)
+        return ENOENT;
+    int dir = open(disk->disks->box, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return errno;
+    int fd = openat(dir, XS_BOX_FILE, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+    int e = errno;
+    close(dir);
+    if (fd < 0)
+        return e == ENOENT ? ENOENT : e;
+    int rc = xs_box_read(fd, folder, file, data, ctx);
+    close(fd);
+    return rc;
+}
+
 static int open_disk(const char *uuid, const char **code, void *data)
 {
     Disk *disk = data;
@@ -257,7 +277,7 @@ int main(int argc, char *argv[])
     }
     Disk disk = { .disks = &disks, .lock = -1 };
     const xs_session_opts opts = { .record = "/" XS_RECORD_PATH, .disks = &disks, .whole = box_whole,
-                                   .whole_data = &disk, .has_copy = box_has };
+                                   .whole_data = &disk, .has_copy = box_has, .get = box_get };
     int rc = xs_session(conn, conn, open_disk, &disk, &opts);
     if (disk.mounted)
         (void)xs_disk_unmount(disk.dir);

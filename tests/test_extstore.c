@@ -694,6 +694,19 @@ static void test_box_collect(void)
         fprintf(f, "gaudit-xs-pool 1\nkeep 9\n");
         fclose(f);
         CHECK(gaudit_xs_pool_read(home, &keep, drops, &nd) == -1);
+        /* Where root uploads them, after the drops; one that is not a
+         * remote's folder is not read. */
+        char remote[256];
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 2\ndrop new\nremote jotta:gaudit-extstore\n");
+        fclose(f);
+        CHECK(gaudit_xs_pool_read(home, &keep, drops, &nd) == 0 && keep == 2 && nd == 1);
+        CHECK(gaudit_xs_pool_remote(home, remote, sizeof remote) == 0 && !strcmp(remote, "jotta:gaudit-extstore"));
+        f = fopen(p, "w");
+        fprintf(f, "gaudit-xs-pool 1\nkeep 2\nremote jotta:\n");
+        fclose(f);
+        CHECK(gaudit_xs_pool_remote(home, remote, sizeof remote) == -1);
+        CHECK(gaudit_xs_pool_read(home, &keep, drops, &nd) == -1);
     }
     /* A status through a link is not read. */
     snprintf(p, sizeof p, "%s/var/lib/gaudit-xs-public/box", home);
@@ -704,6 +717,41 @@ static void test_box_collect(void)
     CHECK(gaudit_xs_collect(home, home, now, f) == 0);
     fclose(f);
     CHECK(strstr(out, "(bk-xs-box (keep 2) (every \"week\") (read 0)") != NULL);
+}
+
+/* The move's plan and state: written and read back, and refused when not
+ * as written. */
+static void test_move_state(void)
+{
+    char tmpl[] = "/tmp/gaudit-xsm-XXXXXX";
+    char *home = mkdtemp(tmpl);
+    CHECK(home != NULL);
+    if (!home)
+        return;
+    gaudit_xs_move m = { .to_root = 1, .state = GAUDIT_XS_MOVE_RUNNING, .n = 2 };
+    snprintf(m.folder, sizeof m.folder, "/home/u/Jottacloud");
+    snprintf(m.copies[0].name, sizeof m.copies[0].name, "h-2026-12-15T03:00:01");
+    m.copies[0].moved = 1;
+    snprintf(m.copies[1].name, sizeof m.copies[1].name, "70ec31-c57d4cc4+00d82ad6");
+    CHECK(gaudit_xs_move_write(home, &m) == 0);
+    gaudit_xs_move back;
+    CHECK(gaudit_xs_move_read(home, &back) == 0 && back.to_root && back.state == GAUDIT_XS_MOVE_RUNNING
+          && back.n == 2 && back.copies[0].moved && !back.copies[1].moved
+          && !strcmp(back.copies[1].name, "70ec31-c57d4cc4+00d82ad6") && !strcmp(back.folder, "/home/u/Jottacloud"));
+    char p[512];
+    snprintf(p, sizeof p, "%s/.local/state/gaudit/extstore/move", home);
+    FILE *f = fopen(p, "w");
+    fputs("gaudit-xs-move 1\nto root\nstate sideways\nfolder /a\n", f);
+    fclose(f);
+    CHECK(gaudit_xs_move_read(home, &back) == -1);
+    f = fopen(p, "w");
+    fputs("gaudit-xs-move 1\nto folder\nstate moved\nfolder /a\ncopy 2 x\n", f);
+    fclose(f);
+    CHECK(gaudit_xs_move_read(home, &back) == -1);
+    snprintf(m.copies[1].name, sizeof m.copies[1].name, "../x");
+    CHECK(gaudit_xs_move_write(home, &m) == -1);
+    CHECK(gaudit_xs_move_remove(home) == 0 && gaudit_xs_move_read(home, &back) == -1);
+    CHECK(gaudit_xs_move_remove(home) == 0);
 }
 
 static void test_cloud(void)
@@ -1144,6 +1192,7 @@ int main(void)
     test_cloud_timer();
     test_cloud_collect();
     test_box_collect();
+    test_move_state();
     test_rotation();
     test_minutes_left();
     test_device_unit();

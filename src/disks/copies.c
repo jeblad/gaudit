@@ -920,6 +920,20 @@ static void cloud_copy(GApplication *app, gboolean now)
     }
     if (home == NULL || load_config(&cfg) != 0 || !cfg.cloud[0])
         return;
+    /* While the copies are moved between the two ways, or until the move
+     * is confirmed, no new copy: it would go to the old place. */
+    {
+        gaudit_xs_move mv;
+        if (gaudit_xs_move_read(home, &mv) == 0) {
+            if (now) {
+                g_autofree char *nid = notification_id(CLOUD_KEY);
+                g_autoptr(GNotification) n = g_notification_new(_("The copies are being moved"));
+                g_notification_set_body(n, _("No new copy is written until the move is confirmed in the report"));
+                g_application_send_notification(app, nid, n);
+            }
+            return;
+        }
+    }
     long long made, written;
     if (gaudit_xs_state_read(home, GAUDIT_XS_CLOUD_STATE, &made, &written) != 0)
         written = 0;
@@ -980,6 +994,167 @@ static void on_cloud_now(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant 
     cloud_copy(app, TRUE);
 }
 
+/* --- Moving the copies between the two ways to the cloud --------------------------------
+ *
+ * The plan is the move's state file (extstore.h), written by the user's
+ * confirmation; here each copy not moved yet is moved in turn, oldest
+ * first, and the file says how far it has come. The old copies are left as
+ * they are: they are freed only once the user has confirmed the new ones
+ * are at the service. While it goes on, the cloud's mark holds, so the
+ * timer writes no copy meanwhile and the report's run icon is gray. */
+
+typedef struct {
+    GApplication *app;
+    gaudit_xs_move plan;
+    gaudit_xs_config cfg;
+    GauditXsWriting *copy;
+    unsigned at;          /* the copy under way */
+    guint tick;
+    gboolean stop;
+} Mover;
+
+static Mover *mover;
+
+static void move_say(Mover *m, const char *title, const char *body, gboolean low)
+{
+    g_autofree char *id = notification_id(CLOUD_KEY);
+    g_autoptr(GNotification) n = g_notification_new(title);
+    if (body != NULL && body[0])
+        g_notification_set_body(n, body);
+    if (low)
+        g_notification_set_priority(n, G_NOTIFICATION_PRIORITY_LOW);
+    g_application_send_notification(m->app, id, n);
+}
+
+static unsigned move_moved(const Mover *m)
+{
+    unsigned k = 0;
+    for (unsigned i = 0; i < m->plan.n; i++)
+        k += m->plan.copies[i].moved != 0;
+    return k;
+}
+
+/* Each minute: which copy, and how far it has come. */
+static gboolean move_tick(gpointer data)
+{
+    Mover *m = data;
+    if (m->copy == NULL)
+        return G_SOURCE_CONTINUE;
+    guint64 written, total;
+    gaudit_xs_write_progress(m->copy, G_MAXUINT64 / 2, &written, &total);
+    g_autofree char *so_far = g_format_size(written);
+    g_autofree char *of = g_format_size(total);
+    /* TRANSLATORS: which copy is moved, as "Copy 2 of 3". */
+    g_autofree char *which = g_strdup_printf(_("Copy %u of %u"), move_moved(m) + 1, m->plan.n);
+    /* TRANSLATORS: two sizes, as "10.2 GB of about 15.1 GB". */
+    g_autofree char *how = total > 0 ? g_strdup_printf(_("%s of about %s"), so_far, of) : g_strdup(so_far);
+    g_autofree char *body = g_strjoin(" · ", which, how, NULL);
+    move_say(m, _("Moving the copies"), body, TRUE);
+    return G_SOURCE_CONTINUE;
+}
+
+static void move_end(Mover *m)
+{
+    if (m->tick != 0)
+        g_source_remove(m->tick);
+    (void)gaudit_xs_writing_set(CLOUD_KEY, 0);
+    g_application_release(m->app);
+    g_free(m);
+    mover = NULL;
+}
+
+static void move_next(Mover *m);
+
+static void move_done(const GauditXsWriteResult *r, gpointer data)
+{
+    Mover *m = data;
+    m->copy = NULL;
+    const char *home = home_dir();
+    if (r->ok) {
+        m->plan.copies[m->at].moved = 1;
+        if (home != NULL)
+            (void)gaudit_xs_move_write(home, &m->plan);
+        move_next(m);
+        return;
+    }
+    m->plan.state = m->stop ? GAUDIT_XS_MOVE_STOPPED : GAUDIT_XS_MOVE_FAILED;
+    if (home != NULL)
+        (void)gaudit_xs_move_write(home, &m->plan);
+    if (m->stop)
+        move_say(m, _("The move was stopped"), _("The copies moved so far stay where they are now"), FALSE);
+    else
+        move_say(m, _("A copy could not be moved"), r->message, FALSE);
+    move_end(m);
+}
+
+static void move_next(Mover *m)
+{
+    const char *home = home_dir();
+    while (m->at < m->plan.n && m->plan.copies[m->at].moved)
+        m->at++;
+    if (m->at >= m->plan.n) {
+        m->plan.state = GAUDIT_XS_MOVE_MOVED;
+        if (home != NULL)
+            (void)gaudit_xs_move_write(home, &m->plan);
+        move_say(m, _("The copies are moved"),
+                 _("Confirm in the report on backups that they are at the service; the old ones are freed then"),
+                 FALSE);
+        move_end(m);
+        return;
+    }
+    if (m->stop) {
+        move_done(&(GauditXsWriteResult){ .ok = FALSE }, m);
+        return;
+    }
+    /* Kept in the cloud folder: as many as are moved there. */
+    m->copy = gaudit_xs_move_start(&m->cfg, m->plan.to_root, m->plan.folder, m->plan.copies[m->at].name, m->plan.n,
+                                   move_done, m);
+}
+
+static void on_move(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant *param, gpointer app)
+{
+    const char *home = home_dir();
+    gaudit_xs_move plan;
+    if (mover != NULL || home == NULL || gaudit_xs_move_read(home, &plan) != 0
+        || (plan.state != GAUDIT_XS_MOVE_READY && plan.state != GAUDIT_XS_MOVE_STOPPED
+            && plan.state != GAUDIT_XS_MOVE_FAILED))
+        return;
+    /* Not beside a copy being written to the cloud. */
+    if ((writing != NULL && g_hash_table_contains(writing, CLOUD_KEY))
+        || gaudit_xs_writing_under_way(CLOUD_KEY, GAUDIT_COPIES_PATH)) {
+        g_autofree char *nid = notification_id(CLOUD_KEY);
+        g_autoptr(GNotification) n = g_notification_new(_("A copy to the cloud is being written"));
+        g_notification_set_body(n, _("The move begins once it is done; start it again then"));
+        g_application_send_notification(app, nid, n);
+        return;
+    }
+    Mover *m = g_new0(Mover, 1);
+    m->app = app;
+    m->plan = plan;
+    if (load_config(&m->cfg) != 0) {
+        g_free(m);
+        return;
+    }
+    mover = m;
+    g_application_hold(app);
+    (void)gaudit_xs_writing_set(CLOUD_KEY, 1);
+    m->plan.state = GAUDIT_XS_MOVE_RUNNING;
+    (void)gaudit_xs_move_write(home, &m->plan);
+    move_say(m, _("Moving the copies"), _("Starting…"), TRUE);
+    m->tick = g_timeout_add_seconds(TICK_SECONDS, move_tick, m);
+    move_next(m);
+}
+
+static void on_move_stop(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant *param, gpointer app)
+{
+    (void)app;
+    if (mover == NULL)
+        return;
+    mover->stop = TRUE;
+    if (mover->copy != NULL)
+        gaudit_xs_write_stop(mover->copy);
+}
+
 /* Stopped from outside (logout, a shutdown, kill): the message that says
  * the copy is being written would stay behind, saying something that is
  * no longer true. So each is replaced, sent out before the program ends.
@@ -988,6 +1163,15 @@ static void on_cloud_now(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant 
  * stays until the disk is plugged in again, which replaces it. */
 static gboolean on_stop_signal(gpointer app)
 {
+    /* A move stopped from outside: to go on with later. */
+    if (mover != NULL) {
+        const char *home = home_dir();
+        mover->plan.state = GAUDIT_XS_MOVE_STOPPED;
+        if (home != NULL)
+            (void)gaudit_xs_move_write(home, &mover->plan);
+        move_say(mover, _("The move was stopped"), _("The copies moved so far stay where they are now"), FALSE);
+        (void)gaudit_xs_writing_set(CLOUD_KEY, 0);
+    }
     if (writing != NULL) {
         GHashTableIter iter;
         gpointer value;
@@ -1231,6 +1415,8 @@ int main(int argc, char *argv[])
         { "write-first", on_write_first, "s", NULL, NULL, { 0 } },
         { "cloud", on_cloud, NULL, NULL, NULL, { 0 } },
         { "cloud-now", on_cloud_now, NULL, NULL, NULL, { 0 } },
+        { "move", on_move, NULL, NULL, NULL, { 0 } },
+        { "move-stop", on_move_stop, NULL, NULL, NULL, { 0 } },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), entries, G_N_ELEMENTS(entries), app);
     g_signal_connect(app, "activate", G_CALLBACK(on_activate), NULL);

@@ -11,14 +11,16 @@
  *                                            part <name> <plain> <plain-sha> <enc> <enc-sha>   (an unfinished copy's)
  *                                            free <bytes> <readonly>
  *                                            end
- *   new <archive> <made> <selection> <recipient> <keep> [<first>]
+ *   new <archive> <made> <selection> <recipient> <keep> [<first> [<form>]]
  *                                            removed <name> ... then ok | already | error <code> [<need>]
  *
  * error noroom <need> <uuid> <made>: there is not room for a new copy
  * beside the whole ones here, and the disk <uuid> has a whole copy of an
  * archive made at <made>, by the writer's own record (record.h). Asked
  * again with <first> 1, once the user has said yes, the copies here are
- * removed first, as long as the record still says so.
+ * removed first, as long as the record still says so. <form> 1: the copy's
+ * folder is named with its selection's first eight even when the
+ * archive's own name is free, so a copy moved here keeps the name it had.
  *   resume <archive> <selection> <recipient> ok <parts> | error <code>
  *   part
  *   data <n> + n bytes, as often as needed (n at most XS_CHUNK)
@@ -29,6 +31,10 @@
  * and checksum after are checked on what came, and on what the disk gives
  * back.
  *   finish                                   done | error <code>   (every part read back from the disk first)
+ *   get <folder>                             file <name> <size>, data <n> + n bytes as often as needed, for
+ *                                            each file of the whole copy (the manifest first, then its parts), then
+ *                                            end | error notfound | error io   (the container only: a copy
+ *                                            moved out of it, to a cloud folder)
  *   quit
  *
  * Codes: protocol, denied (not the account on root's list), disk, busy, mounted, fstype, readonly, noroom, full,
@@ -38,6 +44,7 @@
  * the end of it before it says the disk can be taken out. */
 #pragma once
 
+#include "box.h"
 #include "disks.h"
 
 #include <stddef.h>
@@ -74,6 +81,10 @@ typedef struct {
      * for none. So the same copy is never written twice, and one of the
      * same archive with other folders goes in a folder of its own. */
     int (*has_copy)(const char *folder, const char *selection, void *data);
+    /* A whole copy read out (get), with whole_data: file and data for each
+     * of its files, as xs_box_read gives them. 0, ENOENT, or an errno. NULL
+     * where there is nothing to read out (a disk). */
+    int (*get)(const char *folder, xs_box_file_fn file, xs_box_data_fn data, void *ctx, void *whole_data);
 } xs_session_opts;
 int xs_session(int in, int out, xs_open_disk open_disk, void *data, const xs_session_opts *opts);
 

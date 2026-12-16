@@ -31,6 +31,9 @@
 ;;                                 (upload-days D) (changes 0|1) (pool 0|1|2))
 ;;                          kept by root, after bk-xs-cloud and its positions: the container, and the uploader's last run
 ;;                      (bk-xs-box-copy (days D) (bytes N) (uploaded 0|1) (copy "..."))
+;;                      (bk-xs-move (to "root"|"folder") (state "ready"|"running"|"stopped"|"moved"|"failed")
+;;                                  (copies N) (moved N))
+;;                          the copies moved between the two ways, while the move is open
 ;;                          one per whole copy in the container, newest first
 ;;                      (bk-end (sets N) (more 0|1))))
 ;;
@@ -319,10 +322,13 @@
          (box (and xs-on (first-entry 'bk-xs-box entries)))
          ;; Root's pool not the user's.
          (box-apart (and box (= (field (cdr box) 'pool) 2)))
+         ;; A move between the two ways stopped, failed, or to be confirmed.
+         (move (and xs-on (first-entry 'bk-xs-move entries)))
+         (move-open (and move (member (field (cdr move) 'state) '("stopped" "failed" "moved"))))
          (box-failed (and box (equal? (field (cdr box) 'upload) "failed")))
          (verdict (cond (unknown-none 'unknown)
                         ((or none (not any-current) (> n-same 0) (> n-failed 0) (> n-stopped 0) (> n-overdue 0) own-no-borg
-                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late box-failed box-apart)
+                             (> n-skipped 0) (> n-folder-gone 0) (> n-unkept 0) cloud-gone cloud-late box-failed box-apart move-open)
                          'warning)
                         (else 'ok)))
          (title (cond (unknown-none (msg (G_ "The backups could not be read")))
@@ -339,6 +345,9 @@
                       (cloud-late (msg (G_ "The secondary copy in the cloud is overdue")))
                       (box-failed (msg (G_ "The secondary copies could not be uploaded")))
                       (box-apart (msg (G_ "Root keeps other copies than the report shows")))
+                      ((and move-open (equal? (field (cdr move) 'state) "moved"))
+                       (msg (G_ "The moved copies are to be confirmed")))
+                      (move-open (msg (G_ "The move of the copies is not done")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
     (cons
@@ -630,6 +639,40 @@
                           (else (row 'ok title subtitle item)))))
             (cons r (loop (cdr xs) (and first-empty (not (equal? state "empty"))))))))))
 
+;; A move of the copies between the two ways (AGENTS.md): under way, a
+;; row the editor gives a spinner and Abort; stopped or failed, a warning
+;; whose page goes on or goes back; moved, a warning whose page confirms
+;; they are at the service, which frees the old ones.
+(define (move-rows entries)
+  (let ((mv (first-entry 'bk-xs-move entries)))
+    (if (not mv)
+        '()
+        (let* ((m (cdr mv)) (state (field m 'state)) (n (field m 'copies)) (done (field m 'moved))
+               (to-root (equal? (field m 'to) "root"))
+               (count (msgn (N_ "{done} of {n} copy moved" "{done} of {n} copies moved") n
+                            (list 'done done) (list 'n n))))
+          (cond
+           ((member state '("ready" "running"))
+            (list (row 'ok (if to-root
+                               (msg (G_ "Moving the copies to root"))
+                               (msg (G_ "Moving the copies to the cloud folder")))
+                       (list 'join count (msg (G_ "it can take long")))
+                       (list 'item (car mv)))))
+           ((equal? state "moved")
+            (list (with-short
+                   (row 'warning (msg (G_ "Confirm that the copies are at the service"))
+                        (list 'join count (msg (G_ "the old ones are freed once you confirm")))
+                        (fix 'xs-move (car mv)))
+                   (msg (G_ "The moved copies are to be confirmed")))))
+           (else
+            (list (with-short
+                   (row 'warning (if (equal? state "failed")
+                                     (msg (G_ "A copy could not be moved"))
+                                     (msg (G_ "The move was stopped")))
+                        (list 'join count (msg (G_ "go on, or back to the old way")))
+                        (fix 'xs-move (car mv)))
+                   (msg (G_ "The move of the copies is not done"))))))))))
+
 ;; The cloud's group, there whenever the secondary copies are set up. With
 ;; no cloud folder chosen, one row says so, as a fact: the disks are what is
 ;; recommended, and room at a service costs.
@@ -698,7 +741,10 @@
                                (msg (G_ "Root follows its own list, which a change did not reach"))
                                (fix 'xs-pool (car box)))
                           (msg (G_ "Root keeps other copies than the report shows"))))
-                   '()))))))))
+                   '())
+               ;; A move between the two ways: the group's last row while it
+               ;; is open, the copy rows gray meanwhile.
+               (move-rows entries))))))))
 
 ;; What the secondary copies take: two groups, changed in the report as the
 ;; disks are, while the copies are switched on. Facts only, with no row on

@@ -33,7 +33,7 @@ int xs_box_folder_ok(const char *s)
     if (n == 0 || n > 127 || s[0] == '.')
         return 0;
     for (; *s; s++)
-        if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("._+-", *s)))
+        if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("._:+-", *s)))
             return 0;
     return 1;
 }

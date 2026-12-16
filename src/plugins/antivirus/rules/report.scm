@@ -339,8 +339,7 @@
            ;; Disks put in: off until the user switches it
            ;; on, so facts only, never a row on Home; one chevron, in the
            ;; header, to the page that switches it.
-           (if installed (disks-put-in entries) '())
-           (list (list 'note (msg (G_ "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found.")))))))))
+           (if installed (disks-put-in entries) '()))))))
 
 ;; What a disk is called: the user's name for it, else its volume name, or
 ;; its size when it has none.

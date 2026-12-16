@@ -8,5 +8,3 @@
 (row (verdict ok) (title (msg "A place you know")) (subtitle (join (upcase (msg "trusted")) (msg "wireless") (msgn "added {n} day ago" "added {n} days ago" 1 (n 1)))) (item 2))
 (section (title (msg "Network Services")) (description (msg "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")) (info))
 (row (verdict ok) (title (msg "Network services")) (subtitle (msgn "{n} service listens for connections from the network" "{n} services listen for connections from the network" 1 (n 1))))
-(note (msg "This shows that a firewall is active, not that its rules suit you. Which ports the rules let in is not checked."))
-(note (msg "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: from the Normal level, the report does it."))

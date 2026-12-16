@@ -15,4 +15,3 @@
 (row (verdict ok) (title (text "Same")) (subtitle (join (msg "ID {uuid}" (uuid "DDDD-0004")) (msg "not scanned yet") (msg "the program never asks about it"))) (item 5))
 (row (verdict ok) (title (text "Old")) (subtitle (join (text "124 GB") (msg "ID {uuid}" (uuid "EEEE-0005")) (msg "scanned {when} when plugged in, nothing found" (when (msgn "{n} day ago" "{n} days ago" 3 (n 3)))))) (item 6))
 (row (verdict advice) (title (text "NEW")) (subtitle (join (msg "ID {uuid}" (uuid "FFFF-0006")) (msg "not scanned yet"))) (item 7))
-(note (msg "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found."))

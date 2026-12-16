@@ -1,3 +1,4 @@
-(report (verdict ok) (title (msg "No cloud services found")) (description (msg "The program looks for cloud programs it knows, and says who can read what they send away. One it does not know, or one set up in an unusual way, is not found, so a report with nothing found does not mean there is none.")))
+(report (verdict ok) (title (msg "No cloud services found")) (description (msg "The program looks for the cloud programs it knows, and says who can read what they send away.")))
 (note (msg "A cloud service keeps your files on someone else's computers. That is practical, but whoever runs the service may be able to read them, unless they are encrypted before they leave.") (more "Cloud-Services"))
-(note (msg "rclone's settings are encrypted, so its setups were not read."))
+(section (title (msg "Cloud Services on This Computer")) (more "Cloud-Services-Found") (description (msg "Programs that keep a copy of your files in a cloud service, and what is known about each.")) (summary (msgn "{n} cloud service found" "{n} cloud services found" 0 (n 0))))
+(row (verdict unknown) (title (msg "rclone's settings are encrypted")) (subtitle (msg "So which services rclone reaches is not known")))

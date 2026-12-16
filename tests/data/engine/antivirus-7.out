@@ -11,4 +11,3 @@
 (row (verdict warning) (title (msg "Nothing keeps them up to date")) (subtitle (msg "freshclam's service is switched off")) (fix freshclam (item 0)))
 (section (title (msg "A Program to Scan With")) (description (msg "A program that scans files and folders, and sets up scheduled scans, without commands.")))
 (row (verdict advice) (title (msg "No program to scan with")) (subtitle (msg "None is installed, so files and folders can only be scanned with commands")) (fix gui (item 0)))
-(note (msg "This shows that ClamAV is set up, not that the computer is free of harmful files. A scan that finds nothing means only that nothing it knows of was found."))

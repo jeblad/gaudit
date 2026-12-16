@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:26+0100\n"
+"POT-Creation-Date: 2026-12-16 05:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -586,7 +586,7 @@ msgid "The disk could not be ejected"
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-av-disks.c:486
-#: src/plugins/antivirus/rules/report.scm:351
+#: src/plugins/antivirus/rules/report.scm:350
 msgid "A disk without a name"
 msgstr ""
 
@@ -728,7 +728,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/antivirus/gaudit-av-disks-page.c:200
-#: src/plugins/antivirus/rules/report.scm:421
+#: src/plugins/antivirus/rules/report.scm:420
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr ""
 
@@ -1171,83 +1171,76 @@ msgid ""
 "None is installed, so files and folders can only be scanned with commands"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:343
-msgid ""
-"This shows that ClamAV is set up, not that the computer is free of harmful "
-"files. A scan that finds nothing means only that nothing it knows of was "
-"found."
-msgstr ""
-
-#: src/plugins/antivirus/rules/report.scm:363
+#: src/plugins/antivirus/rules/report.scm:362
 msgid "volume name {volume}"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:364
+#: src/plugins/antivirus/rules/report.scm:363
 msgid "ID {uuid}"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:366
+#: src/plugins/antivirus/rules/report.scm:365
 msgid "the program never asks about it"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:367
+#: src/plugins/antivirus/rules/report.scm:366
 msgid "plugged in now"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:378
+#: src/plugins/antivirus/rules/report.scm:377
 msgid "ClamAV found {n} harmful file"
 msgid_plural "ClamAV found {n} harmful files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/antivirus/rules/report.scm:379
+#: src/plugins/antivirus/rules/report.scm:378
 msgid "nothing more was done with the disk"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:381
+#: src/plugins/antivirus/rules/report.scm:380
 msgid "Something found on {disk}"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:384
+#: src/plugins/antivirus/rules/report.scm:383
 msgid "its scan is not finished"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:385
+#: src/plugins/antivirus/rules/report.scm:384
 msgid "it goes on when the disk is plugged in again"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:392
+#: src/plugins/antivirus/rules/report.scm:391
 msgid "scanned {when} by hand, nothing found"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:393
+#: src/plugins/antivirus/rules/report.scm:392
 msgid "scanned {when} when plugged in, nothing found"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:394
+#: src/plugins/antivirus/rules/report.scm:393
 msgid "scanned {when}, nothing found"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:399
+#: src/plugins/antivirus/rules/report.scm:398
 msgid "not scanned yet"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:414
+#: src/plugins/antivirus/rules/report.scm:413
 msgid "User-Mounted Disks"
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:417
+#: src/plugins/antivirus/rules/report.scm:416
 msgid ""
 "A disk or USB stick plugged in is offered a scan. The program knows of no "
 "disk yet."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:419
+#: src/plugins/antivirus/rules/report.scm:418
 msgid ""
 "A disk or USB stick plugged in is offered a scan. How soon it is asked about "
 "again is chosen for each."
 msgstr ""
 
-#: src/plugins/antivirus/rules/report.scm:423
+#: src/plugins/antivirus/rules/report.scm:422
 msgid "Switched off: no scan is offered when a disk is plugged in."
 msgstr ""

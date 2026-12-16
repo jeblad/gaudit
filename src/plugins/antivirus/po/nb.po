@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-antivirus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 13:35+0100\n"
+"POT-Creation-Date: 2026-12-16 05:30+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -700,7 +700,7 @@ msgid "The disk could not be ejected"
 msgstr "Disken kunne ikke løses ut"
 
 #: src/plugins/antivirus/gaudit-av-disks.c:486
-#: src/plugins/antivirus/rules/report.scm:351
+#: src/plugins/antivirus/rules/report.scm:350
 msgid "A disk without a name"
 msgstr "En disk uten navn"
 
@@ -864,7 +864,7 @@ msgstr ""
 "programmet når en disk settes inn."
 
 #: src/plugins/antivirus/gaudit-av-disks-page.c:200
-#: src/plugins/antivirus/rules/report.scm:421
+#: src/plugins/antivirus/rules/report.scm:420
 msgid "Its files were changed by hand, so the program leaves them as they are."
 msgstr "Filene er endret for hånd, så programmet lar dem være."
 
@@ -1330,75 +1330,65 @@ msgid ""
 msgstr ""
 "Ingen er installert, så filer og mapper kan bare skannes med kommandoer"
 
-#: src/plugins/antivirus/rules/report.scm:343
-msgid ""
-"This shows that ClamAV is set up, not that the computer is free of harmful "
-"files. A scan that finds nothing means only that nothing it knows of was "
-"found."
-msgstr ""
-"Dette viser at ClamAV er satt opp, ikke at datamaskinen er fri for skadelige "
-"filer. En skanning som ikke finner noe, betyr bare at ingenting den kjenner "
-"til ble funnet."
-
-#: src/plugins/antivirus/rules/report.scm:363
+#: src/plugins/antivirus/rules/report.scm:362
 msgid "volume name {volume}"
 msgstr "volumnavn {volume}"
 
-#: src/plugins/antivirus/rules/report.scm:364
+#: src/plugins/antivirus/rules/report.scm:363
 msgid "ID {uuid}"
 msgstr "ID {uuid}"
 
-#: src/plugins/antivirus/rules/report.scm:366
+#: src/plugins/antivirus/rules/report.scm:365
 msgid "the program never asks about it"
 msgstr "programmet spør aldri om den"
 
-#: src/plugins/antivirus/rules/report.scm:367
+#: src/plugins/antivirus/rules/report.scm:366
 msgid "plugged in now"
 msgstr "satt inn nå"
 
-#: src/plugins/antivirus/rules/report.scm:378
+#: src/plugins/antivirus/rules/report.scm:377
 msgid "ClamAV found {n} harmful file"
 msgid_plural "ClamAV found {n} harmful files"
 msgstr[0] "ClamAV fant {n} skadelig fil"
 msgstr[1] "ClamAV fant {n} skadelige filer"
 
-#: src/plugins/antivirus/rules/report.scm:379
+#: src/plugins/antivirus/rules/report.scm:378
 msgid "nothing more was done with the disk"
 msgstr "ingenting mer ble gjort med disken"
 
-#: src/plugins/antivirus/rules/report.scm:381
+#: src/plugins/antivirus/rules/report.scm:380
 msgid "Something found on {disk}"
 msgstr "Noe funnet på {disk}"
 
-#: src/plugins/antivirus/rules/report.scm:384
+#: src/plugins/antivirus/rules/report.scm:383
 msgid "its scan is not finished"
 msgstr "skanningen er ikke ferdig"
 
-#: src/plugins/antivirus/rules/report.scm:385
+#: src/plugins/antivirus/rules/report.scm:384
 msgid "it goes on when the disk is plugged in again"
 msgstr "den fortsetter når disken settes inn igjen"
 
-#: src/plugins/antivirus/rules/report.scm:392
+#: src/plugins/antivirus/rules/report.scm:391
 msgid "scanned {when} by hand, nothing found"
 msgstr "skannet manuelt {when}, ingenting funnet"
 
-#: src/plugins/antivirus/rules/report.scm:393
+#: src/plugins/antivirus/rules/report.scm:392
 msgid "scanned {when} when plugged in, nothing found"
 msgstr "skannet ved innsetting {when}, ingenting funnet"
 
-#: src/plugins/antivirus/rules/report.scm:394
+#: src/plugins/antivirus/rules/report.scm:393
 msgid "scanned {when}, nothing found"
 msgstr "skannet {when}, ingenting funnet"
 
-#: src/plugins/antivirus/rules/report.scm:399
+#: src/plugins/antivirus/rules/report.scm:398
 msgid "not scanned yet"
 msgstr "ikke skannet ennå"
 
-#: src/plugins/antivirus/rules/report.scm:414
+#: src/plugins/antivirus/rules/report.scm:413
 msgid "User-Mounted Disks"
 msgstr "Brukermonterte disker"
 
-#: src/plugins/antivirus/rules/report.scm:417
+#: src/plugins/antivirus/rules/report.scm:416
 msgid ""
 "A disk or USB stick plugged in is offered a scan. The program knows of no "
 "disk yet."
@@ -1406,7 +1396,7 @@ msgstr ""
 "En disk eller USB-pinne som settes inn, tilbys skanning. Programmet kjenner "
 "ingen disker ennå."
 
-#: src/plugins/antivirus/rules/report.scm:419
+#: src/plugins/antivirus/rules/report.scm:418
 msgid ""
 "A disk or USB stick plugged in is offered a scan. How soon it is asked about "
 "again is chosen for each."
@@ -1414,9 +1404,18 @@ msgstr ""
 "En disk eller USB-pinne som settes inn, tilbys skanning. Hvor snart det "
 "spørres igjen, velges for hver disk."
 
-#: src/plugins/antivirus/rules/report.scm:423
+#: src/plugins/antivirus/rules/report.scm:422
 msgid "Switched off: no scan is offered when a disk is plugged in."
 msgstr "Slått av: ingen skanning tilbys når en disk settes inn."
+
+#~ msgid ""
+#~ "This shows that ClamAV is set up, not that the computer is free of "
+#~ "harmful files. A scan that finds nothing means only that nothing it knows "
+#~ "of was found."
+#~ msgstr ""
+#~ "Dette viser at ClamAV er satt opp, ikke at datamaskinen er fri for "
+#~ "skadelige filer. En skanning som ikke finner noe, betyr bare at ingenting "
+#~ "den kjenner til ble funnet."
 
 #~ msgid "Off"
 #~ msgstr "Av"

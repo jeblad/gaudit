@@ -146,8 +146,10 @@
          (row 'ok label (msg (G_ "Incoming connections are turned away unless a rule allows them"))))
         ((not used)
          (row 'ok label (msg (G_ "This computer has no IPv6 address besides loopback, so nothing reaches it this way"))))
+        ;; hidden: why not all the rules could be read, said where it
+        ;; makes the result unknown.
         (hidden
-         (with-short (row 'unknown label (msg (G_ "Not filtered by the rules the program can read")))
+         (with-short (row 'unknown label (list 'join (msg (G_ "Not filtered by the rules the program can read")) hidden))
                      (msg (G_ "Not all the rules could be read"))))
         (else
          (with-short (apply row 'warning label (msg (G_ "Incoming connections are not filtered")) enable)
@@ -417,7 +419,11 @@
                        (else '())))
          (v4 (and fw (= (field fw 'ipv4) 1)))
          (v6 (and fw (= (field fw 'ipv6) 1)))
-         (hidden (and fw (or (> (field fw 'legacy) 0) (> (field fw 'unread) 0))))
+         (hidden (and fw (cond ((> (field fw 'legacy) 0)
+                                (msg (G_ "the older iptables is in use too, and its rules cannot be read yet")))
+                               ((> (field fw 'unread) 0)
+                                (msg (G_ "there are more firewall chains than the program judges")))
+                               (else #f))))
          ;; The IPv6 fix: ufw's own setting, when that is what is off.
          (ipv6-fix (if (and ufw (= (field (cdr ufw) 'ipv6) 0) (= (field (cdr ufw) 'on) 1))
                        (list (fix 'ipv6 (car ufw)))
@@ -590,18 +596,4 @@
                         (G_ "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")
                         (list 'info)))
          (cons (listening-row l) (map port-row ports))
-         (if (eq? verdict 'ok)
-             (list (list 'note (msg (G_ "This shows that a firewall is active, not that its rules suit you. Which ports the rules let in is not checked."))))
-             '())
-         (if shown-group
-             (list (list 'note (msg (G_ "Ports that a container publishes (with Docker, for example) are set up beside the firewall's rules. The firewall may therefore not stop them. Setting up containers and virtual machines safely is outside what this program does."))))
-             '())
-         (if (and fw hidden (> (field fw 'legacy) 0))
-             (list (list 'note (msg (G_ "This system also uses the older iptables, whose rules the program cannot read yet."))))
-             '())
-         (if (and fw hidden (> (field fw 'unread) 0))
-             (list (list 'note (msg (G_ "There are more firewall chains than the program can judge, so some were not looked at."))))
-             '())
-         (if (not fw)
-             (list (list 'note (msg (G_ "This report shows how the firewall programs are set up, not the rules the computer is using. Reading the rules needs the administrator password: from the Normal level, the report does it."))))
-             '())))))
+         '()))))

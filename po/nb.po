@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:16+0100\n"
+"POT-Creation-Date: 2026-12-16 08:11+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -168,7 +168,7 @@ msgstr "Ingen rapport på dette nivået"
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
 #: src/gui/gaudit-window.c:711 src/gui/gaudit-window.c:713
-#: src/gui/gaudit-report.c:799 src/gui/gaudit-report.c:801
+#: src/gui/gaudit-report.c:815 src/gui/gaudit-report.c:817
 msgid "Recommendation"
 msgstr "Anbefaling"
 
@@ -385,7 +385,7 @@ msgstr "Samle inn på nytt med de samme innstillingene"
 
 #: src/gui/gaudit-window.c:1200 src/gui/gaudit-window.c:1224
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:545
-#: src/gui/gaudit-run-page.c:577 src/gui/gaudit-report.c:1179
+#: src/gui/gaudit-run-page.c:577 src/gui/gaudit-report.c:1195
 msgid "Report"
 msgstr "Rapport"
 
@@ -1011,8 +1011,8 @@ msgstr "Noen pakkefiler kunne ikke sjekkes"
 msgid "Waiting for the password"
 msgstr "Venter på passordet"
 
-#: src/gui/gaudit-run-page.c:126 src/gui/gaudit-report.c:853
-#: src/gui/gaudit-report.c:855
+#: src/gui/gaudit-run-page.c:126 src/gui/gaudit-report.c:869
+#: src/gui/gaudit-report.c:871
 msgid "Waiting for administrator rights"
 msgstr "Venter på administratorrettigheter"
 
@@ -1136,28 +1136,28 @@ msgid "Wait"
 msgstr "Vent"
 
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:445 src/gui/gaudit-report.c:594
+#: src/gui/gaudit-report.c:449 src/gui/gaudit-report.c:610
 msgid " · "
 msgstr " · "
 
 #. Translators: after the short titles on a row on Home.
-#: src/gui/gaudit-report.c:599
+#: src/gui/gaudit-report.c:615
 #, c-format
 msgid " · and %d more"
 msgid_plural " · and %d more"
 msgstr[0] " · og %d til"
 msgstr[1] " · og %d til"
 
-#: src/gui/gaudit-report.c:679
+#: src/gui/gaudit-report.c:695
 msgid "Read more"
 msgstr "Les mer"
 
 #
-#: src/gui/gaudit-report.c:939
+#: src/gui/gaudit-report.c:955
 msgid "Read more: on the program's wiki, in your browser"
 msgstr "Les mer: på programmets wiki, i nettleseren"
 
-#: src/gui/gaudit-report.c:1184
+#: src/gui/gaudit-report.c:1200
 msgid ""
 "Nothing to list: nothing was found that the report would show. The note at "
 "the top says what the report is based on."
@@ -2252,13 +2252,9 @@ msgstr "Skytjenester"
 msgid "See the cloud services on this computer"
 msgstr "Se skytjenestene på denne datamaskinen"
 
-#: src/plugins/cloud/plugin.c:65
-msgid "Set Up With rclone"
-msgstr "Sett opp med rclone"
-
 #
 #
-#: src/plugins/cloud/plugin.c:68 src/plugins/cloud/plugin.c:69
+#: src/plugins/cloud/plugin.c:66 src/plugins/cloud/plugin.c:67
 msgid "Looking for cloud services…"
 msgstr "Ser etter skytjenester …"
 
@@ -3965,6 +3961,9 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid "Set Up With rclone"
+#~ msgstr "Sett opp med rclone"
 
 #~ msgid "The copy is kept by root"
 #~ msgstr "Root tar vare på kopien"

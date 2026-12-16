@@ -23,4 +23,10 @@ AdwNavigationPage *gaudit_cloud_setup_page(void);
  * "secret-unclear" and "secret-own", one secret in a cloud folder. */
 AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
+/* As the plugin's group_edit, for rclone's group ("rclone"): the plus sign
+ * that sets up a service, and on a selected row mounting or unmounting it
+ * now and its page. NULL for any other group. */
+GtkWidget *gaudit_cloud_group_edit(const char *edit_id, GPtrArray *lines, GPtrArray *rows, GObject *keep,
+                                   AdwPreferencesGroup *group);
+
 G_END_DECLS

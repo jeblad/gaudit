@@ -325,16 +325,20 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
              * summary is Home's subtitle while all in it is fine; info, a
              * group of facts only, never a row on Home. */
             /* [(fix ID (item N))]: one chevron in the group's header, for a
-             * group whose rows share one setup. */
+             * group whose rows share one setup. [(warning MSG)]: a warning
+             * that follows from what the description says of the group as a
+             * whole (a service that can read the files), in a few words for
+             * Home: never a row, so it is not said on each one. */
             static const char *const keys[] = { "title", "description", "summary", "info", "fix", "more",
-                                                "edit", NULL };
-            Sx *h[7];
+                                                "edit", "warning", NULL };
+            Sx *h[8];
             ok = fields(sx, keys, 2, h) && msg_field(h[0]) && msg_field(h[1])
                  && (h[2] == NULL || msg_field(h[2])) && (h[3] == NULL || h[3]->items->len == 1)
                  && (h[5] == NULL
                      || (h[5]->items->len == 2 && item(h[5], 1)->kind == SX_STRING
                          && wiki_page_name(item(h[5], 1)->text)))
-                 && (h[6] == NULL || (h[6]->items->len == 2 && is_symbol(item(h[6], 1), NULL)));
+                 && (h[6] == NULL || (h[6]->items->len == 2 && is_symbol(item(h[6], 1), NULL)))
+                 && (h[7] == NULL || msg_field(h[7]));
             if (ok && h[4] != NULL) {
                 const Sx *at = item(h[4], 2);
                 ok = h[4]->items->len == 3 && is_symbol(item(h[4], 1), NULL) && headed(at, "item")
@@ -555,6 +559,10 @@ static GauditHomeRow *group_home_row(const GauditReport *report, guint first, co
     }
     if (n_rows == 0)
         return NULL;
+    /* The group's own warning counts as a row's would, its words first. */
+    gboolean own_warning = field(sec, "warning") != NULL;
+    if (own_warning)
+        worst = MAX(worst, 3);
     GauditHomeRow *r = g_new0(GauditHomeRow, 1);
     r->title = field_text(sec, "title", domain);
     r->advice = worst == 1;
@@ -570,6 +578,14 @@ static GauditHomeRow *group_home_row(const GauditReport *report, guint first, co
     GString *sub = g_string_new(NULL);
     g_autoptr(GPtrArray) said = g_ptr_array_new_with_free_func(g_free);
     int shown = 0, more = 0;
+    if (own_warning && worst == 3) {
+        g_autofree char *w = field_text(sec, "warning", domain);
+        if (w != NULL && w[0]) {
+            g_string_append(sub, w);
+            g_ptr_array_add(said, g_strdup(w));
+            shown++;
+        }
+    }
     for (guint i = first + 1; i < report->elements->len; i++) {
         const Sx *e = g_ptr_array_index(report->elements, i);
         if (!headed(e, "row"))

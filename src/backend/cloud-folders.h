@@ -73,6 +73,22 @@ typedef struct {
 /* 0 when the home folder could be used, -1 otherwise. */
 int gaudit_cloud_find(const gaudit_cloud_where *where, gaudit_cloud_findings *out);
 
+/* The remote's name (before its colon) and the mount point (absolute) of
+ * the rclone unit file in home's ~/.config/systemd/user; 0 when read. */
+int gaudit_cloud_unit_mount(const char *home, const char *file, char name[128], char path[512]);
+
+/* Whether something is mounted at path (mounts: NULL for /proc/self/mounts). */
+int gaudit_cloud_is_mounted(const char *mounts, const char *path);
+
+/* The rclone remotes that go with file's unit: its own, and a crypt
+ * remote's one under it, each only while no other unit mounts it, nothing
+ * else has it mounted now (mounts: NULL for /proc/self/mounts), and no
+ * other crypt remote is over it: a service's setup shared by several
+ * folders stays. names gets *n of them; -1 when the unit
+ * or rclone's settings cannot be read (encrypted ones too). */
+int gaudit_cloud_remove_plan(const char *home, const char *mounts, const char *file, char names[2][128],
+                             unsigned *n);
+
 /* The "path" values in Dropbox's info.json text, one per account, in order:
  * how many, at most max, each copied into out[i] (absolute, plain). For
  * tests. */
@@ -89,13 +105,14 @@ char *gaudit_cloud_read_text(const char *path);
  * login (~/.config/user-dirs.locale, which stays when the language changes
  * later), so they sit with the other folders. English
  * for any language not in the table. The words name an encrypted service's
- * two mounts: "Dropbox (privat)" and "Dropbox (delt mappe)", the service
+ * two mounts: "Dropbox (privat)" and "Dropbox (delt)", the service
  * first so both sort together. */
 typedef struct {
     const char *lang;        /* "en", "nb", ... */
     const char *gathering;   /* "Cloud", "Skytjenester", ... */
     const char *private_word;
     const char *shared_word;
+    const char *shared_before;  /* the word the shareable disk was named with before */
 } gaudit_cloud_language;
 
 extern const gaudit_cloud_language gaudit_cloud_languages[];
@@ -109,7 +126,8 @@ const gaudit_cloud_language *gaudit_cloud_language_by_code(const char *lang);
 
 /* The language the folders are actually named in, from
  * what is on the disk, since user-dirs.locale may say another: the words of
- * a disk already there (a name ending in " (private)", " (delt mappe)");
+ * a disk already there (a name ending in " (private)", " (delt)", or the
+ * earlier " (delt mappe)");
  * else dirs_lang, the language the user's own folders are named in
  * (gaudit_user_dirs_language: Public, Downloads, Documents; "" not known);
  * else fallback. Any argument may be NULL. */

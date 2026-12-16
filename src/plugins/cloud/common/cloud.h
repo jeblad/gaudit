@@ -24,6 +24,13 @@
 extern "C" {
 #endif
 
+/* A folder's display name: what gAudit titles its row with, the user's own,
+ * kept in ~/.config/gaudit/folder-names; "" for none, when the folder's own
+ * name is used. At most this many bytes with the end, valid UTF-8, no
+ * control characters, quotes or backslashes, no space at either end. It
+ * decides nothing. */
+#define GAUDIT_CLOUD_LABEL_MAX 65
+
 typedef struct {
     char client[16];
     char service[16];
@@ -33,6 +40,7 @@ typedef struct {
     int encrypted, gathered;
     char via[128];
     char disk[8];
+    char label[GAUDIT_CLOUD_LABEL_MAX];
 } gaudit_cloud_line;
 
 typedef struct {
@@ -49,6 +57,17 @@ int gaudit_cloud_format_end(const gaudit_cloud_end *e, char *buf, size_t len);
 typedef struct gaudit_cloud_unit_line gaudit_cloud_unit_line;
 int gaudit_cloud_parse_line(const char *line, gaudit_cloud_line *f, gaudit_cloud_end *e);
 int gaudit_cloud_parse_unit(const char *line, gaudit_cloud_unit_line *u);
+
+/* --- Display names ---------------------------------------------------------------
+ *
+ * ~/.config/gaudit/folder-names, a line per folder: its absolute path, a
+ * tab, the name. Written as the user, never through a link. */
+int gaudit_cloud_label_ok(const char *label);
+/* The name for path (absolute) into out; 1 when there is one, else 0 and "". */
+int gaudit_cloud_label_get(const char *home, const char *path, char *out, size_t len);
+/* Sets the name for path; NULL or "" takes it away. 0 changed, 1 nothing to
+ * change, -1 refused or failed. */
+int gaudit_cloud_label_set(const char *home, const char *path, const char *label);
 
 /* --- The services the rclone page can set up -------------------------------- */
 
@@ -118,7 +137,7 @@ int gaudit_cloud_unit_text(const gaudit_cloud_setup_service *s, gaudit_cloud_dis
 
 /* What the collection says of a unit of gAudit's kind (rclone-*.service):
  *
- *   (cloud-unit (file "...") (path "...") (enabled 0|1) (mounted 0|1))
+ *   (cloud-unit (file "...") (path "...") (enabled 0|1) (mounted 0|1) (label "..."))
  *
  * and what writing one did:
  *
@@ -127,6 +146,7 @@ struct gaudit_cloud_unit_line {
     char file[64];
     char path[256];
     int enabled, mounted;
+    char label[GAUDIT_CLOUD_LABEL_MAX];
 };
 int gaudit_cloud_format_unit(const gaudit_cloud_unit_line *u, char *buf, size_t len);
 

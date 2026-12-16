@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 05:22+0100\n"
+"POT-Creation-Date: 2026-12-16 08:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -159,7 +159,7 @@ msgstr ""
 
 #: src/gui/gaudit-window.c:367 src/gui/gaudit-window.c:368
 #: src/gui/gaudit-window.c:711 src/gui/gaudit-window.c:713
-#: src/gui/gaudit-report.c:799 src/gui/gaudit-report.c:801
+#: src/gui/gaudit-report.c:815 src/gui/gaudit-report.c:817
 msgid "Recommendation"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 
 #: src/gui/gaudit-window.c:1200 src/gui/gaudit-window.c:1224
 #: src/gui/gaudit-run-page.c:43 src/gui/gaudit-run-page.c:545
-#: src/gui/gaudit-run-page.c:577 src/gui/gaudit-report.c:1179
+#: src/gui/gaudit-run-page.c:577 src/gui/gaudit-report.c:1195
 msgid "Report"
 msgstr ""
 
@@ -929,8 +929,8 @@ msgstr ""
 msgid "Waiting for the password"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:126 src/gui/gaudit-report.c:853
-#: src/gui/gaudit-report.c:855
+#: src/gui/gaudit-run-page.c:126 src/gui/gaudit-report.c:869
+#: src/gui/gaudit-report.c:871
 msgid "Waiting for administrator rights"
 msgstr ""
 
@@ -1046,27 +1046,27 @@ msgid "Wait"
 msgstr ""
 
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:445 src/gui/gaudit-report.c:594
+#: src/gui/gaudit-report.c:449 src/gui/gaudit-report.c:610
 msgid " · "
 msgstr ""
 
 #. Translators: after the short titles on a row on Home.
-#: src/gui/gaudit-report.c:599
+#: src/gui/gaudit-report.c:615
 #, c-format
 msgid " · and %d more"
 msgid_plural " · and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-report.c:679
+#: src/gui/gaudit-report.c:695
 msgid "Read more"
 msgstr ""
 
-#: src/gui/gaudit-report.c:939
+#: src/gui/gaudit-report.c:955
 msgid "Read more: on the program's wiki, in your browser"
 msgstr ""
 
-#: src/gui/gaudit-report.c:1184
+#: src/gui/gaudit-report.c:1200
 msgid ""
 "Nothing to list: nothing was found that the report would show. The note at "
 "the top says what the report is based on."
@@ -1780,11 +1780,7 @@ msgstr ""
 msgid "See the cloud services on this computer"
 msgstr ""
 
-#: src/plugins/cloud/plugin.c:65
-msgid "Set Up With rclone"
-msgstr ""
-
-#: src/plugins/cloud/plugin.c:68 src/plugins/cloud/plugin.c:69
+#: src/plugins/cloud/plugin.c:66 src/plugins/cloud/plugin.c:67
 msgid "Looking for cloud services…"
 msgstr ""
 

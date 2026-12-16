@@ -56,19 +56,37 @@
 ;; abraunegg/onedrive and rclone (the login made on the machine, the token
 ;; kept there); Insync (how its login is made is not documented).
 
+;; Checked 2026-12-16 in each service's own documentation; the table and
+;; its sources are on the wiki page Cloud-Services-Known. e2e: whether
+;; files are encrypted end-to-end, so the service cannot read them: yes;
+;; no; folder, paid, adp or extra (only in a folder set up for it, a paid
+;; one, with Advanced Data Protection switched on, or as an extra); unknown
+;; (not documented). law: the law the company is under. That the service
+;; can read the files follows from e2e, and is a warning; the law is said
+;; and never judged.
 (define services
-  ;; id         name               encryption  where the provider is
-  (list (list "dropbox"      "Dropbox"      'no       'usa)
-        (list "nextcloud"    "Nextcloud"    'optional 'server)
-        (list "owncloud"     "ownCloud"     'no       'server)
-        (list "mega"         "MEGA"         'yes      'nz)
-        (list "pcloud"       "pCloud"       'paid     'switzerland)
-        (list "tresorit"     "Tresorit"     'yes      'switzerland)
-        (list "onedrive"     "OneDrive"     'no       'usa)
-        (list "google-drive" "Google Drive" 'no       'usa)
-        (list "jottacloud"   "Jottacloud"   'unknown  'norway)
-        (list "proton-drive" "Proton Drive" 'yes      'switzerland)
-        (list "webdav"       "WebDAV"       'unknown  'server)))
+  ;; id              name               e2e      law
+  (list (list "box"           "Box"           'no      'cloud-act)
+        (list "dropbox"       "Dropbox"       'no      'cloud-act)
+        (list "filen"         "Filen"         'yes     'gdpr-de)
+        (list "google-drive"  "Google Drive"  'no      'cloud-act)
+        (list "hidrive"       "HiDrive"       'extra   'gdpr-de)
+        (list "huawei-drive"  "Huawei Drive"  'unknown 'china)
+        (list "icloud-drive"  "iCloud Drive"  'adp     'cloud-act)
+        (list "internxt"      "Internxt"      'yes     'gdpr-es)
+        (list "jottacloud"    "Jottacloud"    'no      'gdpr-no)
+        (list "kdrive"        "kDrive"        'unknown 'nfadp)
+        (list "koofr"         "Koofr"         'folder  'gdpr-si)
+        (list "mail-ru-cloud" "Mail.ru Cloud" 'unknown 'russia)
+        (list "mega"          "MEGA"          'yes     'nz)
+        (list "nextcloud"     "Nextcloud"     'folder  'server)
+        (list "onedrive"      "OneDrive"      'no      'cloud-act)
+        (list "owncloud"      "ownCloud"      'unknown 'server)
+        (list "pcloud"        "pCloud"        'paid    'nfadp)
+        (list "proton-drive"  "Proton Drive"  'yes     'nfadp)
+        (list "tresorit"      "Tresorit"      'yes     'nfadp)
+        (list "webdav"        "WebDAV"        'unknown 'server)
+        (list "yandex-disk"   "Yandex Disk"   'unknown 'russia)))
 
 (define clients
   ;; id          name                  its own  source    upkeep     login
@@ -111,13 +129,39 @@
 
 ;; --- What each property is called ---------------------------------------------
 
-(define (law-text where)
-  (case where
-    ((usa) (msg (G_ "under the law of the USA")))
-    ((switzerland) (msg (G_ "under Swiss law")))
-    ((norway) (msg (G_ "under Norwegian law")))
-    ((nz) (msg (G_ "under the law of New Zealand")))
-    (else (msg (G_ "under the law where its server is")))))
+(define (law-text law)
+  (case law
+    ((cloud-act) (msg (G_ "CLOUD Act (USA)")))
+    ((gdpr-de) (msg (G_ "GDPR (Germany)")))
+    ((gdpr-es) (msg (G_ "GDPR (Spain)")))
+    ((gdpr-no) (msg (G_ "GDPR (Norway)")))
+    ((gdpr-si) (msg (G_ "GDPR (Slovenia)")))
+    ((nfadp) (msg (G_ "nFADP (Switzerland)")))
+    ((nz) (msg (G_ "Privacy Act (New Zealand)")))
+    ((russia) (msg (G_ "Russian law")))
+    ((china) (msg (G_ "a company in China")))
+    ((server) (msg (G_ "the law where its server is")))
+    (else (msg (G_ "under a law not known")))))
+
+;; How the service encrypts, as its own documentation says.
+(define (e2e-text e2e)
+  (case e2e
+    ((yes) (msg (G_ "encrypted end-to-end")))
+    ((no) (msg (G_ "not encrypted end-to-end")))
+    ((folder) (msg (G_ "end-to-end only in a folder set up for it")))
+    ((paid) (msg (G_ "end-to-end only in a paid folder")))
+    ((adp) (msg (G_ "end-to-end only with Advanced Data Protection")))
+    ((extra) (msg (G_ "end-to-end only as an extra")))
+    (else (msg (G_ "end-to-end not documented")))))
+
+;; What follows from it: the service can read the files.
+(define (reads-warning name e2e)
+  (let ((sv (list 'service (list 'text name))))
+    (case e2e
+      ((yes) #f)
+      ((no) (msg (G_ "{service} can read the files") sv))
+      ((unknown) (msg (G_ "Whether {service} can read the files is not known") sv))
+      (else (msg (G_ "{service} can read files outside its end-to-end encryption") sv)))))
 
 ;; Encrypted by rclone: what is mounted is the crypt remote (the private
 ;; disk), or, for a setup not mounted, a crypt remote is over it. The
@@ -128,13 +172,6 @@
     (or (equal? disk "private")
         (and (equal? disk "") (= (field f 'encrypted) 1)))))
 
-(define (encryption-text f kind)
-  (cond ((rclone-encrypted? f) (msg (G_ "contents and names encrypted before they leave the computer")))
-        ((eq? kind 'yes) (msg (G_ "encrypted before it leaves the computer")))
-        ((eq? kind 'optional) (msg (G_ "the provider can read it unless a folder is set to be encrypted")))
-        ((eq? kind 'paid) (msg (G_ "the provider can read it, except in a paid encrypted folder")))
-        ((eq? kind 'no) (msg (G_ "the provider can read it")))
-        (else (msg (G_ "whether the provider can read it is not known")))))
 
 (define (where-text f)
   (let ((path (list 'path (field f 'path))))
@@ -147,9 +184,12 @@
 
 ;; --- Judging one finding ------------------------------------------------------
 
-(define (encrypted? f kind)
-  (or (rclone-encrypted? f) (eq? kind 'yes)))
+(define (encrypted? f e2e)
+  (or (rclone-encrypted? f) (eq? e2e 'yes)))
 
+;; Warning: the service can read it (not end-to-end, nor encrypted by
+;; rclone), or the client's login is made elsewhere; a client the system
+;; does not keep up to date is a recommendation.
 (define (verdict-of f)
   (let* ((s (service-of (field f 'service)))
          (c (client-of (field f 'client)))
@@ -160,7 +200,9 @@
           ((eq? upkeep 'appimage) 'advice)
           (else 'ok))))
 
-(define (title-of f)
+;; A client's group: the service's own program by the service's name,
+;; another program as the service through it.
+(define (group-title f)
   (let* ((s (service-of (field f 'service)))
          (c (client-of (field f 'client))))
     (if (list-ref c 2)
@@ -168,21 +210,90 @@
         (msg (G_ "{service} through {client}") (list 'service (list 'text (list-ref s 1)))
              (list 'client (list 'text (list-ref c 1)))))))
 
-(define (subtitle-of f)
+;; What is known of the service, for the group's description and Home.
+(define (service-facts f)
   (let* ((s (service-of (field f 'service)))
-         (c (client-of (field f 'client)))
-         (login (list-ref c 5)))
-    (if (not (eq? login 'local))
-        (msg (G_ "{where} · where its login is made, and who keeps it, is not documented")
-             (list 'where (where-text f)))
-        (msg (G_ "{where} · {encryption} · {law}")
-             (list 'where (where-text f))
-             (list 'encryption (encryption-text f (list-ref s 2)))
-             (list 'law (law-text (list-ref s 3)))))))
+         (c (client-of (field f 'client))))
+    (cond ((not (eq? (list-ref c 5) 'local))
+           (msg (G_ "{law} · {encryption} · where its login is made is not documented")
+                (list 'law (law-text (list-ref s 3))) (list 'encryption (e2e-text (list-ref s 2)))))
+          ((eq? (list-ref c 4) 'appimage)
+           (msg (G_ "{law} · {encryption} · its program is not kept up to date by the system")
+                (list 'law (law-text (list-ref s 3))) (list 'encryption (e2e-text (list-ref s 2)))))
+          (else
+           (msg (G_ "{law} · {encryption}")
+                (list 'law (law-text (list-ref s 3))) (list 'encryption (e2e-text (list-ref s 2))))))))
 
-(define (row-of f)
-  (list 'row (list 'verdict (verdict-of f)) (list 'title (title-of f))
-        (list 'subtitle (subtitle-of f))))
+;; A folder's row: where it is, and whether a copy is kept here (synced)
+;; or fetched as it is used (mounted).
+;; A folder's display name, the row's title: the user's own (label), else
+;; the folder's own name, as the file manager shows a mount. Its path
+;; comes first in the subtitle.
+(define (base-name path)
+  (let loop ((i (- (string-length path) 1)))
+    (cond ((< i 0) path)
+          ((char=? (string-ref path i) #\/)
+           (if (= i (- (string-length path) 1)) path (substring path (+ i 1) (string-length path))))
+          (else (loop (- i 1))))))
+
+(define (shown-title f)
+  (let ((label (field f 'label)))
+    (list 'text (if (and (string? label) (not (equal? label ""))) label (base-name (field f 'path))))))
+
+(define (folder-row f)
+  (let ((path (field f 'path)) (how (field f 'how)))
+    (cond ((or (equal? path "") (memv how '(2 4)))
+           (list 'row (list 'verdict 'ok) (list 'title (msg (G_ "No folder found")))
+                 (list 'subtitle (where-text f))))
+          ((= how 3)
+           (list 'row (list 'verdict 'ok) (list 'title (shown-title f))
+                 (list 'subtitle (list 'join (list 'text path) (msg (G_ "mounted folder · its files are fetched as they are used"))))))
+          ((= how 1)
+           (list 'row (list 'verdict 'ok) (list 'title (shown-title f))
+                 (list 'subtitle (list 'join (list 'text path) (msg (G_ "synced folder · probably, its usual folder"))))))
+          (else
+           (list 'row (list 'verdict 'ok) (list 'title (shown-title f))
+                 (list 'subtitle (list 'join (list 'text path) (msg (G_ "synced folder · a copy of its files is kept here")))))))))
+
+;; Insertion by a key, for the groups in alphabetical order.
+(define (insert-by key x xs)
+  (cond ((null? xs) (list x))
+        ((string-ci<? (key x) (key (car xs))) (cons x xs))
+        (else (cons (car xs) (insert-by key x (cdr xs))))))
+(define (sort-by key xs)
+  (let loop ((xs xs) (out '()))
+    (if (null? xs) out (loop (cdr xs) (insert-by key (car xs) out)))))
+
+;; One group per client found, the service's facts in its description (and
+;; on Home), the warning that follows from them the group's own, never
+;; said on each row; its rows its folders.
+(define (client-groups found)
+  (let* ((others (keep (lambda (f) (not (equal? (field f 'client) "rclone"))) found))
+         (keys (let loop ((fs others) (out '()))
+                 (cond ((null? fs) (reverse out))
+                       ((member (cons (field (car fs) 'client) (field (car fs) 'service)) out)
+                        (loop (cdr fs) out))
+                       (else (loop (cdr fs) (cons (cons (field (car fs) 'client) (field (car fs) 'service)) out))))))
+         (name-of (lambda (k) (string-append (list-ref (service-of (cdr k)) 1) " " (list-ref (client-of (car k)) 1)))))
+    (let loop ((ks (sort-by name-of keys)) (out '()))
+      (if (null? ks)
+          out
+          (let* ((k (car ks))
+                 (fs (keep (lambda (f) (and (equal? (field f 'client) (car k)) (equal? (field f 'service) (cdr k))))
+                           others))
+                 (f (car fs))
+                 (s (service-of (cdr k)))
+                 (c (client-of (car k)))
+                 (warning (cond ((not (eq? (list-ref c 5) 'local))
+                                 (msg (G_ "Where {client}'s login is made is not documented")
+                                      (list 'client (list 'text (list-ref c 1)))))
+                                (else (reads-warning (list-ref s 1) (list-ref s 2)))))
+                 (head (append (list 'section (list 'title (group-title f))
+                                     (list 'more "Cloud-Services-Known")
+                                     (list 'description (service-facts f))
+                                     (list 'summary (service-facts f)))
+                               (if warning (list (list 'warning warning)) '()))))
+            (loop (cdr ks) (append out (list head) (map folder-row fs))))))))
 
 ;; The services Set Up With rclone knows; the same as
 ;; gaudit_cloud_setup_services in common/cloud-io.c (tests/test_cloud.c
@@ -490,6 +601,110 @@
                             out)))
               (loop (cdr ns) out))))))
 
+;; --- rclone's group ---------------------------------------------------------------
+
+;; What a folder rclone mounts holds, by the service behind it: encrypted
+;; by rclone, or the service's own facts.
+(define (rclone-facts f)
+  (let ((s (service-of (field f 'service))))
+    (if (rclone-encrypted? f)
+        (msg (G_ "{service}: encrypted by rclone before it leaves · {law}")
+             (list 'service (list 'text (list-ref s 1))) (list 'law (law-text (list-ref s 3))))
+        (msg (G_ "{service}: {law} · {encryption}")
+             (list 'service (list 'text (list-ref s 1))) (list 'law (law-text (list-ref s 3)))
+             (list 'encryption (e2e-text (list-ref s 2)))))))
+
+(define (rclone-for-path found path)
+  (let loop ((fs found))
+    (cond ((null? fs) #f)
+          ((and (equal? (field (car fs) 'client) "rclone") (equal? (field (car fs) 'path) path)) (car fs))
+          (else (loop (cdr fs))))))
+
+;; A unit's row: whether it mounts at login and is mounted now, and what the
+;; folder holds. Not mounted while switched on is a warning (what is put
+;; there stays here, unencrypted); so is a service that can read it.
+(define (unit-row n u found)
+  (let* ((f (rclone-for-path found (field u 'path)))
+         (facts (if f (list (rclone-facts f)) '()))
+         (reads (and f (not (encrypted? f (list-ref (service-of (field f 'service)) 2)))
+                     (reads-warning (list-ref (service-of (field f 'service)) 1)
+                                    (list-ref (service-of (field f 'service)) 2))))
+         (title (shown-title u))
+         (path (list 'text (field u 'path)))
+         ;; Selected in the group, never a chevron: its last row mounts
+         ;; or unmounts it, and opens Mount at Each Login.
+         (fix (list 'item n)))
+    (cond ((and (= (field u 'mounted) 0) (= (field u 'enabled) 1))
+           (list 'row (list 'verdict 'warning) (list 'title title)
+                 (list 'subtitle (cons 'join (cons path (cons (msg (G_ "not mounted, though set to be at login: what is put there now stays here, unencrypted")) facts))))
+                 fix (list 'short (msg (G_ "{path} is not mounted") (list 'path (cadr title))))))
+          ((= (field u 'enabled) 0)
+           (list 'row (list 'verdict (if (= (field u 'mounted) 1) 'advice 'ok)) (list 'title title)
+                 (list 'subtitle (cons 'join (cons path (cons (if (= (field u 'mounted) 1)
+                                                                  (msg (G_ "mounted folder · mounted now, but not at the next login"))
+                                                                  (msg (G_ "mounted folder · switched off")))
+                                                              facts))))
+                 fix))
+          (reads
+           (list 'row (list 'verdict 'warning) (list 'title title)
+                 (list 'subtitle (cons 'join (cons path (cons (msg (G_ "mounted folder · mounted at each login")) facts))))
+                 fix (list 'short reads)))
+          (else
+           (list 'row (list 'verdict 'ok) (list 'title title)
+                 (list 'subtitle (cons 'join (cons path (cons (msg (G_ "mounted folder · mounted at each login")) facts))))
+                 fix)))))
+
+;; rclone's group, always there: the folders it mounts, and the services it
+;; reaches with nothing mounting them at login. Its chevron sets up a
+;; service with rclone.
+(define (rclone-group items found units end)
+  (let* ((unit-rows (map (lambda (e) (unit-row (car e) (cdr e) found))
+                         (keep (lambda (e) (eq? (car (cdr e)) 'cloud-unit)) (numbered items))))
+         (no-login (not-at-login found units))
+         (index-of (lambda (x) (let loop ((es (numbered items)))
+                                 (cond ((null? es) #f)
+                                       ((eq? (cdr (car es)) x) (car (car es)))
+                                       (else (loop (cdr es)))))))
+         (other-rows
+          (map (lambda (f)
+                 (list 'row (list 'verdict 'advice) (list 'item (index-of f))
+                       (list 'title (if (equal? (field f 'path) "")
+                                        (list 'text (string-append (field f 'name) ":"))
+                                        (shown-title f)))
+                       (list 'subtitle (if (equal? (field f 'path) "")
+                                           (list 'join (msg (G_ "Set up, not mounted")) (rclone-facts f))
+                                           (list 'join (list 'text (field f 'path))
+                                                 (msg (G_ "mounted folder · mounted by hand: after each login it is empty until it is mounted again"))
+                                                 (rclone-facts f))))))
+               no-login))
+         (extra (append
+                 (if (= (field end 'rclone-unreadable) 1)
+                     (list (list 'row (list 'verdict 'unknown)
+                                 (list 'title (msg (G_ "rclone's settings are encrypted")))
+                                 (list 'subtitle (msg (G_ "So which services rclone reaches is not known")))))
+                     '())
+                 (if (= (field end 'more) 1)
+                     (list (list 'row (list 'verdict 'unknown)
+                                 (list 'title (msg (G_ "There are more than are listed")))
+                                 (list 'subtitle (msg (G_ "The program lists a limited number")))))
+                     '())))
+         (rows (append unit-rows other-rows extra))
+         (end-at (let loop ((es (numbered items)))
+                   (cond ((null? es) 0)
+                         ((eq? (car (cdr (car es))) 'cloud-end) (car (car es)))
+                         (else (loop (cdr es)))))))
+    (cons (list 'section (list 'title (msg (G_ "Mounted by rclone")))
+                (list 'more "Cloud-Services-Set-Up-With-rclone")
+                (list 'description (msg (G_ "Cloud services reached with rclone, which can encrypt what it sends before it leaves.")))
+                (list 'fix 'rclone (list 'item end-at))
+                ;; Changed in the group itself: a row is selected, the last
+                ;; row adds a service or acts on the selected one.
+                (list 'edit 'rclone))
+          (if (null? rows)
+              (list (list 'row (list 'verdict 'ok) (list 'title (msg (G_ "No cloud service set up with rclone")))
+                          (list 'subtitle (msg (G_ "Set one up with the plus sign below")))))
+              rows))))
+
 ;; --- The report -----------------------------------------------------------------
 
 (define (report input)
@@ -551,72 +766,10 @@
          ;; one link to the wiki, whose page leads to each group's rules.
          (list (list 'note (msg (G_ "A cloud service keeps your files on someone else's computers. That is practical, but whoever runs the service may be able to read them, unless they are encrypted before they leave."))
                      (list 'more "Cloud-Services")))
-         (if (or (> n 0) (= (field end 'rclone-unreadable) 1) (= (field end 'more) 1))
-             (cons (list 'section (list 'title (msg (G_ "Cloud Services on This Computer")))
-                         (list 'more "Cloud-Services-Found")
-                         (list 'description (msg (G_ "Programs that keep a copy of your files in a cloud service, and what is known about each.")))
-                         (list 'summary (msgn (N_ "{n} cloud service found" "{n} cloud services found")
-                                              n (list 'n n))))
-                   (append
-                    (map row-of found)
-                    ;; What could not be seen, said where it is missing.
-                    (if (= (field end 'rclone-unreadable) 1)
-                        (list (list 'row (list 'verdict 'unknown)
-                                    (list 'title (msg (G_ "rclone's settings are encrypted")))
-                                    (list 'subtitle (msg (G_ "So which services rclone reaches is not known")))))
-                        '())
-                    (if (= (field end 'more) 1)
-                        (list (list 'row (list 'verdict 'unknown)
-                                    (list 'title (msg (G_ "There are more than are listed")))
-                                    (list 'subtitle (msg (G_ "The program lists a limited number")))))
-                        '())))
-             '())
-;; Mounted at each login: each unit, and whether it is in place, and each
-         ;; service rclone reaches that nothing mounts at login.
-         (if (> (+ (length units) (length no-login)) 0)
-             (cons (list 'section (list 'title (msg (G_ "Mounted at Login")))
-                         (list 'more "Cloud-Services-Mounted-at-Login")
-                         (list 'description (msg (G_ "Services that mount a cloud folder each time you log in."))))
-                   (append
-                   ;; Each row leads to its unit's page, which switches it on or
-                   ;; off.
-                   (map (lambda (e)
-                          (let* ((u (cdr e))
-                                 (path (list 'path (field u 'path)))
-                                 (fix (list 'fix 'unit (list 'item (car e)))))
-                            (cond ((and (= (field u 'mounted) 0) (= (field u 'enabled) 0))
-                                   (list 'row (list 'verdict 'ok)
-                                         (list 'title (msg (G_ "{path} is switched off") path))
-                                         (list 'subtitle (msg (G_ "Its service {file} does not mount it at login") (list 'file (field u 'file))))
-                                         fix))
-                                  ((= (field u 'mounted) 0)
-                                   (list 'row (list 'verdict 'warning)
-                                         (list 'title (msg (G_ "{path} is not mounted") path))
-                                         (list 'subtitle (msg (G_ "Until it is, anything put there stays on this computer, unencrypted. Its service is {file}.") (list 'file (field u 'file))))
-                                         fix))
-                                  ((= (field u 'enabled) 0)
-                                   (list 'row (list 'verdict 'advice)
-                                         (list 'title (msg (G_ "{path} is mounted, but not at the next login") path))
-                                         (list 'subtitle (msg (G_ "Its service {file} is not switched on") (list 'file (field u 'file))))
-                                         fix))
-                                  (else
-                                   (list 'row (list 'verdict 'ok)
-                                         (list 'title (msg (G_ "{path} is mounted at each login") path))
-                                         (list 'subtitle (msg (G_ "Mounted by the service {file}") (list 'file (field u 'file))))
-                                         fix)))))
-                        (keep (lambda (e) (eq? (car (cdr e)) 'cloud-unit)) (numbered items)))
-                   (map (lambda (f)
-                          (list 'row (list 'verdict 'advice)
-                                (list 'title (msg (G_ "Nothing mounts {service} at login")
-                                                  (list 'service (list 'text (list-ref (service-of (field f 'service)) 1)))))
-                                (list 'subtitle
-                                      (if (member (field f 'service) setup-services)
-                                          (msg (G_ "rclone reaches it as {name}. Mounted by hand, the folder is empty after each login until it is mounted again, and what is put there meanwhile stays on this computer. Set Up With rclone can make a service that mounts it at each login.")
-                                               (list 'name (field f 'name)))
-                                          (msg (G_ "rclone reaches it as {name}. Mounted by hand, the folder is empty after each login until it is mounted again, and what is put there meanwhile stays on this computer.")
-                                               (list 'name (field f 'name)))))))
-                        no-login)))
-             '())
+         ;; A group per client found, in alphabetical order; then rclone's,
+         ;; always there, since it can make any of them private.
+         (client-groups found)
+         (rclone-group items found units end)
          ;; Files outside the encrypted folder, looked for on a click.
          (if (> (length plain) 0)
              (cons (list 'section (list 'title (msg (G_ "Files Not Encrypted")))

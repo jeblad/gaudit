@@ -404,7 +404,7 @@ static void step_mount(Setup *s)
     folder_of(s, GAUDIT_CLOUD_DISK_SHARED, shared, sizeof shared);
     if (n == 2) {
         /* Translators: the first %s is the private folder, e.g. "Dropbox (private)", the
-         * second the shareable one, e.g. "Dropbox (shared folder)". */
+         * second the shareable one, e.g. "Dropbox (shared)". */
         g_autofree char *two = g_strdup_printf(
             P_("The account is then two disks. %s is private: what you put there is encrypted "
                "before it leaves the computer, and the key is never shared. %s is shareable: the "
@@ -413,7 +413,7 @@ static void step_mount(Setup *s)
             priv, shared);
         say(s, two);
     } else if (disks[0] == GAUDIT_CLOUD_DISK_SHARED) {
-        /* Translators: %s is the shareable folder, e.g. "Dropbox (shared folder)". */
+        /* Translators: %s is the shareable folder, e.g. "Dropbox (shared)". */
         g_autofree char *one = g_strdup_printf(
             P_("%s is shareable: the account as it is, without the encrypted folder. The provider "
                "can read what is there. It can be shared with others, and what others share with "
@@ -1700,7 +1700,12 @@ AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, g
      * rule. */
     AdwNavigationPage *page = NULL;
     const char *wiki = NULL;
-    if (strcmp(fix_id, "unit") == 0) {
+    /* rclone's group's chevron: setting a service up with rclone, the one
+     * way the program offers, since rclone can make any service private. */
+    if (strcmp(fix_id, "rclone") == 0) {
+        page = gaudit_cloud_setup_page();
+        wiki = "Cloud-Services-Set-Up-With-rclone";
+    } else if (strcmp(fix_id, "unit") == 0) {
         page = unit_page(lines, item);
         wiki = "Cloud-Services-Mounted-at-Login";
     } else if (strcmp(fix_id, "plain") == 0) {

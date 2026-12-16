@@ -8,6 +8,7 @@
 #include "cloud.h"
 #include "secret-scan.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -121,6 +122,8 @@ int gaudit_cloud_collect(const char *home, const char *mounts, const char *root,
         snprintf(l.name, sizeof l.name, "%s", f->name);
         snprintf(l.via, sizeof l.via, "%s", f->via);
         snprintf(l.disk, sizeof l.disk, "%s", f->disk);
+        if (f->path[0] == '/')
+            gaudit_cloud_label_get(home, f->path, l.label, sizeof l.label);
         if (gaudit_cloud_format_folder(&l, buf, sizeof buf) == 0 && fputs(buf, out) >= 0)
             count++;
     }
@@ -128,6 +131,7 @@ int gaudit_cloud_collect(const char *home, const char *mounts, const char *root,
         gaudit_cloud_unit_line u = { .enabled = s.units[i].enabled, .mounted = s.units[i].mounted };
         snprintf(u.file, sizeof u.file, "%s", s.units[i].file);
         shown(home, s.units[i].path, u.path, sizeof u.path);
+        gaudit_cloud_label_get(home, s.units[i].path, u.label, sizeof u.label);
         if (gaudit_cloud_format_unit(&u, buf, sizeof buf) == 0)
             fputs(buf, out);
     }
@@ -481,24 +485,117 @@ static int ignore_line(const char *line, void *ctx)
 int gaudit_cloud_switch(const char *home, unsigned uid, const char *how, const char *file,
                         const char *systemctl, char *result, size_t len)
 {
-    int on = how != NULL && strcmp(how, "on") == 0, off = how != NULL && strcmp(how, "off") == 0;
+    /* on and off: now and at login; mount and unmount: now only. */
+    static const char *const hows[][2] = { { "on", "enable" }, { "off", "disable" },
+                                           { "mount", "start" }, { "unmount", "stop" } };
+    const char *verb = NULL;
+    for (size_t i = 0; i < sizeof hows / sizeof hows[0] && how != NULL; i++)
+        if (strcmp(how, hows[i][0]) == 0)
+            verb = hows[i][1];
     char path[1200];
     struct stat st;
     snprintf(path, sizeof path, "%s/.config/systemd/user/%s", home, file != NULL ? file : "");
     /* Only a unit of the kind the plugin makes, a file of the user's own
      * there, not a link. */
-    if ((!on && !off) || !gaudit_cloud_plain_unit(file) || lstat(path, &st) != 0
+    if (verb == NULL || !gaudit_cloud_plain_unit(file) || lstat(path, &st) != 0
         || !S_ISREG(st.st_mode) || st.st_uid != uid) {
         snprintf(result, len, "refused");
         return 2;
     }
     const char *bin = systemctl != NULL ? systemctl : "/usr/bin/systemctl";
-    char *const argv[] = { (char *)bin, (char *)"--user", (char *)(on ? "enable" : "disable"),
-                           (char *)"--now", (char *)file, NULL };
+    int now = verb[0] == 'e' || verb[0] == 'd';
+    char *const argv[] = { (char *)bin, (char *)"--user", (char *)verb,
+                           (char *)(now ? "--now" : file), (char *)(now ? file : NULL), NULL };
     int timed_out;
     int r = run_tool(home, uid, argv, 60000, ignore_line, NULL, &timed_out);
     snprintf(result, len, "%s", r == 0 ? "done" : "failed");
     return r == 0 ? 0 : 1;
+}
+
+/* --- Removing a mount and the setup only it uses, on a click ----------------- */
+
+/* Whether the folder holds nothing: its top level only, which for a
+ * mounted folder is what the service has there. */
+static int folder_empty(const char *path)
+{
+    DIR *d = opendir(path);
+    if (d == NULL)
+        return 0;
+    struct dirent *de;
+    int empty = 1;
+    while (empty && (de = readdir(d)) != NULL)
+        if (strcmp(de->d_name, ".") != 0 && strcmp(de->d_name, "..") != 0)
+            empty = 0;
+    closedir(d);
+    return empty;
+}
+
+int gaudit_cloud_remove(const char *home, unsigned uid, int doing, const char *file, const char *mounts,
+                        const char *systemctl, const char *rclone, FILE *out)
+{
+    char unit[1200], name[128], path[512], names[2][128], result[16] = "ok";
+    unsigned n = 0;
+    struct stat st;
+    snprintf(unit, sizeof unit, "%s/.config/systemd/user/%s", home, file != NULL ? file : "");
+    path[0] = '\0';
+    /* Only a unit of the kind the plugin makes, a file of the user's own
+     * there, not a link; mounted now, so that it can be seen to be empty,
+     * and empty, so nothing at the service is lost from sight. */
+    if (!gaudit_cloud_plain_unit(file) || lstat(unit, &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != uid
+        || gaudit_cloud_unit_mount(home, file, name, path) != 0)
+        snprintf(result, sizeof result, "refused");
+    else if (!gaudit_cloud_is_mounted(mounts, path))
+        snprintf(result, sizeof result, "not-mounted");
+    else if (!folder_empty(path))
+        snprintf(result, sizeof result, "not-empty");
+    else if (gaudit_cloud_remove_plan(home, mounts, file, names, &n) != 0)
+        snprintf(result, sizeof result, "unreadable");
+    for (unsigned i = 0; i < n; i++)
+        if (!gaudit_cloud_plain_remote(names[i]))
+            snprintf(result, sizeof result, "refused");
+    if (!doing || strcmp(result, "ok") != 0) {
+        char where[512], list[300] = "";
+        shown(home, path, where, sizeof where);
+        for (unsigned i = 0; i < n; i++)
+            snprintf(list + strlen(list), sizeof list - strlen(list), "%s%s", i > 0 ? " " : "", names[i]);
+        if (strchr(where, '"') != NULL || strchr(where, '\\') != NULL)
+            where[0] = '\0';
+        if (doing)
+            fprintf(out, "(cloud-removed (result \"%s\"))\n", result);
+        else
+            fprintf(out, "(cloud-remove-plan (result \"%s\") (path \"%s\") (remotes \"%s\"))\n", result, where,
+                    list);
+        return fflush(out) == 0 && strcmp(result, "ok") == 0 ? 0 : 1;
+    }
+    const char *sc = systemctl != NULL ? systemctl : "/usr/bin/systemctl";
+    const char *rc = rclone != NULL ? rclone : "/usr/bin/rclone";
+    int timed_out, partly = 0;
+    char *const off[] = { (char *)sc, (char *)"--user", (char *)"disable", (char *)"--now", (char *)file, NULL };
+    if (run_tool(home, uid, off, 60000, ignore_line, NULL, &timed_out) != 0) {
+        snprintf(result, sizeof result, "failed");
+    } else if (gaudit_cloud_is_mounted(mounts, path)) {
+        snprintf(result, sizeof result, "busy");  /* still in use: left as it is */
+    } else {
+        /* The folder only while it is empty, never what is in it. */
+        if (rmdir(path) != 0 && errno != ENOENT)
+            partly = 1;
+        if (unlink(unit) != 0)
+            partly = 1;
+        char *const reload[] = { (char *)sc, (char *)"--user", (char *)"daemon-reload", NULL };
+        run_tool(home, uid, reload, 60000, ignore_line, NULL, &timed_out);
+        /* rclone deletes its own settings; the program never edits its file. */
+        char conf[1100];
+        snprintf(conf, sizeof conf, "%s/.config/rclone/rclone.conf", home);
+        for (unsigned i = 0; i < n; i++) {
+            char *const del[] = { (char *)rc, (char *)"--config", conf, (char *)"config", (char *)"delete",
+                                  names[i], NULL };
+            if (run_tool(home, (unsigned)-1, del, 60000, ignore_line, NULL, &timed_out) != 0)
+                partly = 1;
+        }
+        snprintf(result, sizeof result, "%s", partly ? "partly" : "done");
+    }
+    fprintf(out, "(cloud-removed (result \"%s\"))\n", result);
+    return fflush(out) == 0 && strcmp(result, "done") == 0 ? 0 : 1;
 }
 
 int gaudit_cloud_mode(int argc, char *argv[])
@@ -517,6 +614,24 @@ int gaudit_cloud_mode(int argc, char *argv[])
         printf("(cloud-switched (result \"%s\"))\n", result);
         return fflush(stdout) == 0 ? 0 : 1;
     }
+    /* A folder's display name, as the user: cloud name PATH [NAME]; PATH as
+     * the collection shows it ("~/..." or absolute), no NAME takes it away. */
+    if ((argc == 4 || argc == 5) && strcmp(argv[2], "name") == 0) {
+        char path[1100];
+        int r = -1;
+        if (strncmp(argv[3], "~/", 2) == 0)
+            snprintf(path, sizeof path, "%s/%s", pw->pw_dir, argv[3] + 2);
+        else
+            snprintf(path, sizeof path, "%s", argv[3]);
+        if (path[0] == '/' && strstr(path, "/../") == NULL && strstr(path, "/./") == NULL)
+            r = gaudit_cloud_label_set(pw->pw_dir, path, argc == 5 ? argv[4] : NULL);
+        printf("(cloud-named (result \"%s\"))\n", r == 0 ? "done" : r == 1 ? "unchanged" : "refused");
+        return fflush(stdout) == 0 ? 0 : 1;
+    }
+    if (argc == 5 && strcmp(argv[2], "remove") == 0
+        && (strcmp(argv[3], "plan") == 0 || strcmp(argv[3], "do") == 0))
+        return gaudit_cloud_remove(pw->pw_dir, (unsigned)getuid(), strcmp(argv[3], "do") == 0, argv[4], NULL,
+                                   NULL, NULL, stdout);
     if (argc == 4 && strcmp(argv[2], "plain") == 0)
         return gaudit_cloud_plain(pw->pw_dir, NULL, argv[3], NULL, stdout);
     if (argc == 8 && strcmp(argv[2], "unit") == 0) {

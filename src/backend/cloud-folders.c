@@ -18,13 +18,17 @@
 
 /* The gathering folder by language, and the words for an
  * encrypted service's two mounts. nb and nn reviewed; da and sv
- * are to be checked by a native speaker before they ship. */
+ * are to be checked by a native speaker before they ship. The shareable
+ * one is "(shared)", never "(shared folder)": a service's own shared
+ * folders are another thing, and taking one for the other is how an
+ * internal folder gets published. The words it was made with before are
+ * still recognized on the disk. */
 const gaudit_cloud_language gaudit_cloud_languages[] = {
-    { "en", "Cloud", "private", "shared folder" },
-    { "nb", "Skytjenester", "privat", "delt mappe" },
-    { "nn", "Skytenester", "privat", "delt mappe" },
-    { "da", "Cloudtjenester", "privat", "delt mappe" },
-    { "sv", "Molntjänster", "privat", "delad mapp" },
+    { "en", "Cloud", "private", "shared", "shared folder" },
+    { "nb", "Skytjenester", "privat", "delt", "delt mappe" },
+    { "nn", "Skytenester", "privat", "delt", "delt mappe" },
+    { "da", "Cloudtjenester", "privat", "delt", "delt mappe" },
+    { "sv", "Molntjänster", "privat", "delad", "delad mapp" },
 };
 const unsigned gaudit_cloud_languages_count =
     sizeof gaudit_cloud_languages / sizeof gaudit_cloud_languages[0];
@@ -71,7 +75,8 @@ const gaudit_cloud_language *gaudit_cloud_language_in_use(const char *const *dis
         base = base != NULL ? base + 1 : disk_names[d];
         for (unsigned i = 0; base != NULL && i < gaudit_cloud_languages_count; i++)
             if (ends_with_word(base, gaudit_cloud_languages[i].private_word)
-                || ends_with_word(base, gaudit_cloud_languages[i].shared_word))
+                || ends_with_word(base, gaudit_cloud_languages[i].shared_word)
+                || ends_with_word(base, gaudit_cloud_languages[i].shared_before))
                 return &gaudit_cloud_languages[i];
     }
     if (dirs_lang != NULL && dirs_lang[0] != '\0') {
@@ -386,6 +391,11 @@ static const char *rclone_service(const char *type)
         { "drive", "google-drive" }, { "onedrive", "onedrive" }, { "dropbox", "dropbox" },
         { "jottacloud", "jottacloud" }, { "mega", "mega" }, { "pcloud", "pcloud" },
         { "protondrive", "proton-drive" }, { "webdav", "webdav" },
+        /* Known by their facts only (wiki: Cloud-Services-Known), no client
+         * of their own read: reached through rclone. */
+        { "box", "box" }, { "filen", "filen" }, { "hidrive", "hidrive" }, { "huaweidrive", "huawei-drive" },
+        { "iclouddrive", "icloud-drive" }, { "internxt", "internxt" }, { "kdrive", "kdrive" },
+        { "koofr", "koofr" }, { "mailru", "mail-ru-cloud" }, { "yandex", "yandex-disk" },
     };
     for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
         if (strcmp(type, map[i].type) == 0)
@@ -636,6 +646,148 @@ static void units(gaudit_cloud_findings *out, const char *home, const char *moun
         u->mounted = mounted_at(mounts_path, where);
     }
     closedir(d);
+}
+
+/* --- Removing a unit and what only it uses, on a click --------------------- */
+
+/* The remote, as "name:" or "name:path", and the mount point of a unit
+ * file's rclone mount; text is changed. */
+static int unit_text_mount(const char *home, char *text, char rem[256], char where[512])
+{
+    int got = 0;
+    for (char *line = text, *next; line != NULL && *line != '\0'; line = next) {
+        next = strchr(line, '\n');
+        if (next != NULL)
+            *next++ = '\0';
+        if (strncmp(line, "ExecStart=", 10) != 0)
+            continue;
+        char *m = strstr(line, " mount ");
+        char target[512];
+        if (m != NULL && unit_args(m + 7, rem, target)) {
+            if (strncmp(target, "%h/", 3) == 0)
+                snprintf(where, 512, "%s%.*s", home, (int)(512 - strlen(home) - 1), target + 2);
+            else
+                snprintf(where, 512, "%s", target);
+            got = 1;
+        }
+    }
+    return got && plain_path(where);
+}
+
+/* The name before the colon; "" when there is none. */
+static void remote_name(const char *rem, char out[128])
+{
+    size_t n = strcspn(rem, ":");
+    if (rem[n] != ':' || n == 0 || n >= 128)
+        n = 0;
+    snprintf(out, 128, "%.*s", (int)n, rem);
+}
+
+int gaudit_cloud_unit_mount(const char *home, const char *file, char name[128], char path[512])
+{
+    char p[1024], rem[256];
+    snprintf(p, sizeof p, "%s/.config/systemd/user/%s", home, file);
+    char *text = read_text(p);
+    int ok = text != NULL && unit_text_mount(home, text, rem, path);
+    free(text);
+    if (ok)
+        remote_name(rem, name);
+    return ok && name[0] != '\0' ? 0 : -1;
+}
+
+int gaudit_cloud_is_mounted(const char *mounts, const char *path)
+{
+    return mounted_at(mounts != NULL ? mounts : "/proc/self/mounts", path);
+}
+
+/* Whether anything but path mounts remote name now (by hand, or a unit
+ * of another name). */
+static int mounted_elsewhere(const char *mounts_path, const char *name, const char *path)
+{
+    char *mounts = read_text(mounts_path);
+    int found = 0;
+    for (const char *line = mounts; !found && line != NULL && *line != '\0';) {
+        char src[256], dst[512], fs[64], other[128];
+        if (mount_line(line, src, dst, fs) && strcmp(fs, "fuse.rclone") == 0 && strcmp(dst, path) != 0) {
+            remote_name(src, other);
+            found = strcmp(other, name) == 0;
+        }
+        line = strchr(line, '\n');
+        if (line != NULL)
+            line++;
+    }
+    free(mounts);
+    return found;
+}
+
+int gaudit_cloud_remove_plan(const char *home, const char *mounts, const char *file, char names[2][128],
+                             unsigned *n)
+{
+    *n = 0;
+    char own[128], path[512];
+    if (gaudit_cloud_unit_mount(home, file, own, path) != 0)
+        return -1;
+    remote rs[32];
+    int unreadable = 0;
+    unsigned nr = rclone_remotes(home, rs, 32, &unreadable);
+    if (unreadable)
+        return -1;
+    /* What the other units mount. */
+    char used[GAUDIT_CLOUD_MAX_UNITS][128];
+    unsigned nu = 0;
+    char dir[1024];
+    snprintf(dir, sizeof dir, "%s/.config/systemd/user", home);
+    DIR *d = opendir(dir);
+    struct dirent *de;
+    while (d != NULL && (de = readdir(d)) != NULL && nu < GAUDIT_CLOUD_MAX_UNITS) {
+        size_t l = strlen(de->d_name);
+        if (strcmp(de->d_name, file) == 0 || strncmp(de->d_name, "rclone-", 7) != 0 || l < 9 || l >= 64
+            || strcmp(de->d_name + l - 8, ".service") != 0)
+            continue;
+        char other[128], where[512];
+        if (gaudit_cloud_unit_mount(home, de->d_name, other, where) == 0)
+            snprintf(used[nu++], 128, "%s", other);
+    }
+    if (d != NULL)
+        closedir(d);
+    /* A remote goes when nothing else refers to it: no other unit mounts
+     * it, and no crypt remote that stays is over it, whose files would
+     * then be out of reach. The unit's own remote, then the one under it
+     * when that is a crypt remote. */
+    int at = -1;
+    for (unsigned i = 0; i < nr; i++)
+        if (strcmp(rs[i].name, own) == 0)
+            at = (int)i;
+    if (at < 0)
+        return 0;  /* not in rclone's settings: nothing there to delete */
+    char cand[2][128];
+    unsigned nc = 0;
+    snprintf(cand[nc++], 128, "%s", own);
+    if (strcmp(rs[at].type, "crypt") == 0) {
+        char under[128];
+        remote_name(rs[at].remote, under);
+        if (under[0] != '\0' && strcmp(under, own) != 0)
+            snprintf(cand[nc++], 128, "%s", under);
+    }
+    for (unsigned c = 0; c < nc; c++) {
+        int keep = mounted_elsewhere(mounts != NULL ? mounts : "/proc/self/mounts", cand[c], path);
+        for (unsigned u = 0; u < nu; u++)
+            if (strcmp(used[u], cand[c]) == 0)
+                keep = 1;
+        for (unsigned i = 0; i < nr && !keep; i++) {
+            if (strcmp(rs[i].type, "crypt") != 0 || strcmp(rs[i].name, own) == 0)
+                continue;
+            char under[128];
+            remote_name(rs[i].remote, under);
+            if (strcmp(under, cand[c]) == 0)
+                keep = 1;
+        }
+        if (!keep)
+            snprintf(names[(*n)++], 128, "%s", cand[c]);
+        else if (c == 0)
+            break;  /* the unit's own stays, so what is under it does too */
+    }
+    return 0;
 }
 
 /* --- Where new cloud folders go ---------------------------------------------------- */

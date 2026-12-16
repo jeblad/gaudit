@@ -59,8 +59,21 @@ int gaudit_cloud_names(const char *home, const char *mounts, const char *remote,
 int gaudit_cloud_plain_unit(const char *file);
 
 /* Switches the unit file in home's ~/.config/systemd/user on ("on") or off
- * ("off"), now and at login, with the systemctl at systemctl (NULL:
+ * ("off"), now and at login, or mounts ("mount") or unmounts ("unmount") it
+ * now only, with the systemctl at systemctl (NULL:
  * /usr/bin/systemctl) as the user; result: done, failed, refused. Only a
  * plain name, a regular file of uid's own. 0 when done. */
 int gaudit_cloud_switch(const char *home, unsigned uid, const char *how, const char *file,
                         const char *systemctl, char *result, size_t len);
+
+/* Removes the unit file in home's ~/.config/systemd/user, the folder it
+ * mounts (only while empty) and the rclone remotes only it uses, with
+ * rclone's own "config delete" (gaudit_cloud_remove_plan). Only while the
+ * folder is mounted and empty. Not doing: writes the plan, (cloud-remove-plan
+ * (result "ok|refused|not-mounted|not-empty|unreadable") (path "~/...")
+ * (remotes "a b")); doing: (cloud-removed (result
+ * "done|partly|busy|failed|refused|not-mounted|not-empty|unreadable")).
+ * mounts, systemctl, rclone may be given for tests (NULL: the system's).
+ * 0 when it went as asked. */
+int gaudit_cloud_remove(const char *home, unsigned uid, int doing, const char *file, const char *mounts,
+                        const char *systemctl, const char *rclone, FILE *out);

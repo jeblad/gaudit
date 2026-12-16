@@ -394,6 +394,37 @@ int main(int argc, char *argv[])
         }
     }
 
+    /* A group's own warning: counted as a row's would be, its words first
+     * on Home, while its rows say nothing of it; with a warning row besides,
+     * both, the group's first. */
+    {
+        const char *lines[] = {
+            HEAD,
+            "(section (title (text \"Dropbox\")) (description (text \"not end-to-end\")) (summary (text \"s\"))"
+            " (warning (text \"Dropbox can read the files\")))",
+            "(row (verdict ok) (title (text \"~/Dropbox\")) (subtitle (text \"synced folder\")))",
+            "(section (title (text \"pCloud\")) (description (text \"\")) (warning (text \"pCloud can read them\")))",
+            "(row (verdict warning) (title (text \"~/pCloud\")) (subtitle (text \"\")) (short (text \"not there\")))",
+        };
+        r = gaudit_report_parse(lines, G_N_ELEMENTS(lines));
+        CHECK(r != NULL);
+        if (r != NULL) {
+            GPtrArray *home = gaudit_report_home_rows(r, NULL);
+            CHECK(home->len == 2);
+            if (home->len == 2) {
+                const GauditHomeRow *d = g_ptr_array_index(home, 0), *p = g_ptr_array_index(home, 1);
+                CHECK(d->verdict == GAUDIT_VERDICT_WARNING && strcmp(d->subtitle, "Dropbox can read the files") == 0);
+                CHECK(p->verdict == GAUDIT_VERDICT_WARNING && strcmp(p->subtitle, "pCloud can read them · not there") == 0);
+            }
+            g_ptr_array_unref(home);
+            gaudit_report_free(r);
+        }
+        /* Not a message: refused. */
+        r = parse_one(HEAD, "(section (title (text \"x\")) (description (text \"\")) (warning 3))");
+        CHECK(r == NULL);
+        gaudit_report_free(r);
+    }
+
     if (failures == 0)
         puts("report: all checks passed");
     return failures == 0 ? 0 : 1;

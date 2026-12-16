@@ -3,7 +3,7 @@
  (collection
   (cloud-folder (client "dropbox") (service "dropbox") (how 0) (path "~/Cloud/Dropbox") (name "") (encrypted 0) (via "") (disk "") (gathered 1))
   (cloud-folder (client "nextcloud") (service "nextcloud") (how 0) (path "~/Cloud/Nextcloud") (name "") (encrypted 0) (via "") (disk "") (gathered 1))
-  (cloud-folder (client "megasync") (service "mega") (how 1) (path "~/MEGA") (name "") (encrypted 0) (via "") (disk "") (gathered 0))
+  (cloud-folder (client "megasync") (service "mega") (how 1) (path "~/MEGA") (name "") (encrypted 0) (via "") (disk "") (gathered 0) (label "Work files"))
   (cloud-folder (client "rclone") (service "jottacloud") (how 3) (path "~/Cloud/Jottacloud (privat)") (name "jotta") (encrypted 1) (via "jotta-crypt") (disk "private") (gathered 1))
   (cloud-secret (service "dropbox") (remote "") (path "~/Cloud/Dropbox/.netrc") (reason "netrc") (by-name 0))
   (cloud-secret (service "dropbox") (remote "") (path "~/Cloud/Dropbox/vault.kdbx") (reason "keepass") (by-name 0))

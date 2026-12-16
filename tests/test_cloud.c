@@ -4,6 +4,7 @@
  * one), gives lines the GUI accepts, folders in the home folder shown as
  * "~/...". */
 #define _GNU_SOURCE
+#include "cloud-folders.h"
 #include "cloud-mode.h"
 #include "cloud.h"
 
@@ -112,18 +113,18 @@ int main(void)
     {
         const gaudit_cloud_setup_service *sv = gaudit_cloud_setup_find("dropbox");
         char folder[128], unit[4096], uname[96];
-        gaudit_cloud_folder_name(sv, GAUDIT_CLOUD_DISK_SHARED, "privat", "delt mappe", folder,
+        gaudit_cloud_folder_name(sv, GAUDIT_CLOUD_DISK_SHARED, "privat", "delt", folder,
                                  sizeof folder);
-        CHECK(strcmp(folder, "Dropbox (delt mappe)") == 0);
+        CHECK(strcmp(folder, "Dropbox (delt)") == 0);
         CHECK(gaudit_cloud_unit_text(sv, GAUDIT_CLOUD_DISK_SHARED, "dropbox", "Skytjenester",
                                      folder, unit, sizeof unit) == 0
-              && strstr(unit, "rclone mount dropbox: \"%h/Skytjenester/Dropbox (delt mappe)\" "
+              && strstr(unit, "rclone mount dropbox: \"%h/Skytjenester/Dropbox (delt)\" "
                               "--umask 077") != NULL
               && strstr(unit, "--exclude /Encrypted/**") != NULL
               && strstr(unit, "ExecStartPre=-/usr/bin/fusermount") != NULL
-              && strstr(unit, " -uz \"%h/Skytjenester/Dropbox (delt mappe)\"") != NULL
+              && strstr(unit, " -uz \"%h/Skytjenester/Dropbox (delt)\"") != NULL
               && strstr(unit, "ExecStopPost=-/usr/bin/fusermount") != NULL);
-        gaudit_cloud_folder_name(sv, GAUDIT_CLOUD_DISK_PRIVATE, "privat", "delt mappe", folder,
+        gaudit_cloud_folder_name(sv, GAUDIT_CLOUD_DISK_PRIVATE, "privat", "delt", folder,
                                  sizeof folder);
         CHECK(strcmp(folder, "Dropbox (privat)") == 0);   /* always with its kind */
         CHECK(gaudit_cloud_unit_text(sv, GAUDIT_CLOUD_DISK_PRIVATE, "dropbox-crypt", "Cloud", folder,
@@ -148,7 +149,7 @@ int main(void)
             units += (strcmp(ul.file, "rclone-jottacloud-private.service") == 0 && !ul.mounted
                       && strcmp(ul.path, "~/Skytjenester/Jottacloud (privat)") == 0)
                      + (strcmp(ul.file, "rclone-jottacloud-shared.service") == 0
-                        && strcmp(ul.path, "~/Skytjenester/Jottacloud (delt mappe)") == 0);
+                        && strcmp(ul.path, "~/Skytjenester/Jottacloud (delt)") == 0);
     free(out);
     CHECK(units == 2);
 
@@ -206,6 +207,42 @@ int main(void)
                                        NULL) == -1);
     }
 
+    /* Display names: checked strictly, kept per folder in
+     * ~/.config/gaudit/folder-names, taken away again, and carried on the
+     * collection's lines. */
+    {
+        CHECK(gaudit_cloud_label_ok("Dropbox (delt)") && gaudit_cloud_label_ok("Jobb – privat æøå"));
+        CHECK(!gaudit_cloud_label_ok("") && !gaudit_cloud_label_ok(" lead") && !gaudit_cloud_label_ok("trail ")
+              && !gaudit_cloud_label_ok("a\tb") && !gaudit_cloud_label_ok("a\"b") && !gaudit_cloud_label_ok("a\\b")
+              && !gaudit_cloud_label_ok("\xe2\x80\xae" "evil") && !gaudit_cloud_label_ok("bad \xc3")
+              && !gaudit_cloud_label_ok("1234567890123456789012345678901234567890123456789012345678901234567"));
+        char lh[200], got[GAUDIT_CLOUD_LABEL_MAX], fp1[300], fp2[300];
+        snprintf(lh, sizeof lh, "%s/label-home", dir);
+        snprintf(fp1, sizeof fp1, "%s/Cloud/Dropbox (shared)", lh);
+        snprintf(fp2, sizeof fp2, "%s/Cloud/Jotta", lh);
+        snprintf(p, sizeof p, "mkdir -p -- '%s/.config'", lh);
+        CHECK(system(p) == 0);
+        CHECK(gaudit_cloud_label_get(lh, fp1, got, sizeof got) == 0 && got[0] == '\0');
+        CHECK(gaudit_cloud_label_set(lh, fp1, "Dropbox, delt") == 0);
+        CHECK(gaudit_cloud_label_set(lh, fp2, "Jotta") == 0);
+        CHECK(gaudit_cloud_label_set(lh, fp1, "Dropbox, delt") == 1);
+        CHECK(gaudit_cloud_label_get(lh, fp1, got, sizeof got) == 1 && strcmp(got, "Dropbox, delt") == 0);
+        CHECK(gaudit_cloud_label_set(lh, "relative/x", "x") == -1 && gaudit_cloud_label_set(lh, fp1, "a\tb") == -1);
+        CHECK(gaudit_cloud_label_set(lh, fp1, NULL) == 0);
+        CHECK(gaudit_cloud_label_get(lh, fp1, got, sizeof got) == 0
+              && gaudit_cloud_label_get(lh, fp2, got, sizeof got) == 1 && strcmp(got, "Jotta") == 0);
+        gaudit_cloud_unit_line ulab = { .enabled = 1, .mounted = 0 };
+        snprintf(ulab.file, sizeof ulab.file, "rclone-jotta-private.service");
+        snprintf(ulab.path, sizeof ulab.path, "~/Cloud/Jotta");
+        snprintf(ulab.label, sizeof ulab.label, "Jobb – privat");
+        char lbuf[1024];
+        gaudit_cloud_unit_line uback;
+        CHECK(gaudit_cloud_format_unit(&ulab, lbuf, sizeof lbuf) == 0 && gaudit_cloud_parse_unit(lbuf, &uback) == 3
+              && strcmp(uback.label, "Jobb – privat") == 0);
+        CHECK(gaudit_cloud_parse_unit("(cloud-unit (file \"rclone-a.service\") (path \"~/a\") (enabled 1) (mounted 0) "
+                                      "(label \" lead\"))", NULL) == -1);
+    }
+
     /* Switching a unit on and off: systemctl --user with the unit's plain
      * name, XDG_RUNTIME_DIR worked out from the uid; a name not plain, a
      * file not there, or a link are refused before anything runs. */
@@ -215,7 +252,8 @@ int main(void)
         snprintf(scfail, sizeof scfail, "%s/systemctl-fails", dir);
         snprintf(text, sizeof text,
                  "#!/bin/sh\n"
-                 "[ \"$1 $2 $3 $4\" = '--user disable --now rclone-jottacloud-private.service' ] || exit 3\n"
+                 "[ \"$1 $2 $3 $4\" = '--user disable --now rclone-jottacloud-private.service' ] "
+                 "|| [ \"$1 $2 $3 $#\" = '--user start rclone-jottacloud-private.service 3' ] || exit 3\n"
                  "[ \"$XDG_RUNTIME_DIR\" = /run/user/%u ] || exit 4\n", (unsigned)getuid());
         if ((fp = fopen(sc, "w")) != NULL) {
             fputs(text, fp);
@@ -230,6 +268,11 @@ int main(void)
         CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "off", "rclone-jottacloud-private.service",
                                   sc, result2, sizeof result2) == 0
               && strcmp(result2, "done") == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "mount", "rclone-jottacloud-private.service",
+                                  sc, result2, sizeof result2) == 0
+              && strcmp(result2, "done") == 0);
+        CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "unmount", "rclone-jottacloud-private.service",
+                                  sc, result2, sizeof result2) == 1);
         CHECK(gaudit_cloud_switch(home, (unsigned)getuid(), "off", "rclone-jottacloud-private.service",
                                   scfail, result2, sizeof result2) == 1
               && strcmp(result2, "failed") == 0);
@@ -248,6 +291,159 @@ int main(void)
         CHECK(system(p) == 0);
         CHECK(!gaudit_cloud_plain_unit("rclone-.service") && !gaudit_cloud_plain_unit("rclone-a b.service")
               && gaudit_cloud_plain_unit("rclone-dropbox-shared.service"));
+    }
+
+    /* Removing a mount and the setup only it uses: Dropbox's private disk
+     * (a crypt remote over dropbox:) and its shareable disk (dropbox:
+     * itself) share the login, so removing the private one takes only the
+     * crypt remote; removing the shareable one then takes dropbox: too.
+     * Only while the folder is mounted and empty; rclone's own command
+     * deletes the remotes. */
+    {
+        char h[160], mnt[200], sc[200], rc[200], log[200], unitdir[240], fl[1400];
+        snprintf(h, sizeof h, "%s/rm-home", dir);
+        snprintf(mnt, sizeof mnt, "%s/rm-mounts", dir);
+        snprintf(sc, sizeof sc, "%s/rm-systemctl", dir);
+        snprintf(rc, sizeof rc, "%s/rm-rclone", dir);
+        snprintf(log, sizeof log, "%s/rm-log", dir);
+        snprintf(unitdir, sizeof unitdir, "%s/.config/systemd/user", h);
+        snprintf(p, sizeof p, "mkdir -p -- '%s' '%s/.config/rclone' '%s/Cloud/Dropbox (private)' "
+                              "'%s/Cloud/Dropbox (shared)'", unitdir, h, h, h);
+        CHECK(system(p) == 0);
+        const char *rm_units[][3] = { { "rclone-dropbox-private.service", "dropbox-crypt:", "Dropbox (private)" },
+                                   { "rclone-dropbox-shared.service", "dropbox:", "Dropbox (shared)" } };
+        for (int i = 0; i < 2; i++) {
+            snprintf(fl, sizeof fl, "%s/%s", unitdir, rm_units[i][0]);
+            if ((fp = fopen(fl, "w")) != NULL) {
+                fprintf(fp, "[Service]\nExecStart=/usr/bin/rclone mount %s \"%%h/Cloud/%s\" --umask 077\n",
+                        rm_units[i][1], rm_units[i][2]);
+                fclose(fp);
+            }
+        }
+        snprintf(fl, sizeof fl, "%s/.config/rclone/rclone.conf", h);
+        if ((fp = fopen(fl, "w")) != NULL) {
+            fputs("[dropbox]\ntype = dropbox\ntoken = x\n\n[dropbox-crypt]\ntype = crypt\nremote = dropbox:Encrypted\n"
+                  "password = y\n\n[jotta]\ntype = jottacloud\n", fp);
+            fclose(fp);
+        }
+        /* Both mounted; systemctl "unmounts" by emptying the table. */
+        snprintf(fl, sizeof fl, "%s", mnt);
+        if ((fp = fopen(fl, "w")) != NULL) {
+            fprintf(fp, "dropbox-crypt: %s/Cloud/Dropbox\\040(private) fuse.rclone rw 0 0\n"
+                        "dropbox: %s/Cloud/Dropbox\\040(shared) fuse.rclone rw 0 0\n", h, h);
+            fclose(fp);
+        }
+        snprintf(text, sizeof text,
+                 "#!/bin/sh\necho \"systemctl $*\" >> '%s'\n"
+                 "if [ \"$2\" = disable ]; then case \"$4\" in\n"
+                 "*private*) grep -v private '%s' > '%s.n'; mv '%s.n' '%s';;\n"
+                 "*shared*) grep -v shared '%s' > '%s.n'; mv '%s.n' '%s';;\nesac; fi\nexit 0\n",
+                 log, mnt, mnt, mnt, mnt, mnt, mnt, mnt, mnt);
+        if ((fp = fopen(sc, "w")) != NULL) {
+            fputs(text, fp);
+            fclose(fp);
+        }
+        snprintf(text, sizeof text, "#!/bin/sh\necho \"rclone $*\" >> '%s'\nexit 0\n", log);
+        if ((fp = fopen(rc, "w")) != NULL) {
+            fputs(text, fp);
+            fclose(fp);
+        }
+        snprintf(p, sizeof p, "chmod 0755 -- '%s' '%s'", sc, rc);
+        CHECK(system(p) == 0);
+
+        char names[2][128];
+        unsigned n = 9;
+        CHECK(gaudit_cloud_remove_plan(h, mnt, "rclone-dropbox-private.service", names, &n) == 0 && n == 1
+              && strcmp(names[0], "dropbox-crypt") == 0);
+        CHECK(gaudit_cloud_remove_plan(h, mnt, "rclone-dropbox-shared.service", names, &n) == 0 && n == 0);
+
+        char rout[2048];
+        FILE *rmem = fmemopen(rout, sizeof rout, "w");
+        /* Not empty: refused, nothing run. */
+        snprintf(fl, sizeof fl, "%s/Cloud/Dropbox (private)/notes.txt", h);
+        if ((fp = fopen(fl, "w")) != NULL)
+            fclose(fp);
+        CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 1, "rclone-dropbox-private.service", mnt, sc, rc, rmem) == 1);
+        unlink(fl);
+        fclose(rmem);
+        CHECK(strstr(rout, "(cloud-removed (result \"not-empty\"))") != NULL);
+        CHECK(access(log, F_OK) != 0);
+
+        rmem = fmemopen(rout, sizeof rout, "w");
+        CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 0, "rclone-dropbox-private.service", mnt, sc, rc, rmem) == 0);
+        fclose(rmem);
+        CHECK(strstr(rout, "(cloud-remove-plan (result \"ok\") (path \"~/Cloud/Dropbox (private)\") "
+                          "(remotes \"dropbox-crypt\"))") != NULL);
+
+        rmem = fmemopen(rout, sizeof rout, "w");
+        CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 1, "rclone-dropbox-private.service", mnt, sc, rc, rmem) == 0);
+        fclose(rmem);
+        CHECK(strstr(rout, "(cloud-removed (result \"done\"))") != NULL || (fputs(rout, stderr), 0));
+        snprintf(fl, sizeof fl, "%s/rclone-dropbox-private.service", unitdir);
+        CHECK(access(fl, F_OK) != 0);
+        snprintf(fl, sizeof fl, "%s/Cloud/Dropbox (private)", h);
+        CHECK(access(fl, F_OK) != 0);
+        /* Only the folder itself: the gathering folder above it stays. */
+        snprintf(fl, sizeof fl, "%s/Cloud", h);
+        CHECK(access(fl, F_OK) == 0);
+        char *logged = gaudit_cloud_read_text(log);
+        CHECK(logged != NULL && strstr(logged, "systemctl --user disable --now rclone-dropbox-private.service") != NULL
+              && strstr(logged, "systemctl --user daemon-reload") != NULL
+              && strstr(logged, "config delete dropbox-crypt") != NULL
+              && strstr(logged, "delete dropbox\n") == NULL);
+        free(logged);
+
+        /* The fake rclone deleted nothing: while dropbox-crypt is there it
+         * keeps dropbox: too. Once it is gone, nothing else uses dropbox:,
+         * so the shareable disk takes it. */
+        CHECK(gaudit_cloud_remove_plan(h, mnt, "rclone-dropbox-shared.service", names, &n) == 0 && n == 0);
+        snprintf(fl, sizeof fl, "%s/.config/rclone/rclone.conf", h);
+        if ((fp = fopen(fl, "w")) != NULL) {
+            fputs("[dropbox]\ntype = dropbox\ntoken = x\n\n[jotta]\ntype = jottacloud\n", fp);
+            fclose(fp);
+        }
+        CHECK(gaudit_cloud_remove_plan(h, mnt, "rclone-dropbox-shared.service", names, &n) == 0 && n == 1
+              && strcmp(names[0], "dropbox") == 0);
+        /* Not mounted: nothing can be seen, so it is refused. */
+        if ((fp = fopen(mnt, "w")) != NULL)
+            fclose(fp);
+        rmem = fmemopen(rout, sizeof rout, "w");
+        CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 0, "rclone-dropbox-shared.service", mnt, sc, rc, rmem) == 1);
+        fclose(rmem);
+        CHECK(strstr(rout, "(result \"not-mounted\")") != NULL);
+        /* What lies under the mount, saved there while nothing was
+         * mounted, shows once it is unmounted: rmdir refuses, so the folder
+         * stays with all in it, and the removal is said as partly done. */
+        if ((fp = fopen(mnt, "w")) != NULL) {
+            fprintf(fp, "dropbox: %s/Cloud/Dropbox\\040(shared) fuse.rclone rw 0 0\n", h);
+            fclose(fp);
+        }
+        {
+            char sc2[260];
+            snprintf(sc2, sizeof sc2, "%s/rm-systemctl2", dir);
+            snprintf(text, sizeof text,
+                     "#!/bin/sh\nif [ \"$2\" = disable ]; then : > '%s'; "
+                     "touch '%s/Cloud/Dropbox (shared)/under'; fi\nexit 0\n", mnt, h);
+            if ((fp = fopen(sc2, "w")) != NULL) {
+                fputs(text, fp);
+                fclose(fp);
+            }
+            snprintf(p, sizeof p, "chmod 0755 -- '%s'", sc2);
+            CHECK(system(p) == 0);
+            rmem = fmemopen(rout, sizeof rout, "w");
+            CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 1, "rclone-dropbox-shared.service", mnt, sc2, rc, rmem) == 1);
+            fclose(rmem);
+            CHECK(strstr(rout, "(cloud-removed (result \"partly\"))") != NULL);
+            snprintf(fl, sizeof fl, "%s/Cloud/Dropbox (shared)/under", h);
+            CHECK(access(fl, F_OK) == 0);
+            snprintf(fl, sizeof fl, "%s/Cloud", h);
+            CHECK(access(fl, F_OK) == 0);
+        }
+        /* A name not of the program's kind is refused. */
+        rmem = fmemopen(rout, sizeof rout, "w");
+        CHECK(gaudit_cloud_remove(h, (unsigned)getuid(), 1, "../x.service", mnt, sc, rc, rmem) == 1);
+        fclose(rmem);
+        CHECK(strstr(rout, "(result \"refused\")") != NULL);
     }
 
     /* Secrets in a cloud folder kept on this computer: only in the full

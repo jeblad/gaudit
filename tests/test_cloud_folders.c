@@ -187,8 +187,13 @@ int main(void)
     const gaudit_cloud_language *nb = gaudit_cloud_language_by_code("nb");
     const char *disks[] = { "~/Cloud/Dropbox (private)" };
     CHECK(strcmp(gaudit_cloud_language_in_use(disks, 1, "nb", nb)->lang, "en") == 0);
-    const char *disks_sv[] = { "/h/Molntjänster/Dropbox (delad mapp)" };
+    const char *disks_sv[] = { "/h/Molntjänster/Dropbox (delad)" };
     CHECK(strcmp(gaudit_cloud_language_in_use(disks_sv, 1, NULL, nb)->lang, "sv") == 0);
+    /* A disk named with the earlier word is still recognized. */
+    const char *disks_sv_before[] = { "/h/Molntjänster/Dropbox (delad mapp)" };
+    CHECK(strcmp(gaudit_cloud_language_in_use(disks_sv_before, 1, NULL, nb)->lang, "sv") == 0);
+    const char *disks_en_before[] = { "~/Cloud/Dropbox (shared folder)" };
+    CHECK(strcmp(gaudit_cloud_language_in_use(disks_en_before, 1, "nb", nb)->lang, "en") == 0);
     CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "en", nb)->lang, "en") == 0);
     CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "nn_NO", nb)->lang, "nn") == 0);
     CHECK(strcmp(gaudit_cloud_language_in_use(NULL, 0, "", nb)->lang, "nb") == 0);

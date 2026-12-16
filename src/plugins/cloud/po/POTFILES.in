@@ -1,1 +1,2 @@
 src/plugins/cloud/gaudit-cloud.c
+src/plugins/cloud/gaudit-cloud-edit.c

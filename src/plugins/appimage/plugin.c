@@ -46,6 +46,7 @@ const GauditTaskInfo gaudit_plugin_appimage = {
     .home_title = N_("AppImage"),
     .collection_line = gaudit_appimage_line,
     .text_domain = GAUDIT_APPIMAGE_DOMAIN,
+    .wiki = "AppImage",
     .fix_page = gaudit_appimage_fix_page,
     .run_waiting = N_("Looking for AppImages…"),
     .run_running = N_("Looking for AppImages…"),

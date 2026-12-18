@@ -61,6 +61,7 @@ const GauditTaskInfo gaudit_plugin_cloud = {
     .home_tooltip = N_("See the cloud services on this computer"),
     .collection_line = gaudit_cloud_line_ok,
     .text_domain = GAUDIT_CLOUD_DOMAIN,
+    .wiki = "Cloud-Services",
     .fix_page = gaudit_cloud_fix_page,
     .group_edit = gaudit_cloud_group_edit,
     .run_waiting = N_("Looking for cloud services…"),

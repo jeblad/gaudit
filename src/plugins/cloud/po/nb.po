@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 14:15+0100\n"
+"POT-Creation-Date: 2026-12-18 11:08+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -15,15 +15,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/plugins/cloud/gaudit-cloud.c:132
+#: src/plugins/cloud/gaudit-cloud.c:133
 msgid "rclone asks"
 msgstr "rclone spør"
 
-#: src/plugins/cloud/gaudit-cloud.c:132
+#: src/plugins/cloud/gaudit-cloud.c:133
 msgid "You type"
 msgstr "Du skriver"
 
-#: src/plugins/cloud/gaudit-cloud.c:138
+#: src/plugins/cloud/gaudit-cloud.c:139
 msgid ""
 "New remote. With no remotes set up yet, rclone asks in other words; the "
 "answer is the same."
@@ -31,27 +31,27 @@ msgstr ""
 "Nytt oppsett. Er ingen satt opp ennå, spør rclone med andre ord; svaret er "
 "det samme."
 
-#: src/plugins/cloud/gaudit-cloud.c:142
+#: src/plugins/cloud/gaudit-cloud.c:143
 msgid "Quit config."
 msgstr "Avslutt oppsettet."
 
-#: src/plugins/cloud/gaudit-cloud.c:259
+#: src/plugins/cloud/gaudit-cloud.c:260
 msgid "The program could not look just now. Try again in a moment."
 msgstr "Programmet fikk ikke sett etter akkurat nå. Prøv igjen om litt."
 
-#: src/plugins/cloud/gaudit-cloud.c:260
+#: src/plugins/cloud/gaudit-cloud.c:261
 msgid "Check Again"
 msgstr "Sjekk igjen"
 
-#: src/plugins/cloud/gaudit-cloud.c:264
+#: src/plugins/cloud/gaudit-cloud.c:265
 msgid "Found: the service is switched on, and the folder is mounted."
 msgstr "Funnet: tjenesten er slått på, og mappen er montert."
 
-#: src/plugins/cloud/gaudit-cloud.c:265
+#: src/plugins/cloud/gaudit-cloud.c:266
 msgid "Found: the services are switched on, and both folders are mounted."
 msgstr "Funnet: tjenestene er slått på, og begge mappene er montert."
 
-#: src/plugins/cloud/gaudit-cloud.c:267
+#: src/plugins/cloud/gaudit-cloud.c:268
 msgid ""
 "The service is not switched on and mounted yet. Run the commands above, then "
 "open this page again."
@@ -59,7 +59,7 @@ msgstr ""
 "Tjenesten er ikke slått på og montert ennå. Kjør kommandoene over, og åpne "
 "så denne siden igjen."
 
-#: src/plugins/cloud/gaudit-cloud.c:269
+#: src/plugins/cloud/gaudit-cloud.c:270
 msgid ""
 "The services are not both switched on and mounted yet. Run the commands "
 "above, then open this page again."
@@ -68,12 +68,12 @@ msgstr ""
 "åpne så denne siden igjen."
 
 #. Translators: %s is the name of an rclone remote, e.g. "jotta".
-#: src/plugins/cloud/gaudit-cloud.c:274
+#: src/plugins/cloud/gaudit-cloud.c:275
 #, c-format
 msgid "Found: rclone has a setup named %s."
 msgstr "Funnet: rclone har et oppsett som heter %s."
 
-#: src/plugins/cloud/gaudit-cloud.c:278
+#: src/plugins/cloud/gaudit-cloud.c:279
 msgid ""
 "No such setup was found yet. Finish rclone config in the terminal, then open "
 "this page again."
@@ -82,11 +82,11 @@ msgstr ""
 "terminalen, og åpne så denne siden igjen."
 
 #
-#: src/plugins/cloud/gaudit-cloud.c:282
+#: src/plugins/cloud/gaudit-cloud.c:283
 msgid "Found: the files are encrypted before they leave the computer."
 msgstr "Funnet: filene krypteres før de forlater datamaskinen."
 
-#: src/plugins/cloud/gaudit-cloud.c:285
+#: src/plugins/cloud/gaudit-cloud.c:286
 msgid ""
 "No encrypted setup over it was found yet. Finish rclone config in the "
 "terminal, then open this page again."
@@ -94,7 +94,7 @@ msgstr ""
 "Noe kryptert oppsett over det er ikke funnet ennå. Gjør ferdig rclone config "
 "i terminalen, og åpne så denne siden igjen."
 
-#: src/plugins/cloud/gaudit-cloud.c:374
+#: src/plugins/cloud/gaudit-cloud.c:375
 #, c-format
 msgid ""
 "Make a folder for it under ~/%s, where the cloud folders are gathered, and "
@@ -103,7 +103,7 @@ msgstr ""
 "Lag en mappe for den under ~/%s, der skymappene samles, og monter den der. "
 "Kjør disse i en terminal:"
 
-#: src/plugins/cloud/gaudit-cloud.c:376
+#: src/plugins/cloud/gaudit-cloud.c:377
 #, c-format
 msgid ""
 "Make two folders for it under ~/%s, where the cloud folders are gathered, "
@@ -114,7 +114,7 @@ msgstr ""
 
 #
 #
-#: src/plugins/cloud/gaudit-cloud.c:395
+#: src/plugins/cloud/gaudit-cloud.c:396
 msgid ""
 "--vfs-cache-mode full keeps a copy of what is used on this computer, and --"
 "dir-cache-time remembers the lists of files for an hour: without them, Files "
@@ -131,7 +131,7 @@ msgstr ""
 "Hvordan den monteres hver gang du logger inn, viser rclones egen "
 "dokumentasjon."
 
-#: src/plugins/cloud/gaudit-cloud.c:409
+#: src/plugins/cloud/gaudit-cloud.c:410
 #, c-format
 msgid ""
 "The account is then two disks. %s is private: what you put there is "
@@ -145,7 +145,7 @@ msgstr ""
 "slik den var, uten den krypterte mappen. Leverandøren kan lese det som "
 "ligger der. Det kan deles med andre, og det andre deler med deg, vises der."
 
-#: src/plugins/cloud/gaudit-cloud.c:418
+#: src/plugins/cloud/gaudit-cloud.c:419
 #, c-format
 msgid ""
 "%s is shareable: the account as it is, without the encrypted folder. The "
@@ -156,7 +156,7 @@ msgstr ""
 "kan lese det som ligger der. Det kan deles med andre, og det andre deler med "
 "deg, vises der."
 
-#: src/plugins/cloud/gaudit-cloud.c:424
+#: src/plugins/cloud/gaudit-cloud.c:425
 msgid ""
 "Only the private disk is mounted. Files that were at the service before and "
 "lie outside the encrypted folder are not shown here, and the provider can "
@@ -166,7 +166,7 @@ msgstr ""
 "ligger utenfor den krypterte mappen, vises ikke her, og leverandøren kan "
 "lese dem. Rapporten kan se etter dem når du ber om det."
 
-#: src/plugins/cloud/gaudit-cloud.c:429
+#: src/plugins/cloud/gaudit-cloud.c:430
 msgid ""
 "The service's own sharing (a link or a shared folder on its website) still "
 "works on what is on the private disk, but what it shares is encrypted: names "
@@ -178,7 +178,7 @@ msgstr ""
 "kryptert: navn og innhold er uleselige for alle som ikke har passordene. Vil "
 "du dele en fil med andre, legger du den på den delbare disken."
 
-#: src/plugins/cloud/gaudit-cloud.c:434
+#: src/plugins/cloud/gaudit-cloud.c:435
 msgid ""
 "To make a file private, move it from the shareable disk to the private one "
 "in the file manager. It is then encrypted, and deleted from the shareable "
@@ -192,7 +192,7 @@ msgstr ""
 "Programmet flytter ingenting selv: det som er delt med deg, eller som andre "
 "kan bruke, blir liggende der det er til du flytter det."
 
-#: src/plugins/cloud/gaudit-cloud.c:440
+#: src/plugins/cloud/gaudit-cloud.c:441
 msgid ""
 "--exclude leaves the encrypted folder out of the shareable disk. Otherwise "
 "its contents would show up there too, as unreadable names."
@@ -200,7 +200,7 @@ msgstr ""
 "--exclude holder den krypterte mappen utenfor den delbare disken. Ellers "
 "ville innholdet også vist seg der, som uleselige navn."
 
-#: src/plugins/cloud/gaudit-cloud.c:493
+#: src/plugins/cloud/gaudit-cloud.c:494
 #, c-format
 msgid ""
 "A file named %s is there already, and it is not this one, so it was left as "
@@ -209,28 +209,28 @@ msgstr ""
 "Det finnes allerede en fil som heter %s, og den er ikke denne, så den fikk "
 "være som den er."
 
-#: src/plugins/cloud/gaudit-cloud.c:495
+#: src/plugins/cloud/gaudit-cloud.c:496
 #, c-format
 msgid "%s could not be written."
 msgstr "%s kunne ikke skrives."
 
-#: src/plugins/cloud/gaudit-cloud.c:508
+#: src/plugins/cloud/gaudit-cloud.c:509
 msgid "Written."
 msgstr "Skrevet."
 
-#: src/plugins/cloud/gaudit-cloud.c:508
+#: src/plugins/cloud/gaudit-cloud.c:509
 msgid "Both written."
 msgstr "Begge er skrevet."
 
-#: src/plugins/cloud/gaudit-cloud.c:509
+#: src/plugins/cloud/gaudit-cloud.c:510
 msgid "It was there already, the same."
 msgstr "Den fantes allerede, lik."
 
-#: src/plugins/cloud/gaudit-cloud.c:510
+#: src/plugins/cloud/gaudit-cloud.c:511
 msgid "They were there already, the same."
 msgstr "De fantes allerede, like."
 
-#: src/plugins/cloud/gaudit-cloud.c:511
+#: src/plugins/cloud/gaudit-cloud.c:512
 msgid ""
 "Now stop the mount started by hand, if it runs, and switch the service on. "
 "Run these in a terminal:"
@@ -238,7 +238,7 @@ msgstr ""
 "Stopp nå monteringen som ble startet for hånd, hvis den går, og slå på "
 "tjenesten. Kjør disse i en terminal:"
 
-#: src/plugins/cloud/gaudit-cloud.c:513
+#: src/plugins/cloud/gaudit-cloud.c:514
 msgid ""
 "Now stop the mounts started by hand, if they run, and switch the services "
 "on. Run these in a terminal:"
@@ -246,27 +246,27 @@ msgstr ""
 "Stopp nå monteringene som ble startet for hånd, hvis de går, og slå på "
 "tjenestene. Kjør disse i en terminal:"
 
-#: src/plugins/cloud/gaudit-cloud.c:526
+#: src/plugins/cloud/gaudit-cloud.c:527
 msgid ""
 "It then mounts the folder at each login, and starts it again if it stops."
 msgstr ""
 "Den monterer da mappen ved hver innlogging, og starter den igjen hvis den "
 "stopper."
 
-#: src/plugins/cloud/gaudit-cloud.c:527
+#: src/plugins/cloud/gaudit-cloud.c:528
 msgid ""
 "They then mount the folders at each login, and start them again if they stop."
 msgstr ""
 "De monterer da mappene ved hver innlogging, og starter dem igjen hvis de "
 "stopper."
 
-#: src/plugins/cloud/gaudit-cloud.c:529 src/plugins/cloud/gaudit-cloud.c:647
-#: src/plugins/cloud/gaudit-cloud.c:744 src/plugins/cloud/gaudit-cloud.c:776
-#: src/plugins/cloud/gaudit-cloud.c:853
+#: src/plugins/cloud/gaudit-cloud.c:530 src/plugins/cloud/gaudit-cloud.c:648
+#: src/plugins/cloud/gaudit-cloud.c:745 src/plugins/cloud/gaudit-cloud.c:777
+#: src/plugins/cloud/gaudit-cloud.c:854
 msgid "Check"
 msgstr "Sjekk"
 
-#: src/plugins/cloud/gaudit-cloud.c:560
+#: src/plugins/cloud/gaudit-cloud.c:561
 msgid ""
 "Then mount it by hand after each login, with the command above. Until it is "
 "mounted, the folder is an ordinary empty folder on this computer: what is "
@@ -276,7 +276,7 @@ msgstr ""
 "er montert, er mappen en vanlig tom mappe på denne datamaskinen: det som "
 "legges der, blir liggende her og er ikke kryptert."
 
-#: src/plugins/cloud/gaudit-cloud.c:579
+#: src/plugins/cloud/gaudit-cloud.c:580
 msgid ""
 "Optional: mount it at each login. A mount started by hand ends when you log "
 "out. Until it is mounted again, the folder is an ordinary empty folder: what "
@@ -289,7 +289,7 @@ msgstr ""
 "kryptert. En liten tjenestefil gjør at den monteres av seg selv. Dette er "
 "filen, og hvor den legges:"
 
-#: src/plugins/cloud/gaudit-cloud.c:584
+#: src/plugins/cloud/gaudit-cloud.c:585
 msgid ""
 "Optional: mount them at each login. A mount started by hand ends when you "
 "log out. Until it is mounted again, the folder is an ordinary empty folder: "
@@ -303,7 +303,7 @@ msgstr ""
 "kryptert. En liten tjenestefil for hver disk gjør at de monteres av seg "
 "selv. Dette er filene, og hvor de legges:"
 
-#: src/plugins/cloud/gaudit-cloud.c:594
+#: src/plugins/cloud/gaudit-cloud.c:595
 msgid ""
 "The file also makes the folder read-only whenever nothing is mounted there, "
 "so nothing can be saved in it by mistake and stay on this computer "
@@ -314,7 +314,7 @@ msgstr ""
 "datamaskinen. Mens den er montert, kan du bruke den som en hvilken som helst "
 "annen mappe."
 
-#: src/plugins/cloud/gaudit-cloud.c:597
+#: src/plugins/cloud/gaudit-cloud.c:598
 msgid ""
 "The program writes this file and nothing else, only when you press the "
 "button. It never writes over another file of that name."
@@ -322,7 +322,7 @@ msgstr ""
 "Programmet skriver denne filen og ingenting annet, bare når du trykker på "
 "knappen. Det skriver aldri over en annen fil med samme navn."
 
-#: src/plugins/cloud/gaudit-cloud.c:599
+#: src/plugins/cloud/gaudit-cloud.c:600
 msgid ""
 "The program writes these files and nothing else, only when you press the "
 "button. It never writes over another file of the same name."
@@ -330,31 +330,31 @@ msgstr ""
 "Programmet skriver disse filene og ingenting annet, bare når du trykker på "
 "knappen. Det skriver aldri over en annen fil med samme navn."
 
-#: src/plugins/cloud/gaudit-cloud.c:601
+#: src/plugins/cloud/gaudit-cloud.c:602
 msgid "Skip"
 msgstr "Hopp over"
 
-#: src/plugins/cloud/gaudit-cloud.c:602
+#: src/plugins/cloud/gaudit-cloud.c:603
 msgid "Write the File"
 msgstr "Skriv filen"
 
-#: src/plugins/cloud/gaudit-cloud.c:602
+#: src/plugins/cloud/gaudit-cloud.c:603
 msgid "Write the Files"
 msgstr "Skriv filene"
 
-#: src/plugins/cloud/gaudit-cloud.c:618
+#: src/plugins/cloud/gaudit-cloud.c:619
 msgid "Run rclone config again, and answer like this:"
 msgstr "Kjør rclone config igjen, og svar slik:"
 
-#: src/plugins/cloud/gaudit-cloud.c:625
+#: src/plugins/cloud/gaudit-cloud.c:626
 msgid "The folder Encrypted on the remote you just made; rclone makes it."
 msgstr "Mappa Encrypted i oppsettet du nettopp laget; rclone lager den."
 
-#: src/plugins/cloud/gaudit-cloud.c:628
+#: src/plugins/cloud/gaudit-cloud.c:629
 msgid "The password: let rclone make one."
 msgstr "Passordet: la rclone lage et."
 
-#: src/plugins/cloud/gaudit-cloud.c:630
+#: src/plugins/cloud/gaudit-cloud.c:631
 msgid ""
 "256 bits: far beyond what anyone can guess, as a key for encryption should "
 "be."
@@ -362,15 +362,15 @@ msgstr ""
 "256 bit: langt utenfor det noen kan gjette, slik en nøkkel for kryptering "
 "bør være."
 
-#: src/plugins/cloud/gaudit-cloud.c:631
+#: src/plugins/cloud/gaudit-cloud.c:632
 msgid "Use the password rclone made."
 msgstr "Bruk passordet rclone laget."
 
-#: src/plugins/cloud/gaudit-cloud.c:632
+#: src/plugins/cloud/gaudit-cloud.c:633
 msgid "The second password, the salt: let rclone make it too."
 msgstr "Det andre passordet, saltet: la rclone lage det også."
 
-#: src/plugins/cloud/gaudit-cloud.c:639
+#: src/plugins/cloud/gaudit-cloud.c:640
 msgid ""
 "If something goes wrong half way, remove the half-made setup with rclone "
 "config delete and its name, and start again: rclone saves as it goes."
@@ -378,7 +378,7 @@ msgstr ""
 "Går noe galt halvveis, fjerner du det halvferdige oppsettet med rclone "
 "config delete og navnet, og begynner på nytt: rclone lagrer underveis."
 
-#: src/plugins/cloud/gaudit-cloud.c:641
+#: src/plugins/cloud/gaudit-cloud.c:642
 msgid ""
 "Write both passwords down and keep them somewhere safe, apart from this "
 "computer, such as a password manager. Without them the encrypted files "
@@ -389,7 +389,7 @@ msgstr ""
 "filene ikke leses av noen, heller ikke av deg, og ingen kan hente dem fram "
 "igjen."
 
-#: src/plugins/cloud/gaudit-cloud.c:644
+#: src/plugins/cloud/gaudit-cloud.c:645
 msgid ""
 "rclone shows both passwords in the terminal. Do not share what it printed "
 "with anyone, also not when asking for help: whoever has the passwords and "
@@ -399,11 +399,11 @@ msgstr ""
 "noen, heller ikke når du ber om hjelp. Den som har passordene og kontoen, "
 "kan lese de krypterte filene."
 
-#: src/plugins/cloud/gaudit-cloud.c:683
+#: src/plugins/cloud/gaudit-cloud.c:684
 msgid "How will you use it? It is your choice:"
 msgstr "Hvordan vil du bruke den? Du velger selv:"
 
-#: src/plugins/cloud/gaudit-cloud.c:684
+#: src/plugins/cloud/gaudit-cloud.c:685
 msgid ""
 "Private: what you put there is encrypted before it leaves the computer, so "
 "the provider cannot read it. rclone does it with a second setup over the "
@@ -413,7 +413,7 @@ msgstr ""
 "leverandøren ikke kan lese det. rclone gjør det med et nytt oppsett over det "
 "første, og du har passordene. Anbefalt."
 
-#: src/plugins/cloud/gaudit-cloud.c:687
+#: src/plugins/cloud/gaudit-cloud.c:688
 msgid ""
 "It encrypts what is in the files and what they are called. The service still "
 "sees how large each file is, when it was changed and uploaded, and how many "
@@ -425,7 +425,7 @@ msgstr ""
 "mapper det er, og at de er kryptert. Krypteringen holder altså filene "
 "private, men skjuler ikke at de finnes."
 
-#: src/plugins/cloud/gaudit-cloud.c:691
+#: src/plugins/cloud/gaudit-cloud.c:692
 msgid ""
 "Shareable: the account as it is. The provider can read what is there. It can "
 "be shared with others, and what others share with you shows there."
@@ -433,7 +433,7 @@ msgstr ""
 "Delbar: kontoen slik den er. Leverandøren kan lese det som ligger der. Det "
 "kan deles med andre, og det andre deler med deg, vises der."
 
-#: src/plugins/cloud/gaudit-cloud.c:693
+#: src/plugins/cloud/gaudit-cloud.c:694
 msgid ""
 "Both: two folders side by side, one of each. Choose it when the account has "
 "files already, or you share with others: you then move what is to be private "
@@ -443,30 +443,30 @@ msgstr ""
 "fra før, eller du deler med andre: da flytter du selv det som skal være "
 "privat."
 
-#: src/plugins/cloud/gaudit-cloud.c:696
+#: src/plugins/cloud/gaudit-cloud.c:697
 msgid "Shareable"
 msgstr "Delbar"
 
-#: src/plugins/cloud/gaudit-cloud.c:696
+#: src/plugins/cloud/gaudit-cloud.c:697
 msgid "Both"
 msgstr "Begge"
 
-#: src/plugins/cloud/gaudit-cloud.c:697
+#: src/plugins/cloud/gaudit-cloud.c:698
 msgid "Private"
 msgstr "Privat"
 
-#: src/plugins/cloud/gaudit-cloud.c:711 src/plugins/cloud/gaudit-cloud.c:747
+#: src/plugins/cloud/gaudit-cloud.c:712 src/plugins/cloud/gaudit-cloud.c:748
 msgid ""
 "Run rclone config in a terminal. It asks one thing at a time; answer like "
 "this:"
 msgstr ""
 "Kjør rclone config i en terminal. Den spør om én ting om gangen; svar slik:"
 
-#: src/plugins/cloud/gaudit-cloud.c:718 src/plugins/cloud/gaudit-cloud.c:753
+#: src/plugins/cloud/gaudit-cloud.c:719 src/plugins/cloud/gaudit-cloud.c:754
 msgid "Or another name, if that one is taken."
 msgstr "Eller et annet navn, hvis det er tatt."
 
-#: src/plugins/cloud/gaudit-cloud.c:720 src/plugins/cloud/gaudit-cloud.c:755
+#: src/plugins/cloud/gaudit-cloud.c:721 src/plugins/cloud/gaudit-cloud.c:756
 msgid ""
 "Type the name, not the number: the numbers in the list change between "
 "versions of rclone."
@@ -474,11 +474,11 @@ msgstr ""
 "Skriv navnet, ikke tallet: tallene i listen endrer seg mellom versjoner av "
 "rclone."
 
-#: src/plugins/cloud/gaudit-cloud.c:722 src/plugins/cloud/gaudit-cloud.c:757
+#: src/plugins/cloud/gaudit-cloud.c:723 src/plugins/cloud/gaudit-cloud.c:758
 msgid "Press Enter, to leave it empty."
 msgstr "Trykk Enter, så det står tomt."
 
-#: src/plugins/cloud/gaudit-cloud.c:727
+#: src/plugins/cloud/gaudit-cloud.c:728
 msgid ""
 "The browser opens at the service: log in there and allow rclone. rclone "
 "waits until it is done."
@@ -487,7 +487,7 @@ msgstr ""
 "venter til det er gjort."
 
 #. Translators: %s is a cloud service, e.g. "Dropbox".
-#: src/plugins/cloud/gaudit-cloud.c:734
+#: src/plugins/cloud/gaudit-cloud.c:735
 #, c-format
 msgid ""
 "The login is made between %s and rclone on this computer: the browser hands "
@@ -502,7 +502,7 @@ msgstr ""
 "rclone logger inn som sin egen app, som alle som bruker rclone deler, så "
 "tjenesten kan gjøre den tregere når det er travelt."
 
-#: src/plugins/cloud/gaudit-cloud.c:741 src/plugins/cloud/gaudit-cloud.c:773
+#: src/plugins/cloud/gaudit-cloud.c:742 src/plugins/cloud/gaudit-cloud.c:774
 msgid ""
 "rclone saves as it goes, also when stopped half way. If something went "
 "wrong, remove the half-made setup with rclone config delete and its name, "
@@ -512,22 +512,22 @@ msgstr ""
 "fjerner du det halvferdige oppsettet med rclone config delete og navnet, og "
 "begynner på nytt."
 
-#: src/plugins/cloud/gaudit-cloud.c:763
+#: src/plugins/cloud/gaudit-cloud.c:764
 msgid "Standard authentication. Type the name, as for the storage."
 msgstr "Standard innlogging. Skriv navnet, som for lagringen."
 
-#: src/plugins/cloud/gaudit-cloud.c:764
+#: src/plugins/cloud/gaudit-cloud.c:765
 msgid "Paste the one you made"
 msgstr "Lim inn det du laget"
 
-#: src/plugins/cloud/gaudit-cloud.c:766
+#: src/plugins/cloud/gaudit-cloud.c:767
 msgid ""
 "The Archive section. y only to reach the Sync or Backup section of the "
 "service's own app."
 msgstr ""
 "Delen Arkiv. y bare for å nå delen Synk eller Backup i tjenestens egen app."
 
-#: src/plugins/cloud/gaudit-cloud.c:771
+#: src/plugins/cloud/gaudit-cloud.c:772
 msgid ""
 "rclone trades the login token for a lasting one and keeps it in its own "
 "settings, ~/.config/rclone/rclone.conf. The program never sees either."
@@ -537,7 +537,7 @@ msgstr ""
 "av dem."
 
 #. Translators: %s is a cloud service, e.g. "Jottacloud".
-#: src/plugins/cloud/gaudit-cloud.c:800
+#: src/plugins/cloud/gaudit-cloud.c:801
 #, c-format
 msgid ""
 "Make a login token at %s: log in on its web site, open Settings, then "
@@ -550,25 +550,25 @@ msgstr ""
 "som vises. Det kan brukes bare én gang, og det dukker opp som en ny enhet "
 "blant de innloggede enhetene dine der."
 
-#: src/plugins/cloud/gaudit-cloud.c:807
+#: src/plugins/cloud/gaudit-cloud.c:808
 msgid "Open the Security Page"
 msgstr "Åpne sikkerhetssiden"
 
-#: src/plugins/cloud/gaudit-cloud.c:815
+#: src/plugins/cloud/gaudit-cloud.c:816
 msgid "I Have the Token"
 msgstr "Jeg har tokenet"
 
-#: src/plugins/cloud/gaudit-cloud.c:835
+#: src/plugins/cloud/gaudit-cloud.c:836
 msgid "rclone is installed."
 msgstr "rclone er installert."
 
-#: src/plugins/cloud/gaudit-cloud.c:838
+#: src/plugins/cloud/gaudit-cloud.c:839
 msgid "rclone is still not installed. Install it, then open this page again."
 msgstr ""
 "rclone er fortsatt ikke installert. Installer den, og åpne så denne siden "
 "igjen."
 
-#: src/plugins/cloud/gaudit-cloud.c:845
+#: src/plugins/cloud/gaudit-cloud.c:846
 msgid ""
 "rclone is installed, from the system's packages, so it gets updates with "
 "everything else."
@@ -576,7 +576,7 @@ msgstr ""
 "rclone er installert fra systemets pakker, så den får oppdateringer sammen "
 "med alt annet."
 
-#: src/plugins/cloud/gaudit-cloud.c:850
+#: src/plugins/cloud/gaudit-cloud.c:851
 msgid ""
 "rclone is not installed. Install it from the system's packages, so it gets "
 "updates with everything else:"
@@ -584,7 +584,7 @@ msgstr ""
 "rclone er ikke installert. Installer den fra systemets pakker, så den får "
 "oppdateringer sammen med alt annet:"
 
-#: src/plugins/cloud/gaudit-cloud.c:876
+#: src/plugins/cloud/gaudit-cloud.c:877
 msgid ""
 "The private disk is mounted at each login already. What is left is the "
 "shareable disk beside it."
@@ -592,7 +592,7 @@ msgstr ""
 "Den private disken monteres allerede ved hver innlogging. Det som gjenstår, "
 "er den delbare disken ved siden av."
 
-#: src/plugins/cloud/gaudit-cloud.c:888
+#: src/plugins/cloud/gaudit-cloud.c:889
 #, c-format
 msgid ""
 "rclone reaches it already, as %s, encrypted. What is left is choosing how to "
@@ -601,7 +601,7 @@ msgstr ""
 "rclone når den allerede, som %s, kryptert. Det som gjenstår, er å velge "
 "hvordan den skal brukes, og montere den."
 
-#: src/plugins/cloud/gaudit-cloud.c:890
+#: src/plugins/cloud/gaudit-cloud.c:891
 #, c-format
 msgid ""
 "rclone reaches it already, as %s. What is left is choosing how to use it, "
@@ -610,7 +610,7 @@ msgstr ""
 "rclone når den allerede, som %s. Det som gjenstår, er å velge hvordan den "
 "skal brukes, og montere den."
 
-#: src/plugins/cloud/gaudit-cloud.c:906
+#: src/plugins/cloud/gaudit-cloud.c:907
 #, c-format
 msgid ""
 "%s is set up on this computer already, with another program. Two programs "
@@ -623,12 +623,12 @@ msgstr ""
 "hverandre. Sett opp bare ett av dem; er det andre programmets mappe den "
 "rclone ville brukt, under ~/%s, kan ikke rclone montere der."
 
-#: src/plugins/cloud/gaudit-cloud.c:947
-#: src/plugins/cloud/gaudit-cloud-edit.c:608
+#: src/plugins/cloud/gaudit-cloud.c:948
+#: src/plugins/cloud/gaudit-cloud-edit.c:605
 msgid "Set Up a Cloud Service With rclone"
 msgstr "Sett opp en skytjeneste med rclone"
 
-#: src/plugins/cloud/gaudit-cloud.c:948
+#: src/plugins/cloud/gaudit-cloud.c:949
 msgid ""
 "rclone is a program that keeps a folder in step with a cloud service. Its "
 "source code is open and the system keeps it up to date. It logs in on this "
@@ -638,7 +638,7 @@ msgstr ""
 "Kildekoden er åpen, og systemet holder det oppdatert. Det logger inn bare på "
 "denne datamaskinen, og det kan kryptere filene dine før de forlater den."
 
-#: src/plugins/cloud/gaudit-cloud.c:951
+#: src/plugins/cloud/gaudit-cloud.c:952
 msgid ""
 "This page goes through it step by step. You run the commands yourself, in a "
 "terminal: rclone asks its own questions and writes its own settings. The "
@@ -649,17 +649,17 @@ msgstr ""
 "innstillinger. Programmet skriver ingenting og ser aldri påloggingen din."
 
 #. Translators: %s is a cloud service, e.g. "Jottacloud".
-#: src/plugins/cloud/gaudit-cloud.c:1027
+#: src/plugins/cloud/gaudit-cloud.c:1028
 #, c-format
 msgid "%s: add the shareable disk"
 msgstr "%s: legg til den delbare disken"
 
-#: src/plugins/cloud/gaudit-cloud.c:1028
+#: src/plugins/cloud/gaudit-cloud.c:1029
 #, c-format
 msgid "%s: mount at each login"
 msgstr "%s: monter ved hver innlogging"
 
-#: src/plugins/cloud/gaudit-cloud.c:1035
+#: src/plugins/cloud/gaudit-cloud.c:1036
 msgid ""
 "Every service this page knows how to set up is reached through rclone "
 "already, and mounted at each login. They are in the report."
@@ -667,7 +667,7 @@ msgstr ""
 "Alle tjenestene denne siden kan sette opp, nås allerede gjennom rclone og "
 "monteres ved hver innlogging. De står i rapporten."
 
-#: src/plugins/cloud/gaudit-cloud.c:1041
+#: src/plugins/cloud/gaudit-cloud.c:1042
 msgid ""
 "rclone is one way among several. A service's own program, a program made by "
 "others, or what the desktop has built in can keep a folder in step too. The "
@@ -684,15 +684,15 @@ msgstr ""
 "passer for deg, velger du selv."
 
 #
-#: src/plugins/cloud/gaudit-cloud.c:1046
+#: src/plugins/cloud/gaudit-cloud.c:1047
 msgid "Which cloud service?"
 msgstr "Hvilken skytjeneste?"
 
-#: src/plugins/cloud/gaudit-cloud.c:1054
+#: src/plugins/cloud/gaudit-cloud.c:1055
 msgid "Next"
 msgstr "Neste"
 
-#: src/plugins/cloud/gaudit-cloud.c:1143 src/plugins/cloud/gaudit-cloud.c:1416
+#: src/plugins/cloud/gaudit-cloud.c:1144 src/plugins/cloud/gaudit-cloud.c:1417
 msgid ""
 "It could not be determined. The service may not answer, this computer may "
 "have no connection, or rclone's login may need to be renewed: rclone config "
@@ -702,7 +702,7 @@ msgstr ""
 "kanskje ingen forbindelse, eller rclones innlogging må fornyes: det gjør "
 "rclone config reconnect med navnet på oppsettet."
 
-#: src/plugins/cloud/gaudit-cloud.c:1147
+#: src/plugins/cloud/gaudit-cloud.c:1148
 msgid ""
 "The encryption covers all of the service, so files that are not encrypted "
 "cannot be told apart from here."
@@ -710,7 +710,7 @@ msgstr ""
 "Krypteringen dekker hele tjenesten, så filer som ikke er kryptert, kan ikke "
 "skilles ut herfra."
 
-#: src/plugins/cloud/gaudit-cloud.c:1150
+#: src/plugins/cloud/gaudit-cloud.c:1151
 msgid ""
 "Everything there is in the encrypted folder. The provider sees only that "
 "encrypted files are there."
@@ -719,7 +719,7 @@ msgstr ""
 "krypterte filer der."
 
 #. Translators: %u is a number, at most 1000.
-#: src/plugins/cloud/gaudit-cloud.c:1155
+#: src/plugins/cloud/gaudit-cloud.c:1156
 #, c-format
 msgid ""
 "More than %u files and folders there are not encrypted, so the provider can "
@@ -728,7 +728,7 @@ msgstr ""
 "Mer enn %u filer og mapper der er ikke kryptert, så leverandøren kan lese "
 "dem."
 
-#: src/plugins/cloud/gaudit-cloud.c:1157
+#: src/plugins/cloud/gaudit-cloud.c:1158
 #, c-format
 msgid "%u file or folder there is not encrypted, so the provider can read it."
 msgid_plural ""
@@ -738,7 +738,7 @@ msgstr[0] ""
 msgstr[1] ""
 "%u filer og mapper der er ikke kryptert, så leverandøren kan lese dem."
 
-#: src/plugins/cloud/gaudit-cloud.c:1163
+#: src/plugins/cloud/gaudit-cloud.c:1164
 msgid ""
 "Move what is to be private from the shareable disk to the private one, in "
 "the file manager. It is then encrypted, and deleted from the shareable disk, "
@@ -750,7 +750,7 @@ msgstr ""
 "selv om leverandøren kan beholde den slettede versjonen en stund. Det som "
 "skal deles, blir liggende der det er."
 
-#: src/plugins/cloud/gaudit-cloud.c:1167
+#: src/plugins/cloud/gaudit-cloud.c:1168
 msgid ""
 "To share them, or to make them private, set up the shareable disk: Set Up "
 "With rclone offers it. Then move what is to be private to the private disk, "
@@ -763,7 +763,7 @@ msgstr ""
 "delbare disken, selv om leverandøren kan beholde den slettede versjonen en "
 "stund."
 
-#: src/plugins/cloud/gaudit-cloud.c:1172
+#: src/plugins/cloud/gaudit-cloud.c:1173
 msgid ""
 "The program moves nothing itself: what was shared with you, or what others "
 "use, stays where it is until you move it."
@@ -771,17 +771,17 @@ msgstr ""
 "Programmet flytter ingenting selv: det som er delt med deg, eller som andre "
 "bruker, blir liggende der det er til du flytter det."
 
-#: src/plugins/cloud/gaudit-cloud.c:1197
+#: src/plugins/cloud/gaudit-cloud.c:1198
 msgid "Asking the service…"
 msgstr "Spør tjenesten …"
 
 #. Translators: %s is a cloud service, e.g. "Dropbox".
-#: src/plugins/cloud/gaudit-cloud.c:1238
+#: src/plugins/cloud/gaudit-cloud.c:1239
 #, c-format
 msgid "Unencrypted Files at %s"
 msgstr "Ukrypterte filer hos %s"
 
-#: src/plugins/cloud/gaudit-cloud.c:1240
+#: src/plugins/cloud/gaudit-cloud.c:1241
 #, c-format
 msgid ""
 "rclone encrypts what goes through the private disk, and keeps it in one "
@@ -792,7 +792,7 @@ msgstr ""
 "mappe hos %s. Alt annet der, fra før eller lagt dit på en annen måte, kan "
 "leverandøren lese."
 
-#: src/plugins/cloud/gaudit-cloud.c:1244
+#: src/plugins/cloud/gaudit-cloud.c:1245
 #, c-format
 msgid ""
 "The program can ask %s how many files and folders lie outside the encrypted "
@@ -806,12 +806,12 @@ msgstr ""
 "ingen navn tas vare på eller vises."
 
 #. Translators: %s is a cloud service, e.g. "Dropbox".
-#: src/plugins/cloud/gaudit-cloud.c:1261 src/plugins/cloud/gaudit-cloud.c:1501
+#: src/plugins/cloud/gaudit-cloud.c:1262 src/plugins/cloud/gaudit-cloud.c:1502
 #, c-format
 msgid "Look at %s"
 msgstr "Se etter hos %s"
 
-#: src/plugins/cloud/gaudit-cloud.c:1293
+#: src/plugins/cloud/gaudit-cloud.c:1294
 #, c-format
 msgid ""
 "%s looks like a file encrypted with its own password, such as a password "
@@ -824,7 +824,7 @@ msgstr ""
 "passordet gjør. Den som har filen, også leverandøren, kan prøve passord mot "
 "den så mange ganger de vil. Ingen merker det."
 
-#: src/plugins/cloud/gaudit-cloud.c:1297
+#: src/plugins/cloud/gaudit-cloud.c:1298
 #, c-format
 msgid ""
 "%s looks like a key, a password or a stored login, and it is where %s gets "
@@ -835,7 +835,7 @@ msgstr ""
 "ligger der %s får den. Om leverandøren kan lese den, avhenger av om den "
 "krypteres før den forlater datamaskinen, og det kan ikke ses herfra."
 
-#: src/plugins/cloud/gaudit-cloud.c:1300
+#: src/plugins/cloud/gaudit-cloud.c:1301
 #, c-format
 msgid ""
 "%s looks like a key, a password or a stored login, and it is where %s gets "
@@ -844,7 +844,7 @@ msgstr ""
 "%s ser ut som en nøkkel, et passord eller en lagret innlogging, og den "
 "ligger der %s får den. Leverandøren kan lese det som sendes dit."
 
-#: src/plugins/cloud/gaudit-cloud.c:1304
+#: src/plugins/cloud/gaudit-cloud.c:1305
 msgid ""
 "Move it to the private disk, in the file manager: the disk's encryption then "
 "comes on top of its own, so the provider has nothing to try passwords "
@@ -856,7 +856,7 @@ msgstr ""
 "prøve passord mot. En privat disk settes opp med Sett opp med rclone. "
 "Programmet flytter ingenting selv."
 
-#: src/plugins/cloud/gaudit-cloud.c:1308
+#: src/plugins/cloud/gaudit-cloud.c:1309
 msgid ""
 "In the service's own settings, find out first whether this folder is "
 "encrypted before it leaves. If it is not, use the file manager to move the "
@@ -868,7 +868,7 @@ msgstr ""
 "flytte filen ut av skymappa eller til den private disken. Programmet flytter "
 "ingenting selv."
 
-#: src/plugins/cloud/gaudit-cloud.c:1312
+#: src/plugins/cloud/gaudit-cloud.c:1313
 msgid ""
 "Move it out of the cloud folder, or to the private disk, in the file "
 "manager. The program moves nothing itself."
@@ -876,7 +876,7 @@ msgstr ""
 "Flytt den ut av skymappa, eller til den private disken, i filbehandleren. "
 "Programmet flytter ingenting selv."
 
-#: src/plugins/cloud/gaudit-cloud.c:1316
+#: src/plugins/cloud/gaudit-cloud.c:1317
 msgid ""
 "The provider often keeps earlier versions and deleted files for a while, so "
 "it may have this one already. Where the file holds a key or a password, the "
@@ -888,22 +888,22 @@ msgstr ""
 "passord."
 
 #. Translators: the page's title.
-#: src/plugins/cloud/gaudit-cloud.c:1320
+#: src/plugins/cloud/gaudit-cloud.c:1321
 msgid "An Encrypted File in a Cloud Folder"
 msgstr "En kryptert fil i en skymappe"
 
-#: src/plugins/cloud/gaudit-cloud.c:1321
+#: src/plugins/cloud/gaudit-cloud.c:1322
 msgid "A Secret in a Cloud Folder"
 msgstr "En hemmelighet i en skymappe"
 
-#: src/plugins/cloud/gaudit-cloud.c:1421
+#: src/plugins/cloud/gaudit-cloud.c:1422
 #, c-format
 msgid "None of the %u name looked at looks like a secret."
 msgid_plural "None of the %u names looked at look like secrets."
 msgstr[0] "Det ene navnet som ble sett på, ser ikke ut som en hemmelighet."
 msgstr[1] "Ingen av de %u navnene som ble sett på, ser ut som hemmeligheter."
 
-#: src/plugins/cloud/gaudit-cloud.c:1426
+#: src/plugins/cloud/gaudit-cloud.c:1427
 #, c-format
 msgid ""
 "%u name looks like a secret. It is listed in the report, with what to do."
@@ -917,7 +917,7 @@ msgstr[1] ""
 "%u navn ser ut som hemmeligheter. De står i rapporten, hvert med hva du kan "
 "gjøre."
 
-#: src/plugins/cloud/gaudit-cloud.c:1432
+#: src/plugins/cloud/gaudit-cloud.c:1433
 msgid ""
 "It stopped before every name was looked at, since there are very many or the "
 "service answered slowly."
@@ -925,17 +925,17 @@ msgstr ""
 "Det stoppet før alle navnene var sett på, fordi det er svært mange, eller "
 "fordi tjenesten svarte sakte."
 
-#: src/plugins/cloud/gaudit-cloud.c:1455
+#: src/plugins/cloud/gaudit-cloud.c:1456
 msgid "Asking the service… With many files, this can take a few minutes."
 msgstr "Spør tjenesten … Med mange filer kan det ta noen minutter."
 
 #. Translators: %s is a cloud service, e.g. "Dropbox".
-#: src/plugins/cloud/gaudit-cloud.c:1470
+#: src/plugins/cloud/gaudit-cloud.c:1471
 #, c-format
 msgid "Secrets at %s"
 msgstr "Hemmeligheter hos %s"
 
-#: src/plugins/cloud/gaudit-cloud.c:1473
+#: src/plugins/cloud/gaudit-cloud.c:1474
 #, c-format
 msgid ""
 "What is in the encrypted folder at %s is encrypted before it leaves. "
@@ -946,7 +946,7 @@ msgstr ""
 "datamaskinen. Alt utenfor den kan leverandøren lese, og en nøkkel eller en "
 "lagret innlogging der ville være innen rekkevidde for den."
 
-#: src/plugins/cloud/gaudit-cloud.c:1476
+#: src/plugins/cloud/gaudit-cloud.c:1477
 #, c-format
 msgid ""
 "The provider can read what is at %s, and a key or a stored login there would "
@@ -955,7 +955,7 @@ msgstr ""
 "Leverandøren kan lese det som ligger hos %s, og en nøkkel eller en lagret "
 "innlogging der ville være innen rekkevidde for den."
 
-#: src/plugins/cloud/gaudit-cloud.c:1480
+#: src/plugins/cloud/gaudit-cloud.c:1481
 #, c-format
 msgid ""
 "The program can ask %s for the names of its files, outside the encrypted "
@@ -970,15 +970,15 @@ msgstr ""
 "rclone og rclones egen innlogging, og bare når du trykker på knappen. Ingen "
 "navn tas vare på, bortsett fra de som ser ut som hemmeligheter."
 
-#: src/plugins/cloud/gaudit-cloud.c:1582
+#: src/plugins/cloud/gaudit-cloud.c:1583
 msgid "Undone. The report is made again from a new look at the computer."
 msgstr "Angret. Rapporten lages på nytt fra en ny gjennomgang av datamaskinen."
 
-#: src/plugins/cloud/gaudit-cloud.c:1584
+#: src/plugins/cloud/gaudit-cloud.c:1585
 msgid "Done. The report is made again from a new look at the computer."
 msgstr "Ferdig. Rapporten lages på nytt fra en ny gjennomgang av datamaskinen."
 
-#: src/plugins/cloud/gaudit-cloud.c:1591
+#: src/plugins/cloud/gaudit-cloud.c:1592
 msgid ""
 "The program does not switch this file: it is not one of its kind, or not "
 "where it should be."
@@ -986,22 +986,22 @@ msgstr ""
 "Programmet slår ikke av eller på denne filen: den er ikke av typen "
 "programmet lager, eller ligger ikke der den skal."
 
-#: src/plugins/cloud/gaudit-cloud.c:1594
+#: src/plugins/cloud/gaudit-cloud.c:1595
 msgid "It did not work. systemctl --user status and the file's name show why."
 msgstr ""
 "Det gikk ikke. systemctl --user status med navnet på filen viser hvorfor."
 
-#: src/plugins/cloud/gaudit-cloud.c:1643
+#: src/plugins/cloud/gaudit-cloud.c:1644
 #, c-format
 msgid "%s is mounted at each login, by %s."
 msgstr "%s monteres ved hver innlogging, av %s."
 
-#: src/plugins/cloud/gaudit-cloud.c:1644
+#: src/plugins/cloud/gaudit-cloud.c:1645
 #, c-format
 msgid "%s is not mounted at login: %s is switched off."
 msgstr "%s monteres ikke ved innlogging: %s er slått av."
 
-#: src/plugins/cloud/gaudit-cloud.c:1647
+#: src/plugins/cloud/gaudit-cloud.c:1648
 msgid ""
 "Switching it off unmounts the folder now and at each login; what is at the "
 "service stays there. The program runs systemctl --user for this file only, "
@@ -1011,7 +1011,7 @@ msgstr ""
 "hos tjenesten, blir liggende der. Programmet kjører systemctl --user for "
 "bare denne filen, som deg, og spør ikke etter passord."
 
-#: src/plugins/cloud/gaudit-cloud.c:1650
+#: src/plugins/cloud/gaudit-cloud.c:1651
 msgid ""
 "Switching it on mounts the folder now and at each login. The program runs "
 "systemctl --user for this file only, as you, and asks for no password."
@@ -1019,7 +1019,7 @@ msgstr ""
 "Slår du den på, monteres mappen nå og ved hver innlogging. Programmet kjører "
 "systemctl --user for bare denne filen, som deg, og spør ikke etter passord."
 
-#: src/plugins/cloud/gaudit-cloud.c:1654
+#: src/plugins/cloud/gaudit-cloud.c:1655
 msgid ""
 "While nothing is mounted, the folder is read-only and empty, so nothing is "
 "saved there by mistake. Close windows that show the folder before switching "
@@ -1030,29 +1030,29 @@ msgstr ""
 "en mappe som er i bruk, slippes først når ingenting bruker den."
 
 #
-#: src/plugins/cloud/gaudit-cloud.c:1657
+#: src/plugins/cloud/gaudit-cloud.c:1658
 #: src/plugins/cloud/gaudit-cloud-edit.c:184
-#: src/plugins/cloud/gaudit-cloud-edit.c:628
+#: src/plugins/cloud/gaudit-cloud-edit.c:625
 msgid "Mount at Each Login"
 msgstr "Monter ved hver innlogging"
 
-#: src/plugins/cloud/gaudit-cloud.c:1676
+#: src/plugins/cloud/gaudit-cloud.c:1677
 msgid "Undo"
 msgstr "Angre"
 
-#: src/plugins/cloud/gaudit-cloud.c:1677
+#: src/plugins/cloud/gaudit-cloud.c:1678
 msgid "Switch On Again"
 msgstr "Slå på igjen"
 
-#: src/plugins/cloud/gaudit-cloud.c:1677
+#: src/plugins/cloud/gaudit-cloud.c:1678
 msgid "Switch Off Again"
 msgstr "Slå av igjen"
 
-#: src/plugins/cloud/gaudit-cloud.c:1680
+#: src/plugins/cloud/gaudit-cloud.c:1681
 msgid "Switch Off"
 msgstr "Slå av"
 
-#: src/plugins/cloud/gaudit-cloud.c:1680
+#: src/plugins/cloud/gaudit-cloud.c:1681
 msgid "Switch On"
 msgstr "Slå på"
 
@@ -1065,7 +1065,7 @@ msgid "Unmount Now"
 msgstr "Avmonter nå"
 
 #: src/plugins/cloud/gaudit-cloud-edit.c:161
-#: src/plugins/cloud/gaudit-cloud-edit.c:622
+#: src/plugins/cloud/gaudit-cloud-edit.c:619
 msgid "Mount Now"
 msgstr "Monter nå"
 
@@ -1087,7 +1087,7 @@ msgstr "Bare en tom mappe fjernes"
 
 #: src/plugins/cloud/gaudit-cloud-edit.c:177
 #: src/plugins/cloud/gaudit-cloud-edit.c:421
-#: src/plugins/cloud/gaudit-cloud-edit.c:630
+#: src/plugins/cloud/gaudit-cloud-edit.c:627
 msgid "Remove"
 msgstr "Fjern"
 
@@ -1194,13 +1194,14 @@ msgstr "Navnet kunne ikke lagres"
 
 #: src/plugins/cloud/gaudit-cloud-edit.c:486
 msgid "A name has no quotes or backslashes, and is at most 64 bytes"
-msgstr "Et navn har ikke anførselstegn eller omvendt skråstrek, og er høyst 64 byte"
+msgstr ""
+"Et navn har ikke anførselstegn eller omvendt skråstrek, og er høyst 64 byte"
 
-#: src/plugins/cloud/gaudit-cloud-edit.c:619
+#: src/plugins/cloud/gaudit-cloud-edit.c:616
 msgid "Name"
 msgstr "Navn"
 
-#: src/plugins/cloud/gaudit-cloud-edit.c:620
+#: src/plugins/cloud/gaudit-cloud-edit.c:617
 msgid "Press Enter to save the name"
 msgstr "Trykk Enter for å lagre navnet"
 
@@ -1606,7 +1607,9 @@ msgstr "{service}: {law} · {encryption}"
 msgid ""
 "not mounted, though set to be at login: what is put there now stays here, "
 "unencrypted"
-msgstr "ikke montert, selv om den skal være det ved innlogging: det som legges der nå, blir liggende her ukryptert"
+msgstr ""
+"ikke montert, selv om den skal være det ved innlogging: det som legges der "
+"nå, blir liggende her ukryptert"
 
 #: src/plugins/cloud/rules/report.scm:640
 msgid "{path} is not mounted"
@@ -1633,7 +1636,9 @@ msgstr "Satt opp, ikke montert"
 msgid ""
 "mounted folder · mounted by hand: after each login it is empty until it is "
 "mounted again"
-msgstr "montert mappe · montert for hånd: etter hver innlogging er den tom til den monteres igjen"
+msgstr ""
+"montert mappe · montert for hånd: etter hver innlogging er den tom til den "
+"monteres igjen"
 
 #: src/plugins/cloud/rules/report.scm:683
 msgid "rclone's settings are encrypted"

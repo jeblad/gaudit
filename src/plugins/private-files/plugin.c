@@ -58,6 +58,7 @@ const GauditTaskInfo gaudit_plugin_private_files = {
     .home_title = N_("Secrets in your home folder"),
     .collection_line = gaudit_private_files_line,
     .text_domain = GAUDIT_PRIVATE_FILES_DOMAIN,
+    .wiki = "Private-Files",
     .param_folders = TRUE,
     .param_read_limit = TRUE,
     .param_caches = TRUE,

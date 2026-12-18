@@ -2,10 +2,12 @@
 #include "config.h"
 
 #include <glib/gi18n.h>
+#include <string.h>
 
 #include "gaudit-window.h"
 #include "gaudit-environ.h"
 #include "gaudit-environ-page.h"
+#include "gaudit-help.h"
 #include "gaudit-self.h"
 #include "gaudit-crossfade.h"
 #include "gaudit-category.h"
@@ -56,16 +58,17 @@ struct _GauditWindow {
      * "gaudit-elevated" (a menu button); "gaudit-collapsed-only" on the
      * content's. Weak: a page's goes with it. */
     GPtrArray *switches;
-    GtkLabel *folder_title;      /* weak: the open folder's title, which follows the width */
     gboolean attention;          /* a check waits for administrator rights */
     guint progress_id;           /* updates the running rows' counters on Home */
 
     AdwOverlaySplitView *split;  /* the sidebar beside the content when wide, over it when narrow */
-    AdwNavigationView *side_nav;  /* the sidebar: its root, and a plugin's folder on top */
-    GtkListBox *sidebar;          /* the root's list: Home and the plugins */
-    GtkListBox *folder_list;      /* weak: the open folder's list */
-    int folder;                   /* the task whose folder is open, -1 for none */
-    gboolean syncing;             /* the two views are being brought in line */
+    AdwNavigationView *side_nav;  /* the sidebar: one page, its list */
+    GtkListBox *sidebar;          /* the list: Home and the plugins */
+    int folder;                   /* the plugin the page shown is within, -1 for Home */
+    gboolean syncing;             /* the content is being changed by the window itself */
+    GPtrArray *nav;               /* NavEntry: the history of the pages gone to */
+    guint nav_at;                 /* the step shown */
+    guint nav_watch;              /* told when a collection changes in place */
     gboolean close_confirmed;     /* the user chose to stop a heavy run and close */
     AdwNavigationView *content;
 
@@ -110,14 +113,14 @@ struct _GauditWindow {
 
 G_DEFINE_FINAL_TYPE(GauditWindow, gaudit_window, ADW_TYPE_APPLICATION_WINDOW)
 
-static void navigate(GauditWindow *self, int index, gboolean show_content);
+typedef enum { NAV_HOME, NAV_REPORT, NAV_PAGE } NavKind;
+static void nav_go(GauditWindow *self, NavKind kind, int task, AdwNavigationPage *page, gboolean show);
 
 /* --- Home ----------------------------------------------------------------- */
 
 static guint home_level(GauditWindow *self);
 static void fill_check_row(GauditWindow *self, gsize i);
 static void fill_check_rows(GauditWindow *self);
-static void update_report_label(GauditWindow *self);
 
 /* Whether every check that needs the password at the chosen level has run
  * and passed in this session (the status-ok shield); the others count in
@@ -254,8 +257,6 @@ static GtkWidget *row_spinner(void)
 
 /* --- Home: report level and groups ------------------------------------------ */
 
-static void open_plugin(GauditWindow *self, gsize i, int entry);
-
 /* A group's chevron: into the plugin, on the report its Home row is a
  * condensate of, made from the cached collection (whatever level that
  * collection is; the full report takes Run). */
@@ -263,7 +264,7 @@ static void on_group_chevron_clicked(GtkButton *button, gpointer user_data)
 {
     int index = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(button), "gaudit-index"));
     if (index > 0)
-        open_plugin(GAUDIT_WINDOW(user_data), (gsize)index - 1, 1);
+        nav_go(GAUDIT_WINDOW(user_data), NAV_REPORT, index - 1, NULL, TRUE);
 }
 
 /* The level Home runs at; "quick" when unset, unknown or not in the schema. */
@@ -587,7 +588,7 @@ static void fill_self_row(GauditWindow *self)
 static void on_environ_row_activated(AdwActionRow *row, gpointer user_data)
 {
     (void)row;
-    adw_navigation_view_push(GAUDIT_WINDOW(user_data)->content, gaudit_environ_page_new());
+    nav_go(GAUDIT_WINDOW(user_data), NAV_PAGE, -1, gaudit_environ_page_new(), FALSE);
 }
 
 static void on_self_row_activated(AdwActionRow *row, gpointer user_data)
@@ -595,8 +596,7 @@ static void on_self_row_activated(AdwActionRow *row, gpointer user_data)
     (void)row;
     GauditWindow *self = GAUDIT_WINDOW(user_data);
     if (self->self_result != NULL && !self->self_running)
-        adw_navigation_view_push(self->content,
-                                 gaudit_self_page_new(self->self_result, self->self_when));
+        nav_go(self, NAV_PAGE, -1, gaudit_self_page_new(self->self_result, self->self_when), FALSE);
 }
 
 static void fill_check_rows(GauditWindow *self)
@@ -648,7 +648,6 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
     g_strlcpy(self->results[task_index].when, when != NULL ? when : "",
               sizeof self->results[task_index].when);
     fill_check_row(self, task_index);
-    update_report_label(self);  /* a new collection may have come with it */
 }
 
 static AdwNavigationPage *build_home(GauditWindow *self)
@@ -803,8 +802,7 @@ static void title_in_folder(GauditWindow *self, AdwNavigationPage *page)
  * behind a report (with the same parameters) on a report or a run. Pages
  * without a process (Parameters, a fix) have no Reload. */
 
-static void open_entry(GauditWindow *self, int entry);
-static void go_home(GauditWindow *self, gboolean show);
+static void show_report(GauditWindow *self);
 static void content_set(GauditWindow *self, AdwNavigationPage *page);
 
 static void on_reload_clicked(GtkButton *button, gpointer user_data)
@@ -824,7 +822,7 @@ static void on_reload_clicked(GtkButton *button, gpointer user_data)
         /* On Parameters, its process is making the parameters: back to the
          * defaults, the generated ones made again, and the page with them. */
         gaudit_task_reset_parameters(&tasks[self->folder]);
-        open_entry(self, 0);
+        show_report(self);
         GtkWidget *overlay = gtk_widget_get_ancestor(GTK_WIDGET(self->content), ADW_TYPE_TOAST_OVERLAY);
         if (overlay != NULL)
             adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay),
@@ -836,18 +834,24 @@ static void on_reload_clicked(GtkButton *button, gpointer user_data)
     content_set(self, again);
 }
 
-/* Home's information page, on top of Home: back leads to Home. */
+/* Home's information page, the next step from Home. */
 static void on_home_info(GSimpleAction *action, GVariant *param, gpointer user_data)
 {
     (void)action;
     (void)param;
     GauditWindow *self = GAUDIT_WINDOW(user_data);
+    /* The help's front page; the program's own page while there is no help. */
+    AdwNavigationPage *help = gaudit_help_page_new("Home");
+    if (help != NULL) {
+        nav_go(self, NAV_PAGE, -1, help, FALSE);
+        return;
+    }
     AdwNavigationPage *page = gaudit_home_info_page_new();
     /* Translators: the content's title, "<page> › <page>", here "Home › Information". */
     g_autofree char *title = g_strdup_printf(_("%s › %s"), _("Home"), _("Information"));
     adw_navigation_page_set_title(page, title);
-    adw_navigation_view_push(self->content, page);
-    gtk_list_box_unselect_all(self->sidebar);  /* none of the sidebar's entries */
+    g_object_set_data(G_OBJECT(page), "gaudit-titled", GINT_TO_POINTER(1));
+    nav_go(self, NAV_PAGE, -1, page, FALSE);
 }
 
 /* The plugin's About dialog. */
@@ -862,7 +866,7 @@ static void on_about_plugin(GSimpleAction *action, GVariant *param, gpointer use
         gaudit_plugin_about_dialog(&tasks[self->folder], GTK_WIDGET(self));
 }
 
-/* Page 0, on top of the page shown: back leads to where the user was. */
+/* Page 0, the next step from the page shown. */
 static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user_data)
 {
     (void)action;
@@ -873,6 +877,13 @@ static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user
     if (self->folder >= 0 && (gsize)self->folder < n_tasks) {
         /* What it was opened from: Parameters, or a report (simplified or full). */
         const GauditTaskInfo *task = &tasks[self->folder];
+        /* The plugin's own page of the help; the program's own page while
+         * the help does not have one. */
+        AdwNavigationPage *help = task->wiki != NULL ? gaudit_help_page_new(task->wiki) : NULL;
+        if (help != NULL) {
+            nav_go(self, NAV_PAGE, self->folder, help, FALSE);
+            return;
+        }
         AdwNavigationPage *shown = adw_navigation_view_get_visible_page(self->content);
         const char *tag = shown != NULL ? adw_navigation_page_get_tag(shown) : NULL;
         GauditInfoFrom from = GAUDIT_INFO_PLAIN;
@@ -881,17 +892,12 @@ static void on_plugin_info(GSimpleAction *action, GVariant *param, gpointer user
         else if (g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0)
             /* A report at the level chosen, with the parameters on its page. */
             from = gaudit_task_has_parameters(task) ? GAUDIT_INFO_REPORT : GAUDIT_INFO_SIMPLIFIED;
-        adw_navigation_view_push(self->content, gaudit_plugin_about_page_new(task, from));
-        /* Page 0 is none of the folder's entries: nothing marked. */
-        if (self->folder_list != NULL)
-            gtk_list_box_unselect_all(self->folder_list);
+        nav_go(self, NAV_PAGE, self->folder, gaudit_plugin_about_page_new(task, from), FALSE);
     }
 }
 
 static GtkWidget *switch_new(GauditWindow *self, gboolean collapsed_only);
 static GtkWidget *titled(GtkWidget *switch_box, const char *text, GtkLabel **label_out);
-static void update_folder_title(GauditWindow *self);
-static void select_folder_row(GauditWindow *self, int entry);
 
 /* --- The report level, in the content's header bar -------
  *
@@ -941,7 +947,6 @@ static void on_level_dropdown(GObject *dropdown, GParamSpec *pspec, gpointer use
         if (page != NULL) {
             title_in_folder(self, page);
             content_set(self, page);
-            select_folder_row(self, 1);
         }
     }
     /* Home's reports at that level too, those kept for it reused. */
@@ -1022,6 +1027,24 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
     g_object_bind_property(self->split, "show-sidebar", toggle, "visible",
                            G_BINDING_INVERT_BOOLEAN | G_BINDING_SYNC_CREATE);
     adw_header_bar_pack_start(header, toggle);
+    /* Back and Forward through the history, always in view, gray while
+     * there is no step that way, or it would not show what is so now. */
+    adw_header_bar_set_show_back_button(header, FALSE);
+    static const struct { const char *icon, *action, *tip; } walk[] = {
+        { "go-previous-symbolic", "win.nav-back", N_("Back") },
+        { "go-next-symbolic", "win.nav-forward", N_("Forward") },
+    };
+    /* Side by side as one group, as GNOME joins buttons that belong together. */
+    GtkWidget *walk_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_add_css_class(walk_box, "linked");
+    for (gsize k = 0; k < G_N_ELEMENTS(walk); k++) {
+        GtkWidget *b = gtk_button_new_from_icon_name(walk[k].icon);
+        gtk_actionable_set_action_name(GTK_ACTIONABLE(b), walk[k].action);
+        gtk_widget_set_tooltip_text(b, _(walk[k].tip));
+        gtk_accessible_update_property(GTK_ACCESSIBLE(b), GTK_ACCESSIBLE_PROPERTY_LABEL, _(walk[k].tip), -1);
+        gtk_box_append(GTK_BOX(walk_box), b);
+    }
+    adw_header_bar_pack_start(header, walk_box);
     g_object_set_data(G_OBJECT(title), "gaudit-page", page);
     g_object_set_data(G_OBJECT(title), "gaudit-window", self);
     g_signal_connect_object(page, "notify::title", G_CALLBACK(on_content_title), title, G_CONNECT_SWAPPED);
@@ -1102,11 +1125,9 @@ static void on_content_pushed(AdwNavigationView *nav, gpointer user_data)
     decorate(GAUDIT_WINDOW(user_data), page);
 }
 
-/* The content: one page that has an entry in the sidebar (page; NULL for
- * Home), alone at the bottom, so it has no back button: the user moves
- * between such pages with the sidebar, which marks where they are. Pages
- * without an entry (a fix, information) are pushed on top of it and so
- * get a back button, a clear way back. */
+/* The content: one page at a time, the step of the history shown (page;
+ * NULL for Home). With nothing under it, no page has a back button of its
+ * own: Back and Forward in the header bar walk the history. */
 static void content_set(GauditWindow *self, AdwNavigationPage *page)
 {
     AdwNavigationPage *root = page != NULL ? page : build_home(self);
@@ -1131,42 +1152,11 @@ static void select_root(GauditWindow *self, int index)
         gtk_list_box_select_row(self->sidebar, row);
 }
 
-/* Back to Home, from anywhere: the sidebar to its root, the content to Home. */
-static void go_home(GauditWindow *self, gboolean show)
-{
-    self->syncing = TRUE;
-    adw_navigation_view_pop_to_tag(self->side_nav, "sidebar");
-    self->syncing = FALSE;
-    self->folder = -1;
-    content_set(self, NULL);
-    select_root(self, 0);
-    if (show)
-        show_content(self);
-}
-
-/* The folder's entries are 1 the plugin's page (its parameters, if it
- * has some, above its report: no Parameters entry of
- * their own) and 2 the plugin's own page; 0, once Parameters, is the
- * report too. Rows count from 0. */
-static int entry_row(GauditWindow *self, int entry)
-{
-    (void)self;
-    return entry - 1;
-}
-
-static void select_folder_row(GauditWindow *self, int entry)
-{
-    int index = entry_row(self, entry);
-    GtkListBoxRow *row = self->folder_list != NULL && index >= 0
-        ? gtk_list_box_get_row_at_index(self->folder_list, index) : NULL;
-    if (row != NULL && gtk_list_box_get_selected_row(self->folder_list) != row)
-        gtk_list_box_select_row(self->folder_list, row);
-}
-
-/* A folder entry: 0 the plugin's parameters (page 1), 1 its report, from
- * the cached collection; with nothing cached, a run is started (from page
- * 1 when the plugin takes parameters). */
-static void open_entry(GauditWindow *self, int entry)
+/* The plugin's page (self->folder): its report at the level chosen, with
+ * its parameters above it, kept from before at that level and with those
+ * parameters, under way, or collected now; what is missing when the
+ * plugin cannot run. */
+static void show_report(GauditWindow *self)
 {
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
@@ -1174,193 +1164,324 @@ static void open_entry(GauditWindow *self, int entry)
         return;
     const GauditTaskInfo *task = &tasks[self->folder];
     AdwNavigationPage *page = NULL;
-    if (entry == 0)
-        entry = 1;  /* the plugin's page */
-    if (entry == 2 && task->extra_page != NULL) {
-        /* The plugin's own page: an entry of its own, so no back button. */
-        page = task->extra_page();
-        if (page != NULL) {
-            adw_navigation_page_set_title(page, _(task->extra_title));
-            adw_navigation_page_set_tag(page, "extra");
-        } else {
-            entry = 0;
-        }
-    }
-    if (entry == 1) {
-        /* The report at the level chosen, with the
-         * plugin's parameters above it: kept from before at that level and
-         * with those parameters, under way, or collected now. */
-        g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
-        if (missing == NULL || missing->len == 0)
-            page = gaudit_level_report_page_new(task, home_level(self));
-    }
+    g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
+    if (missing == NULL || missing->len == 0)
+        page = gaudit_level_report_page_new(task, home_level(self));
     if (page == NULL) {
-        /* What is missing. */
         page = gaudit_task_page_new(task, self->pkg);
         adw_navigation_page_set_title(page, _("Report"));
-        entry = 1;
     }
     title_in_folder(self, page);
     content_set(self, page);
-    select_folder_row(self, entry);
-    show_content(self);
 }
 
-static void on_folder_row_activated(GtkListBox *box, GtkListBoxRow *row, gpointer user_data)
+/* --- The history --------------------------------------------------------------
+ *
+ * As a web browser's: each step is Home, a plugin's page, or a page gone to
+ * from one of those. Back and Forward move along it; going to a page takes
+ * away the steps forward of the one shown, so there is never more than one
+ * way forward. A page that can be made again is made again when the
+ * history comes back to it, so it shows what is so now and starts from the
+ * beginning; one that cannot is shown as it was left. */
+
+typedef struct {
+    int refs;
+    char *task_id, *fix_id, *line;          /* a fix for a collection line */
+    AdwNavigationPage *(*make)(void);       /* or this */
+    char *help;                             /* or a page of the help */
+} NavRecipe;
+
+static NavRecipe *recipe_ref(NavRecipe *r)
 {
-    (void)box;
+    if (r != NULL)
+        r->refs++;
+    return r;
+}
+
+static void recipe_unref(gpointer p)
+{
+    NavRecipe *r = p;
+    if (r == NULL || --r->refs > 0)
+        return;
+    g_free(r->task_id);
+    g_free(r->fix_id);
+    g_free(r->line);
+    g_free(r->help);
+    g_free(r);
+}
+
+static void page_set_recipe(AdwNavigationPage *page, NavRecipe *r)
+{
+    g_object_set_data_full(G_OBJECT(page), "gaudit-nav-recipe", r, recipe_unref);
+}
+
+void gaudit_window_page_from_fix(AdwNavigationPage *page, const char *task_id, const char *fix_id,
+                                 const char *line)
+{
+    g_return_if_fail(page != NULL && task_id != NULL && fix_id != NULL && line != NULL);
+    NavRecipe *r = g_new0(NavRecipe, 1);
+    r->refs = 1;
+    r->task_id = g_strdup(task_id);
+    r->fix_id = g_strdup(fix_id);
+    r->line = g_strdup(line);
+    page_set_recipe(page, r);
+}
+
+void gaudit_window_page_from_maker(AdwNavigationPage *page, AdwNavigationPage *(*make)(void))
+{
+    g_return_if_fail(page != NULL && make != NULL);
+    NavRecipe *r = g_new0(NavRecipe, 1);
+    r->refs = 1;
+    r->make = make;
+    page_set_recipe(page, r);
+}
+
+void gaudit_window_page_from_help(AdwNavigationPage *page, const char *name)
+{
+    g_return_if_fail(page != NULL && name != NULL);
+    NavRecipe *r = g_new0(NavRecipe, 1);
+    r->refs = 1;
+    r->help = g_strdup(name);
+    page_set_recipe(page, r);
+}
+
+/* Where the recipe's line is in the task's latest collection, or -1: the
+ * item it was about is gone, or not the same. */
+static int recipe_item(const NavRecipe *r, const GauditTaskInfo **task_out, GPtrArray **lines_out)
+{
+    const GauditTaskInfo *task = gaudit_task_by_id(r->task_id);
+    GPtrArray *lines = task != NULL && task->fix_page != NULL ? gaudit_cache_lines(task, NULL) : NULL;
+    for (guint i = 0; lines != NULL && i < lines->len; i++)
+        if (strcmp(g_ptr_array_index(lines, i), r->line) == 0) {
+            if (task_out != NULL)
+                *task_out = task;
+            if (lines_out != NULL)
+                *lines_out = lines;
+            return (int)i;
+        }
+    return -1;
+}
+
+static gboolean recipe_valid(const NavRecipe *r)
+{
+    if (r->help != NULL)
+        return gaudit_help_has(r->help);
+    return r->make != NULL || recipe_item(r, NULL, NULL) >= 0;
+}
+
+/* The page made again, or NULL when it cannot be. */
+static AdwNavigationPage *recipe_page(NavRecipe *r)
+{
+    AdwNavigationPage *page = NULL;
+    if (r->help != NULL)
+        return gaudit_help_page_new(r->help);  /* it says how it is made again itself */
+    if (r->make != NULL) {
+        page = r->make();
+    } else {
+        const GauditTaskInfo *task = NULL;
+        GPtrArray *lines = NULL;
+        int item = recipe_item(r, &task, &lines);
+        if (item >= 0)
+            page = task->fix_page(r->fix_id, lines, (guint)item);
+    }
+    if (page != NULL)
+        page_set_recipe(page, recipe_ref(r));
+    return page;
+}
+
+typedef struct {
+    NavKind kind;
+    int task;                 /* the plugin it is within; -1 Home */
+    NavRecipe *recipe;        /* NAV_PAGE: how it is made again, or NULL */
+    AdwNavigationPage *kept;  /* NAV_PAGE without one: the page, as it was left */
+} NavEntry;
+
+static void nav_entry_free(gpointer p)
+{
+    NavEntry *e = p;
+    recipe_unref(e->recipe);
+    g_clear_object(&e->kept);
+    g_free(e);
+}
+
+static gboolean nav_valid(const NavEntry *e)
+{
+    if (e->kind != NAV_PAGE)
+        return TRUE;
+    return e->recipe != NULL ? recipe_valid(e->recipe) : e->kept != NULL;
+}
+
+static NavEntry *nav_current(GauditWindow *self)
+{
+    return self->nav != NULL && self->nav_at < self->nav->len ? g_ptr_array_index(self->nav, self->nav_at) : NULL;
+}
+
+/* Back and Forward as they can be used now. */
+static void nav_update(GauditWindow *self)
+{
+    gboolean back = self->nav_at > 0 && nav_valid(g_ptr_array_index(self->nav, self->nav_at - 1));
+    gboolean forward = self->nav_at + 1 < self->nav->len
+                       && nav_valid(g_ptr_array_index(self->nav, self->nav_at + 1));
+    GAction *a = g_action_map_lookup_action(G_ACTION_MAP(self), "nav-back");
+    if (a != NULL)
+        g_simple_action_set_enabled(G_SIMPLE_ACTION(a), back);
+    a = g_action_map_lookup_action(G_ACTION_MAP(self), "nav-forward");
+    if (a != NULL)
+        g_simple_action_set_enabled(G_SIMPLE_ACTION(a), forward);
+}
+
+/* Shows the step e; page, when not NULL, is that step's page, just made. */
+static gboolean nav_show(GauditWindow *self, NavEntry *e, AdwNavigationPage *page)
+{
+    gsize n_tasks;
+    gaudit_tasks_get(&n_tasks);
+    self->folder = e->task >= 0 && (gsize)e->task < n_tasks ? e->task : -1;
+    switch (e->kind) {
+    case NAV_HOME:
+        self->folder = -1;
+        content_set(self, NULL);
+        break;
+    case NAV_REPORT:
+        show_report(self);
+        break;
+    case NAV_PAGE:
+        if (page == NULL)
+            page = e->recipe != NULL ? recipe_page(e->recipe) : e->kept;
+        if (page == NULL)
+            return FALSE;
+        title_in_folder(self, page);
+        content_set(self, page);
+        break;
+    }
+    select_root(self, self->folder + 1);
+    return TRUE;
+}
+
+/* Goes to a step: Home, plugin task's page, or page (within task, -1 for
+ * Home). Going to the step shown already shows it again, nothing added. */
+static void nav_go(GauditWindow *self, NavKind kind, int task, AdwNavigationPage *page, gboolean show)
+{
+    NavEntry *now = nav_current(self);
+    if (page != NULL)
+        g_object_ref_sink(page);
+    if (kind != NAV_PAGE && now != NULL && now->kind == kind && (kind == NAV_HOME || now->task == task)) {
+        nav_show(self, now, NULL);
+    } else {
+        NavEntry *e = g_new0(NavEntry, 1);
+        e->kind = kind;
+        e->task = kind == NAV_HOME ? -1 : task;
+        if (kind == NAV_PAGE) {
+            NavRecipe *r = g_object_get_data(G_OBJECT(page), "gaudit-nav-recipe");
+            e->recipe = recipe_ref(r);
+            if (r == NULL)
+                e->kept = g_object_ref(page);
+        }
+        /* What lay forward goes. */
+        if (self->nav->len > self->nav_at + 1)
+            g_ptr_array_remove_range(self->nav, self->nav_at + 1, self->nav->len - self->nav_at - 1);
+        g_ptr_array_add(self->nav, e);
+        self->nav_at = self->nav->len - 1;
+        nav_show(self, e, page);
+    }
+    if (page != NULL)
+        g_object_unref(page);
+    nav_update(self);
+    if (show)
+        show_content(self);
+}
+
+/* Back (step -1) or Forward (1). A step that no longer matches what is
+ * collected is not gone to, and its button turns gray. */
+static void nav_step(GauditWindow *self, int step)
+{
+    if ((step < 0 && self->nav_at == 0) || (step > 0 && self->nav_at + 1 >= self->nav->len))
+        return;
+    guint to = step < 0 ? self->nav_at - 1 : self->nav_at + 1;
+    NavEntry *e = g_ptr_array_index(self->nav, to);
+    if (!nav_valid(e)) {
+        nav_update(self);
+        return;
+    }
+    guint was = self->nav_at;
+    self->nav_at = to;
+    if (!nav_show(self, e, NULL))
+        self->nav_at = was;
+    nav_update(self);
+}
+
+static void on_nav_back(GSimpleAction *action, GVariant *param, gpointer user_data)
+{
+    (void)action;
+    (void)param;
+    nav_step(GAUDIT_WINDOW(user_data), -1);
+}
+
+static void on_nav_forward(GSimpleAction *action, GVariant *param, gpointer user_data)
+{
+    (void)action;
+    (void)param;
+    nav_step(GAUDIT_WINDOW(user_data), 1);
+}
+
+/* A collection changed in place: a step's item may be gone. */
+static void on_nav_cache_changed(const GauditTaskInfo *task, gpointer user_data)
+{
+    (void)task;
+    nav_update(GAUDIT_WINDOW(user_data));
+}
+
+/* The page shown replaced in place (made again after a change): a step
+ * shown as it was left keeps the new one. */
+static void on_content_replaced(AdwNavigationView *nav, gpointer user_data)
+{
     GauditWindow *self = GAUDIT_WINDOW(user_data);
-    int index = gtk_list_box_row_get_index(row);
-    open_entry(self, index + (index - entry_row(self, index)));
+    NavEntry *e = nav_current(self);
+    AdwNavigationPage *visible = adw_navigation_view_get_visible_page(nav);
+    if (self->syncing || e == NULL || e->kind != NAV_PAGE || e->kept == NULL || visible == NULL)
+        return;
+    g_set_object(&e->kept, visible);
+    decorate(self, visible);
+}
+
+/* The mouse's back and forward buttons. */
+static void on_mouse_button(GtkGestureClick *click, int n_press, double x, double y, gpointer user_data)
+{
+    (void)n_press;
+    (void)x;
+    (void)y;
+    guint button = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(click));
+    if (button == 8)
+        nav_step(GAUDIT_WINDOW(user_data), -1);
+    else if (button == 9)
+        nav_step(GAUDIT_WINDOW(user_data), 1);
+}
+
+void gaudit_window_open_page(GtkWidget *from, AdwNavigationPage *page)
+{
+    g_return_if_fail(page != NULL);
+    GtkRoot *root = from != NULL ? gtk_widget_get_root(from) : NULL;
+    if (root != NULL && GAUDIT_IS_WINDOW(root)) {
+        GauditWindow *self = GAUDIT_WINDOW(root);
+        nav_go(self, NAV_PAGE, self->folder, page, FALSE);
+        return;
+    }
+    GtkWidget *nav = from != NULL ? gtk_widget_get_ancestor(from, ADW_TYPE_NAVIGATION_VIEW) : NULL;
+    if (nav != NULL)
+        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+    else
+        g_object_unref(g_object_ref_sink(page));
 }
 
 static GtkWidget *sidebar_row(const char *icon, const char *title, const char *subtitle);
 static GtkWidget *primary_menu_button(void);
 
-/* The folder's report entry: the report at the level chosen. */
-static const char *report_label(const GauditTaskInfo *task)
-{
-    (void)task;
-    return _("Report");
-}
-
-/* The open folder's report entry follows the cache. */
-static void update_report_label(GauditWindow *self)
-{
-    gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    GtkListBoxRow *row = self->folder_list != NULL
-        ? gtk_list_box_get_row_at_index(self->folder_list, entry_row(self, 1)) : NULL;
-    if (row == NULL || self->folder < 0 || (gsize)self->folder >= n_tasks)
-        return;
-    GtkLabel *label = g_object_get_data(G_OBJECT(row), "gaudit-title");
-    if (label != NULL)
-        gtk_label_set_text(label, report_label(&tasks[self->folder]));
-}
-
-/* The plugin's folder in the sidebar: its parameters first, then its
- * reports (for now one, until the plugin gives the list itself). No title
- * and no administrator switch, a back button; the primary menu stays. */
-static AdwNavigationPage *folder_page(GauditWindow *self, const GauditTaskInfo *task)
-{
-    GtkListBox *list = GTK_LIST_BOX(gtk_list_box_new());
-    gtk_widget_add_css_class(GTK_WIDGET(list), "navigation-sidebar");
-    gtk_list_box_append(list, sidebar_row("gaudit-documents-symbolic", report_label(task), NULL));
-    if (task->extra_page != NULL)
-        gtk_list_box_append(list, sidebar_row(task->extra_icon, _(task->extra_title), NULL));
-    g_signal_connect(list, "row-activated", G_CALLBACK(on_folder_row_activated), self);
-    set_weak(&self->folder_list, list);
-
-    GtkWidget *scroller = gtk_scrolled_window_new();
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), GTK_WIDGET(list));
-    AdwHeaderBar *header = ADW_HEADER_BAR(adw_header_bar_new());
-    /* A title beside the back button: "Audit Center" while the content
-     * shows beside it (its title names the plugin), the plugin's name when
-     * the window is narrow and the folder shows alone. */
-    GtkLabel *folder_title = NULL;
-    adw_header_bar_set_title_widget(header, titled(NULL, "", &folder_title));
-    /* The sidebar's button at the edge, as in the root, then the back
-     * button, our own, since libadwaita's would come first. */
-    adw_header_bar_set_show_back_button(header, FALSE);
-    adw_header_bar_pack_start(header, sidebar_toggle(self));
-    GtkWidget *back = gtk_button_new_from_icon_name("go-previous-symbolic");
-    gtk_actionable_set_action_name(GTK_ACTIONABLE(back), "navigation.pop");
-    gtk_widget_set_tooltip_text(back, _("Back"));
-    gtk_accessible_update_property(GTK_ACCESSIBLE(back), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Back"), -1);
-    adw_header_bar_pack_start(header, back);
-    set_weak(&self->folder_title, folder_title);
-    g_object_set_data_full(G_OBJECT(folder_title), "gaudit-plugin", g_strdup(_(task->title)), g_free);
-    update_folder_title(self);
-    adw_header_bar_pack_end(header, primary_menu_button());
-    AdwToolbarView *view = ADW_TOOLBAR_VIEW(adw_toolbar_view_new());
-    adw_toolbar_view_add_top_bar(view, GTK_WIDGET(header));
-    adw_toolbar_view_set_content(view, scroller);
-    g_autofree char *tag = g_strdup_printf("folder-%s", task->id);
-    AdwNavigationPage *page = adw_navigation_page_new(GTK_WIDGET(view), _(task->title));
-    adw_navigation_page_set_tag(page, tag);
-    return page;
-}
-
-/* Into a plugin: its folder slides in, and the content shows entry (0
- * page 1, 1 the report from the cache; -1: page 1, or in a narrow window
- * only the folder, until an entry is picked). */
-static void open_plugin(GauditWindow *self, gsize i, int entry)
-{
-    gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
-    g_return_if_fail(i < n_tasks);
-    if (self->folder != (int)i) {
-        self->syncing = TRUE;
-        adw_navigation_view_pop_to_tag(self->side_nav, "sidebar");
-        adw_navigation_view_push(self->side_nav, folder_page(self, &tasks[i]));
-        self->syncing = FALSE;
-        self->folder = (int)i;
-    }
-    select_root(self, (int)i + 1);
-    if (entry < 0 && adw_overlay_split_view_get_collapsed(self->split)) {
-        if (self->folder_list != NULL)
-            gtk_list_box_unselect_all(self->folder_list);
-        return;
-    }
-    open_entry(self, entry < 0 ? 0 : entry);
-}
-
-/* index 0 is Home, index i > 0 is task i - 1. */
-static void navigate(GauditWindow *self, int index, gboolean show)
-{
-    gsize n_tasks;
-    gaudit_tasks_get(&n_tasks);
-    g_return_if_fail(index >= 0 && (gsize)index <= n_tasks);
-    if (index == 0)
-        go_home(self, show);
-    else  /* its report, or its setup page when there is none */
-        open_plugin(self, (gsize)index - 1, 1);
-}
-
+/* The sidebar: Home (row 0), and each plugin's page, as any step. */
 static void on_sidebar_row_activated(GtkListBox *box, GtkListBoxRow *row, gpointer user_data)
 {
     (void)box;
-    navigate(GAUDIT_WINDOW(user_data), gtk_list_box_row_get_index(row), TRUE);
-}
-
-/* The folder's back button: back to Home in the content too. */
-static void on_side_popped(AdwNavigationView *nav, AdwNavigationPage *page, gpointer user_data)
-{
-    (void)nav;
-    (void)page;
     GauditWindow *self = GAUDIT_WINDOW(user_data);
-    if (self->syncing)
-        return;
-    self->folder = -1;
-    content_set(self, NULL);
-    select_root(self, 0);
-}
-
-/* The content's back button to Home: the folder closes too. A fix page
- * popped back to its report leaves the folder open. */
-static void on_content_popped(AdwNavigationView *nav, AdwNavigationPage *page, gpointer user_data)
-{
-    (void)page;
-    GauditWindow *self = GAUDIT_WINDOW(user_data);
-    AdwNavigationPage *visible = adw_navigation_view_get_visible_page(nav);
-    if (self->syncing || visible == NULL)
-        return;
-    /* Back from a page without a sidebar entry: the entry of the page now
-     * shown is marked again. The content never goes back past the page
-     * the sidebar chose, so the folder stays as it is. */
-    const char *tag = adw_navigation_page_get_tag(visible);
-    if (self->folder < 0) {
-        if (g_strcmp0(tag, "home") == 0)
-            select_root(self, 0);
-        return;
-    }
-    if (g_strcmp0(tag, "report") == 0 || g_strcmp0(tag, "run") == 0)
-        select_folder_row(self, 1);
-    else if (g_strcmp0(tag, "extra") == 0)
-        select_folder_row(self, 2);
-    else if (g_strcmp0(tag, "about") != 0 && g_strcmp0(tag, "fix") != 0)
-        select_folder_row(self, 0);
+    int index = gtk_list_box_row_get_index(row);
+    nav_go(self, index == 0 ? NAV_HOME : NAV_REPORT, index - 1, NULL, TRUE);
 }
 
 /* Update on the plugin's page: the report made again at the level chosen,
@@ -1379,7 +1500,6 @@ static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
         return;
     title_in_folder(self, page);
     content_set(self, page);
-    select_folder_row(self, 1);
 }
 
 /* subtitle may be NULL. */
@@ -1579,15 +1699,6 @@ static GtkWidget *titled(GtkWidget *switch_box, const char *text, GtkLabel **lab
     return box;
 }
 
-static void update_folder_title(GauditWindow *self)
-{
-    if (self->folder_title == NULL)
-        return;
-    gboolean collapsed = self->split != NULL && adw_overlay_split_view_get_collapsed(self->split);
-    const char *plugin = g_object_get_data(G_OBJECT(self->folder_title), "gaudit-plugin");
-    gtk_label_set_text(self->folder_title, collapsed && plugin != NULL ? plugin : _("Audit Center"));
-}
-
 static void on_collapsed(GObject *split, GParamSpec *pspec, gpointer user_data)
 {
     (void)split;
@@ -1598,7 +1709,6 @@ static void on_collapsed(GObject *split, GParamSpec *pspec, gpointer user_data)
      * shows or hides it from there. */
     adw_overlay_split_view_set_show_sidebar(self->split, !adw_overlay_split_view_get_collapsed(self->split));
     switches_update(self);
-    update_folder_title(self);
 }
 
 static void on_close_answer(AdwAlertDialog *dialog, const char *response, gpointer user_data)
@@ -1682,8 +1792,11 @@ static void gaudit_window_dispose(GObject *object)
     }
     for (gsize g = 0; g < N_HOME_GROUPS; g++)
         set_weak(&win->groups[g], NULL);
-    set_weak(&win->folder_list, NULL);
-    set_weak(&win->folder_title, NULL);
+    if (win->nav_watch != 0) {
+        gaudit_cache_unwatch(win->nav_watch);
+        win->nav_watch = 0;
+    }
+    g_clear_pointer(&win->nav, g_ptr_array_unref);
     for (guint i = 0; win->switches != NULL && i < win->switches->len; i++)
         g_object_weak_unref(g_ptr_array_index(win->switches, i), switch_gone, win);
     g_clear_pointer(&win->switches, g_ptr_array_unref);
@@ -1751,16 +1864,14 @@ static void gaudit_window_init(GauditWindow *self)
     AdwNavigationPage *sidebar_page =
         adw_navigation_page_new(GTK_WIDGET(sidebar_view), GAUDIT_APP_NAME);
     adw_navigation_page_set_tag(sidebar_page, "sidebar");
-    /* The sidebar navigates on its own: a plugin's folder slides in over
-     * the root, like folders in Secrets. */
+    /* The sidebar is flat: each row goes to its page as any step does. */
     self->folder = -1;
     self->side_nav = ADW_NAVIGATION_VIEW(adw_navigation_view_new());
     adw_navigation_view_add(self->side_nav, sidebar_page);
-    g_signal_connect(self->side_nav, "popped", G_CALLBACK(on_side_popped), self);
 
-    /* Content: a navigation view, so a page 2 can be pushed on top. */
+    /* Content: one page at a time, the step of the history shown. */
     self->content = ADW_NAVIGATION_VIEW(adw_navigation_view_new());
-    g_signal_connect(self->content, "popped", G_CALLBACK(on_content_popped), self);
+    g_signal_connect(self->content, "replaced", G_CALLBACK(on_content_replaced), self);
     g_signal_connect(self->content, "pushed", G_CALLBACK(on_content_pushed), self);
     g_signal_connect(self->content, "notify::visible-page", G_CALLBACK(on_content_page_changed), self);
     static const GActionEntry entries[] = {
@@ -1768,6 +1879,8 @@ static void gaudit_window_init(GauditWindow *self)
         { .name = "plugin-info", .activate = on_plugin_info },
         { .name = "home-info", .activate = on_home_info },
         { .name = "start", .activate = on_start },
+        { .name = "nav-back", .activate = on_nav_back },
+        { .name = "nav-forward", .activate = on_nav_forward },
     };
     g_action_map_add_action_entries(G_ACTION_MAP(self), entries, G_N_ELEMENTS(entries), self);
 
@@ -1794,7 +1907,19 @@ static void gaudit_window_init(GauditWindow *self)
     adw_breakpoint_add_setters(narrow, G_OBJECT(self->split), "collapsed", TRUE, NULL);
     adw_application_window_add_breakpoint(ADW_APPLICATION_WINDOW(self), narrow);
 
-    navigate(self, 0, FALSE);
+    /* The mouse's back and forward buttons anywhere in the window. */
+    GtkGesture *click = gtk_gesture_click_new();
+    gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(click), 0);
+    gtk_event_controller_set_propagation_phase(GTK_EVENT_CONTROLLER(click), GTK_PHASE_CAPTURE);
+    g_signal_connect(click, "pressed", G_CALLBACK(on_mouse_button), self);
+    gtk_widget_add_controller(GTK_WIDGET(self), GTK_EVENT_CONTROLLER(click));
+
+    /* The history starts at Home, and the reports' fix pages are steps of it. */
+    gaudit_report_set_opener(gaudit_window_open_page);
+    gaudit_report_set_link_hook(gaudit_help_links);
+    self->nav = g_ptr_array_new_with_free_func(nav_entry_free);
+    self->nav_watch = gaudit_cache_watch(on_nav_cache_changed, self);
+    nav_go(self, NAV_HOME, -1, NULL, FALSE);
 }
 
 void gaudit_window_set_elevated(GauditWindow *self, gboolean elevated)
@@ -1807,6 +1932,11 @@ void gaudit_window_set_elevated(GauditWindow *self, gboolean elevated)
 
 GauditWindow *gaudit_window_new(GtkApplication *app)
 {
+    /* Back and Forward from the keyboard, as in a web browser. */
+    static const char *const back[] = { "<Alt>Left", "Back", NULL };
+    static const char *const forward[] = { "<Alt>Right", "Forward", NULL };
+    gtk_application_set_accels_for_action(app, "win.nav-back", back);
+    gtk_application_set_accels_for_action(app, "win.nav-forward", forward);
     return g_object_new(GAUDIT_TYPE_WINDOW, "application", app, NULL);
 }
 

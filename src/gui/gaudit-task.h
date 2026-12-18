@@ -48,6 +48,10 @@ typedef struct {
      * whether it is the last. NULL for runs that give a result directly. */
     gboolean (*collection_line)(const char *line, gboolean *last);
     const char *text_domain;  /* the plugin's own, for its report and fix pages */
+    /* Its own page in the help (the wiki's page name, "Cloud-Services"), which
+     * Information opens; NULL for none. Its pages named after it must be
+     * reached by links from it, which the build checks. */
+    const char *wiki;
     gboolean param_folders;   /* takes folders to search besides the home folder */
     gboolean param_read_limit;  /* takes the size up to which files are read */
     gboolean param_caches;    /* takes whether caches are searched too */
@@ -65,12 +69,6 @@ typedef struct {
      * this package backend; elsewhere they are left out, and the commands
      * run as the user alone. NULL: everywhere. */
     const char *helper_backend;
-    /* A page of its own the user opens from the plugin's folder, after its
-     * report (e.g. setting a cloud service up with rclone), NULL for none:
-     * its entry's title (N_()-marked) and icon, and a function making it. */
-    const char *extra_title;
-    const char *extra_icon;
-    AdwNavigationPage *(*extra_page)(void);
     /* While what the plugin checks is not set up, there is nothing to
      * report on: page 2 shows this setup, a sequence, in place of the
      * report, under the question mark. Made from the cached collection;

@@ -59,6 +59,7 @@ const GauditTaskInfo gaudit_plugin_snap = {
     .home_title = N_("Snap"),
     .collection_line = gaudit_snap_line,
     .text_domain = GAUDIT_SNAP_DOMAIN,
+    .wiki = "Snap",
     .fix_page = gaudit_snap_fix_page,
     .run_waiting = N_("Checking the snaps…"),
     .run_running = N_("Checking the snaps…"),

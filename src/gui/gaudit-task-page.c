@@ -10,6 +10,8 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-report.h"
+#include "gaudit-window.h"
+#include "gaudit-help.h"
 
 /* The first vertical box under w that AdwStatusPage centers. */
 static GtkWidget *centred_box(GtkWidget *w, int depth)
@@ -72,10 +74,9 @@ static void on_setup_open(GtkButton *button, gpointer user_data)
 {
     (void)user_data;
     AdwNavigationPage *(*open)(gpointer) = g_object_get_data(G_OBJECT(button), "gaudit-open");
-    GtkWidget *nav = gtk_widget_get_ancestor(GTK_WIDGET(button), ADW_TYPE_NAVIGATION_VIEW);
     AdwNavigationPage *page = open != NULL ? open(g_object_get_data(G_OBJECT(button), "gaudit-open-data")) : NULL;
-    if (page != NULL && nav != NULL)
-        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+    if (page != NULL)
+        gaudit_window_open_page(GTK_WIDGET(button), page);
 }
 
 /* How many steps an option shows: its own, and one for what is left. */
@@ -477,6 +478,7 @@ void gaudit_fix_page_set_more(AdwNavigationPage *page, const char *wiki_page)
         return;
     g_autofree char *markup = gaudit_wiki_link_markup(gtk_label_get_text(GTK_LABEL(what)), wiki_page);
     gtk_label_set_markup(GTK_LABEL(what), markup);
+    gaudit_help_links(what);
 }
 
 static void on_fix_link(AdwActionRow *row, gpointer user_data)

@@ -13,6 +13,7 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
+#include "gaudit-window.h"
 
 /* The plugin's own texts. */
 #define P_(s) g_dgettext(GAUDIT_CLOUD_DOMAIN, s)
@@ -1692,6 +1693,16 @@ static AdwNavigationPage *unit_page(GPtrArray *lines, guint item)
     return page;
 }
 
+/* The setup page as rclone's group's chevron and plus sign open it, made
+ * anew whenever the history comes back to it: it needs no collection line. */
+static AdwNavigationPage *rclone_setup(void)
+{
+    AdwNavigationPage *page = gaudit_cloud_setup_page();
+    gaudit_fix_page_set_more(page, "Cloud-Services-Set-Up-With-rclone");
+    gaudit_window_page_from_maker(page, rclone_setup);
+    return page;
+}
+
 AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL)
@@ -1703,8 +1714,7 @@ AdwNavigationPage *gaudit_cloud_fix_page(const char *fix_id, GPtrArray *lines, g
     /* rclone's group's chevron: setting a service up with rclone, the one
      * way the program offers, since rclone can make any service private. */
     if (strcmp(fix_id, "rclone") == 0) {
-        page = gaudit_cloud_setup_page();
-        wiki = "Cloud-Services-Set-Up-With-rclone";
+        return rclone_setup();
     } else if (strcmp(fix_id, "unit") == 0) {
         page = unit_page(lines, item);
         wiki = "Cloud-Services-Mounted-at-Login";

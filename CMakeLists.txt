@@ -49,6 +49,11 @@ set(GAUDIT_INSTALL_RULES_DIR ${CMAKE_INSTALL_DATADIR}/gaudit/plugins)
 # build time): in the build tree for developer builds, root-owned under
 # share/ when installed.
 set(GAUDIT_BUILD_VENDOR_KEYS_DIR ${PROJECT_BINARY_DIR}/keys/vendors)
+# The help: the wiki's pages, normalized when building (src/help), each
+# file's digest compiled into the GUI. In the build tree for developer
+# builds, root-owned under share/ when installed.
+set(GAUDIT_BUILD_HELP_DIR ${PROJECT_BINARY_DIR}/help)
+set(GAUDIT_INSTALL_HELP_DIR ${CMAKE_INSTALL_DATADIR}/gaudit/help)
 set(GAUDIT_INSTALL_VENDOR_KEYS_DIR ${CMAKE_INSTALL_DATADIR}/gaudit/keys/vendors)
 # Collectors run from the build tree in developer builds. So does the
 # helper: pkexec then asks for the password without the policy's message
@@ -59,6 +64,7 @@ if(GAUDIT_DEVELOPER_BUILD)
   set(GAUDIT_ENGINE_PATH ${PROJECT_BINARY_DIR}/src/engine/gaudit-engine)
   set(GAUDIT_RULES_DIR ${GAUDIT_BUILD_RULES_DIR})
   set(GAUDIT_VENDOR_KEYS_DIR ${GAUDIT_BUILD_VENDOR_KEYS_DIR})
+  set(GAUDIT_HELP_DIR ${GAUDIT_BUILD_HELP_DIR})
   set(GAUDIT_ORCHESTRATOR_PATH ${PROJECT_BINARY_DIR}/src/orchestrator/gaudit-orchestrator)
   set(GAUDIT_SCHEMA_DIR ${PROJECT_BINARY_DIR}/data/schemas)
   set(GAUDIT_FLATPAK_PROBE_PATH ${PROJECT_BINARY_DIR}/src/collectors/flatpak/gaudit-flatpak-probe)
@@ -76,6 +82,7 @@ else()
   set(GAUDIT_ENGINE_PATH ${GAUDIT_PKGLIBEXECDIR}/gaudit-engine)
   set(GAUDIT_RULES_DIR ${CMAKE_INSTALL_FULL_DATADIR}/gaudit/plugins)
   set(GAUDIT_VENDOR_KEYS_DIR ${CMAKE_INSTALL_FULL_DATADIR}/gaudit/keys/vendors)
+  set(GAUDIT_HELP_DIR ${CMAKE_INSTALL_FULL_DATADIR}/gaudit/help)
   set(GAUDIT_ORCHESTRATOR_PATH ${GAUDIT_PKGLIBEXECDIR}/gaudit-orchestrator)
   set(GAUDIT_SCHEMA_DIR "")  # the system schema directory
   set(GAUDIT_FLATPAK_PROBE_PATH ${GAUDIT_PKGLIBEXECDIR}/gaudit-flatpak-probe)
@@ -128,7 +135,7 @@ find_package(PkgConfig REQUIRED)
 if(NOT GAUDIT_DEVELOPER_BUILD)
   foreach(_path GAUDIT_HELPER_PATH GAUDIT_ORCHESTRATOR_PATH GAUDIT_ENGINE_PATH GAUDIT_RULES_DIR
                 GAUDIT_MANIFEST_PATH GAUDIT_SELF_GUI_PATH
-                GAUDIT_VENDOR_KEYS_DIR GAUDIT_LOCALEDIR GAUDIT_PKGLIBEXECDIR GAUDIT_SCHEMA_DIR
+                GAUDIT_VENDOR_KEYS_DIR GAUDIT_HELP_DIR GAUDIT_LOCALEDIR GAUDIT_PKGLIBEXECDIR GAUDIT_SCHEMA_DIR
                 GAUDIT_FLATPAK_PROBE_PATH GAUDIT_SNAP_PROBE_PATH GAUDIT_DNF_PROBE_PATH
                 GAUDIT_PACMAN_PROBE_PATH GAUDIT_VORTA_PROBE_PATH GAUDIT_APPIMAGE_PROBE_PATH GAUDIT_COPIES_PATH GAUDIT_DISK_SCAN_PATH
                 GAUDIT_PLACES_NOTIFY_PATH GAUDIT_XS_FOLDER_PATH)

@@ -71,4 +71,32 @@ void gaudit_window_admin_toast_withdraw(GauditWindow *self, const char *key);
 /* The summary at the top of Home, after a result came in. */
 void gaudit_window_set_worst(GauditWindow *self, gaudit_verdict worst);
 
+/* --- Going to a page -------------------------------------------------------
+ *
+ * The window keeps a history of the pages the user has gone to, as a web
+ * browser does: Back and Forward in the content's header bar walk it, and
+ * going to a page from one further back takes away what lay forward, so
+ * there are never two ways forward from one step. The content shows one
+ * page at a time, so no page has a back button of its own. */
+
+/* page, which the user goes to from the widget from (a fix, information):
+ * in the window, the next step of its history; elsewhere pushed on from's
+ * navigation view. Takes page's floating reference. */
+void gaudit_window_open_page(GtkWidget *from, AdwNavigationPage *page);
+
+/* How page is made again when the history comes back to it, so it shows
+ * what is so then and starts from the beginning: the plugin task_id's fix
+ * fix_id for the collection line line, found again, byte for byte, in the
+ * task's latest collection. While the line is not there, the step is not
+ * gone to and its button is gray: the page would show what is no longer
+ * so, or another item. A page with no way to be made again is shown as it
+ * was left. */
+void gaudit_window_page_from_fix(AdwNavigationPage *page, const char *task_id, const char *fix_id,
+                                 const char *line);
+/* Made again by make, which needs nothing (a setup page). */
+void gaudit_window_page_from_maker(AdwNavigationPage *page, AdwNavigationPage *(*make)(void));
+/* Made again as the help's page name; while the help does not have it, as
+ * it was built, the step is not gone to. */
+void gaudit_window_page_from_help(AdwNavigationPage *page, const char *name);
+
 G_END_DECLS

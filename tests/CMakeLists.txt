@@ -496,3 +496,8 @@ add_executable(test_xs_writer test_xs_writer.c)
 target_include_directories(test_xs_writer PRIVATE ${PROJECT_SOURCE_DIR}/src/helper)
 target_link_libraries(test_xs_writer PRIVATE gaudit_xs_store)
 add_test(NAME xs-writer COMMAND test_xs_writer $<TARGET_FILE:gaudit-xs-folder>)
+
+# The help: the wiki's pages normalized, links checked (src/help).
+if(TARGET gaudit-wiki-help)
+  add_test(NAME wiki-help COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/test_wiki_help.sh $<TARGET_FILE:gaudit-wiki-help>)
+endif()

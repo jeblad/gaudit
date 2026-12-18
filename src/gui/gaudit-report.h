@@ -97,6 +97,14 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                         const char *page_title, GauditReportFixFn fix_fn, GauditReportEditFn edit_fn,
                         gpointer fix_data, GDestroyNotify fix_data_free);
 
+/* How a fix page a row or a group's chevron leads to is gone to (the
+ * window's history); without one, it is pushed on the report's navigation
+ * view. */
+void gaudit_report_set_opener(void (*fn)(GtkWidget *from, AdwNavigationPage *page));
+/* What makes "Read more" links under a widget open the help; without one,
+ * they open in the browser. */
+void gaudit_report_set_link_hook(void (*fn)(GtkWidget *widget));
+
 /* The text escaped, followed by a "Read more" link to the wiki page (a plain
  * name; the address is the program's own). Free with g_free. */
 char *gaudit_wiki_link_markup(const char *text, const char *page);

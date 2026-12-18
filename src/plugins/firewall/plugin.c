@@ -43,6 +43,7 @@ const GauditTaskInfo gaudit_plugin_firewall = {
     .home_title = N_("Firewall"),
     .collection_line = gaudit_firewall_line,
     .text_domain = GAUDIT_FIREWALL_DOMAIN,
+    .wiki = "Firewall",
     .fix_page = gaudit_firewall_fix_page,
     .group_edit = gaudit_firewall_group_edit,
     /* No firewall: Set Up on its page (the services to let

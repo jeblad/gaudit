@@ -663,15 +663,43 @@ static void fix_ctx_unref(gpointer p)
     g_free(c);
 }
 
+/* How a fix page is gone to: the window's history, set by it; otherwise
+ * pushed on the navigation view the report is in. */
+static void (*open_page)(GtkWidget *from, AdwNavigationPage *page);
+
+void gaudit_report_set_opener(void (*fn)(GtkWidget *from, AdwNavigationPage *page))
+{
+    open_page = fn;
+}
+
+/* What makes "Read more" open the help (gaudit_help_links), set by the
+ * window; without it, the browser. */
+static void (*link_hook)(GtkWidget *widget);
+
+void gaudit_report_set_link_hook(void (*fn)(GtkWidget *widget))
+{
+    link_hook = fn;
+}
+
+static void go_to(GtkWidget *from, AdwNavigationPage *page)
+{
+    GtkWidget *nav = gtk_widget_get_ancestor(from, ADW_TYPE_NAVIGATION_VIEW);
+    if (open_page != NULL)
+        open_page(from, page);
+    else if (nav != NULL)
+        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+    else
+        g_object_unref(g_object_ref_sink(page));
+}
+
 static void on_row_activated(AdwActionRow *row, gpointer user_data)
 {
     FixCtx *c = user_data;
     const char *fix_id = g_object_get_data(G_OBJECT(row), "gaudit-fix");
     guint at = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(row), "gaudit-item"));
-    GtkWidget *nav = gtk_widget_get_ancestor(GTK_WIDGET(row), ADW_TYPE_NAVIGATION_VIEW);
-    AdwNavigationPage *page = fix_id != NULL && nav != NULL ? c->fn(fix_id, at, c->data) : NULL;
+    AdwNavigationPage *page = fix_id != NULL ? c->fn(fix_id, at, c->data) : NULL;
     if (page != NULL)
-        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+        go_to(GTK_WIDGET(row), page);
 }
 
 /* The chevron in a group's header: the same as a row's, for the group. */
@@ -680,10 +708,9 @@ static void on_header_clicked(GtkButton *button, gpointer user_data)
     FixCtx *c = user_data;
     const char *fix_id = g_object_get_data(G_OBJECT(button), "gaudit-fix");
     guint at = GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(button), "gaudit-item"));
-    GtkWidget *nav = gtk_widget_get_ancestor(GTK_WIDGET(button), ADW_TYPE_NAVIGATION_VIEW);
-    AdwNavigationPage *page = fix_id != NULL && nav != NULL ? c->fn(fix_id, at, c->data) : NULL;
+    AdwNavigationPage *page = fix_id != NULL ? c->fn(fix_id, at, c->data) : NULL;
     if (page != NULL)
-        adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+        go_to(GTK_WIDGET(button), page);
 }
 
 /* The text escaped, then "Read more" as a link to the wiki page: the
@@ -931,6 +958,8 @@ static void section_set(Part *p, const Sx *e, const char *domain)
     const Sx *more = field(e, "more");
     g_autofree char *md = more != NULL ? gaudit_wiki_link_markup(d, item(more, 1)->text) : NULL;
     adw_preferences_group_set_description(p->group, md != NULL ? md : d);
+    if (md != NULL && link_hook != NULL)
+        link_hook(GTK_WIDGET(p->group));
     const Sx *fix = field(e, "fix");
     if (p->go != NULL && fix != NULL) {
         gtk_widget_set_tooltip_text(p->go, t);
@@ -952,8 +981,9 @@ static void note_set(GtkWidget *label, const Sx *e, const char *domain)
      * a plain page name, opened in the browser on a click. */
     g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
     gtk_label_set_markup(GTK_LABEL(label), markup);
-    gtk_widget_set_tooltip_text(label, _("Read more: on the program's wiki, in your "
-                                         "browser"));
+    gtk_widget_set_tooltip_text(label, _("Read more: in the program's help"));
+    if (link_hook != NULL)
+        link_hook(label);
 }
 
 /* The group's rows as the report has them: those that stand are changed;

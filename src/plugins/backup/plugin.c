@@ -48,6 +48,7 @@ const GauditTaskInfo gaudit_plugin_backup = {
     .home_title = N_("Backup"),
     .collection_line = gaudit_backup_line,
     .text_domain = GAUDIT_BACKUP_DOMAIN,
+    .wiki = "Backup",
     .fix_page = gaudit_backup_fix_page,
     .group_edit = gaudit_backup_group_edit,
     .first = gaudit_backup_first,

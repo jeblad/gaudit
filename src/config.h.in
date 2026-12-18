@@ -20,6 +20,7 @@
 #define GAUDIT_ENGINE_PATH   "@GAUDIT_ENGINE_PATH@"
 /* Plugins' rule files: <dir>/<plugin-id>/report.scm. */
 #define GAUDIT_RULES_DIR     "@GAUDIT_RULES_DIR@"
+#define GAUDIT_HELP_DIR      "@GAUDIT_HELP_DIR@"
 /* The signed manifest (and <path>.minisig), the lowest version allowed,
  * and the program the helper expects the GUI to run. */
 #define GAUDIT_MANIFEST_PATH "@GAUDIT_MANIFEST_PATH@"

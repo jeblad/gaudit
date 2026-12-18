@@ -10,6 +10,7 @@
 #include "gaudit/backend.h"
 #include "gaudit-task-page.h"
 #include "gaudit/run.h"
+#include "gaudit-window.h"
 
 typedef struct {
     AdwStatusPage *status;  /* weak: the page may be left while the run goes on */
@@ -179,7 +180,12 @@ static AdwNavigationPage *fix_page(const char *fix_id, guint item, gpointer user
     FixData *d = user_data;
     if (d->task->fix_page == NULL || item >= d->lines->len)
         return NULL;
-    return d->task->fix_page(fix_id, d->lines, item);
+    AdwNavigationPage *page = d->task->fix_page(fix_id, d->lines, item);
+    /* Made again from the same line when the history comes back to it,
+     * unless the plugin said how itself. */
+    if (page != NULL && g_object_get_data(G_OBJECT(page), "gaudit-nav-recipe") == NULL)
+        gaudit_window_page_from_fix(page, d->task->id, fix_id, g_ptr_array_index(d->lines, item));
+    return page;
 }
 
 /* The plugin's own rows in a group it lets be changed on the page. */

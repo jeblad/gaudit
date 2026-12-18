@@ -509,15 +509,8 @@ static void on_name_changed(GtkEditable *entry, gpointer data)
 
 static void push(GtkWidget *from, AdwNavigationPage *page)
 {
-    GtkWidget *nav = gtk_widget_get_ancestor(from, ADW_TYPE_NAVIGATION_VIEW);
-    if (page == NULL)
-        return;
-    if (nav == NULL) {
-        g_object_ref_sink(page);
-        g_object_unref(page);
-        return;
-    }
-    adw_navigation_view_push(ADW_NAVIGATION_VIEW(nav), page);
+    if (page != NULL)
+        gaudit_window_open_page(from, page);
 }
 
 static void on_config(GtkButton *b, gpointer data)
@@ -527,7 +520,11 @@ static void on_config(GtkButton *b, gpointer data)
         /* Its page from its own line, as the collection had it. */
         g_autoptr(GPtrArray) one = g_ptr_array_new();
         g_ptr_array_add(one, e->line);
-        push(GTK_WIDGET(b), gaudit_cloud_fix_page("unit", one, 0));
+        AdwNavigationPage *page = gaudit_cloud_fix_page("unit", one, 0);
+        /* Made again from the same line in the latest collection. */
+        if (page != NULL)
+            gaudit_window_page_from_fix(page, "core.cloud", "unit", e->line);
+        push(GTK_WIDGET(b), page);
     } else if (e->kind == PICK_FOLDER) {
         push(GTK_WIDGET(b), gaudit_cloud_fix_page("rclone", NULL, 0));
     }

@@ -60,6 +60,7 @@ const GauditTaskInfo gaudit_plugin_updates = {
     .home_title = N_("Updates"),
     .collection_line = gaudit_updates_line,
     .text_domain = GAUDIT_UPDATES_DOMAIN,
+    .wiki = "Updates",
     .fix_page = gaudit_updates_fix_page,
     .backend = NULL,  /* every backend: what one cannot tell, the report says */
     .helper_backend = "debian",  /* the package files: dpkg's md5sums */

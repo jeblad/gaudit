@@ -459,6 +459,59 @@ static void page_title(const char *name, char *title, size_t len)
     title[k] = '\0';
 }
 
+/* HTML comments are for those who write the pages, never shown: a term's
+ * key in the glossary (<!-- term: plugged-in -->), the same in every
+ * language, so an entry is the same one whatever it is called, and notes
+ * to translators. They are taken out of the text, kept as blank, so the
+ * line numbers stay; a term's key must be plain and not used twice. */
+static void strip_comments(char *text)
+{
+    char keys[256][64];
+    int n_keys = 0;
+    line_no = 1;
+    for (char *p = text; *p != '\0'; p++) {
+        if (*p == '\n')
+            line_no++;
+        if (strncmp(p, "<!--", 4) != 0)
+            continue;
+        char *end = strstr(p + 4, "-->");
+        if (end == NULL) {
+            err("a comment that does not end");
+            return;
+        }
+        char *body = p + 4;
+        while (*body == ' ')
+            body++;
+        if (strncmp(body, "term:", 5) == 0) {
+            char key[64];
+            const char *k = body + 5;
+            while (*k == ' ')
+                k++;
+            /* The key runs to the comment's end, without spaces. */
+            size_t kn = 0;
+            while (k + kn < end && k[kn] != ' ')
+                kn++;
+            if (kn == 0 || kn >= sizeof key)
+                err("a term without a key, or one too long");
+            snprintf(key, sizeof key, "%.*s", (int)kn, k);
+            for (const char *c = key; *c; c++)
+                if (!(islower((unsigned char)*c) || isdigit((unsigned char)*c) || *c == '-'))
+                    err("the term's key \"%s\" is not of a-z, 0-9 and -", key);
+            for (int i = 0; i < n_keys; i++)
+                if (strcmp(keys[i], key) == 0)
+                    err("the term's key \"%s\" is used twice", key);
+            if (n_keys < 256)
+                snprintf(keys[n_keys++], sizeof keys[0], "%s", key);
+        }
+        for (char *c = p; c < end + 3; c++)
+            if (*c != '\n')
+                *c = ' ';
+            else
+                line_no++;
+        p = end + 2;
+    }
+}
+
 static void convert(Page *pg, const char *dir)
 {
     current = pg->name;
@@ -480,6 +533,7 @@ static void convert(Page *pg, const char *dir)
     fprintf(out, "))\n");
 
     char *text = strdup(pg->text);
+    strip_comments(text);
     char *saveptr = NULL;
     /* Lines kept, so a paragraph's lines are joined and code is not. */
     char **lines = NULL;

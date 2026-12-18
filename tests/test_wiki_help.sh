@@ -50,6 +50,16 @@ awk 'BEGIN { for (i = 0; i < 300; i++) printf "word%d ", i; print "" }' >> "$dir
 long=$(grep -o '(text "[^"]*"' "$dir/out/en/Plug.help" | awk 'length($0) > 255 + 8' | head -1)
 [ -z "$long" ] || fail "a run longer than the reader takes"
 
+# Comments are never shown; a glossary's term key is plain and used once.
+make_wiki
+printf '<!-- term: plugged-in -->\n### Plugged in\n\nA stick.\n\n<!-- translators: secret note -->\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>/dev/null || fail "a page with comments was refused"
+grep -q 'secret note\|term:' "$dir/out/en/Plug.help" && fail "a comment reached the help"
+grep -q '(text "Plugged in")' "$dir/out/en/Plug.help" || fail "the heading after a comment is gone"
+printf '<!-- term: plugged-in -->\nAgain.\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" && fail "a term key used twice was taken"
+grep -q 'used twice' "$dir/err" || fail "the twice-used key is not named"
+
 # A link to a page that is not there.
 make_wiki
 printf 'See [[Nowhere]].\n' >> "$dir/wiki/Plug.md"

@@ -100,7 +100,8 @@
     <!-- gAudit's own names, so no icon theme can replace them: the shape
          carries the meaning. The shield outline is adwaita-icon-theme's
          security-* (LGPL-3.0, as above); high, medium and low are those
-         icons renamed, ok and unknown add a check mark and a question mark. -->
+         icons renamed, ok and unknown add a check mark and a question mark,
+         info an exclamation mark, for the help's pages, which change nothing. -->
     <file preprocess="xml-stripblanks" alias="gaudit-status-ok-symbolic.svg">icons/scalable/actions/gaudit-status-ok-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-high-symbolic.svg">icons/scalable/actions/gaudit-status-high-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-medium-symbolic.svg">icons/scalable/actions/gaudit-status-medium-symbolic.svg</file>
@@ -110,6 +111,7 @@
     <file preprocess="xml-stripblanks" alias="gaudit-status-medium-symbolic-rtl.svg">icons/scalable/actions/gaudit-status-medium-rtl-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-low-symbolic.svg">icons/scalable/actions/gaudit-status-low-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-unknown-symbolic.svg">icons/scalable/actions/gaudit-status-unknown-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-status-info-symbolic.svg">icons/scalable/actions/gaudit-status-info-symbolic.svg</file>
     <!-- The Updates plugin's sidebar icon: adwaita-icon-theme's
          package-x-generic-symbolic (LGPL-3.0, as above), renamed. -->
     <file preprocess="xml-stripblanks" alias="gaudit-packages-symbolic.svg">icons/scalable/actions/gaudit-packages-symbolic.svg</file>

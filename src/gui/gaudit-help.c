@@ -510,27 +510,25 @@ AdwNavigationPage *gaudit_help_page_new(const char *page)
         g_object_unref(r.box);
         return NULL;
     }
+    /* As every page of the program: a status page from the top, the
+     * shield and the title as a report's have them, so neither moves when
+     * the user goes between them. The shield is the help's own, the
+     * exclamation mark, so it is plain the page only explains and changes
+     * nothing. */
+    AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
+    adw_status_page_set_icon_name(status, "gaudit-status-info-symbolic");
+    adw_status_page_set_title(status, r.title);
     GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
-    gtk_widget_set_margin_top(content, 24);
-    gtk_widget_set_margin_bottom(content, 24);
-    gtk_widget_set_margin_start(content, 12);
-    gtk_widget_set_margin_end(content, 12);
-    GtkWidget *heading = gtk_label_new(r.title);
-    gtk_label_set_wrap(GTK_LABEL(heading), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(heading), 0.0f);
-    gtk_widget_add_css_class(heading, "title-1");
-    gtk_box_append(GTK_BOX(content), heading);
     gtk_box_append(GTK_BOX(content), r.box);
     g_object_unref(r.box);
     if (r.links != NULL)
         gtk_box_append(GTK_BOX(content), GTK_WIDGET(r.links));
     gtk_box_append(GTK_BOX(content), version_line(page));
     GtkWidget *clamp = adw_clamp_new();
-    adw_clamp_set_maximum_size(ADW_CLAMP(clamp), 760);
     adw_clamp_set_child(ADW_CLAMP(clamp), content);
-    GtkWidget *scroll = gtk_scrolled_window_new();
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), clamp);
+    adw_status_page_set_child(status, clamp);
+    GtkWidget *scroll = GTK_WIDGET(status);
     /* Translators: the content's title on a page of the help, "Help › <page>". */
     g_autofree char *title = g_strdup_printf(_("%s › %s"), _("Help"), r.title);
     AdwNavigationPage *nav = gaudit_page_wrap(scroll, title, "help");

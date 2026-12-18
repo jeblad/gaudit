@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 12:15+0100\n"
+"POT-Creation-Date: 2026-12-18 13:38+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -319,7 +319,7 @@ msgstr "Hjem"
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
 #. Translators: the content's title on a page of the help, "Help › <page>".
 #: src/gui/gaudit-window.c:791 src/gui/gaudit-window.c:851
-#: src/gui/gaudit-help.c:524
+#: src/gui/gaudit-help.c:533
 #, c-format
 msgid "%s › %s"
 msgstr "%s › %s"
@@ -483,40 +483,40 @@ msgstr "Sjekken kunne ikke fullføres"
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
-#: src/gui/gaudit-help.c:298
+#: src/gui/gaudit-help.c:303
 msgid "Links Out of the Help"
 msgstr "Lenker ut av hjelpen"
 
-#: src/gui/gaudit-help.c:299
+#: src/gui/gaudit-help.c:304
 msgid "These open in your browser."
 msgstr "Disse åpnes i nettleseren."
 
-#: src/gui/gaudit-help.c:311 src/gui/gaudit-task-page.c:512
+#: src/gui/gaudit-help.c:316 src/gui/gaudit-task-page.c:512
 #: src/gui/gaudit-environ-page.c:282
 msgid "Opens in your browser"
 msgstr "Åpnes i nettleseren"
 
 #. Translators: %s is a date (2026-12-16), %s a version of the wiki (57cdcb7).
-#: src/gui/gaudit-help.c:455
+#: src/gui/gaudit-help.c:461
 #, c-format
 msgid "This help is the wiki as of %s (%s)."
 msgstr "Denne hjelpen er wikien slik den var %s (%s)."
 
 #. Translators: %s is the program's version, e.g. 0.1.0.
-#: src/gui/gaudit-help.c:458
+#: src/gui/gaudit-help.c:464
 #, c-format
 msgid "This help is the wiki as it was for version %s."
 msgstr "Denne hjelpen er wikien slik den var for versjon %s."
 
-#: src/gui/gaudit-help.c:461
+#: src/gui/gaudit-help.c:467
 msgid "The newest is on the wiki"
 msgstr "Den nyeste står på wikien"
 
-#: src/gui/gaudit-help.c:469
+#: src/gui/gaudit-help.c:475
 msgid "The wiki opens in your browser"
 msgstr "Wikien åpnes i nettleseren"
 
-#: src/gui/gaudit-help.c:524
+#: src/gui/gaudit-help.c:533
 msgid "Help"
 msgstr "Hjelp"
 
@@ -4000,6 +4000,9 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid "Help: this page explains, and changes nothing"
+#~ msgstr "Hjelp: denne siden forklarer og endrer ingenting"
 
 #~ msgid "Set Up With rclone"
 #~ msgstr "Sett opp med rclone"

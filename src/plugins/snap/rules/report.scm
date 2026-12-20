@@ -220,7 +220,7 @@
 
 ;; The same on every report, an empty one too; why it is empty is its lead.
 (define what-it-does
-  (msg (G_ "The program reads what each snap may reach, from the interfaces snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made.")))
+  (msg (G_ "The program reads what each snap may reach, from the [[interfaces|Glossary#interface]] snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made.")))
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
@@ -292,26 +292,26 @@
                                         (else (msg (G_ "No snap reaches far beyond its sandbox")))))
                      (list 'description what-it-does)
                      (list 'lead (msg (G_ "What keeps the snaps up to date comes first. Then each snap is listed once, under the most serious thing found about it.")))))
-       (list (list 'note (msg (G_ "Snaps run in a sandbox, so a flaw in a snap reaches only what the sandbox lets through. That holds only while the interfaces stay narrow and snapd keeps the snaps updated.")) (list 'more "Snap")))
+       (list (list 'note (msg (G_ "Snaps run in a [[sandbox|Glossary#sandbox]], so a flaw in a snap reaches only what the sandbox lets through. That holds only while the [[interfaces|Glossary#interface]] stay narrow and snapd keeps the snaps updated.")) (list 'more "Snap")))
          ;; One group per question, each one row on Home.
          (cons (section (G_ "Kept Up to Date") (G_ "Whether snapd refreshes the snaps by itself.")
                         (refresh-summary rf))
                refresh)
          (if (null? apps)
-             (list (section (G_ "Snaps") (G_ "Each snap, and what it may reach beyond its sandbox."))
+             (list (section (G_ "Snaps") (G_ "Each snap, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."))
                    (row 'ok (msg (G_ "No snaps with programs are installed")) (msg (G_ "Only the system's own, if anything"))))
              '())
          (group (G_ "Snaps That May Leave the Sandbox")
-                (G_ "No sandbox, developer mode, or an interface out of it: such a snap can do much of what you can.")
+                (G_ "No [[sandbox|Glossary#sandbox]], developer mode, or an [[interface|Glossary#interface]] out of it: such a snap can do much of what you can.")
                 leaves)
          (group (G_ "Snaps Without Updates")
                 (G_ "Installed from a file, so never refreshed, or held from updates.")
                 no-updates)
          (group (G_ "Snaps With Wide Access")
-                (G_ "Interfaces that reach your files, keys, camera, microphone or the network's settings. A warning when the store has not verified who publishes the snap.")
+                (G_ "[[Interfaces|Glossary#interface]] that reach your files, keys, camera, microphone or the network's settings. A warning when the store has not [[verified|Glossary#verified]] who publishes the snap.")
                 wide)
          (group (G_ "Snaps Within Their Sandbox")
-                (G_ "Snaps that reach nothing far beyond their sandbox.")
+                (G_ "Snaps that reach nothing far beyond their [[sandbox|Glossary#sandbox]].")
                 within
                 (list 'summary (msgn (N_ "{n} snap stays within its sandbox"
                                          "{n} snaps stay within their sandbox")

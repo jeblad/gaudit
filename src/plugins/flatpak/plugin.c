@@ -14,11 +14,11 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
     .summary = N_("Shows what each Flatpak app may reach beyond its sandbox."),
     .details = N_("A Flatpak app runs in a sandbox, a fence that keeps it from the rest of the "
                   "computer unless it asks for more. Each app says what it needs: the whole home "
-                  "folder, every device, the way out of the sandbox altogether. This plugin reads "
+                  "folder, every device, or a way out of the sandbox altogether. This plugin reads "
                   "what every installed app is allowed, including changes made with overrides, "
                   "and whether its runtime still gets security updates.\n\n"
-                  "It reads only what is on this computer, and says who can reach what. It does "
-                  "not judge how well an app is made. It changes nothing."),
+                  "It reads only what is on this computer, and shows what each app can reach. It "
+                  "does not judge how well an app is made, and changes nothing."),
     .why = N_("An app that may reach your whole home folder can read every file there, keys and "
               "passwords included. One that may leave its sandbox can do anything you can. "
               "Knowing which apps have that is the first step to deciding whether they should."),
@@ -37,9 +37,10 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
                        "\n"
                        "Wide access is a warning when Flathub has not verified who publishes the "
                        "app, and a recommendation when it has. Without verification, someone "
-                       "other than the developer is one more who can change what runs. A program "
-                       "downloaded from its vendor, and whether Flathub has verified who "
-                       "publishes it, are said as facts. Each problem leads to what can be done."),
+                       "other than the developer is one more who can change what runs. The report "
+                       "also notes whether an app downloads software from its vendor, and whether "
+                       "Flathub has verified who publishes it. Each problem leads to what can be "
+                       "done."),
     .icon = "gaudit-flatpak-symbolic",
     .capabilities = NULL,
     .params = NULL,

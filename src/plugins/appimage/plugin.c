@@ -21,20 +21,21 @@ const GauditTaskInfo gaudit_plugin_appimage = {
               "of the libraries it needs, which grow old, and it runs with all your rights. The older "
               "it is, the more fixes it has missed."),
     .about_parameters = NULL,
-    .about_report = N_("The report lists every AppImage the program found, with when it was built. The "
-                       "age is that of your copy, read from inside the file, not of the program.\n"
+    .about_report = N_("The report lists every AppImage the program found, and shows when each was "
+                       "built. The age is that of your copy, read from inside the file, not of the "
+                       "app.\n"
                        "\n"
                        "This is how each is judged:\n"
                        "• under six months: only a fact\n"
                        "• six months or more: a recommendation to update, since a new version should "
                        "be out\n"
-                       "• a year or more: a warning that the program seems abandoned, or that the "
-                       "copy is an old one\n"
+                       "• a year or more: a warning that the app seems abandoned, or that the copy is "
+                       "an old one\n"
                        "• not readable: the age is not known\n"
                        "\n"
                        "An AppImage can carry its own update information, and the report then says so. "
-                       "The program never runs it, since it knows nothing about the program and there "
-                       "is no signature to check. Running it is your own responsibility."),
+                       "The program never runs it, since it knows nothing about the app inside and "
+                       "there is no signature to check. Running it is your own responsibility."),
     .icon = "gaudit-appimage-symbolic",
     .capabilities = NULL,
     .params = NULL,

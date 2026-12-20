@@ -703,8 +703,8 @@
                                              (entries-of 'bk-xs-box-copy entries))))))
         (cons (section (G_ "Secondary Copies in the Cloud")
                        (if box
-                           (msgn (N_ "A copy {every}, {n} kept by root and uploaded to the service, out of reach of your account."
-                                     "A copy {every}, {n} kept by root and uploaded to the service, out of reach of your account.")
+                           (msgn (N_ "A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the service, out of reach of your account."
+                                     "A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the service, out of reach of your account.")
                                  keep-n (list 'every (cloud-every (field c 'every))) (list 'n keep-n))
                            (msgn (N_ "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware."
                                      "A copy {every} to a cloud service's folder, {n} kept. It guards against fire and theft, not ransomware.")

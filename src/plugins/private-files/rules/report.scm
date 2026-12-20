@@ -204,8 +204,8 @@
          ;; What the plugin does; at Quick, how far it looked.
          (description
           (if quick
-              (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
-              (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))))
+              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
+              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them.")))))
     (list 'report (list 'verdict v) (list 'title title) (list 'description description)
           ;; What is listed, or why nothing is.
           (list 'lead
@@ -334,12 +334,12 @@
     (if (not summary)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Your home folder could not be searched")))
-                    (list 'description (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))
+                    (list 'description (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them.")))
                     (list 'lead (msg (G_ "Nothing is known about the files that were not searched.")))))
         (append
          (list (head summary (quick? input) far-problems))
          ;; Why it matters, with the one link to the wiki.
-         (list (list 'note (msg (G_ "A secret is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account."))
+         (list (list 'note (msg (G_ "A [[secret|Glossary#secret]] is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account."))
                      (list 'more "Private-Files")))
          (search-rows summary)
          (section searched findings
@@ -358,7 +358,7 @@
                   #f)
          (section searched findings (lambda (i) (< (field i 'reach) 2))
                   (G_ "Only you can read these")
-                  (G_ "This is how secrets should be kept. Listed so you know where they are.")
+                  (G_ "This is how [[secrets|Glossary#secret]] should be kept. Listed so you know where they are.")
                   (let ((n (count-of (lambda (i) (< (field i 'reach) 2)) findings)))
                     (if (quick? input)
                         (msgn (N_ "The usual places for secrets are closed · {n} secret found"

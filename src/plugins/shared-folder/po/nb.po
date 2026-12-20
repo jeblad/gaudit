@@ -127,7 +127,7 @@ msgstr ""
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:278
 msgid "Some of it could not be looked at."
-msgstr "Noe av det kunne ikke ses på."
+msgstr "Noe av det kunne ikke undersøkes."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:282
 msgid "Nothing has been moved."
@@ -186,7 +186,7 @@ msgid ""
 "password, and change and delete its files: at home, or on a café's Wi-Fi."
 msgstr ""
 "%s er delt slik at alle på lokalnettet kan åpne den uten passord, og endre "
-"og slette filene i den: hjemme, eller på kafeens Wi-Fi."
+"og slette filene i den: hjemme, eller på kaféens trådløse nett."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:359
 #, c-format
@@ -195,7 +195,7 @@ msgid ""
 "password: at home, or on a café's Wi-Fi."
 msgstr ""
 "%s er delt slik at alle på lokalnettet kan åpne den uten passord: hjemme, "
-"eller på kafeens Wi-Fi."
+"eller på kaféens trådløse nett."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:361
 #, c-format
@@ -250,7 +250,7 @@ msgid ""
 msgstr ""
 "Samba er satt opp til å godta SMB1, den første versjonen av protokollen. Den "
 "har kjente svakheter, og datamaskiner fra de siste ti årene trenger den "
-"ikke: Windows har latt den være ute siden 2017."
+"ikke: Windows har utelatt den siden 2017."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:390
 msgid ""
@@ -259,7 +259,7 @@ msgid ""
 "own default. Then have Samba read its settings again with this command."
 msgstr ""
 "Endre som administrator server min protocol til SMB2_02 i delen [global] av /"
-"etc/samba/smb.conf, eller fjern linjen, siden det er Sambas egen standard. "
+"etc/samba/smb.conf, eller fjern linjen, siden det er Samba sin egen standard. "
 "La så Samba lese innstillingene sine på nytt med denne kommandoen."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:394
@@ -354,9 +354,9 @@ msgid ""
 "Without its own password setting, anyone there can open it, and change and "
 "delete its files."
 msgstr ""
-"GNOME Deling deler mappen for deling med andre på lokalnettet, på nettene "
-"Innstillinger slår den på for, over vanlig HTTP. Uten sin egen "
-"passordinnstilling kan alle der åpne den, og endre og slette filene i den."
+"GNOME Deling deler mappen for deling med andre på lokalnettet over vanlig "
+"HTTP, på nettene der Innstillinger slår den på. Uten en egen "
+"passordinnstilling kan alle der åpne den og endre og slette filene i den."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:454
 msgid ""
@@ -463,8 +463,8 @@ msgstr ""
 "datamaskinen alene, med valget for adressen:\n"
 "• python3 -m http.server --bind 127.0.0.1\n"
 "• php -S 127.0.0.1:8000\n"
-"• Djangos runserver 127.0.0.1:8000\n"
-"• Flasks --host 127.0.0.1\n"
+"• Django sin runserver 127.0.0.1:8000\n"
+"• Flask sin --host 127.0.0.1\n"
 "• Vite og de fleste andre: --host 127.0.0.1\n"
 "\n"
 "For å stoppe den trykker du Ctrl-C der den ble startet. Da slutter den med "
@@ -496,9 +496,9 @@ msgid ""
 "It is on another disk or a network folder, so it is not looked in here, and "
 "nothing is moved into or out of it. Whether to keep it is up to you."
 msgstr ""
-"Den ligger på en annen disk eller i en nettverksmappe, så den ses ikke i "
-"her, og ingenting flyttes inn i eller ut av den. Om den skal beholdes, er "
-"opp til deg."
+"Den ligger på en annen disk eller i en nettverksmappe, så den blir ikke "
+"undersøkt her, og ingenting flyttes inn i eller ut av den. Om du vil beholde "
+"den, er opp til deg."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:578
 msgid ""
@@ -516,7 +516,7 @@ msgid ""
 msgstr ""
 "Noe deler en av de to mappene, så ingenting flyttes eller fjernes her: det "
 "ville endre hva som deles uten at du ser det. Avgjør først om delingen er "
-"ment."
+"tilsiktet."
 
 #: src/plugins/shared-folder/gaudit-shared-folder.c:585
 msgid ""
@@ -616,7 +616,7 @@ msgstr "russisk"
 
 #: src/plugins/shared-folder/rules/report.scm:121
 msgid "The folder for sharing, set in your user folder settings"
-msgstr "Mappa for deling, satt i innstillingene for brukermappene dine"
+msgstr "Mappen for deling, satt i innstillingene for brukermappene dine"
 
 #: src/plugins/shared-folder/rules/report.scm:123
 msgid "Set as the folder for sharing, but it is not there"
@@ -624,11 +624,11 @@ msgstr "Satt som mappen for deling, men den finnes ikke"
 
 #: src/plugins/shared-folder/rules/report.scm:124
 msgid "The folder for sharing is switched off"
-msgstr "Mappa for deling er slått av"
+msgstr "Mappen for deling er slått av"
 
 #: src/plugins/shared-folder/rules/report.scm:125
 msgid "Your user folder settings point it at the home folder itself"
-msgstr "Innstillingene for brukermappene dine peker den til selve hjemmemappa"
+msgstr "Innstillingene for brukermappene dine peker den mot selve hjemmemappen"
 
 #: src/plugins/shared-folder/rules/report.scm:126
 msgid "No folder for sharing is set up"
@@ -648,11 +648,11 @@ msgstr "De er ikke skrevet slik systemet skriver dem"
 
 #: src/plugins/shared-folder/rules/report.scm:133
 msgid "on another disk or a network folder, not looked in"
-msgstr "på en annen disk eller i en nettverksmappe, ikke sett i"
+msgstr "på en annen disk eller i en nettverksmappe, ikke undersøkt"
 
 #: src/plugins/shared-folder/rules/report.scm:134
 msgid "could not be looked in"
-msgstr "kunne ikke ses i"
+msgstr "kunne ikke undersøkes"
 
 #: src/plugins/shared-folder/rules/report.scm:135
 msgid "empty"
@@ -1169,7 +1169,7 @@ msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:532
 msgid "The Folder for Sharing"
-msgstr "Mappa for deling"
+msgstr "Mappen for deling"
 
 #: src/plugins/shared-folder/rules/report.scm:533
 msgid ""
@@ -1358,8 +1358,8 @@ msgid ""
 "Samba's settings include other files. The program does not read them, so "
 "what they set is not shown."
 msgstr ""
-"Innstillingene til Samba tar med andre filer. Programmet leser dem ikke, så "
-"det de setter, vises ikke."
+"Innstillingene til Samba inkluderer andre filer. Programmet leser dem ikke, "
+"så det som settes der, vises ikke."
 
 #: src/plugins/shared-folder/rules/report.scm:622
 msgid "Secrets in Folders for Sharing"
@@ -1367,13 +1367,13 @@ msgstr "Hemmeligheter i mapper for deling"
 
 #: src/plugins/shared-folder/rules/report.scm:623
 msgid ""
-"Files that look like secrets, such as keys and stored logins, put in a "
-"folder for sharing, often by mistake. What a service shares, others on the "
-"local network can fetch."
+"Files that look like [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] "
+"and stored logins, put in a folder for sharing, often by mistake. What a "
+"service shares, others on the local network can fetch."
 msgstr ""
-"Filer som ser ut som hemmeligheter, for eksempel nøkler og lagrede "
-"innlogginger, lagt i en mappe for deling, ofte ved en feil. Det en tjeneste "
-"deler, kan andre på lokalnettet hente."
+"Filer som ser ut som [[hemmeligheter|Glossary#secret]], som [[nøkler|Glossary#key]] "
+"og lagrede innlogginger, lagt i en mappe for deling (ofte ved en feil). Det en "
+"tjeneste deler, kan andre på lokalnettet hente."
 
 #: src/plugins/shared-folder/rules/report.scm:625
 msgid "No secrets found in the folders for sharing"
@@ -1413,7 +1413,7 @@ msgid ""
 "file was looked at."
 msgstr ""
 "Søket etter hemmeligheter stoppet ved grensen sin i en stor mappe, så ikke "
-"alle filene ble sett på."
+"alle filene ble undersøkt."
 
 #: src/plugins/shared-folder/rules/report.scm:643
 msgid "Only the first secrets found are listed; there are more."
@@ -1427,7 +1427,7 @@ msgid ""
 "read where Samba keeps them."
 msgstr ""
 "Mapper delt fra filbehandleren kunne ikke leses: kontoen din får ikke lese "
-"der Samba holder dem."
+"der Samba lagrer dem."
 
 #: src/plugins/shared-folder/rules/report.scm:649
 msgid "There were more than could be listed."

@@ -3004,11 +3004,11 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:706
 msgid ""
-"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
-"of your account."
+"A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the "
+"service, out of reach of your account."
 msgid_plural ""
-"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
-"of your account."
+"A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the "
+"service, out of reach of your account."
 msgstr[0] ""
 msgstr[1] ""
 

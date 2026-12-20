@@ -420,6 +420,89 @@ static gboolean on_progress_tick(gpointer user_data)
     return any ? G_SOURCE_CONTINUE : G_SOURCE_REMOVE;
 }
 
+static gboolean task_is_shown(GauditWindow *self, gsize i, const GauditTaskInfo *task)
+{
+    gboolean shown = gaudit_task_home_command(task, home_level(self)) != NULL
+                     || self->results[i].have || self->results[i].running;
+    gboolean applies = !(self->results[i].have && self->results[i].rows != NULL
+                         && self->results[i].rows->len == 0);
+    return shown && applies;
+}
+
+/* Show per-group timestamps on Home only when at least one visible check
+ * differs from the others; repeating the same time everywhere adds noise. */
+static gboolean home_timestamps_differ(GauditWindow *self)
+{
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    const char *first = NULL;
+
+    for (gsize i = 0; i < n_tasks && i < GAUDIT_WINDOW_MAX_TASKS; i++) {
+        if (!self->results[i].have || self->results[i].running || self->results[i].when[0] == '\0')
+            continue;
+        if (!task_is_shown(self, i, &tasks[i]))
+            continue;
+        if (first == NULL)
+            first = self->results[i].when;
+        else if (strcmp(self->results[i].when, first) != 0)
+            return TRUE;
+    }
+    if (self->self_result != NULL && !self->self_running && self->self_when[0] != '\0') {
+        if (first != NULL && strcmp(self->self_when, first) != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void set_group_when(AdwPreferencesGroup *group, const char *when, gboolean show)
+{
+    if (group == NULL)
+        return;
+    if (!show || when == NULL || when[0] == '\0') {
+        adw_preferences_group_set_description(group, NULL);
+        return;
+    }
+    /* Translators: under a plugin's group on Home, e.g. "Checked at 14:32". */
+    g_autofree char *at = g_strdup_printf(_("Checked at %s"), when);
+    adw_preferences_group_set_description(group, at);
+}
+
+static void set_row_title_when(AdwActionRow *row, const char *title, const char *when,
+                               gboolean show)
+{
+    if (row == NULL || title == NULL)
+        return;
+    if (!show || when == NULL || when[0] == '\0') {
+        adw_action_row_set_subtitle(row, title);
+        return;
+    }
+    /* Translators: "<what was found> · checked at <time>", e.g.
+     * "No changed package files found · checked at 14:32". */
+    g_autofree char *subtitle = g_strdup_printf(_("%s · checked at %s"), title, when);
+    adw_action_row_set_subtitle(row, subtitle);
+}
+
+static void sync_home_timestamps(GauditWindow *self)
+{
+    gboolean show = home_timestamps_differ(self);
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+
+    for (gsize i = 0; i < n_tasks && i < GAUDIT_WINDOW_MAX_TASKS; i++) {
+        if (!self->results[i].have || self->results[i].running)
+            continue;
+        if (self->results[i].rows != NULL && self->results[i].rows->len > 0)
+            set_group_when(self->task_groups[i], self->results[i].when, show);
+        else if (self->results[i].rows == NULL)
+            set_row_title_when(self->check_rows[i], self->results[i].title,
+                               self->results[i].when, show);
+    }
+    if (self->self_row != NULL && self->self_result != NULL && !self->self_running) {
+        g_autofree char *title = gaudit_self_title(self->self_result);
+        set_row_title_when(self->self_row, title, self->self_when, show);
+    }
+}
+
 static void fill_check_row_inner(GauditWindow *self, gsize i)
 {
     AdwActionRow *row = self->check_rows[i];
@@ -498,20 +581,13 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
             adw_preferences_group_add(self->task_groups[i], GTK_WIDGET(more));
             gtk_widget_set_visible(GTK_WIDGET(more), shown);
         }
-        if (self->task_groups[i] != NULL) {
-            /* Translators: under a plugin's group on Home, e.g. "Checked at 14:32". */
-            g_autofree char *at = g_strdup_printf(_("Checked at %s"), self->results[i].when);
-            adw_preferences_group_set_description(self->task_groups[i], at);
-        }
+        set_group_when(self->task_groups[i], self->results[i].when, home_timestamps_differ(self));
         return;
     }
     if (self->results[i].have) {
         gtk_box_append(GTK_BOX(prefix), verdict_icon(self->results[i].verdict));
-        /* Translators: "<what was found> · checked at <time>", e.g.
-         * "No changed package files found · checked at 14:32". */
-        g_autofree char *subtitle = g_strdup_printf(_("%s · checked at %s"),
-                                                    self->results[i].title, self->results[i].when);
-        adw_action_row_set_subtitle(row, subtitle);
+        set_row_title_when(row, self->results[i].title, self->results[i].when,
+                           home_timestamps_differ(self));
         return;
     }
     g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
@@ -573,8 +649,7 @@ static void fill_self_row(GauditWindow *self)
                                         ? gaudit_self_not_applicable_icon_new()
                                         : verdict_icon(gaudit_self_verdict(&self->self_result->self)));
         g_autofree char *title = gaudit_self_title(self->self_result);
-        g_autofree char *subtitle = g_strdup_printf(_("%s · checked at %s"), title, self->self_when);
-        adw_action_row_set_subtitle(row, subtitle);
+        set_row_title_when(row, title, self->self_when, home_timestamps_differ(self));
         return;
     }
     gboolean waits = !gaudit_session_elevated();
@@ -604,6 +679,7 @@ static void fill_check_rows(GauditWindow *self)
     for (gsize i = 0; i < GAUDIT_WINDOW_MAX_TASKS; i++)
         fill_check_row(self, i);
     fill_self_row(self);
+    sync_home_timestamps(self);
 }
 
 static GPtrArray *copy_home_rows(GPtrArray *rows)
@@ -648,6 +724,7 @@ void gaudit_window_task_report(GauditWindow *self, gsize task_index, gaudit_verd
     g_strlcpy(self->results[task_index].when, when != NULL ? when : "",
               sizeof self->results[task_index].when);
     fill_check_row(self, task_index);
+    sync_home_timestamps(self);
 }
 
 static AdwNavigationPage *build_home(GauditWindow *self)
@@ -765,6 +842,7 @@ static AdwNavigationPage *build_home(GauditWindow *self)
         else
             gtk_box_append(GTK_BOX(box), build_group(self, _(tasks[i].title), (int)i, NULL));
     }
+    sync_home_timestamps(self);
 
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), box);
@@ -1917,6 +1995,7 @@ static void gaudit_window_init(GauditWindow *self)
     /* The history starts at Home, and the reports' fix pages are steps of it. */
     gaudit_report_set_opener(gaudit_window_open_page);
     gaudit_report_set_link_hook(gaudit_help_links);
+    gaudit_report_set_term_hook(gaudit_help_set_terms);
     self->nav = g_ptr_array_new_with_free_func(nav_entry_free);
     self->nav_watch = gaudit_cache_watch(on_nav_cache_changed, self);
     nav_go(self, NAV_HOME, -1, NULL, FALSE);
@@ -1979,6 +2058,7 @@ void gaudit_window_self_report(GauditWindow *self, const GauditRunResult *result
     g_autofree char *when = g_date_time_format(now, "%H:%M");
     g_strlcpy(self->self_when, when != NULL ? when : "", sizeof self->self_when);
     fill_self_row(self);
+    sync_home_timestamps(self);
 }
 
 void gaudit_window_task_running(GauditWindow *self, gsize task_index)
@@ -1988,6 +2068,7 @@ void gaudit_window_task_running(GauditWindow *self, gsize task_index)
         self->self_running = TRUE;
         self->self_note = NULL;
         fill_self_row(self);
+        sync_home_timestamps(self);
         return;
     }
     if (task_index >= GAUDIT_WINDOW_MAX_TASKS)
@@ -1995,6 +2076,7 @@ void gaudit_window_task_running(GauditWindow *self, gsize task_index)
     self->results[task_index].running = TRUE;
     self->results[task_index].note = NULL;
     fill_check_row(self, task_index);
+    sync_home_timestamps(self);
     if (self->progress_id == 0)
         self->progress_id = g_timeout_add_seconds(1, on_progress_tick, self);
 }
@@ -2051,6 +2133,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
             : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
             : _("The check could not be completed");
         fill_self_row(self);
+        sync_home_timestamps(self);
         return;
     }
     if (task_index >= GAUDIT_WINDOW_MAX_TASKS)
@@ -2071,6 +2154,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
         : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
         : _("The check could not be completed");
     fill_check_row(self, task_index);
+    sync_home_timestamps(self);
 }
 
 void gaudit_window_toast(GauditWindow *self, const char *text)

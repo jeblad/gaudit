@@ -104,6 +104,11 @@ void gaudit_report_set_opener(void (*fn)(GtkWidget *from, AdwNavigationPage *pag
 /* What makes "Read more" links under a widget open the help; without one,
  * they open in the browser. */
 void gaudit_report_set_link_hook(void (*fn)(GtkWidget *widget));
+/* What renders [[label|Glossary#key]] term markers (gaudit_help_set_terms)
+ * on top-of-page descriptions and group header descriptions; without one,
+ * markers are shown as plain label text. Never called on group rows. */
+void gaudit_report_set_term_hook(void (*fn)(GtkWidget *target, const char *text,
+                                            const char *suffix_markup));
 
 /* The text escaped, followed by a "Read more" link to the wiki page (a plain
  * name; the address is the program's own). Free with g_free. */

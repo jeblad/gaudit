@@ -40,7 +40,7 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
               "file in the one that is shared when you meant the other, or the other way "
               "round. Sharing is often switched on without people knowing it."),
     .about_parameters = N_("There is nothing to set yet. Later you will be asked which folder you "
-                           "mean to use for sharing, and whether the sharing found is meant."),
+                           "mean to use for sharing, and whether the sharing found is intentional."),
     .about_report = N_("The report shows the folder in use for sharing, the other folders that "
                        "look like it, and what shares folders on this computer. A folder that "
                        "looks like it leads to a page that can tidy it.\n\nIt also looks in them "
@@ -62,6 +62,7 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
     .home_tooltip = N_("See what shares folders, and the folder for sharing"),
     .collection_line = gaudit_shared_folder_line,
     .text_domain = GAUDIT_SHARED_FOLDER_DOMAIN,
+    .wiki = "Shared-Folders",
     .fix_page = gaudit_shared_folder_fix_page,
     .run_waiting = N_("Checking your folders…"),
     .run_running = N_("Checking your folders…"),

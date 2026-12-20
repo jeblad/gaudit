@@ -415,9 +415,9 @@ msgstr ""
 
 #: src/plugins/snap/rules/report.scm:223
 msgid ""
-"The program reads what each snap may reach, from the interfaces snapd has "
-"connected, and whether the snaps are kept up to date. It says nothing about "
-"how well a snap is made."
+"The program reads what each snap may reach, from the [[interfaces|Glossary#interface]] "
+"snapd has connected, and whether the snaps are kept up to date. It says nothing "
+"about how well a snap is made."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:239
@@ -494,9 +494,9 @@ msgstr ""
 
 #: src/plugins/snap/rules/report.scm:295
 msgid ""
-"Snaps run in a sandbox, so a flaw in a snap reaches only what the sandbox "
-"lets through. That holds only while the interfaces stay narrow and snapd "
-"keeps the snaps updated."
+"Snaps run in a [[sandbox|Glossary#sandbox]], so a flaw in a snap reaches only what "
+"the sandbox lets through. That holds only while the [[interfaces|Glossary#interface]] "
+"stay narrow and snapd keeps the snaps updated."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:301
@@ -504,7 +504,7 @@ msgid "Snaps"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:301
-msgid "Each snap, and what it may reach beyond its sandbox."
+msgid "Each snap, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:302
@@ -521,8 +521,8 @@ msgstr ""
 
 #: src/plugins/snap/rules/report.scm:305
 msgid ""
-"No sandbox, developer mode, or an interface out of it: such a snap can do "
-"much of what you can."
+"No [[sandbox|Glossary#sandbox]], developer mode, or an [[interface|Glossary#interface]] "
+"out of it: such a snap can do much of what you can."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:307
@@ -539,8 +539,9 @@ msgstr ""
 
 #: src/plugins/snap/rules/report.scm:311
 msgid ""
-"Interfaces that reach your files, keys, camera, microphone or the network's "
-"settings. A warning when the store has not verified who publishes the snap."
+"[[Interfaces|Glossary#interface]] that reach your files, keys, camera, microphone "
+"or the network's settings. A warning when the store has not [[verified|Glossary#verified]] "
+"who publishes the snap."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:313
@@ -548,7 +549,7 @@ msgid "Snaps Within Their Sandbox"
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:314
-msgid "Snaps that reach nothing far beyond their sandbox."
+msgid "Snaps that reach nothing far beyond their [[sandbox|Glossary#sandbox]]."
 msgstr ""
 
 #: src/plugins/snap/rules/report.scm:316

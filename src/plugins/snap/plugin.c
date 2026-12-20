@@ -13,17 +13,20 @@ const GauditTaskInfo gaudit_plugin_snap = {
     .title = N_("Snap"),
     .summary = N_("Shows what each snap may reach beyond its sandbox."),
     .details = N_("A snap runs in a sandbox: a fence that keeps it apart from the rest of the "
-                  "computer. It reaches more only through interfaces that are connected:\n"
+                  "computer. To reach outside it, a snap uses interfaces that are connected for "
+                  "it, for example to:\n"
                   "• your files\n"
                   "• your keys\n"
                   "• the camera\n"
-                  "• the way out of the sandbox altogether Some snaps have no sandbox at all. "
-                  "This plugin reads which interfaces every installed snap has connected, whether "
-                  "the store has verified who publishes it, and whether it is kept up to date.\n"
+                  "• leave the sandbox altogether\n"
                   "\n"
-                  "It reads only what is on this computer, from snapd, and says who can reach "
-                  "what. It does not judge how well a snap is made. It changes nothing unless you "
-                  "ask it to."),
+                  "Some snaps have no sandbox at all. This plugin reads which interfaces each "
+                  "installed snap has connected, whether the store has verified who publishes it, "
+                  "and whether it is kept up to date.\n"
+                  "\n"
+                  "It reads only what is on this computer, from snapd, and shows what each snap "
+                  "can reach. It does not judge how well a snap is made, and changes nothing "
+                  "unless you ask it to."),
     .why = N_("A snap that may read your SSH keys, or leave its sandbox, can do so as you if it is "
               "taken over. Knowing which snaps have that is the first step to deciding whether "
               "they should."),

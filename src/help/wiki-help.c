@@ -186,6 +186,22 @@ static int ext_ref(const char *url, const char *text)
 
 static Page *page_now;
 
+typedef struct {
+    int line;
+    char key[64];
+} TermMark;
+
+static char glossary_keys[256][64];
+static int n_glossary_keys;
+
+static int has_glossary_key(const char *key)
+{
+    for (int i = 0; i < n_glossary_keys; i++)
+        if (strcmp(glossary_keys[i], key) == 0)
+            return 1;
+    return 0;
+}
+
 static void add_page_link(const char *to)
 {
     for (int i = 0; i < page_now->n_links; i++)
@@ -193,6 +209,30 @@ static void add_page_link(const char *to)
             return;
     if (page_now->n_links < MAX_PAGES)
         page_now->links[page_now->n_links++] = strdup(to);
+}
+
+static void emit_wiki_link(const char *raw_to, const char *label)
+{
+    char to[128], frag[128];
+    snprintf(to, sizeof to, "%s", raw_to);
+    frag[0] = '\0';
+    char *hash = strchr(to, '#');
+    if (hash != NULL) {
+        *hash = '\0';
+        snprintf(frag, sizeof frag, "%s", hash + 1);
+    }
+    if (!plain_name(to) || page_index(to) < 0) {
+        err("a link to the wiki page \"%s\", which is not there", to);
+        return;
+    }
+    add_page_link(to);
+    if (strcmp(to, "Glossary") == 0 && frag[0] != '\0') {
+        if (!has_glossary_key(frag))
+            err("a link to the glossary term \"%s\", which is not there", frag);
+        run_out("term", label, strlen(label), frag, 0);
+    } else {
+        run_out("page", label, strlen(label), to, 0);
+    }
 }
 
 /* [[Text|Page]] or [[Page]]: a page name, with spaces as hyphens as the
@@ -271,12 +311,8 @@ static void inline_text(const char *s)
                 label = strip_marks(in, len);
                 wiki_target(in, len, to, sizeof to);
             }
-            if (!plain_name(to) || page_index(to) < 0)
-                err("a link to the wiki page \"%s\", which is not there", to);
-            else
-                add_page_link(to);
             FLUSH();
-            run_out("page", label, strlen(label), to, 0);
+            emit_wiki_link(to, label);
             free(label);
             i = (size_t)(e - s) + 2;
             continue;
@@ -301,29 +337,9 @@ static void inline_text(const char *s)
                     char *label = strip_marks(s + i + 1, j - i - 1);
                     FLUSH();
                     if (strncmp(url, WIKI_URL, strlen(WIKI_URL)) == 0) {
-                        char to[128];
-                        snprintf(to, sizeof to, "%s", url + strlen(WIKI_URL));
-                        char *hash = strchr(to, '#');
-                        if (hash != NULL)
-                            *hash = '\0';
-                        if (!plain_name(to) || page_index(to) < 0)
-                            err("a link to the wiki page \"%s\", which is not there", to);
-                        else
-                            add_page_link(to);
-                        run_out("page", label, strlen(label), to, 0);
+                        emit_wiki_link(url + strlen(WIKI_URL), label);
                     } else if (strncmp(url, "http", 4) != 0 && url[0] != '#' && strchr(url, ':') == NULL) {
-                        /* Another page of the wiki, perhaps at a place on it:
-                         * the page, since the help does not jump within one. */
-                        char to[128];
-                        snprintf(to, sizeof to, "%s", url);
-                        char *hash = strchr(to, '#');
-                        if (hash != NULL)
-                            *hash = '\0';
-                        if (!plain_name(to) || page_index(to) < 0)
-                            err("a link to the wiki page \"%s\", which is not there", to);
-                        else
-                            add_page_link(to);
-                        run_out("page", label, strlen(label), to, 0);
+                        emit_wiki_link(url, label);
                     } else if (url[0] == '#') {
                         /* A place on the same page: the help does not jump
                          * within a page, so its text only. */
@@ -459,12 +475,51 @@ static void page_title(const char *name, char *title, size_t len)
     title[k] = '\0';
 }
 
+static int parse_term_key(const char *body, const char *end, char *key, size_t cap)
+{
+    while (*body == ' ')
+        body++;
+    if (strncmp(body, "term:", 5) != 0)
+        return 0;
+    const char *k = body + 5;
+    while (*k == ' ')
+        k++;
+    /* The key runs to the comment's end, without spaces. */
+    size_t kn = 0;
+    while (k + kn < end && k[kn] != ' ')
+        kn++;
+    if (kn == 0 || kn >= cap)
+        return -1;
+    snprintf(key, cap, "%.*s", (int)kn, k);
+    for (const char *c = key; *c; c++)
+        if (!(islower((unsigned char)*c) || isdigit((unsigned char)*c) || *c == '-'))
+            return -2;
+    return 1;
+}
+
+static void collect_glossary_keys(const char *text)
+{
+    n_glossary_keys = 0;
+    for (const char *p = text; *p != '\0'; p++) {
+        if (strncmp(p, "<!--", 4) != 0)
+            continue;
+        const char *end = strstr(p + 4, "-->");
+        if (end == NULL)
+            return;
+        char key[64];
+        if (parse_term_key(p + 4, end, key, sizeof key) == 1 && !has_glossary_key(key)
+            && n_glossary_keys < 256)
+            snprintf(glossary_keys[n_glossary_keys++], sizeof glossary_keys[0], "%s", key);
+        p = end + 2;
+    }
+}
+
 /* HTML comments are for those who write the pages, never shown: a term's
  * key in the glossary (<!-- term: plugged-in -->), the same in every
  * language, so an entry is the same one whatever it is called, and notes
  * to translators. They are taken out of the text, kept as blank, so the
  * line numbers stay; a term's key must be plain and not used twice. */
-static void strip_comments(char *text)
+static void strip_comments(char *text, TermMark *marks, int *n_marks, int max_marks)
 {
     char keys[256][64];
     int n_keys = 0;
@@ -479,29 +534,23 @@ static void strip_comments(char *text)
             err("a comment that does not end");
             return;
         }
-        char *body = p + 4;
-        while (*body == ' ')
-            body++;
-        if (strncmp(body, "term:", 5) == 0) {
-            char key[64];
-            const char *k = body + 5;
-            while (*k == ' ')
-                k++;
-            /* The key runs to the comment's end, without spaces. */
-            size_t kn = 0;
-            while (k + kn < end && k[kn] != ' ')
-                kn++;
-            if (kn == 0 || kn >= sizeof key)
-                err("a term without a key, or one too long");
-            snprintf(key, sizeof key, "%.*s", (int)kn, k);
-            for (const char *c = key; *c; c++)
-                if (!(islower((unsigned char)*c) || isdigit((unsigned char)*c) || *c == '-'))
-                    err("the term's key \"%s\" is not of a-z, 0-9 and -", key);
+        char key[64];
+        int rc = parse_term_key(p + 4, end, key, sizeof key);
+        if (rc == -1)
+            err("a term without a key, or one too long");
+        else if (rc == -2)
+            err("the term's key \"%s\" is not of a-z, 0-9 and -", key);
+        else if (rc == 1) {
             for (int i = 0; i < n_keys; i++)
                 if (strcmp(keys[i], key) == 0)
                     err("the term's key \"%s\" is used twice", key);
             if (n_keys < 256)
                 snprintf(keys[n_keys++], sizeof keys[0], "%s", key);
+            if (marks != NULL && n_marks != NULL && *n_marks < max_marks) {
+                marks[*n_marks].line = line_no;
+                snprintf(marks[*n_marks].key, sizeof marks[*n_marks].key, "%s", key);
+                (*n_marks)++;
+            }
         }
         for (char *c = p; c < end + 3; c++)
             if (*c != '\n')
@@ -533,7 +582,10 @@ static void convert(Page *pg, const char *dir)
     fprintf(out, "))\n");
 
     char *text = strdup(pg->text);
-    strip_comments(text);
+    TermMark marks[256];
+    int n_marks = 0, next_mark = 0;
+    int is_glossary = strcmp(pg->name, "Glossary") == 0;
+    strip_comments(text, is_glossary ? marks : NULL, is_glossary ? &n_marks : NULL, 256);
     char *saveptr = NULL;
     /* Lines kept, so a paragraph's lines are joined and code is not. */
     char **lines = NULL;
@@ -585,6 +637,13 @@ static void convert(Page *pg, const char *dir)
 
     for (int i = 0; i < n_lines; i++) {
         line_no = i + 1;
+        while (next_mark < n_marks && marks[next_mark].line == line_no) {
+            END_PARA();
+            fprintf(out, "(term (key ");
+            put_q(marks[next_mark].key, strlen(marks[next_mark].key));
+            fprintf(out, "))\n");
+            next_mark++;
+        }
         char *l = lines[i];
         char *t_own = strdup(l);
         char *t = trim(t_own);
@@ -789,6 +848,9 @@ int main(int argc, char **argv)
         fprintf(stderr, "gaudit-wiki-help: the wiki has no Home page\n");
         return 1;
     }
+    int glossary_idx = page_index("Glossary");
+    if (glossary_idx >= 0)
+        collect_glossary_keys(pages[glossary_idx].text);
 
     char dir[4096];
     snprintf(dir, sizeof dir, "%s/%s", outdir, lang);

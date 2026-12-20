@@ -20,8 +20,8 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
                   "• whether a program to scan with is installed\n"
                   "\n"
                   "It reads how ClamAV is set up, and changes nothing unless you ask it to. It "
-                  "never scans itself, but it can set up a scan of your home folder that ClamAV "
-                  "runs on a schedule, and shows what the last one found."),
+                  "never runs scans itself, but it can set up a scan of your home folder that "
+                  "ClamAV runs on a schedule, and shows what the last one found."),
     .why = N_("Signatures that are not kept up to date leave new threats unknown. An antivirus "
               "program that never scans finds nothing. A green result means no signs were found, "
               "not that the computer is clean."),

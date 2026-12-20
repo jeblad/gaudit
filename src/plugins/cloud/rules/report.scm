@@ -766,7 +766,7 @@
                                              n (list 'n n)))))
                      (list 'description
                            what-it-does)
-                     (list 'lead (msg (G_ "One group for each cloud program found, then the folders rclone mounts, and last what was found in the folders.")))))
+                     (list 'lead (msg (G_ "One group for each cloud program found, then the folders rclone [[mounts|Glossary#mounted-folder]], and last what was found in the folders.")))))
          ;; Home has a row per group, made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules.
@@ -810,7 +810,7 @@
            (if (or (> (length rows) 0) scan)
                (cons (list 'section (list 'title (msg (G_ "Secrets in Cloud Folders")))
                          (list 'more "A-Secret-Where-Others-Can-Fetch-It")
-                           (list 'description (msg (G_ "Files that look like keys or stored logins, where a cloud service gets them and the provider may read them."))))
+                           (list 'description (msg (G_ "Files that look like [[keys|Glossary#key]] or stored logins, where a cloud service gets them and the provider may read them."))))
                      (if (and scan (not truncated) (= (length (secret-rows items)) 0))
                          (cons (list 'row (list 'verdict 'ok)
                                      (list 'title (msg (G_ "No secrets found in the cloud folders on this computer")))

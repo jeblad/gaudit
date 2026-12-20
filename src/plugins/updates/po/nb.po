@@ -205,8 +205,8 @@ msgid ""
 "If it is off on purpose, for example because changes must be planned, keep "
 "it off and install the updates regularly yourself."
 msgstr ""
-"Er det slått av med vilje, for eksempel fordi endringer må planlegges, la "
-"det være av og installer oppdateringene jevnlig selv."
+"Hvis det er slått av med vilje, for eksempel fordi endringer må planlegges, "
+"lar du det være av og installerer oppdateringene jevnlig selv."
 
 #. Translators: %s is a list of programs, e.g. "update-manager, synaptic".
 #: src/plugins/updates/gaudit-updates.c:261
@@ -223,9 +223,9 @@ msgid ""
 "In your system's settings for software updates, choose to install security "
 "updates automatically. Other updates can still wait for you."
 msgstr ""
-"Velg at sikkerhetsoppdateringer skal installeres automatisk, i systemets "
-"innstillinger for programvareoppdateringer. Andre oppdateringer kan fortsatt "
-"vente på deg."
+"Åpne systemets innstillinger for programvareoppdateringer, og velg at "
+"sikkerhetsoppdateringer skal installeres automatisk. Andre oppdateringer kan "
+"fortsatt vente på deg."
 
 #. Translators: the newest version, then the one installed.
 #: src/plugins/updates/gaudit-updates.c:369
@@ -479,8 +479,8 @@ msgid ""
 "Flathub marks it “Verified”: it is published by %s, or by an authorized "
 "party."
 msgstr ""
-"Flathub merker den «Verified»: den publiseres av %s, eller av en part som "
-"har fått lov."
+"Flathub merker den «Verified»: den publiseres av %s, eller av en godkjent "
+"part."
 
 #. Translators: %s is who makes the program.
 #: src/plugins/updates/gaudit-updates.c:712
@@ -501,8 +501,8 @@ msgid ""
 "or has no mark, someone else publishes it."
 msgstr ""
 "På siden hos Flathub betyr merket «Verified» (et blått merke) at den "
-"publiseres av %s, eller av en part som har fått lov. Der siden sier "
-"«Unverified» eller ikke har noe merke, er det noen andre som publiserer den."
+"publiseres av %s, eller av en godkjent part. Der siden sier «Unverified» "
+"eller ikke har noe merke, er det noen andre som publiserer den."
 
 #. Translators: %s is a snap's name.
 #: src/plugins/updates/gaudit-updates.c:724
@@ -612,8 +612,8 @@ msgid ""
 "To stay on version %s, install the package %s: it keeps that version, and "
 "still gets its fixes."
 msgstr ""
-"For å bli på versjon %s, installer pakken %s: den holder den versjonen og "
-"får likevel rettelsene sine."
+"Hvis du vil bli på versjon %s, installerer du pakken %s. Den holder den "
+"versjonen og får likevel rettelsene sine."
 
 #. Translators: who makes it, then the release this computer runs.
 #: src/plugins/updates/gaudit-updates.c:862
@@ -678,7 +678,8 @@ msgstr "%s har en kilde for %s, utgaven før."
 msgid ""
 "If you choose it anyway, set it up from %s's download page, choosing %s."
 msgstr ""
-"Velger du den likevel, sett den opp fra nedlastingssiden til %s, og velg %s."
+"Hvis du velger den likevel, setter du den opp fra nedlastingssiden til %s og "
+"velger %s."
 
 #: src/plugins/updates/gaudit-updates.c:984
 msgid ""
@@ -742,8 +743,9 @@ msgid ""
 "In your system's settings for software updates, choose to look for updates "
 "every day. Until then, you can look once yourself."
 msgstr ""
-"Velg at det skal ses etter oppdateringer hver dag, i systemets innstillinger "
-"for programvareoppdateringer. Inntil da kan du se etter selv én gang."
+"Åpne systemets innstillinger for programvareoppdateringer, og velg at det "
+"skal ses etter oppdateringer hver dag. Inntil da kan du se etter selv én "
+"gang."
 
 #: src/plugins/updates/gaudit-updates.c:1031
 #: src/plugins/updates/gaudit-updates.c:1041
@@ -757,9 +759,9 @@ msgid ""
 "every day. Until then, you can look once yourself with this command in a "
 "terminal."
 msgstr ""
-"Velg at det skal ses etter oppdateringer hver dag, i systemets innstillinger "
-"for programvareoppdateringer. Inntil da kan du se etter selv én gang med "
-"denne kommandoen i en terminal."
+"Åpne systemets innstillinger for programvareoppdateringer, og velg at det "
+"skal ses etter oppdateringer hver dag. Inntil da kan du se etter selv én "
+"gang med denne kommandoen i en terminal."
 
 #: src/plugins/updates/gaudit-updates.c:1051
 #: src/plugins/updates/gaudit-updates.c:1062
@@ -818,8 +820,8 @@ msgid ""
 "system's settings for software sources."
 msgstr ""
 "Se først på PPA-ens side på Launchpad om den har pakker for denne utgaven. "
-"Har den det, sett den opp igjen her. Andre kilder slås på i systemets "
-"innstillinger for programvarekilder."
+"Hvis den har det, setter du den opp igjen her. Andre kilder slås på i "
+"systemets innstillinger for programvarekilder."
 
 #: src/plugins/updates/gaudit-updates.c:1104
 #: src/plugins/updates/gaudit-updates.c:1117
@@ -835,8 +837,8 @@ msgid ""
 msgstr ""
 "Bare PPA-ens egen side kan si om den er klar: på Launchpad må den vise "
 "pakker for akkurat denne utgaven. Pakker for eldre utgaver holder ikke, og "
-"det gjør heller ikke denne utgaven i listen uten pakker, så se der før du "
-"kjører kommandoen."
+"det holder heller ikke at denne utgaven står i listen uten pakker. Se derfor "
+"der før du kjører kommandoen."
 
 #: src/plugins/updates/gaudit-updates.c:1113
 msgid ""
@@ -845,8 +847,8 @@ msgid ""
 "settings for software sources."
 msgstr ""
 "Se først på kildens egen side (for en PPA, siden på Launchpad) om den har "
-"pakker for denne utgaven. Har den det, slå den på i systemets innstillinger "
-"for programvarekilder."
+"pakker for denne utgaven. Hvis den har det, slår du den på i systemets "
+"innstillinger for programvarekilder."
 
 #
 #: src/plugins/updates/gaudit-updates.c:1118
@@ -982,9 +984,9 @@ msgid ""
 "In your system's settings for software sources, let security updates come "
 "from the distribution's own server. Mirrors are fine for the other updates."
 msgstr ""
-"La sikkerhetsoppdateringer komme fra distribusjonens egen tjener, i "
-"systemets innstillinger for programvarekilder. Speilinger er greit for de "
-"andre oppdateringene."
+"Åpne systemets innstillinger for programvarekilder, og la "
+"sikkerhetsoppdateringer komme fra distribusjonens egen tjener. Speilinger er "
+"greit for de andre oppdateringene."
 
 #. Translators: %s is a list of package systems, e.g. "rpm, Nix".
 #: src/plugins/updates/gaudit-updates.c:1216
@@ -1026,7 +1028,7 @@ msgstr[1] "for {n} dager siden"
 
 #: src/plugins/updates/rules/report.scm:111
 msgid "Could not be determined"
-msgstr "Kunne ikke finnes ut"
+msgstr "Kunne ikke fastslås"
 
 #: src/plugins/updates/rules/report.scm:117
 msgid "Not supported on this system yet"
@@ -1067,7 +1069,8 @@ msgstr "Den daglige jobben som ser etter oppdateringer, er slått av"
 
 #: src/plugins/updates/rules/report.scm:142
 msgid "Whatever the settings say, nothing looks for updates"
-msgstr "Uansett hva innstillingene sier, ser ingenting etter oppdateringer"
+msgstr ""
+"Uansett hva innstillingene sier, er det ingenting som ser etter oppdateringer"
 
 #: src/plugins/updates/rules/report.scm:146
 msgid "When updates were last looked for"
@@ -1474,9 +1477,9 @@ msgid ""
 "them and installs them by itself, what is waiting, and whether everything "
 "installed comes from a source that keeps it up to date."
 msgstr ""
-"Programmet leser hvordan datamaskinen får oppdateringene sine: om den ser "
-"etter dem og installerer dem selv, hva som venter, og om alt som er "
-"installert, kommer fra en kilde som holder det oppdatert."
+"Programmet leser hvordan datamaskinen får oppdateringene sine. Det sjekker "
+"om den ser etter og installerer oppdateringer selv, hva som venter, og om "
+"alt som er installert, kommer fra en kilde som holder det oppdatert."
 
 #: src/plugins/updates/rules/report.scm:583
 msgid "Updates are looked for and installed automatically"
@@ -1494,7 +1497,7 @@ msgstr[1] "{n} problemer med oppdateringer"
 
 #: src/plugins/updates/rules/report.scm:588
 msgid "Not everything about updates could be determined"
-msgstr "Ikke alt om oppdateringer kunne finnes ut"
+msgstr "Ikke alt om oppdateringer kunne fastslås"
 
 #: src/plugins/updates/rules/report.scm:589
 msgid "Updates cannot be checked on this system yet"
@@ -1511,11 +1514,11 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:602
 msgid ""
-"What is waiting and what installs it comes first, then where the packages "
-"come from, and which of them get no updates."
+"What is waiting and what installs it comes first, then where the "
+"[[packages|Glossary#package]] come from, and which of them get no updates."
 msgstr ""
 "Først kommer det som venter, og hva som installerer det. Så kommer hvor "
-"pakkene kommer fra, og hvilke av dem som ikke får oppdateringer."
+"[[pakkene|Glossary#package]] kommer fra, og hvilke av dem som ikke får oppdateringer."
 
 #: src/plugins/updates/rules/report.scm:603
 msgid ""
@@ -1533,11 +1536,11 @@ msgstr "Pakkesystemer"
 
 #: src/plugins/updates/rules/report.scm:608
 msgid ""
-"Packages another package system manages are invisible to every other check "
-"here."
+"Packages another [[package system|Glossary#package-manager]] manages are "
+"invisible to every other check here."
 msgstr ""
-"Pakker et annet pakkesystem styrer, er usynlige for alle de andre "
-"kontrollene her."
+"Pakker et annet [[pakkesystem|Glossary#package-manager]] styrer, er usynlige "
+"for alle de andre kontrollene her."
 
 #: src/plugins/updates/rules/report.scm:610
 msgid "Updates Waiting"
@@ -1573,11 +1576,11 @@ msgstr "Pakker uten oppdateringer"
 
 #: src/plugins/updates/rules/report.scm:620
 msgid ""
-"Every installed package should come from a software source, so it gets "
-"updates."
+"Every installed [[package|Glossary#package]] should come from a "
+"[[software source|Glossary#software-source]], so it gets updates."
 msgstr ""
-"Hver installerte pakke bør komme fra en programvarekilde, så den får "
-"oppdateringer."
+"Hver installert [[pakke|Glossary#package]] bør komme fra en "
+"[[programvarekilde|Glossary#software-source]], så den får oppdateringer."
 
 #: src/plugins/updates/rules/report.scm:622
 msgid "Programs You Update Yourself"
@@ -1585,13 +1588,13 @@ msgstr "Programmer du oppdaterer selv"
 
 #: src/plugins/updates/rules/report.scm:623
 msgid ""
-"Their makers offer them only as a download or as a copy of a software source "
-"that never changes. The system therefore never updates them: new versions "
-"come from the maker."
+"Their makers offer them only as a download or as a copy of a "
+"[[software source|Glossary#software-source]] that never changes. The system "
+"therefore never updates them: new versions come from the maker."
 msgstr ""
-"De som lager dem, tilbyr dem bare til nedlasting eller som en kopi av en "
-"programvarekilde som aldri endres. Systemet oppdaterer dem derfor aldri: nye "
-"versjoner kommer fra den som lager dem."
+"Utgiverne tilbyr dem bare til nedlasting eller som en kopi av en "
+"[[programvarekilde|Glossary#software-source]] som aldri endres. Systemet "
+"oppdaterer dem derfor aldri, så nye versjoner må komme fra utgiveren."
 
 #: src/plugins/updates/rules/report.scm:625
 msgid "Package Files"
@@ -1599,11 +1602,13 @@ msgstr "Pakkefiler"
 
 #: src/plugins/updates/rules/report.scm:626
 msgid ""
-"Every file a package installed, compared with the checksum it came with. "
-"Your own settings in /etc are not counted."
+"Every file a [[package|Glossary#package]] installed, compared with the "
+"[[checksum|Glossary#checksum]] it came with. Your own settings in /etc are "
+"not counted."
 msgstr ""
-"Hver fil en pakke installerte, sammenlignet med sjekksummen den kom med. "
-"Dine egne innstillinger i /etc telles ikke med."
+"Hver fil en [[pakke|Glossary#package]] installerte, sammenlignet med "
+"[[sjekksummen|Glossary#checksum]] den kom med. Dine egne innstillinger i /etc "
+"telles ikke med."
 
 #~ msgid "Open each one marked with a warning to see what to do about it."
 #~ msgstr ""

@@ -425,8 +425,8 @@ msgstr[1] ""
 
 #: src/plugins/appimage/rules/report.scm:324
 msgid ""
-"Each AppImage is listed by its age. One with no signature or no update "
-"information is listed under that as well."
+"Each AppImage is listed by its age. One with no [[signature|Glossary#signature]] "
+"or no update information is listed under that as well."
 msgstr ""
 
 #: src/plugins/appimage/rules/report.scm:326
@@ -473,9 +473,9 @@ msgstr ""
 
 #: src/plugins/appimage/rules/report.scm:345
 msgid ""
-"AppImages with no signature. Nothing then shows who made the file, or that "
-"it is unchanged since it was made. A signature that is there is not checked "
-"by the program."
+"AppImages with no [[signature|Glossary#signature]]. Nothing then shows who "
+"made the file, or that it is unchanged since it was made. A signature that is "
+"there is not checked by the program."
 msgstr ""
 
 #: src/plugins/appimage/rules/report.scm:347

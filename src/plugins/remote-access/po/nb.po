@@ -21,7 +21,7 @@ msgid ""
 "locked: nothing can start it, not Settings nor another program, so no one "
 "can see or control this desktop from elsewhere."
 msgstr ""
-"Fjernskrivebord deler økta du allerede er logget inn i. Det er låst: "
+"Fjernskrivebord deler økten du allerede er logget inn i. Det er låst: "
 "ingenting kan starte det, verken Innstillinger eller et annet program, så "
 "ingen kan se eller styre dette skrivebordet fra et annet sted."
 
@@ -31,7 +31,7 @@ msgid ""
 "computer sees what is on your screen. Where it is allowed, it also controls "
 "it as you, with everything you are logged in to."
 msgstr ""
-"Fjernskrivebord deler økta du allerede er logget inn i. En annen datamaskin "
+"Fjernskrivebord deler økten du allerede er logget inn i. En annen datamaskin "
 "ser det som er på skjermen din. Der det er tillatt, styrer den også "
 "skrivebordet som deg, med alt du er logget inn på."
 
@@ -60,8 +60,8 @@ msgid ""
 "Unlocking lets Settings and other programs start it again; it starts nothing "
 "by itself."
 msgstr ""
-"Å låse opp lar Innstillinger og andre programmer starte den igjen; det "
-"starter ingenting av seg selv."
+"Når den låses opp, kan Innstillinger og andre programmer starte den igjen. "
+"Det starter ingenting av seg selv."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:55
 msgid ""
@@ -200,9 +200,9 @@ msgid ""
 "only keys in, with passwords switched off, leaves nothing to guess."
 msgstr ""
 "Programmet skriver ikke innstillingen her. En eldre tjener avviser den og "
-"kan da la være å starte. Veien går ved å oppdatere SSH-tjeneren. Et annet "
-"program, for eksempel fail2ban, kan også gjøre dette, men det setter ikke "
-"programmet opp. Slipper man bare inn nøkler, med passord slått av, er det "
+"kan da la være å starte. Løsningen er å oppdatere SSH-tjeneren. Et annet "
+"program, for eksempel fail2ban, kan også gjøre dette, men programmet setter "
+"ikke opp det. Slipper man bare inn nøkler, med passord slått av, er det "
 "ikke noe å gjette."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:273
@@ -219,7 +219,7 @@ msgid ""
 "times. That is OpenSSH's own setting since version 9.8."
 msgstr ""
 "SSH-tjeneren lar en datamaskin vente etter at den har feilet med innlogging "
-"flere ganger. Det er OpenSSHs egen innstilling fra versjon 9.8."
+"flere ganger. Det er OpenSSH sin egen innstilling fra versjon 9.8."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:277
 msgid ""
@@ -247,7 +247,7 @@ msgstr ""
 "opp til 10 minutter. Med Streng gir én mislykket innlogging 30 sekunder, "
 "økende opp til en time, og hver tilkobling får 3 forsøk på passordet i "
 "stedet for 6. Den som skriver sitt eget passord feil, kan også måtte vente. "
-"Av tar programmets fil bort. De som allerede er logget inn, forblir "
+"Av fjerner programmets fil. De som allerede er logget inn, forblir "
 "innlogget."
 
 #: src/plugins/remote-access/gaudit-remote-access.c:288
@@ -314,7 +314,7 @@ msgstr "Fjernskrivebord"
 
 #: src/plugins/remote-access/rules/report.scm:98
 msgid "Shares the session you are already logged in to"
-msgstr "Deler økta du allerede er logget inn i"
+msgstr "Deler økten du allerede er logget inn i"
 
 #: src/plugins/remote-access/rules/report.scm:100
 msgid "its settings could not be read"
@@ -370,7 +370,7 @@ msgstr "Andre kan logge inn fra nettet"
 
 #: src/plugins/remote-access/rules/report.scm:123
 msgid "with a desktop of their own, on this computer"
-msgstr "med et eget skrivebord, på denne datamaskinen"
+msgstr "med et eget skrivebord på denne datamaskinen"
 
 #: src/plugins/remote-access/rules/report.scm:157
 msgid "on several ports"
@@ -388,7 +388,7 @@ msgstr "SSH-oppsettet kunne ikke leses fullstendig"
 msgid ""
 "a file it includes could not be read, so what is shown may be incomplete"
 msgstr ""
-"en fil oppsettet henviser til kunne ikke leses, så det som vises kan være "
+"en fil oppsettet viser til, kunne ikke leses. Det som vises, kan derfor være "
 "ufullstendig"
 
 #: src/plugins/remote-access/rules/report.scm:181
@@ -471,9 +471,9 @@ msgid ""
 "refuses an address that keeps failing only from OpenSSH 9.8, and only while "
 "that is not switched off"
 msgstr ""
-"et passord kan prøves igjen og igjen fra samme adresse; tjeneren avviser en "
-"adresse som stadig feiler først fra OpenSSH 9.8, og bare så lenge det ikke "
-"er slått av"
+"et passord kan prøves igjen og igjen fra samme adresse. Det er først fra "
+"OpenSSH 9.8 at tjeneren avviser en adresse som stadig feiler, og bare så "
+"lenge det ikke er slått av"
 
 #: src/plugins/remote-access/rules/report.scm:205
 msgid "SSH accepts a password"
@@ -484,8 +484,8 @@ msgid ""
 "a password can be tried again and again from anywhere the server can be "
 "reached; keys, a security key best, are recommended"
 msgstr ""
-"et passord kan prøves igjen og igjen fra overalt tjeneren kan nås; nøkler "
-"anbefales, helst en sikkerhetsnøkkel"
+"et passord kan prøves igjen og igjen fra alle steder tjeneren kan nås fra; "
+"nøkler anbefales, helst en sikkerhetsnøkkel"
 
 #: src/plugins/remote-access/rules/report.scm:215
 msgid "A file named like the program's SSH setting is there"
@@ -674,11 +674,11 @@ msgstr "Nøkler for kontoen din"
 
 #: src/plugins/remote-access/rules/report.scm:329
 msgid ""
-"Which keys may log in to your own account over SSH. Only counted, never "
-"shown."
+"Which [[keys|Glossary#key]] may log in to your own account over SSH. Only "
+"counted, never shown."
 msgstr ""
-"Hvilke nøkler som kan logge inn på kontoen din over SSH. Bare telt, aldri "
-"vist."
+"Hvilke [[nøkler|Glossary#key]] som kan logge inn på kontoen din over SSH. "
+"Bare telt, aldri vist."
 
 #~ msgid ""
 #~ "Services that let another computer see or control this computer, or log "

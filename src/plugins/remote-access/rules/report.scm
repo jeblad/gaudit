@@ -302,8 +302,8 @@
              (list 'description what-it-does)
                      (list 'lead (msg (G_ "One group for each service found on this computer, and what each lets another computer do."))))
        (append
-        ;; Why it matters (no wiki page yet, so no Read more).
-        (list (list 'note (msg (G_ "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed."))))
+        ;; Why it matters.
+        (list (list 'note (msg (G_ "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed.")) (list 'more "Remote-Access")))
         (if desktop
             (list
              ;; Home has a row per group, made from the
@@ -326,7 +326,7 @@
              (if (= (field ssh 'enabled) 1) (append (brake-rows ssh ssh-item) (root-rows ssh)) '())
              (if (= (field ssh 'enabled) 1)
                  (cons (list 'section (list 'title (msg (G_ "Keys for Your Account")))
-                             (list 'description (msg (G_ "Which keys may log in to your own account over SSH. Only counted, never shown."))) (list 'info))
+                             (list 'description (msg (G_ "Which [[keys|Glossary#key]] may log in to your own account over SSH. Only counted, never shown."))) (list 'info))
                        (keys-rows ssh-keys))
                  '()))
             (quote ()))))))))

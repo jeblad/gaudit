@@ -47,7 +47,7 @@ msgstr ""
 "sikkerhetskopi kort tid, så den kan kjøre hver dag, eller hver time. Déjà "
 "Dup lager dem med duplicity eller restic. Begge setter opp en plan, tar vare "
 "på eldre kopier og kan kryptere dem. Legg kopiene på en annen disk enn "
-"filene dine: en i datamaskinen, en du kobler til, eller en annen datamaskin."
+"filene dine: en i datamaskinen, en du setter inn, eller en annen datamaskin."
 
 #: src/plugins/backup/gaudit-backup.c:51
 msgid ""
@@ -81,7 +81,7 @@ msgid ""
 "count."
 msgstr ""
 "Når den disken svikter, går filene og kopiene tapt sammen. Velg en annen "
-"disk i programmet: en i datamaskinen, en du kobler til, eller en annen "
+"disk i programmet: en i datamaskinen, en du setter inn, eller en annen "
 "datamaskin. En mappe på en annen partisjon av samme disk teller ikke."
 
 #: src/plugins/backup/gaudit-backup.c:70
@@ -307,8 +307,8 @@ msgid ""
 "Removed: the program's timer and its service. The repository with your "
 "backups, and its passphrase in your keyring, are kept."
 msgstr ""
-"Fjernes: programmets timer og tjenesten dens. Lageret med sikkerhetskopiene "
-"dine, og passordfrasen i nøkkelringen din, blir beholdt."
+"Fjernet: programmets timer og tjeneste. Lageret med sikkerhetskopiene dine, "
+"og passordfrasen i nøkkelringen din, blir beholdt."
 
 #: src/plugins/backup/gaudit-backup.c:308
 msgid "Nothing is written: there is no backup of the program's to remove."
@@ -342,7 +342,7 @@ msgid ""
 "That folder's name has characters the timer cannot carry (\" \\ % $ `). "
 "Choose another."
 msgstr ""
-"Navnet på den mappen har tegn timeren ikke kan bære (\" \\ % $ `). Velg en "
+"Navnet på den mappen har tegn timeren ikke tåler (\" \\ % $ `). Velg en "
 "annen."
 
 #: src/plugins/backup/gaudit-backup.c:449
@@ -688,12 +688,14 @@ msgstr ""
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Pika "
 "Backup."
-msgstr "Ingenting å angre: mappene er tatt ut av listen siden, i Pika Backup."
+msgstr ""
+"Ingenting å angre: mappene er tatt ut av listen i Pika Backup etterpå."
 
 #: src/plugins/backup/gaudit-backup.c:883
 msgid ""
 "Nothing to undo: the folders were taken out of the list since, in Déjà Dup."
-msgstr "Ingenting å angre: mappene er tatt ut av listen siden, i Déjà Dup."
+msgstr ""
+"Ingenting å angre: mappene er tatt ut av listen i Déjà Dup etterpå."
 
 #: src/plugins/backup/gaudit-backup.c:885
 msgid "Pika Backup's settings could not be found. Nothing was changed."
@@ -713,7 +715,7 @@ msgid ""
 "(~/.config/gaudit/borg-exclude); the backup reads it each time it runs:"
 msgstr ""
 "Disse mappene legges til det programmets egen sikkerhetskopi utelater "
-"(~/.config/gaudit/borg-exclude); sikkerhetskopien leser den hver gang den "
+"(~/.config/gaudit/borg-exclude); sikkerhetskopien leser filen hver gang den "
 "kjører:"
 
 #: src/plugins/backup/gaudit-backup.c:946
@@ -975,13 +977,13 @@ msgid ""
 "Pika Backup or Déjà Dup, which take in what is mounted, or keep what is to "
 "be backed up in your home folder itself."
 msgstr ""
-"Programmets egen sikkerhetskopi holder seg innenfor filsystemet hjemmemappa "
+"Programmets egen sikkerhetskopi holder seg innenfor filsystemet hjemmemappen "
 "ligger på, så en disk eller nettverksmappe som er montert inne i den, ikke "
 "hentes ved en feil. Det som står nedenfor, er et annet filsystem: en annen "
-"disk, en partisjon, eller et eget ZFS- eller btrfs-datasett. Ta "
-"sikkerhetskopi av det med en egen sikkerhetskopi, i Pika Backup eller Déjà "
-"Dup, som tar med det som er montert, eller legg det som skal "
-"sikkerhetskopieres i selve hjemmemappa."
+"disk, en partisjon eller et eget ZFS- eller btrfs-datasett. Ta "
+"sikkerhetskopi av det med en egen sikkerhetskopi i Pika Backup eller Déjà "
+"Dup, som tar med det som er montert. Eller legg det som skal "
+"sikkerhetskopieres, i selve hjemmemappen."
 
 #: src/plugins/backup/gaudit-backup.c:1524
 msgid "A Folder Left Out of the Backup"
@@ -993,9 +995,9 @@ msgid ""
 "looks as if it were, since it is in your home folder, but nothing on it is "
 "backed up."
 msgstr ""
-"Noe som er montert i hjemmemappa, er ikke med i programmets egen "
+"Noe som er montert i hjemmemappen, er ikke med i programmets egen "
 "sikkerhetskopi. Det ser ut som om det er med, siden det ligger i "
-"hjemmemappa, men ingenting på det blir sikkerhetskopiert."
+"hjemmemappen, men ingenting på det blir sikkerhetskopiert."
 
 #: src/plugins/backup/gaudit-backup.c:1528
 msgid "Nothing is changed by this page."
@@ -1201,7 +1203,7 @@ msgid ""
 msgstr ""
 "Skriv inn passfrasen du valgte da sikkerhetskopien ble satt opp i %s. Ikke "
 "et nytt passord, men det som åpner denne sikkerhetskopien. Den sjekkes med "
-"en gang og lagres i nøkkelringen din, så ingenting spørres om når en kopi "
+"en gang og lagres i nøkkelringen din, så du ikke blir spurt når en kopi "
 "skrives."
 
 #: src/plugins/backup/gaudit-extstore-page.c:431
@@ -1590,12 +1592,12 @@ msgid ""
 "archivemount, which root uses to read the copies when it uploads them, is "
 "not installed:"
 msgstr ""
-"Root bruker archivemount til å lese kopiene når de lastes opp, og det er "
-"ikke installert:"
+"archivemount, som root bruker til å lese kopiene ved opplasting, er ikke "
+"installert:"
 
 #: src/plugins/backup/gaudit-extstore-page.c:1121
 msgid "rclone, which uploads them, is not installed:"
-msgstr "rclone laster dem opp, og det er ikke installert:"
+msgstr "rclone, som laster dem opp, er ikke installert:"
 
 #: src/plugins/backup/gaudit-extstore-page.c:1125
 msgid ""
@@ -2076,11 +2078,10 @@ msgid ""
 "easy to copy elsewhere and to understand without the program. It is slow: a "
 "backup can take many times longer than with Borg."
 msgstr ""
-"Det eldre systemet Déjà Dup brukte, som fortsatt står bak mange "
-"sikkerhetskopier; å flytte dem til et annet system er tungvint. Det lagrer "
-"enkle, vanlige arkivfiler, lette å kopiere andre steder og å forstå uten "
-"programmet. Det er tregt: en sikkerhetskopi kan ta mange ganger lengre tid "
-"enn med Borg."
+"Det eldre systemet Déjà Dup brukte, står fortsatt bak mange sikkerhetskopier. "
+"Å flytte dem til et annet system er tungvint. Det lagrer enkle, vanlige "
+"arkivfiler, lette å kopiere andre steder og å forstå uten programmet. Det er "
+"tregt: en sikkerhetskopi kan ta mange ganger lengre tid enn med Borg."
 
 #: src/plugins/backup/gaudit-setup-first.c:294
 msgid ""
@@ -3124,7 +3125,7 @@ msgstr "En sikkerhetskopi er forsinket"
 
 #: src/plugins/backup/rules/report.scm:342
 msgid "Something in your home folder is not backed up"
-msgstr "Noe i hjemmemappa blir ikke sikkerhetskopiert"
+msgstr "Noe i hjemmemappen blir ikke sikkerhetskopiert"
 
 #: src/plugins/backup/rules/report.scm:343
 msgid "A disk for the secondary copies is not protected"
@@ -3239,7 +3240,7 @@ msgstr ""
 
 #: src/plugins/backup/rules/report.scm:387
 msgid "Borg is not installed, but its schedule is still there"
-msgstr "Borg er ikke installert, men timeplanen er der fortsatt"
+msgstr "Borg er ikke installert, men tidsplanen er der fortsatt"
 
 #: src/plugins/backup/rules/report.scm:391
 msgid "Two programs back up your files by themselves"
@@ -3251,7 +3252,7 @@ msgid ""
 "and the program's own can be switched off. An extra backup taken by hand is "
 "fine"
 msgstr ""
-"Programmets egen sikkerhetskopi og {tool}s går begge etter en timeplan. Én "
+"Programmets egen sikkerhetskopi og {tool} sin går begge etter en tidsplan. Én "
 "er nok, og programmets egen kan slås av. En ekstra sikkerhetskopi tatt for "
 "hånd er i orden"
 
@@ -3350,16 +3351,16 @@ msgid ""
 "An extra copy on disks kept elsewhere, each day one disk's turn. The last "
 "line of defense if everything goes wrong."
 msgstr ""
-"En ekstra kopi på disker som oppbevares et annet sted, hver dag én disks "
-"tur. Siste forsvarslinje om alt går galt."
+"En ekstra kopi på disker som oppbevares et annet sted, der diskene bytter på "
+"hver dag. Siste forsvarslinje om alt går galt."
 
 #: src/plugins/backup/rules/report.scm:489
 msgid ""
 "An extra copy on disks kept elsewhere, each week one disk's turn. The last "
 "line of defense if everything goes wrong."
 msgstr ""
-"En ekstra kopi på disker som oppbevares et annet sted, hver uke én disks "
-"tur. Siste forsvarslinje om alt går galt."
+"En ekstra kopi på disker som oppbevares et annet sted, der diskene bytter på "
+"hver uke. Siste forsvarslinje om alt går galt."
 
 #: src/plugins/backup/rules/report.scm:491
 #: src/plugins/backup/rules/report.scm:713
@@ -3540,17 +3541,18 @@ msgstr "Kopiene kan også gå til mappen til en skytjeneste"
 
 #: src/plugins/backup/rules/report.scm:706
 msgid ""
-"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
-"of your account."
+"A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the "
+"service, out of reach of your account."
 msgid_plural ""
-"A copy {every}, {n} kept by root and uploaded to the service, out of reach "
-"of your account."
+"A copy {every}, {n} kept by [[root|Glossary#root]] and uploaded to the "
+"service, out of reach of your account."
 msgstr[0] ""
-"En kopi {every}. Root tar vare på {n} og laster den opp til tjenesten, der "
-"kontoen din ikke når den."
+"En kopi {every}. [[Root|Glossary#root]] tar vare på {n} kopi og laster den "
+"opp til tjenesten, der kontoen din ikke når den."
 msgstr[1] ""
-"En kopi {every}. Root tar vare på {n} og laster dem opp til tjenesten, der "
-"kontoen din ikke når dem."
+"En kopi {every}. [[Root|Glossary#root]] tar vare på {n} kopier og laster dem "
+"opp til "
+"tjenesten, der kontoen din ikke når dem."
 
 #: src/plugins/backup/rules/report.scm:709
 msgid ""
@@ -3560,11 +3562,11 @@ msgid_plural ""
 "A copy {every} to a cloud service's folder, {n} kept. It guards against fire "
 "and theft, not ransomware."
 msgstr[0] ""
-"En kopi {every} til mappen til en skytjeneste, {n} beholdes. Den verner mot "
-"brann og tyveri, ikke løsepengevirus."
+"En kopi {every} til mappen til en skytjeneste, der {n} kopi beholdes. Den "
+"verner mot brann og tyveri, ikke løsepengevirus."
 msgstr[1] ""
-"En kopi {every} til mappen til en skytjeneste, {n} beholdes. Den verner mot "
-"brann og tyveri, ikke løsepengevirus."
+"En kopi {every} til mappen til en skytjeneste, der {n} kopier beholdes. Den "
+"verner mot brann og tyveri, ikke løsepengevirus."
 
 #: src/plugins/backup/rules/report.scm:722
 msgid "Not there now, so no copy is kept: was it moved or removed?"
@@ -3710,14 +3712,14 @@ msgstr "{tool} tar sikkerhetskopi av {folders}"
 
 #: src/plugins/backup/rules/report.scm:862
 msgid "Mounted in Your Home Folder"
-msgstr "Montert i hjemmemappa"
+msgstr "Montert i hjemmemappen"
 
 #: src/plugins/backup/rules/report.scm:863
 msgid ""
 "Disks and network folders mounted inside your home folder, and what the "
 "backups do with them."
 msgstr ""
-"Disker og nettverksmapper som er montert inne i hjemmemappa, og hva "
+"Disker og nettverksmapper som er montert inne i hjemmemappen, og hva "
 "sikkerhetskopiene gjør med dem."
 
 #: src/plugins/backup/rules/report.scm:873

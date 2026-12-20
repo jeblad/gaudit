@@ -54,7 +54,8 @@ msgid ""
 "given. In the file manager, open its properties and let only you read it."
 msgstr ""
 "Navnet har tegn som ikke kan vises nøyaktig her, så ingen kommando blir "
-"gitt. Åpne egenskapene i filbehandleren og la bare deg selv lese den."
+"gitt. Åpne egenskapene i filbehandleren, og sett tilgangen slik at bare du "
+"kan lese den."
 
 #: src/plugins/private-files/gaudit-private-files.c:239
 msgid ""
@@ -244,24 +245,26 @@ msgstr "Hjemmemappen kunne ikke gjennomsøkes"
 
 #: src/plugins/private-files/rules/report.scm:207
 msgid ""
-"The program looks for files that hold secrets, such as keys and stored "
-"logins, and says who besides you can read them. At the Quick level it looks "
-"only where programs usually keep secrets; the Thorough level searches your "
-"whole home folder."
+"The program looks for files that hold [[secrets|Glossary#secret]], such as "
+"[[keys|Glossary#key]] and stored logins, and says who besides you can read them. "
+"At the Quick level it looks only where programs usually keep secrets; the "
+"Thorough level searches your whole home folder."
 msgstr ""
-"Programmet ser etter filer med hemmeligheter, som nøkler og lagrede "
-"innlogginger, og sier hvem andre enn deg som kan lese dem. På nivået Rask "
+"Programmet ser etter filer med [[hemmeligheter|Glossary#secret]], som "
+"[[nøkler|Glossary#key]] og lagrede innlogginger, og sier hvem andre enn deg "
+"som kan lese dem. På nivået Rask "
 "ser det bare der programmer vanligvis lagrer hemmeligheter. Nivået Grundig "
 "søker gjennom hele hjemmemappen din."
 
 #: src/plugins/private-files/rules/report.scm:208
 #: src/plugins/private-files/rules/report.scm:337
 msgid ""
-"The program looks for files that hold secrets, such as keys and stored "
-"logins, and says who besides you can read them."
+"The program looks for files that hold [[secrets|Glossary#secret]], such as "
+"[[keys|Glossary#key]] and stored logins, and says who besides you can read them."
 msgstr ""
-"Programmet ser etter filer med hemmeligheter, som nøkler og lagrede "
-"innlogginger, og sier hvem andre enn deg som kan lese dem."
+"Programmet ser etter filer med [[hemmeligheter|Glossary#secret]], som "
+"[[nøkler|Glossary#key]] og lagrede innlogginger, og sier hvem andre enn deg "
+"som kan lese dem."
 
 #: src/plugins/private-files/rules/report.scm:213
 msgid ""
@@ -276,7 +279,7 @@ msgid ""
 "The search did not go through, so nothing is known about the files it did "
 "not reach."
 msgstr ""
-"Søket kom ikke gjennom, så ingenting er kjent om filene det ikke nådde."
+"Søket ble ikke fullført, så ingenting er kjent om filene det ikke nådde."
 
 #: src/plugins/private-files/rules/report.scm:217
 msgid "Nothing is listed, since no secrets were found in the usual places."
@@ -313,7 +316,9 @@ msgstr "Sjekket også: {path}"
 
 #: src/plugins/private-files/rules/report.scm:242
 msgid "Not searched again, it overlaps a folder already searched: {path}"
-msgstr "Ikke sjekket på nytt, overlapper en mappe som alt er sjekket: {path}"
+msgstr ""
+"Ikke sjekket på nytt fordi den overlapper en mappe som allerede er sjekket: "
+"{path}"
 
 #: src/plugins/private-files/rules/report.scm:243
 msgid "Could not be searched: {path}"
@@ -346,10 +351,11 @@ msgid_plural ""
 "{n} findings were checked again, the last at {when}, after a fix; the rest "
 "is from the search."
 msgstr[0] ""
-"{n} funn ble sjekket på nytt kl. {when}, etter en fiks; resten er fra søket."
-msgstr[1] ""
-"{n} funn ble sjekket på nytt, sist kl. {when}, etter en fiks; resten er fra "
+"{n} funn ble sjekket på nytt kl. {when}, etter en rettelse; resten er fra "
 "søket."
+msgstr[1] ""
+"{n} funn ble sjekket på nytt, sist kl. {when}, etter en rettelse; resten er "
+"fra søket."
 
 #: src/plugins/private-files/rules/report.scm:300
 msgid "Files over {size} KiB were recognized by name only."
@@ -381,12 +387,13 @@ msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:342
 msgid ""
-"A secret is only as safe as the file it is in. If another account on this "
-"computer can read the file, so can every program that runs as that account."
+"A [[secret|Glossary#secret]] is only as safe as the file it is in. If another "
+"account on this computer can read the file, so can every program that runs as "
+"that account."
 msgstr ""
-"En hemmelighet er bare så trygg som filen den ligger i. Kan en annen konto "
-"på datamaskinen lese filen, kan også alle programmer som kjører som den "
-"kontoen."
+"En [[hemmelighet|Glossary#secret]] er bare så trygg som filen den ligger i. "
+"Kan en annen konto på datamaskinen lese filen, kan alle programmer som kjører "
+"som den kontoen gjøre det samme."
 
 #: src/plugins/private-files/rules/report.scm:347
 msgid "Every account can read these"
@@ -429,8 +436,8 @@ msgid "Only you can read these"
 msgstr "Bare du kan lese disse"
 
 #: src/plugins/private-files/rules/report.scm:361
-msgid "This is how secrets should be kept. Listed so you know where they are."
-msgstr "Slik skal hemmeligheter oppbevares. De listes så du vet hvor de er."
+msgid "This is how [[secrets|Glossary#secret]] should be kept. Listed so you know where they are."
+msgstr "Slik skal [[hemmeligheter|Glossary#secret]] oppbevares. De listes så du vet hvor de er."
 
 #: src/plugins/private-files/rules/report.scm:364
 msgid "The usual places for secrets are closed · {n} secret found"

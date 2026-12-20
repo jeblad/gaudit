@@ -9,7 +9,7 @@
 (row (verdict ok) (title (msg "freshclam keeps them up to date")) (subtitle (msg "Its service is switched on, and looks for new ones every hour")))
 (section (title (msg "A Program to Scan With")) (description (msg "A program that scans files and folders, and sets up scheduled scans, without commands.")))
 (row (verdict ok) (title (msg "ClamTk is installed")) (subtitle (msg "A program to scan with, and to set up scheduled scans")))
-(section (title (msg "User-Mounted Disks")) (description (msg "A disk or USB stick plugged in is offered a scan. How soon it is asked about again is chosen for each.")) (fix disks (item 1)) (edit disks))
+(section (title (msg "User-Mounted Disks")) (description (msg "A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. How soon it is asked about again is chosen for each.")) (fix disks (item 1)) (edit disks))
 (row (verdict ok) (title (text "EXTSTORE_A")) (subtitle (join (msg "ID {uuid}" (uuid "AAAA-0001")) (msg "scanned {when} by hand, nothing found" (when (msg "today"))) (msg "plugged in now"))) (item 2))
 (row (verdict warning) (title (text "Blue")) (subtitle (join (upcase (msg "volume name {volume}" (volume "MY STICK"))) (msg "ID {uuid}" (uuid "BBBB-0002")) (msgn "ClamAV found {n} harmful file" "ClamAV found {n} harmful files" 1 (n 1)) (msg "nothing more was done with the disk"))) (item 3) (short (msg "Something found on {disk}" (disk (text "Blue")))))
 (row (verdict advice) (title (msg "A disk without a name")) (subtitle (join (msg "ID {uuid}" (uuid "CCCC-0003")) (msg "its scan is not finished") (msg "it goes on when the disk is plugged in again"))) (item 4))

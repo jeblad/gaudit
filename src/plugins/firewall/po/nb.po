@@ -87,14 +87,15 @@ msgid ""
 "enable --now starts ufw's service now, and at every start, so its rules are "
 "loaded again. ufw's own setting says on already."
 msgstr ""
-"enable --now starter ufws tjeneste nå, og ved hver start, så reglene lastes "
-"igjen. ufws egen innstilling sier på allerede."
+"enable --now starter tjenesten til ufw nå og ved hver oppstart, slik at "
+"reglene lastes på nytt. ufw sin egen innstilling er allerede slått på."
 
 #: src/plugins/firewall/gaudit-firewall.c:144
 msgid ""
 "If it says the unit is masked, run sudo systemctl unmask ufw.service first."
 msgstr ""
-"Sier den at enheten er maskert, kjør sudo systemctl unmask ufw.service først."
+"Hvis den sier at enheten er maskert, må du kjøre sudo systemctl unmask "
+"ufw.service først."
 
 #: src/plugins/firewall/gaudit-firewall.c:146
 msgid ""
@@ -282,9 +283,9 @@ msgid ""
 "be reached from beyond it, the router, and any firewall in front of it, has "
 "to be set up too; the program does not touch those."
 msgstr ""
-"Dette slipper tjenesten inn bare fra lokalnettet. Skal datamaskinen kunne "
-"nås utenfra, må også ruteren og eventuelle brannmurer foran den settes opp; "
-"dem rører ikke programmet."
+"Dette slipper bare tjenesten inn fra lokalnettet. Skal datamaskinen kunne "
+"nås utenfra, må ruteren og eventuelle brannmurer foran den også settes opp. "
+"Det rører ikke programmet."
 
 #: src/plugins/firewall/gaudit-firewall.c:431
 msgid ""
@@ -399,8 +400,8 @@ msgid ""
 "Only computers on the same Wi-Fi or cable, with the automatic IPv6 addresses "
 "that start with fe80, are let in."
 msgstr ""
-"Bare datamaskiner på samme Wi-Fi eller kabel, med de automatiske IPv6-"
-"adressene som starter med fe80, slippes inn."
+"Bare datamaskiner på samme trådløse eller kablede nett med automatiske "
+"IPv6-adresser som starter med fe80, slippes inn."
 
 #: src/plugins/firewall/gaudit-firewall.c:521
 #, c-format
@@ -442,9 +443,9 @@ msgid ""
 "your local network with the steps below. Afterwards, the program checks the "
 "firewall again."
 msgstr ""
-"Bruker du den ikke slik, la den stå. Gjør du det, slipp den inn fra "
-"lokalnettet ditt med trinnene under. Etterpå sjekker programmet brannmuren "
-"igjen."
+"Hvis du ikke bruker den slik, lar du den stå. Hvis du gjør det, slipper du "
+"den inn fra lokalnettet med trinnene under. Etterpå sjekker programmet "
+"brannmuren igjen."
 
 #: src/plugins/firewall/gaudit-firewall.c:584
 msgid ""
@@ -452,8 +453,9 @@ msgid ""
 "first with the steps below. ufw is switched off now; switch it on from the "
 "report afterwards."
 msgstr ""
-"Bruker du den ikke slik, la den stå. Gjør du det, legg til regelen først med "
-"trinnene under. ufw er slått av nå; slå det på fra rapporten etterpå."
+"Hvis du ikke bruker den slik, lar du den stå. Hvis du gjør det, legger du "
+"til regelen først med trinnene under. ufw er slått av nå; slå den på fra "
+"rapporten etterpå."
 
 #: src/plugins/firewall/gaudit-firewall.c:646
 msgid "ufw: the firewall, from your software sources."
@@ -495,14 +497,14 @@ msgstr "Installer firewall-config"
 msgid ""
 "Shows what may come in, and lets you change ufw's rules without commands."
 msgstr ""
-"Viser hva som kan komme inn, og lar deg endre ufws regler uten kommandoer."
+"Viser hva som kan komme inn, og lar deg endre ufw sine regler uten kommandoer."
 
 #: src/plugins/firewall/gaudit-firewall.c:685
 msgid ""
 "Shows firewalld's zones and what each lets in, and lets you change them "
 "without commands."
 msgstr ""
-"Viser firewallds soner og hva hver slipper inn, og lar deg endre dem uten "
+"Viser firewalld sine soner og hva hver slipper inn, og lar deg endre dem uten "
 "kommandoer."
 
 #: src/plugins/firewall/gaudit-firewall.c:691
@@ -514,8 +516,8 @@ msgid ""
 "ufw is set up with commands, such as sudo ufw allow. The report offers to "
 "let in, from the local network, the services found here."
 msgstr ""
-"ufw settes opp med kommandoer, som sudo ufw allow. Rapporten tilbyr å slippe "
-"inn, fra lokalnettet, tjenestene som finnes her."
+"ufw settes opp med kommandoer, for eksempel sudo ufw allow. Rapporten tilbyr "
+"å slippe tjenestene som finnes her, inn fra lokalnettet."
 
 #: src/plugins/firewall/gaudit-firewall.c:694
 msgid "firewalld is set up with commands, such as firewall-cmd."
@@ -547,9 +549,9 @@ msgid ""
 "connections from other computers may reach this one. The steps below are "
 "what is left."
 msgstr ""
-"En brannmur er installert, men slått av, så ingenting bestemmer hvilke "
-"tilkoblinger fra andre datamaskiner som kan nå denne. Stegene under er det "
-"som gjenstår."
+"En brannmur er installert, men slått av. Dermed er det ingenting som styrer "
+"hvilke tilkoblinger fra andre datamaskiner som kan nå denne. Trinnene under "
+"er det som gjenstår."
 
 #: src/plugins/firewall/gaudit-firewall.c:767
 msgid ""
@@ -797,8 +799,8 @@ msgid ""
 msgstr ""
 "Programmet kjøres ved oppstart, før dvale og når nettet skifter. Når du slår "
 "av, fjernes filene og stedene dine, og brannmurens egne regler bestemmer "
-"overalt. Angre legger stedene tilbake, helt til du slår på igjen uten å "
-"angre eller starter datamaskinen på nytt."
+"overalt. Angre legger stedene tilbake, helt til du slår den på igjen eller "
+"starter datamaskinen på nytt."
 
 #: src/plugins/firewall/gaudit-places-edit.c:136
 msgid "Removed once administrator rights are given"
@@ -1468,7 +1470,7 @@ msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:568
 msgid "No program to see and change the firewall"
-msgstr "Intet program for å se og endre brannmuren"
+msgstr "Ikke noe program for å se og endre brannmuren"
 
 #: src/plugins/firewall/rules/report.scm:569
 msgid "None is installed, so its rules can only be changed with commands"
@@ -1491,7 +1493,7 @@ msgid ""
 "It sets up that firewall only, so it is most likely left from before, and "
 "can be removed"
 msgstr ""
-"Det setter bare opp den brannmuren, så det er mest sannsynlig igjen fra før, "
+"Det setter bare opp den brannmuren. Sannsynligvis ligger det igjen fra før "
 "og kan fjernes"
 
 #: src/plugins/firewall/rules/report.scm:584
@@ -1505,8 +1507,8 @@ msgid ""
 "in from the local network only."
 msgstr ""
 "Installert og slått på her, og brukt fra andre datamaskiner på lokalnettet. "
-"ufw avviser dem med mindre en regel slipper dem inn; hver side slipper én "
-"inn, bare fra lokalnettet."
+"ufw avviser dem med mindre en regel slipper dem inn. Hver side slipper én "
+"tjeneste inn, og bare fra lokalnettet."
 
 #: src/plugins/firewall/rules/report.scm:589
 msgid "Can be let in from the local network"

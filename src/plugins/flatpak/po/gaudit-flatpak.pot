@@ -677,8 +677,9 @@ msgstr ""
 #: src/plugins/flatpak/rules/report.scm:306
 msgid ""
 "The program reads what each Flatpak app may reach, from its own permissions "
-"and the settings that change them, and whether the apps and their runtimes "
-"still get updates. It says nothing about how well an app is made."
+"and the settings that change them, and whether the apps and their "
+"[[runtimes|Glossary#runtime]] still get updates. It says nothing about how "
+"well an app is made."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:327
@@ -750,9 +751,9 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:368
 msgid ""
-"Flatpak runs each app in a sandbox, so a flaw in an app reaches only what "
-"the sandbox lets through. That holds only while the permissions stay narrow "
-"and the apps keep getting updates."
+"Flatpak runs each app in a [[sandbox|Glossary#sandbox]], so a flaw in an app "
+"reaches only what the sandbox lets through. That holds only while the "
+"permissions stay narrow and the apps keep getting updates."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:373
@@ -770,7 +771,7 @@ msgid "Apps"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:392
-msgid "Each app, and what it may reach beyond its sandbox."
+msgid "Each app, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:393
@@ -787,8 +788,8 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:396
 msgid ""
-"A way out of the sandbox, or the whole session or system bus: such an app "
-"can do much of what you can."
+"A way out of the [[sandbox|Glossary#sandbox]], or the whole session or "
+"system bus: such an app can do much of what you can."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:398
@@ -797,8 +798,8 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:399
 msgid ""
-"Apps on a runtime that no longer gets security updates, or that are no "
-"longer offered by their source."
+"Apps on a [[runtime|Glossary#runtime]] that no longer gets security updates, "
+"or that are no longer offered by their source."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:401
@@ -807,8 +808,9 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:402
 msgid ""
-"Your whole home folder or the computer, X11 without Wayland, or every "
-"device. A warning when Flathub has not verified who publishes the app."
+"Your whole home folder or the computer, [[X11|Glossary#x11]] without "
+"Wayland, or every device. A warning when Flathub has not "
+"[[verified|Glossary#verified]] who publishes the app."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:404
@@ -816,7 +818,7 @@ msgid "Apps Within Their Sandbox"
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:405
-msgid "Apps that ask for nothing far beyond their sandbox."
+msgid "Apps that ask for nothing far beyond their [[sandbox|Glossary#sandbox]]."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:407
@@ -831,9 +833,9 @@ msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:415
 msgid ""
-"Runtimes and their extensions (what apps run on) that get no updates: no "
-"longer offered by the source they were installed from, or at their end of "
-"life."
+"[[Runtimes|Glossary#runtime]] and their extensions (what apps run on) that "
+"get no updates: no longer offered by the source they were installed from, or "
+"at their [[end of life|Glossary#end-of-life]]."
 msgstr ""
 
 #: src/plugins/flatpak/rules/report.scm:418

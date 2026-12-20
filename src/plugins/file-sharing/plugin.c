@@ -12,20 +12,23 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
     .id = "core.file-sharing",
     .title = N_("File Sharing"),
     .summary = N_("Finds programs that share files with strangers on the internet, and who can control them."),
-    .details = N_("File Sharing is about sharing that runs all the time, straight between your "
-                  "computer and others on the internet, with no service in between. It covers "
-                  "programs such as qBittorrent, Transmission, Deluge and Nicotine+, which share "
-                  "for as long as they run and often start at login. Tools for interactive "
-                  "transfers between two parties, such as Warp or LocalSend, are listed apart: "
-                  "they share nothing on their own.\n"
+    .details = N_("File Sharing checks programs that share files directly between your computer "
+                  "and others on the internet, without a service in between, for as long as they "
+                  "run. This includes programs such as qBittorrent, Transmission, Deluge and "
+                  "Nicotine+, which often start at login. Tools for sending files directly to one "
+                  "person at a time, such as Warp or LocalSend, are listed separately: they do "
+                  "not share anything on their own.\n"
                   "\n"
-                  "For each program it says:\n"
-                  "• whether it runs and starts at login\n"
+                  "For each program, this plugin checks:\n"
+                  "• whether it is running and starts at login\n"
                   "• whether it opens a port in the router by itself\n"
                   "• who can control it from the network\n"
-                  "• what it shares It also finds tunnels that make something on this computer "
-                  "reachable from the internet. It reads their settings and what runs, and "
-                  "changes nothing. It never looks at what is downloaded or shared, only where."),
+                  "• which folders it shares\n"
+                  "\n"
+                  "It also finds tunnels that expose services on this computer to the internet. "
+                  "It only reads the programs' settings and which ones are running, and changes "
+                  "nothing. It never looks at which files are downloaded or shared, only which "
+                  "folders."),
     .why = N_("A program that shares with strangers is reachable by them. One that can be "
               "controlled from the network without a password can be made to do anything it can. "
               "Knowing which run, and how they are set up, is the first step to deciding whether "
@@ -57,6 +60,7 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
     .home_title = N_("File Sharing"),
     .collection_line = gaudit_file_sharing_line,
     .text_domain = GAUDIT_FILE_SHARING_DOMAIN,
+    .wiki = "File-Sharing",
     .fix_page = gaudit_file_sharing_fix_page,
     .run_waiting = N_("Looking for file sharing programs…"),
     .run_running = N_("Looking for file sharing programs…"),

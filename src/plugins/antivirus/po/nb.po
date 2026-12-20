@@ -20,19 +20,19 @@ msgid ""
 "enable --now switches freshclam's service on now, and at every start. It "
 "looks for new signatures every hour."
 msgstr ""
-"enable --now slår freshclams tjeneste på nå, og ved hver start. Den ser "
+"enable --now slår freshclam sin tjeneste på nå, og ved hver start. Den ser "
 "etter nye signaturer hver time."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:69
 msgid "enable --now switches ClamAV's service on now, and at every start."
-msgstr "enable --now slår ClamAVs tjeneste på nå, og ved hver start."
+msgstr "enable --now slår ClamAV sin tjeneste på nå, og ved hver start."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:71
 msgid ""
 "clamav-daemon: ClamAV's service. Its package switches it on by itself, now "
 "and at every start."
 msgstr ""
-"clamav-daemon: ClamAVs tjeneste. Pakken slår den på av seg selv, nå og ved "
+"clamav-daemon: ClamAV sin tjeneste. Pakken slår den på av seg selv, nå og ved "
 "hver start."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:73
@@ -72,7 +72,7 @@ msgid ""
 "Nothing keeps ClamAV's virus signatures up to date, so it does not know of "
 "new threats."
 msgstr ""
-"Ingenting holder ClamAVs virussignaturer oppdatert, så den vet ikke om nye "
+"Ingenting holder ClamAV sine virussignaturer oppdatert, så den vet ikke om nye "
 "trusler."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:94
@@ -80,7 +80,7 @@ msgid ""
 "ClamAV's virus signatures have not changed for more than a week, though new "
 "ones come several times a day."
 msgstr ""
-"ClamAVs virussignaturer har ikke endret seg på mer enn en uke, selv om nye "
+"ClamAV sine virussignaturer har ikke endret seg på mer enn en uke, selv om nye "
 "kommer flere ganger om dagen."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:99
@@ -94,7 +94,7 @@ msgid ""
 "itself. Afterwards, the program looks again."
 msgstr ""
 "freshclam henter nye signaturer. Er tjenesten slått på, gjør den det av seg "
-"selv. Etterpå ser programmet igjen."
+"selv. Etterpå sjekker programmet igjen."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:102
 msgid "The first fetch can take some minutes; then the signatures are there."
@@ -123,8 +123,8 @@ msgid ""
 "No program for scanning files and folders is installed, so they can only be "
 "scanned with commands."
 msgstr ""
-"Intet program for å skanne filer og mapper er installert, så de kan bare "
-"skannes med kommandoer."
+"Det er ikke installert noe program for å skanne filer og mapper, så de kan "
+"bare skannes med kommandoer."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:117
 msgid ""
@@ -186,12 +186,12 @@ msgstr "Dette er en anbefaling: å skanne når du ber om det, er også et valg."
 msgid ""
 "ClamAV's service is not installed, so nothing of ClamAV runs all the time."
 msgstr ""
-"ClamAVs tjeneste er ikke installert, så ingenting av ClamAV kjører hele "
+"ClamAV sin tjeneste er ikke installert, så ingenting av ClamAV kjører hele "
 "tiden."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:149
 msgid "ClamAV's service is installed, but does not start with the computer."
-msgstr "ClamAVs tjeneste er installert, men starter ikke med datamaskinen."
+msgstr "ClamAV sin tjeneste er installert, men starter ikke med datamaskinen."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:151
 msgid ""
@@ -200,10 +200,10 @@ msgid ""
 "with ClamAV's service, and scanning files as they are opened. It holds about "
 "1 GB of memory all the time. Afterwards, the program looks again."
 msgstr ""
-"ClamAVs tjeneste holder virussignaturene i minnet, så en skanning ikke må "
+"ClamAV sin tjeneste holder virussignaturene i minnet, så en skanning ikke må "
 "laste dem først. Programmer kan be den skanne: programmets egen skanning med "
-"ClamAVs tjeneste, og skanning av filer når de åpnes. Den holder omtrent 1 GB "
-"minne hele tiden. Etterpå ser programmet etter igjen."
+"ClamAV sin tjeneste, og skanning av filer når de åpnes. Den legger beslag på "
+"omtrent 1 GB minne hele tiden. Etterpå sjekker programmet igjen."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:155
 msgid ""
@@ -216,14 +216,14 @@ msgstr ""
 #: src/plugins/antivirus/gaudit-antivirus.c:158
 #: src/plugins/antivirus/gaudit-antivirus.c:160
 msgid "Start ClamAV's Service"
-msgstr "Start ClamAVs tjeneste"
+msgstr "Start ClamAV sin tjeneste"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:260
 msgid ""
 "Removed: the program's timer and its service, the files listed above. The "
 "last scan's result stays until you remove it."
 msgstr ""
-"Fjernes: programmets timer og tjenesten dens, filene over. Resultatet av "
+"Fjernet: timeren og tjenesten fra programmet, filene over. Resultatet av "
 "siste skanning blir liggende til du fjerner det."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:262
@@ -253,7 +253,7 @@ msgstr "Det gikk ikke."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:341
 msgid "ClamAV's service is installed and starts with the computer."
-msgstr "ClamAVs tjeneste er installert og starter med datamaskinen."
+msgstr "ClamAV sin tjeneste er installert og starter med datamaskinen."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:346
 msgid "Nothing was changed, since the administrator password was not given."
@@ -262,7 +262,7 @@ msgstr "Ingenting ble endret, siden administratorpassordet ikke ble gitt."
 #: src/plugins/antivirus/gaudit-antivirus.c:347
 #: src/plugins/antivirus/gaudit-antivirus.c:366
 msgid "ClamAV's service could not be set up, so the timer was not written."
-msgstr "ClamAVs tjeneste kunne ikke settes opp, så timeren ble ikke skrevet."
+msgstr "ClamAV sin tjeneste kunne ikke settes opp, så timeren ble ikke skrevet."
 
 #
 #: src/plugins/antivirus/gaudit-antivirus.c:362
@@ -270,7 +270,7 @@ msgid ""
 "Waiting for administrator rights to set up ClamAV's service. Use the switch "
 "in the header bar; the program then goes on by itself."
 msgstr ""
-"Venter på administratorrettigheter for å sette opp ClamAVs tjeneste. Bruk "
+"Venter på administratorrettigheter for å sette opp ClamAV sin tjeneste. Bruk "
 "bryteren i tittellinjen; programmet fortsetter da av seg selv."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:395
@@ -278,7 +278,7 @@ msgid ""
 "The program's timer asks ClamAV's service to scan your home folder, but the "
 "service does not start with the computer, so the scan cannot run."
 msgstr ""
-"Programmets timer ber ClamAVs tjeneste skanne hjemmemappen din, men "
+"Programmets timer ber ClamAV sin tjeneste skanne hjemmemappen din, men "
 "tjenesten starter ikke med datamaskinen, så skanningen kan ikke kjøre."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:397
@@ -316,7 +316,7 @@ msgid ""
 "scan and released afterwards, so the computer can be slow while it runs, and "
 "nothing runs in between."
 msgstr ""
-"Med clamscan lastes alle ClamAVs signaturer, omtrent 1 GB, ved hver skanning "
+"Med clamscan lastes alle ClamAV sine signaturer, omtrent 1 GB, ved hver skanning "
 "og frigjøres etterpå, så datamaskinen kan være treg mens den kjører, og "
 "ingenting kjører mellom skanningene."
 
@@ -325,8 +325,8 @@ msgid ""
 "With ClamAV's service, the service holds the same 1 GB all the time, and a "
 "scan is quicker and lighter."
 msgstr ""
-"Med ClamAVs tjeneste holder tjenesten den samme 1 GB hele tiden, og en "
-"skanning går raskere og lettere."
+"Med ClamAV sin tjeneste legger tjenesten beslag på den samme 1 GB hele tiden, "
+"og en skanning går raskere og lettere."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:410
 msgid ""
@@ -366,11 +366,11 @@ msgid ""
 "shows it. To scan now, once the timer is in place, run the command above."
 msgstr ""
 "En stor hjemmemappe kan ta en time eller mer. Med clamscan skannes ikke "
-"mapper som er montert fra et nettverk eller en skytjeneste; med ClamAVs "
+"mapper som er montert fra et nettverk eller en skytjeneste; med ClamAV sin "
 "tjeneste avgjør dens egne innstillinger. Angre og Aldri endrer bare timeren: "
-"ClamAVs tjeneste blir som den er, siden andre programmer kan bruke den. "
+"ClamAV sin tjeneste blir som den er, siden andre programmer kan bruke den. "
 "Resultatet av siste skanning ligger i ~/.local/state/gaudit/clamav-scan.log, "
-"og rapporten viser det. For å skanne nå, når timeren er på plass, kjør "
+"og rapporten viser det. Når timeren er på plass, kan du skanne nå med "
 "kommandoen over."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:427
@@ -408,7 +408,7 @@ msgstr "Med clamscan"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:461
 msgid "With ClamAV's service"
-msgstr "Med ClamAVs tjeneste"
+msgstr "Med ClamAV sin tjeneste"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:464
 msgid "Method"
@@ -417,15 +417,15 @@ msgstr "Metode"
 #: src/plugins/antivirus/gaudit-antivirus.c:466
 #: src/plugins/antivirus/rules/report.scm:116
 msgid "ClamAV's service starts with the computer"
-msgstr "ClamAVs tjeneste starter med datamaskinen"
+msgstr "ClamAV sin tjeneste starter med datamaskinen"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:467
 msgid "ClamAV's service is installed, but does not start with the computer"
-msgstr "ClamAVs tjeneste er installert, men starter ikke med datamaskinen"
+msgstr "ClamAV sin tjeneste er installert, men starter ikke med datamaskinen"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:468
 msgid "ClamAV's service is not installed"
-msgstr "ClamAVs tjeneste er ikke installert"
+msgstr "ClamAV sin tjeneste er ikke installert"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:477
 msgid "Written, as the program's own files:"
@@ -480,8 +480,8 @@ msgid ""
 "After you have dealt with them, scan again with systemctl --user start "
 "gaudit-clamav-scan.service, and the report follows."
 msgstr ""
-"Når du har tatt deg av dem, skann igjen med systemctl --user start gaudit-"
-"clamav-scan.service, så følger rapporten etter."
+"Når du har tatt deg av dem, kjører du systemctl --user start gaudit-clamav-"
+"scan.service for å skanne igjen, så følger rapporten etter."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:535
 msgid ""
@@ -570,7 +570,7 @@ msgstr ""
 
 #: src/plugins/antivirus/gaudit-antivirus.c:717
 msgid "Set up a scheduled scan in ClamTk's Scheduler"
-msgstr "Sett opp en planlagt skanning i ClamTks planlegger"
+msgstr "Sett opp en planlagt skanning i ClamTk sin planlegger"
 
 #: src/plugins/antivirus/gaudit-antivirus.c:724
 msgid "No graphical program"
@@ -619,8 +619,8 @@ msgid ""
 "No antivirus program was found. ClamAV can be set up here, and a graphical "
 "program for it, if you want one."
 msgstr ""
-"Ingen antivirusprogram ble funnet. ClamAV kan settes opp her, og et grafisk "
-"program for det, om du vil ha et."
+"Ikke noe antivirusprogram ble funnet. ClamAV kan settes opp her, og et "
+"grafisk program for det, om du vil ha et."
 
 #: src/plugins/antivirus/gaudit-antivirus.c:759
 #: src/plugins/antivirus/gaudit-av-disks.c:201
@@ -685,7 +685,7 @@ msgstr "_Fjern"
 
 #: src/plugins/antivirus/gaudit-av-disks.c:367
 msgid "Scan started: a notification says how it goes"
-msgstr "Skanningen er startet: en varsling sier hvordan det går"
+msgstr "Skanningen er startet: et varsel sier hvordan det går"
 
 #: src/plugins/antivirus/gaudit-av-disks.c:369
 msgid "The scan could not be started"
@@ -780,9 +780,9 @@ msgid ""
 "Never is for a disk that never leaves the computer: one that is lent out may "
 "come back with more on it."
 msgstr ""
-"Hvor lenge etter en skanning programmet spør igjen når disken settes inn. "
-"«Spør aldri» passer for en disk som aldri forlater datamaskinen. En som "
-"lånes ut, kan komme tilbake med mer på seg."
+"Hvor lenge programmet venter etter en skanning før det spør igjen når "
+"disken settes inn. «Spør aldri» passer for en disk som aldri forlater "
+"datamaskinen. En som lånes ut, kan komme tilbake med mer på enn du la der."
 
 #: src/plugins/antivirus/gaudit-av-disks.c:757
 msgid "Remove from the List"
@@ -833,7 +833,7 @@ msgid ""
 "may come back with more on it than you put there."
 msgstr ""
 "En disk eller USB-pinne som har vært et annet sted, lånt ut eller tatt med "
-"av noen, kan komme tilbake med mer på seg enn du la der."
+"av noen, kan komme tilbake med mer på enn du la der."
 
 #: src/plugins/antivirus/gaudit-av-disks-page.c:192
 msgid ""
@@ -928,7 +928,7 @@ msgstr "Programmet skanner hjemmemappen din omtrent annenhver uke"
 
 #: src/plugins/antivirus/rules/report.scm:98
 msgid "With ClamAV's service, under your account"
-msgstr "Med ClamAVs tjeneste, under kontoen din"
+msgstr "Med ClamAV sin tjeneste, under kontoen din"
 
 #: src/plugins/antivirus/rules/report.scm:99
 msgid "With clamscan, under your account"
@@ -936,13 +936,13 @@ msgstr "Med clamscan, under kontoen din"
 
 #: src/plugins/antivirus/rules/report.scm:107
 msgid "ClamAV's service is not installed, so the scan cannot run"
-msgstr "ClamAVs tjeneste er ikke installert, så skanningen kan ikke kjøre"
+msgstr "ClamAV sin tjeneste er ikke installert, så skanningen kan ikke kjøre"
 
 #: src/plugins/antivirus/rules/report.scm:108
 msgid ""
 "ClamAV's service does not start with the computer, so the scan cannot run"
 msgstr ""
-"ClamAVs tjeneste starter ikke med datamaskinen, så skanningen kan ikke kjøre"
+"ClamAV sin tjeneste starter ikke med datamaskinen, så skanningen kan ikke kjøre"
 
 #: src/plugins/antivirus/rules/report.scm:113
 msgid "ClamAV starts with the computer"
@@ -961,12 +961,12 @@ msgstr "Den holder signaturene i minnet, og skanner det den blir bedt om"
 #: src/plugins/antivirus/rules/report.scm:120
 #: src/plugins/antivirus/rules/report.scm:220
 msgid "The program's scan needs ClamAV's service"
-msgstr "Programmets skanning trenger ClamAVs tjeneste"
+msgstr "Programmets skanning trenger ClamAV sin tjeneste"
 
 #: src/plugins/antivirus/rules/report.scm:123
 #: src/plugins/antivirus/rules/report.scm:126
 msgid "ClamAV's service does not run"
-msgstr "ClamAVs tjeneste kjører ikke"
+msgstr "ClamAV sin tjeneste kjører ikke"
 
 #: src/plugins/antivirus/rules/report.scm:124
 msgid "It is installed, but does not start with the computer"
@@ -996,7 +996,7 @@ msgstr "Timeren finnes, men ingenting starter den"
 
 #: src/plugins/antivirus/rules/report.scm:142
 msgid "A scan with the program's name is there"
-msgstr "Det finnes en skanning med samme navn som programmets"
+msgstr "Det finnes en skanning med programmets navn"
 
 #: src/plugins/antivirus/rules/report.scm:143
 msgid "It is not the program's own, so the program leaves it alone"
@@ -1096,7 +1096,7 @@ msgstr "Ingenting er kjent om antivirus."
 #: src/plugins/antivirus/rules/report.scm:214
 #: src/plugins/antivirus/rules/report.scm:247
 msgid "No antivirus program found"
-msgstr "Fant ingen antivirusprogram"
+msgstr "Fant ikke noe antivirusprogram"
 
 #: src/plugins/antivirus/rules/report.scm:215
 msgid "ClamAV has no virus signatures"
@@ -1104,11 +1104,11 @@ msgstr "ClamAV har ingen virussignaturer"
 
 #: src/plugins/antivirus/rules/report.scm:216
 msgid "ClamAV's virus signatures are {days} days old"
-msgstr "ClamAVs virussignaturer er {days} dager gamle"
+msgstr "ClamAV sine virussignaturer er {days} dager gamle"
 
 #: src/plugins/antivirus/rules/report.scm:217
 msgid "Nothing keeps ClamAV's virus signatures up to date"
-msgstr "Ingenting holder ClamAVs virussignaturer oppdatert"
+msgstr "Ingenting holder ClamAV sine virussignaturer oppdatert"
 
 #: src/plugins/antivirus/rules/report.scm:222
 msgid "ClamAV found a harmful file on {disk}"
@@ -1138,7 +1138,7 @@ msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:233
 msgid "ClamAV's Service"
-msgstr "ClamAVs tjeneste"
+msgstr "ClamAV sin tjeneste"
 
 #: src/plugins/antivirus/rules/report.scm:234
 msgid ""
@@ -1192,8 +1192,9 @@ msgid ""
 "What it starts is no longer installed: left behind when a program was "
 "removed. Remove it in that program, or from your crontab or timers"
 msgstr ""
-"Det den starter, er ikke lenger installert: etterlatt da et program ble "
-"fjernet. Fjern den i det programmet, eller fra crontab eller timerne dine"
+"Det den starter, er ikke lenger installert: det ble liggende igjen da et "
+"program ble fjernet. Fjern det i det programmet, eller fra crontab eller "
+"timerne dine"
 
 #: src/plugins/antivirus/rules/report.scm:275
 msgid "Files are scanned on a schedule"
@@ -1313,7 +1314,7 @@ msgstr "Ingenting holder dem oppdatert"
 
 #: src/plugins/antivirus/rules/report.scm:331
 msgid "freshclam's service is switched off"
-msgstr "freshclams tjeneste er slått av"
+msgstr "freshclam sin tjeneste er slått av"
 
 #: src/plugins/antivirus/rules/report.scm:337
 msgid ""
@@ -1338,7 +1339,7 @@ msgstr "ClamUI er installert"
 
 #: src/plugins/antivirus/rules/report.scm:343
 msgid "No program to scan with"
-msgstr "Intet program å skanne med"
+msgstr "Ikke noe program å skanne med"
 
 #: src/plugins/antivirus/rules/report.scm:344
 msgid ""
@@ -1406,23 +1407,23 @@ msgstr "Brukermonterte disker"
 
 #: src/plugins/antivirus/rules/report.scm:424
 msgid ""
-"A disk or USB stick plugged in is offered a scan. The program knows of no "
-"disk yet."
+"A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. "
+"The program knows of no disk yet."
 msgstr ""
-"En disk eller USB-pinne som settes inn, tilbys skanning. Programmet kjenner "
-"ingen disker ennå."
+"Du får tilbud om å skanne en disk eller USB-pinne som [[settes inn|Glossary#plugged-in]]. "
+"Programmet kjenner ingen disker ennå."
 
 #: src/plugins/antivirus/rules/report.scm:426
 msgid ""
-"A disk or USB stick plugged in is offered a scan. How soon it is asked about "
-"again is chosen for each."
+"A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. "
+"How soon it is asked about again is chosen for each."
 msgstr ""
-"En disk eller USB-pinne som settes inn, tilbys skanning. Hvor snart det "
-"spørres igjen, velges for hver disk."
+"Du får tilbud om å skanne en disk eller USB-pinne som [[settes inn|Glossary#plugged-in]]. "
+"Hvor snart det spørres igjen, velges for hver disk."
 
 #: src/plugins/antivirus/rules/report.scm:430
-msgid "Switched off: no scan is offered when a disk is plugged in."
-msgstr "Slått av: ingen skanning tilbys når en disk settes inn."
+msgid "Switched off: no scan is offered when a disk is [[plugged in|Glossary#plugged-in]]."
+msgstr "Slått av: ingen skanning tilbys når en disk [[settes inn|Glossary#plugged-in]]."
 
 #~ msgid ""
 #~ "This shows that ClamAV is set up, not that the computer is free of "

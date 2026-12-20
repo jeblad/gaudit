@@ -525,8 +525,8 @@
                      (list 'description
                            what-it-does)
                      (list 'lead (msg (G_ "The folder for sharing comes first, then each way of sharing found on this computer.")))))
-         ;; Why it matters (no wiki page yet, so no Read more).
-         (list (list 'note (msg (G_ "A sharing service is easily switched on and forgotten. Anyone on the same network, at home or in a café, can then reach what it shares. What is shared is best kept in one folder, where you can see it."))))
+         ;; Why it matters.
+         (list (list 'note (msg (G_ "A sharing service is easily switched on and forgotten. Anyone on the same network, at home or in a café, can then reach what it shares. What is shared is best kept in one folder, where you can see it.")) (list 'more "Shared-Folders")))
          ;; Home has a row per group, made from the
          ;; groups below.
          (list (list 'section (list 'title (msg (G_ "The Folder for Sharing")))
@@ -620,7 +620,7 @@
              '())
          (if scan
              (cons (list 'section (list 'title (msg (G_ "Secrets in Folders for Sharing")))
-                         (list 'description (msg (G_ "Files that look like secrets, such as keys and stored logins, put in a folder for sharing, often by mistake. What a service shares, others on the local network can fetch."))))
+                         (list 'description (msg (G_ "Files that look like [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, put in a folder for sharing, often by mistake. What a service shares, others on the local network can fetch."))))
                    (if (null? secrets)
                        (list (row 'ok (msg (G_ "No secrets found in the folders for sharing"))
                                   (msgn (N_ "{n} folder searched" "{n} folders searched")

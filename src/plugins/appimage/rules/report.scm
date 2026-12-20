@@ -321,7 +321,7 @@
                                  (else
                                   (msgn (N_ "{n} AppImage found" "{n} AppImages found") n (list 'n n)))))
                      (list 'description (msg what))
-                     (list 'lead (msg (G_ "Each AppImage is listed by its age. One with no signature or no update information is listed under that as well.")))))
+                     (list 'lead (msg (G_ "Each AppImage is listed by its age. One with no [[signature|Glossary#signature]] or no update information is listed under that as well.")))))
          (list (list 'note (msg why) (list 'more "AppImage")))
          (group (G_ "AppImages That Seem Abandoned")
                 (G_ "Built a year ago or more, with nothing newer known here. The program may be abandoned. It may also be an old copy of a program that is still maintained.")
@@ -342,7 +342,7 @@
                               (map (lambda (e) (rowfn e now)) entries))))))
            (append
             (g (G_ "AppImages Without a Signature")
-               (G_ "AppImages with no signature. Nothing then shows who made the file, or that it is unchanged since it was made. A signature that is there is not checked by the program.")
+               (G_ "AppImages with no [[signature|Glossary#signature]]. Nothing then shows who made the file, or that it is unchanged since it was made. A signature that is there is not checked by the program.")
                unsigned unsigned-row)
             (g (G_ "AppImages Without Update Information")
                (G_ "AppImages with no update information. No tool can then update them for you.")

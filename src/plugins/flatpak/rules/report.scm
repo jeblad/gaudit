@@ -303,7 +303,7 @@
 
 ;; The same on every report, an empty one too; why it is empty is its lead.
 (define what-it-does
-  (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")))
+  (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their [[runtimes|Glossary#runtime]] still get updates. It says nothing about how well an app is made.")))
 
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
@@ -365,7 +365,7 @@
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
                    (list 'description what-it-does)
                      (list 'lead (msg (G_ "What keeps the apps up to date comes first. Then each app is listed once, under the most serious thing found about it.")))))
-       (list (list 'note (msg (G_ "Flatpak runs each app in a sandbox, so a flaw in an app reaches only what the sandbox lets through. That holds only while the permissions stay narrow and the apps keep getting updates.")) (list 'more "Flatpak")))
+       (list (list 'note (msg (G_ "Flatpak runs each app in a [[sandbox|Glossary#sandbox]], so a flaw in an app reaches only what the sandbox lets through. That holds only while the permissions stay narrow and the apps keep getting updates.")) (list 'more "Flatpak")))
        ;; One group per question, each one row on Home (rows summed over several groups were hard to make sense of). Each
        ;; app in one group only, the heaviest it has; its row says all of it.
        (if (or up au-entry)
@@ -389,20 +389,20 @@
                            (cons (apply section title description extra) (map app-row entries))))))
          (append
           (if (null? apps)
-              (list (section (G_ "Apps") (G_ "Each app, and what it may reach beyond its sandbox."))
+              (list (section (G_ "Apps") (G_ "Each app, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."))
                     (row 'ok (msg (G_ "No apps are installed")) (msg (G_ "Only runtimes, if anything"))))
               '())
           (group (G_ "Apps That May Leave the Sandbox")
-                 (G_ "A way out of the sandbox, or the whole session or system bus: such an app can do much of what you can.")
+                 (G_ "A way out of the [[sandbox|Glossary#sandbox]], or the whole session or system bus: such an app can do much of what you can.")
                  leaves)
           (group (G_ "Apps Without Updates")
-                 (G_ "Apps on a runtime that no longer gets security updates, or that are no longer offered by their source.")
+                 (G_ "Apps on a [[runtime|Glossary#runtime]] that no longer gets security updates, or that are no longer offered by their source.")
                  no-updates)
           (group (G_ "Apps With Wide Access")
-                 (G_ "Your whole home folder or the computer, X11 without Wayland, or every device. A warning when Flathub has not verified who publishes the app.")
+                 (G_ "Your whole home folder or the computer, [[X11|Glossary#x11]] without Wayland, or every device. A warning when Flathub has not [[verified|Glossary#verified]] who publishes the app.")
                  wide)
           (group (G_ "Apps Within Their Sandbox")
-                 (G_ "Apps that ask for nothing far beyond their sandbox.")
+                 (G_ "Apps that ask for nothing far beyond their [[sandbox|Glossary#sandbox]].")
                  within
                  (list 'summary (msgn (N_ "{n} app stays within its sandbox"
                                           "{n} apps stay within their sandbox")
@@ -412,7 +412,7 @@
          (if (or (pair? stale) (> eol-unused 0) (> eol-pinned 0))
              (append
               (list (section (G_ "Runtimes Without Updates")
-                             (G_ "Runtimes and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their end of life.")))
+                             (G_ "[[Runtimes|Glossary#runtime]] and their extensions (what apps run on) that get no updates: no longer offered by the source they were installed from, or at their [[end of life|Glossary#end-of-life]].")))
               (map stale-row stale)
               (if (> eol-unused 0)
                   (list (row 'warning (msgn (N_ "{n} unused outdated runtime can be removed"

@@ -16,15 +16,15 @@ const GauditTaskInfo gaudit_plugin_firewall = {
                   "Having a firewall program installed is not enough: it also has to be switched "
                   "on. The Quick level looks at how the firewall programs are set up; Normal and "
                   "above look at the rules the system is using right now, whichever program set "
-                  "them up, for IPv4 and IPv6 each.\n\nReading the rules needs the administrator "
-                  "password, because only the administrator may look at them. Firewall only "
-                  "reads; it changes nothing."),
+                  "them up, for both IPv4 and IPv6.\n\nReading the rules needs the administrator "
+                  "password, because only the administrator may look at them. It only reads; it "
+                  "changes nothing."),
     .why = N_("Programs that wait for connections from other computers can be reached by "
               "anyone on the same network, at home or on a café's Wi-Fi. A firewall keeps "
-              "out what you have not allowed, also from programs started later."),
+              "out what you have not allowed, including connections to programs started later."),
     .about_parameters = NULL,
-    .about_report = N_("The report shows whether incoming traffic is filtered, for IPv4 and "
-                       "IPv6 each, which firewall programs are installed and switched on, and "
+    .about_report = N_("The report shows whether incoming traffic is filtered, for both IPv4 and "
+                       "IPv6, which firewall programs are installed and switched on, and "
                        "how many services listen for connections from the network. A problem "
                        "leads on to what to do about it. Without the rules, the report says "
                        "only how the programs are set up."),

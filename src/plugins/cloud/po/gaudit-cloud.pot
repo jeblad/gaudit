@@ -1462,8 +1462,8 @@ msgstr[1] ""
 
 #: src/plugins/cloud/rules/report.scm:769
 msgid ""
-"One group for each cloud program found, then the folders rclone mounts, and "
-"last what was found in the folders."
+"One group for each cloud program found, then the folders rclone "
+"[[mounts|Glossary#mounted-folder]], and last what was found in the folders."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:773
@@ -1519,8 +1519,8 @@ msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:813
 msgid ""
-"Files that look like keys or stored logins, where a cloud service gets them "
-"and the provider may read them."
+"Files that look like [[keys|Glossary#key]] or stored logins, where a cloud "
+"service gets them and the provider may read them."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:816

@@ -1243,16 +1243,16 @@ msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:424
 msgid ""
-"A disk or USB stick plugged in is offered a scan. The program knows of no "
-"disk yet."
+"A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. "
+"The program knows of no disk yet."
 msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:426
 msgid ""
-"A disk or USB stick plugged in is offered a scan. How soon it is asked about "
-"again is chosen for each."
+"A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. "
+"How soon it is asked about again is chosen for each."
 msgstr ""
 
 #: src/plugins/antivirus/rules/report.scm:430
-msgid "Switched off: no scan is offered when a disk is plugged in."
+msgid "Switched off: no scan is offered when a disk is [[plugged in|Glossary#plugged-in]]."
 msgstr ""

@@ -16,7 +16,7 @@ const GauditTaskInfo gaudit_plugin_cloud = {
     .summary = N_("Finds the programs that keep a copy of your files in a cloud service, and "
                   "says who can read what is sent there."),
     .details = N_("Cloud Services is about files that a provider stores on its own computers and "
-                  "keeps in step with this one. Who can read them there depends on the "
+                  "keeps synchronized with this one. Who can read them there depends on the "
                   "service.\n\nCloud Services looks for programs that synchronize a folder with a "
                   "cloud service, such as Dropbox, Nextcloud, OneDrive, Google Drive, MEGA or "
                   "Jottacloud, and finds where their folders are. For each service it says what "
@@ -25,9 +25,9 @@ const GauditTaskInfo gaudit_plugin_cloud = {
                   "the program's source code is open; and whether the system keeps it up to "
                   "date.\n\nIt also says where a program in between logs in to the service for "
                   "you: if that login goes through the program maker's own web service, they can "
-                  "reach your files too.\n\nIt only finds out. It never moves a cloud folder: "
-                  "that is done in each program's own settings, since moving it any other way can "
-                  "make the program think your files were deleted."),
+                  "reach your files too.\n\nIt only checks what is set up. It never moves a cloud "
+                  "folder: that is done in each program's own settings, since moving it any other "
+                  "way can make the program think your files were deleted."),
     .why = N_("What is in a cloud folder leaves the computer and is kept by someone else. "
               "Knowing which services are set up, and who can read what is sent there, is the "
               "first step to deciding whether that is what you want."),
@@ -44,8 +44,8 @@ const GauditTaskInfo gaudit_plugin_cloud = {
                        "\n"
                        "From the Thorough level, the report also looks in the cloud folders kept "
                        "on this computer for files that look like secrets, such as keys and "
-                       "stored logins. One where the provider can read it is a warning, and so is "
-                       "one where that is unclear. A file that is encrypted with its own "
+                       "stored logins. A secret in a folder the provider can read is a warning, and "
+                       "so is one where that is unclear. A file that is encrypted with its own "
                        "password, such as a KeePass database, is a recommendation to move it to "
                        "the private disk."),
     .icon = "gaudit-cloud-service-symbolic",

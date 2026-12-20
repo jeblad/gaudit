@@ -599,13 +599,13 @@
         (append
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description description)
-                     (list 'lead (msg (G_ "What is waiting and what installs it comes first, then where the packages come from, and which of them get no updates.")))))
+                     (list 'lead (msg (G_ "What is waiting and what installs it comes first, then where the [[packages|Glossary#package]] come from, and which of them get no updates.")))))
          (list (list 'note (msg (G_ "Most attacks on ordinary computers use flaws that have already been fixed. Updates that keep coming are the best protection there is, and the easiest way is to let the computer install them by itself."))
                      (list 'more "Updates")))
          ;; One group per question, each title able to stand alone as its
          ;; row on Home.
          (section (G_ "Package Systems")
-                  (G_ "Packages another package system manages are invisible to every other check here.")
+                  (G_ "Packages another [[package system|Glossary#package-manager]] manages are invisible to every other check here.")
                   systems)
          (section (G_ "Updates Waiting")
                   (G_ "What is waiting to be installed on this computer.")
@@ -617,13 +617,13 @@
                   (G_ "Security updates should come straight from the distribution, and every source set up should be read.")
                   source)
          (section (G_ "Packages Without Updates")
-                  (G_ "Every installed package should come from a software source, so it gets updates.")
+                  (G_ "Every installed [[package|Glossary#package]] should come from a [[software source|Glossary#software-source]], so it gets updates.")
                   sourceless)
          (section (G_ "Programs You Update Yourself")
-                  (G_ "Their makers offer them only as a download or as a copy of a software source that never changes. The system therefore never updates them: new versions come from the maker.")
+                  (G_ "Their makers offer them only as a download or as a copy of a [[software source|Glossary#software-source]] that never changes. The system therefore never updates them: new versions come from the maker.")
                   vendors)
          (section (G_ "Package Files")
-                  (G_ "Every file a package installed, compared with the checksum it came with. Your own settings in /etc are not counted.")
+                  (G_ "Every file a [[package|Glossary#package]] installed, compared with the [[checksum|Glossary#checksum]] it came with. Your own settings in /etc are not counted.")
                   files)
          (integrity-notes entries)))))
 

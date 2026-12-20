@@ -235,17 +235,17 @@ msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:207
 msgid ""
-"The program looks for files that hold secrets, such as keys and stored "
-"logins, and says who besides you can read them. At the Quick level it looks "
-"only where programs usually keep secrets; the Thorough level searches your "
-"whole home folder."
+"The program looks for files that hold [[secrets|Glossary#secret]], such as "
+"[[keys|Glossary#key]] and stored logins, and says who besides you can read them. "
+"At the Quick level it looks only where programs usually keep secrets; the "
+"Thorough level searches your whole home folder."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:208
 #: src/plugins/private-files/rules/report.scm:337
 msgid ""
-"The program looks for files that hold secrets, such as keys and stored "
-"logins, and says who besides you can read them."
+"The program looks for files that hold [[secrets|Glossary#secret]], such as "
+"[[keys|Glossary#key]] and stored logins, and says who besides you can read them."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:213
@@ -348,8 +348,9 @@ msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:342
 msgid ""
-"A secret is only as safe as the file it is in. If another account on this "
-"computer can read the file, so can every program that runs as that account."
+"A [[secret|Glossary#secret]] is only as safe as the file it is in. If another "
+"account on this computer can read the file, so can every program that runs "
+"as that account."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:347
@@ -387,7 +388,7 @@ msgid "Only you can read these"
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:361
-msgid "This is how secrets should be kept. Listed so you know where they are."
+msgid "This is how [[secrets|Glossary#secret]] should be kept. Listed so you know where they are."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:364

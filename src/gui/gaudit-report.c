@@ -684,6 +684,72 @@ void gaudit_report_set_link_hook(void (*fn)(GtkWidget *widget))
     link_hook = fn;
 }
 
+/* What turns [[label|Glossary#key]] markers on top-of-page and group-header
+ * texts into glossary popovers (gaudit_help_set_terms), set by the window. */
+static void (*term_hook)(GtkWidget *target, const char *text, const char *suffix_markup);
+
+void gaudit_report_set_term_hook(void (*fn)(GtkWidget *target, const char *text,
+                                            const char *suffix_markup))
+{
+    term_hook = fn;
+}
+
+static char *plain_term_text(const char *text)
+{
+    GString *out = g_string_new(NULL);
+    const char *p = text != NULL ? text : "";
+    while (*p != '\0') {
+        const char *open = strstr(p, "[[");
+        if (open == NULL) {
+            g_string_append(out, p);
+            break;
+        }
+        g_string_append_len(out, p, (gssize)(open - p));
+        const char *label = open + 2;
+        const char *sep = strstr(label, "|Glossary#");
+        const char *close = sep != NULL ? strstr(sep + strlen("|Glossary#"), "]]") : NULL;
+        gboolean ok = sep != NULL && sep > label && close != NULL && close > sep + strlen("|Glossary#");
+        for (const char *q = label; ok && q < sep; q++)
+            if (*q == '\n' || *q == '\r' || (q[0] == ']' && q[1] == ']'))
+                ok = FALSE;
+        for (const char *q = sep != NULL ? sep + strlen("|Glossary#") : NULL; ok && q < close; q++)
+            if (!((*q >= 'a' && *q <= 'z') || (*q >= '0' && *q <= '9') || *q == '-'))
+                ok = FALSE;
+        if (ok) {
+            g_string_append_len(out, label, (gssize)(sep - label));
+            p = close + 2;
+        } else {
+            g_string_append_len(out, open, 2);
+            p = open + 2;
+        }
+    }
+    return g_string_free(out, FALSE);
+}
+
+static void set_rich_text(GtkWidget *target, const char *text, const char *suffix_markup)
+{
+    if (term_hook != NULL) {
+        term_hook(target, text, suffix_markup);
+        return;
+    }
+    g_autofree char *clean = plain_term_text(text);
+    gboolean has_suffix = suffix_markup != NULL && suffix_markup[0] != '\0';
+    if (has_suffix) {
+        g_autofree char *esc = g_markup_escape_text(clean, -1);
+        g_autofree char *full = g_strdup_printf("%s%s%s", esc, esc[0] != '\0' ? " " : "",
+                                                suffix_markup);
+        if (ADW_IS_PREFERENCES_GROUP(target))
+            adw_preferences_group_set_description(ADW_PREFERENCES_GROUP(target), full);
+        else
+            gtk_label_set_markup(GTK_LABEL(target), full);
+        return;
+    }
+    if (ADW_IS_PREFERENCES_GROUP(target))
+        adw_preferences_group_set_description(ADW_PREFERENCES_GROUP(target), clean);
+    else
+        gtk_label_set_text(GTK_LABEL(target), clean);
+}
+
 static void go_to(GtkWidget *from, AdwNavigationPage *page)
 {
     GtkWidget *nav = gtk_widget_get_ancestor(from, ADW_TYPE_NAVIGATION_VIEW);
@@ -960,9 +1026,9 @@ static void section_set(Part *p, const Sx *e, const char *domain)
     g_autofree char *d = field_text(e, "description", domain);
     adw_preferences_group_set_title(p->group, t);
     const Sx *more = field(e, "more");
-    g_autofree char *md = more != NULL ? gaudit_wiki_link_markup(d, item(more, 1)->text) : NULL;
-    adw_preferences_group_set_description(p->group, md != NULL ? md : d);
-    if (md != NULL && link_hook != NULL)
+    g_autofree char *more_markup = more != NULL ? gaudit_wiki_link_markup("", item(more, 1)->text) : NULL;
+    set_rich_text(GTK_WIDGET(p->group), d, more_markup);
+    if (more != NULL && link_hook != NULL)
         link_hook(GTK_WIDGET(p->group));
     const Sx *fix = field(e, "fix");
     if (p->go != NULL && fix != NULL) {
@@ -977,14 +1043,15 @@ static void note_set(GtkWidget *label, const Sx *e, const char *domain)
 {
     g_autofree char *t = msg_text(item(e, 1), domain);
     if (e->items->len != 3) {
-        gtk_label_set_text(GTK_LABEL(label), t);
+        set_rich_text(label, t, NULL);
+        gtk_widget_set_tooltip_text(label, NULL);
         return;
     }
     /* Read more, a link at the end of the note's text:
      * the rule's text escaped, the address the program's own fixed one with
      * a plain page name, opened in the browser on a click. */
-    g_autofree char *markup = gaudit_wiki_link_markup(t, item(item(e, 2), 1)->text);
-    gtk_label_set_markup(GTK_LABEL(label), markup);
+    g_autofree char *more = gaudit_wiki_link_markup("", item(item(e, 2), 1)->text);
+    set_rich_text(label, t, more);
     gtk_widget_set_tooltip_text(label, _("Read more: in the program's help"));
     if (link_hook != NULL)
         link_hook(label);
@@ -1154,9 +1221,9 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
         s->ctx->data = fix_data;
         s->ctx->free = fix_data_free;
         if (has_para)
-            gtk_label_set_text(GTK_LABEL(s->para), description);
+            set_rich_text(s->para, description, NULL);
         if (lead != NULL)
-            gtk_label_set_text(GTK_LABEL(s->lead), lead);
+            set_rich_text(s->lead, lead, NULL);
         g_object_set_data(G_OBJECT(status), "gaudit-updating", GINT_TO_POINTER(1));
         for (guint i = 0; i < wants->len; i++) {
             const Want *w = g_ptr_array_index(wants, i);
@@ -1185,10 +1252,11 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
 
     GtkWidget *intro = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     if (has_para) {
-        s->para = gtk_label_new(description);
+        s->para = gtk_label_new("");
         gtk_label_set_wrap(GTK_LABEL(s->para), TRUE);
         gtk_label_set_xalign(GTK_LABEL(s->para), 0.0f);
         gtk_box_append(GTK_BOX(intro), s->para);
+        set_rich_text(s->para, description, NULL);
     }
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
     gboolean started = FALSE;  /* a section or row has been seen */
@@ -1199,18 +1267,19 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
         if (w->head != NULL && headed(w->head, "note")) {
             p->note = TRUE;
             p->label = small_note("");
-            note_set(p->label, w->head, domain);
             if (!started) {
                 /* The note before the first group belongs to the intro. */
                 gtk_widget_remove_css_class(p->label, "dim-label");
                 gtk_widget_remove_css_class(p->label, "caption");
             }
             gtk_box_append(GTK_BOX(started ? box : intro), p->label);
+            note_set(p->label, w->head, domain);
             continue;
         }
         started = TRUE;
         p->group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
         p->rows = g_ptr_array_new();
+        gtk_box_append(GTK_BOX(box), GTK_WIDGET(p->group));
         if (w->head != NULL) {
             if (field(w->head, "fix") != NULL && fix_fn != NULL) {
                 p->go = gtk_button_new_from_icon_name("go-next-symbolic");
@@ -1226,7 +1295,6 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
                 p->edit_id = g_strdup(item(edit, 1)->text);
             section_set(p, w->head, domain);
         }
-        gtk_box_append(GTK_BOX(box), GTK_WIDGET(p->group));
         part_fill(p, w, domain, ctx, covered, edit_fn, G_OBJECT(status));
     }
     /* The report's own heading, on every plugin's page, and under it what
@@ -1238,10 +1306,11 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
             gtk_widget_set_margin_top(head, 12);
             gtk_box_append(GTK_BOX(head), section);
             if (lead != NULL) {
-                s->lead = gtk_label_new(lead);
+                s->lead = gtk_label_new("");
                 gtk_label_set_wrap(GTK_LABEL(s->lead), TRUE);
                 gtk_label_set_xalign(GTK_LABEL(s->lead), 0.0f);
                 gtk_box_append(GTK_BOX(head), s->lead);
+                set_rich_text(s->lead, lead, NULL);
             } else if (gtk_widget_get_first_child(box) == NULL) {
                 gtk_box_append(GTK_BOX(head),
                                small_note(_("Nothing to list: nothing was found that the report "

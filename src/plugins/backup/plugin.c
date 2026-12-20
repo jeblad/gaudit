@@ -35,8 +35,8 @@ const GauditTaskInfo gaudit_plugin_backup = {
                        "• a backup on the same disk as your files\n"
                        "• a scheduled backup that failed or is overdue\n"
                        "\n"
-                       "A backup run by hand is a fact while another is up to date. No program "
-                       "for backups is a recommendation."),
+                       "A manual backup is only noted as a fact while another backup is up to date. "
+                       "Having no program for backups is a recommendation."),
     .icon = "gaudit-backup-symbolic",
     .capabilities = NULL,
     .params = NULL,

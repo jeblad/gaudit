@@ -33,4 +33,12 @@ AdwNavigationPage *gaudit_help_page_new(const char *page);
  * page in the help when it has it, and in the browser otherwise. */
 void gaudit_help_links(GtkWidget *widget);
 
+/* Sets plain text (which may include [[label|Glossary#key]] markers) and
+ * optional suffix_markup (e.g. a "Read more" link, appended after a space when
+ * text is non-empty) on target (a GtkLabel or AdwPreferencesGroup). Valid
+ * Glossary terms get colored dotted underlines and hover/click popovers; when
+ * needed, target is wrapped in a GtkOverlay inside its GtkBox. Never call on
+ * group rows. */
+void gaudit_help_set_terms(GtkWidget *target, const char *text, const char *suffix_markup);
+
 G_END_DECLS

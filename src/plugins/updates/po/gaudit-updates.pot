@@ -1297,8 +1297,8 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:602
 msgid ""
-"What is waiting and what installs it comes first, then where the packages "
-"come from, and which of them get no updates."
+"What is waiting and what installs it comes first, then where the "
+"[[packages|Glossary#package]] come from, and which of them get no updates."
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:603
@@ -1314,8 +1314,8 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:608
 msgid ""
-"Packages another package system manages are invisible to every other check "
-"here."
+"Packages another [[package system|Glossary#package-manager]] manages are "
+"invisible to every other check here."
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:610
@@ -1350,8 +1350,8 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:620
 msgid ""
-"Every installed package should come from a software source, so it gets "
-"updates."
+"Every installed [[package|Glossary#package]] should come from a "
+"[[software source|Glossary#software-source]], so it gets updates."
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:622
@@ -1360,9 +1360,9 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:623
 msgid ""
-"Their makers offer them only as a download or as a copy of a software source "
-"that never changes. The system therefore never updates them: new versions "
-"come from the maker."
+"Their makers offer them only as a download or as a copy of a "
+"[[software source|Glossary#software-source]] that never changes. The system "
+"therefore never updates them: new versions come from the maker."
 msgstr ""
 
 #: src/plugins/updates/rules/report.scm:625
@@ -1371,6 +1371,7 @@ msgstr ""
 
 #: src/plugins/updates/rules/report.scm:626
 msgid ""
-"Every file a package installed, compared with the checksum it came with. "
-"Your own settings in /etc are not counted."
+"Every file a [[package|Glossary#package]] installed, compared with the "
+"[[checksum|Glossary#checksum]] it came with. Your own settings in /etc are "
+"not counted."
 msgstr ""

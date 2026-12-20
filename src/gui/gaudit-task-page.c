@@ -204,8 +204,11 @@ GtkWidget *gaudit_setup_new(const char *intro, const GauditSetupChoice *choices,
     s->n = n_choices;
     s->product = selected < n_choices ? selected : 0;
     g_object_set_data_full(G_OBJECT(box), "gaudit-setup", s, setup_free);
-    if (intro != NULL)
-        gtk_box_append(GTK_BOX(box), wrapped_label(intro));
+    if (intro != NULL) {
+        GtkWidget *intro_label = wrapped_label("");
+        gtk_box_append(GTK_BOX(box), intro_label);
+        gaudit_help_set_terms(intro_label, intro, NULL);
+    }
 
     /* The product. Choices, not groups to tell apart: no hover. */
     AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
@@ -424,20 +427,26 @@ AdwNavigationPage *gaudit_fix_page_new(const char *title, const char *problem, c
     gtk_label_set_justify(GTK_LABEL(heading), GTK_JUSTIFY_CENTER);
     gtk_label_set_xalign(GTK_LABEL(heading), 0.5f);
     gtk_box_append(GTK_BOX(box), heading);
-    GtkWidget *what = wrapped_label(problem);
+    GtkWidget *what = wrapped_label("");
     gtk_box_append(GTK_BOX(box), what);
-    GtkWidget *how_label = wrapped_label(how);
+    g_object_set_data_full(G_OBJECT(what), "gaudit-term-raw", g_strdup(problem), g_free);
+    gaudit_help_set_terms(what, problem, NULL);
+    GtkWidget *how_label = wrapped_label("");
     gtk_box_append(GTK_BOX(box), how_label);
+    gaudit_help_set_terms(how_label, how, NULL);
     /* The note right after what to do, before anything to press: the page
      * then grows only downwards as results appear. A dimmed note pushed
      * down left its old pixels on screen (GTK, both renderers). */
-    GtkWidget *anchor = how_label;
+    GtkWidget *anchor = gtk_widget_get_parent(how_label) == box
+                      ? how_label : gtk_widget_get_parent(how_label);
     if (note != NULL) {
-        GtkWidget *small = wrapped_label(note);
+        GtkWidget *small = wrapped_label("");
         gtk_widget_add_css_class(small, "dim-label");
         gtk_widget_add_css_class(small, "caption");
         gtk_box_append(GTK_BOX(box), small);
-        anchor = small;
+        gaudit_help_set_terms(small, note, NULL);
+        anchor = gtk_widget_get_parent(small) == box
+               ? small : gtk_widget_get_parent(small);
     }
     if (command != NULL) {
         GtkWidget *field = gaudit_command_field_new_run(command, run_args);
@@ -476,8 +485,11 @@ void gaudit_fix_page_set_more(AdwNavigationPage *page, const char *wiki_page)
     GtkWidget *what = page != NULL ? g_object_get_data(G_OBJECT(page), "gaudit-fix-what") : NULL;
     if (what == NULL || wiki_page == NULL)
         return;
-    g_autofree char *markup = gaudit_wiki_link_markup(gtk_label_get_text(GTK_LABEL(what)), wiki_page);
-    gtk_label_set_markup(GTK_LABEL(what), markup);
+    const char *raw = g_object_get_data(G_OBJECT(what), "gaudit-term-raw");
+    if (raw == NULL)
+        raw = gtk_label_get_text(GTK_LABEL(what));
+    g_autofree char *more = gaudit_wiki_link_markup("", wiki_page);
+    gaudit_help_set_terms(what, raw, more);
     gaudit_help_links(what);
 }
 

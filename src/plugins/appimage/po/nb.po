@@ -52,7 +52,7 @@ msgid ""
 "expected."
 msgstr ""
 "Signaturen er gyldig, men den ble laget av nøkkelen med fingeravtrykket %s, "
-"som ikke er det du oppga. Filen er ikke signert av nøkkelen du ventet."
+"som ikke er det du oppga. Filen er ikke signert av nøkkelen du forventet."
 
 #. Translators: %s is a fingerprint in groups of four hexadecimal digits.
 #: src/plugins/appimage/gaudit-appimage.c:84
@@ -87,7 +87,7 @@ msgid ""
 msgstr ""
 "Signaturen stemmer ikke. Filen er endret siden den ble signert, den er ikke "
 "signert av nøkkelen som ligger i filen, eller signaturen bruker en metode "
-"som ikke lenger godtas. Ta ikke filen for å være prosjektets."
+"som ikke lenger godtas. Ikke gå ut fra at filen kommer fra prosjektet."
 
 #: src/plugins/appimage/gaudit-appimage.c:98
 msgid "The file has no signature, so there is nothing to check."
@@ -199,8 +199,8 @@ msgstr ""
 "Se etter en nyere versjon. En pakke fra distribusjonen din eller en egen "
 "programkilde, eller en Flatpak eller en snap, er best, siden systemet da "
 "holder den oppdatert for deg. Ellers kan du laste ned den nyeste AppImagen "
-"fra programmets egen nettside. En AppImage du laster ned er likevel en som "
-"ingenting oppdaterer."
+"fra programmets egen nettside. Også en AppImage du laster ned selv, blir "
+"liggende uten automatiske oppdateringer."
 
 #: src/plugins/appimage/gaudit-appimage.c:353
 msgid ""
@@ -414,7 +414,7 @@ msgid ""
 "A library the program reads AppImages with, libzstd or zlib, is not "
 "installed."
 msgstr ""
-"Et bibliotek programmet leser AppImager med (libzstd eller zlib) er ikke "
+"Et bibliotek programmet leser AppImager med (libzstd eller zlib), er ikke "
 "installert."
 
 #: src/plugins/appimage/rules/report.scm:256
@@ -489,11 +489,11 @@ msgstr[1] "{n} AppImager funnet"
 
 #: src/plugins/appimage/rules/report.scm:324
 msgid ""
-"Each AppImage is listed by its age. One with no signature or no update "
-"information is listed under that as well."
+"Each AppImage is listed by its age. One with no [[signature|Glossary#signature]] "
+"or no update information is listed under that as well."
 msgstr ""
-"Hver AppImage er listet etter alder. Mangler den signatur eller "
-"oppdateringsinformasjon, er den også listet under det."
+"Hver AppImage er listet etter alder. Mangler den [[signatur|Glossary#signature]] "
+"eller oppdateringsinformasjon, er den også listet under det."
 
 #: src/plugins/appimage/rules/report.scm:326
 msgid "AppImages That Seem Abandoned"
@@ -517,7 +517,7 @@ msgid ""
 "Built six months ago or more. The programs an AppImage is made from tend to "
 "release about every six months, so a new version should be out."
 msgstr ""
-"Bygd for seks måneder siden eller mer. Programmene en AppImage lages av gir "
+"Bygd for seks måneder siden eller mer. Programmene en AppImage lages av, gir "
 "gjerne ut noe nytt omtrent hvert halvår, så en oppdatering bør finnes."
 
 #: src/plugins/appimage/rules/report.scm:332
@@ -546,13 +546,13 @@ msgstr "AppImager uten signatur"
 
 #: src/plugins/appimage/rules/report.scm:345
 msgid ""
-"AppImages with no signature. Nothing then shows who made the file, or that "
-"it is unchanged since it was made. A signature that is there is not checked "
-"by the program."
+"AppImages with no [[signature|Glossary#signature]]. Nothing then shows who "
+"made the file, or that it is unchanged since it was made. A signature that is "
+"there is not checked by the program."
 msgstr ""
-"AppImager uten signatur. Ingenting viser da hvem som har laget filen, eller "
-"at den er uendret siden den ble laget. En signatur som finnes, blir ikke "
-"sjekket av programmet."
+"AppImager uten [[signatur|Glossary#signature]]. Ingenting viser da hvem som har "
+"laget filen, eller at den er uendret siden den ble laget. En signatur som finnes, "
+"blir ikke sjekket av programmet."
 
 #: src/plugins/appimage/rules/report.scm:347
 msgid "AppImages Without Update Information"

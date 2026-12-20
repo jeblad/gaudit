@@ -421,13 +421,13 @@
            (list (append (list 'section (list 'title (msg (G_ "User-Mounted Disks")))
                                (list 'description
                                      (cond ((and (= state 1) (null? disks))
-                                            (msg (G_ "A disk or USB stick plugged in is offered a scan. The program knows of no disk yet.")))
+                                            (msg (G_ "A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. The program knows of no disk yet.")))
                                            ((= state 1)
-                                            (msg (G_ "A disk or USB stick plugged in is offered a scan. How soon it is asked about again is chosen for each.")))
+                                            (msg (G_ "A disk or USB stick [[plugged in|Glossary#plugged-in]] is offered a scan. How soon it is asked about again is chosen for each.")))
                                            ((= state 3)
                                             (msg (G_ "Its files were changed by hand, so the program leaves them as they are.")))
                                            (else
-                                            (msg (G_ "Switched off: no scan is offered when a disk is plugged in."))))))
+                                            (msg (G_ "Switched off: no scan is offered when a disk is [[plugged in|Glossary#plugged-in]]."))))))
                          (if (null? found) (list (list 'info)) '())
                          (list (fix 'disks (car de)))
                          ;; Changed here only while it is switched on, as Places is.

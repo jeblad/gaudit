@@ -579,6 +579,6 @@ msgstr ""
 
 #: src/plugins/remote-access/rules/report.scm:329
 msgid ""
-"Which keys may log in to your own account over SSH. Only counted, never "
-"shown."
+"Which [[keys|Glossary#key]] may log in to your own account over SSH. Only "
+"counted, never shown."
 msgstr ""

@@ -119,8 +119,8 @@ msgid ""
 "%s, or the runtime it runs on, has reached its end of life: it no longer "
 "gets security updates."
 msgstr ""
-"%s, eller runtimen den kjører på, har nådd slutten av levetiden: den får "
-"ikke lenger sikkerhetsoppdateringer."
+"%s, eller kjøretidsmiljøet den kjører på, har nådd slutten av levetiden: den "
+"får ikke lenger sikkerhetsoppdateringer."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:106
 msgid "End of Life"
@@ -133,8 +133,9 @@ msgid ""
 "it runs without the fixes the runtime underneath would get."
 msgstr ""
 "Oppdater først: appen kan allerede ha gått videre. Er den fortsatt ved "
-"slutten av levetiden, må utviklerne flytte den til en nyere runtime; til de "
-"gjør det, kjører den uten rettelsene runtimen under ville fått."
+"slutten av levetiden, må utviklerne flytte den til et nyere kjøretidsmiljø. "
+"Til de gjør det, kjører den uten rettelsene kjøretidsmiljøet under ville "
+"fått."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:117
 #, c-format
@@ -247,7 +248,8 @@ msgstr ""
 #, c-format
 msgid "%s is a runtime, what apps run on, and no installed app runs on it."
 msgstr ""
-"%s er en runtime, det apper kjører på, og ingen installert app kjører på den."
+"%s er et kjøretidsmiljø, det apper kjører på, og ingen installert app kjører "
+"på det."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:185
 msgid ""
@@ -317,9 +319,9 @@ msgid ""
 "a newer version may run on a newer runtime, and this one is then no longer "
 "needed."
 msgstr ""
-"Ingen annen kilde som er satt opp, tilbyr den. Se etter oppdateringer for "
-"appene som bruker den: en nyere versjon kan kjøre på en nyere runtime, og da "
-"trengs ikke denne lenger."
+"Ingen annen kilde som er satt opp, tilbyr det. Se etter oppdateringer for "
+"appene som bruker det: en nyere versjon kan kjøre på et nyere "
+"kjøretidsmiljø, og da trengs ikke dette lenger."
 
 #: src/plugins/flatpak/gaudit-flatpak.c:229
 msgid ""
@@ -840,8 +842,8 @@ msgstr[1] "{n} oppdateringer har ventet i mer enn to uker"
 #: src/plugins/flatpak/rules/report.scm:356
 msgid "{n} runtime the apps use gets no updates"
 msgid_plural "{n} runtimes the apps use get no updates"
-msgstr[0] "{n} runtime appene bruker, får ingen oppdateringer"
-msgstr[1] "{n} runtimes appene bruker, får ingen oppdateringer"
+msgstr[0] "{n} kjøretidsmiljø appene bruker, får ingen oppdateringer"
+msgstr[1] "{n} kjøretidsmiljøer appene bruker, får ingen oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:359
 msgid "No app reaches far beyond its sandbox"
@@ -854,8 +856,8 @@ msgid ""
 "still get updates. It says nothing about how well an app is made."
 msgstr ""
 "Programmet leser hva hver Flatpak-app kan nå, ut fra appens egne tillatelser "
-"og innstillingene som endrer dem, og om appene og kjøretidene deres fortsatt "
-"får oppdateringer. Det sier ingenting om hvor godt en app er laget."
+"og innstillingene som endrer dem, og om appene og kjøretidsmiljøene deres "
+"fortsatt får oppdateringer. Det sier ingenting om hvor godt en app er laget."
 
 #: src/plugins/flatpak/rules/report.scm:361
 msgid ""
@@ -893,7 +895,7 @@ msgstr "Ingen apper er installert"
 
 #: src/plugins/flatpak/rules/report.scm:386
 msgid "Only runtimes, if anything"
-msgstr "Bare runtimer, om noe"
+msgstr "Bare kjøretidsmiljøer, om noe"
 
 #: src/plugins/flatpak/rules/report.scm:388
 msgid "Apps That May Leave the Sandbox"
@@ -916,8 +918,8 @@ msgid ""
 "Apps on a runtime that no longer gets security updates, or that are no "
 "longer offered by their source."
 msgstr ""
-"Apper på en runtime som ikke lenger får sikkerhetsoppdateringer, eller som "
-"kilden ikke lenger tilbyr."
+"Apper på et kjøretidsmiljø som ikke lenger får sikkerhetsoppdateringer, "
+"eller som kilden ikke lenger tilbyr."
 
 #: src/plugins/flatpak/rules/report.scm:394
 msgid "Apps With Wide Access"
@@ -947,7 +949,7 @@ msgstr[1] "{n} apper holder seg innenfor sandkassen"
 
 #: src/plugins/flatpak/rules/report.scm:407
 msgid "Runtimes Without Updates"
-msgstr "Runtimes uten oppdateringer"
+msgstr "Kjøretidsmiljøer uten oppdateringer"
 
 #: src/plugins/flatpak/rules/report.scm:408
 msgid ""
@@ -955,15 +957,15 @@ msgid ""
 "longer offered by the source they were installed from, or at their end of "
 "life."
 msgstr ""
-"Runtimes og utvidelsene deres (det apper kjører på) som ikke får "
+"Kjøretidsmiljøer og utvidelsene deres (det apper kjører på) som ikke får "
 "oppdateringer: kilden de ble installert fra, tilbyr dem ikke lenger, eller "
 "de har nådd slutten av levetiden."
 
 #: src/plugins/flatpak/rules/report.scm:411
 msgid "{n} unused outdated runtime can be removed"
 msgid_plural "{n} unused outdated runtimes can be removed"
-msgstr[0] "{n} ubrukt, utdatert runtime kan fjernes"
-msgstr[1] "{n} ubrukte, utdaterte runtimes kan fjernes"
+msgstr[0] "{n} ubrukt, utdatert kjøretidsmiljø kan fjernes"
+msgstr[1] "{n} ubrukte, utdaterte kjøretidsmiljøer kan fjernes"
 
 #: src/plugins/flatpak/rules/report.scm:414
 msgid ""
@@ -976,8 +978,9 @@ msgstr ""
 #: src/plugins/flatpak/rules/report.scm:417
 msgid "{n} outdated runtime is kept but not used by any app"
 msgid_plural "{n} outdated runtimes are kept but not used by any app"
-msgstr[0] "{n} utdatert runtime er beholdt, men brukes ikke av noen app"
-msgstr[1] "{n} utdaterte runtimes er beholdt, men brukes ikke av noen app"
+msgstr[0] "{n} utdatert kjøretidsmiljø er beholdt, men brukes ikke av noen app"
+msgstr[1] ""
+"{n} utdaterte kjøretidsmiljøer er beholdt, men brukes ikke av noen app"
 
 #: src/plugins/flatpak/rules/report.scm:420
 msgid "At its end of life, and pinned, so flatpak uninstall --unused keeps it"
@@ -1004,8 +1007,8 @@ msgid ""
 "Whether an app or a runtime is still offered is read from the list Flatpak "
 "kept the last time it looked for updates, never asked over the network."
 msgstr ""
-"Om en app eller en runtime fortsatt tilbys, leses fra listen Flatpak tok "
-"vare på sist den så etter oppdateringer, og spørres aldri om over nettet."
+"Om en app eller et kjøretidsmiljø fortsatt tilbys, leses fra listen Flatpak "
+"tok vare på sist den så etter oppdateringer, og spørres aldri om over nettet."
 
 #: src/plugins/flatpak/rules/report.scm:435
 msgid ""

@@ -218,7 +218,7 @@
          '())
      (if (pair? secrets)
          (cons (list 'section (list 'title (msg (G_ "Secrets in What Is Shared")))
-                     (list 'description (msg (G_ "Files that look like [[keys|Glossary#key]] or stored logins, in a folder a program shares."))))
+                     (list 'description (msg (G_ "Files that look like [[key files|Glossary#key-file]] or stored logins, in a folder a program shares."))))
                (map (lambda (e) (secret-row e (length secrets))) secrets))
          '())
      (if (pair? tunnels)

@@ -1519,8 +1519,8 @@ msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:813
 msgid ""
-"Files that look like [[keys|Glossary#key]] or stored logins, where a cloud "
-"service gets them and the provider may read them."
+"Files that look like [[key files|Glossary#key-file]] or stored logins, "
+"where a cloud service gets them and the provider may read them."
 msgstr ""
 
 #: src/plugins/cloud/rules/report.scm:816

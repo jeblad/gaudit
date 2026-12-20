@@ -1191,9 +1191,10 @@ msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:623
 msgid ""
-"Files that look like [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] "
-"and stored logins, put in a folder for sharing, often by mistake. What a "
-"service shares, others on the local network can fetch."
+"Files that look like [[secrets|Glossary#secret]], such as "
+"[[key files|Glossary#key-file]] and stored logins, put in a folder for "
+"sharing, often by mistake. What a service shares, others on the local "
+"network can fetch."
 msgstr ""
 
 #: src/plugins/shared-folder/rules/report.scm:625

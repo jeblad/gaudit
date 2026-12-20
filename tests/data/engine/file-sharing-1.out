@@ -7,7 +7,7 @@
 (row (verdict ok) (title (text "KTorrent")) (subtitle (join (upcase (msg "running now")) (msg "its settings are not read"))))
 (section (title (msg "Folders Chosen to Share")) (description (msg "Everyone on the program's network can browse these folders and fetch what is in them.")))
 (row (verdict advice) (title (text "~/Music")) (subtitle (msg "Shared by {client} with everyone on its network" (client "Nicotine+"))) (fix share (item 4)))
-(section (title (msg "Secrets in What Is Shared")) (description (msg "Files that look like [[keys|Glossary#key]] or stored logins, in a folder a program shares.")))
+(section (title (msg "Secrets in What Is Shared")) (description (msg "Files that look like [[key files|Glossary#key-file]] or stored logins, in a folder a program shares.")))
 (row (verdict warning) (title (text "~/Downloads/id_ed25519")) (subtitle (msg "Looks like a secret, in what {client} shares" (client "qBittorrent"))) (fix secret (item 8)) (short (msgn "{n} secret lies in what is shared" "{n} secrets lie in what is shared" 1 (n 1))))
 (section (title (msg "Tunnels")) (description (msg "A [[tunnel|Glossary#tunnel]] makes a service on this computer reachable from the internet, past the router and its firewall.")))
 (row (verdict warning) (title (text "ssh")) (subtitle (msg "Running now, it makes something on this computer reachable from the internet")) (fix tunnel (item 7)))

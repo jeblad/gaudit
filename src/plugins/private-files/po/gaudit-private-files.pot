@@ -236,16 +236,17 @@ msgstr ""
 #: src/plugins/private-files/rules/report.scm:207
 msgid ""
 "The program looks for files that hold [[secrets|Glossary#secret]], such as "
-"[[keys|Glossary#key]] and stored logins, and says who besides you can read them. "
-"At the Quick level it looks only where programs usually keep secrets; the "
-"Thorough level searches your whole home folder."
+"[[key files|Glossary#key-file]] and stored logins, and says who besides you "
+"can read them. At the Quick level it looks only where programs usually keep "
+"secrets; the Thorough level searches your whole home folder."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:208
 #: src/plugins/private-files/rules/report.scm:337
 msgid ""
 "The program looks for files that hold [[secrets|Glossary#secret]], such as "
-"[[keys|Glossary#key]] and stored logins, and says who besides you can read them."
+"[[key files|Glossary#key-file]] and stored logins, and says who besides you "
+"can read them."
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:213

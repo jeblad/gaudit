@@ -204,8 +204,8 @@
          ;; What the plugin does; at Quick, how far it looked.
          (description
           (if quick
-              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
-              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them.")))))
+              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
+              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them.")))))
     (list 'report (list 'verdict v) (list 'title title) (list 'description description)
           ;; What is listed, or why nothing is.
           (list 'lead
@@ -334,7 +334,7 @@
     (if (not summary)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Your home folder could not be searched")))
-                    (list 'description (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, and says who besides you can read them.")))
+                    (list 'description (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them.")))
                     (list 'lead (msg (G_ "Nothing is known about the files that were not searched.")))))
         (append
          (list (head summary (quick? input) far-problems))

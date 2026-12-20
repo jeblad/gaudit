@@ -427,11 +427,11 @@ msgstr "Hemmeligheter i det som deles"
 
 #: src/plugins/file-sharing/rules/report.scm:221
 msgid ""
-"Files that look like [[keys|Glossary#key]] or stored logins, in a folder a "
-"program shares."
+"Files that look like [[key files|Glossary#key-file]] or stored logins, in a "
+"folder a program shares."
 msgstr ""
-"Filer som ser ut som [[nøkler|Glossary#key]] eller lagrede innlogginger, i en "
-"mappe et program deler."
+"Filer som ser ut som [[nøkkelfiler|Glossary#key-file]] eller lagrede "
+"innlogginger, i en mappe et program deler."
 
 #: src/plugins/file-sharing/rules/report.scm:225
 msgid "Tunnels"

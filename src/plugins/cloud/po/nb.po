@@ -1781,11 +1781,11 @@ msgstr "Hemmeligheter i skymapper"
 
 #: src/plugins/cloud/rules/report.scm:813
 msgid ""
-"Files that look like [[keys|Glossary#key]] or stored logins, where a cloud "
-"service gets them and the provider may read them."
+"Files that look like [[key files|Glossary#key-file]] or stored logins, "
+"where a cloud service gets them and the provider may read them."
 msgstr ""
-"Filer som ser ut som [[nøkler|Glossary#key]] eller lagrede innlogginger, der "
-"en skytjeneste får dem og leverandøren kan lese dem."
+"Filer som ser ut som [[nøkkelfiler|Glossary#key-file]] eller lagrede "
+"innlogginger, der en skytjeneste får dem og leverandøren kan lese dem."
 
 #: src/plugins/cloud/rules/report.scm:816
 msgid "No secrets found in the cloud folders on this computer"

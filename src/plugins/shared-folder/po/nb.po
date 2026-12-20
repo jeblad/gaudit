@@ -1367,13 +1367,15 @@ msgstr "Hemmeligheter i mapper for deling"
 
 #: src/plugins/shared-folder/rules/report.scm:623
 msgid ""
-"Files that look like [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] "
-"and stored logins, put in a folder for sharing, often by mistake. What a "
-"service shares, others on the local network can fetch."
+"Files that look like [[secrets|Glossary#secret]], such as "
+"[[key files|Glossary#key-file]] and stored logins, put in a folder for "
+"sharing, often by mistake. What a service shares, others on the local "
+"network can fetch."
 msgstr ""
-"Filer som ser ut som [[hemmeligheter|Glossary#secret]], som [[nøkler|Glossary#key]] "
-"og lagrede innlogginger, lagt i en mappe for deling (ofte ved en feil). Det en "
-"tjeneste deler, kan andre på lokalnettet hente."
+"Filer som ser ut som [[hemmeligheter|Glossary#secret]], som "
+"[[nøkkelfiler|Glossary#key-file]] og lagrede innlogginger, lagt i en mappe "
+"for deling (ofte ved en feil). Det en tjeneste deler, kan andre på "
+"lokalnettet hente."
 
 #: src/plugins/shared-folder/rules/report.scm:625
 msgid "No secrets found in the folders for sharing"

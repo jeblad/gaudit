@@ -620,7 +620,7 @@
              '())
          (if scan
              (cons (list 'section (list 'title (msg (G_ "Secrets in Folders for Sharing")))
-                         (list 'description (msg (G_ "Files that look like [[secrets|Glossary#secret]], such as [[keys|Glossary#key]] and stored logins, put in a folder for sharing, often by mistake. What a service shares, others on the local network can fetch."))))
+                         (list 'description (msg (G_ "Files that look like [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, put in a folder for sharing, often by mistake. What a service shares, others on the local network can fetch."))))
                    (if (null? secrets)
                        (list (row 'ok (msg (G_ "No secrets found in the folders for sharing"))
                                   (msgn (N_ "{n} folder searched" "{n} folders searched")

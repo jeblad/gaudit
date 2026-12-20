@@ -810,7 +810,7 @@
            (if (or (> (length rows) 0) scan)
                (cons (list 'section (list 'title (msg (G_ "Secrets in Cloud Folders")))
                          (list 'more "A-Secret-Where-Others-Can-Fetch-It")
-                           (list 'description (msg (G_ "Files that look like [[keys|Glossary#key]] or stored logins, where a cloud service gets them and the provider may read them."))))
+                           (list 'description (msg (G_ "Files that look like [[key files|Glossary#key-file]] or stored logins, where a cloud service gets them and the provider may read them."))))
                      (if (and scan (not truncated) (= (length (secret-rows items)) 0))
                          (cons (list 'row (list 'verdict 'ok)
                                      (list 'title (msg (G_ "No secrets found in the cloud folders on this computer")))

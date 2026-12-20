@@ -391,6 +391,10 @@
         ((equal? id "plasma-firewall") "KDE Firewall")
         (else id)))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads how the firewall is set up, and which programs wait for connections from other computers. From the Normal level it also reads the rules the computer is using.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (end-entry (first-with 'fw-end entries))
@@ -494,11 +498,13 @@
                             (else title))))
     (if (not end)
         (list (list 'report (list 'verdict 'unknown) (list 'title title)
-                    (list 'description (msg (G_ "Nothing is known about the firewall.")))))
+                    (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about the firewall.")))))
         (append
          (list (list 'report (list 'verdict shown-verdict) (list 'title shown-title)
                      (list 'description
-                           (msg (G_ "The program reads how the firewall is set up, and which programs wait for connections from other computers. From the Normal level it also reads the rules the computer is using."))))
+                           what-it-does)
+                     (list 'lead (msg (G_ "The firewall programs found and how they are set up, then what waits for connections from other computers."))))
                (list 'note (msg (G_ "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on."))
                      (list 'more "Firewall")))
          ;; One group per question, each one row on Home.

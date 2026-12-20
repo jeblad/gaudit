@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-appimage\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 12:42+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-12-03 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -35,30 +35,59 @@ msgstr "Sjekken ga ikke noe svar."
 #. Translators: %s is a fingerprint in groups of four hexadecimal digits.
 #: src/plugins/appimage/gaudit-appimage.c:74
 #, c-format
-msgid "The signature is valid. It was made by the key with the fingerprint %s, which is the one you gave. The file is unchanged since it was signed with that key."
-msgstr "Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, som er det du oppga. Filen er uendret siden den ble signert med den nøkkelen."
+msgid ""
+"The signature is valid. It was made by the key with the fingerprint %s, "
+"which is the one you gave. The file is unchanged since it was signed with "
+"that key."
+msgstr ""
+"Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, som "
+"er det du oppga. Filen er uendret siden den ble signert med den nøkkelen."
 
 #. Translators: %s is a fingerprint in groups of four hexadecimal digits.
 #: src/plugins/appimage/gaudit-appimage.c:79
 #, c-format
-msgid "The signature is valid, but it was made by the key with the fingerprint %s, which is not the one you gave. The file was not signed by the key you expected."
-msgstr "Signaturen er gyldig, men den ble laget av nøkkelen med fingeravtrykket %s, som ikke er det du oppga. Filen er ikke signert av nøkkelen du ventet."
+msgid ""
+"The signature is valid, but it was made by the key with the fingerprint %s, "
+"which is not the one you gave. The file was not signed by the key you "
+"expected."
+msgstr ""
+"Signaturen er gyldig, men den ble laget av nøkkelen med fingeravtrykket %s, "
+"som ikke er det du oppga. Filen er ikke signert av nøkkelen du ventet."
 
 #. Translators: %s is a fingerprint in groups of four hexadecimal digits.
 #: src/plugins/appimage/gaudit-appimage.c:84
 #, c-format
-msgid "What you entered is not a fingerprint, which is 40 or 64 hexadecimal digits. The signature is valid, and it was made by the key with the fingerprint %s."
-msgstr "Det du skrev inn er ikke et fingeravtrykk, som er 40 eller 64 heksadesimale sifre. Signaturen er gyldig, og den ble laget av nøkkelen med fingeravtrykket %s."
+msgid ""
+"What you entered is not a fingerprint, which is 40 or 64 hexadecimal digits. "
+"The signature is valid, and it was made by the key with the fingerprint %s."
+msgstr ""
+"Det du skrev inn er ikke et fingeravtrykk, som er 40 eller 64 heksadesimale "
+"sifre. Signaturen er gyldig, og den ble laget av nøkkelen med "
+"fingeravtrykket %s."
 
 #. Translators: %s is a fingerprint in groups of four hexadecimal digits.
 #: src/plugins/appimage/gaudit-appimage.c:88
 #, c-format
-msgid "The signature is valid. It was made by the key with the fingerprint %s, and the file is unchanged since it was signed. That does not show who holds the key. To tie it to the project, compare the fingerprint with one the project gives, or enter that one above and check again."
-msgstr "Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, og filen er uendret siden den ble signert. Det viser ikke hvem som eier nøkkelen. For å knytte den til prosjektet kan du sammenligne fingeravtrykket med et som prosjektet oppgir, eller skrive inn det over og sjekke på nytt."
+msgid ""
+"The signature is valid. It was made by the key with the fingerprint %s, and "
+"the file is unchanged since it was signed. That does not show who holds the "
+"key. To tie it to the project, compare the fingerprint with one the project "
+"gives, or enter that one above and check again."
+msgstr ""
+"Signaturen er gyldig. Den ble laget av nøkkelen med fingeravtrykket %s, og "
+"filen er uendret siden den ble signert. Det viser ikke hvem som eier "
+"nøkkelen. For å knytte den til prosjektet kan du sammenligne fingeravtrykket "
+"med et som prosjektet oppgir, eller skrive inn det over og sjekke på nytt."
 
 #: src/plugins/appimage/gaudit-appimage.c:94
-msgid "The signature does not match. The file has changed since it was signed, it was not signed by the key stored in the file, or the signature uses a method that is no longer accepted. Do not take the file for the project's."
-msgstr "Signaturen stemmer ikke. Filen er endret siden den ble signert, den er ikke signert av nøkkelen som ligger i filen, eller signaturen bruker en metode som ikke lenger godtas. Ta ikke filen for å være prosjektets."
+msgid ""
+"The signature does not match. The file has changed since it was signed, it "
+"was not signed by the key stored in the file, or the signature uses a method "
+"that is no longer accepted. Do not take the file for the project's."
+msgstr ""
+"Signaturen stemmer ikke. Filen er endret siden den ble signert, den er ikke "
+"signert av nøkkelen som ligger i filen, eller signaturen bruker en metode "
+"som ikke lenger godtas. Ta ikke filen for å være prosjektets."
 
 #: src/plugins/appimage/gaudit-appimage.c:98
 msgid "The file has no signature, so there is nothing to check."
@@ -93,8 +122,12 @@ msgid "After You Have Downloaded a Newer Version"
 msgstr "Etter at du har lastet ned en nyere versjon"
 
 #: src/plugins/appimage/gaudit-appimage.c:195
-msgid "Choose the file here. The program checks the signature the file carries, if it has one. It does not run the file."
-msgstr "Velg filen her. Programmet sjekker signaturen filen har, hvis den har en. Det kjører ikke filen."
+msgid ""
+"Choose the file here. The program checks the signature the file carries, if "
+"it has one. It does not run the file."
+msgstr ""
+"Velg filen her. Programmet sjekker signaturen filen har, hvis den har en. "
+"Det kjører ikke filen."
 
 #: src/plugins/appimage/gaudit-appimage.c:204
 msgid "Fingerprint From the Project (Optional)"
@@ -376,7 +409,7 @@ msgstr ""
 msgid "The AppImages could not be checked"
 msgstr "AppImagene kunne ikke sjekkes"
 
-#: src/plugins/appimage/rules/report.scm:254
+#: src/plugins/appimage/rules/report.scm:255
 msgid ""
 "A library the program reads AppImages with, libzstd or zlib, is not "
 "installed."
@@ -384,81 +417,89 @@ msgstr ""
 "Et bibliotek programmet leser AppImager med (libzstd eller zlib) er ikke "
 "installert."
 
-#: src/plugins/appimage/rules/report.scm:255
+#: src/plugins/appimage/rules/report.scm:256
 msgid "Nothing is known about the AppImages."
 msgstr "Ingenting er kjent om AppImagene."
 
-#: src/plugins/appimage/rules/report.scm:257
+#: src/plugins/appimage/rules/report.scm:258
 msgid "Checking AppImages"
 msgstr "Sjekk av AppImager"
 
-#: src/plugins/appimage/rules/report.scm:257
+#: src/plugins/appimage/rules/report.scm:258
 msgid "What the program needs to look at the AppImages."
 msgstr "Det programmet trenger for å se på AppImagene."
 
-#: src/plugins/appimage/rules/report.scm:259
+#: src/plugins/appimage/rules/report.scm:260
 msgid "Software needed to check AppImages is missing"
 msgstr "Programvare som trengs for å sjekke AppImager mangler"
 
-#: src/plugins/appimage/rules/report.scm:260
+#: src/plugins/appimage/rules/report.scm:261
 msgid "libzstd and zlib, the libraries the program reads them with"
 msgstr "libzstd og zlib, bibliotekene programmet leser dem med"
 
-#: src/plugins/appimage/rules/report.scm:264
+#: src/plugins/appimage/rules/report.scm:265
 msgid "No AppImages found"
 msgstr "Ingen AppImager funnet"
 
-#: src/plugins/appimage/rules/report.scm:265
+#: src/plugins/appimage/rules/report.scm:267
 msgid "There are no AppImages in the places the program looks."
 msgstr "Det finnes ingen AppImager på stedene programmet leter."
 
-#: src/plugins/appimage/rules/report.scm:297
+#: src/plugins/appimage/rules/report.scm:299
 msgid "{n} AppImage seems abandoned"
 msgid_plural "{n} AppImages seem abandoned"
 msgstr[0] "{n} AppImage ser forlatt ut"
 msgstr[1] "{n} AppImager ser forlatt ut"
 
-#: src/plugins/appimage/rules/report.scm:300
+#: src/plugins/appimage/rules/report.scm:302
 msgid "{n} AppImage has no signature"
 msgid_plural "{n} AppImages have no signature"
 msgstr[0] "{n} AppImage har ingen signatur"
 msgstr[1] "{n} AppImager har ingen signatur"
 
-#: src/plugins/appimage/rules/report.scm:303
+#: src/plugins/appimage/rules/report.scm:305
 msgid "{n} AppImage has no update information"
 msgid_plural "{n} AppImages have no update information"
 msgstr[0] "{n} AppImage har ingen oppdateringsinformasjon"
 msgstr[1] "{n} AppImager har ingen oppdateringsinformasjon"
 
-#: src/plugins/appimage/rules/report.scm:308
+#: src/plugins/appimage/rules/report.scm:310
 msgid "{n} AppImage is overdue for an update"
 msgid_plural "{n} AppImages are overdue for an update"
 msgstr[0] "{n} AppImage burde vært oppdatert"
 msgstr[1] "{n} AppImager burde vært oppdatert"
 
-#: src/plugins/appimage/rules/report.scm:312
+#: src/plugins/appimage/rules/report.scm:314
 msgid "{n} AppImage looks like an older copy left behind"
 msgid_plural "{n} AppImages look like older copies left behind"
 msgstr[0] "{n} AppImage ser ut som en eldre kopi som er blitt liggende"
 msgstr[1] "{n} AppImager ser ut som eldre kopier som er blitt liggende"
 
-#: src/plugins/appimage/rules/report.scm:316
+#: src/plugins/appimage/rules/report.scm:318
 msgid "The age of {n} AppImage is not known"
 msgid_plural "The age of {n} AppImages is not known"
 msgstr[0] "Alderen på {n} AppImage er ukjent"
 msgstr[1] "Alderen på {n} AppImager er ukjent"
 
-#: src/plugins/appimage/rules/report.scm:320
+#: src/plugins/appimage/rules/report.scm:322
 msgid "{n} AppImage found"
 msgid_plural "{n} AppImages found"
 msgstr[0] "{n} AppImage funnet"
 msgstr[1] "{n} AppImager funnet"
 
-#: src/plugins/appimage/rules/report.scm:323
+#: src/plugins/appimage/rules/report.scm:324
+msgid ""
+"Each AppImage is listed by its age. One with no signature or no update "
+"information is listed under that as well."
+msgstr ""
+"Hver AppImage er listet etter alder. Mangler den signatur eller "
+"oppdateringsinformasjon, er den også listet under det."
+
+#: src/plugins/appimage/rules/report.scm:326
 msgid "AppImages That Seem Abandoned"
 msgstr "AppImager som ser forlatt ut"
 
-#: src/plugins/appimage/rules/report.scm:324
+#: src/plugins/appimage/rules/report.scm:327
 msgid ""
 "Built a year ago or more, with nothing newer known here. The program may be "
 "abandoned. It may also be an old copy of a program that is still maintained."
@@ -467,11 +508,11 @@ msgstr ""
 "kan være forlatt. Det kan også være en gammel kopi av et program som "
 "fortsatt vedlikeholdes."
 
-#: src/plugins/appimage/rules/report.scm:326
+#: src/plugins/appimage/rules/report.scm:329
 msgid "AppImages Overdue for an Update"
 msgstr "AppImager som burde vært oppdatert"
 
-#: src/plugins/appimage/rules/report.scm:327
+#: src/plugins/appimage/rules/report.scm:330
 msgid ""
 "Built six months ago or more. The programs an AppImage is made from tend to "
 "release about every six months, so a new version should be out."
@@ -479,11 +520,11 @@ msgstr ""
 "Bygd for seks måneder siden eller mer. Programmene en AppImage lages av gir "
 "gjerne ut noe nytt omtrent hvert halvår, så en oppdatering bør finnes."
 
-#: src/plugins/appimage/rules/report.scm:329
+#: src/plugins/appimage/rules/report.scm:332
 msgid "Older Copies Left Behind"
 msgstr "Eldre kopier som er blitt liggende"
 
-#: src/plugins/appimage/rules/report.scm:330
+#: src/plugins/appimage/rules/report.scm:333
 msgid ""
 "AppImages that look like older copies of a program with a newer copy on this "
 "computer. It is easy to start the old one by mistake."
@@ -491,19 +532,19 @@ msgstr ""
 "AppImager som ser ut som eldre kopier av et program som har en nyere kopi på "
 "denne datamaskinen. Det er lett å starte den gamle ved en feiltakelse."
 
-#: src/plugins/appimage/rules/report.scm:332
+#: src/plugins/appimage/rules/report.scm:335
 msgid "AppImages With an Unknown Age"
 msgstr "AppImager med ukjent alder"
 
-#: src/plugins/appimage/rules/report.scm:333
+#: src/plugins/appimage/rules/report.scm:336
 msgid "AppImages whose build date the program could not read."
 msgstr "AppImager der programmet ikke kunne lese byggedatoen."
 
-#: src/plugins/appimage/rules/report.scm:341
+#: src/plugins/appimage/rules/report.scm:344
 msgid "AppImages Without a Signature"
 msgstr "AppImager uten signatur"
 
-#: src/plugins/appimage/rules/report.scm:342
+#: src/plugins/appimage/rules/report.scm:345
 msgid ""
 "AppImages with no signature. Nothing then shows who made the file, or that "
 "it is unchanged since it was made. A signature that is there is not checked "
@@ -513,42 +554,42 @@ msgstr ""
 "at den er uendret siden den ble laget. En signatur som finnes, blir ikke "
 "sjekket av programmet."
 
-#: src/plugins/appimage/rules/report.scm:344
+#: src/plugins/appimage/rules/report.scm:347
 msgid "AppImages Without Update Information"
 msgstr "AppImager uten oppdateringsinformasjon"
 
-#: src/plugins/appimage/rules/report.scm:345
+#: src/plugins/appimage/rules/report.scm:348
 msgid ""
 "AppImages with no update information. No tool can then update them for you."
 msgstr ""
 "AppImager uten oppdateringsinformasjon. Ingen verktøy kan da oppdatere dem "
 "for deg."
 
-#: src/plugins/appimage/rules/report.scm:347
+#: src/plugins/appimage/rules/report.scm:350
 msgid "Recent AppImages"
 msgstr "Nye AppImager"
 
-#: src/plugins/appimage/rules/report.scm:348
+#: src/plugins/appimage/rules/report.scm:351
 msgid "Built within the last six months."
 msgstr "Bygd de siste seks månedene."
 
-#: src/plugins/appimage/rules/report.scm:350
+#: src/plugins/appimage/rules/report.scm:353
 msgid "{n} AppImage was built within six months"
 msgid_plural "{n} AppImages were built within six months"
 msgstr[0] "{n} AppImage ble bygd de siste seks månedene"
 msgstr[1] "{n} AppImager ble bygd de siste seks månedene"
 
-#: src/plugins/appimage/rules/report.scm:354
+#: src/plugins/appimage/rules/report.scm:357
 msgid "{n} file looked like an AppImage but could not be read."
 msgid_plural "{n} files looked like AppImages but could not be read."
 msgstr[0] "{n} fil så ut som en AppImage, men kunne ikke leses."
 msgstr[1] "{n} filer så ut som AppImager, men kunne ikke leses."
 
-#: src/plugins/appimage/rules/report.scm:359
+#: src/plugins/appimage/rules/report.scm:362
 msgid "There were more than can be listed; the first are shown."
 msgstr "Det var flere enn det er plass til i listen. De første vises."
 
-#: src/plugins/appimage/rules/report.scm:361
+#: src/plugins/appimage/rules/report.scm:364
 #, scheme-format
 msgid ""
 "The program looks in ~/Applications, ~/.local/bin, ~/Downloads and /opt. An "

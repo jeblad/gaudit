@@ -249,7 +249,8 @@
       (append
        (list (list 'report (list 'verdict 'unknown)
                    (list 'title (msg (G_ "The AppImages could not be checked")))
-                   (list 'description
+                   (list 'description (msg what))
+                   (list 'lead
                          (if (equal? status "missing-library")
                              (msg (G_ "A library the program reads AppImages with, libzstd or zlib, is not installed."))
                              (msg (G_ "Nothing is known about the AppImages."))))))
@@ -262,7 +263,8 @@
      ((null? files)
       (list (list 'report (list 'verdict 'ok)
                   (list 'title (msg (G_ "No AppImages found")))
-                  (list 'description (msg (G_ "There are no AppImages in the places the program looks.")))
+                  (list 'description (msg what))
+                  (list 'lead (msg (G_ "There are no AppImages in the places the program looks.")))
                   (list 'applies 0))))
      (else
       (let* ((older (keep (lambda (e) (newer-sibling e files)) files))
@@ -318,7 +320,8 @@
                                         (length unknown) (list 'n (length unknown))))
                                  (else
                                   (msgn (N_ "{n} AppImage found" "{n} AppImages found") n (list 'n n)))))
-                     (list 'description (msg what))))
+                     (list 'description (msg what))
+                     (list 'lead (msg (G_ "Each AppImage is listed by its age. One with no signature or no update information is listed under that as well.")))))
          (list (list 'note (msg why) (list 'more "AppImage")))
          (group (G_ "AppImages That Seem Abandoned")
                 (G_ "Built a year ago or more, with nothing newer known here. The program may be abandoned. It may also be an old copy of a program that is still maintained.")

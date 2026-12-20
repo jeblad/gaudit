@@ -1,4 +1,4 @@
-(report (verdict ok) (title (msg "Another computer can log in over SSH")) (description (msg "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove.")))
+(report (verdict ok) (title (msg "Another computer can log in over SSH")) (description (msg "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove.")) (lead (msg "One group for each service found on this computer, and what each lets another computer do.")))
 (note (msg "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed."))
 (section (title (msg "SSH")) (description (msg "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's.")))
 (row (verdict ok) (title (msg "SSH requires a key")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "no password is accepted; a key file can be copied, so keep it on a machine you trust")))))

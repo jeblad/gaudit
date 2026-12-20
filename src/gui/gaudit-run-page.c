@@ -73,7 +73,14 @@ static void with_parameters(AdwStatusPage *status, const GauditTaskInfo *task)
     if (!gaudit_task_has_parameters(task))
         return;
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
-    gtk_box_append(GTK_BOX(top), gaudit_section_title_new(_("Parameters")));
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_box_append(GTK_BOX(head), gaudit_section_title_new(_("Parameters")));
+    GtkWidget *lead = gtk_label_new(_("What the report below is made with. A change is kept at once, and Update "
+                                      "makes the report again."));
+    gtk_label_set_wrap(GTK_LABEL(lead), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(lead), 0.0f);
+    gtk_box_append(GTK_BOX(head), lead);
+    gtk_box_append(GTK_BOX(top), head);
     gtk_box_append(GTK_BOX(top), gaudit_task_params_new(task));
     g_object_set_data_full(G_OBJECT(status), "gaudit-top", g_object_ref_sink(top), g_object_unref);
     set_child(status, NULL, TRUE);

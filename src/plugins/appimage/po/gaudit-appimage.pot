@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:26+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -347,165 +347,171 @@ msgstr ""
 msgid "The AppImages could not be checked"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:254
+#: src/plugins/appimage/rules/report.scm:255
 msgid ""
 "A library the program reads AppImages with, libzstd or zlib, is not "
 "installed."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:255
+#: src/plugins/appimage/rules/report.scm:256
 msgid "Nothing is known about the AppImages."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:257
+#: src/plugins/appimage/rules/report.scm:258
 msgid "Checking AppImages"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:257
+#: src/plugins/appimage/rules/report.scm:258
 msgid "What the program needs to look at the AppImages."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:259
+#: src/plugins/appimage/rules/report.scm:260
 msgid "Software needed to check AppImages is missing"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:260
+#: src/plugins/appimage/rules/report.scm:261
 msgid "libzstd and zlib, the libraries the program reads them with"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:264
+#: src/plugins/appimage/rules/report.scm:265
 msgid "No AppImages found"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:265
+#: src/plugins/appimage/rules/report.scm:267
 msgid "There are no AppImages in the places the program looks."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:297
+#: src/plugins/appimage/rules/report.scm:299
 msgid "{n} AppImage seems abandoned"
 msgid_plural "{n} AppImages seem abandoned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:300
+#: src/plugins/appimage/rules/report.scm:302
 msgid "{n} AppImage has no signature"
 msgid_plural "{n} AppImages have no signature"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:303
+#: src/plugins/appimage/rules/report.scm:305
 msgid "{n} AppImage has no update information"
 msgid_plural "{n} AppImages have no update information"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:308
+#: src/plugins/appimage/rules/report.scm:310
 msgid "{n} AppImage is overdue for an update"
 msgid_plural "{n} AppImages are overdue for an update"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:312
+#: src/plugins/appimage/rules/report.scm:314
 msgid "{n} AppImage looks like an older copy left behind"
 msgid_plural "{n} AppImages look like older copies left behind"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:316
+#: src/plugins/appimage/rules/report.scm:318
 msgid "The age of {n} AppImage is not known"
 msgid_plural "The age of {n} AppImages is not known"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:320
+#: src/plugins/appimage/rules/report.scm:322
 msgid "{n} AppImage found"
 msgid_plural "{n} AppImages found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:323
+#: src/plugins/appimage/rules/report.scm:324
+msgid ""
+"Each AppImage is listed by its age. One with no signature or no update "
+"information is listed under that as well."
+msgstr ""
+
+#: src/plugins/appimage/rules/report.scm:326
 msgid "AppImages That Seem Abandoned"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:324
+#: src/plugins/appimage/rules/report.scm:327
 msgid ""
 "Built a year ago or more, with nothing newer known here. The program may be "
 "abandoned. It may also be an old copy of a program that is still maintained."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:326
+#: src/plugins/appimage/rules/report.scm:329
 msgid "AppImages Overdue for an Update"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:327
+#: src/plugins/appimage/rules/report.scm:330
 msgid ""
 "Built six months ago or more. The programs an AppImage is made from tend to "
 "release about every six months, so a new version should be out."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:329
+#: src/plugins/appimage/rules/report.scm:332
 msgid "Older Copies Left Behind"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:330
+#: src/plugins/appimage/rules/report.scm:333
 msgid ""
 "AppImages that look like older copies of a program with a newer copy on this "
 "computer. It is easy to start the old one by mistake."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:332
+#: src/plugins/appimage/rules/report.scm:335
 msgid "AppImages With an Unknown Age"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:333
+#: src/plugins/appimage/rules/report.scm:336
 msgid "AppImages whose build date the program could not read."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:341
+#: src/plugins/appimage/rules/report.scm:344
 msgid "AppImages Without a Signature"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:342
+#: src/plugins/appimage/rules/report.scm:345
 msgid ""
 "AppImages with no signature. Nothing then shows who made the file, or that "
 "it is unchanged since it was made. A signature that is there is not checked "
 "by the program."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:344
+#: src/plugins/appimage/rules/report.scm:347
 msgid "AppImages Without Update Information"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:345
+#: src/plugins/appimage/rules/report.scm:348
 msgid ""
 "AppImages with no update information. No tool can then update them for you."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:347
+#: src/plugins/appimage/rules/report.scm:350
 msgid "Recent AppImages"
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:348
+#: src/plugins/appimage/rules/report.scm:351
 msgid "Built within the last six months."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:350
+#: src/plugins/appimage/rules/report.scm:353
 msgid "{n} AppImage was built within six months"
 msgid_plural "{n} AppImages were built within six months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:354
+#: src/plugins/appimage/rules/report.scm:357
 msgid "{n} file looked like an AppImage but could not be read."
 msgid_plural "{n} files looked like AppImages but could not be read."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/appimage/rules/report.scm:359
+#: src/plugins/appimage/rules/report.scm:362
 msgid "There were more than can be listed; the first are shown."
 msgstr ""
 
-#: src/plugins/appimage/rules/report.scm:361
+#: src/plugins/appimage/rules/report.scm:364
 #, scheme-format
 msgid ""
 "The program looks in ~/Applications, ~/.local/bin, ~/Downloads and /opt. An "

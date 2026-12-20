@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-firewall\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:00+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-11-21 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -230,7 +230,7 @@ msgstr ""
 "selv."
 
 #: src/plugins/firewall/gaudit-firewall.c:350
-#: src/plugins/firewall/rules/report.scm:559
+#: src/plugins/firewall/rules/report.scm:565
 msgid "A Program for the Firewall"
 msgstr "Et program for brannmuren"
 
@@ -907,7 +907,7 @@ msgstr ""
 "laster reglene"
 
 #: src/plugins/firewall/rules/report.scm:113
-#: src/plugins/firewall/rules/report.scm:458
+#: src/plugins/firewall/rules/report.scm:462
 msgid "{program} does not start with the computer"
 msgstr "{program} starter ikke med datamaskinen"
 
@@ -1167,7 +1167,7 @@ msgstr "datamaskinen er her nå"
 
 #: src/plugins/firewall/rules/report.scm:326
 #: src/plugins/firewall/rules/report.scm:328
-#: src/plugins/firewall/rules/report.scm:492
+#: src/plugins/firewall/rules/report.scm:496
 msgid "The local network could not be closed"
 msgstr "Lokalnettet kunne ikke stenges"
 
@@ -1180,7 +1180,7 @@ msgstr ""
 "tilkoblinger kan komme inn fra lokalnettet."
 
 #: src/plugins/firewall/rules/report.scm:332
-#: src/plugins/firewall/rules/report.scm:493
+#: src/plugins/firewall/rules/report.scm:497
 msgid ""
 "The network the computer is on now looks like a place you know, but does not "
 "add up"
@@ -1287,87 +1287,98 @@ msgstr "Ingen steder på listen"
 msgid "Every network is kept closed until you add one"
 msgstr "Alle nett holdes stengt til du legger til et sted"
 
-#: src/plugins/firewall/rules/report.scm:423
-msgid "the older iptables is in use too, and its rules cannot be read yet"
-msgstr "den eldre iptables er også i bruk, og reglene der kan ikke leses ennå"
-
-#: src/plugins/firewall/rules/report.scm:425
-msgid "there are more firewall chains than the program judges"
-msgstr "det er flere brannmurkjeder enn programmet vurderer"
-
-#: src/plugins/firewall/rules/report.scm:444
-msgid "The firewall could not be checked"
-msgstr "Brannmuren kunne ikke undersøkes"
-
-#: src/plugins/firewall/rules/report.scm:445
-#: src/plugins/firewall/rules/report.scm:538
-#: src/plugins/firewall/rules/report.scm:542
-msgid "Two firewalls are switched on"
-msgstr "To brannmurer er slått på"
-
-#: src/plugins/firewall/rules/report.scm:446
-msgid "The firewall is filtering incoming traffic"
-msgstr "Brannmuren filtrerer innkommende trafikk"
-
-#: src/plugins/firewall/rules/report.scm:447
-msgid "The firewall could not be checked fully"
-msgstr "Brannmuren kunne ikke sjekkes helt"
-
-#: src/plugins/firewall/rules/report.scm:448
-#: src/plugins/firewall/rules/report.scm:452
-msgid "Incoming IPv6 traffic is not filtered"
-msgstr "Innkommende IPv6-trafikk filtreres ikke"
-
-#: src/plugins/firewall/rules/report.scm:449
-msgid "Incoming IPv4 traffic is not filtered"
-msgstr "Innkommende IPv4-trafikk filtreres ikke"
-
-#: src/plugins/firewall/rules/report.scm:450
-msgid "No firewall is filtering incoming traffic"
-msgstr "Ingen brannmur filtrerer innkommende trafikk"
-
-#: src/plugins/firewall/rules/report.scm:454
-#: src/plugins/firewall/rules/report.scm:517
-msgid "{program} is switched on"
-msgstr "{program} er slått på"
-
-#: src/plugins/firewall/rules/report.scm:455
-msgid "The firewall's settings could not be read"
-msgstr "Brannmurens innstillinger kunne ikke leses"
-
-#: src/plugins/firewall/rules/report.scm:456
-msgid "nftables is set up by hand"
-msgstr "nftables er satt opp for hånd"
-
-#: src/plugins/firewall/rules/report.scm:460
-msgid "{program} is installed, but switched off"
-msgstr "{program} er installert, men slått av"
-
-#: src/plugins/firewall/rules/report.scm:462
-#: src/plugins/firewall/rules/report.scm:529
-msgid "No firewall program found"
-msgstr "Fant ikke noe brannmurprogram"
-
-#: src/plugins/firewall/rules/report.scm:488
-msgid "Ports are published to the network outside the firewall's rules"
-msgstr "Porter er publisert til nettet utenfor brannmurens regler"
-
-#: src/plugins/firewall/rules/report.scm:489
-msgid "Virtual machines or containers sit directly on the network"
-msgstr "Virtuelle maskiner eller containere står direkte på nettverket"
-
-#: src/plugins/firewall/rules/report.scm:497
-msgid "Nothing is known about the firewall."
-msgstr "Ingenting er kjent om brannmuren."
-
-#: src/plugins/firewall/rules/report.scm:501
+#: src/plugins/firewall/rules/report.scm:396
 msgid ""
 "The program reads how the firewall is set up, and which programs wait for "
 "connections from other computers. From the Normal level it also reads the "
 "rules the computer is using."
-msgstr "Programmet leser hvordan brannmuren er satt opp, og hvilke programmer som venter på tilkoblinger fra andre datamaskiner. Fra nivået Vanlig leser det også reglene datamaskinen bruker."
+msgstr ""
+"Programmet leser hvordan brannmuren er satt opp, og hvilke programmer som "
+"venter på tilkoblinger fra andre datamaskiner. Fra nivået Vanlig leser det "
+"også reglene datamaskinen bruker."
+
+#: src/plugins/firewall/rules/report.scm:427
+msgid "the older iptables is in use too, and its rules cannot be read yet"
+msgstr "den eldre iptables er også i bruk, og reglene der kan ikke leses ennå"
+
+#: src/plugins/firewall/rules/report.scm:429
+msgid "there are more firewall chains than the program judges"
+msgstr "det er flere brannmurkjeder enn programmet vurderer"
+
+#: src/plugins/firewall/rules/report.scm:448
+msgid "The firewall could not be checked"
+msgstr "Brannmuren kunne ikke undersøkes"
+
+#: src/plugins/firewall/rules/report.scm:449
+#: src/plugins/firewall/rules/report.scm:544
+#: src/plugins/firewall/rules/report.scm:548
+msgid "Two firewalls are switched on"
+msgstr "To brannmurer er slått på"
+
+#: src/plugins/firewall/rules/report.scm:450
+msgid "The firewall is filtering incoming traffic"
+msgstr "Brannmuren filtrerer innkommende trafikk"
+
+#: src/plugins/firewall/rules/report.scm:451
+msgid "The firewall could not be checked fully"
+msgstr "Brannmuren kunne ikke sjekkes helt"
+
+#: src/plugins/firewall/rules/report.scm:452
+#: src/plugins/firewall/rules/report.scm:456
+msgid "Incoming IPv6 traffic is not filtered"
+msgstr "Innkommende IPv6-trafikk filtreres ikke"
+
+#: src/plugins/firewall/rules/report.scm:453
+msgid "Incoming IPv4 traffic is not filtered"
+msgstr "Innkommende IPv4-trafikk filtreres ikke"
+
+#: src/plugins/firewall/rules/report.scm:454
+msgid "No firewall is filtering incoming traffic"
+msgstr "Ingen brannmur filtrerer innkommende trafikk"
+
+#: src/plugins/firewall/rules/report.scm:458
+#: src/plugins/firewall/rules/report.scm:523
+msgid "{program} is switched on"
+msgstr "{program} er slått på"
+
+#: src/plugins/firewall/rules/report.scm:459
+msgid "The firewall's settings could not be read"
+msgstr "Brannmurens innstillinger kunne ikke leses"
+
+#: src/plugins/firewall/rules/report.scm:460
+msgid "nftables is set up by hand"
+msgstr "nftables er satt opp for hånd"
+
+#: src/plugins/firewall/rules/report.scm:464
+msgid "{program} is installed, but switched off"
+msgstr "{program} er installert, men slått av"
+
+#: src/plugins/firewall/rules/report.scm:466
+#: src/plugins/firewall/rules/report.scm:535
+msgid "No firewall program found"
+msgstr "Fant ikke noe brannmurprogram"
+
+#: src/plugins/firewall/rules/report.scm:492
+msgid "Ports are published to the network outside the firewall's rules"
+msgstr "Porter er publisert til nettet utenfor brannmurens regler"
+
+#: src/plugins/firewall/rules/report.scm:493
+msgid "Virtual machines or containers sit directly on the network"
+msgstr "Virtuelle maskiner eller containere står direkte på nettverket"
 
 #: src/plugins/firewall/rules/report.scm:502
+msgid "Nothing is known about the firewall."
+msgstr "Ingenting er kjent om brannmuren."
+
+#: src/plugins/firewall/rules/report.scm:507
+msgid ""
+"The firewall programs found and how they are set up, then what waits for "
+"connections from other computers."
+msgstr ""
+"Først kommer brannmurprogrammene som ble funnet, og hvordan de er satt opp. "
+"Så kommer det som venter på tilkoblinger fra andre datamaskiner."
+
+#: src/plugins/firewall/rules/report.scm:508
 msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
@@ -1375,11 +1386,11 @@ msgstr ""
 "En brannmur bestemmer hvilke tilkoblinger fra andre datamaskiner som kan nå "
 "denne. Det er ikke nok å ha en installert: den må også være slått på."
 
-#: src/plugins/firewall/rules/report.scm:506
+#: src/plugins/firewall/rules/report.scm:512
 msgid "Incoming Traffic"
 msgstr "Innkommende trafikk"
 
-#: src/plugins/firewall/rules/report.scm:507
+#: src/plugins/firewall/rules/report.scm:513
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
@@ -1389,31 +1400,31 @@ msgstr ""
 "dem opp. IPv4 og IPv6 er de to veiene andre datamaskiner når denne, og hver "
 "av dem trenger sin egen filtrering."
 
-#: src/plugins/firewall/rules/report.scm:508
+#: src/plugins/firewall/rules/report.scm:514
 msgid "Turned away unless a rule allows them"
 msgstr "Avvises med mindre en regel tillater dem"
 
-#: src/plugins/firewall/rules/report.scm:509
+#: src/plugins/firewall/rules/report.scm:515
 msgid "IPv4"
 msgstr "IPv4"
 
-#: src/plugins/firewall/rules/report.scm:510
+#: src/plugins/firewall/rules/report.scm:516
 msgid "IPv4 is not filtered"
 msgstr "IPv4 filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:511
+#: src/plugins/firewall/rules/report.scm:517
 msgid "IPv6"
 msgstr "IPv6"
 
-#: src/plugins/firewall/rules/report.scm:512
+#: src/plugins/firewall/rules/report.scm:518
 msgid "IPv6 is not filtered"
 msgstr "IPv6 filtreres ikke"
 
-#: src/plugins/firewall/rules/report.scm:514
+#: src/plugins/firewall/rules/report.scm:520
 msgid "Firewall Programs"
 msgstr "Brannmurprogrammer"
 
-#: src/plugins/firewall/rules/report.scm:515
+#: src/plugins/firewall/rules/report.scm:521
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
@@ -1421,28 +1432,28 @@ msgstr ""
 "Programmene som setter opp brannmuren, og om deres egne innstillinger slår "
 "dem på."
 
-#: src/plugins/firewall/rules/report.scm:520
+#: src/plugins/firewall/rules/report.scm:526
 msgid "{program} is switched on · its rules are checked at the Normal level"
 msgstr "{program} er slått på · reglene sjekkes på nivået Vanlig"
 
-#: src/plugins/firewall/rules/report.scm:523
-#: src/plugins/firewall/rules/report.scm:526
+#: src/plugins/firewall/rules/report.scm:529
+#: src/plugins/firewall/rules/report.scm:532
 msgid "No known firewall program"
 msgstr "Ikke noe kjent brannmurprogram"
 
-#: src/plugins/firewall/rules/report.scm:524
+#: src/plugins/firewall/rules/report.scm:530
 msgid "The rules are set up some other way"
 msgstr "Reglene er satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:527
+#: src/plugins/firewall/rules/report.scm:533
 msgid "The rules may be set up some other way"
 msgstr "Reglene kan være satt opp på en annen måte"
 
-#: src/plugins/firewall/rules/report.scm:530
+#: src/plugins/firewall/rules/report.scm:536
 msgid "Neither ufw nor firewalld is installed"
 msgstr "Verken ufw eller firewalld er installert"
 
-#: src/plugins/firewall/rules/report.scm:539
+#: src/plugins/firewall/rules/report.scm:545
 msgid ""
 "{a} and {b} write over each other's rules, and which hold after a restart "
 "depends on which starts last; keep one"
@@ -1450,32 +1461,32 @@ msgstr ""
 "{a} og {b} skriver over hverandres regler, og hvilke som gjelder etter en "
 "omstart, avhenger av hvem som starter sist; behold én"
 
-#: src/plugins/firewall/rules/report.scm:560
+#: src/plugins/firewall/rules/report.scm:566
 msgid "A program that shows what may come in, and changes it without commands."
 msgstr ""
 "Et program som viser hva som kan komme inn, og endrer det uten kommandoer."
 
-#: src/plugins/firewall/rules/report.scm:562
+#: src/plugins/firewall/rules/report.scm:568
 msgid "No program to see and change the firewall"
 msgstr "Intet program for å se og endre brannmuren"
 
-#: src/plugins/firewall/rules/report.scm:563
+#: src/plugins/firewall/rules/report.scm:569
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr "Ingen er installert, så reglene kan bare endres med kommandoer"
 
-#: src/plugins/firewall/rules/report.scm:565
+#: src/plugins/firewall/rules/report.scm:571
 msgid "A program to see and change the firewall is installed"
 msgstr "Et program for å se og endre brannmuren er installert"
 
-#: src/plugins/firewall/rules/report.scm:566
+#: src/plugins/firewall/rules/report.scm:572
 msgid "{tool}: the rules can be changed without commands"
 msgstr "{tool}: reglene kan endres uten kommandoer"
 
-#: src/plugins/firewall/rules/report.scm:569
+#: src/plugins/firewall/rules/report.scm:575
 msgid "{tool} is installed, but {program} is not"
 msgstr "{tool} er installert, men {program} er det ikke"
 
-#: src/plugins/firewall/rules/report.scm:572
+#: src/plugins/firewall/rules/report.scm:578
 msgid ""
 "It sets up that firewall only, so it is most likely left from before, and "
 "can be removed"
@@ -1483,11 +1494,11 @@ msgstr ""
 "Det setter bare opp den brannmuren, så det er mest sannsynlig igjen fra før, "
 "og kan fjernes"
 
-#: src/plugins/firewall/rules/report.scm:578
+#: src/plugins/firewall/rules/report.scm:584
 msgid "Services to Let In"
 msgstr "Tjenester å slippe inn"
 
-#: src/plugins/firewall/rules/report.scm:579
+#: src/plugins/firewall/rules/report.scm:585
 msgid ""
 "Installed and switched on here, and used from other computers on the local "
 "network. ufw turns them away unless a rule lets them in; each page lets one "
@@ -1497,15 +1508,15 @@ msgstr ""
 "ufw avviser dem med mindre en regel slipper dem inn; hver side slipper én "
 "inn, bare fra lokalnettet."
 
-#: src/plugins/firewall/rules/report.scm:583
+#: src/plugins/firewall/rules/report.scm:589
 msgid "Can be let in from the local network"
 msgstr "Kan slippes inn fra lokalnettet"
 
-#: src/plugins/firewall/rules/report.scm:588
+#: src/plugins/firewall/rules/report.scm:594
 msgid "Virtual Machines and Containers"
 msgstr "Virtuelle maskiner og containere"
 
-#: src/plugins/firewall/rules/report.scm:589
+#: src/plugins/firewall/rules/report.scm:595
 msgid ""
 "Bridges that connect virtual machines or containers to the network. What "
 "sits on a bridge joined to a network card may be reachable without passing "
@@ -1515,17 +1526,17 @@ msgstr ""
 "står på en bro knyttet til et nettverkskort, kan være nåbart uten å passere "
 "brannmurens regler."
 
-#: src/plugins/firewall/rules/report.scm:590
+#: src/plugins/firewall/rules/report.scm:596
 msgid ""
 "Nothing here puts virtual machines or containers directly on the network"
 msgstr ""
 "Ingenting her setter virtuelle maskiner eller containere rett på nettverket"
 
-#: src/plugins/firewall/rules/report.scm:597
+#: src/plugins/firewall/rules/report.scm:603
 msgid "Network Services"
 msgstr "Nettverkstjenester"
 
-#: src/plugins/firewall/rules/report.scm:598
+#: src/plugins/firewall/rules/report.scm:604
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."

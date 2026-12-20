@@ -1,1 +1,1 @@
-(report (verdict ok) (title (msg "No AppImages found")) (description (msg "There are no AppImages in the places the program looks.")) (applies 0))
+(report (verdict ok) (title (msg "No AppImages found")) (description (msg "The program looks for AppImages in the places they are usually kept, reads when each was built, and says which are old. It never runs one.")) (lead (msg "There are no AppImages in the places the program looks.")) (applies 0))

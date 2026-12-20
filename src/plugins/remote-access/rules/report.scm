@@ -257,6 +257,10 @@
 
 ;; --- The report --------------------------------------------------------------
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (end (first-with 'ra-end entries))
@@ -275,12 +279,14 @@
      ((not end)
       (list (list 'report (list 'verdict 'unknown)
                   (list 'title (msg (G_ "Remote access could not be checked")))
-                  (list 'description (msg (G_ "Nothing is known about how this computer can be reached from another one."))))))
+                  (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about how this computer can be reached from another one."))))))
      ((and (not desktop) (not ssh))
       ;; Nothing to say: no group on Home either.
       (list (list 'report (list 'verdict 'ok)
                   (list 'title (msg (G_ "No remote access found")))
-                  (list 'description (msg (G_ "Nothing the program knows of lets another computer see, control or log in to this one.")))
+                  (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing the program knows of lets another computer see, control or log in to this one.")))
                   (list 'applies 0))))
      (else
       (cons
@@ -293,7 +299,8 @@
                                 (login-on (msg (G_ "Others can log in from the network")))
                                 ((and ssh (= (field ssh 'enabled) 1)) (msg (G_ "Another computer can log in over SSH")))
                                 (else (msg (G_ "Nothing lets another computer in")))))
-             (list 'description (msg (G_ "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove."))))
+             (list 'description what-it-does)
+                     (list 'lead (msg (G_ "One group for each service found on this computer, and what each lets another computer do."))))
        (append
         ;; Why it matters (no wiki page yet, so no Read more).
         (list (list 'note (msg (G_ "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed."))))

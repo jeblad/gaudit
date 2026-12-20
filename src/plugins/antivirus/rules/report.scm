@@ -186,6 +186,10 @@
             (list (row 'ok (msg (G_ "Nothing found so far")) (msg (G_ "The last scan has not finished")))))
            (else '())))))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program checks that ClamAV is installed, that its signatures are kept up to date, and that something scans your files on a schedule.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (ce (first-entry 'av-clamav entries))
@@ -194,7 +198,8 @@
          (found-files (entries-of 'av-found entries)))
     (if (not c)
         (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The antivirus could not be checked")))
-                    (list 'description (msg (G_ "Nothing is known about the antivirus.")))))
+                    (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about the antivirus.")))))
         (let* ((installed (on? c 'installed))
                (none-sig (and installed (not (on? c 'signatures))))
                (old (and installed (on? c 'signatures) (> (field c 'age-days) max-age)))
@@ -218,7 +223,8 @@
                             (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
-                       (list 'description (msg (G_ "The program checks that ClamAV is installed, that its signatures are kept up to date, and that something scans your files on a schedule."))))
+                       (list 'description what-it-does)
+                     (list 'lead (msg (G_ "One group for each part of the protection: what scans, what was found, and how fresh the signatures are."))))
                  (list 'note (msg (G_ "An antivirus program finds only the harmful files it knows, by their signatures, and new ones appear every day. Having it installed is not enough: the signatures must be kept up to date, and it must scan."))
                        (list 'more "Antivirus")))
            ;; One group per question, each one row on Home.

@@ -1,4 +1,4 @@
-(report (verdict ok) (title (msg "No cloud services found")) (description (msg "The program looks for the cloud programs it knows, and says who can read what they send away.")))
+(report (verdict ok) (title (msg "No cloud services found")) (description (msg "The program looks for the cloud programs it knows, and says who can read what they send away.")) (lead (msg "One group for each cloud program found, then the folders rclone mounts, and last what was found in the folders.")))
 (note (msg "A cloud service keeps your files on someone else's computers. That is practical, but whoever runs the service may be able to read them, unless they are encrypted before they leave.") (more "Cloud-Services"))
 (section (title (msg "Mounted by rclone")) (more "Cloud-Services-Set-Up-With-rclone") (description (msg "Cloud services reached with rclone, which can encrypt what it sends before it leaves.")) (fix rclone (item 0)) (edit rclone))
 (row (verdict unknown) (title (msg "rclone's settings are encrypted")) (subtitle (msg "So which services rclone reaches is not known")))

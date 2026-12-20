@@ -707,6 +707,10 @@
 
 ;; --- The report -----------------------------------------------------------------
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program looks for the cloud programs it knows, and says who can read what they send away.")))
+
 (define (report input)
   (let* ((items (section-of input 'collection))
          (found (keep (lambda (i) (eq? (car i) 'cloud-folder)) items))
@@ -743,7 +747,8 @@
     (if (not end)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Cloud services could not be looked for")))
-                    (list 'description (msg (G_ "Nothing is known about the cloud services on this computer.")))))
+                    (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about the cloud services on this computer.")))))
         (append
          (list (list 'report
                      (list 'verdict (if (> (+ nw (length unmounted) (length plain-warned) ns) 0) 'warning 'ok))
@@ -760,7 +765,8 @@
                                  (else (msgn (N_ "{n} cloud service found" "{n} cloud services found")
                                              n (list 'n n)))))
                      (list 'description
-                           (msg (G_ "The program looks for the cloud programs it knows, and says who can read what they send away.")))))
+                           what-it-does)
+                     (list 'lead (msg (G_ "One group for each cloud program found, then the folders rclone mounts, and last what was found in the folders.")))))
          ;; Home has a row per group, made from the groups below.
          ;; What the report rests on, said before the first group, with the
          ;; one link to the wiki, whose page leads to each group's rules.

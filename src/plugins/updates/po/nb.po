@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-updates\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:00+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-11-15 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1468,56 +1468,70 @@ msgstr "Oppdateres automatisk, sist {when}"
 msgid "Updated automatically"
 msgstr "Oppdateres automatisk"
 
-#: src/plugins/updates/rules/report.scm:579
+#: src/plugins/updates/rules/report.scm:541
+msgid ""
+"The program reads how this computer gets its updates: whether it looks for "
+"them and installs them by itself, what is waiting, and whether everything "
+"installed comes from a source that keeps it up to date."
+msgstr ""
+"Programmet leser hvordan datamaskinen får oppdateringene sine: om den ser "
+"etter dem og installerer dem selv, hva som venter, og om alt som er "
+"installert, kommer fra en kilde som holder det oppdatert."
+
+#: src/plugins/updates/rules/report.scm:583
 msgid "Updates are looked for and installed automatically"
 msgstr "Det ses etter oppdateringer, og de installeres automatisk"
 
-#: src/plugins/updates/rules/report.scm:580
+#: src/plugins/updates/rules/report.scm:584
 msgid "Updates are looked for regularly"
 msgstr "Det ses jevnlig etter oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:582
+#: src/plugins/updates/rules/report.scm:586
 msgid "{n} problem with updates"
 msgid_plural "{n} problems with updates"
 msgstr[0] "{n} problem med oppdateringer"
 msgstr[1] "{n} problemer med oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:584
+#: src/plugins/updates/rules/report.scm:588
 msgid "Not everything about updates could be determined"
 msgstr "Ikke alt om oppdateringer kunne finnes ut"
 
-#: src/plugins/updates/rules/report.scm:585
+#: src/plugins/updates/rules/report.scm:589
 msgid "Updates cannot be checked on this system yet"
 msgstr "Oppdateringer kan ikke sjekkes for dette systemet ennå"
 
-#: src/plugins/updates/rules/report.scm:589
-msgid ""
-"The program reads how this computer gets its updates: whether it looks for "
-"them and installs them by itself, what is waiting, and whether everything "
-"installed comes from a source that keeps it up to date."
-msgstr "Programmet leser hvordan datamaskinen får oppdateringene sine: om den ser etter dem og installerer dem selv, hva som venter, og om alt som er installert, kommer fra en kilde som holder det oppdatert."
-
-#: src/plugins/updates/rules/report.scm:592
+#: src/plugins/updates/rules/report.scm:596
 msgid "Updates could not be checked"
 msgstr "Oppdateringer kunne ikke sjekkes"
 
-#: src/plugins/updates/rules/report.scm:593
+#: src/plugins/updates/rules/report.scm:598
 msgid "Nothing is known about how updates reach this computer."
 msgstr ""
 "Ingenting er kjent om hvordan oppdateringer når fram til denne datamaskinen."
 
-#: src/plugins/updates/rules/report.scm:597
+#: src/plugins/updates/rules/report.scm:602
+msgid ""
+"What is waiting and what installs it comes first, then where the packages "
+"come from, and which of them get no updates."
+msgstr ""
+"Først kommer det som venter, og hva som installerer det. Så kommer hvor "
+"pakkene kommer fra, og hvilke av dem som ikke får oppdateringer."
+
+#: src/plugins/updates/rules/report.scm:603
 msgid ""
 "Most attacks on ordinary computers use flaws that have already been fixed. "
 "Updates that keep coming are the best protection there is, and the easiest "
 "way is to let the computer install them by itself."
-msgstr "De fleste angrep på vanlige datamaskiner bruker feil som allerede er rettet. Oppdateringer som stadig kommer, er det beste vernet som finnes, og det enkleste er å la datamaskinen installere dem selv."
+msgstr ""
+"De fleste angrep på vanlige datamaskiner bruker feil som allerede er rettet. "
+"Oppdateringer som stadig kommer, er det beste vernet som finnes, og det "
+"enkleste er å la datamaskinen installere dem selv."
 
-#: src/plugins/updates/rules/report.scm:601
+#: src/plugins/updates/rules/report.scm:607
 msgid "Package Systems"
 msgstr "Pakkesystemer"
 
-#: src/plugins/updates/rules/report.scm:602
+#: src/plugins/updates/rules/report.scm:608
 msgid ""
 "Packages another package system manages are invisible to every other check "
 "here."
@@ -1525,27 +1539,27 @@ msgstr ""
 "Pakker et annet pakkesystem styrer, er usynlige for alle de andre "
 "kontrollene her."
 
-#: src/plugins/updates/rules/report.scm:604
+#: src/plugins/updates/rules/report.scm:610
 msgid "Updates Waiting"
 msgstr "Oppdateringer som venter"
 
-#: src/plugins/updates/rules/report.scm:605
+#: src/plugins/updates/rules/report.scm:611
 msgid "What is waiting to be installed on this computer."
 msgstr "Det som venter på å bli installert på denne datamaskinen."
 
-#: src/plugins/updates/rules/report.scm:607
+#: src/plugins/updates/rules/report.scm:613
 msgid "Automatic Updates"
 msgstr "Automatiske oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:608
+#: src/plugins/updates/rules/report.scm:614
 msgid "Whether this computer looks for updates and installs them by itself."
 msgstr "Om datamaskinen ser etter oppdateringer og installerer dem selv."
 
-#: src/plugins/updates/rules/report.scm:610
+#: src/plugins/updates/rules/report.scm:616
 msgid "Software Sources"
 msgstr "Programvarekilder"
 
-#: src/plugins/updates/rules/report.scm:611
+#: src/plugins/updates/rules/report.scm:617
 msgid ""
 "Security updates should come straight from the distribution, and every "
 "source set up should be read."
@@ -1553,11 +1567,11 @@ msgstr ""
 "Sikkerhetsoppdateringer bør komme rett fra distribusjonen, og hver kilde som "
 "er satt opp, bør bli lest."
 
-#: src/plugins/updates/rules/report.scm:613
+#: src/plugins/updates/rules/report.scm:619
 msgid "Packages Without Updates"
 msgstr "Pakker uten oppdateringer"
 
-#: src/plugins/updates/rules/report.scm:614
+#: src/plugins/updates/rules/report.scm:620
 msgid ""
 "Every installed package should come from a software source, so it gets "
 "updates."
@@ -1565,11 +1579,11 @@ msgstr ""
 "Hver installerte pakke bør komme fra en programvarekilde, så den får "
 "oppdateringer."
 
-#: src/plugins/updates/rules/report.scm:616
+#: src/plugins/updates/rules/report.scm:622
 msgid "Programs You Update Yourself"
 msgstr "Programmer du oppdaterer selv"
 
-#: src/plugins/updates/rules/report.scm:617
+#: src/plugins/updates/rules/report.scm:623
 msgid ""
 "Their makers offer them only as a download or as a copy of a software source "
 "that never changes. The system therefore never updates them: new versions "
@@ -1579,11 +1593,11 @@ msgstr ""
 "programvarekilde som aldri endres. Systemet oppdaterer dem derfor aldri: nye "
 "versjoner kommer fra den som lager dem."
 
-#: src/plugins/updates/rules/report.scm:619
+#: src/plugins/updates/rules/report.scm:625
 msgid "Package Files"
 msgstr "Pakkefiler"
 
-#: src/plugins/updates/rules/report.scm:620
+#: src/plugins/updates/rules/report.scm:626
 msgid ""
 "Every file a package installed, compared with the checksum it came with. "
 "Your own settings in /etc are not counted."

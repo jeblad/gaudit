@@ -353,7 +353,8 @@
     (append
      (list
      (list 'report (list 'verdict verdict) (list 'title title)
-           (list 'description (msg (G_ "The program reads the backups set up on this computer: where each one goes, when it was last made, and whether something makes it on a schedule."))))
+           (list 'description (msg (G_ "The program reads the backups set up on this computer: where each one goes, when it was last made, and whether something makes it on a schedule.")))
+                     (list 'lead (msg (G_ "The backups of your files come first, then the secondary copies, and last the folders that need a closer look."))))
      (list 'note (msg (G_ "A disk can fail, a computer can be stolen, and a file can be deleted by mistake. A backup is a copy of your files somewhere else, made again and again, so what is lost here can be brought back."))
            (list 'more "Backup")))
      (if (and none (not unknown-none))

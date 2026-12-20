@@ -97,6 +97,13 @@ int main(int argc, char *argv[])
     }
 
     /* Placeholders: known ones filled, unknown ones left, formats inert. */
+    /* A lead under the report's heading: a message, or the report is refused. */
+    r = parse_one("(report (verdict ok) (title (text \"T\")) (description (text \"D\")) (lead (msg \"Nothing is listed.\")) (applies 0))", NULL);
+    CHECK(r != NULL);
+    if (r != NULL)
+        gaudit_report_free(r);
+    CHECK(parse_one("(report (verdict ok) (title (text \"T\")) (description (text \"D\")) (lead 3))", NULL) == NULL);
+
     r = parse_one("(report (verdict ok) (title (msg \"{a} and {b} %s %n\" (a 1))) (description (text \"\")))", NULL);
     CHECK(r != NULL);
     if (r != NULL) {

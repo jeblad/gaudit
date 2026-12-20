@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 12:15+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1424,136 +1424,142 @@ msgstr ""
 msgid "Set one up with the plus sign below"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:745
-msgid "Cloud services could not be looked for"
-msgstr ""
-
-#: src/plugins/cloud/rules/report.scm:746
-msgid "Nothing is known about the cloud services on this computer."
-msgstr ""
-
-#: src/plugins/cloud/rules/report.scm:752
-msgid "{n} cloud program uses a login that is not documented"
-msgid_plural "{n} cloud programs use a login that is not documented"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/cloud/rules/report.scm:756
-msgid "{n} cloud service where the provider can read your files"
-msgid_plural "{n} cloud services where the provider can read your files"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/cloud/rules/report.scm:759
-msgid "No cloud services found"
-msgstr ""
-
-#: src/plugins/cloud/rules/report.scm:760
-msgid "{n} cloud service found"
-msgid_plural "{n} cloud services found"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/plugins/cloud/rules/report.scm:763
+#: src/plugins/cloud/rules/report.scm:712
 msgid ""
 "The program looks for the cloud programs it knows, and says who can read "
 "what they send away."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:767
+#: src/plugins/cloud/rules/report.scm:749
+msgid "Cloud services could not be looked for"
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:751
+msgid "Nothing is known about the cloud services on this computer."
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:757
+msgid "{n} cloud program uses a login that is not documented"
+msgid_plural "{n} cloud programs use a login that is not documented"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/cloud/rules/report.scm:761
+msgid "{n} cloud service where the provider can read your files"
+msgid_plural "{n} cloud services where the provider can read your files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/cloud/rules/report.scm:764
+msgid "No cloud services found"
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:765
+msgid "{n} cloud service found"
+msgid_plural "{n} cloud services found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/plugins/cloud/rules/report.scm:769
+msgid ""
+"One group for each cloud program found, then the folders rclone mounts, and "
+"last what was found in the folders."
+msgstr ""
+
+#: src/plugins/cloud/rules/report.scm:773
 msgid ""
 "A cloud service keeps your files on someone else's computers. That is "
 "practical, but whoever runs the service may be able to read them, unless "
 "they are encrypted before they leave."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:775
+#: src/plugins/cloud/rules/report.scm:781
 msgid "Files Not Encrypted"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:777
+#: src/plugins/cloud/rules/report.scm:783
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
 "read. Looked for only when you ask."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:788
+#: src/plugins/cloud/rules/report.scm:794
 msgid "There are more secrets than are listed"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:789
+#: src/plugins/cloud/rules/report.scm:795
 msgid "Move these, and the next search shows the rest"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:790
+#: src/plugins/cloud/rules/report.scm:796
 msgid "More secrets than are listed"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:794
+#: src/plugins/cloud/rules/report.scm:800
 msgid "Not every file was looked at"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:795
+#: src/plugins/cloud/rules/report.scm:801
 msgid "The search stopped at its limit in a large cloud folder"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:799
+#: src/plugins/cloud/rules/report.scm:805
 msgid "The cloud folders are searched from the Thorough level"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:800
+#: src/plugins/cloud/rules/report.scm:806
 msgid "{n} cloud folder on this computer"
 msgid_plural "{n} cloud folders on this computer"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:805
+#: src/plugins/cloud/rules/report.scm:811
 msgid "Secrets in Cloud Folders"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:807
+#: src/plugins/cloud/rules/report.scm:813
 msgid ""
 "Files that look like keys or stored logins, where a cloud service gets them "
 "and the provider may read them."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:810
+#: src/plugins/cloud/rules/report.scm:816
 msgid "No secrets found in the cloud folders on this computer"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:811
+#: src/plugins/cloud/rules/report.scm:817
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:818
+#: src/plugins/cloud/rules/report.scm:824
 msgid "Where the Cloud Folders Are"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:820
+#: src/plugins/cloud/rules/report.scm:826
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
 "see what leaves the computer."
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:823
+#: src/plugins/cloud/rules/report.scm:829
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:826
+#: src/plugins/cloud/rules/report.scm:832
 msgid "One is enough; the others make it unclear where they belong"
 msgstr ""
 
-#: src/plugins/cloud/rules/report.scm:828
+#: src/plugins/cloud/rules/report.scm:834
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/plugins/cloud/rules/report.scm:831
+#: src/plugins/cloud/rules/report.scm:837
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""

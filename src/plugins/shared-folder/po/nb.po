@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-shared-folder\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:00+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -768,7 +768,7 @@ msgid "{name} is not locked"
 msgstr "{name} er ikke låst"
 
 #: src/plugins/shared-folder/rules/report.scm:223
-#: src/plugins/shared-folder/rules/report.scm:553
+#: src/plugins/shared-folder/rules/report.scm:559
 msgid "GNOME Sharing"
 msgstr "GNOME Deling"
 
@@ -859,7 +859,7 @@ msgstr "MiniDLNA starter ved oppstart"
 #: src/plugins/shared-folder/rules/report.scm:291
 #: src/plugins/shared-folder/rules/report.scm:347
 #: src/plugins/shared-folder/rules/report.scm:379
-#: src/plugins/shared-folder/rules/report.scm:598
+#: src/plugins/shared-folder/rules/report.scm:604
 msgid ""
 "It does not start with the computer, but can be started; locking it until "
 "you need it is recommended"
@@ -1116,60 +1116,73 @@ msgid_plural "{n} secrets are in folders for sharing"
 msgstr[0] "{n} hemmelighet ligger i en mappe for deling"
 msgstr[1] "{n} hemmeligheter ligger i mapper for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:502
+#: src/plugins/shared-folder/rules/report.scm:450
+msgid ""
+"The program reads what this computer shares with others on the local "
+"network, through which services, and whether what is shared is kept in one "
+"folder."
+msgstr ""
+"Programmet leser hva datamaskinen deler med andre på det lokale nettverket, "
+"gjennom hvilke tjenester, og om det som deles, ligger i én mappe."
+
+#: src/plugins/shared-folder/rules/report.scm:506
 msgid "Your folders could not be checked"
 msgstr "Mappene dine kunne ikke undersøkes"
 
-#: src/plugins/shared-folder/rules/report.scm:503
+#: src/plugins/shared-folder/rules/report.scm:508
 msgid "Nothing is known about the shared folder."
 msgstr "Ingenting er kjent om den delte mappen."
 
-#: src/plugins/shared-folder/rules/report.scm:512
+#: src/plugins/shared-folder/rules/report.scm:517
 msgid "{n} folder is shared on the local network"
 msgid_plural "{n} folders are shared on the local network"
 msgstr[0] "{n} mappe deles på lokalnettet"
 msgstr[1] "{n} mapper deles på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:516
+#: src/plugins/shared-folder/rules/report.scm:521
 msgid "{n} more folder looks like the shared folder"
 msgid_plural "{n} more folders look like the shared folder"
 msgstr[0] "{n} mappe til ligner på den delte mappen"
 msgstr[1] "{n} mapper til ligner på den delte mappen"
 
-#: src/plugins/shared-folder/rules/report.scm:519
+#: src/plugins/shared-folder/rules/report.scm:524
 msgid "There is one folder for sharing"
 msgstr "Det er én mappe for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:521
+#: src/plugins/shared-folder/rules/report.scm:527
 msgid ""
-"The program reads what this computer shares with others on the local "
-"network, through which services, and whether what is shared is kept in one "
-"folder."
-msgstr "Programmet leser hva datamaskinen deler med andre på det lokale nettverket, gjennom hvilke tjenester, og om det som deles, ligger i én mappe."
+"The folder for sharing comes first, then each way of sharing found on this "
+"computer."
+msgstr ""
+"Først kommer mappen for deling, så hver måte å dele på som ble funnet på "
+"datamaskinen."
 
-#: src/plugins/shared-folder/rules/report.scm:523
+#: src/plugins/shared-folder/rules/report.scm:529
 msgid ""
 "A sharing service is easily switched on and forgotten. Anyone on the same "
 "network, at home or in a café, can then reach what it shares. What is shared "
 "is best kept in one folder, where you can see it."
-msgstr "En delingstjeneste blir lett slått på og glemt. Da kan alle på samme nettverk nå det den deler, hjemme eller på en kafé. Det som deles, bør ligge i én mappe der du kan se det."
+msgstr ""
+"En delingstjeneste blir lett slått på og glemt. Da kan alle på samme "
+"nettverk nå det den deler, hjemme eller på en kafé. Det som deles, bør ligge "
+"i én mappe der du kan se det."
 
-#: src/plugins/shared-folder/rules/report.scm:526
+#: src/plugins/shared-folder/rules/report.scm:532
 msgid "The Folder for Sharing"
 msgstr "Mappa for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:527
+#: src/plugins/shared-folder/rules/report.scm:533
 msgid ""
 "The one your desktop uses for what you share with others on the local "
 "network."
 msgstr ""
 "Den skrivebordet ditt bruker for det du deler med andre på lokalnettet."
 
-#: src/plugins/shared-folder/rules/report.scm:530
+#: src/plugins/shared-folder/rules/report.scm:536
 msgid "Folders That Look Like It"
 msgstr "Mapper som ligner på den"
 
-#: src/plugins/shared-folder/rules/report.scm:531
+#: src/plugins/shared-folder/rules/report.scm:537
 msgid ""
 "Their names are ones the folder for sharing has had, in another language or "
 "an older version. Two such folders make it unclear which one is shared."
@@ -1177,11 +1190,11 @@ msgstr ""
 "Navnene deres er navn mappen for deling har hatt, på et annet språk eller i "
 "en eldre versjon. To slike mapper gjør det uklart hvilken som deles."
 
-#: src/plugins/shared-folder/rules/report.scm:535
+#: src/plugins/shared-folder/rules/report.scm:541
 msgid "Shared on the Local Network"
 msgstr "Delt på lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:536
+#: src/plugins/shared-folder/rules/report.scm:542
 msgid ""
 "Others on the same network can read what is in these folders, at home or on "
 "a café's Wi-Fi."
@@ -1189,11 +1202,11 @@ msgstr ""
 "Andre på samme nett kan lese det som ligger i disse mappene, hjemme eller på "
 "kaféens trådløse nett."
 
-#: src/plugins/shared-folder/rules/report.scm:544
+#: src/plugins/shared-folder/rules/report.scm:550
 msgid "Web Servers You Started"
 msgstr "Webtjenere du har startet"
 
-#: src/plugins/shared-folder/rules/report.scm:545
+#: src/plugins/shared-folder/rules/report.scm:551
 msgid ""
 "Programs for making a site or an app, listening for the whole local network "
 "rather than this computer only. Shown only while they run."
@@ -1201,11 +1214,11 @@ msgstr ""
 "Programmer for å lage en nettside eller en app, som lytter for hele "
 "lokalnettet i stedet for bare denne datamaskinen. Vises bare mens de kjører."
 
-#: src/plugins/shared-folder/rules/report.scm:548
+#: src/plugins/shared-folder/rules/report.scm:554
 msgid "Listens on port {port} for the whole local network"
 msgstr "Lytter på port {port} for hele lokalnettet"
 
-#: src/plugins/shared-folder/rules/report.scm:554
+#: src/plugins/shared-folder/rules/report.scm:560
 msgid ""
 "Shares the folder for sharing with others on the local network, on the "
 "networks it is switched on for, in Settings under Sharing."
@@ -1213,11 +1226,11 @@ msgstr ""
 "Deler mappen for deling med andre på lokalnettet, på nettene den er slått på "
 "for, i Innstillinger under Deling."
 
-#: src/plugins/shared-folder/rules/report.scm:558
+#: src/plugins/shared-folder/rules/report.scm:564
 msgid "Media Sharing (DLNA)"
 msgstr "Mediedeling (DLNA)"
 
-#: src/plugins/shared-folder/rules/report.scm:559
+#: src/plugins/shared-folder/rules/report.scm:565
 msgid ""
 "Lets televisions, speakers and other devices on the local network play your "
 "music, videos and pictures. DLNA has no password at all: whatever is shared, "
@@ -1227,11 +1240,11 @@ msgstr ""
 "videoene og bildene dine. DLNA har ikke noe passord i det hele tatt: det som "
 "deles, kan alle på nettet se."
 
-#: src/plugins/shared-folder/rules/report.scm:566
+#: src/plugins/shared-folder/rules/report.scm:572
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: src/plugins/shared-folder/rules/report.scm:567
+#: src/plugins/shared-folder/rules/report.scm:573
 msgid ""
 "Phones and other devices nearby can send files to this computer over "
 "Bluetooth."
@@ -1239,11 +1252,11 @@ msgstr ""
 "Telefoner og andre enheter i nærheten kan sende filer til datamaskinen over "
 "Bluetooth."
 
-#: src/plugins/shared-folder/rules/report.scm:569
+#: src/plugins/shared-folder/rules/report.scm:575
 msgid "Files are received only while the Bluetooth page in Settings is open"
 msgstr "Filer tas imot bare mens Bluetooth-siden i Innstillinger er åpen"
 
-#: src/plugins/shared-folder/rules/report.scm:570
+#: src/plugins/shared-folder/rules/report.scm:576
 msgid ""
 "From a paired device without asking, into Downloads; from others only if you "
 "accept"
@@ -1251,19 +1264,19 @@ msgstr ""
 "Fra en paret enhet uten å spørre, til Nedlastinger; fra andre bare hvis du "
 "godtar"
 
-#: src/plugins/shared-folder/rules/report.scm:572
+#: src/plugins/shared-folder/rules/report.scm:578
 msgid "Blueman can receive files whenever it runs"
 msgstr "Blueman kan ta imot filer så lenge den kjører"
 
-#: src/plugins/shared-folder/rules/report.scm:573
+#: src/plugins/shared-folder/rules/report.scm:579
 msgid "Its own settings decide whether it asks first"
 msgstr "Dens egne innstillinger avgjør om den spør først"
 
-#: src/plugins/shared-folder/rules/report.scm:577
+#: src/plugins/shared-folder/rules/report.scm:583
 msgid "Other Servers"
 msgstr "Andre tjenere"
 
-#: src/plugins/shared-folder/rules/report.scm:578
+#: src/plugins/shared-folder/rules/report.scm:584
 msgid ""
 "Servers that share files with other computers. The program checks only that "
 "they are there and start, not how they are set up."
@@ -1271,11 +1284,11 @@ msgstr ""
 "Tjenere som deler filer med andre datamaskiner. Programmet sjekker bare at "
 "de finnes og starter, ikke hvordan de er satt opp."
 
-#: src/plugins/shared-folder/rules/report.scm:582
+#: src/plugins/shared-folder/rules/report.scm:588
 msgid "FTP"
 msgstr "FTP"
 
-#: src/plugins/shared-folder/rules/report.scm:583
+#: src/plugins/shared-folder/rules/report.scm:589
 msgid ""
 "Lets other computers fetch, and maybe send, files. Unless TLS is required, "
 "FTP sends passwords and files unencrypted."
@@ -1283,17 +1296,17 @@ msgstr ""
 "Lar andre datamaskiner hente, og kanskje sende, filer. Uten at TLS kreves, "
 "sender FTP passord og filer ukryptert."
 
-#: src/plugins/shared-folder/rules/report.scm:588
 #: src/plugins/shared-folder/rules/report.scm:594
-#: src/plugins/shared-folder/rules/report.scm:597
+#: src/plugins/shared-folder/rules/report.scm:600
+#: src/plugins/shared-folder/rules/report.scm:603
 msgid "The NFS server"
 msgstr "NFS-tjeneren"
 
-#: src/plugins/shared-folder/rules/report.scm:589
+#: src/plugins/shared-folder/rules/report.scm:595
 msgid "NFS"
 msgstr "NFS"
 
-#: src/plugins/shared-folder/rules/report.scm:590
+#: src/plugins/shared-folder/rules/report.scm:596
 msgid ""
 "Shares folders with other computers, mostly Linux and macOS, as /etc/exports "
 "names them."
@@ -1301,7 +1314,7 @@ msgstr ""
 "Deler mapper med andre datamaskiner, for det meste Linux og macOS, slik /etc/"
 "exports nevner dem."
 
-#: src/plugins/shared-folder/rules/report.scm:595
+#: src/plugins/shared-folder/rules/report.scm:601
 msgid ""
 "It is installed and exports nothing; locking it until you need it is "
 "recommended"
@@ -1309,7 +1322,7 @@ msgstr ""
 "Den er installert og eksporterer ingenting; det anbefales å låse den til du "
 "trenger den"
 
-#: src/plugins/shared-folder/rules/report.scm:603
+#: src/plugins/shared-folder/rules/report.scm:609
 msgid ""
 "GNOME Sharing sends files unencrypted over the network, and the password too "
 "when one is set, so others on it can see what is sent."
@@ -1317,22 +1330,22 @@ msgstr ""
 "GNOME Deling sender filer ukryptert over nettet, og passordet også når det "
 "er satt, så andre på det kan se hva som sendes."
 
-#: src/plugins/shared-folder/rules/report.scm:606
+#: src/plugins/shared-folder/rules/report.scm:612
 msgid "How Samba Is Set Up"
 msgstr "Slik er Samba satt opp"
 
-#: src/plugins/shared-folder/rules/report.scm:607
+#: src/plugins/shared-folder/rules/report.scm:613
 msgid ""
 "Samba shares folders with Windows, macOS and other computers on the local "
 "network."
 msgstr ""
 "Samba deler mapper med Windows, macOS og andre datamaskiner på lokalnettet."
 
-#: src/plugins/shared-folder/rules/report.scm:608
+#: src/plugins/shared-folder/rules/report.scm:614
 msgid "SMB1 is accepted"
 msgstr "SMB1 godtas"
 
-#: src/plugins/shared-folder/rules/report.scm:609
+#: src/plugins/shared-folder/rules/report.scm:615
 msgid ""
 "An old version of the protocol, with known weaknesses, which newer computers "
 "do not need"
@@ -1340,7 +1353,7 @@ msgstr ""
 "En gammel versjon av protokollen, med kjente svakheter, som nyere "
 "datamaskiner ikke trenger"
 
-#: src/plugins/shared-folder/rules/report.scm:613
+#: src/plugins/shared-folder/rules/report.scm:619
 msgid ""
 "Samba's settings include other files. The program does not read them, so "
 "what they set is not shown."
@@ -1348,11 +1361,11 @@ msgstr ""
 "Innstillingene til Samba tar med andre filer. Programmet leser dem ikke, så "
 "det de setter, vises ikke."
 
-#: src/plugins/shared-folder/rules/report.scm:616
+#: src/plugins/shared-folder/rules/report.scm:622
 msgid "Secrets in Folders for Sharing"
 msgstr "Hemmeligheter i mapper for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:617
+#: src/plugins/shared-folder/rules/report.scm:623
 msgid ""
 "Files that look like secrets, such as keys and stored logins, put in a "
 "folder for sharing, often by mistake. What a service shares, others on the "
@@ -1362,17 +1375,17 @@ msgstr ""
 "innlogginger, lagt i en mappe for deling, ofte ved en feil. Det en tjeneste "
 "deler, kan andre på lokalnettet hente."
 
-#: src/plugins/shared-folder/rules/report.scm:619
+#: src/plugins/shared-folder/rules/report.scm:625
 msgid "No secrets found in the folders for sharing"
 msgstr "Ingen hemmeligheter funnet i mappene for deling"
 
-#: src/plugins/shared-folder/rules/report.scm:620
+#: src/plugins/shared-folder/rules/report.scm:626
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
-#: src/plugins/shared-folder/rules/report.scm:626
+#: src/plugins/shared-folder/rules/report.scm:632
 msgid ""
 "{n} folder was not searched: it is on another disk or a network folder, or a "
 "link, and looking in it may fetch it over the network."
@@ -1386,7 +1399,7 @@ msgstr[1] ""
 "{n} mapper ble ikke gjennomsøkt: de ligger på en annen disk eller er "
 "nettverksmapper eller lenker, og å se i dem kan hente dem over nettet."
 
-#: src/plugins/shared-folder/rules/report.scm:631
+#: src/plugins/shared-folder/rules/report.scm:637
 msgid ""
 "Other folders a service shares are searched for secrets from the Thorough "
 "level."
@@ -1394,7 +1407,7 @@ msgstr ""
 "Andre mapper en tjeneste deler, gjennomsøkes etter hemmeligheter fra nivået "
 "Grundig."
 
-#: src/plugins/shared-folder/rules/report.scm:634
+#: src/plugins/shared-folder/rules/report.scm:640
 msgid ""
 "The search for secrets stopped at its limit in a large folder, so not every "
 "file was looked at."
@@ -1402,13 +1415,13 @@ msgstr ""
 "Søket etter hemmeligheter stoppet ved grensen sin i en stor mappe, så ikke "
 "alle filene ble sett på."
 
-#: src/plugins/shared-folder/rules/report.scm:637
+#: src/plugins/shared-folder/rules/report.scm:643
 msgid "Only the first secrets found are listed; there are more."
 msgstr ""
 "Bare de første hemmelighetene som ble funnet, står på listen; det finnes "
 "flere."
 
-#: src/plugins/shared-folder/rules/report.scm:640
+#: src/plugins/shared-folder/rules/report.scm:646
 msgid ""
 "Folders shared from the file manager could not be read: your account may not "
 "read where Samba keeps them."
@@ -1416,7 +1429,7 @@ msgstr ""
 "Mapper delt fra filbehandleren kunne ikke leses: kontoen din får ikke lese "
 "der Samba holder dem."
 
-#: src/plugins/shared-folder/rules/report.scm:643
+#: src/plugins/shared-folder/rules/report.scm:649
 msgid "There were more than could be listed."
 msgstr "Det var flere enn det var plass til å vise."
 

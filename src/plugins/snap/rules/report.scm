@@ -218,6 +218,10 @@
              (msg (G_ "Shared content no installed snap uses")))
          (list 'fix 'left (list 'item n)))))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads what each snap may reach, from the interfaces snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (state (first-with 'sn-state entries))
@@ -233,7 +237,8 @@
      ((equal? status "none")
       ;; Nothing to say: no group on Home either.
       (list (list 'report (list 'verdict 'ok) (list 'title (msg (G_ "Snap is not installed")))
-                  (list 'description (msg (G_ "There are no snaps on this computer.")))
+                  (list 'description what-it-does)
+                  (list 'lead (msg (G_ "There are no snaps on this computer.")))
                   (list 'applies 0))))
      ((not (equal? status "ok"))
       (append
@@ -241,7 +246,8 @@
                    (list 'title (if (equal? status "not-running")
                                     (msg (G_ "snapd does not answer"))
                                     (msg (G_ "The snaps could not be checked"))))
-                   (list 'description
+                   (list 'description what-it-does)
+                   (list 'lead
                          (cond ((equal? status "not-running")
                                 (msg (G_ "snapd, which runs and updates the snaps, does not answer.")))
                                ((equal? status "missing-library")
@@ -284,7 +290,8 @@
                                                (length serious) (list 'n (length serious))))
                                         (stale (msg (G_ "The snaps are not kept up to date")))
                                         (else (msg (G_ "No snap reaches far beyond its sandbox")))))
-                     (list 'description (msg (G_ "The program reads what each snap may reach, from the interfaces snapd has connected, and whether the snaps are kept up to date. It says nothing about how well a snap is made.")))))
+                     (list 'description what-it-does)
+                     (list 'lead (msg (G_ "What keeps the snaps up to date comes first. Then each snap is listed once, under the most serious thing found about it.")))))
        (list (list 'note (msg (G_ "Snaps run in a sandbox, so a flaw in a snap reaches only what the sandbox lets through. That holds only while the interfaces stay narrow and snapd keeps the snaps updated.")) (list 'more "Snap")))
          ;; One group per question, each one row on Home.
          (cons (section (G_ "Kept Up to Date") (G_ "Whether snapd refreshes the snaps by itself.")

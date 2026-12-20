@@ -536,6 +536,10 @@
                    (msg (G_ "Updated automatically, last {when}") (list 'when (ago (value last))))
                    (msg (G_ "Updated automatically")))))))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads how this computer gets its updates: whether it looks for them and installs them by itself, what is waiting, and whether everything installed comes from a source that keeps it up to date.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (get (lambda (key) (fact entries key)))
@@ -586,14 +590,16 @@
                       (else ok-title)))
          ;; What the plugin does; why it matters is the note after it.
          (description
-          (msg (G_ "The program reads how this computer gets its updates: whether it looks for them and installs them by itself, what is waiting, and whether everything installed comes from a source that keeps it up to date."))))
+          what-it-does))
     (if (null? entries)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Updates could not be checked")))
-                    (list 'description (msg (G_ "Nothing is known about how updates reach this computer.")))))
+                    (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about how updates reach this computer.")))))
         (append
          (list (list 'report (list 'verdict verdict) (list 'title title)
-                     (list 'description description)))
+                     (list 'description description)
+                     (list 'lead (msg (G_ "What is waiting and what installs it comes first, then where the packages come from, and which of them get no updates.")))))
          (list (list 'note (msg (G_ "Most attacks on ordinary computers use flaws that have already been fixed. Updates that keep coming are the best protection there is, and the easiest way is to let the computer install them by itself."))
                      (list 'more "Updates")))
          ;; One group per question, each title able to stand alone as its

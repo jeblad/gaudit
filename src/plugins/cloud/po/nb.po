@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-cloud\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 11:08+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-11-19 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -1677,37 +1677,7 @@ msgstr "Ingen skytjeneste er satt opp med rclone"
 msgid "Set one up with the plus sign below"
 msgstr "Sett opp en med plusstegnet nedenfor"
 
-#: src/plugins/cloud/rules/report.scm:745
-msgid "Cloud services could not be looked for"
-msgstr "Det kunne ikke letes etter skytjenester"
-
-#: src/plugins/cloud/rules/report.scm:746
-msgid "Nothing is known about the cloud services on this computer."
-msgstr "Ingenting er kjent om skytjenestene på denne datamaskinen."
-
-#: src/plugins/cloud/rules/report.scm:752
-msgid "{n} cloud program uses a login that is not documented"
-msgid_plural "{n} cloud programs use a login that is not documented"
-msgstr[0] "{n} skyprogram logger inn på en måte som ikke er dokumentert"
-msgstr[1] "{n} skyprogrammer logger inn på en måte som ikke er dokumentert"
-
-#: src/plugins/cloud/rules/report.scm:756
-msgid "{n} cloud service where the provider can read your files"
-msgid_plural "{n} cloud services where the provider can read your files"
-msgstr[0] "{n} skytjeneste der leverandøren kan lese filene dine"
-msgstr[1] "{n} skytjenester der leverandøren kan lese filene dine"
-
-#: src/plugins/cloud/rules/report.scm:759
-msgid "No cloud services found"
-msgstr "Ingen skytjenester funnet"
-
-#: src/plugins/cloud/rules/report.scm:760
-msgid "{n} cloud service found"
-msgid_plural "{n} cloud services found"
-msgstr[0] "{n} skytjeneste funnet"
-msgstr[1] "{n} skytjenester funnet"
-
-#: src/plugins/cloud/rules/report.scm:763
+#: src/plugins/cloud/rules/report.scm:712
 msgid ""
 "The program looks for the cloud programs it knows, and says who can read "
 "what they send away."
@@ -1715,7 +1685,45 @@ msgstr ""
 "Programmet ser etter skyprogrammene det kjenner, og sier hvem som kan lese "
 "det de sender ut."
 
-#: src/plugins/cloud/rules/report.scm:767
+#: src/plugins/cloud/rules/report.scm:749
+msgid "Cloud services could not be looked for"
+msgstr "Det kunne ikke letes etter skytjenester"
+
+#: src/plugins/cloud/rules/report.scm:751
+msgid "Nothing is known about the cloud services on this computer."
+msgstr "Ingenting er kjent om skytjenestene på denne datamaskinen."
+
+#: src/plugins/cloud/rules/report.scm:757
+msgid "{n} cloud program uses a login that is not documented"
+msgid_plural "{n} cloud programs use a login that is not documented"
+msgstr[0] "{n} skyprogram logger inn på en måte som ikke er dokumentert"
+msgstr[1] "{n} skyprogrammer logger inn på en måte som ikke er dokumentert"
+
+#: src/plugins/cloud/rules/report.scm:761
+msgid "{n} cloud service where the provider can read your files"
+msgid_plural "{n} cloud services where the provider can read your files"
+msgstr[0] "{n} skytjeneste der leverandøren kan lese filene dine"
+msgstr[1] "{n} skytjenester der leverandøren kan lese filene dine"
+
+#: src/plugins/cloud/rules/report.scm:764
+msgid "No cloud services found"
+msgstr "Ingen skytjenester funnet"
+
+#: src/plugins/cloud/rules/report.scm:765
+msgid "{n} cloud service found"
+msgid_plural "{n} cloud services found"
+msgstr[0] "{n} skytjeneste funnet"
+msgstr[1] "{n} skytjenester funnet"
+
+#: src/plugins/cloud/rules/report.scm:769
+msgid ""
+"One group for each cloud program found, then the folders rclone mounts, and "
+"last what was found in the folders."
+msgstr ""
+"Én gruppe for hvert skyprogram som ble funnet, så mappene rclone monterer, "
+"og til slutt det som ble funnet i mappene."
+
+#: src/plugins/cloud/rules/report.scm:773
 msgid ""
 "A cloud service keeps your files on someone else's computers. That is "
 "practical, but whoever runs the service may be able to read them, unless "
@@ -1725,11 +1733,11 @@ msgstr ""
 "den som driver tjenesten, kan kanskje lese dem hvis de ikke er kryptert før "
 "de forlater maskinen."
 
-#: src/plugins/cloud/rules/report.scm:775
+#: src/plugins/cloud/rules/report.scm:781
 msgid "Files Not Encrypted"
 msgstr "Filer som ikke er kryptert"
 
-#: src/plugins/cloud/rules/report.scm:777
+#: src/plugins/cloud/rules/report.scm:783
 msgid ""
 "Files at a service outside its encrypted folder, which the provider can "
 "read. Looked for only when you ask."
@@ -1737,41 +1745,41 @@ msgstr ""
 "Filer hos en tjeneste utenfor den krypterte mappen, som leverandøren kan "
 "lese. Det ses bare etter når du ber om det."
 
-#: src/plugins/cloud/rules/report.scm:788
+#: src/plugins/cloud/rules/report.scm:794
 msgid "There are more secrets than are listed"
 msgstr "Det er flere hemmeligheter enn listen viser"
 
-#: src/plugins/cloud/rules/report.scm:789
+#: src/plugins/cloud/rules/report.scm:795
 msgid "Move these, and the next search shows the rest"
 msgstr "Flytt disse, så viser neste søk resten"
 
-#: src/plugins/cloud/rules/report.scm:790
+#: src/plugins/cloud/rules/report.scm:796
 msgid "More secrets than are listed"
 msgstr "Flere hemmeligheter enn listen viser"
 
-#: src/plugins/cloud/rules/report.scm:794
+#: src/plugins/cloud/rules/report.scm:800
 msgid "Not every file was looked at"
 msgstr "Ikke alle filene ble sett på"
 
-#: src/plugins/cloud/rules/report.scm:795
+#: src/plugins/cloud/rules/report.scm:801
 msgid "The search stopped at its limit in a large cloud folder"
 msgstr "Søket stoppet ved grensen sin i en stor skymappe"
 
-#: src/plugins/cloud/rules/report.scm:799
+#: src/plugins/cloud/rules/report.scm:805
 msgid "The cloud folders are searched from the Thorough level"
 msgstr "Skymappene søkes gjennom fra nivået Grundig"
 
-#: src/plugins/cloud/rules/report.scm:800
+#: src/plugins/cloud/rules/report.scm:806
 msgid "{n} cloud folder on this computer"
 msgid_plural "{n} cloud folders on this computer"
 msgstr[0] "{n} skymappe på denne datamaskinen"
 msgstr[1] "{n} skymapper på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:805
+#: src/plugins/cloud/rules/report.scm:811
 msgid "Secrets in Cloud Folders"
 msgstr "Hemmeligheter i skymapper"
 
-#: src/plugins/cloud/rules/report.scm:807
+#: src/plugins/cloud/rules/report.scm:813
 msgid ""
 "Files that look like keys or stored logins, where a cloud service gets them "
 "and the provider may read them."
@@ -1779,21 +1787,21 @@ msgstr ""
 "Filer som ser ut som nøkler eller lagrede innlogginger, der en skytjeneste "
 "får dem og leverandøren kan lese dem."
 
-#: src/plugins/cloud/rules/report.scm:810
+#: src/plugins/cloud/rules/report.scm:816
 msgid "No secrets found in the cloud folders on this computer"
 msgstr "Ingen hemmeligheter funnet i skymappene på denne datamaskinen"
 
-#: src/plugins/cloud/rules/report.scm:811
+#: src/plugins/cloud/rules/report.scm:817
 msgid "{n} folder searched"
 msgid_plural "{n} folders searched"
 msgstr[0] "{n} mappe gjennomsøkt"
 msgstr[1] "{n} mapper gjennomsøkt"
 
-#: src/plugins/cloud/rules/report.scm:818
+#: src/plugins/cloud/rules/report.scm:824
 msgid "Where the Cloud Folders Are"
 msgstr "Hvor skymappene ligger"
 
-#: src/plugins/cloud/rules/report.scm:820
+#: src/plugins/cloud/rules/report.scm:826
 #, scheme-format
 msgid ""
 "Cloud folders gathered under one folder, such as ~/Cloud, give one place to "
@@ -1802,23 +1810,23 @@ msgstr ""
 "Skymapper samlet under én mappe, som ~/Cloud, gir ett sted å se hva som "
 "forlater datamaskinen."
 
-#: src/plugins/cloud/rules/report.scm:823
+#: src/plugins/cloud/rules/report.scm:829
 msgid "{n} folder for gathering cloud folders"
 msgid_plural "{n} folders for gathering cloud folders"
 msgstr[0] "{n} mappe for å samle skymapper"
 msgstr[1] "{n} mapper for å samle skymapper"
 
-#: src/plugins/cloud/rules/report.scm:826
+#: src/plugins/cloud/rules/report.scm:832
 msgid "One is enough; the others make it unclear where they belong"
 msgstr "Én holder; de andre gjør det uklart hvor de hører hjemme"
 
-#: src/plugins/cloud/rules/report.scm:828
+#: src/plugins/cloud/rules/report.scm:834
 msgid "{n} cloud folder is not gathered with the others"
 msgid_plural "{n} cloud folders are not gathered with the others"
 msgstr[0] "{n} skymappe er ikke samlet med de andre"
 msgstr[1] "{n} skymapper er ikke samlet med de andre"
 
-#: src/plugins/cloud/rules/report.scm:831
+#: src/plugins/cloud/rules/report.scm:837
 msgid "Move each in its own program's settings, never in the file manager"
 msgstr ""
 "Flytt hver av dem i programmets egne innstillinger, aldri i filbehandleren"

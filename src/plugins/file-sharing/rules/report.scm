@@ -199,7 +199,10 @@
                                            problems (list 'n problems)))
                                     ((null? clients) (msg (G_ "No file sharing programs found")))
                                     (else (msg (G_ "No file sharing program can be controlled by others")))))
-                 (list 'description (msg (G_ "The program looks for the file sharing programs it knows, and says who can control them, what they share, and what makes this computer reachable from the internet.")))))
+                 (list 'description (msg (G_ "The program looks for the file sharing programs it knows, and says who can control them, what they share, and what makes this computer reachable from the internet.")))
+                     (list 'lead (if (and (null? clients) (null? shares) (null? secrets) (null? tunnels) (null? adhocs))
+                                 (msg (G_ "Nothing is listed, since none of these programs was found, and no tunnel makes this computer reachable from the internet."))
+                                 (msg (G_ "The programs found come first, then what they share, and last any tunnels and interactive transfers."))))))
      ;; Why it matters (no wiki page yet, so no Read more).
      (list (list 'note (msg (G_ "Programs that share straight with others on the internet keep doing so for as long as they run, often from the moment you log in. Whatever they share, anyone on their network can fetch."))))
      (if (pair? clients)

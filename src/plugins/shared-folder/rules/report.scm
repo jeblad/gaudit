@@ -445,6 +445,10 @@
                                     "{n} secrets are in folders for sharing")
                                 n-kept (list 'n n-kept)))))))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads what this computer shares with others on the local network, through which services, and whether what is shared is kept in one folder.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (config (first-with 'shared-config entries))
@@ -500,7 +504,8 @@
     (if (or (not config) (not end))
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Your folders could not be checked")))
-                    (list 'description (msg (G_ "Nothing is known about the shared folder.")))))
+                    (list 'description what-it-does)
+                  (list 'lead (msg (G_ "Nothing is known about the shared folder.")))))
         (append
          (list (list 'report
                      (list 'verdict (cond ((or smb1 gnome-open media-on nfs-on (pair? ftp-open) (pair? servers-on)
@@ -518,7 +523,8 @@
                                         n-others (list 'n n-others)))
                                  (else (msg (G_ "There is one folder for sharing")))))
                      (list 'description
-                           (msg (G_ "The program reads what this computer shares with others on the local network, through which services, and whether what is shared is kept in one folder.")))))
+                           what-it-does)
+                     (list 'lead (msg (G_ "The folder for sharing comes first, then each way of sharing found on this computer.")))))
          ;; Why it matters (no wiki page yet, so no Read more).
          (list (list 'note (msg (G_ "A sharing service is easily switched on and forgotten. Anyone on the same network, at home or in a café, can then reach what it shares. What is shared is best kept in one folder, where you can see it."))))
          ;; Home has a row per group, made from the

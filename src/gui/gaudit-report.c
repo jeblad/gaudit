@@ -307,16 +307,19 @@ GauditReport *gaudit_report_parse(const char *const *lines, gsize n_lines)
         Sx *sx = parse_line(lines[i]);
         if (sx == NULL)
             return NULL;
-        Sx *f[4];
+        Sx *f[5];
         gboolean ok = FALSE;
         if (i == 0) {
             /* [(applies 0)]: nothing to report here (Flatpak not
-             * installed), so the plugin has no group on Home. */
-            static const char *const keys[] = { "verdict", "title", "description", "applies", NULL };
+             * installed), so the plugin has no group on Home. [(lead MSG)]:
+             * a line or two under the report's heading, what it holds, or
+             * why it is empty. */
+            static const char *const keys[] = { "verdict", "title", "description", "applies", "lead", NULL };
             ok = headed(sx, "report") && fields(sx, keys, 3, f) && verdict_of(f[0], &r->verdict)
                  && msg_field(f[1]) && msg_field(f[2])
                  && (f[3] == NULL || (f[3]->items->len == 2 && item(f[3], 1)->kind == SX_INT
-                                      && item(f[3], 1)->num == 0));
+                                      && item(f[3], 1)->num == 0))
+                 && (f[4] == NULL || msg_field(f[4]));
             r->applies = ok && f[3] == NULL;
             if (ok)
                 r->head = sx;
@@ -789,6 +792,7 @@ typedef struct {
     GtkWidget *child;         /* what was put on the page: gone, so is the rest */
     gboolean extras;          /* with Set Up, parameters or a button above */
     GtkWidget *para;
+    GtkWidget *lead;          /* under the report's heading, or NULL */
     GPtrArray *parts;
     FixCtx *ctx;
 } Shown;
@@ -1140,7 +1144,9 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
     g_autoptr(GPtrArray) wants = wants_of(report);
 
     Shown *s = g_object_get_data(G_OBJECT(status), "gaudit-shown");
+    g_autofree char *lead = field(report->head, "lead") != NULL ? field_text(report->head, "lead", domain) : NULL;
     if (s != NULL && s->child == adw_status_page_get_child(status) && !s->extras && !extras
+        && (lead != NULL) == (s->lead != NULL)
         && same_parts(s, wants, has_para, edit_fn != NULL, domain)) {
         if (s->ctx->free != NULL)
             s->ctx->free(s->ctx->data);
@@ -1149,6 +1155,8 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
         s->ctx->free = fix_data_free;
         if (has_para)
             gtk_label_set_text(GTK_LABEL(s->para), description);
+        if (lead != NULL)
+            gtk_label_set_text(GTK_LABEL(s->lead), lead);
         g_object_set_data(G_OBJECT(status), "gaudit-updating", GINT_TO_POINTER(1));
         for (guint i = 0; i < wants->len; i++) {
             const Want *w = g_ptr_array_index(wants, i);
@@ -1221,17 +1229,29 @@ void gaudit_report_show(AdwStatusPage *status, const GauditReport *report, const
         gtk_box_append(GTK_BOX(box), GTK_WIDGET(p->group));
         part_fill(p, w, domain, ctx, covered, edit_fn, G_OBJECT(status));
     }
-    if (extras) {
+    /* The report's own heading, on every plugin's page, and under it what
+     * the report holds, or why it is empty, in the rule's words. */
+    if (extras || lead != NULL || gtk_widget_get_first_child(box) != NULL) {
         GtkWidget *section = gaudit_section_title_new(_("Report"));
         if (section != NULL) {
-            gtk_widget_set_margin_top(section, 12);
-            if (gtk_widget_get_first_child(box) == NULL)
-                gtk_box_append(GTK_BOX(box),
+            GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+            gtk_widget_set_margin_top(head, 12);
+            gtk_box_append(GTK_BOX(head), section);
+            if (lead != NULL) {
+                s->lead = gtk_label_new(lead);
+                gtk_label_set_wrap(GTK_LABEL(s->lead), TRUE);
+                gtk_label_set_xalign(GTK_LABEL(s->lead), 0.0f);
+                gtk_box_append(GTK_BOX(head), s->lead);
+            } else if (gtk_widget_get_first_child(box) == NULL) {
+                gtk_box_append(GTK_BOX(head),
                                small_note(_("Nothing to list: nothing was found that the report "
                                             "would show. The note at the top says what the report "
                                             "is based on.")));
-            gtk_box_prepend(GTK_BOX(box), section);
+            }
+            gtk_box_prepend(GTK_BOX(box), head);
         }
+    }
+    if (extras) {
         GtkWidget *parts[] = { top, setup, actions };  /* prepended: what starts at once ends first */
         for (gsize k = 0; k < G_N_ELEMENTS(parts); k++) {
             if (parts[k] == NULL)

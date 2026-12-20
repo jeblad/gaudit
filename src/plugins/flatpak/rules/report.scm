@@ -301,6 +301,10 @@
              what)
          (list 'fix 'left (list 'item n)))))
 
+;; The same on every report, an empty one too; why it is empty is its lead.
+(define what-it-does
+  (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")))
+
 (define (report input)
   (let* ((entries (numbered (section-of input 'collection)))
          (state (first-with 'fp-state entries))
@@ -321,12 +325,14 @@
      ((equal? status "none")
       ;; Nothing to say: no group on Home either.
       (list (list 'report (list 'verdict 'ok) (list 'title (msg (G_ "Flatpak is not installed")))
-                  (list 'description (msg (G_ "There are no Flatpak apps on this computer.")))
+                  (list 'description what-it-does)
+                  (list 'lead (msg (G_ "There are no Flatpak apps on this computer.")))
                   (list 'applies 0))))
      ((not (equal? status "ok"))
       (append
        (list (list 'report (list 'verdict 'unknown) (list 'title (msg (G_ "The Flatpak apps could not be checked")))
-                   (list 'description
+                   (list 'description what-it-does)
+                   (list 'lead
                          (if (equal? status "missing-library")
                              (msg (G_ "The library the program reads Flatpak with, libflatpak0, is not installed."))
                              (msg (G_ "Nothing is known about the Flatpak apps."))))))
@@ -357,7 +363,8 @@
                                                  "{n} runtimes the apps use get no updates")
                                              (length stale-used) (list 'n (length stale-used))))
                                       (else (msg (G_ "No app reaches far beyond its sandbox")))))
-                   (list 'description (msg (G_ "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")))))
+                   (list 'description what-it-does)
+                     (list 'lead (msg (G_ "What keeps the apps up to date comes first. Then each app is listed once, under the most serious thing found about it.")))))
        (list (list 'note (msg (G_ "Flatpak runs each app in a sandbox, so a flaw in an app reaches only what the sandbox lets through. That holds only while the permissions stay narrow and the apps keep getting updates.")) (list 'more "Flatpak")))
        ;; One group per question, each one row on Home (rows summed over several groups were hard to make sense of). Each
        ;; app in one group only, the heaviest it has; its row says all of it.

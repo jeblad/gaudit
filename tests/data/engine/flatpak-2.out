@@ -1,1 +1,1 @@
-(report (verdict ok) (title (msg "Flatpak is not installed")) (description (msg "There are no Flatpak apps on this computer.")) (applies 0))
+(report (verdict ok) (title (msg "Flatpak is not installed")) (description (msg "The program reads what each Flatpak app may reach, from its own permissions and the settings that change them, and whether the apps and their runtimes still get updates. It says nothing about how well an app is made.")) (lead (msg "There are no Flatpak apps on this computer.")) (applies 0))

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-file-sharing\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:00+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -357,7 +357,7 @@ msgid "No file sharing programs found"
 msgstr "Fant ingen fildelingsprogrammer"
 
 #: src/plugins/file-sharing/rules/report.scm:201
-#: src/plugins/file-sharing/rules/report.scm:208
+#: src/plugins/file-sharing/rules/report.scm:211
 msgid "No file sharing program can be controlled by others"
 msgstr "Ingen fildelingsprogrammer kan styres av andre"
 
@@ -366,20 +366,41 @@ msgid ""
 "The program looks for the file sharing programs it knows, and says who can "
 "control them, what they share, and what makes this computer reachable from "
 "the internet."
-msgstr "Programmet ser etter fildelingsprogrammene det kjenner, og sier hvem som kan styre dem, hva de deler, og hva som gjør datamaskinen nåbar fra internett."
+msgstr ""
+"Programmet ser etter fildelingsprogrammene det kjenner, og sier hvem som kan "
+"styre dem, hva de deler, og hva som gjør datamaskinen nåbar fra internett."
 
 #: src/plugins/file-sharing/rules/report.scm:204
+msgid ""
+"Nothing is listed, since none of these programs was found, and no tunnel "
+"makes this computer reachable from the internet."
+msgstr ""
+"Ingenting er listet. Ingen av disse programmene ble funnet, og ingen tunnel "
+"gjør datamaskinen nåbar fra internett."
+
+#: src/plugins/file-sharing/rules/report.scm:205
+msgid ""
+"The programs found come first, then what they share, and last any tunnels "
+"and interactive transfers."
+msgstr ""
+"Først kommer programmene som ble funnet, så det de deler, og til slutt "
+"eventuelle tunneler og interaktive overføringer."
+
+#: src/plugins/file-sharing/rules/report.scm:207
 msgid ""
 "Programs that share straight with others on the internet keep doing so for "
 "as long as they run, often from the moment you log in. Whatever they share, "
 "anyone on their network can fetch."
-msgstr "Programmer som deler direkte med andre på internett, fortsetter så lenge de kjører, ofte helt fra du logger inn. Det de deler, kan alle på nettverket deres hente."
+msgstr ""
+"Programmer som deler direkte med andre på internett, fortsetter så lenge de "
+"kjører, ofte helt fra du logger inn. Det de deler, kan alle på nettverket "
+"deres hente."
 
-#: src/plugins/file-sharing/rules/report.scm:206
+#: src/plugins/file-sharing/rules/report.scm:209
 msgid "Programs That Share"
 msgstr "Programmer som deler"
 
-#: src/plugins/file-sharing/rules/report.scm:207
+#: src/plugins/file-sharing/rules/report.scm:210
 msgid ""
 "They share with strangers on the internet for as long as they run, and many "
 "start at login."
@@ -387,11 +408,11 @@ msgstr ""
 "De deler med fremmede på internett så lenge de kjører, og mange starter ved "
 "innlogging."
 
-#: src/plugins/file-sharing/rules/report.scm:212
+#: src/plugins/file-sharing/rules/report.scm:215
 msgid "Folders Chosen to Share"
 msgstr "Mapper valgt for deling"
 
-#: src/plugins/file-sharing/rules/report.scm:213
+#: src/plugins/file-sharing/rules/report.scm:216
 msgid ""
 "Everyone on the program's network can browse these folders and fetch what is "
 "in them."
@@ -399,22 +420,22 @@ msgstr ""
 "Alle på programmets nettverk kan bla i disse mappene og hente det som ligger "
 "i dem."
 
-#: src/plugins/file-sharing/rules/report.scm:217
+#: src/plugins/file-sharing/rules/report.scm:220
 msgid "Secrets in What Is Shared"
 msgstr "Hemmeligheter i det som deles"
 
-#: src/plugins/file-sharing/rules/report.scm:218
+#: src/plugins/file-sharing/rules/report.scm:221
 msgid ""
 "Files that look like keys or stored logins, in a folder a program shares."
 msgstr ""
 "Filer som ser ut som nøkler eller lagrede innlogginger, i en mappe et "
 "program deler."
 
-#: src/plugins/file-sharing/rules/report.scm:222
+#: src/plugins/file-sharing/rules/report.scm:225
 msgid "Tunnels"
 msgstr "Tunneler"
 
-#: src/plugins/file-sharing/rules/report.scm:223
+#: src/plugins/file-sharing/rules/report.scm:226
 msgid ""
 "A tunnel makes a service on this computer reachable from the internet, past "
 "the router and its firewall."
@@ -422,11 +443,11 @@ msgstr ""
 "En tunnel gjør en tjeneste på denne datamaskinen nåbar fra internett, forbi "
 "ruteren og brannmuren dens."
 
-#: src/plugins/file-sharing/rules/report.scm:227
+#: src/plugins/file-sharing/rules/report.scm:230
 msgid "Interactive Transfers"
 msgstr "Interaktive overføringer"
 
-#: src/plugins/file-sharing/rules/report.scm:228
+#: src/plugins/file-sharing/rules/report.scm:231
 msgid ""
 "Tools that send files interactively between two parties. The two meet "
 "through a rendezvous, and what they do then is up to them. The tools share "
@@ -436,7 +457,7 @@ msgstr ""
 "hverandre gjennom et møtepunkt, og hva de gjør etterpå, er opp til dem. "
 "Verktøyene deler ingenting på egen hånd, med mindre de fortsetter å kjøre."
 
-#: src/plugins/file-sharing/rules/report.scm:229
+#: src/plugins/file-sharing/rules/report.scm:232
 msgid "They share nothing on their own"
 msgstr "De deler ingenting på egen hånd"
 

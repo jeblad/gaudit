@@ -206,7 +206,17 @@
           (if quick
               (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
               (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))))
-    (list 'report (list 'verdict v) (list 'title title) (list 'description description))))
+    (list 'report (list 'verdict v) (list 'title title) (list 'description description)
+          ;; What is listed, or why nothing is.
+          (list 'lead
+                (cond ((> count 0)
+                       (msg (G_ "The files found, those others can read first. Each row says where the file is and who can read it, never what is in it.")))
+                      ((not (eq? v 'ok))
+                       (msg (G_ "The search did not go through, so nothing is known about the files it did not reach.")))
+                      (quick
+                       (msg (G_ "Nothing is listed, since no secrets were found in the usual places.")))
+                      (else
+                       (msg (G_ "Nothing is listed, since no secrets were found where the program searched."))))))))
 
 ;; The search itself, when it did not go through: a group of its own, so
 ;; Home says it.
@@ -324,7 +334,8 @@
     (if (not summary)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Your home folder could not be searched")))
-                    (list 'description (msg (G_ "Nothing is known about the files that were not searched.")))))
+                    (list 'description (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))
+                    (list 'lead (msg (G_ "Nothing is known about the files that were not searched.")))))
         (append
          (list (head summary (quick? input) far-problems))
          ;; Why it matters, with the one link to the wiki.

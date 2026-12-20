@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:00+0100\n"
+"POT-Creation-Date: 2026-12-20 09:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -243,7 +243,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/remote-access/rules/report.scm:97
-#: src/plugins/remote-access/rules/report.scm:304
+#: src/plugins/remote-access/rules/report.scm:311
 msgid "Remote Desktop"
 msgstr ""
 
@@ -260,7 +260,7 @@ msgid "Another computer can see and control this desktop"
 msgstr ""
 
 #: src/plugins/remote-access/rules/report.scm:105
-#: src/plugins/remote-access/rules/report.scm:292
+#: src/plugins/remote-access/rules/report.scm:298
 msgid "Another computer can see this desktop"
 msgstr ""
 
@@ -290,7 +290,7 @@ msgid "{name} is not locked"
 msgstr ""
 
 #: src/plugins/remote-access/rules/report.scm:119
-#: src/plugins/remote-access/rules/report.scm:307
+#: src/plugins/remote-access/rules/report.scm:314
 msgid "Remote Login"
 msgstr ""
 
@@ -299,7 +299,7 @@ msgid "Makes a new session for whoever logs in from the network"
 msgstr ""
 
 #: src/plugins/remote-access/rules/report.scm:122
-#: src/plugins/remote-access/rules/report.scm:293
+#: src/plugins/remote-access/rules/report.scm:299
 msgid "Others can log in from the network"
 msgstr ""
 
@@ -496,82 +496,88 @@ msgstr ""
 msgid "the file holds no keys"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:277
-msgid "Remote access could not be checked"
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:278
-msgid ""
-"Nothing is known about how this computer can be reached from another one."
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:282
-msgid "No remote access found"
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:283
-msgid ""
-"Nothing the program knows of lets another computer see, control or log in to "
-"this one."
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:291
-msgid "Others can see this desktop and log in from the network"
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:294
-msgid "Another computer can log in over SSH"
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:295
-msgid "Nothing lets another computer in"
-msgstr ""
-
-#: src/plugins/remote-access/rules/report.scm:296
+#: src/plugins/remote-access/rules/report.scm:262
 msgid ""
 "The program reads which services let another computer see, control or log in "
 "to this one, and what whoever reaches them must prove."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:299
+#: src/plugins/remote-access/rules/report.scm:281
+msgid "Remote access could not be checked"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:283
+msgid ""
+"Nothing is known about how this computer can be reached from another one."
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:287
+msgid "No remote access found"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:289
+msgid ""
+"Nothing the program knows of lets another computer see, control or log in to "
+"this one."
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:297
+msgid "Others can see this desktop and log in from the network"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:300
+msgid "Another computer can log in over SSH"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:301
+msgid "Nothing lets another computer in"
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:303
+msgid ""
+"One group for each service found on this computer, and what each lets "
+"another computer do."
+msgstr ""
+
+#: src/plugins/remote-access/rules/report.scm:306
 msgid ""
 "While someone is connected from another computer, the program cannot tell "
 "them from you. A service that lets others in is best kept off until it is "
 "needed."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:305
+#: src/plugins/remote-access/rules/report.scm:312
 msgid ""
 "Lets another computer see your desktop, and where it is allowed, control it."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:308
+#: src/plugins/remote-access/rules/report.scm:315
 msgid "Lets someone log in from the network with a desktop of their own."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:313
+#: src/plugins/remote-access/rules/report.scm:320
 msgid "SSH"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:314
+#: src/plugins/remote-access/rules/report.scm:321
 msgid ""
 "Lets someone log in from the network with a terminal. This concerns how the "
 "server is set up; who can reach it is the firewall's."
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:317
+#: src/plugins/remote-access/rules/report.scm:324
 msgid "The SSH server is not started with the computer"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:318
+#: src/plugins/remote-access/rules/report.scm:325
 msgid "it is installed, but nothing starts it"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:321
+#: src/plugins/remote-access/rules/report.scm:328
 msgid "Keys for Your Account"
 msgstr ""
 
-#: src/plugins/remote-access/rules/report.scm:322
+#: src/plugins/remote-access/rules/report.scm:329
 msgid ""
 "Which keys may log in to your own account over SSH. Only counted, never "
 "shown."

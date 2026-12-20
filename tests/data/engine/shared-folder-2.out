@@ -1,4 +1,5 @@
-(report (verdict warning) (title (msgn "{n} folder is shared on the local network" "{n} folders are shared on the local network" 2 (n 2))) (description (msg "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))
+(report (verdict warning) (title (msgn "{n} folder is shared on the local network" "{n} folders are shared on the local network" 2 (n 2))) (description (msg "The program reads what this computer shares with others on the local network, through which services, and whether what is shared is kept in one folder.")))
+(note (msg "A sharing service is easily switched on and forgotten. Anyone on the same network, at home or in a café, can then reach what it shares. What is shared is best kept in one folder, where you can see it."))
 (section (title (msg "The Folder for Sharing")) (description (msg "The one your desktop uses for what you share with others on the local network.")))
 (row (verdict ok) (title (text "~/Offentlig")) (subtitle (msg "The folder for sharing, set in your user folder settings")))
 (section (title (msg "Shared on the Local Network")) (description (msg "Others on the same network can read what is in these folders, at home or on a café's Wi-Fi.")))

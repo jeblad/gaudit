@@ -1,4 +1,5 @@
-(report (verdict warning) (title (msg "No firewall program found")) (description (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))
+(report (verdict warning) (title (msg "No firewall program found")) (description (msg "The program reads how the firewall is set up, and which programs wait for connections from other computers. From the Normal level it also reads the rules the computer is using.")))
+(note (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.") (more "Firewall"))
 (section (title (msg "Firewall Programs")) (description (msg "The programs that set up the firewall, and whether their own settings switch them on.")))
 (row (verdict warning) (title (msg "No firewall program found")) (subtitle (msg "Neither ufw nor firewalld is installed")) (fix choose (item 1)))
 (section (title (msg "Network Services")) (description (msg "Programs that wait for connections from other computers. A firewall decides whether they can be reached.")) (info))

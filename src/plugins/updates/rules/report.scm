@@ -584,12 +584,9 @@
                       ((pair? unknowns) (msg (G_ "Not everything about updates could be determined")))
                       ((null? all) (msg (G_ "Updates cannot be checked on this system yet")))
                       (else ok-title)))
+         ;; What the plugin does; why it matters is the note after it.
          (description
-          (cond ((pair? warnings)
-                 (msg (G_ "Open each one marked with a warning to see what to do about it.")))
-                ((eq? verdict 'ok)
-                 (msg (G_ "This means no signs of trouble were found, read from how this computer is set up.")))
-                (else (msg (G_ "Some of it could not be read on this computer."))))))
+          (msg (G_ "The program reads how this computer gets its updates: whether it looks for them and installs them by itself, what is waiting, and whether everything installed comes from a source that keeps it up to date."))))
     (if (null? entries)
         (list (list 'report (list 'verdict 'unknown)
                     (list 'title (msg (G_ "Updates could not be checked")))
@@ -597,6 +594,8 @@
         (append
          (list (list 'report (list 'verdict verdict) (list 'title title)
                      (list 'description description)))
+         (list (list 'note (msg (G_ "Most attacks on ordinary computers use flaws that have already been fixed. Updates that keep coming are the best protection there is, and the easiest way is to let the computer install them by itself."))
+                     (list 'more "Updates")))
          ;; One group per question, each title able to stand alone as its
          ;; row on Home.
          (section (G_ "Package Systems")

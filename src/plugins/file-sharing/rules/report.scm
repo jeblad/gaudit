@@ -199,9 +199,9 @@
                                            problems (list 'n problems)))
                                     ((null? clients) (msg (G_ "No file sharing programs found")))
                                     (else (msg (G_ "No file sharing program can be controlled by others")))))
-                 (list 'description (msg (G_ "Programs that share files straight with others on the internet for as long as they run, and what makes something on this computer reachable from there.")))))
-     ;; Home has a row per group, made from the groups below.
-     (list (list 'note (msg (G_ "The program looks for programs it knows, where they keep their settings. One it does not know, or one set up in an unusual way, is not found."))))
+                 (list 'description (msg (G_ "The program looks for the file sharing programs it knows, and says who can control them, what they share, and what makes this computer reachable from the internet.")))))
+     ;; Why it matters (no wiki page yet, so no Read more).
+     (list (list 'note (msg (G_ "Programs that share straight with others on the internet keep doing so for as long as they run, often from the moment you log in. Whatever they share, anyone on their network can fetch."))))
      (if (pair? clients)
          (cons (section (G_ "Programs That Share")
                         (G_ "They share with strangers on the internet for as long as they run, and many start at login.")

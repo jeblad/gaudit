@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 05:40+0100\n"
+"POT-Creation-Date: 2026-12-18 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -189,7 +189,7 @@ msgid ""
 msgstr ""
 
 #: src/plugins/firewall/gaudit-firewall.c:350
-#: src/plugins/firewall/rules/report.scm:557
+#: src/plugins/firewall/rules/report.scm:559
 msgid "A Program for the Firewall"
 msgstr ""
 
@@ -1107,8 +1107,8 @@ msgid "The firewall could not be checked"
 msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:445
-#: src/plugins/firewall/rules/report.scm:536
-#: src/plugins/firewall/rules/report.scm:540
+#: src/plugins/firewall/rules/report.scm:538
+#: src/plugins/firewall/rules/report.scm:542
 msgid "Two firewalls are switched on"
 msgstr ""
 
@@ -1134,7 +1134,7 @@ msgid "No firewall is filtering incoming traffic"
 msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:454
-#: src/plugins/firewall/rules/report.scm:515
+#: src/plugins/firewall/rules/report.scm:517
 msgid "{program} is switched on"
 msgstr ""
 
@@ -1151,7 +1151,7 @@ msgid "{program} is installed, but switched off"
 msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:462
-#: src/plugins/firewall/rules/report.scm:527
+#: src/plugins/firewall/rules/report.scm:529
 msgid "No firewall program found"
 msgstr ""
 
@@ -1169,144 +1169,151 @@ msgstr ""
 
 #: src/plugins/firewall/rules/report.scm:501
 msgid ""
+"The program reads how the firewall is set up, and which programs wait for "
+"connections from other computers. From the Normal level it also reads the "
+"rules the computer is using."
+msgstr ""
+
+#: src/plugins/firewall/rules/report.scm:502
+msgid ""
 "A firewall decides which connections from other computers may reach this "
 "one. Having one installed is not enough: it also has to be switched on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:504
+#: src/plugins/firewall/rules/report.scm:506
 msgid "Incoming Traffic"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:505
+#: src/plugins/firewall/rules/report.scm:507
 msgid ""
 "The rules the computer is using right now, whichever program set them up. "
 "IPv4 and IPv6 are the two ways other computers reach this one, and each "
 "needs its own filtering."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:506
+#: src/plugins/firewall/rules/report.scm:508
 msgid "Turned away unless a rule allows them"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:507
+#: src/plugins/firewall/rules/report.scm:509
 msgid "IPv4"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:508
+#: src/plugins/firewall/rules/report.scm:510
 msgid "IPv4 is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:509
+#: src/plugins/firewall/rules/report.scm:511
 msgid "IPv6"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:510
+#: src/plugins/firewall/rules/report.scm:512
 msgid "IPv6 is not filtered"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:512
+#: src/plugins/firewall/rules/report.scm:514
 msgid "Firewall Programs"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:513
+#: src/plugins/firewall/rules/report.scm:515
 msgid ""
 "The programs that set up the firewall, and whether their own settings switch "
 "them on."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:518
+#: src/plugins/firewall/rules/report.scm:520
 msgid "{program} is switched on · its rules are checked at the Normal level"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:521
-#: src/plugins/firewall/rules/report.scm:524
+#: src/plugins/firewall/rules/report.scm:523
+#: src/plugins/firewall/rules/report.scm:526
 msgid "No known firewall program"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:522
+#: src/plugins/firewall/rules/report.scm:524
 msgid "The rules are set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:525
+#: src/plugins/firewall/rules/report.scm:527
 msgid "The rules may be set up some other way"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:528
+#: src/plugins/firewall/rules/report.scm:530
 msgid "Neither ufw nor firewalld is installed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:537
+#: src/plugins/firewall/rules/report.scm:539
 msgid ""
 "{a} and {b} write over each other's rules, and which hold after a restart "
 "depends on which starts last; keep one"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:558
+#: src/plugins/firewall/rules/report.scm:560
 msgid "A program that shows what may come in, and changes it without commands."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:560
+#: src/plugins/firewall/rules/report.scm:562
 msgid "No program to see and change the firewall"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:561
+#: src/plugins/firewall/rules/report.scm:563
 msgid "None is installed, so its rules can only be changed with commands"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:563
+#: src/plugins/firewall/rules/report.scm:565
 msgid "A program to see and change the firewall is installed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:564
+#: src/plugins/firewall/rules/report.scm:566
 msgid "{tool}: the rules can be changed without commands"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:567
+#: src/plugins/firewall/rules/report.scm:569
 msgid "{tool} is installed, but {program} is not"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:570
+#: src/plugins/firewall/rules/report.scm:572
 msgid ""
 "It sets up that firewall only, so it is most likely left from before, and "
 "can be removed"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:576
+#: src/plugins/firewall/rules/report.scm:578
 msgid "Services to Let In"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:577
+#: src/plugins/firewall/rules/report.scm:579
 msgid ""
 "Installed and switched on here, and used from other computers on the local "
 "network. ufw turns them away unless a rule lets them in; each page lets one "
 "in from the local network only."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:581
+#: src/plugins/firewall/rules/report.scm:583
 msgid "Can be let in from the local network"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:586
+#: src/plugins/firewall/rules/report.scm:588
 msgid "Virtual Machines and Containers"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:587
+#: src/plugins/firewall/rules/report.scm:589
 msgid ""
 "Bridges that connect virtual machines or containers to the network. What "
 "sits on a bridge joined to a network card may be reachable without passing "
 "the firewall's rules."
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:588
+#: src/plugins/firewall/rules/report.scm:590
 msgid ""
 "Nothing here puts virtual machines or containers directly on the network"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:595
+#: src/plugins/firewall/rules/report.scm:597
 msgid "Network Services"
 msgstr ""
 
-#: src/plugins/firewall/rules/report.scm:596
+#: src/plugins/firewall/rules/report.scm:598
 msgid ""
 "Programs that wait for connections from other computers. A firewall decides "
 "whether they can be reached."

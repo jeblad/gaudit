@@ -201,16 +201,11 @@
                 ((= (field summary 'status) 0)
                  (msg (G_ "The search stopped before the end")))
                 (else (msg (G_ "Your home folder could not be searched")))))
+         ;; What the plugin does; at Quick, how far it looked.
          (description
-          (cond ((and quick (not (eq? v 'unknown)))
-                 (msg (G_ "Only the places where programs usually keep secrets were checked. The Thorough level searches your whole home folder.")))
-                ((eq? v 'ok)
-                 (msg (G_ "Secrets only you can read are normal. This means none were found that others can read, not that every secret was found.")))
-                ((eq? v 'warning)
-                 (msg (G_ "Anyone who can use these accounts can copy them. Open each one marked with a warning to see how to close it.")))
-                ((> far-problems 0)
-                 (msg (G_ "On a network folder the server decides who can read a file, and what this computer shows may not say so. Check them on the server.")))
-                (else (msg (G_ "Nothing is known about the files that were not searched."))))))
+          (if quick
+              (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
+              (msg (G_ "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))))
     (list 'report (list 'verdict v) (list 'title title) (list 'description description))))
 
 ;; The search itself, when it did not go through: a group of its own, so
@@ -332,6 +327,9 @@
                     (list 'description (msg (G_ "Nothing is known about the files that were not searched.")))))
         (append
          (list (head summary (quick? input) far-problems))
+         ;; Why it matters, with the one link to the wiki.
+         (list (list 'note (msg (G_ "A secret is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account."))
+                     (list 'more "Private-Files")))
          (search-rows summary)
          (section searched findings
                   (lambda (i) (and (= (field i 'reach) 3) (not (far i))))

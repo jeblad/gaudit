@@ -1,4 +1,5 @@
-(report (verdict warning) (title (msg "{program} does not start with the computer" (program (text "ufw")))) (description (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.")))
+(report (verdict warning) (title (msg "{program} does not start with the computer" (program (text "ufw")))) (description (msg "The program reads how the firewall is set up, and which programs wait for connections from other computers. From the Normal level it also reads the rules the computer is using.")))
+(note (msg "A firewall decides which connections from other computers may reach this one. Having one installed is not enough: it also has to be switched on.") (more "Firewall"))
 (section (title (msg "Firewall Programs")) (description (msg "The programs that set up the firewall, and whether their own settings switch them on.")))
 (row (verdict warning) (title (text "ufw")) (subtitle (msg "Switched on in its own setting, but its service does not start, so nothing loads its rules")) (fix enable (item 0)) (short (msg "{program} does not start with the computer" (program (text "ufw")))))
 (section (title (msg "A Program for the Firewall")) (description (msg "A program that shows what may come in, and changes it without commands.")))

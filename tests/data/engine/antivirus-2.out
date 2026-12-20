@@ -1,4 +1,5 @@
-(report (verdict warning) (title (msg "ClamAV's virus signatures are {days} days old" (days 12))) (description (msg "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))
+(report (verdict warning) (title (msg "ClamAV's virus signatures are {days} days old" (days 12))) (description (msg "The program checks that ClamAV is installed, that its signatures are kept up to date, and that something scans your files on a schedule.")))
+(note (msg "An antivirus program finds only the harmful files it knows, by their signatures, and new ones appear every day. Having it installed is not enough: the signatures must be kept up to date, and it must scan.") (more "Antivirus"))
 (section (title (msg "ClamAV's Service")) (description (msg "The part of ClamAV that runs all the time, keeping the signatures in memory.")))
 (row (verdict advice) (title (msg "ClamAV's service does not run")) (subtitle (msg "It is not installed")) (fix daemon (item 0)))
 (section (title (msg "Scanning")) (description (msg "ClamAV finds something only in what it scans.")))

@@ -218,7 +218,9 @@
                             (else (msg (G_ "ClamAV is installed, and its signatures are kept up to date"))))))
           (append
            (list (list 'report (list 'verdict verdict) (list 'title title)
-                       (list 'description (msg (G_ "An antivirus program finds known harmful files by their signatures, which it must fetch again and again. Having it installed is not enough: the signatures have to be kept up to date, and it has to scan.")))))
+                       (list 'description (msg (G_ "The program checks that ClamAV is installed, that its signatures are kept up to date, and that something scans your files on a schedule."))))
+                 (list 'note (msg (G_ "An antivirus program finds only the harmful files it knows, by their signatures, and new ones appear every day. Having it installed is not enough: the signatures must be kept up to date, and it must scan."))
+                       (list 'more "Antivirus")))
            ;; One group per question, each one row on Home.
            ;; What of ClamAV starts with the computer, first.
            (if installed

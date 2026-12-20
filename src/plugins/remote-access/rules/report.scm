@@ -293,8 +293,10 @@
                                 (login-on (msg (G_ "Others can log in from the network")))
                                 ((and ssh (= (field ssh 'enabled) 1)) (msg (G_ "Another computer can log in over SSH")))
                                 (else (msg (G_ "Nothing lets another computer in")))))
-             (list 'description (msg (G_ "Services that let another computer see or control this computer, or log in to it. While someone is connected, this program cannot tell them from you."))))
+             (list 'description (msg (G_ "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove."))))
        (append
+        ;; Why it matters (no wiki page yet, so no Read more).
+        (list (list 'note (msg (G_ "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed."))))
         (if desktop
             (list
              ;; Home has a row per group, made from the

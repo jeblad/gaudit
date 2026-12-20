@@ -350,9 +350,12 @@
                       (move-open (msg (G_ "The move of the copies is not done")))
                       ((> n-folder-gone 0) (msg (G_ "A folder for the secondary copies is not on this computer")))
                       (else (msg (G_ "Your files are backed up"))))))
-    (cons
+    (append
+     (list
      (list 'report (list 'verdict verdict) (list 'title title)
-           (list 'description (msg (G_ "A backup is a copy of your files somewhere else, made again and again, so what is lost or broken here can be brought back. Programs such as Pika Backup and Déjà Dup set it up; the copies themselves are made by Borg, duplicity or restic."))))
+           (list 'description (msg (G_ "The program reads the backups set up on this computer: where each one goes, when it was last made, and whether something makes it on a schedule."))))
+     (list 'note (msg (G_ "A disk can fail, a computer can be stolen, and a file can be deleted by mistake. A backup is a copy of your files somewhere else, made again and again, so what is lost here can be brought back."))
+           (list 'more "Backup")))
      (if (and none (not unknown-none))
      ;; Nothing set up: the page shows Set Up a Backup in place of the
      ;; report, and Home one row, which leads there.

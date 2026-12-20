@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-remote-access\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 07:02+0100\n"
+"POT-Creation-Date: 2026-12-18 14:00+0100\n"
 "PO-Revision-Date: 2026-12-02 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -308,7 +308,7 @@ msgstr ""
 "den"
 
 #: src/plugins/remote-access/rules/report.scm:97
-#: src/plugins/remote-access/rules/report.scm:302
+#: src/plugins/remote-access/rules/report.scm:304
 msgid "Remote Desktop"
 msgstr "Fjernskrivebord"
 
@@ -355,7 +355,7 @@ msgid "{name} is not locked"
 msgstr "{name} er ikke låst"
 
 #: src/plugins/remote-access/rules/report.scm:119
-#: src/plugins/remote-access/rules/report.scm:305
+#: src/plugins/remote-access/rules/report.scm:307
 msgid "Remote Login"
 msgstr "Fjerninnlogging"
 
@@ -614,29 +614,33 @@ msgstr "Ingenting slipper inn en annen datamaskin"
 
 #: src/plugins/remote-access/rules/report.scm:296
 msgid ""
-"Services that let another computer see or control this computer, or log in "
-"to it. While someone is connected, this program cannot tell them from you."
-msgstr ""
-"Tjenester som lar en annen datamaskin se eller styre denne datamaskinen, "
-"eller logge inn på den. Mens noen er tilkoblet, kan ikke programmet skille "
-"dem fra deg."
+"The program reads which services let another computer see, control or log in "
+"to this one, and what whoever reaches them must prove."
+msgstr "Programmet leser hvilke tjenester som lar en annen datamaskin se, styre eller logge inn på denne, og hva den som når dem, må bevise."
 
-#: src/plugins/remote-access/rules/report.scm:303
+#: src/plugins/remote-access/rules/report.scm:299
+msgid ""
+"While someone is connected from another computer, the program cannot tell "
+"them from you. A service that lets others in is best kept off until it is "
+"needed."
+msgstr "Mens noen er koblet til fra en annen datamaskin, kan ikke programmet skille dem fra deg. En tjeneste som slipper andre inn, bør være av til den trengs."
+
+#: src/plugins/remote-access/rules/report.scm:305
 msgid ""
 "Lets another computer see your desktop, and where it is allowed, control it."
 msgstr ""
 "Lar en annen datamaskin se skrivebordet ditt, og der det er tillatt, styre "
 "det."
 
-#: src/plugins/remote-access/rules/report.scm:306
+#: src/plugins/remote-access/rules/report.scm:308
 msgid "Lets someone log in from the network with a desktop of their own."
 msgstr "Lar noen logge inn fra nettet med et eget skrivebord."
 
-#: src/plugins/remote-access/rules/report.scm:311
+#: src/plugins/remote-access/rules/report.scm:313
 msgid "SSH"
 msgstr "SSH"
 
-#: src/plugins/remote-access/rules/report.scm:312
+#: src/plugins/remote-access/rules/report.scm:314
 msgid ""
 "Lets someone log in from the network with a terminal. This concerns how the "
 "server is set up; who can reach it is the firewall's."
@@ -644,22 +648,31 @@ msgstr ""
 "Lar noen logge inn fra nettverket med en terminal. Dette gjelder hvordan "
 "tjeneren er satt opp. Hvem som kan nå den, avgjøres av brannmuren."
 
-#: src/plugins/remote-access/rules/report.scm:315
+#: src/plugins/remote-access/rules/report.scm:317
 msgid "The SSH server is not started with the computer"
 msgstr "SSH-tjeneren starter ikke sammen med datamaskinen"
 
-#: src/plugins/remote-access/rules/report.scm:316
+#: src/plugins/remote-access/rules/report.scm:318
 msgid "it is installed, but nothing starts it"
 msgstr "den er installert, men ingenting starter den"
 
-#: src/plugins/remote-access/rules/report.scm:319
+#: src/plugins/remote-access/rules/report.scm:321
 msgid "Keys for Your Account"
 msgstr "Nøkler for kontoen din"
 
-#: src/plugins/remote-access/rules/report.scm:320
+#: src/plugins/remote-access/rules/report.scm:322
 msgid ""
 "Which keys may log in to your own account over SSH. Only counted, never "
 "shown."
 msgstr ""
 "Hvilke nøkler som kan logge inn på kontoen din over SSH. Bare telt, aldri "
 "vist."
+
+#~ msgid ""
+#~ "Services that let another computer see or control this computer, or log "
+#~ "in to it. While someone is connected, this program cannot tell them from "
+#~ "you."
+#~ msgstr ""
+#~ "Tjenester som lar en annen datamaskin se eller styre denne datamaskinen, "
+#~ "eller logge inn på den. Mens noen er tilkoblet, kan ikke programmet "
+#~ "skille dem fra deg."

@@ -518,7 +518,9 @@
                                         n-others (list 'n n-others)))
                                  (else (msg (G_ "There is one folder for sharing")))))
                      (list 'description
-                           (msg (G_ "What is shared is best kept in one folder, so it is clear what others on the network can read. A folder that looks like the shared folder is a recommendation: it may be kept on purpose.")))))
+                           (msg (G_ "The program reads what this computer shares with others on the local network, through which services, and whether what is shared is kept in one folder.")))))
+         ;; Why it matters (no wiki page yet, so no Read more).
+         (list (list 'note (msg (G_ "A sharing service is easily switched on and forgotten. Anyone on the same network, at home or in a café, can then reach what it shares. What is shared is best kept in one folder, where you can see it."))))
          ;; Home has a row per group, made from the
          ;; groups below.
          (list (list 'section (list 'title (msg (G_ "The Folder for Sharing")))

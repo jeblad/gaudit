@@ -1,1 +1,2 @@
-(report (verdict ok) (title (msg "The usual places for secrets are closed")) (description (msg "Only the places where programs usually keep secrets were checked. The Thorough level searches your whole home folder.")))
+(report (verdict ok) (title (msg "The usual places for secrets are closed")) (description (msg "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder.")))
+(note (msg "A secret is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account.") (more "Private-Files"))

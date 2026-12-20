@@ -1,4 +1,5 @@
-(report (verdict unknown) (title (msg "The search stopped before the end")) (description (msg "Nothing is known about the files that were not searched.")))
+(report (verdict unknown) (title (msg "The search stopped before the end")) (description (msg "The program looks for files that hold secrets, such as keys and stored logins, and says who besides you can read them.")))
+(note (msg "A secret is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account.") (more "Private-Files"))
 (section (title (msg "The Search")) (description (msg "Whether every place was searched.")))
 (row (verdict unknown) (title (msg "The search stopped before the end")) (subtitle (msg "Nothing is known about the files that were not searched.")))
 (note (msg "Also searched: {path}" (path "/mnt/backup")))

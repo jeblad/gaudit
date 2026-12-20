@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 12:26+0100\n"
+"POT-Creation-Date: 2026-12-18 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -313,14 +313,16 @@ msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:202
 msgid ""
-"Programs that share files straight with others on the internet for as long "
-"as they run, and what makes something on this computer reachable from there."
+"The program looks for the file sharing programs it knows, and says who can "
+"control them, what they share, and what makes this computer reachable from "
+"the internet."
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:204
 msgid ""
-"The program looks for programs it knows, where they keep their settings. One "
-"it does not know, or one set up in an unusual way, is not found."
+"Programs that share straight with others on the internet keep doing so for "
+"as long as they run, often from the moment you log in. Whatever they share, "
+"anyone on their network can fetch."
 msgstr ""
 
 #: src/plugins/file-sharing/rules/report.scm:206

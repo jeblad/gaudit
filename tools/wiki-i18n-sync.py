@@ -506,11 +506,21 @@ def current_head_branch(repo: str) -> str | None:
     return res.stdout.decode("utf-8").strip()
 
 
+def sign_flag(repo: str, force: bool = False) -> list[str]:
+    if force:
+        return ["-S"]
+    res = run_git(repo, "config", "--get", "--bool", "commit.gpgsign", check=False)
+    if res.returncode == 0 and res.stdout.decode("ascii", errors="ignore").strip() == "true":
+        return ["-S"]
+    return []
+
+
 def commit_branch_changes(repo: str, branch: str, updates: dict[str, bytes | None],
-                          message: str) -> str:
+                          message: str, sign: bool = False) -> str:
     """Commit updates ({path: bytes_or_None_for_delete}) directly to branch."""
     if not updates:
         return resolve_commit(repo, branch)
+    sflags = sign_flag(repo, sign)
     head_branch = current_head_branch(repo)
     if head_branch == branch:
         dirty = git_text(repo, "status", "--porcelain").strip()
@@ -530,7 +540,7 @@ def commit_branch_changes(repo: str, branch: str, updates: dict[str, bytes | Non
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
                 run_git(repo, "add", rel)
-        run_git(repo, "commit", "-m", message)
+        run_git(repo, "commit", *sflags, "-m", message)
         return resolve_commit(repo, branch)
 
     parent = resolve_commit(repo, branch)
@@ -547,7 +557,7 @@ def commit_branch_changes(repo: str, branch: str, updates: dict[str, bytes | Non
                 run_git(repo, "update-index", "--add", "--cacheinfo", f"100644,{oid},{rel}", env=env)
         tree = run_git(repo, "write-tree", env=env).stdout.decode("ascii").strip()
         new_commit = run_git(
-            repo, "commit-tree", tree, "-p", parent, "-m", message
+            repo, "commit-tree", tree, "-p", parent, *sflags, "-m", message
         ).stdout.decode("ascii").strip()
         run_git(repo, "update-ref", f"refs/heads/{branch}", new_commit, parent)
         return new_commit
@@ -718,29 +728,29 @@ def cmd_apply(args: argparse.Namespace) -> int:
 
         data = updated.encode("utf-8")
         local_updates[page] = data
-        if args.commit:
-            new_l_blob = run_git(args.wiki, "hash-object", "-w", "--stdin",
-                                 input_bytes=data).stdout.decode("ascii").strip()
-            sources[page] = SourceRecord(
-                page=page,
-                master_commit=task["master_commit"],
-                master_blob=task["master_blob"],
-                local_blob=new_l_blob,
-            )
+        hash_args = ["hash-object", "-w", "--stdin"] if args.commit else ["hash-object", "--stdin"]
+        new_l_blob = run_git(args.wiki, *hash_args,
+                             input_bytes=data).stdout.decode("ascii").strip()
+        sources[page] = SourceRecord(
+            page=page,
+            master_commit=task["master_commit"],
+            master_blob=task["master_blob"],
+            local_blob=new_l_blob,
+        )
         applied_pages.append(page)
 
     if master_updates:
         if not args.commit:
             raise RuntimeError("local_to_master promotion writes require --commit")
         msg = args.message or f"docs: promote reviewed {branch} update to master"
-        new_m = commit_branch_changes(args.wiki, MASTER_REF, master_updates, msg)
+        new_m = commit_branch_changes(args.wiki, MASTER_REF, master_updates, msg, sign=args.sign)
         print(f"Committed master {new_m[:8]} ({', '.join(master_updates)})")
 
     if local_updates:
+        local_updates[SOURCES_FILE] = format_sources(sources).encode("utf-8")
         if args.commit:
-            local_updates[SOURCES_FILE] = format_sources(sources).encode("utf-8")
             msg = args.message or f"i18n({branch.removeprefix('i18n/')}): sync from master"
-            new_l = commit_branch_changes(args.wiki, branch, local_updates, msg)
+            new_l = commit_branch_changes(args.wiki, branch, local_updates, msg, sign=args.sign)
             print(f"Committed {branch} {new_l[:8]} ({', '.join(applied_pages)})")
         else:
             out_dir = Path(args.write_dir or ".")
@@ -776,6 +786,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
         commit_id = commit_branch_changes(
             args.wiki, branch, {SOURCES_FILE: encoded},
             args.message or f"i18n({branch.removeprefix('i18n/')}): update .sources baseline",
+            sign=args.sign,
         )
         print(f"Updated {SOURCES_FILE} on {branch} at {commit_id[:8]} ({len(sources)} entries)")
     else:
@@ -786,15 +797,18 @@ def cmd_mark(args: argparse.Namespace) -> int:
 def cmd_touch_master(args: argparse.Namespace) -> int:
     parent = resolve_commit(args.wiki, MASTER_REF)
     head_branch = current_head_branch(args.wiki)
+    sflags = sign_flag(args.wiki, args.sign)
     msg = args.message or "chore: mark master latest after i18n sync round"
     if head_branch == MASTER_REF:
         if run_git(args.wiki, "diff", "--cached", "--quiet", check=False).returncode != 0:
             raise RuntimeError(f"{args.wiki}: staged changes present on {MASTER_REF}; refusing empty commit")
-        run_git(args.wiki, "commit", "--allow-empty", "-m", msg)
+        run_git(args.wiki, "commit", *sflags, "--allow-empty", "-m", msg)
         cid = resolve_commit(args.wiki, MASTER_REF)
     else:
         tree = run_git(args.wiki, "rev-parse", f"{parent}^{{tree}}").stdout.decode("ascii").strip()
-        cid = run_git(args.wiki, "commit-tree", tree, "-p", parent, "-m", msg).stdout.decode("ascii").strip()
+        cid = run_git(
+            args.wiki, "commit-tree", tree, "-p", parent, *sflags, "-m", msg
+        ).stdout.decode("ascii").strip()
         run_git(args.wiki, "update-ref", f"refs/heads/{MASTER_REF}", cid, parent)
     print(f"Recorded administrative commit on {MASTER_REF}: {cid[:8]}")
     return 0
@@ -824,6 +838,7 @@ def main(argv: list[str]) -> int:
     p_ap.add_argument("--lang", help="Override branch/language from bundle.")
     p_ap.add_argument("--in", dest="bundle", required=True, help="Translated JSON bundle path.")
     p_ap.add_argument("--commit", action="store_true", help="Commit changes and update .sources.")
+    p_ap.add_argument("-S", "--sign", action="store_true", help="GPG/SSH-sign commit (also obeys commit.gpgsign).")
     p_ap.add_argument("--write-dir", help="Write patched files here when not committing.")
     p_ap.add_argument("--allow-local-to-master", action="store_true",
                       help="Required to apply reviewed local_to_master tasks.")
@@ -834,10 +849,12 @@ def main(argv: list[str]) -> int:
     p_mk.add_argument("--lang", required=True)
     p_mk.add_argument("--file", action="append", help="Specific page(s) to mark.")
     p_mk.add_argument("--commit", action="store_true", help="Commit .sources directly to branch.")
+    p_mk.add_argument("-S", "--sign", action="store_true", help="GPG/SSH-sign commit.")
     p_mk.add_argument("--message", help="Custom git commit message.")
 
     p_tm = sub.add_parser("touch-master", help="Record an administrative empty commit on master.")
     p_tm.add_argument("--wiki", default="wiki")
+    p_tm.add_argument("-S", "--sign", action="store_true", help="GPG/SSH-sign commit.")
     p_tm.add_argument("--message", help="Custom git commit message.")
 
     args = ap.parse_args(argv)

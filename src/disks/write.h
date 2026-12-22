@@ -116,6 +116,7 @@ typedef enum {
     GAUDIT_XS_CHECKING_NONE,
     GAUDIT_XS_CHECKING_RESUMED,
     GAUDIT_XS_CHECKING_FINISHED,
+    GAUDIT_XS_CHECKING_WAITING,   /* waiting for a backup to the repository to finish */
 } GauditXsChecking;
 GauditXsChecking gaudit_xs_write_checking(const GauditXsWriting *w);
 

@@ -166,6 +166,32 @@ int gaudit_bk_set_from_vorta(const gaudit_bk_vorta *v, const char *root, const c
  * time): seconds since 1970, or -1. */
 long long gaudit_bk_time(const char *iso);
 
+/* The backup program that writes to a repository on a schedule, as far as
+ * its own files tell, for the secondary copies to give way to it (see
+ * AGENTS.md, "A copy never stands in the backup's way"). Pika Backup only,
+ * so far. */
+typedef struct {
+    int found;            /* 1: a schedule switched on that backs up to the repository */
+    long long last;       /* its newest finished backup, 0 none */
+    long long interval;   /* how often, in seconds */
+    long long due;        /* when the next is due by the interval: last + interval, 0 now */
+} gaudit_bk_primary;
+
+/* Pika's folders under home (Flatpak's and the package's) are read; the
+ * repository is matched by its path. 0, with p->found 0 when none backs
+ * up there on a schedule. */
+int gaudit_bk_primary_for(const char *home, const char *repo, gaudit_bk_primary *p);
+/* The same from the files' text, for the tests: backup.json and
+ * history.json (NULL: none). */
+int gaudit_bk_primary_from_pika(const char *backup_json, size_t blen, const char *history_json, size_t hlen,
+                                const char *repo, gaudit_bk_primary *p);
+
+/* Whether a copy is to give way to the primary at now: from shortly before
+ * it is due until a while after, when it has evidently not come (stopped,
+ * its disk away), so a copy is never held up for long by a backup that
+ * does not run. */
+int gaudit_bk_primary_near(const gaudit_bk_primary *p, long long now);
+
 int gaudit_bk_format_set(const gaudit_bk_set *s, char *buf, size_t len);
 int gaudit_bk_parse_set(const char *line, gaudit_bk_set *out);
 int gaudit_bk_format_tool(const gaudit_bk_tool *t, char *buf, size_t len);

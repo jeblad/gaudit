@@ -128,6 +128,13 @@ int gaudit_xs_uuid_ok(const char *s);
 int gaudit_xs_name_ok(const char *s);
 int gaudit_xs_recipient_ok(const char *s);
 int gaudit_xs_path_ok(const char *s);
+
+/* Whether the Borg repository at repo is in use now: Borg 1.x keeps
+ * lock.exclusive (a folder) and lock.roster beside its other files while a
+ * program has it open, and takes both away when it lets go. 1 in use, 0
+ * not, -1 not a folder that can be looked in. A lock left by a program
+ * that died stays until Borg itself breaks it. */
+int gaudit_xs_repo_in_use(const char *repo);
 int gaudit_xs_secret_ok(const char *s);
 
 /* Read the setup file's text (len bytes, need not end in a NUL). Returns 0

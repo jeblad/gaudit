@@ -399,6 +399,108 @@ static void pika(const char *dir, const char *app, const gaudit_bk_where *w, gau
     gaudit_json_free(hist);
 }
 
+/* --- The primary backup, for the secondary copies ---------------------------------- */
+
+static int same_path(const char *a, const char *b)
+{
+    size_t la = strlen(a), lb = strlen(b);
+    while (la > 1 && a[la - 1] == '/')
+        la--;
+    while (lb > 1 && b[lb - 1] == '/')
+        lb--;
+    return la == lb && strncmp(a, b, la) == 0;
+}
+
+int gaudit_bk_primary_from_pika(const char *backup_json, size_t blen, const char *history_json, size_t hlen,
+                                const char *repo, gaudit_bk_primary *p)
+{
+    gaudit_json *cfg = backup_json != NULL ? gaudit_json_parse(backup_json, blen) : NULL;
+    if (cfg == NULL)
+        return -1;
+    gaudit_json *hist = history_json != NULL ? gaudit_json_parse(history_json, hlen) : NULL;
+    int root = gaudit_json_root(cfg);
+    for (size_t i = 0; i < gaudit_json_count(cfg, root); i++) {
+        int c = gaudit_json_at(cfg, root, i);
+        const char *id = gaudit_json_string(cfg, gaudit_json_get(cfg, c, "id"));
+        int r = gaudit_json_get(cfg, c, "repo");
+        const char *type = gaudit_json_string(cfg, gaudit_json_get(cfg, r, "type"));
+        const char *mount = gaudit_json_string(cfg, gaudit_json_get(cfg, r, "mount_path"));
+        const char *rel = gaudit_json_string(cfg, gaudit_json_get(cfg, r, "path"));
+        char full[1100];
+        if (id == NULL || type == NULL || strcmp(type, "Local") != 0 || mount == NULL || rel == NULL
+            || snprintf(full, sizeof full, "%s/%s", mount, rel) >= (int)sizeof full || !same_path(full, repo))
+            continue;
+        int sch = gaudit_json_get(cfg, c, "schedule");
+        if (gaudit_json_bool(cfg, gaudit_json_get(cfg, sch, "enabled")) != 1)
+            continue;
+        const char *f = tag_of(cfg, gaudit_json_get(cfg, sch, "frequency"));
+        long long every = f == NULL                   ? 0
+                          : strcmp(f, "Hourly") == 0  ? 3600LL
+                          : strcmp(f, "Daily") == 0   ? 86400LL
+                          : strcmp(f, "Weekly") == 0  ? 7 * 86400LL
+                          : strcmp(f, "Monthly") == 0 ? 30 * 86400LL
+                                                      : 0;
+        if (every == 0)
+            continue;
+        long long last = 0;
+        int runs = gaudit_json_get(hist, gaudit_json_get(hist, gaudit_json_root(hist), id), "run");
+        for (size_t k = 0; k < gaudit_json_count(hist, runs); k++) {
+            int run = gaudit_json_at(hist, runs, k);
+            const char *o = tag_of(hist, gaudit_json_get(hist, run, "outcome"));
+            long long t = gaudit_bk_time(gaudit_json_string(hist, gaudit_json_get(hist, run, "end")));
+            if (o != NULL && strcmp(o, "Completed") == 0 && t > last)
+                last = t;
+        }
+        /* With two schedules to the one repository, the one due first. */
+        long long due = last > 0 ? last + every : 0;
+        if (!p->found || due < p->due) {
+            p->found = 1;
+            p->last = last;
+            p->interval = every;
+            p->due = due;
+        }
+    }
+    gaudit_json_free(cfg);
+    gaudit_json_free(hist);
+    return 0;
+}
+
+int gaudit_bk_primary_for(const char *home, const char *repo, gaudit_bk_primary *p)
+{
+    memset(p, 0, sizeof *p);
+    if (home == NULL || repo == NULL || repo[0] != '/')
+        return -1;
+    static const char *const dirs[] = { ".var/app/org.gnome.World.PikaBackup/config/pika-backup",
+                                        ".config/pika-backup" };
+    for (size_t i = 0; i < sizeof dirs / sizeof dirs[0]; i++) {
+        char dir[1100], path[1200];
+        snprintf(dir, sizeof dir, "%s/%s", home, dirs[i]);
+        size_t blen = 0, hlen = 0;
+        snprintf(path, sizeof path, "%s/backup.json", dir);
+        char *b = read_file(path, MAX_JSON, &blen);
+        if (b == NULL)
+            continue;
+        snprintf(path, sizeof path, "%s/history.json", dir);
+        char *h = read_file(path, MAX_JSON, &hlen);
+        (void)gaudit_bk_primary_from_pika(b, blen, h, hlen, repo, p);
+        free(b);
+        free(h);
+    }
+    return 0;
+}
+
+int gaudit_bk_primary_near(const gaudit_bk_primary *p, long long now)
+{
+    if (!p->found)
+        return 0;
+    /* Pika runs a daily or weekly backup at a time of day, not exactly an
+     * interval after the last, so the margin before grows with it: a
+     * quarter of an hour, and an eighth of the interval besides. */
+    long long before = 15 * 60 + p->interval / 8;
+    long long after = 60 * 60;
+    return now >= p->due - before && now <= p->due + after;
+}
+
 /* --- Cloud folders in a backup ------------------------------------ */
 
 unsigned gaudit_bk_cloud_dirs(const char *home, char dirs[][512], unsigned max)

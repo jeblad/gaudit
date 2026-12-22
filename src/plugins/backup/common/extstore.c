@@ -103,6 +103,20 @@ static size_t utf8_char(const unsigned char *s, unsigned long *cp)
  * text), so the path on the page is the path used. It need not be on
  * this computer: the copies take it as it is in the backup. Borg is given
  * it with pp:, so it is always a path, never a pattern or an option. */
+int gaudit_xs_repo_in_use(const char *repo)
+{
+    if (repo == NULL || repo[0] != '/')
+        return -1;
+    int dir = open(repo, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    if (dir < 0)
+        return -1;
+    struct stat st;
+    int used = fstatat(dir, "lock.exclusive", &st, AT_SYMLINK_NOFOLLOW) == 0
+               || fstatat(dir, "lock.roster", &st, AT_SYMLINK_NOFOLLOW) == 0;
+    close(dir);
+    return used;
+}
+
 int gaudit_xs_path_ok(const char *s)
 {
     size_t n = strlen(s);

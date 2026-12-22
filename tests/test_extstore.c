@@ -926,6 +926,38 @@ static void test_minutes_left(void)
     CHECK(gaudit_xs_minutes_left(10 * gb, 15 * gb, 0, 300) == -1);
 }
 
+/* A Borg repository is in use while its lock is there: a folder for the
+ * exclusive part, a file listing who holds it. */
+static void test_repo_in_use(void)
+{
+    char tmpl[] = "/tmp/gaudit-repo-XXXXXX";
+    char *repo = mkdtemp(tmpl);
+    CHECK(repo != NULL);
+    char p[256];
+    CHECK(gaudit_xs_repo_in_use(repo) == 0);
+    snprintf(p, sizeof p, "%s/lock.exclusive", repo);
+    CHECK(mkdir(p, 0700) == 0);
+    CHECK(gaudit_xs_repo_in_use(repo) == 1);
+    CHECK(rmdir(p) == 0);
+    snprintf(p, sizeof p, "%s/lock.roster", repo);
+    FILE *f = fopen(p, "w");
+    CHECK(f != NULL);
+    fclose(f);
+    CHECK(gaudit_xs_repo_in_use(repo) == 1);
+    CHECK(unlink(p) == 0);
+    CHECK(gaudit_xs_repo_in_use(repo) == 0);
+    /* Not there, not absolute, or a link: cannot be told here. */
+    snprintf(p, sizeof p, "%s/gone", repo);
+    CHECK(gaudit_xs_repo_in_use(p) == -1);
+    CHECK(gaudit_xs_repo_in_use("relative/repo") == -1);
+    char link[256];
+    snprintf(link, sizeof link, "%s/link", repo);
+    CHECK(symlink(repo, link) == 0);
+    CHECK(gaudit_xs_repo_in_use(link) == -1);
+    CHECK(unlink(link) == 0);
+    CHECK(rmdir(repo) == 0);
+}
+
 static void test_device_unit(void)
 {
     char buf[128];
@@ -1195,6 +1227,7 @@ int main(void)
     test_move_state();
     test_rotation();
     test_minutes_left();
+    test_repo_in_use();
     test_device_unit();
     test_unit();
     if (failures) {

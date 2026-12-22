@@ -4,6 +4,7 @@
 #include "config.h"
 
 #include "write.h"
+#include "backup.h"
 
 #include "part.h"
 
@@ -50,6 +51,7 @@ typedef struct GauditXsWriting {
     int move;
     char *copy;
     _Atomic int stop;
+    gboolean yielded;    /* gave way to the backup between parts; goes on once it has run */
     GauditXsWriteDone done;
     gpointer data;
     GauditXsWriteResult result;
@@ -513,12 +515,66 @@ GauditXsChecking gaudit_xs_write_checking(const GauditXsWriting *w)
 
 /* --- Writing ---------------------------------------------------------------- */
 
+/* The backup program comes first. It holds Borg's lock while it runs, and
+ * gives up when it finds the lock taken (Pika Backup waits a second), while
+ * a copy holds it for as long as its export takes. So a copy starts only
+ * when the backup is not due soon by its schedule (backup.h) and the
+ * repository has been left alone for a while, since a backup runs Borg
+ * several times with a moment between; and it gives way between parts
+ * when the backup comes due, to go on from there once it has run (see
+ * AGENTS.md, "A copy never stands in the backup's way"). */
+#define QUIET_SECONDS 120
+/* Never held up for longer than this in one wait: what holds a lock for
+ * so long is not a backup that is about to end. */
+#define WAIT_MAX_SECONDS (6 * 60 * 60)
+/* And Borg itself waits this long for a lock. */
+#define LOCK_WAIT "600"
+/* A copy gives way at most this many times, and then fails, so a backup
+ * that comes due over and over is said, not waited out for ever. */
+#define YIELD_MAX 24
+
+static int primary_near(Job *job)
+{
+    const struct passwd *pw = getpwuid(getuid());
+    gaudit_bk_primary p;
+    if (pw == NULL || pw->pw_dir == NULL || gaudit_bk_primary_for(pw->pw_dir, job->cfg.repo, &p) != 0)
+        return 0;
+    return gaudit_bk_primary_near(&p, (long long)time(NULL));
+}
+
+static int wait_for_turn(Job *job)
+{
+    int before = job->checking;
+    int quiet = 0, waited = 0, waiting = 0;
+    for (; waited < WAIT_MAX_SECONDS; waited++) {
+        if (job->stop) {
+            job->checking = before;
+            fail(job, g_strdup(_("The copy was stopped while it waited for the backup to finish.")));
+            return -1;
+        }
+        if (waited % 10 == 0) {
+            int used = gaudit_xs_repo_in_use(job->cfg.repo);
+            if (used == 1 || primary_near(job)) {
+                quiet = 0;
+                waiting = 1;
+                job->checking = GAUDIT_XS_CHECKING_WAITING;
+            } else if (!waiting || quiet >= QUIET_SECONDS) {
+                break;   /* free from the start, or left alone long enough */
+            }
+        }
+        sleep(1);
+        quiet++;
+    }
+    job->checking = before;
+    return 0;
+}
+
 /* The newest archive and when it was made. */
 static int newest_archive(Job *job, char **archive, gint64 *made)
 {
     char out[4096];
-    char *list[] = { BORG, "list", "--last", "1", "--format", "{archive}{TAB}{time}{NL}",
-                     job->cfg.repo, NULL };
+    char *list[] = { BORG, "list", "--lock-wait", LOCK_WAIT, "--last", "1", "--format",
+                     "{archive}{TAB}{time}{NL}", job->cfg.repo, NULL };
     if (run_capture(job, list, out, sizeof out) != 0) {
         fail(job, g_strdup(_("The backup repository could not be read: is it there, and is its passphrase in the keyring?")));
         return -1;
@@ -588,6 +644,9 @@ static void write_copy(Job *job)
         fail(job, g_strdup(_("A program the copy needs is missing (age, zstd or secret-tool).")));
         return;
     }
+
+    if (wait_for_turn(job) != 0)
+        return;
 
     /* The writer opens the disk; nothing here ever does. A folder is the
      * same session, run as the user. */
@@ -677,6 +736,8 @@ static void write_copy(Job *job)
     GPtrArray *exp = g_ptr_array_new_with_free_func(g_free);
     g_ptr_array_add(exp, g_strdup(BORG));
     g_ptr_array_add(exp, g_strdup("export-tar"));
+    g_ptr_array_add(exp, g_strdup("--lock-wait"));
+    g_ptr_array_add(exp, g_strdup(LOCK_WAIT));
     /* Archives keep paths without the leading '/': pp: matches a path
      * and everything below it, and is given to the folders taken too, so
      * Borg never reads one as a pattern style (re:, sh: …) or an option. */
@@ -737,7 +798,13 @@ static void write_copy(Job *job)
     job->resumed_from = job->finished = job->handed_over = job->result.bytes;
     job->checking = GAUDIT_XS_CHECKING_NONE;
 
+    gboolean yielded = FALSE;
     while (!broken && !eof) {
+        /* Between parts: the backup coming due has the repository. */
+        if (primary_near(job)) {
+            yielded = TRUE;
+            break;
+        }
         /* Peeked first, so an export that ends on a part's boundary sends
          * no empty part. */
         Part p = { 0 };
@@ -819,6 +886,14 @@ static void write_copy(Job *job)
         job->finished = job->handed_over = job->result.bytes;
     }
     g_free(buf);
+    if (yielded) {
+        /* Borg lets go of its lock as it ends; the parts written stay, and
+         * the copy goes on from them. */
+        if (borg > 0)
+            kill(borg, SIGTERM);
+        if (zst > 0)
+            kill(zst, SIGTERM);
+    }
     close(b[0]);
     int zrc = zst < 0 ? -1 : wait_for(zst);
     int brc = borg < 0 ? -1 : wait_for(borg);
@@ -826,6 +901,11 @@ static void write_copy(Job *job)
     g_autoptr(GPtrArray) missing = gaudit_xs_borg_missing(brc, borg_text);
     job->result.parts = done->len;
 
+    if (yielded) {
+        job->yielded = TRUE;
+        conn_close(&c);
+        return;
+    }
     if (mismatch) {
         fail(job, g_strdup(_("The unfinished copy does not match the backup any longer. Write a new copy instead.")));
         conn_close(&c);
@@ -1177,7 +1257,25 @@ static void thread_func(GTask *task, G_GNUC_UNUSED gpointer source, gpointer dat
         g_task_return_boolean(task, TRUE);
         return;
     }
-    write_copy(data);
+    Job *job = data;
+    for (unsigned n = 0;; n++) {
+        job->yielded = FALSE;
+        write_copy(job);
+        if (!job->yielded)
+            break;
+        if (n + 1 >= YIELD_MAX) {
+            fail(job, g_strdup(_("The copy gave way to the backup too many times. It goes on from where it "
+                                 "stopped the next time it is written.")));
+            break;
+        }
+        /* Given way: what this attempt said is dropped, and the copy goes
+         * on from its parts once the backup has run. */
+        g_clear_pointer(&job->result.archive, g_free);
+        g_clear_pointer(&job->result.missing, g_free);
+        job->result.resumed = FALSE;
+        job->mode = GAUDIT_XS_WRITE_RESUME;
+        job->checking = GAUDIT_XS_CHECKING_RESUMED;
+    }
     g_task_return_boolean(task, TRUE);
 }
 

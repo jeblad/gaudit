@@ -434,8 +434,9 @@ static void progress_update(Writing *w, guint64 to_disk)
      * take minutes: said once, instead of a count that stands still. */
     GauditXsChecking checking = gaudit_xs_write_checking(w->copy);
     if (checking != GAUDIT_XS_CHECKING_NONE && (written == 0 || checking == GAUDIT_XS_CHECKING_FINISHED)) {
-        const char *text = checking == GAUDIT_XS_CHECKING_RESUMED ? _("Checking what is written already…")
-                                                                  : _("Checking the copy on the disk…");
+        const char *text = checking == GAUDIT_XS_CHECKING_WAITING   ? _("Waiting for the backup to finish…")
+                           : checking == GAUDIT_XS_CHECKING_RESUMED ? _("Checking what is written already…")
+                                                                    : _("Checking the copy on the disk…");
         if (g_strcmp0(w->progress, text) != 0) {
             g_free(w->progress);
             w->progress = g_strdup(text);
@@ -982,15 +983,38 @@ static void cloud_copy(GApplication *app, gboolean now)
     w->copy = gaudit_xs_write_folder_start(&cfg, cfg.cloud, gaudit_xs_cloud_kept(&cfg), write_done, w);
 }
 
+/* The timer runs a copy it missed as soon as the computer wakes, just
+ * when the backup program catches up on its own: the copy waits a few
+ * minutes first, so the backup has the repository (see write.c, where it
+ * then waits for the backup to finish). A copy asked for waits for none. */
+#define CLOUD_SETTLE_SECONDS (5 * 60)
+static guint cloud_settle;
+
+static gboolean cloud_settled(gpointer app)
+{
+    cloud_settle = 0;
+    cloud_copy(app, FALSE);
+    g_application_release(app);
+    return G_SOURCE_REMOVE;
+}
+
 static void on_cloud(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant *param, gpointer app)
 {
-    cloud_copy(app, FALSE);
+    if (cloud_settle != 0)
+        return;
+    g_application_hold(app);
+    cloud_settle = g_timeout_add_seconds(CLOUD_SETTLE_SECONDS, cloud_settled, app);
 }
 
 /* Asked for in the report: a copy now, the same as the timer's, whether one
  * is due or not. */
 static void on_cloud_now(G_GNUC_UNUSED GSimpleAction *a, G_GNUC_UNUSED GVariant *param, gpointer app)
 {
+    if (cloud_settle != 0) {   /* the timer's copy is this one */
+        g_source_remove(cloud_settle);
+        cloud_settle = 0;
+        g_application_release(app);
+    }
     cloud_copy(app, TRUE);
 }
 

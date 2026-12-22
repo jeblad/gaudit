@@ -677,5 +677,46 @@ int main(void)
         failures++;
     if (failures)
         fprintf(stderr, "%d check(s) failed\n", failures);
+    /* The primary backup, for the secondary copies: Pika's schedule to the
+     * repository the copies come from, its newest success, when it is
+     * next due, and when a copy gives way to it. */
+    {
+        const char *cfgj =
+            "[{\"id\":\"a\",\"repo\":{\"type\":\"Local\",\"path\":\"pika\",\"mount_path\":\"/media/u/backup\"},"
+            "\"schedule\":{\"enabled\":true,\"frequency\":{\"Daily\":{\"preferred_time\":\"04:00:00\"}}}},"
+            " {\"id\":\"b\",\"repo\":{\"type\":\"Local\",\"path\":\"other\",\"mount_path\":\"/media/u/backup\"},"
+            "\"schedule\":{\"enabled\":true,\"frequency\":\"Hourly\"}},"
+            " {\"id\":\"c\",\"repo\":{\"type\":\"Local\",\"path\":\"off\",\"mount_path\":\"/media/u/backup\"},"
+            "\"schedule\":{\"enabled\":false,\"frequency\":\"Hourly\"}}]";
+        const char *histj =
+            "{\"a\":{\"run\":[{\"end\":\"2026-12-22T09:00:00Z\",\"outcome\":{\"Failed\":{}}},"
+            "{\"end\":\"2026-12-21T09:06:08Z\",\"outcome\":\"Completed\"}]}}";
+        gaudit_bk_primary pr;
+        memset(&pr, 0, sizeof pr);
+        CHECK(gaudit_bk_primary_from_pika(cfgj, strlen(cfgj), histj, strlen(histj), "/media/u/backup/pika/", &pr) == 0);
+        long long last = gaudit_bk_time("2026-12-21T09:06:08Z");
+        /* The failed run does not count; the trailing slash does not matter. */
+        CHECK(pr.found == 1 && pr.interval == 86400 && pr.last == last && pr.due == last + 86400);
+        /* Daily: from 3 h 15 min before it is due until an hour after. */
+        CHECK(!gaudit_bk_primary_near(&pr, pr.due - 4 * 3600));
+        CHECK(gaudit_bk_primary_near(&pr, pr.due - 3 * 3600));
+        CHECK(gaudit_bk_primary_near(&pr, pr.due + 3000));
+        CHECK(!gaudit_bk_primary_near(&pr, pr.due + 2 * 3600));
+        /* Another repository, or one whose schedule is off: nothing to wait for. */
+        memset(&pr, 0, sizeof pr);
+        CHECK(gaudit_bk_primary_from_pika(cfgj, strlen(cfgj), histj, strlen(histj), "/media/u/backup/off", &pr) == 0
+              && pr.found == 0 && !gaudit_bk_primary_near(&pr, last));
+        memset(&pr, 0, sizeof pr);
+        CHECK(gaudit_bk_primary_from_pika(cfgj, strlen(cfgj), histj, strlen(histj), "/srv/elsewhere", &pr) == 0
+              && pr.found == 0);
+        /* Hourly with no success yet: due now, but never one that has not
+         * run is waited for. */
+        memset(&pr, 0, sizeof pr);
+        CHECK(gaudit_bk_primary_from_pika(cfgj, strlen(cfgj), NULL, 0, "/media/u/backup/other", &pr) == 0
+              && pr.found == 1 && pr.interval == 3600 && pr.due == 0 && !gaudit_bk_primary_near(&pr, last));
+        /* Not JSON: refused. */
+        CHECK(gaudit_bk_primary_from_pika("[", 1, NULL, 0, "/media/u/backup/pika", &pr) == -1);
+    }
+
     return failures ? 1 : 0;
 }

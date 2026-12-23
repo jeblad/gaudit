@@ -1,0 +1,11 @@
+(input (system (host "test") (distro "Ubuntu 26.04 LTS") (backend "debian"))
+       (level "quick")
+       (collection
+        (area (index 0) (path "/home/test") (status 0) (remote 0) (exact 1))
+        (look-for (index 0) (text "~/vault") (kind 0) (broad 0) (status 0))
+        (look-for (index 1) (text "~/gone/away") (kind 0) (broad 0) (status 1))
+        (secret (area 0) (path ".ssh/id_ed25519") (reason "openssh-private-key") (mode 384) (reach 0) (owned 1) (exact 1))
+        (secret (area 0) (path "vault/one") (reason "own-list") (mode 420) (reach 3) (owned 1) (exact 1) (entry 0))
+        (secret (area 0) (path "vault/two") (reason "own-list") (mode 384) (reach 0) (owned 1) (exact 1) (entry 0))
+        (own-list (count 2) (shown 2) (others 1) (groups 0) (show-up-to 50))
+        (secrets (status 0) (count 1) (shown 1) (others 0) (groups 0) (truncated 0))))

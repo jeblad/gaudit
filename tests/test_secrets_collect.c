@@ -196,6 +196,86 @@ int main(void)
             CHECK(one.reach == GAUDIT_SECRET_OWNER);
     }
     free(buf);
+
+    /* The user's own list: a folder of its own outside home, where every
+     * file counts; a file in home; a name and a pattern, matched by the
+     * full search only; a path that is not there; a relative path refused.
+     * A file the program's own rules know stays theirs, untagged. */
+    chmod(mid, 0755);
+    put("work/creds.env", "A=1\n", 0644);
+    put("work/plain.txt", "nothing\n", 0644);
+    put("vault/one", "x\n", 0600);
+    put("vault/two.key", key, 0644);   /* the program's own rule knows it */
+    put("notes/hemmelig.txt", "x\n", 0640);
+    char extra_file[700];
+    snprintf(extra_file, sizeof extra_file, "%s/deep/er/plain", extra);
+    kf = fopen(extra_file, "w");
+    if (kf != NULL) {
+        fputs("x\n", kf);
+        fclose(kf);
+    }
+    chmod(extra_file, 0644);
+    const char *list[] = { "~/vault", "~/notes/hemmelig.txt", "*.env", "plain.txt", "~/gone/away",
+                           "work/rel", mid };
+    for (int deep = 0; deep <= 1; deep++) {
+        gaudit_private_files_set_look_for(list, 7, 2);
+        buf = NULL;
+        out = open_memstream(&buf, &len);
+        CHECK(out != NULL && gaudit_private_files_collect(&pw, deep, NULL, 0, out) == 0);
+        fclose(out);
+        gaudit_private_files_set_look_for(NULL, 0, GAUDIT_SECRETS_SHOW_UP_TO_DEFAULT);
+        int lines = 0, missing = 0, refused = 0, own_line = 0, own_found = 0, seen_own_line = 0;
+        int vault_one = 0, vault_key_untagged = 0, notes = 0, env = 0, plain = 0, outside = 0;
+        gaudit_own_summary os = { 0 };
+        unsigned own_area = 0;
+        for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
+            gaudit_secret_finding one;
+            gaudit_secrets_summary sum;
+            gaudit_look_for_line lf;
+            gaudit_secret_area a;
+            int r = gaudit_secrets_parse_line(line, &one, &sum);
+            CHECK(r >= 1 && r <= 9);
+            if (r == 3 && gaudit_secrets_parse_area(line, &a) == 0 && strcmp(a.path, mid) == 0)
+                own_area = a.index;
+            if (r == 8 && gaudit_secrets_parse_look_for(line, &lf) == 0) {
+                lines++;
+                missing += lf.status == GAUDIT_LOOK_FOR_MISSING;
+                refused += lf.status == GAUDIT_LOOK_FOR_REFUSED;
+            }
+            if (r == 9) {
+                own_line++;
+                CHECK(gaudit_secrets_parse_own(line, &os) == 0);
+            }
+            if (r == 2)
+                CHECK(seen_own_line == 1);   /* the list's count before the summary */
+            seen_own_line = own_line;
+            if (r != 1)
+                continue;
+            CHECK(own_line == 0);   /* every finding before the counts */
+            own_found += one.own > 0;
+            if (strcmp(one.path, "vault/one") == 0)
+                vault_one += one.own == 1 && strcmp(one.reason, "own-list") == 0;
+            if (strcmp(one.path, "vault/two.key") == 0)
+                vault_key_untagged += one.own == 0;
+            if (strcmp(one.path, "notes/hemmelig.txt") == 0)
+                notes += one.own == 2 && one.reach == GAUDIT_SECRET_GROUP;
+            if (strcmp(one.path, "work/creds.env") == 0)
+                env += one.own == 3;
+            if (strcmp(one.path, "work/plain.txt") == 0)
+                plain += one.own == 4;
+            if (one.own == 7 && one.area == own_area && own_area > 0)
+                outside++;
+        }
+        free(buf);
+        CHECK(lines == 7 && missing == 1 && refused == 1 && own_line == 1);
+        CHECK(vault_one == 1 && notes == 1 && outside == 1);
+        /* The program's own rule finds the key in the full search; at Quick
+         * the folder of the list finds it first, by that rule still. */
+        CHECK(vault_key_untagged == 1);
+        /* Names and patterns need the search: the full collection only. */
+        CHECK(env == deep && plain == deep);
+        CHECK(os.count == (unsigned)own_found && os.shown == os.count && os.show_up_to == 2);
+    }
     nftw(extra, rm_one, 16, FTW_DEPTH | FTW_PHYS);
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);

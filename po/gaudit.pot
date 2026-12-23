@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 11:51+0100\n"
+"POT-Creation-Date: 2026-12-22 13:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -109,15 +109,15 @@ msgstr ""
 msgid "Backup"
 msgstr ""
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1170
+#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1198
 msgid "Quick"
 msgstr ""
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1170
+#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1198
 msgid "Normal"
 msgstr ""
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1170
+#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1198
 msgid "Thorough"
 msgstr ""
 
@@ -211,11 +211,11 @@ msgstr ""
 msgid "Switch to administrator to run this check"
 msgstr ""
 
-#: src/gui/gaudit-window.c:601 src/gui/gaudit-task-page.c:1727
+#: src/gui/gaudit-window.c:601 src/gui/gaudit-task-page.c:1755
 msgid "Not available on this system"
 msgstr ""
 
-#: src/gui/gaudit-window.c:602 src/gui/gaudit-task-page.c:1686
+#: src/gui/gaudit-window.c:602 src/gui/gaudit-task-page.c:1714
 msgid "Software is missing"
 msgstr ""
 
@@ -287,7 +287,7 @@ msgid ""
 msgstr ""
 
 #: src/gui/gaudit-window.c:851 src/gui/gaudit-window.c:929
-#: src/gui/gaudit-window.c:1919 src/gui/gaudit-task-page.c:1316
+#: src/gui/gaudit-window.c:1919 src/gui/gaudit-task-page.c:1344
 msgid "Home"
 msgstr ""
 
@@ -307,7 +307,7 @@ msgid "The parameters are reset"
 msgstr ""
 
 #: src/gui/gaudit-window.c:929 src/gui/gaudit-window.c:1140
-#: src/gui/gaudit-window.c:1159 src/gui/gaudit-task-page.c:1307
+#: src/gui/gaudit-window.c:1159 src/gui/gaudit-task-page.c:1335
 msgid "Information"
 msgstr ""
 
@@ -422,7 +422,7 @@ msgid ""
 "lost."
 msgstr ""
 
-#: src/gui/gaudit-window.c:1814 src/gui/gaudit-task-page.c:787
+#: src/gui/gaudit-window.c:1814 src/gui/gaudit-task-page.c:788
 #: src/disks/copies.c:1292
 msgid "_Cancel"
 msgstr ""
@@ -431,7 +431,7 @@ msgstr ""
 msgid "_Stop and Close"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1919 src/gui/gaudit-task-page.c:1317
+#: src/gui/gaudit-window.c:1919 src/gui/gaudit-task-page.c:1345
 msgid "Overall status"
 msgstr ""
 
@@ -464,7 +464,7 @@ msgstr ""
 msgid "These open in your browser."
 msgstr ""
 
-#: src/gui/gaudit-help.c:1132 src/gui/gaudit-task-page.c:524
+#: src/gui/gaudit-help.c:1132 src/gui/gaudit-task-page.c:525
 #: src/gui/gaudit-environ-page.c:282
 msgid "Opens in your browser"
 msgstr ""
@@ -499,201 +499,211 @@ msgstr ""
 
 #. Translators: "Step 1 of 2: Install ClamAV".
 #. Translators: "Step 1 of 3: Local network with IPv4".
-#: src/gui/gaudit-task-page.c:97 src/gui/gaudit-task-page.c:117
-#: src/gui/gaudit-task-page.c:577
+#: src/gui/gaudit-task-page.c:98 src/gui/gaudit-task-page.c:118
+#: src/gui/gaudit-task-page.c:578
 #, c-format
 msgid "Step %u of %u: %s"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:219
+#: src/gui/gaudit-task-page.c:220
 msgid "Program"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:237
+#: src/gui/gaudit-task-page.c:238
 msgid "Graphical Program"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:252
+#: src/gui/gaudit-task-page.c:253
 msgid "Check Again"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:254
+#: src/gui/gaudit-task-page.c:255
 msgid "Look again once the steps are done"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:302
+#: src/gui/gaudit-task-page.c:303
 msgid "The program's own job is not set up, so nothing was started"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:303
+#: src/gui/gaudit-task-page.c:304
 msgid "It could not be started"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:379
+#: src/gui/gaudit-task-page.c:380
 msgid "OK"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:382
+#: src/gui/gaudit-task-page.c:383
 msgid "Needs attention"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:385
+#: src/gui/gaudit-task-page.c:386
 msgid "Serious"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:389 src/gui/gaudit-run-page.c:103
+#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:103
 msgid "Unknown"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:421
+#: src/gui/gaudit-task-page.c:422
 msgid "A question for you"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:579
+#: src/gui/gaudit-task-page.c:580
 #, c-format
 msgid "Step %u of %u"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:688
+#: src/gui/gaudit-task-page.c:689
 msgid "Done. The setting is saved, and the program checks it again now."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:689
+#: src/gui/gaudit-task-page.c:690
 msgid "It was already set up this way, so nothing was changed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:690
+#: src/gui/gaudit-task-page.c:691
 msgid "Done. The setting is removed, and the program checks it again now."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:691
+#: src/gui/gaudit-task-page.c:692
 msgid "The program had no setting there to remove."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:692
+#: src/gui/gaudit-task-page.c:693
 msgid ""
 "A file with that name already exists, and the program did not write it, so "
 "nothing was changed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:694
+#: src/gui/gaudit-task-page.c:695
 msgid ""
 "The program's file has been changed since it was written, so it was left as "
 "it is."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:695
+#: src/gui/gaudit-task-page.c:696
 msgid ""
 "Something the program needs is missing or not as expected, so nothing was "
 "written."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:697
+#: src/gui/gaudit-task-page.c:698
 msgid "A folder on the path can be changed by others, so nothing was written."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:703 src/gui/gaudit-task-page.c:737
+#: src/gui/gaudit-task-page.c:704 src/gui/gaudit-task-page.c:738
 msgid "It could not be done, so nothing was changed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:733
+#: src/gui/gaudit-task-page.c:734
 msgid "Canceled, so nothing was changed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:735
+#: src/gui/gaudit-task-page.c:736
 msgid "The password was not accepted, so nothing was changed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:766 src/gui/gaudit-task-page.c:1561
+#: src/gui/gaudit-task-page.c:767 src/gui/gaudit-task-page.c:1589
 msgid ""
 "In progress. It needs administrator rights: use the switch in the header bar "
 "if asked."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:771 src/gui/gaudit-task-page.c:1567
+#: src/gui/gaudit-task-page.c:772 src/gui/gaudit-task-page.c:1595
 msgid "It is already in progress."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:788 src/gui/gaudit-task-page.c:834
+#: src/gui/gaudit-task-page.c:789 src/gui/gaudit-task-page.c:835
 #: src/gui/gaudit-lock-page.c:178
 msgid "Undo"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:956
+#: src/gui/gaudit-task-page.c:957
 msgid "Opens a new page"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1013
+#: src/gui/gaudit-task-page.c:1020
 #, c-format
 msgid "%u MiB"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1014
+#: src/gui/gaudit-task-page.c:1021
 #, c-format
 msgid "%u KiB"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1020
+#: src/gui/gaudit-task-page.c:1027
 msgid "Read Files Up To"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1022
+#: src/gui/gaudit-task-page.c:1029
 msgid ""
 "A lower limit is faster on large disks. Files above the limit are recognized "
 "by name only."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1031
+#: src/gui/gaudit-task-page.c:1038
 msgid "Search Caches Too"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1033
+#: src/gui/gaudit-task-page.c:1040
 msgid ""
 "Caches are rebuilt by programs and seldom hold secrets, but searching them "
 "takes long on large disks."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1161
+#: src/gui/gaudit-task-page.c:1048
+msgid "Show Up To"
+msgstr ""
+
+#: src/gui/gaudit-task-page.c:1050
+msgid ""
+"How many files found by your own list the report shows. The rest are on a "
+"page of their own."
+msgstr ""
+
+#: src/gui/gaudit-task-page.c:1189
 msgid "_Undo"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1162
+#: src/gui/gaudit-task-page.c:1190
 msgid "Restore the parameters the report below was made with"
 msgstr ""
 
 #. Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above".
-#: src/gui/gaudit-task-page.c:1173
+#: src/gui/gaudit-task-page.c:1201
 #, c-format
 msgid "Used at the %s level and above"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1181
+#: src/gui/gaudit-task-page.c:1209
 msgid "_Update"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1182
+#: src/gui/gaudit-task-page.c:1210
 msgid "Make the report again with these parameters"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1217
+#: src/gui/gaudit-task-page.c:1245
 msgid "How: the Parameters"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1218
+#: src/gui/gaudit-task-page.c:1246
 msgid "How: Home"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1218
+#: src/gui/gaudit-task-page.c:1246
 msgid "How: This Report"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1236
+#: src/gui/gaudit-task-page.c:1264
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1238
+#: src/gui/gaudit-task-page.c:1266
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows, made with the parameters above it. Each change to them is kept at "
@@ -701,15 +711,15 @@ msgid ""
 "made with."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1289
+#: src/gui/gaudit-task-page.c:1317
 msgid "What It Does"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1300
+#: src/gui/gaudit-task-page.c:1328
 msgid "Why It Matters"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1319
+#: src/gui/gaudit-task-page.c:1347
 msgid ""
 "Home shows the state of this computer at a glance. At the top, which "
 "computer this is and how the program checks it. Below, one group for each "
@@ -718,7 +728,7 @@ msgid ""
 "them all up."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1324
+#: src/gui/gaudit-task-page.c:1352
 msgid ""
 "Security problems are easy to miss when they are spread over many places: an "
 "update that never ran, a firewall that is off, a key others can read. One "
@@ -727,7 +737,7 @@ msgid ""
 "computer is proven safe."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1329
+#: src/gui/gaudit-task-page.c:1357
 msgid ""
 "Report Level, in the header bar, decides how thorough the reports are, here "
 "and on each check's own page: Quick is fast and runs every time the program "
@@ -739,66 +749,66 @@ msgid ""
 "in the header bar; Home never asks for the password when it opens."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1371
+#: src/gui/gaudit-task-page.c:1399
 msgid "What to check"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1392
+#: src/gui/gaudit-task-page.c:1420
 msgid "Start"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1397
+#: src/gui/gaudit-task-page.c:1425
 msgid "Applies to the full report only, not to Home"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1429
+#: src/gui/gaudit-task-page.c:1457
 msgid "The text shown has changed, so it was not copied"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1430
+#: src/gui/gaudit-task-page.c:1458
 msgid "The command shown has changed, so it was not copied"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1434
+#: src/gui/gaudit-task-page.c:1462
 msgid "Text copied"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1434
+#: src/gui/gaudit-task-page.c:1462
 msgid "Command copied"
 msgstr ""
 
 #. Translators: %04o is the new permissions, e.g. 0600.
-#: src/gui/gaudit-task-page.c:1484
+#: src/gui/gaudit-task-page.c:1512
 #, c-format
 msgid "Done: the permissions are now %04o."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1486
+#: src/gui/gaudit-task-page.c:1514
 msgid "It could not be changed. Nothing was done."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1505
+#: src/gui/gaudit-task-page.c:1533
 msgid "Done. It is checked again now."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1507
+#: src/gui/gaudit-task-page.c:1535
 msgid "Canceled, so nothing was run."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1509
+#: src/gui/gaudit-task-page.c:1537
 msgid "The password was not accepted, so nothing was run."
 msgstr ""
 
 #. Translators: %d is a program's exit code, then the step's
 #. * own explanation of what it most likely means.
-#: src/gui/gaudit-task-page.c:1514
+#: src/gui/gaudit-task-page.c:1542
 #, c-format
 msgid "It stopped with an error (exit code %d). %s"
 msgstr ""
 
 #. Translators: %d is a program's exit code. Unsigned packages,
 #. * for one, stop apt: it never installs them from here.
-#: src/gui/gaudit-task-page.c:1519
+#: src/gui/gaudit-task-page.c:1547
 #, c-format
 msgid ""
 "It stopped with an error (exit code %d). Run the command in a terminal to "
@@ -806,51 +816,51 @@ msgid ""
 "not signed."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1523
+#: src/gui/gaudit-task-page.c:1551
 msgid "It could not be run."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1541
+#: src/gui/gaudit-task-page.c:1569
 msgid "The command shown has changed, so it was not run"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1588 src/gui/gaudit-task-page.c:1590
+#: src/gui/gaudit-task-page.c:1616 src/gui/gaudit-task-page.c:1618
 msgid "Copy the text"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1626 src/gui/gaudit-task-page.c:1628
+#: src/gui/gaudit-task-page.c:1654 src/gui/gaudit-task-page.c:1656
 msgid "Copy command"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1640 src/gui/gaudit-task-page.c:1642
+#: src/gui/gaudit-task-page.c:1668 src/gui/gaudit-task-page.c:1670
 msgid "Run this command"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1672
+#: src/gui/gaudit-task-page.c:1700
 msgid "Installing is not implemented yet."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1689
+#: src/gui/gaudit-task-page.c:1717
 #, c-format
 msgid "This check needs software that is not installed: %s."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1695
+#: src/gui/gaudit-task-page.c:1723
 msgid ""
 "You can install it with the button below, or copy this command and run it in "
 "a terminal yourself:"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1700
+#: src/gui/gaudit-task-page.c:1728
 msgid "Install"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1708
+#: src/gui/gaudit-task-page.c:1736
 msgid ""
 "Installing uses the system's software service and asks for your password."
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:1729
+#: src/gui/gaudit-task-page.c:1757
 msgid "This check is not supported on this operating system yet."
 msgstr ""
 
@@ -898,7 +908,7 @@ msgstr ""
 msgid "Always searched"
 msgstr ""
 
-#: src/gui/gaudit-folders.c:289
+#: src/gui/gaudit-folders.c:289 src/gui/gaudit-look-for.c:83
 msgid "Folder"
 msgstr ""
 
@@ -907,7 +917,133 @@ msgid "Press Enter to save the path"
 msgstr ""
 
 #: src/gui/gaudit-folders.c:295 src/gui/gaudit-folders.c:297
+#: src/gui/gaudit-look-for.c:371
 msgid "Remove from the List"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:71
+msgid "Not read as an entry"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:76
+msgid "In another account’s home folder"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:77
+msgid "needs administrator rights, not searched yet"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:79
+msgid "Not there now"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:80
+msgid "checked once it is"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:84
+msgid "every file in it counts, at every level"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:86
+msgid "File"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:87
+msgid "checked at every level"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:90
+msgid "on another disk"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:92 src/places-notify/main.c:646
+msgid "Name"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:93
+msgid "looked for wherever the search goes, at the Thorough level"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:95
+msgid "Pattern"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:97
+msgid "paths like this, at the Thorough level"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:98
+msgid "names like this, wherever the search goes, at the Thorough level"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:100
+msgid "other accounts’ folders need administrator rights"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:103
+msgid "matches many files, so the report can be long"
+msgstr ""
+
+#. Translators: the separator between the facts on a row.
+#. Translators: between the short titles on a row on Home.
+#: src/gui/gaudit-look-for.c:106 src/gui/gaudit-report.c:452
+#: src/gui/gaudit-report.c:613
+msgid " · "
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:178
+msgid "Write a name, a pattern or a path."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:180
+msgid "Write a path from “/” or “~/”, or a name without “/”."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:182
+msgid "That would take in every file. Write a narrower name or path."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:184
+msgid "That is already on the list."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:188
+msgid "Use plain characters only, without “..” or “\\”, at most 255 bytes."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:206
+msgid "This matches many files, so the report can be long."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:234 src/gui/gaudit-look-for.c:370
+msgid "Choose a Folder"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:234 src/gui/gaudit-look-for.c:369
+msgid "Choose a File"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:342
+msgid "Also Look For"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:344
+msgid ""
+"Names and paths the program also looks for, besides its own. Files found "
+"this way are found by name or path only: their content is never read for it."
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:358 src/gui/gaudit-look-for.c:360
+msgid "Add a Name or a Path"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:366
+msgid "Name, pattern or path"
+msgstr ""
+
+#: src/gui/gaudit-look-for.c:367
+msgid "Press Enter to save"
 msgstr ""
 
 #: src/gui/gaudit-lock-page.c:78
@@ -1091,11 +1227,6 @@ msgstr ""
 
 #: src/gui/gaudit-run-page.c:537
 msgid "Wait"
-msgstr ""
-
-#. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-report.c:452 src/gui/gaudit-report.c:613
-msgid " · "
 msgstr ""
 
 #. Translators: after the short titles on a row on Home.
@@ -1607,10 +1738,16 @@ msgid ""
 "\n"
 "Search Caches Too: caches are left out unless this is on. Programs rebuild "
 "them and they seldom hold secrets, but searching them can take long on large "
-"disks."
+"disks.\n"
+"\n"
+"Also Look For: names and paths you want looked for besides the program's "
+"own, found by name or path only, never by what is in them. A path from \"/\" "
+"or \"~/\" is looked at at every level; a name or a pattern such as *.env "
+"wherever the search goes, at the Thorough level. Show Up To says how many of "
+"the files they find the report lists; the rest are on a page of their own."
 msgstr ""
 
-#: src/plugins/private-files/plugin.c:40
+#: src/plugins/private-files/plugin.c:45
 msgid ""
 "The report lists the secrets found: private keys, password databases and "
 "stored logins, grouped by who besides you can read them. Each one others can "
@@ -1621,19 +1758,19 @@ msgid ""
 "stopped before the end, and what it left out."
 msgstr ""
 
-#: src/plugins/private-files/plugin.c:53
+#: src/plugins/private-files/plugin.c:58
 msgid "Search your whole home folder"
 msgstr ""
 
-#: src/plugins/private-files/plugin.c:58
+#: src/plugins/private-files/plugin.c:63
 msgid "Secrets in your home folder"
 msgstr ""
 
-#: src/plugins/private-files/plugin.c:66
+#: src/plugins/private-files/plugin.c:72
 msgid "Searching your home folder…"
 msgstr ""
 
-#: src/plugins/private-files/plugin.c:67
+#: src/plugins/private-files/plugin.c:73
 msgid "Searching… Large folders can take a long time."
 msgstr ""
 
@@ -3306,10 +3443,6 @@ msgstr ""
 
 #: src/places-notify/main.c:636
 msgid "Access"
-msgstr ""
-
-#: src/places-notify/main.c:646
-msgid "Name"
 msgstr ""
 
 #: src/places-notify/main.c:658

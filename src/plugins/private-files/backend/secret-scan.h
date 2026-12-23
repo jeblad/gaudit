@@ -13,6 +13,8 @@
 #include <stddef.h>
 #include <sys/types.h>
 
+#include "look-for.h"
+
 /* Who besides the owner can read the file, taking every folder on the way
  * from the home directory into account (a 0644 file in a 0700 folder is
  * out of reach). */
@@ -29,6 +31,7 @@ typedef struct {
     int owned;           /* owned by the expected uid */
     gid_t gid;           /* the file's group, for judging GAUDIT_REACH_GROUP */
     gaudit_reach reach;
+    int own;             /* found by the user's own list: 1 + the entry's index; 0 not */
 } gaudit_secret_hit;
 
 typedef struct {
@@ -67,6 +70,24 @@ size_t gaudit_secret_scan_read_limit(void);
  * out->rel is rel), 0 gone or no longer a secret, -1 cannot be checked. */
 int gaudit_secret_check_one(const char *root, int outside_home, const char *rel, uid_t uid,
                             gaudit_secret_hit *out);
+/* The same for a finding of the user's list: own is its 1 + entry, and a
+ * regular file the program's own rules do not know still counts. */
+int gaudit_secret_check_own(const char *root, int outside_home, const char *rel, uid_t uid, int own,
+                            gaudit_secret_hit *out);
+
+/* The user's own list (look-for.h): names and patterns are matched by
+ * every scan of Private Files after this, a file the program's own rules
+ * do not know counting as a hit with reason "own-list". Kept by the
+ * caller; NULL, 0 for none. Paths are looked at by the caller with the
+ * two functions below. */
+void gaudit_secret_scan_set_own(const gaudit_lf_entry *entries, size_t n);
+
+/* A folder on the user's list: every regular file in its tree, within its
+ * filesystem, counts, by the program's own rules where they know it and
+ * as "own-list" with own = 1 + entry where not. rel is relative to dir;
+ * reach from "/" down, as for an area. */
+int gaudit_secret_scan_all(const char *dir, uid_t uid, unsigned entry, gaudit_secret_fn fn, void *ctx,
+                           gaudit_secret_stats *stats);
 
 /* Whether caches are searched too (default: left out). */
 void gaudit_secret_scan_set_caches(int search);

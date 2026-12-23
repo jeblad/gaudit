@@ -110,7 +110,7 @@ add_executable(gaudit
   gaudit-window.c
   gaudit-task.c
   gaudit-task-page.c
-  gaudit-folders.c
+  gaudit-folders.c gaudit-look-for.c
   gaudit-lock-page.c
 )
 target_include_directories(gaudit PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/backend)

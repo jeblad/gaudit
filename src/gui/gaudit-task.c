@@ -3,6 +3,7 @@
 
 #include "gaudit-task.h"
 #include "gaudit-plugins.h"
+#include "look-for.h"
 
 #include <glib/gi18n.h>
 #include <pwd.h>
@@ -170,6 +171,93 @@ static const char *home_folder(void)
     return home;
 }
 
+static void update(GSettings *settings, const char *key, const char *item, gboolean add);
+
+const char *gaudit_task_home(void)
+{
+    return home_folder();
+}
+
+GStrv gaudit_task_look_for(const GauditTaskInfo *task)
+{
+    g_autoptr(GSettings) settings = task->param_look_for ? gaudit_task_settings(task) : NULL;
+    g_auto(GStrv) kept = settings != NULL ? g_settings_get_strv(settings, "look-for") : g_new0(char *, 1);
+    /* Read back checked: dconf is the account's to write. */
+    g_autoptr(GStrvBuilder) b = g_strv_builder_new();
+    guint n = 0;
+    for (guint i = 0; kept[i] != NULL && n < GAUDIT_LF_MAX; i++) {
+        gaudit_lf_entry e;
+        if (gaudit_lf_parse(kept[i], home_folder(), &e) == GAUDIT_LF_OK) {
+            g_strv_builder_add(b, e.text);
+            n++;
+        }
+    }
+    return g_strv_builder_end(b);
+}
+
+GauditLookForResult gaudit_task_set_look_for(const GauditTaskInfo *task, const char *old, const char *text,
+                                             char **kept)
+{
+    *kept = NULL;
+    gaudit_lf_entry e;
+    switch (gaudit_lf_parse(text, home_folder(), &e)) {
+    case GAUDIT_LF_OK:
+        break;
+    case GAUDIT_LF_EMPTY:
+        return GAUDIT_LOOK_FOR_EMPTY;
+    case GAUDIT_LF_RELATIVE:
+        return GAUDIT_LOOK_FOR_RELATIVE;
+    case GAUDIT_LF_TOO_WIDE:
+        return GAUDIT_LOOK_FOR_TOO_WIDE;
+    case GAUDIT_LF_NOT_PLAIN:
+        return GAUDIT_LOOK_FOR_NOT_PLAIN;
+    }
+    *kept = g_strdup(e.text);
+    if (old != NULL && strcmp(old, e.text) == 0)
+        return GAUDIT_LOOK_FOR_OK;
+    g_autoptr(GSettings) settings = gaudit_task_settings(task);
+    if (settings == NULL)
+        return GAUDIT_LOOK_FOR_NOT_PLAIN;
+    g_auto(GStrv) now = g_settings_get_strv(settings, "look-for");
+    if (g_strv_contains((const char *const *)now, e.text))
+        return GAUDIT_LOOK_FOR_LISTED;
+    gboolean changed = FALSE;
+    for (guint i = 0; old != NULL && now[i] != NULL; i++)
+        if (strcmp(now[i], old) == 0) {
+            /* Where the old one was, so its row stays where it is. */
+            g_free(now[i]);
+            now[i] = g_strdup(e.text);
+            changed = TRUE;
+        }
+    if (changed) {
+        g_settings_set_strv(settings, "look-for", (const char *const *)now);
+        return GAUDIT_LOOK_FOR_OK;
+    }
+    update(settings, "look-for", e.text, TRUE);
+    return GAUDIT_LOOK_FOR_OK;
+}
+
+void gaudit_task_remove_look_for(const GauditTaskInfo *task, const char *entry)
+{
+    g_autoptr(GSettings) settings = gaudit_task_settings(task);
+    if (settings != NULL)
+        update(settings, "look-for", entry, FALSE);
+}
+
+guint gaudit_task_show_up_to(const GauditTaskInfo *task)
+{
+    g_autoptr(GSettings) settings = task->param_look_for ? gaudit_task_settings(task) : NULL;
+    guint v = settings != NULL ? g_settings_get_uint(settings, "show-up-to") : 0;
+    return v >= 1 && v <= GAUDIT_TASK_SHOW_UP_TO_MAX ? v : GAUDIT_TASK_SHOW_UP_TO_DEFAULT;
+}
+
+void gaudit_task_set_show_up_to(const GauditTaskInfo *task, guint n)
+{
+    g_autoptr(GSettings) settings = gaudit_task_settings(task);
+    if (settings != NULL && n >= 1 && n <= GAUDIT_TASK_SHOW_UP_TO_MAX)
+        g_settings_set_uint(settings, "show-up-to", n);
+}
+
 static gboolean under_home(const char *path)
 {
     const char *home = home_folder();
@@ -321,7 +409,8 @@ void gaudit_task_reset_parameters(const GauditTaskInfo *task)
     g_autoptr(GSettings) settings = gaudit_task_settings(task);
     if (settings == NULL)
         return;
-    static const char *const keys[] = { "folders", "removed-places", "read-limit", "with-caches" };
+    static const char *const keys[] = { "folders", "removed-places", "read-limit", "with-caches",
+                                        "look-for", "show-up-to" };
     for (gsize i = 0; i < G_N_ELEMENTS(keys); i++)
         g_settings_reset(settings, keys[i]);
 }
@@ -342,19 +431,48 @@ void gaudit_task_set_with_caches(const GauditTaskInfo *task, gboolean on)
 gboolean gaudit_task_has_parameters(const GauditTaskInfo *task)
 {
     return task != NULL
-           && (task->n_params > 0 || task->param_folders || task->param_read_limit || task->param_caches);
+           && (task->n_params > 0 || task->param_folders || task->param_read_limit || task->param_caches
+               || task->param_look_for);
+}
+
+/* The user's own list and how many of its findings are shown, as options. */
+static void look_for_args(const GauditTaskInfo *task, GStrvBuilder *b)
+{
+    if (!task->param_look_for)
+        return;
+    g_auto(GStrv) list = gaudit_task_look_for(task);
+    if (list[0] == NULL)
+        return;
+    g_autofree char *up = g_strdup_printf("--show-up-to=%u", gaudit_task_show_up_to(task));
+    g_strv_builder_add(b, up);
+    for (guint i = 0; list[i] != NULL; i++) {
+        g_autofree char *opt = g_strconcat("--look-for=", list[i], NULL);
+        g_strv_builder_add(b, opt);
+    }
 }
 
 GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command)
 {
-    if (!gaudit_task_has_parameters(task) || command == NULL || g_strcmp0(command, task->run_command) != 0)
+    if (!gaudit_task_has_parameters(task) || command == NULL)
         return NULL;
-    return gaudit_task_run_args(task);
+    if (g_strcmp0(command, task->run_command) == 0)
+        return gaudit_task_run_args(task);
+    /* The list counts at every level: its paths are looked at directly. */
+    gboolean own = FALSE;
+    for (guint l = 0; l < GAUDIT_LEVEL_COUNT; l++)
+        own = own || g_strcmp0(command, task->home_commands[l]) == 0;
+    if (!own || !task->param_look_for)
+        return NULL;
+    g_autoptr(GStrvBuilder) b = g_strv_builder_new();
+    look_for_args(task, b);
+    g_auto(GStrv) args = g_strv_builder_end(b);
+    return args[0] != NULL ? g_steal_pointer(&args) : NULL;
 }
 
 GStrv gaudit_task_run_args(const GauditTaskInfo *task)
 {
     g_autoptr(GStrvBuilder) b = g_strv_builder_new();
+    look_for_args(task, b);
     if (gaudit_task_with_caches(task))
         g_strv_builder_add(b, "--with-caches");
     if (task->param_read_limit) {

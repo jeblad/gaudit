@@ -139,8 +139,40 @@ typedef struct {
     void *ctx;
     gaudit_secret_stats *stats;
     unsigned entries;
+    int all;             /* a folder on the user's list: 1 + its entry; every file counts */
+    char root[PATH_MAX]; /* where rel starts, absolute */
     char rel[PATH_MAX];
 } walker;
+
+static const gaudit_lf_entry *own_entries;
+static size_t n_own;
+
+void gaudit_secret_scan_set_own(const gaudit_lf_entry *entries, size_t n)
+{
+    own_entries = n > 0 ? entries : NULL;
+    n_own = entries != NULL ? n : 0;
+}
+
+/* 1 + the entry of the user's list that finds this file, 0 none. */
+static int own_match(const walker *w, const char *name)
+{
+    if (w->all > 0)
+        return w->all;
+    char abs[2 * PATH_MAX + 2];
+    int have_abs = 0;
+    for (size_t i = 0; i < n_own; i++) {
+        const gaudit_lf_entry *e = &own_entries[i];
+        if (e->kind == GAUDIT_LF_PATH)
+            continue;
+        if (e->kind == GAUDIT_LF_PATTERN && e->full[0] == '/' && !have_abs) {
+            snprintf(abs, sizeof abs, "%s%s%s", w->root, strcmp(w->root, "/") == 0 ? "" : "/", w->rel);
+            have_abs = 1;
+        }
+        if (gaudit_lf_matches(e, name, have_abs ? abs : NULL))
+            return (int)i + 1;
+    }
+    return 0;
+}
 
 /* A pattern without '/' is matched against the name, anywhere. One with
  * '/' against the path, from the root or from any folder boundary in it,
@@ -387,12 +419,16 @@ static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_pat
         const char *reason = name_reason(w->rel, name);
         if (reason == NULL && sb.st_size > 0 && (size_t)sb.st_size <= read_limit && !no_sniff_name(name))
             reason = content_reason(dirfd(d), name, &w->stats->read);
+        /* The program's own rules first; the user's list where they say nothing. */
+        int own = reason == NULL ? own_match(w, name) : 0;
+        if (own > 0)
+            reason = "own-list";
         if (reason == NULL)
             continue;
         gaudit_secret_hit hit = {
             .rel = w->rel, .reason = reason, .mode = sb.st_mode & 07777,
             .owned = sb.st_uid == w->uid, .gid = sb.st_gid,
-            .reach = reach_of(sb.st_mode, group_path, other_path),
+            .reach = reach_of(sb.st_mode, group_path, other_path), .own = own,
         };
         w->fn(&hit, w->ctx);
     }
@@ -402,7 +438,7 @@ static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_pat
 
 /* Walks root; group and others reach it only if from_group/from_other
  * (the folders above it let them through). */
-static int scan_from(const char *root, uid_t uid, int from_group, int from_other,
+static int scan_from(const char *root, uid_t uid, int from_group, int from_other, int all,
                      gaudit_secret_fn fn, void *ctx, gaudit_secret_stats *stats)
 {
     gaudit_secret_stats dummy;
@@ -419,7 +455,11 @@ static int scan_from(const char *root, uid_t uid, int from_group, int from_other
         close(fd);
         return -1;
     }
-    walker w = { .uid = uid, .dev = sb.st_dev, .fn = fn, .ctx = ctx, .stats = stats };
+    walker w = { .uid = uid, .dev = sb.st_dev, .fn = fn, .ctx = ctx, .stats = stats, .all = all };
+    if (snprintf(w.root, sizeof w.root, "%s", root) >= (int)sizeof w.root) {
+        close(fd);
+        return -1;
+    }
     w.rel[0] = '\0';
     walk(&w, fd, 0, 0, from_group && (sb.st_mode & S_IXGRP) != 0,
          from_other && (sb.st_mode & S_IXOTH) != 0);
@@ -430,7 +470,7 @@ int gaudit_secret_scan(const char *home, uid_t uid, gaudit_secret_fn fn, void *c
                        gaudit_secret_stats *stats)
 {
     /* The home folder is judged from itself down. */
-    return scan_from(home, uid, 1, 1, fn, ctx, stats);
+    return scan_from(home, uid, 1, 1, 0, fn, ctx, stats);
 }
 
 /* Whether group and others can get through every folder above root, from
@@ -464,7 +504,18 @@ int gaudit_secret_scan_area(const char *root, uid_t uid, gaudit_secret_fn fn, vo
     int group, other;
     if (above_root(root, &group, &other) != 0)
         return -1;
-    return scan_from(root, uid, group, other, fn, ctx, stats);
+    return scan_from(root, uid, group, other, 0, fn, ctx, stats);
+}
+
+int gaudit_secret_scan_all(const char *dir, uid_t uid, unsigned entry, gaudit_secret_fn fn, void *ctx,
+                           gaudit_secret_stats *stats)
+{
+    if (dir == NULL || dir[0] != '/' || entry >= GAUDIT_LF_MAX)
+        return -1;
+    int group, other;
+    if (above_root(dir, &group, &other) != 0)
+        return -1;
+    return scan_from(dir, uid, group, other, (int)entry + 1, fn, ctx, stats);
 }
 
 /* rel's folder beneath root_fd, no symbolic link on the way, and whether
@@ -503,6 +554,12 @@ static int open_folder(int root_fd, const char *rel, int *group, int *other)
 int gaudit_secret_check_one(const char *root, int outside_home, const char *rel, uid_t uid,
                             gaudit_secret_hit *out)
 {
+    return gaudit_secret_check_own(root, outside_home, rel, uid, 0, out);
+}
+
+int gaudit_secret_check_own(const char *root, int outside_home, const char *rel, uid_t uid, int own,
+                            gaudit_secret_hit *out)
+{
     if (root == NULL || root[0] != '/' || rel == NULL || rel[0] == '\0' || rel[0] == '/'
         || strstr(rel, "..") != NULL || out == NULL)
         return -1;
@@ -529,11 +586,14 @@ int gaudit_secret_check_one(const char *root, int outside_home, const char *rel,
         unsigned reads = 0;
         if (reason == NULL && sb.st_size > 0 && (size_t)sb.st_size <= read_limit && !no_sniff_name(name))
             reason = content_reason(dir, name, &reads);
+        int mine = reason == NULL && own > 0 ? own : 0;
+        if (mine > 0)
+            reason = "own-list";
         if (reason != NULL) {
             *out = (gaudit_secret_hit){
                 .rel = rel, .reason = reason, .mode = sb.st_mode & 07777,
                 .owned = sb.st_uid == uid, .gid = sb.st_gid,
-                .reach = reach_of(sb.st_mode, group, other),
+                .reach = reach_of(sb.st_mode, group, other), .own = mine,
             };
             found = 1;
         }

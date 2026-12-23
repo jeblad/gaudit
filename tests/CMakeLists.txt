@@ -75,6 +75,10 @@ add_executable(test_probe_io test_probe_io.c)
 target_link_libraries(test_probe_io PRIVATE gaudit_probe)
 add_test(NAME pipe-io COMMAND test_probe_io)
 
+add_executable(test_look_for test_look_for.c)
+target_link_libraries(test_look_for PRIVATE gaudit_backend)
+add_test(NAME look-for COMMAND test_look_for)
+
 add_executable(test_secrets_io test_secrets_io.c)
 target_link_libraries(test_secrets_io PRIVATE gaudit_probe)
 add_test(NAME secrets-io COMMAND test_secrets_io)

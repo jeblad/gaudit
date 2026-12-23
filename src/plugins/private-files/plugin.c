@@ -36,7 +36,12 @@ const GauditTaskInfo gaudit_plugin_private_files = {
                            "limit is faster on large disks; even the lowest covers every real key "
                            "file.\n\nSearch Caches Too: caches are left out unless this is on. "
                            "Programs rebuild them and they seldom hold secrets, but searching "
-                           "them can take long on large disks."),
+                           "them can take long on large disks.\n\nAlso Look For: names and paths "
+                           "you want looked for besides the program's own, found by name or path "
+                           "only, never by what is in them. A path from \"/\" or \"~/\" is looked "
+                           "at at every level; a name or a pattern such as *.env wherever the "
+                           "search goes, at the Thorough level. Show Up To says how many of the "
+                           "files they find the report lists; the rest are on a page of their own."),
     .about_report = N_("The report lists the secrets found: private keys, password databases and "
                        "stored logins, grouped by who besides you can read them. Each one others "
                        "can read is marked with a warning and leads on to a fix that makes it "
@@ -62,6 +67,7 @@ const GauditTaskInfo gaudit_plugin_private_files = {
     .param_folders = TRUE,
     .param_read_limit = TRUE,
     .param_caches = TRUE,
+    .param_look_for = TRUE,
     .fix_page = gaudit_private_files_fix_page,
     .run_waiting = N_("Searching your home folder…"),
     .run_running = N_("Searching… Large folders can take a long time."),

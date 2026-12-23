@@ -1,0 +1,9 @@
+(input (system (host "test") (distro "Ubuntu 26.04 LTS") (backend "debian"))
+       (collection
+        (area (index 0) (path "/home/test") (status 0) (remote 0) (exact 1))
+        (look-for (index 0) (text "*.env") (kind 2) (broad 0) (status 0))
+        (secret (area 0) (path "a/x.env") (reason "own-list") (mode 416) (reach 2) (owned 1) (exact 1) (entry 0))
+        (secret (area 0) (path "b/x.env") (reason "own-list") (mode 384) (reach 0) (owned 1) (exact 1) (entry 0))
+        (secret (area 0) (path "c/x.env") (reason "own-list") (mode 384) (reach 0) (owned 1) (exact 1) (entry 0))
+        (own-list (count 3) (shown 3) (others 0) (groups 1) (show-up-to 2))
+        (secrets (status 0) (count 0) (shown 0) (others 0) (groups 0) (truncated 0))))

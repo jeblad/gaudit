@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "gaudit-folders.h"
+#include "gaudit-look-for.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-run-page.h"
 #include "gaudit-session.h"
@@ -992,6 +993,12 @@ static void on_read_limit(GObject *row, GParamSpec *pspec, gpointer user_data)
         gaudit_task_set_read_limit(user_data, sizes[i]);
 }
 
+static void on_show_up_to(GObject *row, GParamSpec *pspec, gpointer user_data)
+{
+    (void)pspec;
+    gaudit_task_set_show_up_to(user_data, (guint)adw_spin_row_get_value(ADW_SPIN_ROW(row)));
+}
+
 static void on_caches(GObject *row, GParamSpec *pspec, gpointer user_data)
 {
     (void)pspec;
@@ -1036,6 +1043,16 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
         g_signal_connect(caches, "notify::active", G_CALLBACK(on_caches), (gpointer)task);
         adw_preferences_group_add(group, GTK_WIDGET(caches));
     }
+    if (task->param_look_for) {
+        AdwSpinRow *up = ADW_SPIN_ROW(adw_spin_row_new_with_range(1, GAUDIT_TASK_SHOW_UP_TO_MAX, 10));
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(up), _("Show Up To"));
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(up),
+            _("How many files found by your own list the report shows. The rest are on a page of "
+              "their own."));
+        adw_spin_row_set_value(up, gaudit_task_show_up_to(task));
+        g_signal_connect(up, "notify::value", G_CALLBACK(on_show_up_to), (gpointer)task);
+        adw_preferences_group_add(group, GTK_WIDGET(up));
+    }
     return group;
 }
 
@@ -1053,7 +1070,8 @@ typedef struct {
     GtkWidget *groups;        /* weak: the parameters' groups */
     GtkWidget *undo, *update; /* weak */
     GStrv folders, removed;   /* what the report below was made with */
-    guint read_limit;
+    GStrv look_for;
+    guint read_limit, show_up_to;
     gboolean caches;
 } Params;
 
@@ -1066,6 +1084,7 @@ static void params_free(gpointer p)
     }
     g_strfreev(ps->folders);
     g_strfreev(ps->removed);
+    g_strfreev(ps->look_for);
     g_free(ps);
 }
 
@@ -1081,8 +1100,11 @@ static gboolean params_changed(Params *ps)
         return FALSE;
     g_auto(GStrv) folders = g_settings_get_strv(ps->settings, "folders");
     g_auto(GStrv) removed = g_settings_get_strv(ps->settings, "removed-places");
+    g_auto(GStrv) look_for = g_settings_get_strv(ps->settings, "look-for");
     return !g_strv_equal((const char *const *)folders, (const char *const *)ps->folders)
            || !g_strv_equal((const char *const *)removed, (const char *const *)ps->removed)
+           || !g_strv_equal((const char *const *)look_for, (const char *const *)ps->look_for)
+           || g_settings_get_uint(ps->settings, "show-up-to") != ps->show_up_to
            || g_settings_get_uint(ps->settings, "read-limit") != ps->read_limit
            || g_settings_get_boolean(ps->settings, "with-caches") != ps->caches;
 }
@@ -1112,6 +1134,8 @@ static void params_fill(Params *ps)
         gtk_box_remove(GTK_BOX(ps->groups), child);
     if (ps->task->param_folders)
         gtk_box_append(GTK_BOX(ps->groups), gaudit_folders_group_new(ps->task));
+    if (ps->task->param_look_for)
+        gtk_box_append(GTK_BOX(ps->groups), gaudit_look_for_group_new(ps->task));
     if (ps->task->param_read_limit)
         gtk_box_append(GTK_BOX(ps->groups), GTK_WIDGET(read_limit_group(ps->task)));
 }
@@ -1124,6 +1148,8 @@ static void on_params_undo(GtkButton *button, gpointer user_data)
         return;
     g_settings_set_strv(ps->settings, "folders", (const char *const *)ps->folders);
     g_settings_set_strv(ps->settings, "removed-places", (const char *const *)ps->removed);
+    g_settings_set_strv(ps->settings, "look-for", (const char *const *)ps->look_for);
+    g_settings_set_uint(ps->settings, "show-up-to", ps->show_up_to);
     g_settings_set_uint(ps->settings, "read-limit", ps->read_limit);
     g_settings_set_boolean(ps->settings, "with-caches", ps->caches);
     params_fill(ps);
@@ -1145,6 +1171,8 @@ GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
     if (ps->settings != NULL) {
         ps->folders = g_settings_get_strv(ps->settings, "folders");
         ps->removed = g_settings_get_strv(ps->settings, "removed-places");
+        ps->look_for = g_settings_get_strv(ps->settings, "look-for");
+        ps->show_up_to = g_settings_get_uint(ps->settings, "show-up-to");
         ps->read_limit = g_settings_get_uint(ps->settings, "read-limit");
         ps->caches = g_settings_get_boolean(ps->settings, "with-caches");
         g_signal_connect(ps->settings, "changed", G_CALLBACK(on_params_setting), ps);

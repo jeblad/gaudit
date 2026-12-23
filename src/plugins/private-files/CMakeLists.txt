@@ -5,8 +5,9 @@
 #   common/        the line format between orchestrator and GUI
 #   orchestrator/  the "secrets" mode
 #   rules/         the report, in Guile (run by gaudit-engine)
-target_sources(gaudit_backend PRIVATE backend/private-files.c backend/secret-scan.c)
-target_include_directories(gaudit_backend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/backend)
+target_sources(gaudit_backend PRIVATE backend/private-files.c backend/secret-scan.c common/look-for.c)
+target_include_directories(gaudit_backend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/backend
+                                                 ${CMAKE_CURRENT_SOURCE_DIR}/common)
 target_sources(gaudit_probe PRIVATE common/secrets-io.c)
 target_include_directories(gaudit_probe PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/common
                                         PRIVATE ${PROJECT_SOURCE_DIR}/src/probe)

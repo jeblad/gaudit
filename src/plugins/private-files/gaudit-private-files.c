@@ -8,6 +8,7 @@
 #include "gaudit-task-page.h"
 #include "gaudit-report-run.h"
 #include "gaudit-orchestrator.h"
+#include "gaudit-window.h"
 #include "secrets.h"
 
 /* The plugin's own texts. */
@@ -19,7 +20,7 @@ gboolean gaudit_private_files_line(const char *line, gboolean *last)
     gaudit_secrets_summary s;
     int kind = gaudit_secrets_parse_line(line, &f, &s);
     *last = kind == 2;
-    return kind >= 1 && kind <= 5;
+    return (kind >= 1 && kind <= 5) || kind == 8 || kind == 9;
 }
 
 /* Text that may go into a command as it is: sent unchanged, valid UTF-8,
@@ -97,6 +98,11 @@ static GPtrArray *patched(GPtrArray *lines, guint item, const char *line)
     int new_reach = reach_of_line(line, &new_found);
     if (!old_found)
         return NULL;
+    /* A finding of the user's list is counted in its own line. */
+    gaudit_secret_finding old_f;
+    gaudit_secrets_summary unused;
+    gboolean own = gaudit_secrets_parse_line(g_ptr_array_index(lines, item), &old_f, &unused) == 1
+                   && old_f.own > 0;
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *when = g_date_time_format(now, "%H:%M");
     GPtrArray *out = g_ptr_array_new_with_free_func(g_free);
@@ -117,6 +123,37 @@ static GPtrArray *patched(GPtrArray *lines, guint item, const char *line)
             if (sscanf(l, "(rechecked (count %u)", &n) == 1)
                 rechecked = n + 1;
             continue;  /* written again below, before the summary */
+        }
+        if (kind == 9 && own) {
+            gaudit_own_summary o;
+            char buf[256];
+            if (gaudit_secrets_parse_own(l, &o) != 0)
+                continue;
+            if (old_reach == GAUDIT_SECRET_OTHERS) o.others--;
+            if (old_reach == GAUDIT_SECRET_GROUP) o.groups--;
+            if (new_reach == GAUDIT_SECRET_OTHERS) o.others++;
+            if (new_reach == GAUDIT_SECRET_GROUP) o.groups++;
+            if (!new_found) {
+                o.count--;
+                o.shown--;
+            }
+            if (gaudit_secrets_format_own(&o, buf, sizeof buf) != 0) {
+                g_ptr_array_unref(out);
+                return NULL;
+            }
+            buf[strcspn(buf, "\n")] = '\0';
+            g_ptr_array_add(out, g_strdup(buf));
+            continue;
+        }
+        if (kind == 2 && own) {
+            /* The summary as it was; only the rechecked line is new. */
+            char again[128];
+            snprintf(again, sizeof again, "(rechecked (count %u) (when \"%s\"))", rechecked,
+                     when != NULL ? when : "");
+            g_ptr_array_add(out, g_strdup(again));
+            g_ptr_array_add(out, g_strdup(l));
+            summary_seen = TRUE;
+            continue;
         }
         if (kind == 2) {
             /* The counts follow the finding's new state. */
@@ -183,7 +220,9 @@ static void on_fixed(gpointer data)
     r->lines = g_ptr_array_ref(proto->lines);
     r->item = proto->item;
     g_autofree char *index = g_strdup_printf("%u", f.area);
-    const char *args[] = { "secrets", "item", index, area.path, f.path, NULL };
+    /* One the user's list found counts while it is a regular file there. */
+    g_autofree char *entry = f.own > 0 ? g_strdup_printf("%d", f.own - 1) : NULL;
+    const char *args[] = { "secrets", "item", index, area.path, f.path, entry, NULL };
     gaudit_orchestrator_start(args, 30, FALSE, on_recheck_line, on_recheck_done, r);
 }
 
@@ -195,10 +234,112 @@ static Recheck *recheck_new(GPtrArray *lines, guint item)
     return r;
 }
 
+/* --- Every file found by the user's own list ----------------------------------
+ *
+ * The report lists show-up-to of them and a row whose chevron leads here:
+ * all that the collection holds, made from it, each with who can read it
+ * and the entry that found it; one others can read leads on to its fix. */
+
+typedef struct {
+    GPtrArray *lines;
+    guint item;
+} ListRow;
+
+static void list_row_free(gpointer p)
+{
+    ListRow *r = p;
+    g_ptr_array_unref(r->lines);
+    g_free(r);
+}
+
+static void on_list_row(AdwActionRow *row, gpointer data)
+{
+    ListRow *r = data;
+    AdwNavigationPage *page = gaudit_private_files_fix_page("make-private", r->lines, r->item);
+    if (page == NULL)
+        return;
+    gaudit_window_page_from_fix(page, "core.private-files", "make-private", g_ptr_array_index(r->lines, r->item));
+    gaudit_window_open_page(GTK_WIDGET(row), page);
+}
+
+static const char *entry_of(GPtrArray *lines, int own)
+{
+    static gaudit_look_for_line l;
+    for (guint i = 0; i < lines->len; i++)
+        if (gaudit_secrets_parse_look_for(g_ptr_array_index(lines, i), &l) == 0 && (int)l.index == own - 1)
+            return l.text;
+    return "?";
+}
+
+static AdwNavigationPage *own_list_page(GPtrArray *lines, guint item)
+{
+    gaudit_own_summary own;
+    if (gaudit_secrets_parse_own(g_ptr_array_index(lines, item), &own) != 0)
+        return NULL;
+    AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    guint n = 0;
+    for (guint i = 0; i < lines->len; i++) {
+        gaudit_secret_finding f;
+        gaudit_secrets_summary s;
+        gaudit_secret_area area;
+        if (gaudit_secrets_parse_line(g_ptr_array_index(lines, i), &f, &s) != 1 || f.own == 0
+            || !find_area(lines, f.area, &area))
+            continue;
+        g_autofree char *name = g_utf8_make_valid(f.path, -1);
+        g_autofree char *root = g_utf8_make_valid(area.path, -1);
+        g_autofree char *shown = f.area == 0 ? g_strdup_printf("~/%s", name) : g_strdup_printf("%s/%s", root, name);
+        const char *who = f.reach == GAUDIT_SECRET_OTHERS ? P_("Every account can read it")
+                        : f.reach == GAUDIT_SECRET_GROUP  ? P_("Members of a group can read it")
+                                                          : P_("Only you can read it");
+        g_autofree char *entry = g_utf8_make_valid(entry_of(lines, f.own), -1);
+        /* Translators: the facts on a row, as "Every account can read it · 0644 · found by *.env". */
+        g_autofree char *sub = g_strdup_printf(P_("%s · %04o · found by %s"), who, f.mode, entry);
+        GtkWidget *row = adw_action_row_new();
+        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), shown);
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
+        gboolean bad = f.reach >= GAUDIT_SECRET_GROUP;
+        adw_action_row_add_prefix(ADW_ACTION_ROW(row),
+                                  gaudit_verdict_icon_new(bad ? (area.remote ? GAUDIT_VERDICT_UNKNOWN
+                                                                             : GAUDIT_VERDICT_WARNING)
+                                                              : GAUDIT_VERDICT_OK));
+        if (bad) {
+            adw_action_row_add_suffix(ADW_ACTION_ROW(row), gtk_image_new_from_icon_name("go-next-symbolic"));
+            gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+            ListRow *r = g_new0(ListRow, 1);
+            r->lines = g_ptr_array_ref(lines);
+            r->item = i;
+            g_signal_connect_data(row, "activated", G_CALLBACK(on_list_row), r,
+                                  (GClosureNotify)(void (*)(void))list_row_free, 0);
+        }
+        adw_preferences_group_add(group, row);
+        n++;
+    }
+    AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
+    adw_status_page_set_icon_name(status, "gaudit-status-info-symbolic");
+    adw_status_page_set_title(status, P_("From Your Own List"));
+    g_autofree char *lead = own.count > n
+        /* Translators: %u are counts of files. */
+        ? g_strdup_printf(P_("Showing %u of the %u files found by your own list, those others can read first."), n,
+                          own.count)
+        : g_strdup_printf(P_("All %u files found by your own list, those others can read first."), n);
+    adw_status_page_set_description(status, lead);
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_child(ADW_CLAMP(clamp), GTK_WIDGET(group));
+    adw_status_page_set_child(status, clamp);
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), GTK_WIDGET(status));
+    gtk_widget_set_vexpand(scroll, TRUE);
+    return adw_navigation_page_new(scroll, P_("From Your Own List"));
+}
+
 /* The command comes from this fixed table and the collected data, never
  * from the report: a rule can name a fix, not write one. */
 AdwNavigationPage *gaudit_private_files_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
+    if (g_strcmp0(fix_id, "own-list-all") == 0 && lines != NULL && item < lines->len)
+        return own_list_page(lines, item);
     gaudit_secret_finding f;
     gaudit_secrets_summary s;
     gaudit_secret_area area;

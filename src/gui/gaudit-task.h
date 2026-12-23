@@ -55,6 +55,7 @@ typedef struct {
     gboolean param_folders;   /* takes folders to search besides the home folder */
     gboolean param_read_limit;  /* takes the size up to which files are read */
     gboolean param_caches;    /* takes whether caches are searched too */
+    gboolean param_look_for;  /* takes the user's own list of names and paths (look-for.h) */
     /* The page for a fix a report row names: item is the position of the
      * collection line it is about, in lines (the validated cache). NULL: no
      * fixes. */
@@ -163,9 +164,40 @@ GStrv gaudit_task_run_args(const GauditTaskInfo *task);
  * limits). */
 gboolean gaudit_task_has_parameters(const GauditTaskInfo *task);
 
-/* The parameters a run of command at a level goes with (one collection for Home and the plugin's page): the task's own when
- * command is its full run and it takes parameters, NULL otherwise. */
+/* The parameters a run of command at a level goes with (one collection
+ * for Home and the plugin's page): the task's own when command is its full
+ * run and it takes parameters; at its other levels the user's own list,
+ * which counts at every level; NULL otherwise. */
 GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command);
+
+/* The user's own list (param_look_for): the entries as kept, each read
+ * again when used. Never NULL. */
+GStrv gaudit_task_look_for(const GauditTaskInfo *task);
+
+typedef enum {
+    GAUDIT_LOOK_FOR_OK,
+    GAUDIT_LOOK_FOR_EMPTY,
+    GAUDIT_LOOK_FOR_NOT_PLAIN,
+    GAUDIT_LOOK_FOR_RELATIVE,
+    GAUDIT_LOOK_FOR_TOO_WIDE,
+    GAUDIT_LOOK_FOR_LISTED,
+} GauditLookForResult;
+
+/* Adds an entry, or changes old to text (old NULL: adds). *kept, to be
+ * freed, is the entry as kept, or NULL. Nothing changes unless OK. */
+GauditLookForResult gaudit_task_set_look_for(const GauditTaskInfo *task, const char *old, const char *text,
+                                             char **kept);
+void gaudit_task_remove_look_for(const GauditTaskInfo *task, const char *entry);
+
+/* How many findings of the user's list the report shows before it is cut
+ * short. */
+#define GAUDIT_TASK_SHOW_UP_TO_DEFAULT 50
+#define GAUDIT_TASK_SHOW_UP_TO_MAX 1000
+guint gaudit_task_show_up_to(const GauditTaskInfo *task);
+void gaudit_task_set_show_up_to(const GauditTaskInfo *task, guint n);
+
+/* The home folder from the password database, never $HOME. */
+const char *gaudit_task_home(void);
 
 typedef enum {
     GAUDIT_FOLDER_OK,

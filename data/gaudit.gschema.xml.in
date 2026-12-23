@@ -46,6 +46,16 @@
       <default>false</default>
       <summary>Search caches too</summary>
     </key>
+    <!-- The user's own list of names and paths also looked for (Private
+         Files): only adds findings, never hides one. -->
+    <key name="look-for" type="as">
+      <default>[]</default>
+      <summary>Names and paths also looked for</summary>
+    </key>
+    <key name="show-up-to" type="u">
+      <default>50</default>
+      <summary>Findings of the user's list shown before the list is cut short</summary>
+    </key>
     <key name="removed-places" type="as">
       <default>[]</default>
       <summary>File manager places not searched</summary>

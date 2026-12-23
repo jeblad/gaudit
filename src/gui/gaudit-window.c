@@ -486,7 +486,7 @@ static void sync_home_timestamps(GauditWindow *self)
 {
     gboolean show = home_timestamps_differ(self);
     gsize n_tasks;
-    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    (void)gaudit_tasks_get(&n_tasks);
 
     for (gsize i = 0; i < n_tasks && i < GAUDIT_WINDOW_MAX_TASKS; i++) {
         if (!self->results[i].have || self->results[i].running)

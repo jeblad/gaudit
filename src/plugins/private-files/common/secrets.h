@@ -16,6 +16,15 @@
  *   (secret (area I) (path "...") (reason "...") (mode M) (reach R) (owned 0|1) (exact 0|1))
  *   (secrets (status S) (count N) (shown M) (others A) (groups B) (truncated 0|1))  last
  *
+ * The user's own list (look-for.h), at every level: each entry as given,
+ * before the search, then the findings it gave, apart from the others and
+ * after them, each with the entry that found it (0-based), then their
+ * count, before the summary.
+ *   (look-for (index K) (text "...") (kind 0|1|2) (broad 0|1) (status 0|1|2))
+ *       kind: path, name, pattern; status: used, not there, refused
+ *   (secret ... (entry K))                       a finding of the user's list
+ *   (own-list (count N) (shown M) (others A) (groups B) (show-up-to L))
+ *
  * Area 0 is the home folder (its path is the home folder's); the others
  * are folders the user added, absolute. A finding's path is relative to
  * its area. remote: the area is on a network filesystem, where modes and
@@ -33,6 +42,13 @@ extern "C" {
 
 /* At most this many findings are sent; the summary counts them all. */
 #define GAUDIT_SECRETS_MAX_SHOWN 100
+/* Of the user's own list, apart: the report shows show-up-to of them and
+ * a page all that were sent. */
+#define GAUDIT_SECRETS_OWN_MAX_SHOWN 1000
+#define GAUDIT_SECRETS_SHOW_UP_TO_DEFAULT 50
+#define GAUDIT_SECRETS_SHOW_UP_TO_MAX 1000
+/* Entries of the user's own list that can be numbered. */
+#define GAUDIT_SECRETS_MAX_ENTRIES 1000
 /* The home folder and at most this many added folders. */
 #define GAUDIT_SECRETS_MAX_AREAS 16
 
@@ -67,7 +83,36 @@ typedef struct {
     gaudit_secret_reach reach;
     int owned;         /* owned by the user */
     int exact;         /* path is the real name */
+    int own;           /* found by the user's own list: 1 + the entry's index; 0 not */
 } gaudit_secret_finding;
+
+typedef enum {
+    GAUDIT_LOOK_FOR_USED = 0,
+    GAUDIT_LOOK_FOR_MISSING = 1,   /* a path that is not there now */
+    GAUDIT_LOOK_FOR_REFUSED = 2,   /* not read as an entry (look-for.h) */
+    GAUDIT_LOOK_FOR_STATUSES
+} gaudit_look_for_status;
+
+typedef struct {
+    unsigned index;
+    char text[256];
+    int kind;          /* gaudit_lf_kind */
+    int broad;
+    gaudit_look_for_status status;
+} gaudit_look_for_line;
+
+typedef struct {
+    unsigned count;      /* findings of the user's list */
+    unsigned shown;      /* sent */
+    unsigned others;
+    unsigned groups;
+    unsigned show_up_to; /* how many the report lists before it is cut short */
+} gaudit_own_summary;
+
+int gaudit_secrets_format_look_for(const gaudit_look_for_line *l, char *buf, size_t len);
+int gaudit_secrets_parse_look_for(const char *line, gaudit_look_for_line *out);
+int gaudit_secrets_format_own(const gaudit_own_summary *s, char *buf, size_t len);
+int gaudit_secrets_parse_own(const char *line, gaudit_own_summary *out);
 
 typedef enum {
     GAUDIT_SECRETS_OK = 0,
@@ -103,7 +148,7 @@ int gaudit_secrets_format_area_stats(const gaudit_secret_area_stats *a, char *bu
 /* One line, strictly: 1 a finding (in *f), 2 the summary (in *s), -1
  * anything else. An area line is 3, read with gaudit_secrets_parse_area;
  * an area-stats line 4, a read-limit line 5, a rechecked line 6,
- * (secret-gone) 7. */
+ * (secret-gone) 7, a look-for line 8, an own-list line 9. */
 int gaudit_secrets_parse_line(const char *line, gaudit_secret_finding *f, gaudit_secrets_summary *s);
 
 /* An area line, strictly: 0 (in *a), -1 anything else. */

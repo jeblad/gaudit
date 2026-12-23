@@ -1,6 +1,6 @@
 (report (verdict ok) (title (msg "Another computer can log in over SSH")) (description (msg "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove.")) (lead (msg "One group for each service found on this computer, and what each lets another computer do.")))
 (note (msg "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed.") (more "Remote-Access"))
-(section (title (msg "SSH")) (description (msg "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's.")))
+(section (title (msg "SSH")) (description (msg "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's.")) (more "Remote-Access-SSH-Logins"))
 (row (verdict ok) (title (msg "SSH requires a key and a password")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "both are required, one after the other")))))
 (row (verdict advice) (title (msg "SSH lets root log in directly")) (subtitle (msg "{what} · {rest}" (what (upcase (msg "on port {port}" (port 22)))) (rest (msg "logging in as yourself and becoming administrator afterwards shows who did what")))))
 (section (title (msg "Keys for Your Account")) (description (msg "Which [[keys|Glossary#key]] may log in to your own account over SSH. Only counted, never shown.")) (info))

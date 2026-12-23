@@ -1,6 +1,6 @@
 (report (verdict warning) (title (msg "Others can see this desktop and log in from the network")) (description (msg "The program reads which services let another computer see, control or log in to this one, and what whoever reaches them must prove.")) (lead (msg "One group for each service found on this computer, and what each lets another computer do.")))
 (note (msg "While someone is connected from another computer, the program cannot tell them from you. A service that lets others in is best kept off until it is needed.") (more "Remote-Access"))
-(section (title (msg "Remote Desktop")) (description (msg "Lets another computer see your desktop, and where it is allowed, control it.")))
+(section (title (msg "Remote Desktop")) (description (msg "Lets another computer see your desktop, and where it is allowed, control it.")) (more "Locked-Until-Needed"))
 (row (verdict warning) (title (msg "Another computer can see and control this desktop")) (subtitle (msg "{what} · {rest}" (what (msg "Shares the session you are already logged in to")) (rest (msg "as you, with everything you are logged in to")))) (fix lock (item 1)))
-(section (title (msg "Remote Login")) (description (msg "Lets someone log in from the network with a desktop of their own.")))
+(section (title (msg "Remote Login")) (description (msg "Lets someone log in from the network with a desktop of their own.")) (more "Locked-Until-Needed"))
 (row (verdict warning) (title (msg "Others can log in from the network")) (subtitle (msg "{what} · {rest}" (what (msg "Makes a new session for whoever logs in from the network")) (rest (msg "with a desktop of their own, on this computer")))) (fix lock (item 2)))

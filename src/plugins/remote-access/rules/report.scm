@@ -309,16 +309,16 @@
              ;; Home has a row per group, made from the
              ;; groups below.
              (list 'section (list 'title (msg (G_ "Remote Desktop")))
-                   (list 'description (msg (G_ "Lets another computer see your desktop, and where it is allowed, control it."))))
+                   (list 'description (msg (G_ "Lets another computer see your desktop, and where it is allowed, control it."))) (list 'more "Locked-Until-Needed"))
              (desktop-row desktop dl)
              (list 'section (list 'title (msg (G_ "Remote Login")))
-                   (list 'description (msg (G_ "Lets someone log in from the network with a desktop of their own."))))
+                   (list 'description (msg (G_ "Lets someone log in from the network with a desktop of their own."))) (list 'more "Locked-Until-Needed"))
              (login-row desktop ll))
             '())
         (if ssh
             (append
              (list (list 'section (list 'title (msg (G_ "SSH")))
-                         (list 'description (msg (G_ "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's."))))
+                         (list 'description (msg (G_ "Lets someone log in from the network with a terminal. This concerns how the server is set up; who can reach it is the firewall's."))) (list 'more "Remote-Access-SSH-Logins"))
                    (if (= (field ssh 'enabled) 1)
                        (ssh-row ssh ssh-item)
                        (row 'ok (msg (G_ "The SSH server is not started with the computer"))

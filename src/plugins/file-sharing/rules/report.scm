@@ -223,7 +223,7 @@
          '())
      (if (pair? tunnels)
          (cons (list 'section (list 'title (msg (G_ "Tunnels")))
-                     (list 'description (msg (G_ "A [[tunnel|Glossary#tunnel]] makes a service on this computer reachable from the internet, past the router and its firewall."))))
+                     (list 'description (msg (G_ "A [[tunnel|Glossary#tunnel]] makes a service on this computer reachable from the internet, past the router and its firewall."))) (list 'more "File-Sharing-Tunnels"))
                (map tunnel-row tunnels))
          '())
      (if (pair? adhocs)

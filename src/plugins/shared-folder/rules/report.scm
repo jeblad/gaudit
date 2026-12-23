@@ -530,11 +530,11 @@
          ;; Home has a row per group, made from the
          ;; groups below.
          (list (list 'section (list 'title (msg (G_ "The Folder for Sharing")))
-                     (list 'description (msg (G_ "The one your desktop uses for what you share with others on the local network.")))))
+                     (list 'description (msg (G_ "The one your desktop uses for what you share with others on the local network."))) (list 'more "Shared-Folders-The-Folder-for-Sharing")))
          (list (config-row config))
          (if (> n-others 0)
              (cons (list 'section (list 'title (msg (G_ "Folders That Look Like It")))
-                         (list 'description (msg (G_ "Their names are ones the folder for sharing has had, in another language or an older version. Two such folders make it unclear which one is shared."))))
+                         (list 'description (msg (G_ "Their names are ones the folder for sharing has had, in another language or an older version. Two such folders make it unclear which one is shared."))) (list 'more "Shared-Folders-The-Folder-for-Sharing"))
                    (map folder-row others))
              '())
          (if (> n-services 0)
@@ -557,12 +557,12 @@
              '())
          (if gnome
              (list (list 'section (list 'title (msg (G_ "GNOME Sharing")))
-                         (list 'description (msg (G_ "Shares the folder for sharing with others on the local network, on the networks it is switched on for, in Settings under Sharing."))))
+                         (list 'description (msg (G_ "Shares the folder for sharing with others on the local network, on the networks it is switched on for, in Settings under Sharing."))) (list 'more "Locked-Until-Needed"))
                    (gnome-row gnome-entry (lock-of locks "webdav")))
              '())
          (if media
              (cons (list 'section (list 'title (msg (G_ "Media Sharing (DLNA)")))
-                         (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))))
+                         (list 'description (msg (G_ "Lets televisions, speakers and other devices on the local network play your music, videos and pictures. DLNA has no password at all: whatever is shared, anyone on the network can see."))) (list 'more "Locked-Until-Needed"))
                    (media-rows media-entry services locks))
              '())
          ;; Bluetooth: GNOME receives files only while
@@ -581,19 +581,19 @@
              '())
          (if (pair? servers)
              (cons (list 'section (list 'title (msg (G_ "Other Servers")))
-                         (list 'description (msg (G_ "Servers that share files with other computers. The program checks only that they are there and start, not how they are set up."))))
+                         (list 'description (msg (G_ "Servers that share files with other computers. The program checks only that they are there and start, not how they are set up."))) (list 'more "Locked-Until-Needed"))
                    (map (lambda (e) (server-row e (lock-of locks (field (cdr e) 'id)))) servers))
              '())
          (if (pair? ftps)
              (cons (list 'section (list 'title (msg (G_ "FTP")))
-                         (list 'description (msg (G_ "Lets other computers fetch, and maybe send, files. Unless TLS is required, FTP sends passwords and files unencrypted."))))
+                         (list 'description (msg (G_ "Lets other computers fetch, and maybe send, files. Unless TLS is required, FTP sends passwords and files unencrypted."))) (list 'more "Locked-Until-Needed"))
                    (map (lambda (e) (ftp-row e (lock-of locks (field (cdr e) 'id)))) ftps))
              '())
          (if nfs-server
              (let* ((lock (lock-of locks "nfs")) (on (= (field nfs-server 'on) 1))
                     (lr (locked-row lock (msg (G_ "The NFS server")))))
                (cons (list 'section (list 'title (msg (G_ "NFS")))
-                           (list 'description (msg (G_ "Shares folders with other computers, mostly Linux and macOS, as /etc/exports names them."))))
+                           (list 'description (msg (G_ "Shares folders with other computers, mostly Linux and macOS, as /etc/exports names them."))) (list 'more "Locked-Until-Needed"))
                      (append
                       (cond (lr (list lr))
                             ((and (not on) (null? nfs-exports))

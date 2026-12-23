@@ -96,6 +96,7 @@ add_executable(gaudit
   main.c
   gaudit-environ.c
   gaudit-local-session.c
+  gaudit-admin-account.c
   gaudit-environ-page.c
   gaudit-app.c
   gaudit-orchestrator.c

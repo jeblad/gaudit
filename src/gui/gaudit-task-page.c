@@ -733,7 +733,9 @@ static void on_conf_done(gaudit_run_status status, const GauditRunResult *result
     if (status == GAUDIT_RUN_CANCELLED)
         conf_say(c, _("Canceled, so nothing was changed."));
     else if (status == GAUDIT_RUN_DENIED)
-        conf_say(c, _("The password was not accepted, so nothing was changed."));
+        conf_say(c, gaudit_session_can_elevate()
+                        ? _("The password was not accepted, so nothing was changed.")
+                        : _("It needs an administrator's account, so nothing was changed."));
     else if (status != GAUDIT_RUN_OK || result == NULL || result->kind != GAUDIT_RESULT_CONF)
         conf_say(c, _("It could not be done, so nothing was changed."));
     else {
@@ -1534,7 +1536,9 @@ static void on_session_fix_done(gaudit_run_status status, const GauditRunResult 
         else if (status == GAUDIT_RUN_CANCELLED)
             text = g_strdup(_("Canceled, so nothing was run."));
         else if (status == GAUDIT_RUN_DENIED)
-            text = g_strdup(_("The password was not accepted, so nothing was run."));
+            text = g_strdup(gaudit_session_can_elevate()
+                                ? _("The password was not accepted, so nothing was run.")
+                                : _("It needs an administrator's account, so nothing was run."));
         else if (status == GAUDIT_RUN_OK && result != NULL && result->kind == GAUDIT_RESULT_EXEC
                  && r->failed != NULL)
             /* Translators: %d is a program's exit code, then the step's

@@ -122,6 +122,23 @@ static guint home_level(GauditWindow *self);
 static void fill_check_row(GauditWindow *self, gsize i);
 static void fill_check_rows(GauditWindow *self);
 
+/* What a check that needs administrator rights says where this account
+ * cannot get them: in a remote session, or not an administrator at all. */
+static const char *admin_needed_text(void)
+{
+    return gaudit_session_remote()
+        ? _("Not checked: no administrator rights in a remote session")
+        : _("Not checked: it needs an administrator's account");
+}
+
+/* A run through the helper refused: by the password dialog, or before it
+ * where the account cannot get the rights. */
+static const char *denied_text(void)
+{
+    return gaudit_session_can_elevate() ? _("Not checked: the password was not accepted")
+                                        : admin_needed_text();
+}
+
 /* Whether every check that needs the password at the chosen level has run
  * and passed in this session (the status-ok shield); the others count in
  * the summary as findings. At Quick there are none: the shield stays high. */
@@ -593,15 +610,21 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
     g_autoptr(GPtrArray) missing = gaudit_task_missing_packages(task, self->pkg);
     gboolean waits_for_admin = missing != NULL && missing->len == 0 && self->results[i].note == NULL
                                && gaudit_task_home_needs_admin(task, home_level(self))
-                               && !gaudit_session_elevated();
+                               && !gaudit_session_elevated() && gaudit_session_can_elevate();
+    gboolean needs_admin = missing != NULL && missing->len == 0 && self->results[i].note == NULL
+                           && gaudit_task_home_needs_admin(task, home_level(self))
+                           && !gaudit_session_can_elevate();
     /* A row that needs the user to switch to administrator gets a question
-     * mark: something must be done. Otherwise the plugin's own icon. */
+     * mark: something must be done. Otherwise the plugin's own icon, also
+     * where the account cannot become administrator: nothing to be done
+     * here. */
     gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
         waits_for_admin ? "gaudit-questionmark-symbolic" : task->icon));
     adw_action_row_set_subtitle(row, missing == NULL ? _("Not available on this system")
                                    : missing->len > 0 ? _("Software is missing")
                                    : self->results[i].note != NULL ? self->results[i].note
                                    : waits_for_admin ? _("Switch to administrator to run this check")
+                                   : needs_admin ? admin_needed_text()
                                    : _("Not run yet"));
 }
 
@@ -652,11 +675,13 @@ static void fill_self_row(GauditWindow *self)
         set_row_title_when(row, title, self->self_when, home_timestamps_differ(self));
         return;
     }
-    gboolean waits = !gaudit_session_elevated();
+    gboolean can = gaudit_session_can_elevate();
+    gboolean waits = !gaudit_session_elevated() && can;
     gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
         waits ? "gaudit-questionmark-symbolic" : "gaudit-status-unknown-symbolic"));
     adw_action_row_set_subtitle(row, self->self_note != NULL ? self->self_note
                                    : waits ? _("Switch to administrator to run this check")
+                                   : !can ? admin_needed_text()
                                    : _("Not run yet"));
 }
 
@@ -808,6 +833,20 @@ static AdwNavigationPage *build_home(GauditWindow *self)
             adw_action_row_set_subtitle_lines(remote_row, 0);
             adw_action_row_add_prefix(remote_row, gaudit_verdict_icon_new(GAUDIT_VERDICT_WARNING));
             adw_preferences_group_add(machine, GTK_WIDGET(remote_row));
+        }
+        /* An account that cannot become administrator: a fact, so no
+         * verdict, with the switch's own icon of one person. */
+        if (!gaudit_session_admin_account()) {
+            AdwActionRow *account_row = ADW_ACTION_ROW(adw_action_row_new());
+            adw_preferences_row_set_title(ADW_PREFERENCES_ROW(account_row),
+                                          _("Your account is not an administrator"));
+            adw_action_row_set_subtitle(account_row,
+                _("Checks and changes that need administrator rights are not run. You can still "
+                  "check and fix what is your own. An administrator can run the rest from their own "
+                  "account."));
+            adw_action_row_set_subtitle_lines(account_row, 0);
+            adw_action_row_add_prefix(account_row, gtk_image_new_from_icon_name("gaudit-user-symbolic"));
+            adw_preferences_group_add(machine, GTK_WIDGET(account_row));
         }
         /* gAudit checking itself, at Thorough: it needs the password. */
         AdwActionRow *self_row = ADW_ACTION_ROW(adw_action_row_new());
@@ -1684,8 +1723,9 @@ static void switch_update(GauditWindow *self, GtkWidget *box)
     }
     /* The content's own only while the sidebar is out of view. */
     gboolean collapsed = self->split != NULL && adw_overlay_split_view_get_collapsed(self->split);
-    gtk_widget_set_visible(box, g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL
-                                || collapsed);
+    gtk_widget_set_visible(box, gaudit_session_admin_account()
+                                && (g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL
+                                    || collapsed));
     /* A disc in the accent color behind it while a check waits for the
      * rights: not an error, it shows where the switch is. */
     if (self->attention)
@@ -2129,7 +2169,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
         self->self_note =
             status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or the check "
                                                "was stopped")
-            : status == GAUDIT_RUN_DENIED ? _("Not checked: the password was not accepted")
+            : status == GAUDIT_RUN_DENIED ? denied_text()
             : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
             : _("The check could not be completed");
         fill_self_row(self);
@@ -2150,7 +2190,7 @@ void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_
         status == GAUDIT_RUN_CANCELLED && !admin ? _("Not checked: it was stopped")
         : status == GAUDIT_RUN_CANCELLED ? _("Not checked: no password was given, or the check "
                                              "was stopped")
-        : status == GAUDIT_RUN_DENIED ? _("Not checked: the password was not accepted")
+        : status == GAUDIT_RUN_DENIED ? denied_text()
         : status == GAUDIT_RUN_OK ? _("Another check is running. Try again when it has finished")
         : _("The check could not be completed");
     fill_check_row(self, task_index);

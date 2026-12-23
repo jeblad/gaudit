@@ -139,6 +139,21 @@ gboolean gaudit_session_elevated(void);
  * switch gives no administrator rights. Found once. */
 gboolean gaudit_session_remote(void);
 
+/* Whether this account can become administrator at all
+ * (gaudit-admin-account.h). When it cannot, no run goes through the
+ * helper and the switch is not shown; unknown counts as can. Found once. */
+gboolean gaudit_session_admin_account(void);
+
+#if GAUDIT_DEVELOPER_BUILD
+/* Developer builds only (--pretend-not-admin): take this account as one
+ * that cannot become administrator. Before anything asks. */
+void gaudit_session_pretend_not_admin(void);
+#endif
+
+/* Whether the switch can give administrator rights here: an account that
+ * can, in a session that is not remote. */
+gboolean gaudit_session_can_elevate(void);
+
 /* Called whenever that changes. */
 void gaudit_session_set_elevated_listener(void (*fn)(gboolean on, gpointer user_data),
                                           gpointer user_data);

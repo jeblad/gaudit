@@ -364,7 +364,9 @@ static void on_run_done(gaudit_run_status status, const GauditRunResult *result,
              _("No password was given, so nothing was checked."));
     } else if (status == GAUDIT_RUN_DENIED) {
         show(job, "dialog-password-symbolic", _("Not authorized"),
-             _("The password was not accepted, or this account may not run administrator checks."));
+             gaudit_session_can_elevate()
+                 ? _("The password was not accepted, or this account may not run administrator checks.")
+                 : _("This check needs administrator rights, and this account cannot get them here."));
     } else {
         show(job, "dialog-warning-symbolic", _("The check could not be completed"),
              _("Nothing is known from this run."));

@@ -648,6 +648,13 @@ static void gaudit_app_startup(GApplication *app)
 
     g_action_map_add_action_entries(G_ACTION_MAP(app), app_actions,
                                     G_N_ELEMENTS(app_actions), app);
+    /* An account that cannot become administrator has no switch, and the
+     * action does nothing either, whatever starts it. */
+    if (!gaudit_session_admin_account()) {
+        GAction *elevate = g_action_map_lookup_action(G_ACTION_MAP(app), "elevate");
+        if (elevate != NULL)
+            g_simple_action_set_enabled(G_SIMPLE_ACTION(elevate), FALSE);
+    }
     set_accel(app, "app.preferences", "<Control>comma");
     set_accel(app, "app.shortcuts", "<Control>question");
     set_accel(app, "app.quit", "<Control>q");
@@ -699,6 +706,8 @@ static int on_local_options(GApplication *app, GVariantDict *options, gpointer d
         g_printerr("gaudit: --pretend-missing takes ids like ufw,clamav\n");
         return 2;
     }
+    if (g_variant_dict_contains(options, "pretend-not-admin"))
+        gaudit_session_pretend_not_admin();
     return -1;  /* go on */
 }
 #endif
@@ -711,6 +720,10 @@ static void gaudit_app_init(GauditApp *self)
                                   G_OPTION_ARG_STRING,
                                   "Pretend these tools are not installed (developer builds)",
                                   "ufw,clamav");
+    g_application_add_main_option(G_APPLICATION(self), "pretend-not-admin", 0, G_OPTION_FLAG_NONE,
+                                  G_OPTION_ARG_NONE,
+                                  "Pretend this account cannot become administrator (developer builds)",
+                                  NULL);
     g_signal_connect(self, "handle-local-options", G_CALLBACK(on_local_options), NULL);
 #endif
     /* Only fails on out-of-memory, which GLib treats as fatal anyway. */

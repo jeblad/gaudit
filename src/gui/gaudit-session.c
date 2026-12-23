@@ -4,6 +4,7 @@
 #include "collector.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
+#include "gaudit-admin-account.h"
 #include "gaudit-local-session.h"
 #include "gaudit-task.h"
 
@@ -405,9 +406,10 @@ static void pump(void)
 
 static void queue_helper_part(Run *run, const char *command)
 {
-    /* Never from a session of remote administration: refused here, before
-     * any password is asked for (the helper and polkit refuse it too). */
-    if (gaudit_session_remote()) {
+    /* Never from a session of remote administration, nor from an account
+     * that cannot become administrator: refused here, before any password
+     * is asked for (the helper and polkit refuse it too). */
+    if (!gaudit_session_can_elevate()) {
         end_run(run, GAUDIT_RUN_DENIED);
         return;
     }
@@ -726,6 +728,35 @@ gboolean gaudit_session_remote(void)
         g_once_init_leave(&once, 1);
     }
     return remote;
+}
+
+#if GAUDIT_DEVELOPER_BUILD
+static gboolean pretend_not_admin;
+
+void gaudit_session_pretend_not_admin(void)
+{
+    pretend_not_admin = TRUE;
+}
+#endif
+
+gboolean gaudit_session_admin_account(void)
+{
+    static gsize once;
+    static gboolean admin;
+    if (g_once_init_enter(&once)) {
+        admin = gaudit_admin_account(getuid()) != GAUDIT_ADMIN_NO;
+#if GAUDIT_DEVELOPER_BUILD
+        if (pretend_not_admin)
+            admin = FALSE;
+#endif
+        g_once_init_leave(&once, 1);
+    }
+    return admin;
+}
+
+gboolean gaudit_session_can_elevate(void)
+{
+    return gaudit_session_admin_account() && !gaudit_session_remote();
 }
 
 gboolean gaudit_session_elevated(void)

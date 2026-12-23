@@ -367,6 +367,10 @@ add_executable(test_local_session test_local_session.c ${PROJECT_SOURCE_DIR}/src
 target_include_directories(test_local_session PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
 add_test(NAME local-session COMMAND test_local_session)
 
+add_executable(test_admin_account test_admin_account.c ${PROJECT_SOURCE_DIR}/src/gui/gaudit-admin-account.c)
+target_include_directories(test_admin_account PRIVATE ${PROJECT_SOURCE_DIR}/src/gui)
+add_test(NAME admin-account COMMAND test_admin_account)
+
 # Firewall: its line format, and its collection on a tree of the test's own.
 add_executable(test_firewall test_firewall.c
                ${PROJECT_SOURCE_DIR}/src/plugins/firewall/orchestrator/firewall.c)

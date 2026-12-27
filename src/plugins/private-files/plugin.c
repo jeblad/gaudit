@@ -19,8 +19,8 @@ const GauditTaskInfo gaudit_plugin_private_files = {
                   "folder on the way into account. A secret only you can read is normal: your SSH "
                   "keys are an example. One others can read is a warning.\n\nAt the Quick level "
                   "it goes by file names only. The Normal level also reads the start of files, to "
-                  "recognize a key whatever it is called. The Thorough level also searches caches "
-                  "and the network folders mounted in your home folder.\n\nIt never shows the "
+                  "recognize a key whatever it is called. The Thorough level also searches caches, "
+                  "and the network folders mounted in your home folder by file name only.\n\nIt never shows the "
                   "content of a file, and keeps nothing: the list lives on screen only. It needs no "
                   "password. It changes nothing unless you ask it to fix a file, and then only "
                   "takes others' access away."),

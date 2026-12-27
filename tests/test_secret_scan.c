@@ -226,6 +226,22 @@ int main(void)
 
     CHECK(gaudit_secret_scan("relative", getuid(), collect, NULL, &st) == -1);
 
+    /* No limit on how deep: a key 20 folders down is found. */
+    {
+        char rel[512] = "deep";
+        dir(rel, 0755);
+        for (int i = 0; i < 19; i++) {
+            strcat(rel, "/d");
+            dir(rel, 0755);
+        }
+        char key_rel[600];
+        snprintf(key_rel, sizeof key_rel, "%s/stray", rel);
+        file(key_rel, "-----BEGIN OPENSSH PRIVATE KEY-----\n" B64 "\n-----END OPENSSH PRIVATE KEY-----\n", 0600);
+        n_hits = 0;
+        CHECK(gaudit_secret_scan(base, getuid(), collect, NULL, &st) == 0);
+        CHECK(reason_of(key_rel, NULL) != NULL);
+    }
+
     if (failures)
         fprintf(stderr, "%d check(s) failed (fixtures in %s, %d hits)\n", failures, base, n_hits);
     else

@@ -8,7 +8,8 @@
  *   normal    and the start of files read, to recognize a key whatever it
  *             is called;
  *   thorough  and caches, and the network and FUSE folders mounted inside
- *             the home folder, each searched as an area of its own.
+ *             the home folder, each searched as an area of its own, by name
+ *             only, since reading a file there fetches it from the server.
  * A folder on a removable disk is never searched. A path is reported once,
  * and a deeper level finds everything a shallower one does. Reports path,
  * reason, mode and reach, never any content. Those others can reach come
@@ -184,8 +185,8 @@ static int emit_area(FILE *out, unsigned index, const char *path, gaudit_area_st
 }
 
 /* Progress: "(progress (count N) (where "..."))", entries looked at so
- * far and the folder being searched ("~" for the home folder), at most
- * every two seconds, so the GUI can show the search is alive and where it
+ * far and the folder being searched ("~" for the home folder), about
+ * every second, so the GUI can show the search is alive and where it
  * is slow. Not part of the collection. */
 typedef struct {
     FILE *out;
@@ -236,7 +237,7 @@ static void on_progress(unsigned long entries, const char *rel, void *ctx)
     progress_state *p = ctx;
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
-    if (now.tv_sec - p->last_time.tv_sec < 2)
+    if (now.tv_sec - p->last_time.tv_sec < 1)
         return;
     p->last_time = now;
     /* Where it was then, narrowed to what it shares with where it is now. */
@@ -380,7 +381,12 @@ int gaudit_private_files_collect(const struct passwd *pw, gaudit_secrets_depth d
             clock_gettime(CLOCK_MONOTONIC, &area_start);
             st.area = n_areas;
             progress_where(&progress, real);
-            if (gaudit_secret_scan_area(real, getuid(), on_hit, &st, &area_stats) == 0) {
+            /* A network or FUSE folder by name only: reading a file there
+             * fetches it from the server. */
+            gaudit_secret_scan_set_content(0);
+            int scanned = gaudit_secret_scan_area(real, getuid(), on_hit, &st, &area_stats);
+            gaudit_secret_scan_set_content(reads);
+            if (scanned == 0) {
                 st.sum.truncated |= area_stats.truncated;
                 progress.done += area_stats.dirs + area_stats.files;
             }

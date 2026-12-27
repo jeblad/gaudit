@@ -41,9 +41,9 @@ typedef struct {
     unsigned dirs;
     unsigned files;
     unsigned read;       /* files whose start was read */
-    unsigned skipped;    /* folders left out (noise, other filesystems, depth) */
+    unsigned skipped;    /* folders left out (program code, caches, other filesystems) */
     unsigned caches;     /* of them, caches (searched only on request) */
-    int truncated;       /* stopped at the entry limit */
+    int truncated;       /* no longer set: the search has no entry limit; kept for the line format */
 } gaudit_secret_stats;
 
 typedef void (*gaudit_secret_fn)(const gaudit_secret_hit *hit, void *ctx);

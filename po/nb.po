@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 15:08+0100\n"
+"POT-Creation-Date: 2026-12-27 10:29+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -78,7 +78,7 @@ msgstr "Sjekk sikkerhetstilstanden på denne datamaskinen"
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:330
+#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:371
 msgid "The report could not be made"
 msgstr "Rapporten kunne ikke lages"
 
@@ -418,8 +418,8 @@ msgstr "Tilbakestill parametrene"
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:45
-#: src/gui/gaudit-run-page.c:570 src/gui/gaudit-run-page.c:604
+#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:84
+#: src/gui/gaudit-run-page.c:635 src/gui/gaudit-run-page.c:669
 #: src/gui/gaudit-report.c:1303
 msgid "Report"
 msgstr "Rapport"
@@ -496,7 +496,7 @@ msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
 #: src/gui/gaudit-window.c:2193 src/gui/gaudit-window.c:2214
-#: src/gui/gaudit-run-page.c:372
+#: src/gui/gaudit-run-page.c:413
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
@@ -589,7 +589,7 @@ msgstr "Trenger oppmerksomhet"
 msgid "Serious"
 msgstr "Alvorlig"
 
-#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:104
+#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:145
 msgid "Unknown"
 msgstr "Ukjent"
 
@@ -1154,90 +1154,87 @@ msgstr "Lås opp"
 msgid "Lock"
 msgstr "Lås"
 
-#: src/gui/gaudit-run-page.c:59
+#: src/gui/gaudit-run-page.c:98
 msgid "Making the report…"
 msgstr "Lager rapporten …"
 
-#: src/gui/gaudit-run-page.c:78
+#: src/gui/gaudit-run-page.c:119
 msgid "Parameters"
 msgstr "Parametre"
 
-#: src/gui/gaudit-run-page.c:79
+#: src/gui/gaudit-run-page.c:120
 msgid ""
-"What the report below is made with. A change is kept at once, and Update "
+"What the report below is made with. A change is kept at once, and Search "
 "makes the report again."
 msgstr ""
 "Dette er det rapporten under er laget med. En endring beholdes med en gang, "
-"og Oppdater lager rapporten på nytt."
+"og Søk lager rapporten på nytt."
 
-#: src/gui/gaudit-run-page.c:108
+#: src/gui/gaudit-run-page.c:149
 msgid "No changed package files found"
 msgstr "Fant ingen endrede pakkefiler"
 
-#: src/gui/gaudit-run-page.c:111
+#: src/gui/gaudit-run-page.c:152
 #, c-format
 msgid "%lu package file has changed or is missing"
 msgid_plural "%lu package files have changed or are missing"
 msgstr[0] "%lu pakkefil er endret eller mangler"
 msgstr[1] "%lu pakkefiler er endret eller mangler"
 
-#: src/gui/gaudit-run-page.c:115
+#: src/gui/gaudit-run-page.c:156
 msgid "Some package files could not be checked"
 msgstr "Noen pakkefiler kunne ikke sjekkes"
 
-#: src/gui/gaudit-run-page.c:130
+#: src/gui/gaudit-run-page.c:171
 msgid "Waiting for the password"
 msgstr "Venter på passordet"
 
-#: src/gui/gaudit-run-page.c:135 src/gui/gaudit-report.c:966
+#: src/gui/gaudit-run-page.c:176 src/gui/gaudit-report.c:966
 #: src/gui/gaudit-report.c:968
 msgid "Waiting for administrator rights"
 msgstr "Venter på administratorrettigheter"
 
 #
-#: src/gui/gaudit-run-page.c:137
+#: src/gui/gaudit-run-page.c:178
 msgid ""
 "Use the switch in the header bar to give the password. The check goes on "
 "from there."
 msgstr ""
 "Bruk bryteren i tittellinjen for å gi passordet. Sjekken fortsetter derfra."
 
-#: src/gui/gaudit-run-page.c:306
+#: src/gui/gaudit-run-page.c:347
 msgid "Set Up"
 msgstr "Sett opp"
 
-#: src/gui/gaudit-run-page.c:331
+#: src/gui/gaudit-run-page.c:372
 msgid "The check ran, but its report could not be put together."
 msgstr "Sjekken ble kjørt, men rapporten kunne ikke settes sammen."
 
-#: src/gui/gaudit-run-page.c:352 src/gui/gaudit-run-page.c:568
+#: src/gui/gaudit-run-page.c:393 src/gui/gaudit-run-page.c:633
 msgid "Writing the report…"
 msgstr "Skriver rapporten …"
 
-#: src/gui/gaudit-run-page.c:361
+#: src/gui/gaudit-run-page.c:402
 msgid "The search was stopped"
 msgstr "Søket ble stoppet"
 
-#: src/gui/gaudit-run-page.c:362
-msgid ""
-"Nothing is known from this run. Run it again, perhaps with fewer folders."
-msgstr ""
-"Ingenting er kjent fra denne kjøringen. Kjør den på nytt, kanskje med færre "
-"mapper."
+#: src/gui/gaudit-run-page.c:403 src/gui/gaudit-run-page.c:414
+msgid "Nothing is known from this run."
+msgstr "Ingenting er kjent fra denne kjøringen."
 
-#: src/gui/gaudit-run-page.c:364
+#: src/gui/gaudit-run-page.c:405
 msgid "The check was canceled"
 msgstr "Sjekken ble avbrutt"
 
-#: src/gui/gaudit-run-page.c:365
+#: src/gui/gaudit-run-page.c:406
 msgid "No password was given, so nothing was checked."
 msgstr "Det ble ikke oppgitt noe passord, så ingenting ble sjekket."
 
-#: src/gui/gaudit-run-page.c:367
+#: src/gui/gaudit-run-page.c:408
 msgid "Not authorized"
 msgstr "Ikke autorisert"
 
-#: src/gui/gaudit-run-page.c:369
+#: src/gui/gaudit-run-page.c:410
 msgid ""
 "The password was not accepted, or this account may not run administrator "
 "checks."
@@ -1246,70 +1243,78 @@ msgstr ""
 "administratorsjekker."
 
 #
-#: src/gui/gaudit-run-page.c:370
+#: src/gui/gaudit-run-page.c:411
 msgid ""
 "This check needs administrator rights, and this account cannot get them here."
 msgstr ""
 "Denne sjekken krever administratorrettigheter, og denne kontoen kan ikke få "
 "dem her."
 
-#: src/gui/gaudit-run-page.c:373
-msgid "Nothing is known from this run."
-msgstr "Ingenting er kjent fra denne kjøringen."
-
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
-#: src/gui/gaudit-run-page.c:421
+#: src/gui/gaudit-run-page.c:470
 #, c-format
 msgid "Looked at %s file or folder so far · now in %s"
 msgid_plural "Looked at %s files and folders so far · now in %s"
 msgstr[0] "Har undersøkt %s fil eller mappe så langt · nå i %s"
 msgstr[1] "Har undersøkt %s filer og mapper så langt · nå i %s"
 
-#: src/gui/gaudit-run-page.c:424
+#: src/gui/gaudit-run-page.c:473
 #, c-format
 msgid "Looked at %s file or folder so far."
 msgid_plural "Looked at %s files and folders so far."
 msgstr[0] "Har undersøkt %s fil eller mappe så langt."
 msgstr[1] "Har undersøkt %s filer og mapper så langt."
 
-#: src/gui/gaudit-run-page.c:429
+#: src/gui/gaudit-run-page.c:482
+msgid "Under one file or folder a second here, so the folder is slow."
+msgstr "Under én fil eller mappe i sekundet her, så mappen er langsom."
+
+#. Translators: %s is a number, e.g. "1 234".
+#: src/gui/gaudit-run-page.c:484
+#, c-format
+msgid "About %s file or folder a second here."
+msgid_plural "About %s files and folders a second here."
+msgstr[0] "Omtrent %s fil eller mappe i sekundet her."
+msgstr[1] "Omtrent %s filer og mapper i sekundet her."
+
+#: src/gui/gaudit-run-page.c:494
 msgid "The search is taking a long time. Keep going?"
 msgstr "Søket tar lang tid. Fortsette?"
 
-#: src/gui/gaudit-run-page.c:434
+#: src/gui/gaudit-run-page.c:499
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:437 src/disks/disk-scan.c:421
+#: src/gui/gaudit-run-page.c:502 src/disks/disk-scan.c:421
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/gui/gaudit-run-page.c:496
+#: src/gui/gaudit-run-page.c:561
 msgid "Waiting for the other check to finish…"
 msgstr "Venter på at den andre sjekken blir ferdig …"
 
-#: src/gui/gaudit-run-page.c:508
+#: src/gui/gaudit-run-page.c:573
 msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
-#: src/gui/gaudit-run-page.c:518
+#: src/gui/gaudit-run-page.c:583
 msgid "In progress…"
 msgstr "Pågår …"
 
-#: src/gui/gaudit-run-page.c:520
+#: src/gui/gaudit-run-page.c:585
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
-#: src/gui/gaudit-run-page.c:530
+#: src/gui/gaudit-run-page.c:595
 msgid "Starting the search again…"
 msgstr "Starter søket på nytt …"
 
-#: src/gui/gaudit-run-page.c:537
+#: src/gui/gaudit-run-page.c:602
 msgid "Already in progress. Restart it?"
 msgstr "Pågår allerede. Starte den på nytt?"
 
-#: src/gui/gaudit-run-page.c:539
+#: src/gui/gaudit-run-page.c:604
 msgid ""
 "Another check is still running. You can stop it and start this one, or wait: "
 "this one then starts when the other has finished."
@@ -1317,11 +1322,11 @@ msgstr ""
 "En annen sjekk kjører fortsatt. Du kan stoppe den og starte denne, eller "
 "vente: denne starter da når den andre er ferdig."
 
-#: src/gui/gaudit-run-page.c:545
+#: src/gui/gaudit-run-page.c:610
 msgid "Stop and Restart"
 msgstr "Stopp og start på nytt"
 
-#: src/gui/gaudit-run-page.c:549
+#: src/gui/gaudit-run-page.c:614
 msgid "Wait"
 msgstr "Vent"
 
@@ -2053,8 +2058,8 @@ msgid ""
 "\n"
 "At the Quick level it goes by file names only. The Normal level also reads "
 "the start of files, to recognize a key whatever it is called. The Thorough "
-"level also searches caches and the network folders mounted in your home "
-"folder.\n"
+"level also searches caches, and the network folders mounted in your home "
+"folder by file name only.\n"
 "\n"
 "It never shows the content of a file, and keeps nothing: the list lives on "
 "screen only. It needs no password. It changes nothing unless you ask it to "
@@ -2069,8 +2074,8 @@ msgstr ""
 "\n"
 "På nivået Rask går den bare etter filnavn. Nivået Vanlig leser også starten "
 "av filer, for å kjenne igjen en nøkkel uansett hva den heter. Nivået Grundig "
-"søker også i hurtiglagre og i nettverksmapper som er montert i hjemmemappen "
-"din.\n"
+"søker også i hurtiglagre, og i nettverksmapper som er montert i hjemmemappen "
+"din, der bare etter filnavn.\n"
 "\n"
 "Den viser aldri innholdet i en fil og tar ikke vare på noe: listen finnes "
 "bare på skjermen. Den trenger ikke passord. Den endrer ingenting med mindre "
@@ -4172,6 +4177,12 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#~ msgid ""
+#~ "Nothing is known from this run. Run it again, perhaps with fewer folders."
+#~ msgstr ""
+#~ "Ingenting er kjent fra denne kjøringen. Kjør den på nytt, kanskje med "
+#~ "færre mapper."
 
 #, c-format
 #~ msgid "Used at the %s level and above"

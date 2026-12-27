@@ -12,6 +12,8 @@
 #include "gaudit/run.h"
 #include "gaudit-window.h"
 
+#define RATE_WINDOW 10
+
 typedef struct {
     AdwStatusPage *status;  /* weak: the page may be left while the run goes on */
     const GauditTaskInfo *task;
@@ -22,19 +24,56 @@ typedef struct {
     GtkWidget *ask;         /* weak: the "keep going?" buttons, while shown */
     guint waiting_id;       /* hears when its run waits for administrator rights */
     gboolean restart;       /* Search: a run under way with other parameters is stopped, not asked about */
+    /* How fast the search goes: what was counted at each of the last
+     * seconds, oldest first, so the speed is taken over the last ten. */
+    guint64 counts[RATE_WINDOW];
+    gint64 times[RATE_WINDOW];
+    guint n_counts;
 } RunJob;
+
+/* While a run goes on, how far it has come: a line at the very end of
+ * the page, so its text changing moves nothing above it. */
+static GtkWidget *progress_line(AdwStatusPage *status)
+{
+    GtkWidget *label = gtk_label_new(NULL);
+    gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_justify(GTK_LABEL(label), GTK_JUSTIFY_CENTER);
+    gtk_widget_add_css_class(label, "dim-label");
+    gtk_widget_set_visible(label, FALSE);
+    g_object_set_data_full(G_OBJECT(status), "gaudit-progress", g_object_ref(label), g_object_unref);
+    return label;
+}
+
+static void set_progress(AdwStatusPage *status, const char *text)
+{
+    GtkWidget *label = status != NULL ? g_object_get_data(G_OBJECT(status), "gaudit-progress") : NULL;
+    if (label == NULL)
+        return;
+    gtk_label_set_text(GTK_LABEL(label), text != NULL ? text : "");
+    gtk_widget_set_visible(label, text != NULL && text[0] != '\0');
+}
 
 /* For a plugin with parameters of its own, the page
  * is the shield at the top, then two sections a level above the groups:
  * Parameters, then Report. child is what the Report section shows now;
- * NULL with busy, a spinner: the report is being made. */
+ * NULL with busy, a spinner: the report is being made. While busy, the
+ * progress line comes last. */
 static void set_child(AdwStatusPage *status, GtkWidget *child, gboolean busy)
 {
     if (status == NULL)
         return;
+    g_object_set_data(G_OBJECT(status), "gaudit-progress", NULL);
     GtkWidget *top = g_object_get_data(G_OBJECT(status), "gaudit-top");
     if (top == NULL) {
-        adw_status_page_set_child(status, child);
+        if (!busy) {
+            adw_status_page_set_child(status, child);
+            return;
+        }
+        GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
+        if (child != NULL)
+            gtk_box_append(GTK_BOX(box), child);
+        gtk_box_append(GTK_BOX(box), progress_line(status));
+        adw_status_page_set_child(status, box);
         return;
     }
     GtkWidget *parent = gtk_widget_get_parent(top);
@@ -63,6 +102,8 @@ static void set_child(AdwStatusPage *status, GtkWidget *child, gboolean busy)
     }
     if (child != NULL)
         gtk_box_append(GTK_BOX(box), child);
+    if (busy)
+        gtk_box_append(GTK_BOX(box), progress_line(status));
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), box);
     adw_status_page_set_child(status, clamp);
@@ -76,7 +117,7 @@ static void with_parameters(AdwStatusPage *status, const GauditTaskInfo *task)
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
     GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_box_append(GTK_BOX(head), gaudit_section_title_new(_("Parameters")));
-    GtkWidget *lead = gtk_label_new(_("What the report below is made with. A change is kept at once, and Update "
+    GtkWidget *lead = gtk_label_new(_("What the report below is made with. A change is kept at once, and Search "
                                       "makes the report again."));
     gtk_label_set_wrap(GTK_LABEL(lead), TRUE);
     gtk_label_set_xalign(GTK_LABEL(lead), 0.0f);
@@ -359,7 +400,7 @@ static void on_run_done(gaudit_run_status status, const GauditRunResult *result,
         return;
     } else if (status == GAUDIT_RUN_CANCELLED && !gaudit_command_needs_admin(job->command)) {
         show(job, "dialog-information-symbolic", _("The search was stopped"),
-             _("Nothing is known from this run. Run it again, perhaps with fewer folders."));
+             _("Nothing is known from this run."));
     } else if (status == GAUDIT_RUN_CANCELLED) {
         show(job, "dialog-information-symbolic", _("The check was canceled"),
              _("No password was given, so nothing was checked."));
@@ -409,13 +450,21 @@ static gboolean on_tick(gpointer user_data)
     }
     const char *where = NULL;
     guint64 n = gaudit_session_progress(job->command, &where);
+    /* The count at this second, the oldest of the last ten dropped. */
+    if (job->n_counts == RATE_WINDOW) {
+        memmove(job->counts, job->counts + 1, (RATE_WINDOW - 1) * sizeof job->counts[0]);
+        memmove(job->times, job->times + 1, (RATE_WINDOW - 1) * sizeof job->times[0]);
+        job->n_counts--;
+    }
+    job->counts[job->n_counts] = n;
+    job->times[job->n_counts++] = g_get_monotonic_time();
     if (n > 0) {
         /* Translators: %s is a number, e.g. "1 234 567". */
         g_autofree char *count = g_strdup_printf("%'" G_GUINT64_FORMAT, n);
         g_autofree char *shown = where != NULL ? g_utf8_make_valid(where, -1) : NULL;
-        /* The status page's description is markup: the folder comes from the
-         * system, so it is escaped. */
-        g_autofree char *safe = shown != NULL ? g_markup_escape_text(shown, -1) : NULL;
+        /* The progress line is plain text, never markup: the folder comes
+         * from the system. */
+        const char *safe = shown;
         g_autofree char *text = safe != NULL
             /* Translators: "<count> … · now in <folder>", e.g. "/mnt/backup". */
             ? g_strdup_printf(ngettext("Looked at %s file or folder so far · now in %s",
@@ -423,7 +472,23 @@ static gboolean on_tick(gpointer user_data)
                                        (gulong)n), count, safe)
             : g_strdup_printf(ngettext("Looked at %s file or folder so far.",
                                        "Looked at %s files and folders so far.", (gulong)n), count);
-        adw_status_page_set_description(job->status, text);
+        /* How fast, over the last seconds: once there are a few to go by. */
+        gint64 span = job->times[job->n_counts - 1] - job->times[0];
+        if (job->n_counts >= 3 && span > 0) {
+            guint64 done = n - job->counts[0];
+            guint64 rate = done * G_USEC_PER_SEC / (guint64)span;
+            g_autofree char *per = g_strdup_printf("%'" G_GUINT64_FORMAT, rate);
+            g_autofree char *speed = rate == 0
+                ? g_strdup(_("Under one file or folder a second here, so the folder is slow."))
+                /* Translators: %s is a number, e.g. "1 234". */
+                : g_strdup_printf(ngettext("About %s file or folder a second here.",
+                                           "About %s files and folders a second here.", (gulong)rate),
+                                  per);
+            g_autofree char *both = g_strconcat(text, "\n", speed, NULL);
+            set_progress(job->status, both);
+        } else {
+            set_progress(job->status, text);
+        }
     }
     if (job->ask == NULL && g_get_monotonic_time() >= job->next_ask) {
         adw_status_page_set_title(job->status, _("The search is taking a long time. Keep going?"));

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 15:08+0100\n"
+"POT-Creation-Date: 2026-12-27 10:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,7 +71,7 @@ msgstr ""
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:330
+#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:371
 msgid "The report could not be made"
 msgstr ""
 
@@ -394,8 +394,8 @@ msgstr ""
 msgid "Collect again with the same settings"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:45
-#: src/gui/gaudit-run-page.c:570 src/gui/gaudit-run-page.c:604
+#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:84
+#: src/gui/gaudit-run-page.c:635 src/gui/gaudit-run-page.c:669
 #: src/gui/gaudit-report.c:1303
 msgid "Report"
 msgstr ""
@@ -467,7 +467,7 @@ msgid "Another check is running. Try again when it has finished"
 msgstr ""
 
 #: src/gui/gaudit-window.c:2193 src/gui/gaudit-window.c:2214
-#: src/gui/gaudit-run-page.c:372
+#: src/gui/gaudit-run-page.c:413
 msgid "The check could not be completed"
 msgstr ""
 
@@ -560,7 +560,7 @@ msgstr ""
 msgid "Serious"
 msgstr ""
 
-#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:104
+#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:145
 msgid "Unknown"
 msgstr ""
 
@@ -1065,161 +1065,168 @@ msgstr ""
 msgid "Lock"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:59
+#: src/gui/gaudit-run-page.c:98
 msgid "Making the report…"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:78
+#: src/gui/gaudit-run-page.c:119
 msgid "Parameters"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:79
+#: src/gui/gaudit-run-page.c:120
 msgid ""
-"What the report below is made with. A change is kept at once, and Update "
+"What the report below is made with. A change is kept at once, and Search "
 "makes the report again."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:108
+#: src/gui/gaudit-run-page.c:149
 msgid "No changed package files found"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:111
+#: src/gui/gaudit-run-page.c:152
 #, c-format
 msgid "%lu package file has changed or is missing"
 msgid_plural "%lu package files have changed or are missing"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-run-page.c:115
+#: src/gui/gaudit-run-page.c:156
 msgid "Some package files could not be checked"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:130
+#: src/gui/gaudit-run-page.c:171
 msgid "Waiting for the password"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:135 src/gui/gaudit-report.c:966
+#: src/gui/gaudit-run-page.c:176 src/gui/gaudit-report.c:966
 #: src/gui/gaudit-report.c:968
 msgid "Waiting for administrator rights"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:137
+#: src/gui/gaudit-run-page.c:178
 msgid ""
 "Use the switch in the header bar to give the password. The check goes on "
 "from there."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:306
+#: src/gui/gaudit-run-page.c:347
 msgid "Set Up"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:331
+#: src/gui/gaudit-run-page.c:372
 msgid "The check ran, but its report could not be put together."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:352 src/gui/gaudit-run-page.c:568
+#: src/gui/gaudit-run-page.c:393 src/gui/gaudit-run-page.c:633
 msgid "Writing the report…"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:361
+#: src/gui/gaudit-run-page.c:402
 msgid "The search was stopped"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:362
-msgid ""
-"Nothing is known from this run. Run it again, perhaps with fewer folders."
+#: src/gui/gaudit-run-page.c:403 src/gui/gaudit-run-page.c:414
+msgid "Nothing is known from this run."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:364
+#: src/gui/gaudit-run-page.c:405
 msgid "The check was canceled"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:365
+#: src/gui/gaudit-run-page.c:406
 msgid "No password was given, so nothing was checked."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:367
+#: src/gui/gaudit-run-page.c:408
 msgid "Not authorized"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:369
+#: src/gui/gaudit-run-page.c:410
 msgid ""
 "The password was not accepted, or this account may not run administrator "
 "checks."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:370
+#: src/gui/gaudit-run-page.c:411
 msgid ""
 "This check needs administrator rights, and this account cannot get them here."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:373
-msgid "Nothing is known from this run."
-msgstr ""
-
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
-#: src/gui/gaudit-run-page.c:421
+#: src/gui/gaudit-run-page.c:470
 #, c-format
 msgid "Looked at %s file or folder so far · now in %s"
 msgid_plural "Looked at %s files and folders so far · now in %s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-run-page.c:424
+#: src/gui/gaudit-run-page.c:473
 #, c-format
 msgid "Looked at %s file or folder so far."
 msgid_plural "Looked at %s files and folders so far."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gui/gaudit-run-page.c:429
+#: src/gui/gaudit-run-page.c:482
+msgid "Under one file or folder a second here, so the folder is slow."
+msgstr ""
+
+#. Translators: %s is a number, e.g. "1 234".
+#: src/gui/gaudit-run-page.c:484
+#, c-format
+msgid "About %s file or folder a second here."
+msgid_plural "About %s files and folders a second here."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/gui/gaudit-run-page.c:494
 msgid "The search is taking a long time. Keep going?"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:434
+#: src/gui/gaudit-run-page.c:499
 msgid "Keep Going"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:437 src/disks/disk-scan.c:421
+#: src/gui/gaudit-run-page.c:502 src/disks/disk-scan.c:421
 msgid "Stop"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:496
+#: src/gui/gaudit-run-page.c:561
 msgid "Waiting for the other check to finish…"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:508
+#: src/gui/gaudit-run-page.c:573
 msgid "The check could not be started"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:518
+#: src/gui/gaudit-run-page.c:583
 msgid "In progress…"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:520
+#: src/gui/gaudit-run-page.c:585
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:530
+#: src/gui/gaudit-run-page.c:595
 msgid "Starting the search again…"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:537
+#: src/gui/gaudit-run-page.c:602
 msgid "Already in progress. Restart it?"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:539
+#: src/gui/gaudit-run-page.c:604
 msgid ""
 "Another check is still running. You can stop it and start this one, or wait: "
 "this one then starts when the other has finished."
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:545
+#: src/gui/gaudit-run-page.c:610
 msgid "Stop and Restart"
 msgstr ""
 
-#: src/gui/gaudit-run-page.c:549
+#: src/gui/gaudit-run-page.c:614
 msgid "Wait"
 msgstr ""
 
@@ -1704,8 +1711,8 @@ msgid ""
 "\n"
 "At the Quick level it goes by file names only. The Normal level also reads "
 "the start of files, to recognize a key whatever it is called. The Thorough "
-"level also searches caches and the network folders mounted in your home "
-"folder.\n"
+"level also searches caches, and the network folders mounted in your home "
+"folder by file name only.\n"
 "\n"
 "It never shows the content of a file, and keeps nothing: the list lives on "
 "screen only. It needs no password. It changes nothing unless you ask it to "

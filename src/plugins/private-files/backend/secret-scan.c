@@ -16,8 +16,6 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
-#define MAX_DEPTH    12
-#define MAX_ENTRIES  500000
 /* Files up to the read limit are opened and their start read; larger ones
  * are only judged by name. Key files are small, so the limit only trades
  * speed (on large, slow disks) against keys pasted into large files. */
@@ -527,8 +525,9 @@ static int crossing(int fd, dev_t dev)
     return 0;
 }
 
-static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int depth, int group_path,
-                 int other_path)
+/* No limit on how deep: a path longer than rel holds (PATH_MAX) is left
+ * out, which bounds the recursion. */
+static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int group_path, int other_path)
 {
     DIR *d = fdopendir(dir_fd);
     if (d == NULL) {
@@ -541,18 +540,15 @@ static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int depth
         const char *name = de->d_name;
         if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
             continue;
-        /* Often enough to move steadily on a slow disk; the caller only
-         * passes it on every two seconds. */
-        if ((++w->entries & 255) == 0 && progress_fn != NULL)
+        /* At every entry, so a slow folder or a slow file read does not
+         * keep it quiet; the caller passes it on by time, not by count. */
+        ++w->entries;
+        if (progress_fn != NULL)
         {
             char saved = w->rel[rel_len];
             w->rel[rel_len] = '\0';  /* the folder, not the entry in it */
             progress_fn(w->entries, w->rel, progress_ctx);
             w->rel[rel_len] = saved;
-        }
-        if (w->entries > MAX_ENTRIES) {
-            w->stats->truncated = 1;
-            break;
         }
         int n = snprintf(w->rel + rel_len, sizeof w->rel - rel_len, "%s%s",
                          rel_len > 0 ? "/" : "", name);
@@ -564,7 +560,7 @@ static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int depth
         if (fstatat(dirfd(d), name, &sb, AT_SYMLINK_NOFOLLOW) != 0)
             continue;
         if (S_ISDIR(sb.st_mode)) {
-            int skip = depth >= MAX_DEPTH ? 1 : skipped_dir(w->rel, name);
+            int skip = skipped_dir(w->rel, name);
             if (skip != 0) {
                 w->stats->skipped++;
                 if (skip == 2)
@@ -584,7 +580,7 @@ static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int depth
                     mount_fn(w->rel, cross == 2 ? GAUDIT_MOUNT_SLOW : GAUDIT_MOUNT_REMOVABLE, mount_ctx);
                 continue;
             }
-            walk(w, fd, sb.st_dev, len, depth + 1,
+            walk(w, fd, sb.st_dev, len,
                  group_path && (sb.st_mode & S_IXGRP), other_path && (sb.st_mode & S_IXOTH));
             continue;
         }
@@ -638,7 +634,7 @@ static int scan_from(const char *root, uid_t uid, int from_group, int from_other
         return -1;
     }
     w.rel[0] = '\0';
-    walk(&w, fd, sb.st_dev, 0, 0, from_group && (sb.st_mode & S_IXGRP) != 0,
+    walk(&w, fd, sb.st_dev, 0, from_group && (sb.st_mode & S_IXGRP) != 0,
          from_other && (sb.st_mode & S_IXOTH) != 0);
     return 0;
 }

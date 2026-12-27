@@ -1,3 +1,4 @@
 (report (verdict ok) (title (msg "No secrets found in your home folder")) (description (msg "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them.")) (lead (msg "Nothing is listed, since no secrets were found where the program searched.")))
 (note (msg "A [[secret|Glossary#secret]] is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account.") (more "Private-Files"))
-(note (msg "Files over {size} KiB were recognized by name only." (size 16)))
+(section (title (msg "What Was Searched")) (description (msg "Where the search went at this level, and what it left out.")) (info))
+(row (verdict ok) (title (msg "Your home folder")) (subtitle (join (msgn "{n} file or folder" "{n} files and folders" 1000 (n 1000)) (msg "under a minute") (msg "the start of files read, up to {size} KiB" (size 16)))))

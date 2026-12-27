@@ -388,7 +388,7 @@ static void on_report(GauditReport *report, gpointer user_data)
             adw_status_page_set_icon_name(job->status, "gaudit-status-unknown-symbolic");
         follow(job->status, job->task);
     } else if (report == NULL) {
-        show(job, "dialog-warning-symbolic", _("The report could not be made"),
+        show(job, "gaudit-status-unknown-symbolic", _("The report could not be made"),
              _("The check ran, but its report could not be put together."));
     }
     gaudit_report_free(report);
@@ -419,18 +419,18 @@ static void on_run_done(gaudit_run_status status, const GauditRunResult *result,
         gaudit_report_run(job->task, job->command, rj->lines, on_report, rj);
         return;
     } else if (status == GAUDIT_RUN_CANCELLED && !gaudit_command_needs_admin(job->command)) {
-        show(job, "dialog-information-symbolic", _("The search was stopped"),
+        show(job, "gaudit-status-unknown-symbolic", _("The search was stopped"),
              _("Nothing is known from this run."));
     } else if (status == GAUDIT_RUN_CANCELLED) {
-        show(job, "dialog-information-symbolic", _("The check was canceled"),
+        show(job, "gaudit-status-unknown-symbolic", _("The check was canceled"),
              _("No password was given, so nothing was checked."));
     } else if (status == GAUDIT_RUN_DENIED) {
-        show(job, "dialog-password-symbolic", _("Not authorized"),
+        show(job, "gaudit-status-unknown-symbolic", _("Not authorized"),
              gaudit_session_can_elevate()
                  ? _("The password was not accepted, or this account may not run administrator checks.")
                  : _("This check needs administrator rights, and this account cannot get them here."));
     } else {
-        show(job, "dialog-warning-symbolic", _("The check could not be completed"),
+        show(job, "gaudit-status-unknown-symbolic", _("The check could not be completed"),
              _("Nothing is known from this run."));
     }
     job_free(job);
@@ -590,7 +590,7 @@ static void start_or_ask(RunJob *job)
         watch_waiting(job);  /* before it starts: it may wait at once */
         if (!gaudit_session_run_args(job->command, (const char *const *)job->args,
                                      on_progress, on_run_done, job)) {
-            show(job, "dialog-warning-symbolic", _("The check could not be started"), NULL);
+            show(job, "gaudit-status-unknown-symbolic", _("The check could not be started"), NULL);
             job_free(job);
             return;
         }

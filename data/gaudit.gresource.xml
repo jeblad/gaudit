@@ -62,8 +62,6 @@
     <!-- Exported with the Icon Library app; source and license to be confirmed. -->
     <file preprocess="xml-stripblanks" alias="emblem-ok-symbolic.svg">icons/scalable/actions/emblem-ok-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-error-symbolic.svg">icons/scalable/actions/dialog-error-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="dialog-information-symbolic.svg">icons/scalable/actions/dialog-information-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="dialog-password-symbolic.svg">icons/scalable/actions/dialog-password-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-question-symbolic.svg">icons/scalable/actions/dialog-question-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-warning-symbolic.svg">icons/scalable/actions/dialog-warning-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="edit-copy-symbolic.svg">icons/scalable/actions/edit-copy-symbolic.svg</file>
@@ -79,7 +77,6 @@
     <file preprocess="xml-stripblanks" alias="go-previous-symbolic-rtl.svg">icons/scalable/actions/go-previous-rtl-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="open-menu-symbolic.svg">icons/scalable/actions/open-menu-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="preferences-system-symbolic.svg">icons/scalable/actions/preferences-system-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="system-software-install-symbolic.svg">icons/scalable/actions/system-software-install-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="folder-symbolic.svg">icons/scalable/actions/folder-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="folder-remote-symbolic.svg">icons/scalable/actions/folder-remote-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="list-add-symbolic.svg">icons/scalable/actions/list-add-symbolic.svg</file>
@@ -102,8 +99,16 @@
          carries the meaning. The shield outline is adwaita-icon-theme's
          security-* (LGPL-3.0, as above); high, medium and low are those
          icons renamed, ok and unknown add a check mark and a question mark,
-         info an exclamation mark, for the help's pages, which change nothing. -->
+         info an exclamation mark, for the help's pages, which change nothing,
+         and unavailable a cross, for a plugin this system cannot run, drawn
+         with the check mark's weight. The inside of each is colored for
+         what it says, in GTK's symbolic format (gpa:fill success, warning,
+         error, accent; the plain classes for older GTK, which knows no
+         accent), so it follows the theme: a translucent tint inside the
+         outline; the outline and all drawn inside it stay the foreground. By
+         John Erling Blad. -->
     <file preprocess="xml-stripblanks" alias="gaudit-status-ok-symbolic.svg">icons/scalable/actions/gaudit-status-ok-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-status-unavailable-symbolic.svg">icons/scalable/actions/gaudit-status-unavailable-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-high-symbolic.svg">icons/scalable/actions/gaudit-status-high-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-status-medium-symbolic.svg">icons/scalable/actions/gaudit-status-medium-symbolic.svg</file>
     <!-- Half filled from the side reading starts on: mirrored for RTL, under

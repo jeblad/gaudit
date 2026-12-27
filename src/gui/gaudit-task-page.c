@@ -1760,7 +1760,8 @@ static GtkWidget *build_missing(const gaudit_pkg_backend *pkg, GPtrArray *missin
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
 
     gaudit_status_page_top(status);
-    adw_status_page_set_icon_name(status, "system-software-install-symbolic");
+    /* The question mark, as on every page that asks something of the user. */
+    adw_status_page_set_icon_name(status, "gaudit-status-unknown-symbolic");
     adw_status_page_set_title(status, _("Software is missing"));
     /* Translators: %s is a comma-separated list of package names. */
     g_autofree char *description =
@@ -1801,7 +1802,8 @@ static GtkWidget *build_unsupported(void)
 {
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
     gaudit_status_page_top(status);
-    adw_status_page_set_icon_name(status, "dialog-information-symbolic");
+    /* The cross: nothing here can be checked or done. */
+    adw_status_page_set_icon_name(status, "gaudit-status-unavailable-symbolic");
     adw_status_page_set_title(status, _("Not available on this system"));
     adw_status_page_set_description(status,
         _("This check is not supported on this operating system yet."));

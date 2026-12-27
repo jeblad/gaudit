@@ -197,13 +197,13 @@ static void on_done(gboolean broken, gpointer user_data)
 {
     ListJob *job = user_data;
     if (broken || !job->have_summary || job->summary.status == GAUDIT_SOURCELESS_UNKNOWN)
-        show_message(job, "dialog-warning-symbolic", _("Could not list the packages"),
+        show_message(job, "gaudit-status-unknown-symbolic", _("Could not list the packages"),
                      _("Nothing is known about them from this attempt."));
     else if (job->summary.status == GAUDIT_SOURCELESS_UNSUPPORTED)
-        show_message(job, "dialog-information-symbolic", _("Not supported on this system yet"),
+        show_message(job, "gaudit-status-unavailable-symbolic", _("Not supported on this system yet"),
                      _("The program cannot list these packages here yet."));
     else if (job->summary.count == 0)
-        show_message(job, "emblem-ok-symbolic", _("Every package has a source"), NULL);
+        show_message(job, "gaudit-status-high-symbolic", _("Every package has a source"), NULL);
     else if (job->stack != NULL && job->page != NULL) {
         fill(job);
         gtk_stack_set_visible_child_name(job->stack, "list");

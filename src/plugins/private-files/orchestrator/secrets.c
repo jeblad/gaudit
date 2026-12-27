@@ -1,13 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* "gaudit-orchestrator secrets quick|full [folder ...]": the plugin's
- * collection, as the user. quick: the known locations only (fast, for
- * Home). full: the same known locations first, then the deep scan of the
- * whole home directory, and of each folder the user added (its whole tree,
- * within its filesystem); a path is reported once. So the full collection
- * always holds everything the quick one finds: a deeper level adds to the
- * collection, it does not replace it, and only the presentation differs.
- * Reports path, reason, mode and reach, never any content. Those others
- * can reach come first, so they are always among the findings sent. */
+/* "gaudit-orchestrator secrets quick|normal|thorough": the plugin's
+ * collection, as the user. Every level checks the known locations first,
+ * then searches the whole home folder, going on into local filesystems
+ * mounted inside it:
+ *   quick     by name only, nothing read, so a key left where it should
+ *             not be is found by its usual name (id_rsa) for every account;
+ *   normal    and the start of files read, to recognize a key whatever it
+ *             is called;
+ *   thorough  and caches, and the network and FUSE folders mounted inside
+ *             the home folder, each searched as an area of its own.
+ * A folder on a removable disk is never searched. A path is reported once,
+ * and a deeper level finds everything a shallower one does. Reports path,
+ * reason, mode and reach, never any content. Those others can reach come
+ * first, so they are always among the findings sent. */
 #include "secrets-mode.h"
 
 #include "private-files.h"
@@ -34,7 +39,6 @@ typedef struct {
     int own_gid_private;          /* the user's primary group is their own private group */
     char home[4096];
     unsigned area;                /* the area being searched */
-    char prefix[PATH_MAX];        /* a folder of the user's list: its place in the area, "" none */
     gaudit_secret_finding *kept;
     unsigned n_kept;
     gaudit_secrets_summary sum;
@@ -141,15 +145,7 @@ static void on_known(const char *rel, gaudit_private_rule rule, void *ctx)
 static void on_hit(const gaudit_secret_hit *hit, void *ctx)
 {
     scan_state *st = ctx;
-    /* Beneath a folder of the user's list: its place in the area. */
-    char joined[PATH_MAX];
     const char *rel = hit->rel;
-    if (st->prefix[0] != '\0') {
-        if (snprintf(joined, sizeof joined, "%s%s%s", st->prefix, rel[0] != '\0' ? "/" : "", rel)
-            >= (int)sizeof joined)
-            return;
-        rel = joined;
-    }
     if (already(st, rel))
         return;  /* the known locations, or the search before, have judged it */
     gaudit_secret_reach reach = GAUDIT_SECRET_OWNER;
@@ -173,36 +169,6 @@ static int by_reach(const void *a, const void *b)
     return strcmp(x->path, y->path);
 }
 
-/* Network filesystems: modes and owners there may not say who can reach a
- * file on the server. */
-static int remote_fs(const char *path)
-{
-    struct statfs sf;
-    if (statfs(path, &sf) != 0)
-        return 0;
-    switch ((unsigned long)sf.f_type) {
-    case 0x6969UL:       /* NFS */
-    case 0x517BUL:       /* SMB */
-    case 0xFF534D42UL:   /* CIFS */
-    case 0xFE534D42UL:   /* SMB2 */
-    case 0x65735546UL:   /* FUSE (sshfs, rclone, gvfs and others) */
-    case 0x01021997UL:   /* 9P */
-    case 0x00C36400UL:   /* Ceph */
-    case 0x5346414FUL:   /* AFS */
-    case 0x73757245UL:   /* Coda */
-        return 1;
-    default:
-        return 0;
-    }
-}
-
-/* Whether a is b or lies inside it. */
-static int within(const char *a, const char *b)
-{
-    size_t n = strlen(b);
-    return strncmp(a, b, n) == 0 && (a[n] == '\0' || a[n] == '/' || (n == 1 && b[0] == '/'));
-}
-
 static int emit_area(FILE *out, unsigned index, const char *path, gaudit_area_status status)
 {
     gaudit_secret_area a = { .index = index, .status = status, .exact = sent_as_is(path) };
@@ -212,7 +178,7 @@ static int emit_area(FILE *out, unsigned index, const char *path, gaudit_area_st
         a.path[sizeof a.path - 1] = '\0';
         a.exact = 0;
     }
-    a.remote = status == GAUDIT_AREA_SEARCHED && remote_fs(path);
+    a.remote = status == GAUDIT_AREA_SEARCHED && gaudit_secret_fs_slow(path);
     char line[1200];
     return gaudit_secrets_format_area(&a, line, sizeof line) == 0 && fputs(line, out) != EOF ? 0 : -1;
 }
@@ -291,10 +257,10 @@ static void on_progress(unsigned long entries, const char *rel, void *ctx)
     fflush(p->out);
 }
 
-/* The user's own list read as entries, each said in a look-for line; a
- * path that cannot be read as an entry keeps its place, with nothing to
- * match. NULL when there is no list. */
-static gaudit_lf_entry *own_list(const char *home, FILE *out, int *broken)
+/* The user's own list read as entries, each said in a look-for line; one
+ * that cannot be read as an entry keeps its place, matching nothing. NULL
+ * when there is no list. */
+static gaudit_lf_entry *own_list(FILE *out, int *broken)
 {
     *broken = 0;
     if (n_look_for == 0)
@@ -306,20 +272,17 @@ static gaudit_lf_entry *own_list(const char *home, FILE *out, int *broken)
     }
     for (size_t k = 0; k < n_look_for; k++) {
         gaudit_look_for_line l = { .index = (unsigned)k };
-        if (gaudit_lf_parse(look_for[k], home, &e[k]) != GAUDIT_LF_OK) {
-            memset(&e[k], 0, sizeof e[k]);   /* a path with nothing to match */
-            e[k].kind = GAUDIT_LF_PATH;
+        if (gaudit_lf_parse(look_for[k], &e[k]) != GAUDIT_LF_OK) {
+            memset(&e[k], 0, sizeof e[k]);   /* kind 0: matches nothing */
             l.status = GAUDIT_LOOK_FOR_REFUSED;
             /* Said as given where it can be; else not named at all. */
             if (snprintf(l.text, sizeof l.text, "%s", look_for[k]) >= (int)sizeof l.text)
                 continue;
         } else {
-            struct stat sb;
             snprintf(l.text, sizeof l.text, "%s", e[k].text);
             l.kind = (int)e[k].kind;
             l.broad = e[k].broad;
-            l.status = e[k].kind == GAUDIT_LF_PATH && lstat(e[k].full, &sb) != 0 ? GAUDIT_LOOK_FOR_MISSING
-                                                                                 : GAUDIT_LOOK_FOR_USED;
+            l.status = GAUDIT_LOOK_FOR_USED;
         }
         char line[1024];
         if (gaudit_secrets_format_look_for(&l, line, sizeof line) == 0 && fputs(line, out) == EOF)
@@ -328,77 +291,39 @@ static gaudit_lf_entry *own_list(const char *home, FILE *out, int *broken)
     return e;
 }
 
-/* The paths of the user's list, at every level: a file as a fixed file, a
- * folder as a fixed place, each in the area that holds it, or in an area
- * of its own named before it. -1 when the output broke. */
-static int own_paths(scan_state *st, const gaudit_lf_entry *e, char roots[][PATH_MAX], unsigned *n_roots,
-                     FILE *out)
+/* The folders mounted inside the home folder the search did not go into,
+ * relative to it. */
+typedef struct {
+    char rel[GAUDIT_SECRETS_MAX_AREAS][PATH_MAX];
+    gaudit_mount_kind kind[GAUDIT_SECRETS_MAX_AREAS];
+    unsigned n;
+    unsigned dropped;          /* beyond what can be named */
+} mounts_found;
+
+static void on_mount(const char *rel, gaudit_mount_kind kind, void *ctx)
 {
-    for (size_t k = 0; e != NULL && k < n_look_for; k++) {
-        char real[PATH_MAX];
-        struct stat sb;
-        if (e[k].kind != GAUDIT_LF_PATH || e[k].full[0] != '/' || realpath(e[k].full, real) == NULL
-            || stat(real, &sb) != 0 || (!S_ISDIR(sb.st_mode) && !S_ISREG(sb.st_mode)))
-            continue;
-        /* The area it lies in: the innermost that holds it. */
-        int area = -1;
-        size_t best = 0;
-        for (unsigned r = 0; r < *n_roots; r++)
-            if (within(real, roots[r]) && strlen(roots[r]) >= best) {
-                area = (int)r;
-                best = strlen(roots[r]);
-            }
-        if (area < 0) {
-            /* Its own: the folder itself, or the file's folder. */
-            if (*n_roots >= GAUDIT_SECRETS_MAX_AREAS)
-                continue;
-            char root[PATH_MAX];
-            snprintf(root, sizeof root, "%s", real);
-            if (S_ISREG(sb.st_mode)) {
-                char *slash = strrchr(root, '/');
-                if (slash == root)
-                    slash[1] = '\0';
-                else if (slash != NULL)
-                    *slash = '\0';
-            }
-            if (strlen(root) >= sizeof ((gaudit_secret_area *)0)->path)
-                continue;
-            if (emit_area(out, *n_roots, root, GAUDIT_AREA_SEARCHED) != 0)
-                return -1;
-            snprintf(roots[*n_roots], PATH_MAX, "%s", root);
-            area = (int)(*n_roots)++;
-        }
-        const char *root = roots[area];
-        size_t rl = strlen(root);
-        const char *rel = real[rl] == '/' ? real + rl + 1 : real + rl;
-        if (strcmp(root, "/") == 0)
-            rel = real + 1;
-        st->area = (unsigned)area;
-        if (S_ISDIR(sb.st_mode)) {
-            gaudit_secret_stats stats;
-            memset(&stats, 0, sizeof stats);
-            snprintf(st->prefix, sizeof st->prefix, "%s", rel);
-            (void)gaudit_secret_scan_all(real, getuid(), (unsigned)k, on_hit, st, &stats);
-            st->prefix[0] = '\0';
-            st->sum.truncated |= stats.truncated;
-        } else if (rel[0] != '\0') {
-            gaudit_secret_hit hit;
-            if (gaudit_secret_check_own(root, area > 0, rel, getuid(), (int)k + 1, &hit) == 1)
-                on_hit(&hit, st);
-        }
+    mounts_found *m = ctx;
+    if (m->n >= GAUDIT_SECRETS_MAX_AREAS - 1) {
+        m->dropped++;
+        return;
     }
-    return 0;
+    snprintf(m->rel[m->n], sizeof m->rel[0], "%s", rel);
+    m->kind[m->n++] = kind;
 }
 
-int gaudit_private_files_collect(const struct passwd *pw, int deep, const char *const *folders,
-                                 size_t n_folders, FILE *out)
+int gaudit_private_files_collect(const struct passwd *pw, gaudit_secrets_depth depth, FILE *out)
 {
     progress_state progress = { .out = out };
     clock_gettime(CLOCK_MONOTONIC, &progress.last_time);
     progress_where(&progress, "~");
-    if (deep)
+    int reads = depth >= GAUDIT_SECRETS_NORMAL;
+    if (reads)
         fprintf(out, "(read-limit (bytes %zu))\n", gaudit_secret_scan_read_limit());
+    gaudit_secret_scan_set_content(reads);
+    gaudit_secret_scan_set_caches(depth >= GAUDIT_SECRETS_THOROUGH);
     gaudit_secret_scan_set_progress(on_progress, &progress);
+    mounts_found mounts = { 0 };
+    gaudit_secret_scan_set_mounts(on_mount, &mounts);
     scan_state st = { 0 };
     st.sum.status = GAUDIT_SECRETS_UNKNOWN;
     st.own.show_up_to = show_up_to;
@@ -414,43 +339,38 @@ int gaudit_private_files_collect(const struct passwd *pw, int deep, const char *
         memset(&stats, 0, sizeof stats);
         if (emit_area(out, 0, pw->pw_dir, GAUDIT_AREA_SEARCHED) != 0)
             goto broke;
-        /* The user's list, before any search: its names and patterns are
-         * matched by the searches below, its paths looked at after them. */
-        own = own_list(pw->pw_dir, out, &broken);
+        /* The user's list, before any search: its names are matched by the
+         * searches below. */
+        own = own_list(out, &broken);
         if (broken)
             goto broke;
         gaudit_secret_scan_set_own(own, n_look_for);
         struct timespec started;
         clock_gettime(CLOCK_MONOTONIC, &started);
         if (gaudit_private_files_each(pw->pw_dir, getuid(), own_gid, on_known, &st) >= 0
-            && (!deep || gaudit_secret_scan(pw->pw_dir, getuid(), on_hit, &st, &stats) == 0)) {
+            && gaudit_secret_scan(pw->pw_dir, getuid(), on_hit, &st, &stats) == 0) {
             st.sum.status = GAUDIT_SECRETS_OK;
             st.sum.truncated = stats.truncated;
             progress.done += stats.dirs + stats.files;
-            if (deep && emit_stats(out, 0, &stats, &started) != 0)
+            if (emit_stats(out, 0, &stats, &started) != 0)
                 goto broke;
         }
-        /* The folders the user added, full collection only. */
-        char roots[GAUDIT_SECRETS_MAX_AREAS][PATH_MAX];
-        snprintf(roots[0], sizeof roots[0], "%s", pw->pw_dir);
-        unsigned n_roots = 1;
-        for (size_t k = 0; deep && st.sum.status == GAUDIT_SECRETS_OK && k < n_folders
-                           && n_roots < GAUDIT_SECRETS_MAX_AREAS; k++) {
+        /* The folders mounted inside it that the search left: the slow
+         * ones searched at Thorough, each an area of its own; the others
+         * named as not searched. */
+        gaudit_secret_scan_set_mounts(NULL, NULL);
+        unsigned n_areas = 1;
+        for (unsigned k = 0; st.sum.status == GAUDIT_SECRETS_OK && k < mounts.n; k++) {
             char real[PATH_MAX];
-            gaudit_area_status status = GAUDIT_AREA_SEARCHED;
-            if (folders[k][0] != '/' || strlen(folders[k]) >= sizeof ((gaudit_secret_area *)0)->path
-                || realpath(folders[k], real) == NULL
+            if (snprintf(real, sizeof real, "%s/%s", pw->pw_dir, mounts.rel[k]) >= (int)sizeof real
                 || strlen(real) >= sizeof ((gaudit_secret_area *)0)->path)
-                status = GAUDIT_AREA_UNREADABLE;  /* also: too long to name in the report */
-            for (unsigned r = 0; status == GAUDIT_AREA_SEARCHED && r < n_roots; r++)
-                if (within(real, roots[r]) || within(roots[r], real))
-                    status = GAUDIT_AREA_OVERLAPS;  /* searched already, or holding one */
-            const char *shown = status == GAUDIT_AREA_UNREADABLE ? folders[k] : real;
-            /* An area that cannot be opened is named as such; one that can is
-             * named before its search, and how it went follows. */
+                continue;
+            gaudit_area_status status = mounts.kind[k] == GAUDIT_MOUNT_REMOVABLE ? GAUDIT_AREA_REMOVABLE
+                                      : depth >= GAUDIT_SECRETS_THOROUGH ? GAUDIT_AREA_SEARCHED
+                                                                         : GAUDIT_AREA_SLOW;
             if (status == GAUDIT_AREA_SEARCHED && access(real, R_OK | X_OK) != 0)
                 status = GAUDIT_AREA_UNREADABLE;
-            if (emit_area(out, status == GAUDIT_AREA_SEARCHED ? n_roots : 0, shown, status) != 0)
+            if (emit_area(out, status == GAUDIT_AREA_SEARCHED ? n_areas : 0, real, status) != 0)
                 goto broke;
             if (status != GAUDIT_AREA_SEARCHED)
                 continue;
@@ -458,19 +378,18 @@ int gaudit_private_files_collect(const struct passwd *pw, int deep, const char *
             memset(&area_stats, 0, sizeof area_stats);
             struct timespec area_start;
             clock_gettime(CLOCK_MONOTONIC, &area_start);
-            st.area = n_roots;
+            st.area = n_areas;
             progress_where(&progress, real);
             if (gaudit_secret_scan_area(real, getuid(), on_hit, &st, &area_stats) == 0) {
                 st.sum.truncated |= area_stats.truncated;
                 progress.done += area_stats.dirs + area_stats.files;
             }
-            if (emit_stats(out, n_roots, &area_stats, &area_start) != 0)
+            if (emit_stats(out, n_areas, &area_stats, &area_start) != 0)
                 goto broke;
-            snprintf(roots[n_roots++], sizeof roots[0], "%s", real);
+            n_areas++;
         }
-        if (st.sum.status == GAUDIT_SECRETS_OK && own_paths(&st, own, roots, &n_roots, out) != 0)
-            goto broke;
     }
+    gaudit_secret_scan_set_mounts(NULL, NULL);
     gaudit_secret_scan_set_own(NULL, 0);
     free(own);
     own = NULL;
@@ -500,6 +419,7 @@ int gaudit_private_files_collect(const struct passwd *pw, int deep, const char *
         return 1;
     return fflush(out) == 0 ? 0 : 1;
 broke:
+    gaudit_secret_scan_set_mounts(NULL, NULL);
     gaudit_secret_scan_set_own(NULL, 0);
     free(own);
     free(st.kept);
@@ -580,49 +500,51 @@ static int check_item(const char *index_text, const char *root, const char *rel,
     return ok && fflush(stdout) == 0 ? 0 : 1;
 }
 
-int gaudit_private_files_secrets(const char *level, const char *const *folders, size_t n_folders)
+int gaudit_private_files_secrets(const char *level, const char *const *args, size_t n_args)
 {
     if (level != NULL && strcmp(level, "item") == 0)
-        return n_folders == 3 || n_folders == 4
-               ? check_item(folders[0], folders[1], folders[2], n_folders == 4 ? folders[3] : NULL) : 2;
-    /* Options before the folders, in any order: "--with-caches",
-     * "--read-limit=N" (one of the allowed sizes), "--show-up-to=N" and
-     * "--look-for=ENTRY" for each entry of the user's list, read again here
-     * (look-for.h). Folders are absolute, so never taken for one. */
+        return n_args == 3 || n_args == 4
+               ? check_item(args[0], args[1], args[2], n_args == 4 ? args[3] : NULL) : 2;
+    /* Options, in any order: "--read-limit=N" (one of the allowed sizes),
+     * "--show-up-to=N" and "--look-for=ENTRY" for each entry of the user's
+     * list, read again here (look-for.h). Nothing else. */
     static const char limit_opt[] = "--read-limit=", up_opt[] = "--show-up-to=", look_opt[] = "--look-for=";
     static const char *entries[GAUDIT_SECRETS_MAX_ENTRIES];
     size_t n_entries = 0;
     unsigned up_to = GAUDIT_SECRETS_SHOW_UP_TO_DEFAULT;
-    while (n_folders > 0 && strncmp(folders[0], "--", 2) == 0) {
+    for (; n_args > 0; args++, n_args--) {
         char *end;
-        if (strcmp(folders[0], "--with-caches") == 0) {
-            gaudit_secret_scan_set_caches(1);
-        } else if (strncmp(folders[0], limit_opt, sizeof limit_opt - 1) == 0) {
-            unsigned long n = strtoul(folders[0] + sizeof limit_opt - 1, &end, 10);
-            if (*end != '\0' || gaudit_secret_scan_set_read_limit(n) != 0)
+        if (strncmp(args[0], limit_opt, sizeof limit_opt - 1) == 0) {
+            unsigned long n = strtoul(args[0] + sizeof limit_opt - 1, &end, 10);
+            if (*end != '\0' || args[0][sizeof limit_opt - 1] == '\0'
+                || gaudit_secret_scan_set_read_limit(n) != 0)
                 return 2;
-        } else if (strncmp(folders[0], up_opt, sizeof up_opt - 1) == 0) {
-            unsigned long n = strtoul(folders[0] + sizeof up_opt - 1, &end, 10);
-            if (*end != '\0' || folders[0][sizeof up_opt - 1] == '\0' || n < 1
+        } else if (strncmp(args[0], up_opt, sizeof up_opt - 1) == 0) {
+            unsigned long n = strtoul(args[0] + sizeof up_opt - 1, &end, 10);
+            if (*end != '\0' || args[0][sizeof up_opt - 1] == '\0' || n < 1
                 || n > GAUDIT_SECRETS_SHOW_UP_TO_MAX)
                 return 2;
             up_to = (unsigned)n;
-        } else if (strncmp(folders[0], look_opt, sizeof look_opt - 1) == 0) {
+        } else if (strncmp(args[0], look_opt, sizeof look_opt - 1) == 0) {
             if (n_entries >= GAUDIT_SECRETS_MAX_ENTRIES)
                 return 2;
-            entries[n_entries++] = folders[0] + sizeof look_opt - 1;
+            entries[n_entries++] = args[0] + sizeof look_opt - 1;
         } else {
             return 2;
         }
-        folders++;
-        n_folders--;
     }
-    gaudit_private_files_set_look_for(entries, n_entries, up_to);
-    int deep = level != NULL && strcmp(level, "full") == 0;
-    if (level == NULL || (!deep && strcmp(level, "quick") != 0))
+    gaudit_secrets_depth depth;
+    if (level == NULL)
         return 2;
+    else if (strcmp(level, "quick") == 0)
+        depth = GAUDIT_SECRETS_QUICK;
+    else if (strcmp(level, "normal") == 0)
+        depth = GAUDIT_SECRETS_NORMAL;
+    else if (strcmp(level, "thorough") == 0)
+        depth = GAUDIT_SECRETS_THOROUGH;
+    else
+        return 2;
+    gaudit_private_files_set_look_for(entries, n_entries, up_to);
     /* The home directory from the password database, not from $HOME. */
-    if (!deep && n_folders > 0)
-        return 2;  /* the quick collection is the home folder's only */
-    return gaudit_private_files_collect(getpwuid(getuid()), deep, folders, n_folders, stdout);
+    return gaudit_private_files_collect(getpwuid(getuid()), depth, stdout);
 }

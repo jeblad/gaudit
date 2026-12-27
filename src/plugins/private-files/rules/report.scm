@@ -5,7 +5,7 @@
 ;; The input is data, never code:
 ;;
 ;;   (input (system (host "...") (distro "...") (backend "..."))
-;;          (level "quick"|"full")
+;;          (level "quick"|"normal"|"thorough")
 ;;          (collection (area (index I) (path "...") (status S) (remote 0|1) (exact 0|1)) ...
 ;;                      (area-stats (index I) (entries N) (seconds T) (truncated 0|1) (caches C)) ...
 ;;                      (read-limit (bytes N))
@@ -18,11 +18,12 @@
 ;;                      (secrets (status S) (count N) (shown M) (others A)
 ;;                               (groups B) (truncated 0|1))))
 ;;
-;; quick holds the known places only (Home), full also the search of the
-;; whole home folder and of the folders the user added; a missing level
-;; counts as full. Area 0 is the home folder; a finding's path is relative
-;; to its area. status: 0 searched, 1 could not be searched, 2 overlaps an
-;; area already searched. Findings on a network folder (remote) are
+;; Every level searches the whole home folder: quick by name only, normal
+;; also reading the start of files, thorough also caches and the network
+;; folders mounted in it, each an area of its own. Area 0 is the home
+;; folder; a finding's path is relative to its area. status: 0 searched, 1
+;; could not be searched, 2 overlaps (no longer given), 3 a network folder
+;; left for Thorough, 4 on a removable disk, not searched. Findings on a network folder (remote) are
 ;; uncertain: modes and owners there may not say who can reach a file.
 ;; reach: 0 only the user, 1 the user's own private group, 2 other groups,
 ;; 3 every account. The result is a list of report elements; texts are
@@ -80,6 +81,8 @@
         (cons "pem-private-key"     (G_ "Private key"))
         (cons "pgp-private-key"     (G_ "PGP private key"))
         (cons "putty-private-key"   (G_ "PuTTY private key"))
+        (cons "ssh-key-name"        (G_ "Probably an SSH private key, by its name"))
+        (cons "putty-key-name"      (G_ "Probably a PuTTY private key, by its name"))
         (cons "gnupg-private-key"   (G_ "GnuPG private key"))
         (cons "gnupg1-secret"       (G_ "Old GnuPG secret keyring"))
         (cons "pkcs12"              (G_ "Certificate with private key"))
@@ -238,7 +241,7 @@
                                    (list 'fix 'own-list-all (list 'item own-line-n))))
                        '())))
         (cons (list 'section (list 'title (msg (G_ "From Your Own List")))
-                    (list 'description (msg (G_ "Found by the names and paths you added under Parameters, judged by who can read them.")))
+                    (list 'description (msg (G_ "Found by the names you added under Parameters, judged by who can read them.")))
                     (list 'summary (msgn (N_ "{n} file found by your list, only you can read it"
                                              "{n} files found by your list, only you can read them")
                                          count (list 'n count))))
@@ -274,10 +277,8 @@
                  (msgn (N_ "{n} secret on a network folder may be readable by others"
                            "{n} secrets on network folders may be readable by others")
                        far-problems (list 'n far-problems)))
-                ((and (eq? v 'ok) quick)
-                 (msg (G_ "The usual places for secrets are closed")))
                 ((and (eq? v 'ok) (= count 0))
-                 (msg (G_ "No secrets found outside the usual places")))
+                 (msg (G_ "No secrets found in your home folder")))
                 ((eq? v 'ok)
                  (msgn (N_ "{n} secret found, only you can read it"
                            "{n} secrets found, only you can read them")
@@ -288,7 +289,7 @@
          ;; What the plugin does; at Quick, how far it looked.
          (description
           (if quick
-              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them. At the Quick level it looks only where programs usually keep secrets; the Thorough level searches your whole home folder."))
+              (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them. At the Quick level it goes by file names only; the Normal level also reads the start of files."))
               (msg (G_ "The program looks for files that hold [[secrets|Glossary#secret]], such as [[key files|Glossary#key-file]] and stored logins, and says who besides you can read them.")))))
     (list 'report (list 'verdict v) (list 'title title) (list 'description description)
           ;; What is listed, or why nothing is.
@@ -298,7 +299,7 @@
                       ((not (eq? v 'ok))
                        (msg (G_ "The search did not go through, so nothing is known about the files it did not reach.")))
                       (quick
-                       (msg (G_ "Nothing is listed, since no secrets were found in the usual places.")))
+                       (msg (G_ "Nothing is listed, since no file name suggested a secret.")))
                       (else
                        (msg (G_ "Nothing is listed, since no secrets were found where the program searched."))))))))
 
@@ -324,14 +325,16 @@
                  (case (field a 'status)
                    ((0) (msg (G_ "Also searched: {path}") path))
                    ((2) (msg (G_ "Not searched again, it overlaps a folder already searched: {path}") path))
+                   ((3) (msg (G_ "A network folder, searched at the Thorough level only: {path}") path))
+                   ((4) (msg (G_ "On a removable disk, not searched: {path}") path))
                    (else (msg (G_ "Could not be searched: {path}") path))))))
        ;; Every area but the home folder itself: added ones searched, and
        ;; those not searched (they carry index 0).
        (keep (lambda (a) (or (> (field a 'index) 0) (not (= (field a 'status) 0)))) areas)))
 
-;; How each folder's search went (full collection): the one where it
-;; stopped at the limit is named, and so is a large or slow one, which the
-;; user may want off the list. The thresholds are a judgment, so here.
+;; How each folder's search went: the one where it stopped at the limit is
+;; named, and so is a large or slow network folder. The thresholds are a
+;; judgment, so here.
 (define large-entries 250000)
 (define slow-seconds 600)
 
@@ -350,7 +353,7 @@
                          (list (list 'note (msg (G_ "{path} has more files than the search goes through, so it stopped there.") path))))
                         ((and (> (field s 'index) 0)
                               (or (>= n large-entries) (>= (field s 'seconds) slow-seconds)))
-                         (list (list 'note (msg (G_ "{path} is large: {entries} files and folders, {minutes} min. Take it off the list if it need not be checked every time.")
+                         (list (list 'note (msg (G_ "{path} is large: {entries} files and folders, {minutes} min.")
                                                 path (list 'entries n) (list 'minutes minutes)))))
                         (else '()))))
               stats)))
@@ -358,12 +361,12 @@
 ;; Said when the user chose another read limit than the default.
 (define default-read-limit 65536)
 
-;; Caches left out (unless the user asked for them): how many, in all.
+;; Caches left out below Thorough: how many, in all.
 (define (caches-notes stats)
   (let ((n (apply + (map (lambda (s) (count-field s 'caches)) stats))))
     (if (> n 0)
-        (list (list 'note (msgn (N_ "{n} cache folder was not checked."
-                                    "{n} cache folders were not checked.")
+        (list (list 'note (msgn (N_ "{n} cache folder was not checked. The Thorough level checks caches."
+                                    "{n} cache folders were not checked. The Thorough level checks caches.")
                                 n (list 'n n))))
         '())))
 
@@ -380,7 +383,7 @@
 
 (define (read-limit-notes entries)
   (let ((r (first-with 'read-limit entries)))
-    (if (and r (not (= (field r 'bytes) default-read-limit)))
+    (if (and r (> (field r 'bytes) 0) (not (= (field r 'bytes) default-read-limit)))
         (list (list 'note (msg (G_ "Files over {size} KiB were recognized by name only.")
                                (list 'size (quotient (field r 'bytes) 1024)))))
         '())))
@@ -453,13 +456,9 @@
                   (G_ "Only you can read these")
                   (G_ "This is how [[secrets|Glossary#secret]] should be kept. Listed so you know where they are.")
                   (let ((n (count-of (lambda (i) (< (field i 'reach) 2)) findings)))
-                    (if (quick? input)
-                        (msgn (N_ "The usual places for secrets are closed · {n} secret found"
-                                  "The usual places for secrets are closed · {n} secrets found")
-                              n (list 'n n))
-                        (msgn (N_ "{n} secret found, only you can read it"
-                                  "{n} secrets found, only you can read them")
-                              n (list 'n n)))))
+                    (msgn (N_ "{n} secret found, only you can read it"
+                              "{n} secrets found, only you can read them")
+                          n (list 'n n))))
          (own-section searched looks own-entries own-line own-line-n)
          (area-notes areas)
          (stats-notes searched stats)

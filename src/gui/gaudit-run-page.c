@@ -21,6 +21,7 @@ typedef struct {
     gint64 next_ask;        /* when to ask whether to go on (monotonic, µs) */
     GtkWidget *ask;         /* weak: the "keep going?" buttons, while shown */
     guint waiting_id;       /* hears when its run waits for administrator rights */
+    gboolean restart;       /* Search: a run under way with other parameters is stopped, not asked about */
 } RunJob;
 
 /* For a plugin with parameters of its own, the page
@@ -523,6 +524,15 @@ static void start_or_ask(RunJob *job)
         watch_progress(job);
         return;
     }
+    if (job->restart) {
+        /* Search with new parameters: the user has said what to do. */
+        if (job->status != NULL)
+            adw_status_page_set_title(job->status, _("Starting the search again…"));
+        gaudit_session_attach(job->command, NULL, on_other_done, job);
+        job->restart = FALSE;
+        gaudit_session_cancel_for(job->command);  /* on_other_done starts ours */
+        return;
+    }
     if (job->status != NULL) {
         adw_status_page_set_title(job->status, _("Already in progress. Restart it?"));
         adw_status_page_set_description(job->status,
@@ -570,17 +580,19 @@ AdwNavigationPage *gaudit_cached_report_page_new(const GauditTaskInfo *task)
 }
 
 static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, const char *command,
-                                                   const char *const *args, gboolean fresh);
+                                                   const char *const *args, gboolean fresh,
+                                                   gboolean restart);
 
 AdwNavigationPage *gaudit_run_page_new(const GauditTaskInfo *task)
 {
-    return gaudit_run_page_new_with(task, task->run_command, NULL, TRUE);
+    return gaudit_run_page_new_with(task, task->run_command, NULL, TRUE, FALSE);
 }
 
 /* page 2 for command with args (NULL: Home's, simplified); fresh: the
  * plugin's own parameters as they are now. */
 static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, const char *command,
-                                                   const char *const *args, gboolean fresh)
+                                                   const char *const *args, gboolean fresh,
+                                                   gboolean restart)
 {
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
     gaudit_status_page_top(status);
@@ -597,6 +609,7 @@ static AdwNavigationPage *gaudit_run_page_new_with(const GauditTaskInfo *task, c
     /* The parameters as they are now: changing them later is another run. */
     job->command = g_strdup(command);
     job->args = fresh ? gaudit_task_run_args(task) : args != NULL ? g_strdupv((char **)args) : NULL;
+    job->restart = restart;
     g_object_add_weak_pointer(G_OBJECT(status), (gpointer *)&job->status);
     start_or_ask(job);
     return page;
@@ -627,7 +640,7 @@ AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guin
     }
     /* Under way (Home's, at this level): follow it; otherwise a new one. */
     g_auto(GStrv) args = gaudit_task_level_args(task, command);
-    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE, FALSE);
 }
 
 AdwNavigationPage *gaudit_level_report_page_fresh(const GauditTaskInfo *task, guint level)
@@ -636,7 +649,16 @@ AdwNavigationPage *gaudit_level_report_page_fresh(const GauditTaskInfo *task, gu
     if (command == NULL)
         return NULL;
     g_auto(GStrv) args = gaudit_task_level_args(task, command);
-    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE, FALSE);
+}
+
+AdwNavigationPage *gaudit_level_report_page_search(const GauditTaskInfo *task, guint level)
+{
+    const char *command = level_command(task, level);
+    if (command == NULL)
+        return NULL;
+    g_auto(GStrv) args = gaudit_task_level_args(task, command);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE, TRUE);
 }
 
 AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task)
@@ -644,7 +666,7 @@ AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task)
     const char *command = gaudit_session_running_for(task->run_command);
     if (command == NULL)
         return NULL;
-    return gaudit_run_page_new_with(task, command, gaudit_session_running_args(command), FALSE);
+    return gaudit_run_page_new_with(task, command, gaudit_session_running_args(command), FALSE, FALSE);
 }
 
 AdwNavigationPage *gaudit_run_page_again(const GauditTaskInfo *task)
@@ -654,5 +676,5 @@ AdwNavigationPage *gaudit_run_page_again(const GauditTaskInfo *task)
     if (command == NULL)
         command = task->run_command;
     g_auto(GStrv) args = gaudit_task_level_args(task, command);
-    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE);
+    return gaudit_run_page_new_with(task, command, (const char *const *)args, FALSE, FALSE);
 }

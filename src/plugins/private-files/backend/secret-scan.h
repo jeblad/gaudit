@@ -4,9 +4,12 @@
  * are. Slow compared with the known locations on Home; meant for the deep
  * scan and for finding out which locations Home should know about.
  *
- * Never follows symlinks, never leaves the home directory's filesystem,
- * never reads more than the start of small regular files, and never
- * reports any content: only path, mode and why it looks secret.
+ * Never follows symlinks. It goes on into another local filesystem
+ * mounted beneath (a ZFS dataset, a btrfs subvolume), but not into a slow
+ * one (network, FUSE) or one on a removable disk: those are handed to the
+ * caller (gaudit_secret_scan_set_mounts), which searches the slow ones as
+ * areas of their own at Thorough. Never reports any content: only path,
+ * mode and why it looks secret.
  * Backend internal; exposed for tests and tools. */
 #pragma once
 
@@ -57,9 +60,13 @@ int gaudit_secret_scan(const char *home, uid_t uid, gaudit_secret_fn fn, void *c
 /* The files whose start is read to recognize a key: up to this size (one
  * of GAUDIT_SECRET_READ_LIMITS; the smallest still holds every real key
  * file). Larger files are judged by name only. */
-#define GAUDIT_SECRET_READ_LIMITS { 16384, 65536, 262144, 1048576 }
+#define GAUDIT_SECRET_READ_LIMITS { 16384, 65536, 262144, 1048576, 0 }
 #define GAUDIT_SECRET_READ_LIMIT_DEFAULT 65536
-#define GAUDIT_SECRET_READ_LIMIT_MAX 1048576
+/* 0 reads every file in full, in pieces, so a key anywhere in a large
+ * file is found too (one split over more than GAUDIT_SECRET_OVERLAP bytes
+ * is not). */
+#define GAUDIT_SECRET_READ_ALL 0
+#define GAUDIT_SECRET_OVERLAP 65536
 /* 0, or -1 for a size not in the list (nothing changes then). */
 int gaudit_secret_scan_set_read_limit(size_t bytes);
 size_t gaudit_secret_scan_read_limit(void);
@@ -78,19 +85,29 @@ int gaudit_secret_check_own(const char *root, int outside_home, const char *rel,
 /* The user's own list (look-for.h): names and patterns are matched by
  * every scan of Private Files after this, a file the program's own rules
  * do not know counting as a hit with reason "own-list". Kept by the
- * caller; NULL, 0 for none. Paths are looked at by the caller with the
- * two functions below. */
+ * caller; NULL, 0 for none. */
 void gaudit_secret_scan_set_own(const gaudit_lf_entry *entries, size_t n);
-
-/* A folder on the user's list: every regular file in its tree, within its
- * filesystem, counts, by the program's own rules where they know it and
- * as "own-list" with own = 1 + entry where not. rel is relative to dir;
- * reach from "/" down, as for an area. */
-int gaudit_secret_scan_all(const char *dir, uid_t uid, unsigned entry, gaudit_secret_fn fn, void *ctx,
-                           gaudit_secret_stats *stats);
 
 /* Whether caches are searched too (default: left out). */
 void gaudit_secret_scan_set_caches(int search);
+
+/* Whether the start of files is read to recognize a key by its content
+ * (default: yes). Without it, files are judged by name alone, and the
+ * usual names of key files (id_rsa, id_ed25519, *.ppk) count as one, said
+ * as a guess: the Quick level, which reads nothing. */
+void gaudit_secret_scan_set_content(int read);
+
+/* A mounted filesystem the search does not go into: rel is where it is
+ * mounted, relative to the root searched; kind says why. */
+typedef enum {
+    GAUDIT_MOUNT_SLOW = 0,       /* network or FUSE: slow, and the server decides who reads */
+    GAUDIT_MOUNT_REMOVABLE = 1,  /* on a removable disk (USB): not searched */
+} gaudit_mount_kind;
+typedef void (*gaudit_secret_mount_fn)(const char *rel, gaudit_mount_kind kind, void *ctx);
+void gaudit_secret_scan_set_mounts(gaudit_secret_mount_fn fn, void *ctx);
+
+/* Whether the filesystem path is on is a network or FUSE one. */
+int gaudit_secret_fs_slow(const char *path);
 
 /* Called now and then during a scan with the entries looked at in the
  * folder being walked (every 256) and the folder it is in, relative to the

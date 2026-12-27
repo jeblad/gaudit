@@ -1601,7 +1601,7 @@ static void on_sidebar_row_activated(GtkListBox *box, GtkListBoxRow *row, gpoint
     nav_go(self, index == 0 ? NAV_HOME : NAV_REPORT, index - 1, NULL, TRUE);
 }
 
-/* Update on the plugin's page: the report made again at the level chosen,
+/* Start on page 0: the report made again at the level chosen,
  * with the parameters as they are now, in the page's place. */
 static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
 {
@@ -1613,6 +1613,24 @@ static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
     if (self->folder < 0 || (gsize)self->folder >= n_tasks)
         return;
     AdwNavigationPage *page = gaudit_level_report_page_fresh(&tasks[self->folder], home_level(self));
+    if (page == NULL)
+        return;
+    title_in_folder(self, page);
+    content_set(self, page);
+}
+
+/* Search on the plugin's page: the same, and a search under way with other
+ * parameters is started again with these, without asking. */
+static void on_search(GSimpleAction *action, GVariant *param, gpointer user_data)
+{
+    (void)action;
+    (void)param;
+    GauditWindow *self = GAUDIT_WINDOW(user_data);
+    gsize n_tasks;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    if (self->folder < 0 || (gsize)self->folder >= n_tasks)
+        return;
+    AdwNavigationPage *page = gaudit_level_report_page_search(&tasks[self->folder], home_level(self));
     if (page == NULL)
         return;
     title_in_folder(self, page);
@@ -1997,6 +2015,7 @@ static void gaudit_window_init(GauditWindow *self)
         { .name = "plugin-info", .activate = on_plugin_info },
         { .name = "home-info", .activate = on_home_info },
         { .name = "start", .activate = on_start },
+        { .name = "search", .activate = on_search },
         { .name = "nav-back", .activate = on_nav_back },
         { .name = "nav-forward", .activate = on_nav_forward },
     };

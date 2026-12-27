@@ -1008,33 +1008,36 @@ static void on_caches(GObject *row, GParamSpec *pspec, gpointer user_data)
 }
 
 /* Smaller is faster on large, slow disks; the smallest still holds every
- * real key file, so the search never misses one by its size. Caches are
- * left out unless asked for: rebuildable, seldom a key, but a known list
- * is also where something could hide one. */
-static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
+ * real key file, so the search never misses one by its size. Shown only
+ * where it is used: Quick reads nothing. Caches are left out unless asked
+ * for: rebuildable, seldom a key, but a known list is also where something
+ * could hide one. */
+static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task, gboolean reads)
 {
     static const guint sizes[] = GAUDIT_TASK_READ_LIMITS;
     AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
-    GtkStringList *names = gtk_string_list_new(NULL);
-    guint now = gaudit_task_read_limit(task), selected = 0;
-    for (guint i = 0; i < G_N_ELEMENTS(sizes); i++) {
-        g_autofree char *name = sizes[i] >= 1048576
-            ? g_strdup_printf(_("%u MiB"), sizes[i] / 1048576)
-            : g_strdup_printf(_("%u KiB"), sizes[i] / 1024);
-        gtk_string_list_append(names, name);
-        if (sizes[i] == now)
-            selected = i;
+    if (task->param_read_limit && reads) {
+        GtkStringList *names = gtk_string_list_new(NULL);
+        guint now = gaudit_task_read_limit(task), selected = 0;
+        for (guint i = 0; i < G_N_ELEMENTS(sizes); i++) {
+            g_autofree char *name = sizes[i] == GAUDIT_TASK_READ_ALL ? g_strdup(_("All"))
+                : sizes[i] >= 1048576 ? g_strdup_printf(_("%u MiB"), sizes[i] / 1048576)
+                : g_strdup_printf(_("%u KiB"), sizes[i] / 1024);
+            gtk_string_list_append(names, name);
+            if (sizes[i] == now)
+                selected = i;
+        }
+        AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Read Files Up To"));
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
+            _("A lower limit is faster on large disks. Files above it are recognized by name only; "
+              "All reads every file in full."));
+        adw_combo_row_set_model(row, G_LIST_MODEL(names));
+        g_object_unref(names);
+        adw_combo_row_set_selected(row, selected);
+        g_signal_connect(row, "notify::selected", G_CALLBACK(on_read_limit), (gpointer)task);
+        adw_preferences_group_add(group, GTK_WIDGET(row));
     }
-    AdwComboRow *row = ADW_COMBO_ROW(adw_combo_row_new());
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), _("Read Files Up To"));
-    adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
-        _("A lower limit is faster on large disks. Files above the limit are recognized by name "
-          "only."));
-    adw_combo_row_set_model(row, G_LIST_MODEL(names));
-    g_object_unref(names);
-    adw_combo_row_set_selected(row, selected);
-    g_signal_connect(row, "notify::selected", G_CALLBACK(on_read_limit), (gpointer)task);
-    adw_preferences_group_add(group, GTK_WIDGET(row));
     if (task->param_caches) {
         AdwSwitchRow *caches = ADW_SWITCH_ROW(adw_switch_row_new());
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(caches), _("Search Caches Too"));
@@ -1060,17 +1063,21 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task)
 
 /* --- The parameters on the plugin's page ------------------------------------
  *
- * Above the report they make: edited in place, each
- * change kept in the plugin's settings at once. Update makes the report
- * again with them, so it is not the default and stays gray until a
- * parameter changes; Undo, at the far left, puts back what the report
- * below was made with. */
+ * Above the report they make: edited in place, each change kept in the
+ * plugin's settings at once, only those used at the level chosen shown.
+ * Search makes the report again with them at that level; it is gray until
+ * a parameter differs from what the report below was made with, and a
+ * search under way is started again with the new ones. Cancel stops a
+ * search under way. Undo, at the far left, puts back what the report
+ * below was made with, in one step. */
 
 typedef struct {
     const GauditTaskInfo *task;
     GSettings *settings;      /* NULL when the schema is missing */
+    guint level;              /* the level the page is at */
     GtkWidget *groups;        /* weak: the parameters' groups */
-    GtkWidget *undo, *update; /* weak */
+    GtkWidget *undo, *cancel, *search;  /* weak */
+    guint tick;               /* watching whether a search is under way */
     GStrv folders, removed;   /* what the report below was made with */
     GStrv look_for;
     guint read_limit, show_up_to;
@@ -1080,6 +1087,8 @@ typedef struct {
 static void params_free(gpointer p)
 {
     Params *ps = p;
+    if (ps->tick != 0)
+        g_source_remove(ps->tick);
     if (ps->settings != NULL) {
         g_signal_handlers_disconnect_by_data(ps->settings, ps);
         g_object_unref(ps->settings);
@@ -1111,13 +1120,34 @@ static gboolean params_changed(Params *ps)
            || g_settings_get_boolean(ps->settings, "with-caches") != ps->caches;
 }
 
+/* The command the page's level runs, or NULL. */
+static const char *params_command(Params *ps)
+{
+    return gaudit_task_home_command(ps->task, ps->level);
+}
+
 static void params_buttons(Params *ps)
 {
     gboolean changed = params_changed(ps);
+    const char *command = params_command(ps);
+    gboolean running = command != NULL && gaudit_session_running_for(command) != NULL;
     if (ps->undo != NULL)
         gtk_widget_set_sensitive(ps->undo, changed);
-    if (ps->update != NULL)
-        gtk_widget_set_sensitive(ps->update, changed);
+    if (ps->search != NULL)
+        gtk_widget_set_sensitive(ps->search, changed && command != NULL);
+    if (ps->cancel != NULL)
+        gtk_widget_set_sensitive(ps->cancel, running);
+}
+
+static gboolean on_params_tick(gpointer user_data)
+{
+    Params *ps = user_data;
+    if (ps->search == NULL) {
+        ps->tick = 0;
+        return G_SOURCE_REMOVE;
+    }
+    params_buttons(ps);
+    return G_SOURCE_CONTINUE;
 }
 
 static void on_params_setting(GSettings *settings, const char *key, gpointer user_data)
@@ -1138,8 +1168,9 @@ static void params_fill(Params *ps)
         gtk_box_append(GTK_BOX(ps->groups), gaudit_folders_group_new(ps->task));
     if (ps->task->param_look_for)
         gtk_box_append(GTK_BOX(ps->groups), gaudit_look_for_group_new(ps->task));
-    if (ps->task->param_read_limit)
-        gtk_box_append(GTK_BOX(ps->groups), GTK_WIDGET(read_limit_group(ps->task)));
+    if (ps->task->param_read_limit || ps->task->param_caches || ps->task->param_look_for)
+        gtk_box_append(GTK_BOX(ps->groups),
+                       GTK_WIDGET(read_limit_group(ps->task, ps->level != GAUDIT_LEVEL_QUICK)));
 }
 
 static void on_params_undo(GtkButton *button, gpointer user_data)
@@ -1158,17 +1189,28 @@ static void on_params_undo(GtkButton *button, gpointer user_data)
     params_buttons(ps);
 }
 
-static void on_params_update(GtkButton *button, gpointer user_data)
+static void on_params_cancel(GtkButton *button, gpointer user_data)
+{
+    Params *ps = user_data;
+    const char *command = params_command(ps);
+    gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
+    if (command != NULL)
+        gaudit_session_cancel_for(command);  /* the page says it was stopped */
+}
+
+static void on_params_search(GtkButton *button, gpointer user_data)
 {
     (void)user_data;
-    /* The window makes the report again at the level chosen. */
-    gtk_widget_activate_action(GTK_WIDGET(button), "win.start", NULL);
+    /* The window makes the report again at the level chosen, starting a
+     * search under way again with these parameters. */
+    gtk_widget_activate_action(GTK_WIDGET(button), "win.search", NULL);
 }
 
 GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
 {
     Params *ps = g_new0(Params, 1);
     ps->task = task;
+    ps->level = gaudit_task_level();
     ps->settings = gaudit_task_settings(task);
     if (ps->settings != NULL) {
         ps->folders = g_settings_get_strv(ps->settings, "folders");
@@ -1186,36 +1228,31 @@ GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
     gtk_box_append(GTK_BOX(box), groups);
     params_fill(ps);
 
-    /* Undo at the far left, Update at the right: neither the default. */
+    /* Undo at the far left; Cancel and Search at the right, neither the
+     * default. */
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gtk_button_new_with_mnemonic(_("_Undo"));
     gtk_widget_set_tooltip_text(undo, _("Restore the parameters the report below was made with"));
     g_signal_connect(undo, "clicked", G_CALLBACK(on_params_undo), ps);
     gtk_box_append(GTK_BOX(row), undo);
-    /* Which level the parameters are used at: the full run's. */
-    guint at = GAUDIT_LEVEL_COUNT;
-    for (guint l = 0; l < GAUDIT_LEVEL_COUNT; l++)
-        if (at == GAUDIT_LEVEL_COUNT && g_strcmp0(task->home_commands[l], task->run_command) == 0)
-            at = l;
-    static const char *const level_names[] = { N_("Quick"), N_("Normal"), N_("Thorough") };
-    g_autofree char *used = at < GAUDIT_LEVEL_COUNT
-        /* Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above". */
-        ? g_strdup_printf(_("Used at the %s level and above"), _(level_names[at])) : NULL;
-    GtkWidget *note = gtk_label_new(used);
-    gtk_label_set_wrap(GTK_LABEL(note), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(note), 1.0f);
-    gtk_widget_set_hexpand(note, TRUE);
-    gtk_widget_add_css_class(note, "dim-label");
-    gtk_widget_add_css_class(note, "caption");
-    gtk_box_append(GTK_BOX(row), note);
-    GtkWidget *update = gtk_button_new_with_mnemonic(_("_Update"));
-    gtk_widget_set_tooltip_text(update, _("Make the report again with these parameters"));
-    g_signal_connect(update, "clicked", G_CALLBACK(on_params_update), ps);
-    gtk_box_append(GTK_BOX(row), update);
+    GtkWidget *gap = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_hexpand(gap, TRUE);
+    gtk_box_append(GTK_BOX(row), gap);
+    GtkWidget *cancel = gtk_button_new_with_mnemonic(_("_Cancel"));
+    gtk_widget_set_tooltip_text(cancel, _("Stop the search under way"));
+    g_signal_connect(cancel, "clicked", G_CALLBACK(on_params_cancel), ps);
+    gtk_box_append(GTK_BOX(row), cancel);
+    GtkWidget *search = gtk_button_new_with_mnemonic(_("_Search"));
+    gtk_widget_set_tooltip_text(search, _("Search again with these parameters, at the level chosen"));
+    g_signal_connect(search, "clicked", G_CALLBACK(on_params_search), ps);
+    gtk_box_append(GTK_BOX(row), search);
     gtk_box_append(GTK_BOX(box), row);
     params_weak(&ps->undo, undo);
-    params_weak(&ps->update, update);
+    params_weak(&ps->cancel, cancel);
+    params_weak(&ps->search, search);
     params_buttons(ps);
+    /* Whether a search is under way changes without a signal here. */
+    ps->tick = g_timeout_add_seconds(1, on_params_tick, ps);
     return box;
 }
 
@@ -1415,7 +1452,7 @@ static GtkWidget *build_settings(const GauditTaskInfo *task)
     if (task->param_folders)
         adw_preferences_page_add(page, ADW_PREFERENCES_GROUP(gaudit_folders_group_new(task)));
     if (task->param_read_limit)
-        adw_preferences_page_add(page, read_limit_group(task));
+        adw_preferences_page_add(page, read_limit_group(task, TRUE));
 
     AdwPreferencesGroup *actions = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
     /* Opens page 2; the page's one action, so the default. */

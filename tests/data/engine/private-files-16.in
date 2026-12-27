@@ -1,0 +1,10 @@
+(input (system (host "test") (distro "Ubuntu 26.04 LTS") (backend "debian"))
+       (level "normal")
+       (collection
+        (area (index 0) (path "/home/test") (status 0) (remote 0) (exact 1))
+        (read-limit (bytes 0))
+        (area (index 0) (path "/home/test/Cloud/Dropbox") (status 3) (remote 0) (exact 1))
+        (area (index 0) (path "/home/test/stick") (status 4) (remote 0) (exact 1))
+        (area-stats (index 0) (entries 1200) (seconds 1) (truncated 0) (caches 0))
+        (secret (area 0) (path "Downloads/id_rsa") (reason "ssh-key-name") (mode 384) (reach 0) (owned 1) (exact 1))
+        (secrets (status 0) (count 1) (shown 1) (others 0) (groups 0) (truncated 0))))

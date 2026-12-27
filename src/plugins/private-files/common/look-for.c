@@ -74,44 +74,9 @@ static size_t fixed_chars(const char *s)
     return n;
 }
 
-/* A path tidied: doubled slashes, "." parts and a slash at the end go; ".."
- * is refused (-1). */
-static int tidy(const char *in, char *out, size_t size)
+gaudit_lf_check gaudit_lf_parse(const char *text, gaudit_lf_entry *out)
 {
-    size_t o = 0;
-    const char *p = in;
-    if (*p != '/' || size < 2)
-        return -1;
-    out[o++] = '/';
-    while (*p != '\0') {
-        while (*p == '/')
-            p++;
-        const char *end = strchr(p, '/');
-        size_t len = end != NULL ? (size_t)(end - p) : strlen(p);
-        if (len == 0)
-            break;
-        if (len == 2 && p[0] == '.' && p[1] == '.')
-            return -1;
-        if (!(len == 1 && p[0] == '.')) {
-            if (o > 1) {
-                if (o + 1 >= size)
-                    return -1;
-                out[o++] = '/';
-            }
-            if (o + len >= size)
-                return -1;
-            memcpy(out + o, p, len);
-            o += len;
-        }
-        p += len;
-    }
-    out[o] = '\0';
-    return 0;
-}
-
-gaudit_lf_check gaudit_lf_parse(const char *text, const char *home, gaudit_lf_entry *out)
-{
-    if (text == NULL || home == NULL || home[0] != '/' || out == NULL)
+    if (text == NULL || out == NULL)
         return GAUDIT_LF_NOT_PLAIN;
     /* Trimmed of spaces and tabs at either end; a name may have them inside. */
     while (*text == ' ' || *text == '\t')
@@ -129,57 +94,25 @@ gaudit_lf_check gaudit_lf_parse(const char *text, const char *home, gaudit_lf_en
     e.text[len] = '\0';
     if (!plain_utf8(e.text) || strchr(e.text, '\\') != NULL)
         return GAUDIT_LF_NOT_PLAIN;
-
-    int anchored = e.text[0] == '/' || strcmp(e.text, "~") == 0 || strncmp(e.text, "~/", 2) == 0;
-    if (!anchored && strchr(e.text, '/') != NULL)
-        return GAUDIT_LF_RELATIVE;
-    if (!anchored) {
-        if (strcmp(e.text, ".") == 0 || strcmp(e.text, "..") == 0)
-            return GAUDIT_LF_NOT_PLAIN;
-        e.kind = wild(e.text) ? GAUDIT_LF_PATTERN : GAUDIT_LF_NAME;
-        if (e.kind == GAUDIT_LF_PATTERN && fixed_chars(e.text) == 0)
-            return GAUDIT_LF_TOO_WIDE;
-        e.broad = e.kind == GAUDIT_LF_PATTERN && fixed_chars(e.text) < 3;
-        snprintf(e.full, sizeof e.full, "%s", e.text);
-        *out = e;
-        return GAUDIT_LF_OK;
-    }
-
-    char joined[sizeof e.full];
-    int n = e.text[0] == '~' ? snprintf(joined, sizeof joined, "%s%s", home, e.text + 1)
-                             : snprintf(joined, sizeof joined, "%s", e.text);
-    if (n < 0 || (size_t)n >= sizeof joined || tidy(joined, e.full, sizeof e.full) != 0)
+    /* A name, never a path: a folder is not something to look for, and
+     * what a path would be relative to is not the program's to guess. */
+    if (strchr(e.text, '/') != NULL || e.text[0] == '~')
+        return GAUDIT_LF_PATH_GIVEN;
+    if (strcmp(e.text, ".") == 0 || strcmp(e.text, "..") == 0)
         return GAUDIT_LF_NOT_PLAIN;
-    char home_tidy[sizeof e.full];
-    if (tidy(home, home_tidy, sizeof home_tidy) != 0)
-        return GAUDIT_LF_NOT_PLAIN;
-    e.kind = wild(e.text) ? GAUDIT_LF_PATTERN : GAUDIT_LF_PATH;
-    if (strcmp(e.full, "/") == 0 || strcmp(e.full, home_tidy) == 0)
+    e.kind = wild(e.text) ? GAUDIT_LF_PATTERN : GAUDIT_LF_NAME;
+    if (e.kind == GAUDIT_LF_PATTERN && fixed_chars(e.text) == 0)
         return GAUDIT_LF_TOO_WIDE;
-    if (e.kind == GAUDIT_LF_PATTERN) {
-        if (fixed_chars(e.full) == 0)
-            return GAUDIT_LF_TOO_WIDE;
-        /* What it finds is narrowed by its last part. */
-        const char *last = strrchr(e.full, '/');
-        e.broad = fixed_chars(last != NULL ? last + 1 : e.full) < 3;
-    }
+    e.broad = e.kind == GAUDIT_LF_PATTERN && fixed_chars(e.text) < 3;
     *out = e;
     return GAUDIT_LF_OK;
 }
 
-int gaudit_lf_matches(const gaudit_lf_entry *e, const char *name, const char *abs)
+int gaudit_lf_matches(const gaudit_lf_entry *e, const char *name)
 {
     if (e == NULL || name == NULL)
         return 0;
-    switch (e->kind) {
-    case GAUDIT_LF_NAME:
-        return strcmp(e->full, name) == 0;
-    case GAUDIT_LF_PATTERN:
-        if (e->full[0] == '/')
-            return abs != NULL && fnmatch(e->full, abs, FNM_PATHNAME) == 0;
-        return fnmatch(e->full, name, 0) == 0;
-    case GAUDIT_LF_PATH:
-        break;
-    }
-    return 0;
+    if (e->kind == GAUDIT_LF_NAME)
+        return strcmp(e->text, name) == 0;
+    return e->kind == GAUDIT_LF_PATTERN && fnmatch(e->text, name, 0) == 0;
 }

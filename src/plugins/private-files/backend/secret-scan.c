@@ -8,7 +8,10 @@
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <sys/stat.h>
+#include <sys/sysmacros.h>
+#include <sys/vfs.h>
 #include <linux/openat2.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -18,8 +21,23 @@
 /* Files up to the read limit are opened and their start read; larger ones
  * are only judged by name. Key files are small, so the limit only trades
  * speed (on large, slow disks) against keys pasted into large files. */
-#define MAX_SNIFF    GAUDIT_SECRET_READ_LIMIT_MAX
+#define MAX_SNIFF    1048576
 static size_t read_limit = GAUDIT_SECRET_READ_LIMIT_DEFAULT;
+static int read_content = 1;
+
+void gaudit_secret_scan_set_content(int read)
+{
+    read_content = read != 0;
+}
+
+static gaudit_secret_mount_fn mount_fn;
+static void *mount_ctx;
+
+void gaudit_secret_scan_set_mounts(gaudit_secret_mount_fn fn, void *ctx)
+{
+    mount_fn = fn;
+    mount_ctx = ctx;
+}
 
 size_t gaudit_secret_scan_read_limit(void)
 {
@@ -134,12 +152,10 @@ void gaudit_secret_scan_set_progress(gaudit_secret_progress_fn fn, void *ctx)
 
 typedef struct {
     uid_t uid;
-    dev_t dev;
     gaudit_secret_fn fn;
     void *ctx;
     gaudit_secret_stats *stats;
     unsigned entries;
-    int all;             /* a folder on the user's list: 1 + its entry; every file counts */
     char root[PATH_MAX]; /* where rel starts, absolute */
     char rel[PATH_MAX];
 } walker;
@@ -154,23 +170,11 @@ void gaudit_secret_scan_set_own(const gaudit_lf_entry *entries, size_t n)
 }
 
 /* 1 + the entry of the user's list that finds this file, 0 none. */
-static int own_match(const walker *w, const char *name)
+static int own_match(const char *name)
 {
-    if (w->all > 0)
-        return w->all;
-    char abs[2 * PATH_MAX + 2];
-    int have_abs = 0;
-    for (size_t i = 0; i < n_own; i++) {
-        const gaudit_lf_entry *e = &own_entries[i];
-        if (e->kind == GAUDIT_LF_PATH)
-            continue;
-        if (e->kind == GAUDIT_LF_PATTERN && e->full[0] == '/' && !have_abs) {
-            snprintf(abs, sizeof abs, "%s%s%s", w->root, strcmp(w->root, "/") == 0 ? "" : "/", w->rel);
-            have_abs = 1;
-        }
-        if (gaudit_lf_matches(e, name, have_abs ? abs : NULL))
+    for (size_t i = 0; i < n_own; i++)
+        if (gaudit_lf_matches(&own_entries[i], name))
             return (int)i + 1;
-    }
     return 0;
 }
 
@@ -323,32 +327,173 @@ static const char *armored_key(const char *buf, size_t n)
     return NULL;
 }
 
+/* The reason for a key in the bytes read so far, or NULL; start: they
+ * are the file's first bytes. */
+static const char *buffer_reason(const char *buf, size_t used, int start)
+{
+    for (size_t i = 0; start && i < sizeof by_start / sizeof by_start[0]; i++) {
+        size_t m = strlen(by_start[i].prefix);
+        if (used >= m && memcmp(buf, by_start[i].prefix, m) == 0)
+            return by_start[i].reason;
+    }
+    return armored_key(buf, used);
+}
+
 static const char *content_reason(int at_fd, const char *name, unsigned *read_count)
 {
     int fd = openat(at_fd, name, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY);
     if (fd < 0)
         return NULL;
     struct stat sb;
-    static char buf[MAX_SNIFF];
-    size_t used = 0;
+    /* The piece read, after the end of the one before it, so a key split
+     * between two pieces is found. */
+    static char buf[GAUDIT_SECRET_OVERLAP + MAX_SNIFF];
+    const char *reason = NULL;
     if (fstat(fd, &sb) == 0 && S_ISREG(sb.st_mode)) {
-        while (used < read_limit) {
-            ssize_t n = read(fd, buf + used, read_limit - used);
-            if (n < 0 && errno == EINTR)
-                continue;
-            if (n <= 0)
+        size_t want = read_limit == GAUDIT_SECRET_READ_ALL ? MAX_SNIFF : read_limit;
+        size_t kept = 0;   /* bytes carried over from the piece before */
+        int start = 1;
+        for (;;) {
+            size_t used = kept;
+            while (used < kept + want) {
+                ssize_t n = read(fd, buf + used, kept + want - used);
+                if (n < 0 && errno == EINTR)
+                    continue;
+                if (n <= 0)
+                    break;
+                used += (size_t)n;
+            }
+            if (used == kept)
                 break;
-            used += (size_t)n;
+            reason = buffer_reason(buf, used, start);
+            start = 0;
+            /* Only the start, unless every byte is to be read. */
+            if (reason != NULL || read_limit != GAUDIT_SECRET_READ_ALL || used < kept + want)
+                break;
+            kept = used < GAUDIT_SECRET_OVERLAP ? used : GAUDIT_SECRET_OVERLAP;
+            memmove(buf, buf + used - kept, kept);
         }
         (*read_count)++;
     }
     close(fd);
-    for (size_t i = 0; i < sizeof by_start / sizeof by_start[0]; i++) {
-        size_t m = strlen(by_start[i].prefix);
-        if (used >= m && memcmp(buf, by_start[i].prefix, m) == 0)
-            return by_start[i].reason;
+    return reason;
+}
+
+/* Whether a file of this size has its content read. */
+static int sniffed_size(off_t size)
+{
+    return size > 0 && (read_limit == GAUDIT_SECRET_READ_ALL || (size_t)size <= read_limit);
+}
+
+/* The usual names of key files, as a guess where nothing is read: those
+ * that are hardly ever anything else (.pem and .key often hold a
+ * certificate or a public key, so they wait for a level that reads). */
+static const char *guess_by_name(const char *name)
+{
+    static const char *const ssh[] = { "id_rsa", "id_dsa", "id_ecdsa", "id_ecdsa_sk", "id_ed25519",
+                                       "id_ed25519_sk" };
+    for (size_t i = 0; i < sizeof ssh / sizeof ssh[0]; i++)
+        if (strcmp(name, ssh[i]) == 0)
+            return "ssh-key-name";
+    if (fnmatch("*.ppk", name, 0) == 0)
+        return "putty-key-name";
+    return NULL;
+}
+
+/* --- Filesystems the search does not go into ------------------------------ */
+
+/* Network and FUSE filesystems: slow, and modes there may not say who can
+ * reach a file on the server. */
+static int slow_type(unsigned long t)
+{
+    switch (t) {
+    case 0x6969UL:       /* NFS */
+    case 0x517BUL:       /* SMB */
+    case 0xFF534D42UL:   /* CIFS */
+    case 0xFE534D42UL:   /* SMB2 */
+    case 0x65735546UL:   /* FUSE (sshfs, rclone, gvfs and others) */
+    case 0x01021997UL:   /* 9P */
+    case 0x00C36400UL:   /* Ceph */
+    case 0x5346414FUL:   /* AFS */
+    case 0x73757245UL:   /* Coda */
+        return 1;
+    default:
+        return 0;
     }
-    return armored_key(buf, used);
+}
+
+int gaudit_secret_fs_slow(const char *path)
+{
+    struct statfs sf;
+    return statfs(path, &sf) == 0 && slow_type((unsigned long)sf.f_type);
+}
+
+/* Filesystems that hold no files of the user's: the kernel's own, and
+ * read-only images of software (snaps, AppImages). Never gone into. */
+static int no_files_type(unsigned long t)
+{
+    switch (t) {
+    case 0x9FA0UL:       /* proc */
+    case 0x62656572UL:   /* sysfs */
+    case 0x1CD1UL:       /* devpts */
+    case 0x73717368UL:   /* squashfs */
+    case 0x794C7630UL:   /* overlay */
+    case 0x9660UL:       /* ISO 9660 */
+    case 0x15013346UL:   /* UDF */
+    case 0x27E0EBUL:     /* cgroup */
+    case 0x63677270UL:   /* cgroup2 */
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/* Whether the block device ma:mi lies on a removable disk: the disk says
+ * so, or it hangs on USB; through partitions and device-mapper (LUKS,
+ * LVM) to what lies beneath. A filesystem with no block device of its own
+ * (ZFS, a btrfs subvolume) is not known as one. */
+static int removable_dev(unsigned ma, unsigned mi, int depth)
+{
+    char link[64], real[PATH_MAX];
+    if (depth > 4)
+        return 0;
+    snprintf(link, sizeof link, "/sys/dev/block/%u:%u", ma, mi);
+    if (realpath(link, real) == NULL)
+        return 0;
+    if (strstr(real, "/usb") != NULL)
+        return 1;
+    char path[PATH_MAX + 32];
+    for (int up = 0; up < 2; up++) {
+        snprintf(path, sizeof path, "%s%s/removable", real, up ? "/.." : "");
+        FILE *f = fopen(path, "re");
+        if (f != NULL) {
+            int c = fgetc(f);
+            fclose(f);
+            if (c == '1')
+                return 1;
+        }
+    }
+    snprintf(path, sizeof path, "%s/slaves", real);
+    DIR *d = opendir(path);
+    if (d == NULL)
+        return 0;
+    int found = 0;
+    struct dirent *de;
+    while (!found && (de = readdir(d)) != NULL) {
+        if (de->d_name[0] == '.')
+            continue;
+        char dev[PATH_MAX + 300];
+        snprintf(dev, sizeof dev, "%s/%s/dev", path, de->d_name);
+        FILE *f = fopen(dev, "re");
+        unsigned a, b;
+        if (f != NULL) {
+            if (fscanf(f, "%u:%u", &a, &b) == 2)
+                found = removable_dev(a, b, depth + 1);
+            fclose(f);
+        }
+    }
+    closedir(d);
+    return found;
 }
 
 /* group_path/other_path: whether group and others can traverse every
@@ -364,7 +509,26 @@ static gaudit_reach reach_of(mode_t mode, int group_path, int other_path)
     return GAUDIT_REACH_OWNER;
 }
 
-static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_path, int other_path)
+/* What to do with a folder on another filesystem than the one it is in:
+ * 0 go in, 1 leave it out, 2 hand it to the caller (slow), 3 the same
+ * (removable). */
+static int crossing(int fd, dev_t dev)
+{
+    struct statfs sf;
+    if (fstatfs(fd, &sf) != 0)
+        return 1;
+    unsigned long t = (unsigned long)sf.f_type;
+    if (no_files_type(t))
+        return 1;
+    if (slow_type(t))
+        return 2;
+    if (major(dev) != 0 && removable_dev(major(dev), minor(dev), 0))
+        return 3;
+    return 0;
+}
+
+static void walk(walker *w, int dir_fd, dev_t dir_dev, size_t rel_len, int depth, int group_path,
+                 int other_path)
 {
     DIR *d = fdopendir(dir_fd);
     if (d == NULL) {
@@ -400,7 +564,7 @@ static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_pat
         if (fstatat(dirfd(d), name, &sb, AT_SYMLINK_NOFOLLOW) != 0)
             continue;
         if (S_ISDIR(sb.st_mode)) {
-            int skip = sb.st_dev != w->dev || depth >= MAX_DEPTH ? 1 : skipped_dir(w->rel, name);
+            int skip = depth >= MAX_DEPTH ? 1 : skipped_dir(w->rel, name);
             if (skip != 0) {
                 w->stats->skipped++;
                 if (skip == 2)
@@ -408,19 +572,32 @@ static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_pat
                 continue;
             }
             int fd = openat(dirfd(d), name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-            if (fd >= 0)
-                walk(w, fd, len, depth + 1,
-                     group_path && (sb.st_mode & S_IXGRP), other_path && (sb.st_mode & S_IXOTH));
+            if (fd < 0)
+                continue;
+            /* Another filesystem: a local one is gone into as any folder;
+             * a slow or removable one is the caller's, never searched here. */
+            int cross = sb.st_dev != dir_dev ? crossing(fd, sb.st_dev) : 0;
+            if (cross != 0) {
+                close(fd);
+                w->stats->skipped++;
+                if (cross >= 2 && mount_fn != NULL)
+                    mount_fn(w->rel, cross == 2 ? GAUDIT_MOUNT_SLOW : GAUDIT_MOUNT_REMOVABLE, mount_ctx);
+                continue;
+            }
+            walk(w, fd, sb.st_dev, len, depth + 1,
+                 group_path && (sb.st_mode & S_IXGRP), other_path && (sb.st_mode & S_IXOTH));
             continue;
         }
         if (!S_ISREG(sb.st_mode))
             continue;
         w->stats->files++;
         const char *reason = name_reason(w->rel, name);
-        if (reason == NULL && sb.st_size > 0 && (size_t)sb.st_size <= read_limit && !no_sniff_name(name))
+        if (reason == NULL && !read_content)
+            reason = guess_by_name(name);
+        if (reason == NULL && read_content && sniffed_size(sb.st_size) && !no_sniff_name(name))
             reason = content_reason(dirfd(d), name, &w->stats->read);
         /* The program's own rules first; the user's list where they say nothing. */
-        int own = reason == NULL ? own_match(w, name) : 0;
+        int own = reason == NULL ? own_match(name) : 0;
         if (own > 0)
             reason = "own-list";
         if (reason == NULL)
@@ -438,7 +615,7 @@ static void walk(walker *w, int dir_fd, size_t rel_len, int depth, int group_pat
 
 /* Walks root; group and others reach it only if from_group/from_other
  * (the folders above it let them through). */
-static int scan_from(const char *root, uid_t uid, int from_group, int from_other, int all,
+static int scan_from(const char *root, uid_t uid, int from_group, int from_other,
                      gaudit_secret_fn fn, void *ctx, gaudit_secret_stats *stats)
 {
     gaudit_secret_stats dummy;
@@ -455,13 +632,13 @@ static int scan_from(const char *root, uid_t uid, int from_group, int from_other
         close(fd);
         return -1;
     }
-    walker w = { .uid = uid, .dev = sb.st_dev, .fn = fn, .ctx = ctx, .stats = stats, .all = all };
+    walker w = { .uid = uid, .fn = fn, .ctx = ctx, .stats = stats };
     if (snprintf(w.root, sizeof w.root, "%s", root) >= (int)sizeof w.root) {
         close(fd);
         return -1;
     }
     w.rel[0] = '\0';
-    walk(&w, fd, 0, 0, from_group && (sb.st_mode & S_IXGRP) != 0,
+    walk(&w, fd, sb.st_dev, 0, 0, from_group && (sb.st_mode & S_IXGRP) != 0,
          from_other && (sb.st_mode & S_IXOTH) != 0);
     return 0;
 }
@@ -470,7 +647,7 @@ int gaudit_secret_scan(const char *home, uid_t uid, gaudit_secret_fn fn, void *c
                        gaudit_secret_stats *stats)
 {
     /* The home folder is judged from itself down. */
-    return scan_from(home, uid, 1, 1, 0, fn, ctx, stats);
+    return scan_from(home, uid, 1, 1, fn, ctx, stats);
 }
 
 /* Whether group and others can get through every folder above root, from
@@ -504,18 +681,7 @@ int gaudit_secret_scan_area(const char *root, uid_t uid, gaudit_secret_fn fn, vo
     int group, other;
     if (above_root(root, &group, &other) != 0)
         return -1;
-    return scan_from(root, uid, group, other, 0, fn, ctx, stats);
-}
-
-int gaudit_secret_scan_all(const char *dir, uid_t uid, unsigned entry, gaudit_secret_fn fn, void *ctx,
-                           gaudit_secret_stats *stats)
-{
-    if (dir == NULL || dir[0] != '/' || entry >= GAUDIT_LF_MAX)
-        return -1;
-    int group, other;
-    if (above_root(dir, &group, &other) != 0)
-        return -1;
-    return scan_from(dir, uid, group, other, (int)entry + 1, fn, ctx, stats);
+    return scan_from(root, uid, group, other, fn, ctx, stats);
 }
 
 /* rel's folder beneath root_fd, no symbolic link on the way, and whether
@@ -584,7 +750,9 @@ int gaudit_secret_check_own(const char *root, int outside_home, const char *rel,
     if (fstatat(dir, name, &sb, AT_SYMLINK_NOFOLLOW) == 0 && S_ISREG(sb.st_mode)) {
         const char *reason = name_reason(rel, name);
         unsigned reads = 0;
-        if (reason == NULL && sb.st_size > 0 && (size_t)sb.st_size <= read_limit && !no_sniff_name(name))
+        if (reason == NULL && !read_content)
+            reason = guess_by_name(name);
+        if (reason == NULL && read_content && sniffed_size(sb.st_size) && !no_sniff_name(name))
             reason = content_reason(dir, name, &reads);
         int mine = reason == NULL && own > 0 ? own : 0;
         if (mine > 0)

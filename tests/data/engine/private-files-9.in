@@ -1,5 +1,5 @@
 (input (system (host "test") (distro "Ubuntu 26.04 LTS") (backend "debian"))
-       (level "full")
+       (level "thorough")
        (collection
         (area (index 0) (path "/home/test") (status 0) (remote 0) (exact 1))
         (area-stats (index 0) (entries 300000) (seconds 900) (truncated 0) (caches 0))

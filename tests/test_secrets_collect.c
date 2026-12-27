@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Private Files has one collection at two levels: everything the
- * known-locations check finds is in the quick collection (Home) and in the
- * full one (page 2), once, and the deep scan adds what lies elsewhere. Runs
- * on a home built here, never the real one. */
+/* Private Files has one collection at three levels: everything the
+ * known-locations check finds is in every level's collection, once; Quick
+ * adds what the whole home folder holds by name, Normal what it holds by
+ * content, Thorough caches too. Runs on a home built here, never the real
+ * one. */
 #include "private-files.h"
 #include "secrets-mode.h"
+#include "secret-scan.h"
 #include "secrets.h"
 
 #include <ftw.h>
@@ -92,15 +94,17 @@ int main(void)
 
     struct passwd pw = { .pw_name = (char *)"nobody-here", .pw_dir = base,
                          .pw_uid = getuid(), .pw_gid = (gid_t)-2 };
-    for (int deep = 0; deep <= 1; deep++) {
+    put("Downloads/id_rsa", key, 0644);         /* by its name at every level */
+    put(".cache/tool/left.key", key, 0644);      /* a cache: Thorough only */
+    for (int depth = GAUDIT_SECRETS_QUICK; depth <= GAUDIT_SECRETS_THOROUGH; depth++) {
         char *buf = NULL;
         size_t len = 0;
         FILE *out = open_memstream(&buf, &len);
-        CHECK(out != NULL && gaudit_private_files_collect(&pw, deep, NULL, 0, out) == 0);
+        CHECK(out != NULL && gaudit_private_files_collect(&pw, (gaudit_secrets_depth)depth, out) == 0);
         fclose(out);
 
         gaudit_secret_finding f[64];
-        int n = 0;
+        int n = 0, read_limit_line = 0;
         gaudit_secrets_summary sum = { 0 };
         int have_sum = 0;
         for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
@@ -111,135 +115,109 @@ int main(void)
                 f[n++] = one;
             if (r == 2)
                 have_sum = 1;
+            read_limit_line += r == 5;
         }
         free(buf);
         CHECK(have_sum && sum.status == GAUDIT_SECRETS_OK && (int)sum.shown == n);
+        /* Quick reads nothing, so it names no read limit. */
+        CHECK(read_limit_line == (depth > GAUDIT_SECRETS_QUICK));
 
-        /* The known locations' findings are there, each once, at both levels. */
+        /* The known locations' findings are there, each once, at every level. */
         for (int i = 0; i < k.n; i++) {
             int times = 0;
             for (int j = 0; j < n; j++)
                 times += strcmp(f[j].path, k.paths[i]) == 0;
             if (times != 1) {
-                fprintf(stderr, "deep %d: known finding %s listed %d times\n", deep, k.paths[i], times);
+                fprintf(stderr, "depth %d: known finding %s listed %d times\n", depth, k.paths[i], times);
                 failures++;
             }
         }
-        /* Only the full collection adds the stray key. */
-        int stray = 0;
-        for (int j = 0; j < n; j++)
+        int stray = 0, by_name = 0, ssh_key = 0, cache = 0;
+        for (int j = 0; j < n; j++) {
             stray += strcmp(f[j].path, "Desktop/copy.key") == 0;
-        CHECK(stray == deep);
-        /* quick: exactly the known locations' problems; full also lists
-         * the stray key and the SSH key only the user can read. */
-        CHECK(deep ? n == k.n + 2 : n == k.n);
-    }
-
-    /* A folder the user added, outside the home folder: its whole tree is
-     * searched in the full collection, reach judged from "/" down; one
-     * overlapping the home folder and one that does not exist are named,
-     * not searched. */
-    char extra[] = "/tmp/gaudit-area-XXXXXX";
-    CHECK(mkdtemp(extra) != NULL);
-    chmod(extra, 0755);
-    char sub[512], keyfile[600], inside[600];
-    snprintf(sub, sizeof sub, "%s/deep/er", extra);
-    snprintf(inside, sizeof inside, "%s/inside", base);
-    mkdir(inside, 0755);
-    char mid[512];
-    snprintf(mid, sizeof mid, "%s/deep", extra);
-    mkdir(mid, 0755);
-    mkdir(sub, 0755);
-    snprintf(keyfile, sizeof keyfile, "%s/id.key", sub);
-    FILE *kf = fopen(keyfile, "w");
-    CHECK(kf != NULL);
-    if (kf != NULL) {
-        fputs(key, kf);
-        fclose(kf);
-    }
-    chmod(keyfile, 0644);
-    const char *folders[] = { extra, inside, "/nonexistent/gaudit" };
-    char *buf = NULL;
-    size_t len = 0;
-    FILE *out = open_memstream(&buf, &len);
-    CHECK(out != NULL && gaudit_private_files_collect(&pw, 1, folders, 3, out) == 0);
-    fclose(out);
-    int areas = 0, searched = 0, overlaps = 0, unreadable = 0, in_extra = 0;
-    for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
-        gaudit_secret_area a;
-        gaudit_secret_finding one;
-        gaudit_secrets_summary sum;
-        if (gaudit_secrets_parse_area(line, &a) == 0) {
-            areas++;
-            searched += a.status == GAUDIT_AREA_SEARCHED;
-            overlaps += a.status == GAUDIT_AREA_OVERLAPS;
-            unreadable += a.status == GAUDIT_AREA_UNREADABLE;
-        } else if (gaudit_secrets_parse_line(line, &one, &sum) == 1 && one.area == 1) {
-            in_extra++;
-            /* Every folder from "/" down lets others through, and it is 0644. */
-            CHECK(strcmp(one.path, "deep/er/id.key") == 0 && one.reach == GAUDIT_SECRET_OTHERS);
+            cache += strcmp(f[j].path, ".cache/tool/left.key") == 0;
+            if (strcmp(f[j].path, "Downloads/id_rsa") == 0)
+                by_name += strcmp(f[j].reason, depth == GAUDIT_SECRETS_QUICK ? "ssh-key-name"
+                                                                             : "openssh-private-key") == 0;
+            ssh_key += strcmp(f[j].path, ".ssh/id_ed25519") == 0;
         }
+        /* A key by its usual name at every level; one by content only once
+         * files are read; a cache only at Thorough. */
+        CHECK(by_name == 1 && ssh_key == 1);
+        CHECK(stray == (depth > GAUDIT_SECRETS_QUICK));
+        CHECK(cache == (depth == GAUDIT_SECRETS_THOROUGH));
+        CHECK(n == k.n + 2 + (depth > GAUDIT_SECRETS_QUICK) + (depth == GAUDIT_SECRETS_THOROUGH));
     }
-    free(buf);
-    CHECK(areas == 4 && searched == 2 && overlaps == 1 && unreadable == 1 && in_extra == 1);
-    /* A closed folder on the way protects it. */
-    chmod(mid, 0700);
-    buf = NULL;
-    out = open_memstream(&buf, &len);
-    const char *only[] = { extra };
-    CHECK(out != NULL && gaudit_private_files_collect(&pw, 1, only, 1, out) == 0);
-    fclose(out);
-    for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
-        gaudit_secret_finding one;
-        gaudit_secrets_summary sum;
-        if (gaudit_secrets_parse_line(line, &one, &sum) == 1 && one.area == 1)
-            CHECK(one.reach == GAUDIT_SECRET_OWNER);
-    }
-    free(buf);
 
-    /* The user's own list: a folder of its own outside home, where every
-     * file counts; a file in home; a name and a pattern, matched by the
-     * full search only; a path that is not there; a relative path refused.
-     * A file the program's own rules know stays theirs, untagged. */
-    chmod(mid, 0755);
+    /* Read limits: a key past the limit is not found; with every file read
+     * in full it is, also one lying across two of the pieces read. */
+    {
+        size_t big = 1048576 + 512 * 1024;
+        char *filler = malloc(big + sizeof key);
+        CHECK(filler != NULL);
+        if (filler != NULL) {
+            memset(filler, 'a', big);
+            for (size_t i = 79; i < big; i += 80)
+                filler[i] = '\n';
+            /* The key starts a little before the first piece ends. */
+            size_t at = 1048576 - 40;
+            filler[at - 1] = '\n';
+            memcpy(filler + at, key, sizeof key - 1);
+            filler[at + sizeof key - 1] = '\0';
+            put("Documents/bigfile", filler, 0600);
+            free(filler);
+        }
+        for (int all = 0; all <= 1; all++) {
+            CHECK(gaudit_secret_scan_set_read_limit(all ? GAUDIT_SECRET_READ_ALL
+                                                        : GAUDIT_SECRET_READ_LIMIT_DEFAULT) == 0);
+            char *buf = NULL;
+            size_t len = 0;
+            FILE *out = open_memstream(&buf, &len);
+            CHECK(out != NULL && gaudit_private_files_collect(&pw, GAUDIT_SECRETS_NORMAL, out) == 0);
+            fclose(out);
+            int found = 0;
+            for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
+                gaudit_secret_finding one;
+                gaudit_secrets_summary sum;
+                if (gaudit_secrets_parse_line(line, &one, &sum) == 1)
+                    found += strcmp(one.path, "Documents/bigfile") == 0;
+            }
+            free(buf);
+            CHECK(found == all);
+        }
+        CHECK(gaudit_secret_scan_set_read_limit(GAUDIT_SECRET_READ_LIMIT_DEFAULT) == 0);
+        char big_path[600];
+        snprintf(big_path, sizeof big_path, "%s/Documents/bigfile", base);
+        remove(big_path);
+    }
+
+    /* The user's own list: names and patterns, matched at every level
+     * within what the level searches; a path is refused, kept in its
+     * place. A file the program's own rules know stays theirs, untagged. */
     put("work/creds.env", "A=1\n", 0644);
     put("work/plain.txt", "nothing\n", 0644);
-    put("vault/one", "x\n", 0600);
-    put("vault/two.key", key, 0644);   /* the program's own rule knows it */
+    put("vault/two.key", key, 0644);   /* the program's own rule knows it at Normal */
     put("notes/hemmelig.txt", "x\n", 0640);
-    char extra_file[700];
-    snprintf(extra_file, sizeof extra_file, "%s/deep/er/plain", extra);
-    kf = fopen(extra_file, "w");
-    if (kf != NULL) {
-        fputs("x\n", kf);
-        fclose(kf);
-    }
-    chmod(extra_file, 0644);
-    const char *list[] = { "~/vault", "~/notes/hemmelig.txt", "*.env", "plain.txt", "~/gone/away",
-                           "work/rel", mid };
-    for (int deep = 0; deep <= 1; deep++) {
-        gaudit_private_files_set_look_for(list, 7, 2);
-        buf = NULL;
-        out = open_memstream(&buf, &len);
-        CHECK(out != NULL && gaudit_private_files_collect(&pw, deep, NULL, 0, out) == 0);
+    const char *list[] = { "hemmelig.txt", "*.env", "plain.txt", "~/vault", "work/rel", "two.key" };
+    for (int depth = GAUDIT_SECRETS_QUICK; depth <= GAUDIT_SECRETS_NORMAL; depth++) {
+        gaudit_private_files_set_look_for(list, 6, 2);
+        char *buf = NULL;
+        size_t len = 0;
+        FILE *out = open_memstream(&buf, &len);
+        CHECK(out != NULL && gaudit_private_files_collect(&pw, (gaudit_secrets_depth)depth, out) == 0);
         fclose(out);
         gaudit_private_files_set_look_for(NULL, 0, GAUDIT_SECRETS_SHOW_UP_TO_DEFAULT);
-        int lines = 0, missing = 0, refused = 0, own_line = 0, own_found = 0, seen_own_line = 0;
-        int vault_one = 0, vault_key_untagged = 0, notes = 0, env = 0, plain = 0, outside = 0;
+        int lines = 0, refused = 0, own_line = 0, own_found = 0, seen_own_line = 0;
+        int notes = 0, env = 0, plain = 0, two_own = 0, two_theirs = 0;
         gaudit_own_summary os = { 0 };
-        unsigned own_area = 0;
         for (char *line = strtok(buf, "\n"); line != NULL; line = strtok(NULL, "\n")) {
             gaudit_secret_finding one;
             gaudit_secrets_summary sum;
             gaudit_look_for_line lf;
-            gaudit_secret_area a;
             int r = gaudit_secrets_parse_line(line, &one, &sum);
             CHECK(r >= 1 && r <= 9);
-            if (r == 3 && gaudit_secrets_parse_area(line, &a) == 0 && strcmp(a.path, mid) == 0)
-                own_area = a.index;
             if (r == 8 && gaudit_secrets_parse_look_for(line, &lf) == 0) {
                 lines++;
-                missing += lf.status == GAUDIT_LOOK_FOR_MISSING;
                 refused += lf.status == GAUDIT_LOOK_FOR_REFUSED;
             }
             if (r == 9) {
@@ -253,30 +231,25 @@ int main(void)
                 continue;
             CHECK(own_line == 0);   /* every finding before the counts */
             own_found += one.own > 0;
-            if (strcmp(one.path, "vault/one") == 0)
-                vault_one += one.own == 1 && strcmp(one.reason, "own-list") == 0;
-            if (strcmp(one.path, "vault/two.key") == 0)
-                vault_key_untagged += one.own == 0;
             if (strcmp(one.path, "notes/hemmelig.txt") == 0)
-                notes += one.own == 2 && one.reach == GAUDIT_SECRET_GROUP;
+                notes += one.own == 1 && one.reach == GAUDIT_SECRET_GROUP;
             if (strcmp(one.path, "work/creds.env") == 0)
-                env += one.own == 3;
+                env += one.own == 2;
             if (strcmp(one.path, "work/plain.txt") == 0)
-                plain += one.own == 4;
-            if (one.own == 7 && one.area == own_area && own_area > 0)
-                outside++;
+                plain += one.own == 3;
+            if (strcmp(one.path, "vault/two.key") == 0) {
+                two_own += one.own == 6;
+                two_theirs += one.own == 0;
+            }
         }
         free(buf);
-        CHECK(lines == 7 && missing == 1 && refused == 1 && own_line == 1);
-        CHECK(vault_one == 1 && notes == 1 && outside == 1);
-        /* The program's own rule finds the key in the full search; at Quick
-         * the folder of the list finds it first, by that rule still. */
-        CHECK(vault_key_untagged == 1);
-        /* Names and patterns need the search: the full collection only. */
-        CHECK(env == deep && plain == deep);
+        CHECK(lines == 6 && refused == 2 && own_line == 1);
+        CHECK(notes == 1 && env == 1 && plain == 1);
+        /* At Quick nothing is read, so the list finds it; at Normal the
+         * program's own rule knows it by content. */
+        CHECK(two_own == (depth == GAUDIT_SECRETS_QUICK) && two_theirs == (depth == GAUDIT_SECRETS_NORMAL));
         CHECK(os.count == (unsigned)own_found && os.shown == os.count && os.show_up_to == 2);
     }
-    nftw(extra, rm_one, 16, FTW_DEPTH | FTW_PHYS);
 
     nftw(base, rm_one, 16, FTW_DEPTH | FTW_PHYS);
     if (failures == 0)

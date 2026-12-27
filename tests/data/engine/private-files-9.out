@@ -6,5 +6,5 @@
 (note (msg "Also searched: {path}" (path "/mnt/photos")))
 (note (msg "Also searched: {path}" (path "/mnt/small")))
 (note (msg "{path} has more files than the search goes through, so it stopped there." (path "/mnt/backup")))
-(note (msg "{path} is large: {entries} files and folders, {minutes} min. Take it off the list if it need not be checked every time." (path "/mnt/photos") (entries 260000) (minutes 2)))
-(note (msgn "{n} cache folder was not checked." "{n} cache folders were not checked." 12340 (n 12340)))
+(note (msg "{path} is large: {entries} files and folders, {minutes} min." (path "/mnt/photos") (entries 260000) (minutes 2)))
+(note (msgn "{n} cache folder was not checked. The Thorough level checks caches." "{n} cache folders were not checked. The Thorough level checks caches." 12340 (n 12340)))

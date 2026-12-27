@@ -40,17 +40,17 @@
          offered there again only if the user adds them back. -->
     <key name="read-limit" type="u">
       <default>65536</default>
-      <summary>Files up to this size have their start read</summary>
+      <summary>Files up to this size have their start read; 0 reads every file in full</summary>
     </key>
     <key name="with-caches" type="b">
       <default>false</default>
       <summary>Search caches too</summary>
     </key>
-    <!-- The user's own list of names and paths also looked for (Private
+    <!-- The user's own list of file names also looked for (Private
          Files): only adds findings, never hides one. -->
     <key name="look-for" type="as">
       <default>[]</default>
-      <summary>Names and paths also looked for</summary>
+      <summary>File names also looked for</summary>
     </key>
     <key name="show-up-to" type="u">
       <default>50</default>

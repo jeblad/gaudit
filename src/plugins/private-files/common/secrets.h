@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* The collection's lines, between orchestrator and GUI ("gaudit-orchestrator
- * secrets quick|full [folder ...]"): the areas searched, one line per file,
+ * secrets quick|normal|thorough"): the areas searched, one line per file,
  * those others can reach first, then a summary line, parsed strictly on the
  * receiving side. Never any content: path, why it looks secret, mode and
  * who can reach it.
  *
  *   (area (index I) (path "...") (status S) (remote 0|1) (exact 0|1))  before its search
- *   (area-stats (index I) (entries N) (seconds T) (truncated 0|1) (caches C))  after it, full only
- *   (read-limit (bytes N))                       full only: files up to N had their start read
+ *   (area-stats (index I) (entries N) (seconds T) (truncated 0|1) (caches C))  after it
+ *   (read-limit (bytes N))                       normal and thorough: files up to N had their
+ *                                                start read; 0, every file was read in full
  *   (rechecked (count N) (when "HH:MM"))         findings checked again after a fix (GUI)
  *
  * "gaudit-orchestrator secrets item <area> <root> <path>" checks one
@@ -21,13 +22,15 @@
  * after them, each with the entry that found it (0-based), then their
  * count, before the summary.
  *   (look-for (index K) (text "...") (kind 0|1|2) (broad 0|1) (status 0|1|2))
- *       kind: path, name, pattern; status: used, not there, refused
+ *       kind: 1 name, 2 pattern (0, a path, is no longer given); status: used, -, refused
  *   (secret ... (entry K))                       a finding of the user's list
  *   (own-list (count N) (shown M) (others A) (groups B) (show-up-to L))
  *
  * Area 0 is the home folder (its path is the home folder's); the others
- * are folders the user added, absolute. A finding's path is relative to
- * its area. remote: the area is on a network filesystem, where modes and
+ * are network or FUSE folders mounted inside it, searched at Thorough,
+ * absolute. A mounted folder that was not searched (slow below Thorough,
+ * or on a removable disk) has a line of its own with index 0. A finding's
+ * path is relative to its area. remote: the area is on a network filesystem, where modes and
  * owners may not say who can reach a file on the server. exact is 0 when
  * bytes had to be replaced to be sent, so the path shown is not the real
  * name and must not be put in a command. */
@@ -49,13 +52,15 @@ extern "C" {
 #define GAUDIT_SECRETS_SHOW_UP_TO_MAX 1000
 /* Entries of the user's own list that can be numbered. */
 #define GAUDIT_SECRETS_MAX_ENTRIES 1000
-/* The home folder and at most this many added folders. */
+/* The home folder and at most this many folders mounted inside it. */
 #define GAUDIT_SECRETS_MAX_AREAS 16
 
 typedef enum {
     GAUDIT_AREA_SEARCHED = 0,
     GAUDIT_AREA_UNREADABLE = 1,  /* could not be opened */
-    GAUDIT_AREA_OVERLAPS = 2,    /* inside the home folder or another area, or holding one: skipped */
+    GAUDIT_AREA_OVERLAPS = 2,    /* no longer given (folders the user added) */
+    GAUDIT_AREA_SLOW = 3,        /* a network or FUSE folder: searched at Thorough only */
+    GAUDIT_AREA_REMOVABLE = 4,   /* on a removable disk: not searched */
     GAUDIT_AREA_STATUSES
 } gaudit_area_status;
 
@@ -88,7 +93,7 @@ typedef struct {
 
 typedef enum {
     GAUDIT_LOOK_FOR_USED = 0,
-    GAUDIT_LOOK_FOR_MISSING = 1,   /* a path that is not there now */
+    GAUDIT_LOOK_FOR_MISSING = 1,   /* no longer given (a path not there) */
     GAUDIT_LOOK_FOR_REFUSED = 2,   /* not read as an entry (look-for.h) */
     GAUDIT_LOOK_FOR_STATUSES
 } gaudit_look_for_status;

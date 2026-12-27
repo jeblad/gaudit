@@ -54,7 +54,7 @@ static void test_area(void)
     static const char *const bad[] = {
         "(area (index 16) (path \"/x\") (status 0) (remote 0) (exact 1))",
         "(area (index 1) (path \"x\") (status 0) (remote 0) (exact 1))",
-        "(area (index 1) (path \"/x\") (status 3) (remote 0) (exact 1))",
+        "(area (index 1) (path \"/x\") (status 5) (remote 0) (exact 1))",
         "(area (index 1) (path \"/x\") (status 0) (exact 1))",
         "(secret (path \"k\") (reason \"x\") (mode 384) (reach 0) (owned 1) (exact 1))",
         "(secret (area 16) (path \"k\") (reason \"x\") (mode 384) (reach 0) (owned 1) (exact 1))",

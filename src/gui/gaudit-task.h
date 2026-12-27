@@ -122,6 +122,10 @@ const GauditTaskInfo *gaudit_task_by_id(const char *id);
  * for none. */
 const GauditTaskInfo *gaudit_task_for_command(const char *command, gsize *index);
 
+/* The report level chosen in the header bar (GAUDIT_LEVEL_*), as kept in
+ * gAudit's settings; Quick when unset or the schema is missing. */
+guint gaudit_task_level(void);
+
 /* The task's parameters for its full run (report "full"), or NULL when
  * the schema is missing. */
 GSettings *gaudit_task_settings(const GauditTaskInfo *task);
@@ -139,8 +143,9 @@ GStrv gaudit_task_folders(const GauditTaskInfo *task);
 GStrv gaudit_task_folders_split(const GauditTaskInfo *task, GStrv *places);
 
 /* The sizes the read limit may be, smallest first; the smallest still holds
- * every real key file. */
-#define GAUDIT_TASK_READ_LIMITS { 16384, 65536, 262144, 1048576 }
+ * every real key file. 0, last, reads every file in full. */
+#define GAUDIT_TASK_READ_LIMITS { 16384, 65536, 262144, 1048576, 0 }
+#define GAUDIT_TASK_READ_ALL 0
 #define GAUDIT_TASK_READ_LIMIT_DEFAULT 65536
 
 /* The task's read limit as kept in its settings, checked against the list
@@ -170,15 +175,19 @@ gboolean gaudit_task_has_parameters(const GauditTaskInfo *task);
  * which counts at every level; NULL otherwise. */
 GStrv gaudit_task_level_args(const GauditTaskInfo *task, const char *command);
 
-/* The user's own list (param_look_for): the entries as kept, each read
- * again when used. Never NULL. */
+/* The user's own list (param_look_for): the entries that are used, each
+ * read again (look-for.h). Never NULL. */
 GStrv gaudit_task_look_for(const GauditTaskInfo *task);
+/* Every entry as kept, also one that is not used (a path kept before only
+ * names were taken), so the list shows it and it can be removed. Valid
+ * UTF-8 only. Never NULL. */
+GStrv gaudit_task_look_for_kept(const GauditTaskInfo *task);
 
 typedef enum {
     GAUDIT_LOOK_FOR_OK,
     GAUDIT_LOOK_FOR_EMPTY,
     GAUDIT_LOOK_FOR_NOT_PLAIN,
-    GAUDIT_LOOK_FOR_RELATIVE,
+    GAUDIT_LOOK_FOR_PATH,
     GAUDIT_LOOK_FOR_TOO_WIDE,
     GAUDIT_LOOK_FOR_LISTED,
 } GauditLookForResult;

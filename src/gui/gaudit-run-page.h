@@ -24,6 +24,10 @@ AdwNavigationPage *gaudit_level_report_page_new(const GauditTaskInfo *task, guin
 /* The same, always collected anew: Update, after the parameters changed. */
 AdwNavigationPage *gaudit_level_report_page_fresh(const GauditTaskInfo *task, guint level);
 
+/* The same for Search, after the parameters changed: a run under way with
+ * other parameters is stopped and this one started, without asking. */
+AdwNavigationPage *gaudit_level_report_page_search(const GauditTaskInfo *task, guint level);
+
 /* Page 2 for the task's run under way (Home's, or a full one), showing its
  * result when it is done; NULL when none runs. */
 AdwNavigationPage *gaudit_run_page_follow(const GauditTaskInfo *task);

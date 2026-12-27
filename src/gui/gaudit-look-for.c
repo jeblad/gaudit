@@ -8,15 +8,12 @@
 
 #include <glib/gi18n.h>
 #include <string.h>
-#include <sys/stat.h>
 
-/* The user's own list of names and paths Private Files also looks for
- * (AGENTS.md, "The user's own list"), edited in place as the folders to
- * search are: a row is only selected; the last row is a plus sign, or the
- * selected entry in a field saved with Enter, with a file and a folder
- * chooser and a bin. Only names and paths, never content, as the group's
- * description says. Each row says how its entry is used, read again from
- * the computer whenever the list is shown. */
+/* The user's own list of file names Private Files also looks for
+ * (AGENTS.md, "The user's own list"), edited in place: a row is only
+ * selected; the last row is a plus sign, or the selected entry in a field
+ * saved with Enter, and a bin. Only names, never paths or content, as the
+ * group's description says. Each row says how its entry is used. */
 typedef struct {
     const GauditTaskInfo *task;
     AdwPreferencesGroup *group;  /* weak; the widgets below are in it */
@@ -50,54 +47,23 @@ static void toast(LookFor *f, const char *text, gboolean warning)
         gaudit_window_toast(GAUDIT_WINDOW(root), text);
 }
 
-/* Whether path lies in another account's home folder: beside the user's
- * own, under the same parent. */
-static gboolean other_account(const char *path)
-{
-    const char *home = gaudit_task_home();
-    g_autofree char *parent = g_path_get_dirname(home);
-    size_t pl = strlen(parent), hl = strlen(home);
-    if (strcmp(parent, "/") == 0 || strncmp(path, parent, pl) != 0 || path[pl] != '/')
-        return FALSE;
-    return !(strncmp(path, home, hl) == 0 && (path[hl] == '\0' || path[hl] == '/'));
-}
-
-/* How the entry is used, as the computer is now: one line of facts. */
+/* How the entry is used: one line of facts. */
 static char *how_used(const char *text, const char **icon)
 {
     gaudit_lf_entry e;
     *icon = "gaudit-documents-symbolic";
-    if (gaudit_lf_parse(text, gaudit_task_home(), &e) != GAUDIT_LF_OK)
-        return g_strdup(_("Not read as an entry"));
+    gaudit_lf_check c = gaudit_lf_parse(text, &e);
+    if (c == GAUDIT_LF_PATH_GIVEN)
+        return g_strdup(_("Not used: only names are looked for, without “/”"));
+    if (c != GAUDIT_LF_OK)
+        return g_strdup(_("Not used: not read as a name"));
     g_autoptr(GPtrArray) parts = g_ptr_array_new_with_free_func(g_free);
-    if (e.kind == GAUDIT_LF_PATH) {
-        struct stat sb, home;
-        if (other_account(e.full)) {
-            g_ptr_array_add(parts, g_strdup(_("In another account’s home folder")));
-            g_ptr_array_add(parts, g_strdup(_("needs administrator rights, not searched yet")));
-        } else if (stat(e.full, &sb) != 0) {
-            g_ptr_array_add(parts, g_strdup(_("Not there now")));
-            g_ptr_array_add(parts, g_strdup(_("checked once it is")));
-        } else if (S_ISDIR(sb.st_mode)) {
-            *icon = "folder-symbolic";
-            g_ptr_array_add(parts, g_strdup(_("Folder")));
-            g_ptr_array_add(parts, g_strdup(_("every file in it counts, at every level")));
-        } else {
-            g_ptr_array_add(parts, g_strdup(_("File")));
-            g_ptr_array_add(parts, g_strdup(_("checked at every level")));
-        }
-        if (stat(e.full, &sb) == 0 && stat(gaudit_task_home(), &home) == 0 && sb.st_dev != home.st_dev)
-            g_ptr_array_add(parts, g_strdup(_("on another disk")));
-    } else if (e.kind == GAUDIT_LF_NAME) {
+    if (e.kind == GAUDIT_LF_NAME) {
         g_ptr_array_add(parts, g_strdup(_("Name")));
-        g_ptr_array_add(parts, g_strdup(_("looked for wherever the search goes, at the Thorough level")));
+        g_ptr_array_add(parts, g_strdup(_("looked for at every level")));
     } else {
         g_ptr_array_add(parts, g_strdup(_("Pattern")));
-        g_ptr_array_add(parts, e.full[0] == '/'
-                                   ? g_strdup(_("paths like this, at the Thorough level"))
-                                   : g_strdup(_("names like this, wherever the search goes, at the Thorough level")));
-        if (e.full[0] == '/' && other_account(e.full))
-            g_ptr_array_add(parts, g_strdup(_("other accounts’ folders need administrator rights")));
+        g_ptr_array_add(parts, g_strdup(_("names like this, at every level")));
     }
     if (e.broad)
         g_ptr_array_add(parts, g_strdup(_("matches many files, so the report can be long")));
@@ -134,7 +100,7 @@ static void fill_last(LookFor *f)
 
 static void fill(LookFor *f)
 {
-    g_auto(GStrv) list = gaudit_task_look_for(f->task);
+    g_auto(GStrv) list = gaudit_task_look_for_kept(f->task);
     guint n = g_strv_length(list);
     GtkListBoxRow *chosen = NULL;
     f->filling = TRUE;
@@ -175,11 +141,11 @@ static const char *refused_text(GauditLookForResult r)
     case GAUDIT_LOOK_FOR_OK:
         return NULL;
     case GAUDIT_LOOK_FOR_EMPTY:
-        return _("Write a name, a pattern or a path.");
-    case GAUDIT_LOOK_FOR_RELATIVE:
-        return _("Write a path from “/” or “~/”, or a name without “/”.");
+        return _("Write a name or a pattern.");
+    case GAUDIT_LOOK_FOR_PATH:
+        return _("Write a file name without “/”, such as id_rsa or *.env.");
     case GAUDIT_LOOK_FOR_TOO_WIDE:
-        return _("That would take in every file. Write a narrower name or path.");
+        return _("That would take in every file. Write a narrower name.");
     case GAUDIT_LOOK_FOR_LISTED:
         return _("That is already on the list.");
     case GAUDIT_LOOK_FOR_NOT_PLAIN:
@@ -202,7 +168,7 @@ static void save(LookFor *f, const char *text)
     f->selected = g_steal_pointer(&kept);
     fill(f);
     gaudit_lf_entry e;
-    if (gaudit_lf_parse(f->selected, gaudit_task_home(), &e) == GAUDIT_LF_OK && e.broad)
+    if (gaudit_lf_parse(f->selected, &e) == GAUDIT_LF_OK && e.broad)
         toast(f, _("This matches many files, so the report can be long."), TRUE);
 }
 
@@ -211,45 +177,6 @@ static void on_enter(GtkWidget *entry, gpointer data)
     LookFor *f = data;
     if (f->selected != NULL || f->adding)
         save(f, gtk_editable_get_text(GTK_EDITABLE(entry)));
-}
-
-/* user_data: the group, held while the dialog is open. */
-static void on_chosen(GObject *source, GAsyncResult *res, gpointer user_data)
-{
-    g_autoptr(GObject) group = user_data;
-    LookFor *f = g_object_get_data(group, "gaudit-look-for");
-    gboolean folder = GPOINTER_TO_INT(g_object_get_data(source, "gaudit-folder"));
-    g_autoptr(GFile) file = folder ? gtk_file_dialog_select_folder_finish(GTK_FILE_DIALOG(source), res, NULL)
-                                   : gtk_file_dialog_open_finish(GTK_FILE_DIALOG(source), res, NULL);
-    g_autofree char *path = file != NULL ? g_file_get_path(file) : NULL;
-    if (path == NULL || f == NULL)
-        return;
-    gtk_editable_set_text(GTK_EDITABLE(f->entry), path);
-    save(f, path);
-}
-
-static void choose(LookFor *f, GtkWidget *button, gboolean folder)
-{
-    GtkFileDialog *dialog = gtk_file_dialog_new();
-    gtk_file_dialog_set_title(dialog, folder ? _("Choose a Folder") : _("Choose a File"));
-    g_object_set_data(G_OBJECT(dialog), "gaudit-folder", GINT_TO_POINTER(folder));
-    GtkRoot *root = gtk_widget_get_root(button);
-    GtkWindow *parent = GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL;
-    if (folder)
-        gtk_file_dialog_select_folder(dialog, parent, NULL, on_chosen, g_object_ref(f->group));
-    else
-        gtk_file_dialog_open(dialog, parent, NULL, on_chosen, g_object_ref(f->group));
-    g_object_unref(dialog);
-}
-
-static void on_file(GtkButton *button, gpointer data)
-{
-    choose(data, GTK_WIDGET(button), FALSE);
-}
-
-static void on_folder(GtkButton *button, gpointer data)
-{
-    choose(data, GTK_WIDGET(button), TRUE);
 }
 
 /* The plus sign: an empty field for a new entry. */
@@ -341,8 +268,8 @@ GtkWidget *gaudit_look_for_group_new(const GauditTaskInfo *task)
     AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
     adw_preferences_group_set_title(group, _("Also Look For"));
     adw_preferences_group_set_description(group,
-        _("Names and paths the program also looks for, besides its own. Files found this way are "
-          "found by name or path only: their content is never read for it."));
+        _("File names the program also looks for, besides its own, wherever the level searches. "
+          "They are found by name only: their content is never read for it."));
 
     LookFor *f = g_new0(LookFor, 1);
     f->task = task;
@@ -355,22 +282,18 @@ GtkWidget *gaudit_look_for_group_new(const GauditTaskInfo *task)
     gtk_widget_add_css_class(f->add, "flat");
     gtk_widget_set_halign(f->add, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(f->add, GTK_ALIGN_CENTER);
-    gtk_widget_set_tooltip_text(f->add, _("Add a Name or a Path"));
+    gtk_widget_set_tooltip_text(f->add, _("Add a Name"));
     gtk_accessible_update_property(GTK_ACCESSIBLE(f->add), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                   _("Add a Name or a Path"), -1);
+                                   _("Add a Name"), -1);
     f->add_row = plain_row(f->add);
     gtk_widget_set_size_request(f->add_row, -1, 50);
     adw_preferences_group_add(group, f->add_row);
 
     f->entry = adw_entry_row_new();
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(f->entry), _("Name, pattern or path"));
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(f->entry), _("Name or pattern"));
     gtk_widget_set_tooltip_text(f->entry, _("Press Enter to save"));
     gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(f->entry), FALSE);
-    GtkWidget *file = suffix_button("gaudit-documents-symbolic", _("Choose a File"));
-    GtkWidget *folder = suffix_button("folder-symbolic", _("Choose a Folder"));
     GtkWidget *bin = suffix_button("gaudit-trash-symbolic", _("Remove from the List"));
-    adw_entry_row_add_suffix(ADW_ENTRY_ROW(f->entry), file);
-    adw_entry_row_add_suffix(ADW_ENTRY_ROW(f->entry), folder);
     adw_entry_row_add_suffix(ADW_ENTRY_ROW(f->entry), bin);
     adw_preferences_group_add(group, f->entry);
 
@@ -383,8 +306,6 @@ GtkWidget *gaudit_look_for_group_new(const GauditTaskInfo *task)
     gtk_widget_add_controller(f->entry, key);
     g_signal_connect(f->add, "clicked", G_CALLBACK(on_add), f);
     g_signal_connect(f->entry, "entry-activated", G_CALLBACK(on_enter), f);
-    g_signal_connect(file, "clicked", G_CALLBACK(on_file), f);
-    g_signal_connect(folder, "clicked", G_CALLBACK(on_folder), f);
     g_signal_connect(bin, "clicked", G_CALLBACK(on_bin), f);
     fill(f);
     return GTK_WIDGET(group);

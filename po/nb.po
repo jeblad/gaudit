@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 07:49+0100\n"
+"POT-Creation-Date: 2026-12-26 15:08+0100\n"
 "PO-Revision-Date: 2026-11-09 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -78,7 +78,7 @@ msgstr "Sjekk sikkerhetstilstanden på denne datamaskinen"
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:329
+#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:330
 msgid "The report could not be made"
 msgstr "Rapporten kunne ikke lages"
 
@@ -116,15 +116,15 @@ msgstr "Antivirus"
 msgid "Backup"
 msgstr "Sikkerhetskopi"
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1200
+#: src/gui/gaudit-window.c:44
 msgid "Quick"
 msgstr "Rask"
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1200
+#: src/gui/gaudit-window.c:44
 msgid "Normal"
 msgstr "Vanlig"
 
-#: src/gui/gaudit-window.c:44 src/gui/gaudit-task-page.c:1200
+#: src/gui/gaudit-window.c:44
 msgid "Thorough"
 msgstr "Grundig"
 
@@ -234,11 +234,11 @@ msgstr ""
 msgid "Switch to administrator to run this check"
 msgstr "Bytt til administrator for å kjøre denne sjekken"
 
-#: src/gui/gaudit-window.c:623 src/gui/gaudit-task-page.c:1759
+#: src/gui/gaudit-window.c:623 src/gui/gaudit-task-page.c:1796
 msgid "Not available on this system"
 msgstr "Ikke tilgjengelig på dette systemet"
 
-#: src/gui/gaudit-window.c:624 src/gui/gaudit-task-page.c:1718
+#: src/gui/gaudit-window.c:624 src/gui/gaudit-task-page.c:1755
 msgid "Software is missing"
 msgstr "Programvare mangler"
 
@@ -334,7 +334,7 @@ msgstr ""
 "kjøre resten fra sin egen konto."
 
 #: src/gui/gaudit-window.c:890 src/gui/gaudit-window.c:968
-#: src/gui/gaudit-window.c:1959 src/gui/gaudit-task-page.c:1346
+#: src/gui/gaudit-window.c:1977 src/gui/gaudit-task-page.c:1383
 msgid "Home"
 msgstr "Hjem"
 
@@ -354,7 +354,7 @@ msgid "The parameters are reset"
 msgstr "Parametrene er tilbakestilt"
 
 #: src/gui/gaudit-window.c:968 src/gui/gaudit-window.c:1179
-#: src/gui/gaudit-window.c:1198 src/gui/gaudit-task-page.c:1337
+#: src/gui/gaudit-window.c:1198 src/gui/gaudit-task-page.c:1374
 msgid "Information"
 msgstr "Informasjon"
 
@@ -382,8 +382,8 @@ msgid "%s – %s"
 msgstr "%s – %s"
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1125 src/gui/gaudit-window.c:1949
-#: src/gui/gaudit-window.c:1974
+#: src/gui/gaudit-window.c:1125 src/gui/gaudit-window.c:1967
+#: src/gui/gaudit-window.c:1992
 msgid "Audit Center"
 msgstr "Auditsenter"
 
@@ -418,38 +418,38 @@ msgstr "Tilbakestill parametrene"
 msgid "Collect again with the same settings"
 msgstr "Samle inn på nytt med de samme innstillingene"
 
-#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:44
-#: src/gui/gaudit-run-page.c:560 src/gui/gaudit-run-page.c:592
+#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:45
+#: src/gui/gaudit-run-page.c:570 src/gui/gaudit-run-page.c:604
 #: src/gui/gaudit-report.c:1303
 msgid "Report"
 msgstr "Rapport"
 
-#: src/gui/gaudit-window.c:1661
+#: src/gui/gaudit-window.c:1679
 msgid "_Preferences"
 msgstr "_Innstillinger"
 
-#: src/gui/gaudit-window.c:1662
+#: src/gui/gaudit-window.c:1680
 msgid "_Keyboard Shortcuts"
 msgstr "_Tastatursnarveier"
 
-#: src/gui/gaudit-window.c:1673
+#: src/gui/gaudit-window.c:1691
 msgid "Main Menu"
 msgstr "Hovedmeny"
 
-#: src/gui/gaudit-window.c:1722
+#: src/gui/gaudit-window.c:1740
 msgid "No administrator rights in a remote session"
 msgstr "Ingen administratorrettigheter i en fjernøkt"
 
-#: src/gui/gaudit-window.c:1755 src/gui/gaudit-window.c:1757
+#: src/gui/gaudit-window.c:1773 src/gui/gaudit-window.c:1775
 msgid "Running as you. Click to switch to administrator"
 msgstr "Kjører som deg. Klikk for å bytte til administrator"
 
-#: src/gui/gaudit-window.c:1762 src/gui/gaudit-window.c:1764
+#: src/gui/gaudit-window.c:1780 src/gui/gaudit-window.c:1782
 msgid "Running with administrator rights"
 msgstr "Kjører med administratorrettigheter"
 
 #
-#: src/gui/gaudit-window.c:1772
+#: src/gui/gaudit-window.c:1790
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
@@ -458,15 +458,15 @@ msgstr ""
 "Programmet har administratorrettigheter. De slutter 2 minutter etter siste "
 "sjekk som trenger dem, og senest 30 minutter etter at du ga passordet."
 
-#: src/gui/gaudit-window.c:1778
+#: src/gui/gaudit-window.c:1796
 msgid "Drop Administrator Rights"
 msgstr "Gi fra deg administratorrettigheter"
 
-#: src/gui/gaudit-window.c:1852
+#: src/gui/gaudit-window.c:1870
 msgid "Stop the Check and Close?"
 msgstr "Stoppe sjekken og lukke?"
 
-#: src/gui/gaudit-window.c:1853
+#: src/gui/gaudit-window.c:1871
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
@@ -474,33 +474,33 @@ msgstr ""
 "En sjekk kjører fortsatt. Å lukke stopper den, og det den har funnet så "
 "langt, går tapt."
 
-#: src/gui/gaudit-window.c:1854 src/gui/gaudit-task-page.c:790
-#: src/disks/copies.c:1292
+#: src/gui/gaudit-window.c:1872 src/gui/gaudit-task-page.c:790
+#: src/gui/gaudit-task-page.c:1241 src/disks/copies.c:1292
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/gui/gaudit-window.c:1855
+#: src/gui/gaudit-window.c:1873
 msgid "_Stop and Close"
 msgstr "_Stopp og lukk"
 
-#: src/gui/gaudit-window.c:1959 src/gui/gaudit-task-page.c:1347
+#: src/gui/gaudit-window.c:1977 src/gui/gaudit-task-page.c:1384
 msgid "Overall status"
 msgstr "Samlet status"
 
-#: src/gui/gaudit-window.c:2170 src/gui/gaudit-window.c:2191
+#: src/gui/gaudit-window.c:2189 src/gui/gaudit-window.c:2210
 msgid "Not checked: no password was given, or the check was stopped"
 msgstr "Ikke sjekket: det ble ikke oppgitt noe passord, eller den ble stoppet"
 
-#: src/gui/gaudit-window.c:2173 src/gui/gaudit-window.c:2194
+#: src/gui/gaudit-window.c:2192 src/gui/gaudit-window.c:2213
 msgid "Another check is running. Try again when it has finished"
 msgstr "En annen sjekk kjører. Prøv igjen når den er ferdig"
 
-#: src/gui/gaudit-window.c:2174 src/gui/gaudit-window.c:2195
-#: src/gui/gaudit-run-page.c:371
+#: src/gui/gaudit-window.c:2193 src/gui/gaudit-window.c:2214
+#: src/gui/gaudit-run-page.c:372
 msgid "The check could not be completed"
 msgstr "Sjekken kunne ikke fullføres"
 
-#: src/gui/gaudit-window.c:2190
+#: src/gui/gaudit-window.c:2209
 msgid "Not checked: it was stopped"
 msgstr "Ikke sjekket: den ble stoppet"
 
@@ -589,7 +589,7 @@ msgstr "Trenger oppmerksomhet"
 msgid "Serious"
 msgstr "Alvorlig"
 
-#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:103
+#: src/gui/gaudit-task-page.c:390 src/gui/gaudit-run-page.c:104
 msgid "Unknown"
 msgstr "Ukjent"
 
@@ -668,7 +668,7 @@ msgid "It needs an administrator's account, so nothing was changed."
 msgstr "Det krever en administratorkonto, så ingenting ble endret."
 
 #
-#: src/gui/gaudit-task-page.c:769 src/gui/gaudit-task-page.c:1593
+#: src/gui/gaudit-task-page.c:769 src/gui/gaudit-task-page.c:1630
 msgid ""
 "In progress. It needs administrator rights: use the switch in the header bar "
 "if asked."
@@ -676,7 +676,7 @@ msgstr ""
 "I gang. Det trengs administratorrettigheter: bruk bryteren i tittellinjen "
 "hvis du blir bedt om det."
 
-#: src/gui/gaudit-task-page.c:774 src/gui/gaudit-task-page.c:1599
+#: src/gui/gaudit-task-page.c:774 src/gui/gaudit-task-page.c:1636
 msgid "It is already in progress."
 msgstr "Den er allerede i gang."
 
@@ -689,33 +689,37 @@ msgstr "Angre"
 msgid "Opens a new page"
 msgstr "Åpner en ny side"
 
-#: src/gui/gaudit-task-page.c:1022
+#: src/gui/gaudit-task-page.c:1023
+msgid "All"
+msgstr "Alt"
+
+#: src/gui/gaudit-task-page.c:1024
 #, c-format
 msgid "%u MiB"
 msgstr "%u MiB"
 
-#: src/gui/gaudit-task-page.c:1023
+#: src/gui/gaudit-task-page.c:1025
 #, c-format
 msgid "%u KiB"
 msgstr "%u KiB"
 
-#: src/gui/gaudit-task-page.c:1029
+#: src/gui/gaudit-task-page.c:1031
 msgid "Read Files Up To"
 msgstr "Les filer opp til"
 
-#: src/gui/gaudit-task-page.c:1031
+#: src/gui/gaudit-task-page.c:1033
 msgid ""
-"A lower limit is faster on large disks. Files above the limit are recognized "
-"by name only."
+"A lower limit is faster on large disks. Files above it are recognized by "
+"name only; All reads every file in full."
 msgstr ""
 "En lavere grense går raskere på store disker. Filer over grensen kjennes "
-"bare igjen på navnet."
+"bare igjen på navnet. Alt leser hver fil helt."
 
-#: src/gui/gaudit-task-page.c:1040
+#: src/gui/gaudit-task-page.c:1043
 msgid "Search Caches Too"
 msgstr "Søk også i hurtiglagre"
 
-#: src/gui/gaudit-task-page.c:1042
+#: src/gui/gaudit-task-page.c:1045
 msgid ""
 "Caches are rebuilt by programs and seldom hold secrets, but searching them "
 "takes long on large disks."
@@ -723,11 +727,11 @@ msgstr ""
 "Hurtiglagre bygges opp på nytt av programmene og har sjelden hemmeligheter, "
 "men det tar lang tid å søke i dem på store disker."
 
-#: src/gui/gaudit-task-page.c:1050
+#: src/gui/gaudit-task-page.c:1053
 msgid "Show Up To"
 msgstr "Vis opptil"
 
-#: src/gui/gaudit-task-page.c:1052
+#: src/gui/gaudit-task-page.c:1055
 msgid ""
 "How many files found by your own list the report shows. The rest are on a "
 "page of their own."
@@ -735,41 +739,39 @@ msgstr ""
 "Hvor mange filer fra din egen liste rapporten viser. Resten står på en egen "
 "side."
 
-#: src/gui/gaudit-task-page.c:1191
+#: src/gui/gaudit-task-page.c:1234
 msgid "_Undo"
 msgstr "_Angre"
 
-#: src/gui/gaudit-task-page.c:1192
+#: src/gui/gaudit-task-page.c:1235
 msgid "Restore the parameters the report below was made with"
 msgstr "Gjenopprett parametrene rapporten under ble laget med"
 
-#. Translators: under a plugin's parameters, e.g. "Used at the Thorough level and above".
-#: src/gui/gaudit-task-page.c:1203
-#, c-format
-msgid "Used at the %s level and above"
-msgstr "Brukes på nivået %s og høyere"
+#: src/gui/gaudit-task-page.c:1242
+msgid "Stop the search under way"
+msgstr "Stopp søket som pågår"
 
-#: src/gui/gaudit-task-page.c:1211
-msgid "_Update"
-msgstr "_Oppdater"
+#: src/gui/gaudit-task-page.c:1245
+msgid "_Search"
+msgstr "_Søk"
 
-#: src/gui/gaudit-task-page.c:1212
-msgid "Make the report again with these parameters"
-msgstr "Lag rapporten på nytt med disse parametrene"
+#: src/gui/gaudit-task-page.c:1246
+msgid "Search again with these parameters, at the level chosen"
+msgstr "Søk på nytt med disse parametrene, på nivået som er valgt"
 
-#: src/gui/gaudit-task-page.c:1247
+#: src/gui/gaudit-task-page.c:1284
 msgid "How: the Parameters"
 msgstr "Hvordan: parametrene"
 
-#: src/gui/gaudit-task-page.c:1248
+#: src/gui/gaudit-task-page.c:1285
 msgid "How: Home"
 msgstr "Hvordan: Hjem"
 
-#: src/gui/gaudit-task-page.c:1248
+#: src/gui/gaudit-task-page.c:1285
 msgid "How: This Report"
 msgstr "Hvordan: denne rapporten"
 
-#: src/gui/gaudit-task-page.c:1266
+#: src/gui/gaudit-task-page.c:1303
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows."
@@ -777,7 +779,7 @@ msgstr ""
 "Dette er rapporten på nivået som er valgt i tittellinjen, den samme som Hjem "
 "viser."
 
-#: src/gui/gaudit-task-page.c:1268
+#: src/gui/gaudit-task-page.c:1305
 msgid ""
 "This is the report at the level chosen in the header bar, the same as Home "
 "shows, made with the parameters above it. Each change to them is kept at "
@@ -789,16 +791,16 @@ msgstr ""
 "gang; «Oppdater» lager rapporten på nytt med dem, og «Angre» gjenoppretter "
 "det den ble laget med."
 
-#: src/gui/gaudit-task-page.c:1319
+#: src/gui/gaudit-task-page.c:1356
 msgid "What It Does"
 msgstr "Hva den gjør"
 
-#: src/gui/gaudit-task-page.c:1330
+#: src/gui/gaudit-task-page.c:1367
 msgid "Why It Matters"
 msgstr "Hvorfor det betyr noe"
 
 #
-#: src/gui/gaudit-task-page.c:1349
+#: src/gui/gaudit-task-page.c:1386
 msgid ""
 "Home shows the state of this computer at a glance. At the top, which "
 "computer this is and how the program checks it. Below, one group for each "
@@ -812,7 +814,7 @@ msgstr ""
 "når alt er i orden, en advarsel der noe trenger oppmerksomheten din. "
 "Skjoldet øverst samler alt."
 
-#: src/gui/gaudit-task-page.c:1354
+#: src/gui/gaudit-task-page.c:1391
 msgid ""
 "Security problems are easy to miss when they are spread over many places: an "
 "update that never ran, a firewall that is off, a key others can read. One "
@@ -827,7 +829,7 @@ msgstr ""
 "ikke at datamaskinen er bevist trygg."
 
 #
-#: src/gui/gaudit-task-page.c:1359
+#: src/gui/gaudit-task-page.c:1396
 msgid ""
 "Report Level, in the header bar, decides how thorough the reports are, here "
 "and on each check's own page: Quick is fast and runs every time the program "
@@ -848,70 +850,70 @@ msgstr ""
 "som trenger administratorrettigheter, venter til du bytter til administrator "
 "med bryteren i tittellinjen; Hjem ber aldri om passord når den åpnes."
 
-#: src/gui/gaudit-task-page.c:1401
+#: src/gui/gaudit-task-page.c:1438
 msgid "What to check"
 msgstr "Hva som skal sjekkes"
 
-#: src/gui/gaudit-task-page.c:1422
+#: src/gui/gaudit-task-page.c:1459
 msgid "Start"
 msgstr "Start"
 
-#: src/gui/gaudit-task-page.c:1427
+#: src/gui/gaudit-task-page.c:1464
 msgid "Applies to the full report only, not to Home"
 msgstr "Gjelder bare den fulle rapporten, ikke Hjem"
 
-#: src/gui/gaudit-task-page.c:1459
+#: src/gui/gaudit-task-page.c:1496
 msgid "The text shown has changed, so it was not copied"
 msgstr "Teksten som vises, er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1460
+#: src/gui/gaudit-task-page.c:1497
 msgid "The command shown has changed, so it was not copied"
 msgstr "Kommandoen som vises er endret, så den ble ikke kopiert"
 
-#: src/gui/gaudit-task-page.c:1464
+#: src/gui/gaudit-task-page.c:1501
 msgid "Text copied"
 msgstr "Teksten er kopiert"
 
-#: src/gui/gaudit-task-page.c:1464
+#: src/gui/gaudit-task-page.c:1501
 msgid "Command copied"
 msgstr "Kommandoen er kopiert"
 
 #. Translators: %04o is the new permissions, e.g. 0600.
-#: src/gui/gaudit-task-page.c:1514
+#: src/gui/gaudit-task-page.c:1551
 #, c-format
 msgid "Done: the permissions are now %04o."
 msgstr "Ferdig: rettighetene er nå %04o."
 
-#: src/gui/gaudit-task-page.c:1516
+#: src/gui/gaudit-task-page.c:1553
 msgid "It could not be changed. Nothing was done."
 msgstr "Det kunne ikke endres. Ingenting ble gjort."
 
-#: src/gui/gaudit-task-page.c:1535
+#: src/gui/gaudit-task-page.c:1572
 msgid "Done. It is checked again now."
 msgstr "Ferdig. Det sjekkes nå på nytt."
 
-#: src/gui/gaudit-task-page.c:1537
+#: src/gui/gaudit-task-page.c:1574
 msgid "Canceled, so nothing was run."
 msgstr "Avbrutt, så ingenting ble kjørt."
 
-#: src/gui/gaudit-task-page.c:1540
+#: src/gui/gaudit-task-page.c:1577
 msgid "The password was not accepted, so nothing was run."
 msgstr "Passordet ble ikke godtatt, så ingenting ble kjørt."
 
-#: src/gui/gaudit-task-page.c:1541
+#: src/gui/gaudit-task-page.c:1578
 msgid "It needs an administrator's account, so nothing was run."
 msgstr "Det krever en administratorkonto, så ingenting ble kjørt."
 
 #. Translators: %d is a program's exit code, then the step's
 #. * own explanation of what it most likely means.
-#: src/gui/gaudit-task-page.c:1546
+#: src/gui/gaudit-task-page.c:1583
 #, c-format
 msgid "It stopped with an error (exit code %d). %s"
 msgstr "Den stoppet med en feil (avslutningskode %d). %s"
 
 #. Translators: %d is a program's exit code. Unsigned packages,
 #. * for one, stop apt: it never installs them from here.
-#: src/gui/gaudit-task-page.c:1551
+#: src/gui/gaudit-task-page.c:1588
 #, c-format
 msgid ""
 "It stopped with an error (exit code %d). Run the command in a terminal to "
@@ -922,36 +924,36 @@ msgstr ""
 "for å se hva den sier; apt stopper for eksempel heller enn å installere "
 "pakker som ikke er signert."
 
-#: src/gui/gaudit-task-page.c:1555
+#: src/gui/gaudit-task-page.c:1592
 msgid "It could not be run."
 msgstr "Det kunne ikke kjøres."
 
-#: src/gui/gaudit-task-page.c:1573
+#: src/gui/gaudit-task-page.c:1610
 msgid "The command shown has changed, so it was not run"
 msgstr "Kommandoen som vises, er endret, så den ble ikke kjørt"
 
-#: src/gui/gaudit-task-page.c:1620 src/gui/gaudit-task-page.c:1622
+#: src/gui/gaudit-task-page.c:1657 src/gui/gaudit-task-page.c:1659
 msgid "Copy the text"
 msgstr "Kopier teksten"
 
-#: src/gui/gaudit-task-page.c:1658 src/gui/gaudit-task-page.c:1660
+#: src/gui/gaudit-task-page.c:1695 src/gui/gaudit-task-page.c:1697
 msgid "Copy command"
 msgstr "Kopier kommandoen"
 
-#: src/gui/gaudit-task-page.c:1672 src/gui/gaudit-task-page.c:1674
+#: src/gui/gaudit-task-page.c:1709 src/gui/gaudit-task-page.c:1711
 msgid "Run this command"
 msgstr "Kjør denne kommandoen"
 
-#: src/gui/gaudit-task-page.c:1704
+#: src/gui/gaudit-task-page.c:1741
 msgid "Installing is not implemented yet."
 msgstr "Installering er ikke implementert ennå."
 
-#: src/gui/gaudit-task-page.c:1721
+#: src/gui/gaudit-task-page.c:1758
 #, c-format
 msgid "This check needs software that is not installed: %s."
 msgstr "Denne sjekken trenger programvare som ikke er installert: %s."
 
-#: src/gui/gaudit-task-page.c:1727
+#: src/gui/gaudit-task-page.c:1764
 msgid ""
 "You can install it with the button below, or copy this command and run it in "
 "a terminal yourself:"
@@ -959,17 +961,17 @@ msgstr ""
 "Du kan installere den med knappen nedenfor, eller kopiere denne kommandoen "
 "og kjøre den i en terminal selv:"
 
-#: src/gui/gaudit-task-page.c:1732
+#: src/gui/gaudit-task-page.c:1769
 msgid "Install"
 msgstr "Installer"
 
-#: src/gui/gaudit-task-page.c:1740
+#: src/gui/gaudit-task-page.c:1777
 msgid ""
 "Installing uses the system's software service and asks for your password."
 msgstr ""
 "Installeringen bruker systemets programvaretjeneste og ber om passordet ditt."
 
-#: src/gui/gaudit-task-page.c:1761
+#: src/gui/gaudit-task-page.c:1798
 msgid "This check is not supported on this operating system yet."
 msgstr "Denne sjekken støttes ikke på dette operativsystemet ennå."
 
@@ -1020,7 +1022,7 @@ msgid "Always searched"
 msgstr "Sjekkes alltid"
 
 #
-#: src/gui/gaudit-folders.c:289 src/gui/gaudit-look-for.c:83
+#: src/gui/gaudit-folders.c:289
 msgid "Folder"
 msgstr "Mappe"
 
@@ -1029,136 +1031,90 @@ msgid "Press Enter to save the path"
 msgstr "Trykk Enter for å lagre stien"
 
 #: src/gui/gaudit-folders.c:295 src/gui/gaudit-folders.c:297
-#: src/gui/gaudit-look-for.c:371
+#: src/gui/gaudit-look-for.c:296
 msgid "Remove from the List"
 msgstr "Fjern fra listen"
 
-#: src/gui/gaudit-look-for.c:71
-msgid "Not read as an entry"
-msgstr "Kan ikke leses som en oppføring"
+#: src/gui/gaudit-look-for.c:57
+msgid "Not used: only names are looked for, without “/”"
+msgstr "Brukes ikke: det letes bare etter navn, uten «/»"
 
-#: src/gui/gaudit-look-for.c:76
-msgid "In another account’s home folder"
-msgstr "I hjemmemappen til en annen konto"
+#: src/gui/gaudit-look-for.c:59
+msgid "Not used: not read as a name"
+msgstr "Brukes ikke: kan ikke leses som et navn"
 
-#: src/gui/gaudit-look-for.c:77
-msgid "needs administrator rights, not searched yet"
-msgstr "krever administratorrettigheter, søkes ikke ennå"
-
-#: src/gui/gaudit-look-for.c:79
-msgid "Not there now"
-msgstr "Finnes ikke nå"
-
-#: src/gui/gaudit-look-for.c:80
-msgid "checked once it is"
-msgstr "sjekkes når den finnes"
-
-#: src/gui/gaudit-look-for.c:84
-msgid "every file in it counts, at every level"
-msgstr "alle filene i den teller, på alle nivåer"
-
-#: src/gui/gaudit-look-for.c:86
-msgid "File"
-msgstr "Fil"
-
-#: src/gui/gaudit-look-for.c:87
-msgid "checked at every level"
-msgstr "sjekkes på alle nivåer"
-
-#: src/gui/gaudit-look-for.c:90
-msgid "on another disk"
-msgstr "på en annen disk"
-
-#: src/gui/gaudit-look-for.c:92 src/places-notify/main.c:646
+#: src/gui/gaudit-look-for.c:62 src/places-notify/main.c:646
 msgid "Name"
 msgstr "Navn"
 
-#: src/gui/gaudit-look-for.c:93
-msgid "looked for wherever the search goes, at the Thorough level"
-msgstr "letes etter overalt der søket går, på nivået Grundig"
+#: src/gui/gaudit-look-for.c:63
+msgid "looked for at every level"
+msgstr "letes etter på alle nivåer"
 
-#: src/gui/gaudit-look-for.c:95
+#: src/gui/gaudit-look-for.c:65
 msgid "Pattern"
 msgstr "Mønster"
 
-#: src/gui/gaudit-look-for.c:97
-msgid "paths like this, at the Thorough level"
-msgstr "stier som ligner, på nivået Grundig"
+#: src/gui/gaudit-look-for.c:66
+msgid "names like this, at every level"
+msgstr "navn som ligner, på alle nivåer"
 
-#: src/gui/gaudit-look-for.c:98
-msgid "names like this, wherever the search goes, at the Thorough level"
-msgstr "navn som ligner, overalt der søket går, på nivået Grundig"
-
-#: src/gui/gaudit-look-for.c:100
-msgid "other accounts’ folders need administrator rights"
-msgstr "mappene til andre kontoer krever administratorrettigheter"
-
-#: src/gui/gaudit-look-for.c:103
+#: src/gui/gaudit-look-for.c:69
 msgid "matches many files, so the report can be long"
 msgstr "treffer mange filer, så rapporten kan bli lang"
 
 #. Translators: the separator between the facts on a row.
 #. Translators: between the short titles on a row on Home.
-#: src/gui/gaudit-look-for.c:106 src/gui/gaudit-report.c:452
+#: src/gui/gaudit-look-for.c:72 src/gui/gaudit-report.c:452
 #: src/gui/gaudit-report.c:613
 msgid " · "
 msgstr " · "
 
-#: src/gui/gaudit-look-for.c:178
-msgid "Write a name, a pattern or a path."
-msgstr "Skriv et navn, et mønster eller en sti."
+#: src/gui/gaudit-look-for.c:144
+msgid "Write a name or a pattern."
+msgstr "Skriv et navn eller et mønster."
 
-#: src/gui/gaudit-look-for.c:180
-msgid "Write a path from “/” or “~/”, or a name without “/”."
-msgstr "Skriv en sti som starter med «/» eller «~/», eller et navn uten «/»."
+#: src/gui/gaudit-look-for.c:146
+msgid "Write a file name without “/”, such as id_rsa or *.env."
+msgstr "Skriv et filnavn uten «/», for eksempel id_rsa eller *.env."
 
-#: src/gui/gaudit-look-for.c:182
-msgid "That would take in every file. Write a narrower name or path."
-msgstr ""
-"Det ville tatt med alle filer. Skriv et smalere navn eller en smalere sti."
+#: src/gui/gaudit-look-for.c:148
+msgid "That would take in every file. Write a narrower name."
+msgstr "Det ville tatt med alle filer. Skriv et smalere navn."
 
-#: src/gui/gaudit-look-for.c:184
+#: src/gui/gaudit-look-for.c:150
 msgid "That is already on the list."
 msgstr "Den står allerede på listen."
 
-#: src/gui/gaudit-look-for.c:188
+#: src/gui/gaudit-look-for.c:154
 msgid "Use plain characters only, without “..” or “\\”, at most 255 bytes."
 msgstr "Bruk bare vanlige tegn, uten «..» eller «\\», og høyst 255 byte."
 
-#: src/gui/gaudit-look-for.c:206
+#: src/gui/gaudit-look-for.c:172
 msgid "This matches many files, so the report can be long."
 msgstr "Dette treffer mange filer, så rapporten kan bli lang."
 
-#: src/gui/gaudit-look-for.c:234 src/gui/gaudit-look-for.c:370
-msgid "Choose a Folder"
-msgstr "Velg en mappe"
-
-#: src/gui/gaudit-look-for.c:234 src/gui/gaudit-look-for.c:369
-msgid "Choose a File"
-msgstr "Velg en fil"
-
-#: src/gui/gaudit-look-for.c:342
+#: src/gui/gaudit-look-for.c:269
 msgid "Also Look For"
 msgstr "Se også etter"
 
-#: src/gui/gaudit-look-for.c:344
+#: src/gui/gaudit-look-for.c:271
 msgid ""
-"Names and paths the program also looks for, besides its own. Files found "
-"this way are found by name or path only: their content is never read for it."
+"File names the program also looks for, besides its own, wherever the level "
+"searches. They are found by name only: their content is never read for it."
 msgstr ""
-"Navn og stier programmet også ser etter, i tillegg til sine egne. Filer som "
-"finnes slik, finnes bare etter navn eller sti. Innholdet leses aldri for "
-"dette."
+"Filnavn programmet også ser etter, i tillegg til sine egne, overalt der "
+"nivået søker. De finnes bare etter navn. Innholdet leses aldri for dette."
 
-#: src/gui/gaudit-look-for.c:358 src/gui/gaudit-look-for.c:360
-msgid "Add a Name or a Path"
-msgstr "Legg til et navn eller en sti"
+#: src/gui/gaudit-look-for.c:285 src/gui/gaudit-look-for.c:287
+msgid "Add a Name"
+msgstr "Legg til et navn"
 
-#: src/gui/gaudit-look-for.c:366
-msgid "Name, pattern or path"
-msgstr "Navn, mønster eller sti"
+#: src/gui/gaudit-look-for.c:293
+msgid "Name or pattern"
+msgstr "Navn eller mønster"
 
-#: src/gui/gaudit-look-for.c:367
+#: src/gui/gaudit-look-for.c:294
 msgid "Press Enter to save"
 msgstr "Trykk Enter for å lagre"
 
@@ -1198,15 +1154,15 @@ msgstr "Lås opp"
 msgid "Lock"
 msgstr "Lås"
 
-#: src/gui/gaudit-run-page.c:58
+#: src/gui/gaudit-run-page.c:59
 msgid "Making the report…"
 msgstr "Lager rapporten …"
 
-#: src/gui/gaudit-run-page.c:77
+#: src/gui/gaudit-run-page.c:78
 msgid "Parameters"
 msgstr "Parametre"
 
-#: src/gui/gaudit-run-page.c:78
+#: src/gui/gaudit-run-page.c:79
 msgid ""
 "What the report below is made with. A change is kept at once, and Update "
 "makes the report again."
@@ -1214,74 +1170,74 @@ msgstr ""
 "Dette er det rapporten under er laget med. En endring beholdes med en gang, "
 "og Oppdater lager rapporten på nytt."
 
-#: src/gui/gaudit-run-page.c:107
+#: src/gui/gaudit-run-page.c:108
 msgid "No changed package files found"
 msgstr "Fant ingen endrede pakkefiler"
 
-#: src/gui/gaudit-run-page.c:110
+#: src/gui/gaudit-run-page.c:111
 #, c-format
 msgid "%lu package file has changed or is missing"
 msgid_plural "%lu package files have changed or are missing"
 msgstr[0] "%lu pakkefil er endret eller mangler"
 msgstr[1] "%lu pakkefiler er endret eller mangler"
 
-#: src/gui/gaudit-run-page.c:114
+#: src/gui/gaudit-run-page.c:115
 msgid "Some package files could not be checked"
 msgstr "Noen pakkefiler kunne ikke sjekkes"
 
-#: src/gui/gaudit-run-page.c:129
+#: src/gui/gaudit-run-page.c:130
 msgid "Waiting for the password"
 msgstr "Venter på passordet"
 
-#: src/gui/gaudit-run-page.c:134 src/gui/gaudit-report.c:966
+#: src/gui/gaudit-run-page.c:135 src/gui/gaudit-report.c:966
 #: src/gui/gaudit-report.c:968
 msgid "Waiting for administrator rights"
 msgstr "Venter på administratorrettigheter"
 
 #
-#: src/gui/gaudit-run-page.c:136
+#: src/gui/gaudit-run-page.c:137
 msgid ""
 "Use the switch in the header bar to give the password. The check goes on "
 "from there."
 msgstr ""
 "Bruk bryteren i tittellinjen for å gi passordet. Sjekken fortsetter derfra."
 
-#: src/gui/gaudit-run-page.c:305
+#: src/gui/gaudit-run-page.c:306
 msgid "Set Up"
 msgstr "Sett opp"
 
-#: src/gui/gaudit-run-page.c:330
+#: src/gui/gaudit-run-page.c:331
 msgid "The check ran, but its report could not be put together."
 msgstr "Sjekken ble kjørt, men rapporten kunne ikke settes sammen."
 
-#: src/gui/gaudit-run-page.c:351 src/gui/gaudit-run-page.c:558
+#: src/gui/gaudit-run-page.c:352 src/gui/gaudit-run-page.c:568
 msgid "Writing the report…"
 msgstr "Skriver rapporten …"
 
-#: src/gui/gaudit-run-page.c:360
+#: src/gui/gaudit-run-page.c:361
 msgid "The search was stopped"
 msgstr "Søket ble stoppet"
 
-#: src/gui/gaudit-run-page.c:361
+#: src/gui/gaudit-run-page.c:362
 msgid ""
 "Nothing is known from this run. Run it again, perhaps with fewer folders."
 msgstr ""
 "Ingenting er kjent fra denne kjøringen. Kjør den på nytt, kanskje med færre "
 "mapper."
 
-#: src/gui/gaudit-run-page.c:363
+#: src/gui/gaudit-run-page.c:364
 msgid "The check was canceled"
 msgstr "Sjekken ble avbrutt"
 
-#: src/gui/gaudit-run-page.c:364
+#: src/gui/gaudit-run-page.c:365
 msgid "No password was given, so nothing was checked."
 msgstr "Det ble ikke oppgitt noe passord, så ingenting ble sjekket."
 
-#: src/gui/gaudit-run-page.c:366
+#: src/gui/gaudit-run-page.c:367
 msgid "Not authorized"
 msgstr "Ikke autorisert"
 
-#: src/gui/gaudit-run-page.c:368
+#: src/gui/gaudit-run-page.c:369
 msgid ""
 "The password was not accepted, or this account may not run administrator "
 "checks."
@@ -1290,66 +1246,70 @@ msgstr ""
 "administratorsjekker."
 
 #
-#: src/gui/gaudit-run-page.c:369
+#: src/gui/gaudit-run-page.c:370
 msgid ""
 "This check needs administrator rights, and this account cannot get them here."
 msgstr ""
 "Denne sjekken krever administratorrettigheter, og denne kontoen kan ikke få "
 "dem her."
 
-#: src/gui/gaudit-run-page.c:372
+#: src/gui/gaudit-run-page.c:373
 msgid "Nothing is known from this run."
 msgstr "Ingenting er kjent fra denne kjøringen."
 
 #. Translators: "<count> … · now in <folder>", e.g. "/mnt/backup".
-#: src/gui/gaudit-run-page.c:420
+#: src/gui/gaudit-run-page.c:421
 #, c-format
 msgid "Looked at %s file or folder so far · now in %s"
 msgid_plural "Looked at %s files and folders so far · now in %s"
 msgstr[0] "Har undersøkt %s fil eller mappe så langt · nå i %s"
 msgstr[1] "Har undersøkt %s filer og mapper så langt · nå i %s"
 
-#: src/gui/gaudit-run-page.c:423
+#: src/gui/gaudit-run-page.c:424
 #, c-format
 msgid "Looked at %s file or folder so far."
 msgid_plural "Looked at %s files and folders so far."
 msgstr[0] "Har undersøkt %s fil eller mappe så langt."
 msgstr[1] "Har undersøkt %s filer og mapper så langt."
 
-#: src/gui/gaudit-run-page.c:428
+#: src/gui/gaudit-run-page.c:429
 msgid "The search is taking a long time. Keep going?"
 msgstr "Søket tar lang tid. Fortsette?"
 
-#: src/gui/gaudit-run-page.c:433
+#: src/gui/gaudit-run-page.c:434
 msgid "Keep Going"
 msgstr "Fortsett"
 
-#: src/gui/gaudit-run-page.c:436 src/disks/disk-scan.c:421
+#: src/gui/gaudit-run-page.c:437 src/disks/disk-scan.c:421
 msgid "Stop"
 msgstr "Stopp"
 
-#: src/gui/gaudit-run-page.c:495
+#: src/gui/gaudit-run-page.c:496
 msgid "Waiting for the other check to finish…"
 msgstr "Venter på at den andre sjekken blir ferdig …"
 
-#: src/gui/gaudit-run-page.c:507
+#: src/gui/gaudit-run-page.c:508
 msgid "The check could not be started"
 msgstr "Sjekken kunne ikke startes"
 
-#: src/gui/gaudit-run-page.c:517
+#: src/gui/gaudit-run-page.c:518
 msgid "In progress…"
 msgstr "Pågår …"
 
-#: src/gui/gaudit-run-page.c:519
+#: src/gui/gaudit-run-page.c:520
 msgid ""
 "This check was already running. Its result is shown here when it is done."
 msgstr "Denne sjekken kjørte allerede. Resultatet vises her når den er ferdig."
 
-#: src/gui/gaudit-run-page.c:527
+#: src/gui/gaudit-run-page.c:530
+msgid "Starting the search again…"
+msgstr "Starter søket på nytt …"
+
+#: src/gui/gaudit-run-page.c:537
 msgid "Already in progress. Restart it?"
 msgstr "Pågår allerede. Starte den på nytt?"
 
-#: src/gui/gaudit-run-page.c:529
+#: src/gui/gaudit-run-page.c:539
 msgid ""
 "Another check is still running. You can stop it and start this one, or wait: "
 "this one then starts when the other has finished."
@@ -1357,11 +1317,11 @@ msgstr ""
 "En annen sjekk kjører fortsatt. Du kan stoppe den og starte denne, eller "
 "vente: denne starter da når den andre er ferdig."
 
-#: src/gui/gaudit-run-page.c:535
+#: src/gui/gaudit-run-page.c:545
 msgid "Stop and Restart"
 msgstr "Stopp og start på nytt"
 
-#: src/gui/gaudit-run-page.c:539
+#: src/gui/gaudit-run-page.c:549
 msgid "Wait"
 msgstr "Vent"
 
@@ -2077,40 +2037,46 @@ msgstr ""
 
 #: src/plugins/private-files/plugin.c:14
 msgid ""
-"Searches your whole home folder for keys, passwords and other secrets that "
-"others could read."
+"Searches your home folder for keys, passwords and other secrets that others "
+"could read."
 msgstr ""
-"Søker gjennom hele hjemmemappen din etter nøkler, passord og andre "
-"hemmeligheter som andre kan lese."
+"Søker gjennom hjemmemappen din etter nøkler, passord og andre hemmeligheter "
+"som andre kan lese."
 
 #: src/plugins/private-files/plugin.c:16
 msgid ""
-"Private Files looks for secrets in your home folder and in other folders you "
-"add: private keys, password databases and stored logins, wherever they are. "
-"An example is a key copied to the desktop. For each one it looks at who "
-"besides you can read it, taking every folder on the way into account. A "
-"secret only you can read is normal: your SSH keys are an example. One others "
-"can read is a warning.\n"
+"Private Files looks for secrets in your home folder: private keys, password "
+"databases and stored logins, wherever they are. An example is a key copied "
+"to the desktop. For each one it looks at who besides you can read it, taking "
+"every folder on the way into account. A secret only you can read is normal: "
+"your SSH keys are an example. One others can read is a warning.\n"
 "\n"
-"It reads only the start of small files to recognize them, never shows their "
-"content, and keeps nothing: the list lives on screen only. It needs no "
-"password. It changes nothing unless you ask it to fix a file, and then only "
-"takes others' access away."
+"At the Quick level it goes by file names only. The Normal level also reads "
+"the start of files, to recognize a key whatever it is called. The Thorough "
+"level also searches caches and the network folders mounted in your home "
+"folder.\n"
+"\n"
+"It never shows the content of a file, and keeps nothing: the list lives on "
+"screen only. It needs no password. It changes nothing unless you ask it to "
+"fix a file, and then only takes others' access away."
 msgstr ""
-"Private filer ser etter hemmeligheter i hjemmemappen din og i andre mapper "
-"du legger til: private nøkler, passorddatabaser og lagrede innlogginger, "
-"uansett hvor de ligger. Et eksempel er en nøkkel som er kopiert til "
-"skrivebordet. For hver av dem ser den på hvem andre enn deg som kan lese "
-"den, med alle mappene på veien tatt med. En hemmelighet bare du kan lese, er "
-"normalt, for eksempel SSH-nøklene dine. En som andre kan lese, er en "
-"advarsel.\n"
+"Private filer ser etter hemmeligheter i hjemmemappen din: private nøkler, "
+"passorddatabaser og lagrede innlogginger, uansett hvor de ligger. Et "
+"eksempel er en nøkkel som er kopiert til skrivebordet. For hver av dem ser "
+"den på hvem andre enn deg som kan lese den, med alle mappene på veien tatt "
+"med. En hemmelighet bare du kan lese, er normalt, for eksempel SSH-nøklene "
+"dine. En som andre kan lese, er en advarsel.\n"
 "\n"
-"Den leser bare starten av små filer for å kjenne dem igjen, viser aldri "
-"innholdet og tar ikke vare på noe: listen finnes bare på skjermen. Den "
-"trenger ikke passord. Den endrer ingenting med mindre du ber den rette en "
-"fil, og da tar den bare bort andres tilgang."
+"På nivået Rask går den bare etter filnavn. Nivået Vanlig leser også starten "
+"av filer, for å kjenne igjen en nøkkel uansett hva den heter. Nivået Grundig "
+"søker også i hurtiglagre og i nettverksmapper som er montert i hjemmemappen "
+"din.\n"
+"\n"
+"Den viser aldri innholdet i en fil og tar ikke vare på noe: listen finnes "
+"bare på skjermen. Den trenger ikke passord. Den endrer ingenting med mindre "
+"du ber den rette en fil, og da tar den bare bort andres tilgang."
 
-#: src/plugins/private-files/plugin.c:25
+#: src/plugins/private-files/plugin.c:27
 msgid ""
 "A key or password file others can read can be copied without you noticing. "
 "It gives access to what it protects: servers you log in to, your accounts, "
@@ -2122,60 +2088,39 @@ msgstr ""
 "kontoene dine og passordene dine. Gamle kopier teller også: en nøkkel fra en "
 "maskin du ikke bruker lenger, kan fortsatt åpne en server i dag."
 
-#: src/plugins/private-files/plugin.c:29
+#: src/plugins/private-files/plugin.c:31
 msgid ""
-"Folders to Search: your home folder is always searched. Add folders "
-"elsewhere on this computer or on a network, such as a disk with old backups; "
-"the file manager's places outside your home folder are listed too, and each "
-"can be removed from the list. Everything under each folder is searched, "
-"within its own disk.\n"
+"Also Look For: file names you want looked for besides the program's own, "
+"such as id_rsa or *.env. They are found by name only, never by what is in "
+"them, at every level and wherever that level searches. Show Up To says how "
+"many of the files they find the report lists; the rest are on a page of "
+"their own.\n"
 "\n"
-"Read Files Up To: files up to this size have their start read, to recognize "
-"a key in a file of any name. Larger files are recognized by name only. A "
-"lower limit is faster on large disks; even the lowest covers every real key "
-"file.\n"
-"\n"
-"Search Caches Too: caches are left out unless this is on. Programs rebuild "
-"them and they seldom hold secrets, but searching them can take long on large "
-"disks.\n"
-"\n"
-"Also Look For: names and paths you want looked for besides the program's "
-"own, found by name or path only, never by what is in them. A path from \"/\" "
-"or \"~/\" is looked at at every level; a name or a pattern such as *.env "
-"wherever the search goes, at the Thorough level. Show Up To says how many of "
-"the files they find the report lists; the rest are on a page of their own."
+"Read Files Up To: from the Normal level, files up to this size have their "
+"start read, to recognize a key in a file of any name. Larger files are "
+"recognized by name only, unless All is chosen. A lower limit is faster on "
+"large disks; even the lowest covers every real key file."
 msgstr ""
-"Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper andre "
-"steder på denne datamaskinen eller på et nettverk, for eksempel en disk med "
-"gamle sikkerhetskopier; stedene i filbehandleren utenfor hjemmemappen står "
-"også i listen, og hver av dem kan fjernes. Alt under hver mappe sjekkes, "
-"innenfor mappens egen disk.\n"
+"Se også etter: filnavn du vil at programmet skal se etter i tillegg til sine "
+"egne, for eksempel id_rsa eller *.env. De finnes bare etter navn, aldri "
+"etter hva som står i dem. Det gjelder på alle nivåer og overalt der nivået "
+"søker. Vis opptil sier hvor mange av filene de finner som rapporten lister. "
+"Resten står på en egen side.\n"
 "\n"
-"Les filer opp til: filer opp til denne størrelsen får starten lest, så en "
-"nøkkel kjennes igjen uansett hva filen heter. Filer over grensen kjennes "
-"bare igjen på navnet. En lavere grense går raskere på store disker; selv det "
-"minste valget rommer alle ekte nøkkelfiler.\n"
-"\n"
-"Søk også i hurtiglagre: hurtiglagre utelates med mindre dette er slått på. "
-"Programmene bygger dem opp på nytt, og de har sjelden hemmeligheter, men de "
-"kan ta lang tid på store disker.\n"
-"\n"
-"Se også etter: navn og stier du vil at programmet også skal se etter, i "
-"tillegg til sine egne. De finnes bare etter navn eller sti, aldri etter "
-"innholdet. En sti som starter med \"/\" eller \"~/\", sjekkes på alle "
-"nivåer. Et navn eller et mønster som *.env letes etter overalt der søket "
-"går, på nivået Grundig. Vis opptil sier hvor mange av disse filene rapporten "
-"viser. Resten står på en egen side."
+"Les filer opp til: fra nivået Vanlig leses starten av filer opp til denne "
+"størrelsen, for å kjenne igjen en nøkkel i en fil uansett navn. Større filer "
+"kjennes bare igjen på navnet, med mindre Alt er valgt. En lavere grense går "
+"raskere på store disker. Selv den laveste dekker alle ekte nøkkelfiler."
 
-#: src/plugins/private-files/plugin.c:45
+#: src/plugins/private-files/plugin.c:40
 msgid ""
 "The report lists the secrets found: private keys, password databases and "
 "stored logins, grouped by who besides you can read them. Each one others can "
 "read is marked with a warning and leads on to a fix that makes it readable "
 "by you only. Those only you can read are listed so you know where they are.\n"
 "\n"
-"The notes at the end say which folders were searched, where the search "
-"stopped before the end, and what it left out."
+"The notes at the end say what the search left out, and where it stopped "
+"before the end."
 msgstr ""
 "Rapporten lister hemmelighetene som ble funnet: private nøkler, "
 "passorddatabaser og lagrede innlogginger, gruppert etter hvem andre enn deg "
@@ -2183,22 +2128,22 @@ msgstr ""
 "og fører videre til en fiks som gjør at bare du kan lese den. De som bare du "
 "kan lese, listes så du vet hvor de er.\n"
 "\n"
-"Merknadene nederst sier hvilke mapper som ble sjekket, hvor søket stoppet "
-"før det var ferdig, og hva det utelot."
+"Merknadene nederst sier hva søket utelot, og hvor det stoppet før det var "
+"ferdig."
 
-#: src/plugins/private-files/plugin.c:58
+#: src/plugins/private-files/plugin.c:53
 msgid "Search your whole home folder"
 msgstr "Søk gjennom hele hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:63
+#: src/plugins/private-files/plugin.c:60
 msgid "Secrets in your home folder"
 msgstr "Hemmeligheter i hjemmemappen"
 
-#: src/plugins/private-files/plugin.c:72
+#: src/plugins/private-files/plugin.c:67
 msgid "Searching your home folder…"
 msgstr "Søker gjennom hjemmemappen …"
 
-#: src/plugins/private-files/plugin.c:73
+#: src/plugins/private-files/plugin.c:68
 msgid "Searching… Large folders can take a long time."
 msgstr "Søker … Store mapper kan ta lang tid."
 
@@ -4227,6 +4172,98 @@ msgid ""
 "Authentication is required to check the security status of this computer"
 msgstr ""
 "Autentisering kreves for å sjekke sikkerhetstilstanden på denne datamaskinen"
+
+#, c-format
+#~ msgid "Used at the %s level and above"
+#~ msgstr "Brukes på nivået %s og høyere"
+
+#~ msgid "_Update"
+#~ msgstr "_Oppdater"
+
+#~ msgid "In another account’s home folder"
+#~ msgstr "I hjemmemappen til en annen konto"
+
+#~ msgid "needs administrator rights, not searched yet"
+#~ msgstr "krever administratorrettigheter, søkes ikke ennå"
+
+#~ msgid "Not there now"
+#~ msgstr "Finnes ikke nå"
+
+#~ msgid "checked once it is"
+#~ msgstr "sjekkes når den finnes"
+
+#~ msgid "every file in it counts, at every level"
+#~ msgstr "alle filene i den teller, på alle nivåer"
+
+#~ msgid "File"
+#~ msgstr "Fil"
+
+#~ msgid "on another disk"
+#~ msgstr "på en annen disk"
+
+#~ msgid "looked for wherever the search goes, at the Thorough level"
+#~ msgstr "letes etter overalt der søket går, på nivået Grundig"
+
+#~ msgid "names like this, wherever the search goes, at the Thorough level"
+#~ msgstr "navn som ligner, overalt der søket går, på nivået Grundig"
+
+#~ msgid "other accounts’ folders need administrator rights"
+#~ msgstr "mappene til andre kontoer krever administratorrettigheter"
+
+#~ msgid "Write a path from “/” or “~/”, or a name without “/”."
+#~ msgstr ""
+#~ "Skriv en sti som starter med «/» eller «~/», eller et navn uten «/»."
+
+#~ msgid "Choose a Folder"
+#~ msgstr "Velg en mappe"
+
+#~ msgid "Choose a File"
+#~ msgstr "Velg en fil"
+
+#~ msgid ""
+#~ "Folders to Search: your home folder is always searched. Add folders "
+#~ "elsewhere on this computer or on a network, such as a disk with old "
+#~ "backups; the file manager's places outside your home folder are listed "
+#~ "too, and each can be removed from the list. Everything under each folder "
+#~ "is searched, within its own disk.\n"
+#~ "\n"
+#~ "Read Files Up To: files up to this size have their start read, to "
+#~ "recognize a key in a file of any name. Larger files are recognized by "
+#~ "name only. A lower limit is faster on large disks; even the lowest covers "
+#~ "every real key file.\n"
+#~ "\n"
+#~ "Search Caches Too: caches are left out unless this is on. Programs "
+#~ "rebuild them and they seldom hold secrets, but searching them can take "
+#~ "long on large disks.\n"
+#~ "\n"
+#~ "Also Look For: names and paths you want looked for besides the program's "
+#~ "own, found by name or path only, never by what is in them. A path from \"/"
+#~ "\" or \"~/\" is looked at at every level; a name or a pattern such as "
+#~ "*.env wherever the search goes, at the Thorough level. Show Up To says "
+#~ "how many of the files they find the report lists; the rest are on a page "
+#~ "of their own."
+#~ msgstr ""
+#~ "Mapper som sjekkes: hjemmemappen din sjekkes alltid. Legg til mapper "
+#~ "andre steder på denne datamaskinen eller på et nettverk, for eksempel en "
+#~ "disk med gamle sikkerhetskopier; stedene i filbehandleren utenfor "
+#~ "hjemmemappen står også i listen, og hver av dem kan fjernes. Alt under "
+#~ "hver mappe sjekkes, innenfor mappens egen disk.\n"
+#~ "\n"
+#~ "Les filer opp til: filer opp til denne størrelsen får starten lest, så en "
+#~ "nøkkel kjennes igjen uansett hva filen heter. Filer over grensen kjennes "
+#~ "bare igjen på navnet. En lavere grense går raskere på store disker; selv "
+#~ "det minste valget rommer alle ekte nøkkelfiler.\n"
+#~ "\n"
+#~ "Søk også i hurtiglagre: hurtiglagre utelates med mindre dette er slått "
+#~ "på. Programmene bygger dem opp på nytt, og de har sjelden hemmeligheter, "
+#~ "men de kan ta lang tid på store disker.\n"
+#~ "\n"
+#~ "Se også etter: navn og stier du vil at programmet også skal se etter, i "
+#~ "tillegg til sine egne. De finnes bare etter navn eller sti, aldri etter "
+#~ "innholdet. En sti som starter med \"/\" eller \"~/\", sjekkes på alle "
+#~ "nivåer. Et navn eller et mønster som *.env letes etter overalt der søket "
+#~ "går, på nivået Grundig. Vis opptil sier hvor mange av disse filene "
+#~ "rapporten viser. Resten står på en egen side."
 
 #~ msgid "Help: this page explains, and changes nothing"
 #~ msgstr "Hjelp: denne siden forklarer og endrer ingenting"

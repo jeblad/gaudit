@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-private-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:13+0100\n"
+"POT-Creation-Date: 2026-12-26 15:11+0100\n"
 "PO-Revision-Date: 2026-11-14 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -18,17 +18,17 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/plugins/private-files/gaudit-private-files.c:291
-#: src/plugins/private-files/rules/report.scm:140
+#: src/plugins/private-files/rules/report.scm:143
 msgid "Every account can read it"
 msgstr "Alle kontoer kan lese den"
 
 #: src/plugins/private-files/gaudit-private-files.c:292
-#: src/plugins/private-files/rules/report.scm:141
+#: src/plugins/private-files/rules/report.scm:144
 msgid "Members of a group can read it"
 msgstr "Medlemmer av en gruppe kan lese den"
 
 #: src/plugins/private-files/gaudit-private-files.c:293
-#: src/plugins/private-files/rules/report.scm:142
+#: src/plugins/private-files/rules/report.scm:145
 msgid "Only you can read it"
 msgstr "Bare du kan lese den"
 
@@ -40,7 +40,7 @@ msgstr "%s · %04o · funnet av %s"
 
 #: src/plugins/private-files/gaudit-private-files.c:321
 #: src/plugins/private-files/gaudit-private-files.c:334
-#: src/plugins/private-files/rules/report.scm:240
+#: src/plugins/private-files/rules/report.scm:243
 msgid "From Your Own List"
 msgstr "Fra din egen liste"
 
@@ -130,209 +130,211 @@ msgstr "Steng hjemmemappen"
 msgid "Make It Private"
 msgstr "Gjør den privat"
 
-#: src/plugins/private-files/rules/report.scm:76
+#: src/plugins/private-files/rules/report.scm:77
 msgid "Your home folder can be changed by others"
 msgstr "Andre kan endre innholdet i hjemmemappen din"
 
-#: src/plugins/private-files/rules/report.scm:77
+#: src/plugins/private-files/rules/report.scm:78
 msgid "Permissions that SSH or GnuPG refuse"
 msgstr "Tilganger som SSH eller GnuPG ikke godtar"
 
-#: src/plugins/private-files/rules/report.scm:78
+#: src/plugins/private-files/rules/report.scm:79
 msgid "Stored passwords or keys"
 msgstr "Lagrede passord eller nøkler"
 
-#: src/plugins/private-files/rules/report.scm:79
+#: src/plugins/private-files/rules/report.scm:80
 msgid "SSH private key"
 msgstr "Privat SSH-nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:80
+#: src/plugins/private-files/rules/report.scm:81
 msgid "Private key"
 msgstr "Privat nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:81
+#: src/plugins/private-files/rules/report.scm:82
 msgid "PGP private key"
 msgstr "Privat PGP-nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:82
+#: src/plugins/private-files/rules/report.scm:83
 msgid "PuTTY private key"
 msgstr "Privat PuTTY-nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:83
+#: src/plugins/private-files/rules/report.scm:84
+msgid "Probably an SSH private key, by its name"
+msgstr "Trolig en privat SSH-nøkkel, ut fra navnet"
+
+#: src/plugins/private-files/rules/report.scm:85
+msgid "Probably a PuTTY private key, by its name"
+msgstr "Trolig en privat PuTTY-nøkkel, ut fra navnet"
+
+#: src/plugins/private-files/rules/report.scm:86
 msgid "GnuPG private key"
 msgstr "Privat GnuPG-nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:84
+#: src/plugins/private-files/rules/report.scm:87
 msgid "Old GnuPG secret keyring"
 msgstr "Gammel hemmelig GnuPG-nøkkelring"
 
-#: src/plugins/private-files/rules/report.scm:85
+#: src/plugins/private-files/rules/report.scm:88
 msgid "Certificate with private key"
 msgstr "Sertifikat med privat nøkkel"
 
-#: src/plugins/private-files/rules/report.scm:86
+#: src/plugins/private-files/rules/report.scm:89
 msgid "Java keystore"
 msgstr "Java-nøkkellager"
 
-#: src/plugins/private-files/rules/report.scm:87
+#: src/plugins/private-files/rules/report.scm:90
 msgid "KeePass password database"
 msgstr "KeePass-passorddatabase"
 
-#: src/plugins/private-files/rules/report.scm:88
+#: src/plugins/private-files/rules/report.scm:91
 msgid "Password store entry"
 msgstr "Oppføring i passordlager"
 
-#: src/plugins/private-files/rules/report.scm:89
+#: src/plugins/private-files/rules/report.scm:92
 msgid "GNOME keyring"
 msgstr "GNOME-nøkkelring"
 
-#: src/plugins/private-files/rules/report.scm:90
+#: src/plugins/private-files/rules/report.scm:93
 msgid "KDE wallet"
 msgstr "KDE-lommebok"
 
-#: src/plugins/private-files/rules/report.scm:91
+#: src/plugins/private-files/rules/report.scm:94
 msgid "Saved browser passwords"
 msgstr "Lagrede nettleserpassord"
 
-#: src/plugins/private-files/rules/report.scm:92
+#: src/plugins/private-files/rules/report.scm:95
 msgid "Cryptocurrency wallet"
 msgstr "Kryptovaluta-lommebok"
 
-#: src/plugins/private-files/rules/report.scm:93
+#: src/plugins/private-files/rules/report.scm:96
 msgid "Stored logins (.netrc)"
 msgstr "Lagrede innlogginger (.netrc)"
 
-#: src/plugins/private-files/rules/report.scm:94
+#: src/plugins/private-files/rules/report.scm:97
 msgid "PostgreSQL passwords"
 msgstr "PostgreSQL-passord"
 
-#: src/plugins/private-files/rules/report.scm:95
+#: src/plugins/private-files/rules/report.scm:98
 msgid "MySQL login"
 msgstr "MySQL-innlogging"
 
-#: src/plugins/private-files/rules/report.scm:96
+#: src/plugins/private-files/rules/report.scm:99
 msgid "Git passwords"
 msgstr "Git-passord"
 
-#: src/plugins/private-files/rules/report.scm:97
+#: src/plugins/private-files/rules/report.scm:100
 msgid "AWS keys"
 msgstr "AWS-nøkler"
 
-#: src/plugins/private-files/rules/report.scm:98
+#: src/plugins/private-files/rules/report.scm:101
 msgid "Kubernetes credentials"
 msgstr "Kubernetes-legitimasjon"
 
-#: src/plugins/private-files/rules/report.scm:99
+#: src/plugins/private-files/rules/report.scm:102
 msgid "Docker logins"
 msgstr "Docker-innlogginger"
 
-#: src/plugins/private-files/rules/report.scm:100
+#: src/plugins/private-files/rules/report.scm:103
 msgid "GitHub login"
 msgstr "GitHub-innlogging"
 
-#: src/plugins/private-files/rules/report.scm:101
+#: src/plugins/private-files/rules/report.scm:104
 msgid "Cloud storage logins (rclone)"
 msgstr "Innlogginger til skylagring (rclone)"
 
-#: src/plugins/private-files/rules/report.scm:154
+#: src/plugins/private-files/rules/report.scm:157
 msgid "{kind} · {mode} · on a network folder"
 msgstr "{kind} · {mode} · i en nettverksmappe"
 
-#: src/plugins/private-files/rules/report.scm:155
+#: src/plugins/private-files/rules/report.scm:158
 msgid "{kind} · {mode}"
 msgstr "{kind} · {mode}"
 
-#: src/plugins/private-files/rules/report.scm:171
+#: src/plugins/private-files/rules/report.scm:174
 msgid "{n} secret"
 msgid_plural "{n} secrets"
 msgstr[0] "{n} hemmelighet"
 msgstr[1] "{n} hemmeligheter"
 
-#: src/plugins/private-files/rules/report.scm:200
+#: src/plugins/private-files/rules/report.scm:203
 msgid "found by {entry}"
 msgstr "funnet av {entry}"
 
-#: src/plugins/private-files/rules/report.scm:232
+#: src/plugins/private-files/rules/report.scm:235
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} fil"
 msgstr[1] "{n} filer"
 
-#: src/plugins/private-files/rules/report.scm:235
+#: src/plugins/private-files/rules/report.scm:238
 msgid "Showing {shown} of {count}"
 msgstr "Viser {shown} av {count}"
 
-#: src/plugins/private-files/rules/report.scm:237
+#: src/plugins/private-files/rules/report.scm:240
 msgid "The list is cut short here"
 msgstr "Listen er avkortet her"
 
-#: src/plugins/private-files/rules/report.scm:241
+#: src/plugins/private-files/rules/report.scm:244
 msgid ""
-"Found by the names and paths you added under Parameters, judged by who can "
-"read them."
+"Found by the names you added under Parameters, judged by who can read them."
 msgstr ""
-"Funnet etter navnene og stiene du har lagt til under Parametre, og vurdert "
-"etter hvem som kan lese dem."
+"Funnet etter navnene du har lagt til under Parametre, og vurdert etter hvem "
+"som kan lese dem."
 
-#: src/plugins/private-files/rules/report.scm:242
+#: src/plugins/private-files/rules/report.scm:245
 msgid "{n} file found by your list, only you can read it"
 msgid_plural "{n} files found by your list, only you can read them"
 msgstr[0] "{n} fil funnet av listen din, bare du kan lese den"
 msgstr[1] "{n} filer funnet av listen din, bare du kan lese dem"
 
-#: src/plugins/private-files/rules/report.scm:270
+#: src/plugins/private-files/rules/report.scm:273
 msgid "{n} secret can be read by others"
 msgid_plural "{n} secrets can be read by others"
 msgstr[0] "{n} hemmelighet kan leses av andre"
 msgstr[1] "{n} hemmeligheter kan leses av andre"
 
-#: src/plugins/private-files/rules/report.scm:274
+#: src/plugins/private-files/rules/report.scm:277
 msgid "{n} secret on a network folder may be readable by others"
 msgid_plural "{n} secrets on network folders may be readable by others"
 msgstr[0] "{n} hemmelighet i en nettverksmappe kan være lesbar for andre"
 msgstr[1] "{n} hemmeligheter i nettverksmapper kan være lesbare for andre"
 
-#: src/plugins/private-files/rules/report.scm:278
-msgid "The usual places for secrets are closed"
-msgstr "De vanlige stedene for hemmeligheter er lukket"
+#: src/plugins/private-files/rules/report.scm:281
+msgid "No secrets found in your home folder"
+msgstr "Ingen hemmeligheter funnet i hjemmemappen din"
 
-#: src/plugins/private-files/rules/report.scm:280
-msgid "No secrets found outside the usual places"
-msgstr "Ingen hemmeligheter funnet utenfor de vanlige stedene"
-
-#: src/plugins/private-files/rules/report.scm:282
-#: src/plugins/private-files/rules/report.scm:460
+#: src/plugins/private-files/rules/report.scm:283
+#: src/plugins/private-files/rules/report.scm:459
 msgid "{n} secret found, only you can read it"
 msgid_plural "{n} secrets found, only you can read them"
 msgstr[0] "{n} hemmelighet funnet, bare du kan lese den"
 msgstr[1] "{n} hemmeligheter funnet, bare du kan lese dem"
 
-#: src/plugins/private-files/rules/report.scm:286
-#: src/plugins/private-files/rules/report.scm:316
+#: src/plugins/private-files/rules/report.scm:287
+#: src/plugins/private-files/rules/report.scm:317
 msgid "The search stopped before the end"
 msgstr "Søket stoppet før det var ferdig"
 
-#: src/plugins/private-files/rules/report.scm:287
-#: src/plugins/private-files/rules/report.scm:311
-#: src/plugins/private-files/rules/report.scm:429
+#: src/plugins/private-files/rules/report.scm:288
+#: src/plugins/private-files/rules/report.scm:312
+#: src/plugins/private-files/rules/report.scm:432
 msgid "Your home folder could not be searched"
 msgstr "Hjemmemappen kunne ikke gjennomsøkes"
 
-#: src/plugins/private-files/rules/report.scm:291
+#: src/plugins/private-files/rules/report.scm:292
 msgid ""
 "The program looks for files that hold [[secrets|Glossary#secret]], such as "
 "[[key files|Glossary#key-file]] and stored logins, and says who besides you "
-"can read them. At the Quick level it looks only where programs usually keep "
-"secrets; the Thorough level searches your whole home folder."
+"can read them. At the Quick level it goes by file names only; the Normal "
+"level also reads the start of files."
 msgstr ""
 "Programmet ser etter filer med [[hemmeligheter|Glossary#secret]], som "
 "[[nøkkelfiler|Glossary#key-file]] og lagrede innlogginger, og sier hvem "
-"andre enn deg som kan lese dem. På nivået Rask ser det bare der programmer "
-"vanligvis lagrer hemmeligheter. Nivået Grundig søker gjennom hele "
-"hjemmemappen din."
+"andre enn deg som kan lese dem. På nivået Rask går det bare etter filnavn. "
+"Nivået Vanlig leser også starten av filer."
 
-#: src/plugins/private-files/rules/report.scm:292
-#: src/plugins/private-files/rules/report.scm:430
+#: src/plugins/private-files/rules/report.scm:293
+#: src/plugins/private-files/rules/report.scm:433
 msgid ""
 "The program looks for files that hold [[secrets|Glossary#secret]], such as "
 "[[key files|Glossary#key-file]] and stored logins, and says who besides you "
@@ -342,7 +344,7 @@ msgstr ""
 "[[nøkkelfiler|Glossary#key-file]] og lagrede innlogginger, og sier hvem "
 "andre enn deg som kan lese dem."
 
-#: src/plugins/private-files/rules/report.scm:297
+#: src/plugins/private-files/rules/report.scm:298
 msgid ""
 "The files found, those others can read first. Each row says where the file "
 "is and who can read it, never what is in it."
@@ -350,76 +352,81 @@ msgstr ""
 "Filene som ble funnet. Først står de som andre kan lese. Hver rad sier hvor "
 "filen er og hvem som kan lese den, aldri hva den inneholder."
 
-#: src/plugins/private-files/rules/report.scm:299
+#: src/plugins/private-files/rules/report.scm:300
 msgid ""
 "The search did not go through, so nothing is known about the files it did "
 "not reach."
 msgstr ""
 "Søket ble ikke fullført, så ingenting er kjent om filene det ikke nådde."
 
-#: src/plugins/private-files/rules/report.scm:301
-msgid "Nothing is listed, since no secrets were found in the usual places."
-msgstr ""
-"Ingenting er listet, fordi ingen hemmeligheter ble funnet på de vanlige "
-"stedene."
+#: src/plugins/private-files/rules/report.scm:302
+msgid "Nothing is listed, since no file name suggested a secret."
+msgstr "Ingenting er listet, fordi ingen filnavn tydet på en hemmelighet."
 
-#: src/plugins/private-files/rules/report.scm:303
+#: src/plugins/private-files/rules/report.scm:304
 msgid ""
 "Nothing is listed, since no secrets were found where the program searched."
 msgstr ""
 "Ingenting er listet, fordi ingen hemmeligheter ble funnet der programmet "
 "søkte."
 
-#: src/plugins/private-files/rules/report.scm:309
-#: src/plugins/private-files/rules/report.scm:314
+#: src/plugins/private-files/rules/report.scm:310
+#: src/plugins/private-files/rules/report.scm:315
 msgid "The Search"
 msgstr "Søket"
 
-#: src/plugins/private-files/rules/report.scm:310
-#: src/plugins/private-files/rules/report.scm:315
+#: src/plugins/private-files/rules/report.scm:311
+#: src/plugins/private-files/rules/report.scm:316
 msgid "Whether every place was searched."
 msgstr "Om alle steder ble søkt gjennom."
 
-#: src/plugins/private-files/rules/report.scm:312
-#: src/plugins/private-files/rules/report.scm:317
-#: src/plugins/private-files/rules/report.scm:431
+#: src/plugins/private-files/rules/report.scm:313
+#: src/plugins/private-files/rules/report.scm:318
+#: src/plugins/private-files/rules/report.scm:434
 msgid "Nothing is known about the files that were not searched."
 msgstr "Ingenting er kjent om filene som ikke ble gjennomsøkt."
 
-#: src/plugins/private-files/rules/report.scm:325
+#: src/plugins/private-files/rules/report.scm:326
 msgid "Also searched: {path}"
 msgstr "Sjekket også: {path}"
 
-#: src/plugins/private-files/rules/report.scm:326
+#: src/plugins/private-files/rules/report.scm:327
 msgid "Not searched again, it overlaps a folder already searched: {path}"
 msgstr ""
 "Ikke sjekket på nytt fordi den overlapper en mappe som allerede er sjekket: "
 "{path}"
 
-#: src/plugins/private-files/rules/report.scm:327
+#: src/plugins/private-files/rules/report.scm:328
+msgid "A network folder, searched at the Thorough level only: {path}"
+msgstr "Nettverksmappe, sjekkes bare på nivået Grundig: {path}"
+
+#: src/plugins/private-files/rules/report.scm:329
+msgid "On a removable disk, not searched: {path}"
+msgstr "Flyttbar disk, ikke sjekket: {path}"
+
+#: src/plugins/private-files/rules/report.scm:330
 msgid "Could not be searched: {path}"
 msgstr "Kunne ikke sjekkes: {path}"
 
-#: src/plugins/private-files/rules/report.scm:350
+#: src/plugins/private-files/rules/report.scm:353
 msgid ""
 "{path} has more files than the search goes through, so it stopped there."
 msgstr "{path} har flere filer enn søket går gjennom, så det stoppet der."
 
-#: src/plugins/private-files/rules/report.scm:353
-msgid ""
-"{path} is large: {entries} files and folders, {minutes} min. Take it off the "
-"list if it need not be checked every time."
-msgstr ""
-"{path} er stor: {entries} filer og mapper, {minutes} min. Ta den ut av "
-"listen hvis den ikke trenger å sjekkes hver gang."
+#: src/plugins/private-files/rules/report.scm:356
+msgid "{path} is large: {entries} files and folders, {minutes} min."
+msgstr "{path} er stor: {entries} filer og mapper, {minutes} min."
 
-#: src/plugins/private-files/rules/report.scm:365
-msgid "{n} cache folder was not checked."
-msgid_plural "{n} cache folders were not checked."
-msgstr[0] "{n} hurtiglagermappe ble ikke sjekket."
-msgstr[1] "{n} hurtiglagermapper ble ikke sjekket."
+#: src/plugins/private-files/rules/report.scm:368
+msgid "{n} cache folder was not checked. The Thorough level checks caches."
+msgid_plural ""
+"{n} cache folders were not checked. The Thorough level checks caches."
+msgstr[0] ""
+"{n} hurtiglagermappe ble ikke sjekket. Nivået Grundig sjekker hurtiglagre."
+msgstr[1] ""
+"{n} hurtiglagermapper ble ikke sjekket. Nivået Grundig sjekker hurtiglagre."
 
-#: src/plugins/private-files/rules/report.scm:375
+#: src/plugins/private-files/rules/report.scm:378
 msgid ""
 "{n} finding was checked again at {when}, after a fix; the rest is from the "
 "search."
@@ -433,11 +440,11 @@ msgstr[1] ""
 "{n} funn ble sjekket på nytt, sist kl. {when}, etter en rettelse; resten er "
 "fra søket."
 
-#: src/plugins/private-files/rules/report.scm:384
+#: src/plugins/private-files/rules/report.scm:387
 msgid "Files over {size} KiB were recognized by name only."
 msgstr "Filer over {size} KiB ble bare kjent igjen på navnet."
 
-#: src/plugins/private-files/rules/report.scm:397
+#: src/plugins/private-files/rules/report.scm:400
 msgid ""
 "Showing {shown} of the {count} secrets found. Those not shown can only be "
 "read by you."
@@ -445,7 +452,7 @@ msgstr ""
 "Viser {shown} av de {count} hemmelighetene som ble funnet. De som ikke "
 "vises, kan bare du lese."
 
-#: src/plugins/private-files/rules/report.scm:400
+#: src/plugins/private-files/rules/report.scm:403
 msgid ""
 "Showing {shown} of the {count} secrets found. Some that others can read are "
 "not shown: fix these first, then check again."
@@ -453,7 +460,7 @@ msgstr ""
 "Viser {shown} av de {count} hemmelighetene som ble funnet. Noen som andre "
 "kan lese, vises ikke: rett disse først, og sjekk så igjen."
 
-#: src/plugins/private-files/rules/report.scm:404
+#: src/plugins/private-files/rules/report.scm:407
 msgid ""
 "Your home folder has more files than the search goes through, so it stopped "
 "before the end."
@@ -461,7 +468,7 @@ msgstr ""
 "Hjemmemappen din har flere filer enn søket går gjennom, så det stoppet før "
 "det var ferdig."
 
-#: src/plugins/private-files/rules/report.scm:435
+#: src/plugins/private-files/rules/report.scm:438
 msgid ""
 "A [[secret|Glossary#secret]] is only as safe as the file it is in. If "
 "another account on this computer can read the file, so can every program "
@@ -471,11 +478,11 @@ msgstr ""
 "Kan en annen konto på datamaskinen lese filen, kan alle programmer som "
 "kjører som den kontoen gjøre det samme."
 
-#: src/plugins/private-files/rules/report.scm:440
+#: src/plugins/private-files/rules/report.scm:443
 msgid "Every account can read these"
 msgstr "Alle kontoer kan lese disse"
 
-#: src/plugins/private-files/rules/report.scm:441
+#: src/plugins/private-files/rules/report.scm:444
 msgid ""
 "Any other account on this computer can read them, including programs running "
 "as those accounts."
@@ -483,11 +490,11 @@ msgstr ""
 "Alle andre kontoer på denne datamaskinen kan lese dem, også programmer som "
 "kjører som de kontoene."
 
-#: src/plugins/private-files/rules/report.scm:445
+#: src/plugins/private-files/rules/report.scm:448
 msgid "Members of a group can read these"
 msgstr "Medlemmer av en gruppe kan lese disse"
 
-#: src/plugins/private-files/rules/report.scm:446
+#: src/plugins/private-files/rules/report.scm:449
 msgid ""
 "Accounts in a group that has access to the file, or to a folder on the way, "
 "can read them."
@@ -495,11 +502,11 @@ msgstr ""
 "Kontoer i en gruppe som har tilgang til filen, eller til en mappe på veien, "
 "kan lese dem."
 
-#: src/plugins/private-files/rules/report.scm:449
+#: src/plugins/private-files/rules/report.scm:452
 msgid "On network folders, perhaps readable by others"
 msgstr "Nettverksmapper: kanskje lesbare for andre"
 
-#: src/plugins/private-files/rules/report.scm:450
+#: src/plugins/private-files/rules/report.scm:453
 msgid ""
 "This computer shows them as readable by others, but on a network folder the "
 "server decides."
@@ -507,11 +514,11 @@ msgstr ""
 "Denne datamaskinen viser dem som lesbare for andre, men i en nettverksmappe "
 "er det serveren som bestemmer."
 
-#: src/plugins/private-files/rules/report.scm:453
+#: src/plugins/private-files/rules/report.scm:456
 msgid "Only you can read these"
 msgstr "Bare du kan lese disse"
 
-#: src/plugins/private-files/rules/report.scm:454
+#: src/plugins/private-files/rules/report.scm:457
 msgid ""
 "This is how [[secrets|Glossary#secret]] should be kept. Listed so you know "
 "where they are."
@@ -519,13 +526,15 @@ msgstr ""
 "Slik skal [[hemmeligheter|Glossary#secret]] oppbevares. De listes så du vet "
 "hvor de er."
 
-#: src/plugins/private-files/rules/report.scm:457
-msgid "The usual places for secrets are closed · {n} secret found"
-msgid_plural "The usual places for secrets are closed · {n} secrets found"
-msgstr[0] ""
-"De vanlige stedene for hemmeligheter er lukket · {n} hemmelighet funnet"
-msgstr[1] ""
-"De vanlige stedene for hemmeligheter er lukket · {n} hemmeligheter funnet"
+#~ msgid "The usual places for secrets are closed"
+#~ msgstr "De vanlige stedene for hemmeligheter er lukket"
+
+#~ msgid "The usual places for secrets are closed · {n} secret found"
+#~ msgid_plural "The usual places for secrets are closed · {n} secrets found"
+#~ msgstr[0] ""
+#~ "De vanlige stedene for hemmeligheter er lukket · {n} hemmelighet funnet"
+#~ msgstr[1] ""
+#~ "De vanlige stedene for hemmeligheter er lukket · {n} hemmeligheter funnet"
 
 #~ msgid ""
 #~ "Only the places where programs usually keep secrets were checked. The "

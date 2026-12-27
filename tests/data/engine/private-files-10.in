@@ -1,5 +1,5 @@
 (input (system (host "test") (distro "Ubuntu 26.04 LTS") (backend "debian"))
-       (level "full")
+       (level "thorough")
        (collection
         (read-limit (bytes 16384))
         (area (index 0) (path "/home/test") (status 0) (remote 0) (exact 1))

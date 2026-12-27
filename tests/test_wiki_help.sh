@@ -60,14 +60,23 @@ printf '<!-- term: plugged-in -->\nAgain.\n' >> "$dir/wiki/Plug.md"
 "$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" && fail "a term key used twice was taken"
 grep -q 'used twice' "$dir/err" || fail "the twice-used key is not named"
 
-# A picture of the wiki's own is shown by the wiki and left out of the
-# help; one that is not there, or not the wiki's own, stops the build.
+# A picture of the wiki's own is copied beside the pages, with its digest
+# and its text; one that is not there, not the wiki's own, or not named
+# images/<a-z0-9->.jpg or .png, stops the build.
 make_wiki
 mkdir -p "$dir/wiki/images"
 printf 'x' > "$dir/wiki/images/a.jpg"
 printf '\n![A picture](images/a.jpg)\n' >> "$dir/wiki/Plug.md"
 "$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" || fail "a picture of the wiki's own was refused"
-grep -q 'images/a.jpg' "$dir/out/en/Plug.help" && fail "a picture was put in the help"
+grep -q '^(picture (file "a.jpg") (alt "A picture"))$' "$dir/out/en/Plug.help" || fail "the picture is not in the help"
+cmp -s "$dir/wiki/images/a.jpg" "$dir/out/images/a.jpg" || fail "the picture was not copied"
+grep -q '"images/a.jpg", "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"' "$dir/out/d.c" \
+    || fail "the picture's digest is not compiled in"
+make_wiki
+mkdir -p "$dir/wiki/images"
+printf 'x' > "$dir/wiki/images/A.gif"
+printf '\n![A picture](images/A.gif)\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>/dev/null && fail "a picture of another name was taken"
 make_wiki
 printf '\n![A picture](images/none.jpg)\n' >> "$dir/wiki/Plug.md"
 "$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" && fail "a missing picture was taken"

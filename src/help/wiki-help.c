@@ -187,6 +187,53 @@ static int ext_ref(const char *url, const char *text)
 
 static Page *page_now;
 static const char *wiki_dir;  /* where the wiki's pages, and its pictures, are */
+static const char *out_dir;   /* where the help is made; its pictures go in images/ */
+#define MAX_PICTURES 64
+static char pictures[MAX_PICTURES][64];  /* the pictures' names, each copied once */
+static int n_pictures;
+
+/* A picture's name as the help keeps it: images/<[a-z0-9-]+>.jpg or .png.
+ * Its name, without images/, goes into *name. */
+static int picture_name(const char *target, char *name, size_t len)
+{
+    if (strncmp(target, "images/", 7) != 0)
+        return 0;
+    const char *n = target + 7;
+    const char *dot = strrchr(n, '.');
+    if (dot == NULL || dot == n || (strcmp(dot, ".jpg") != 0 && strcmp(dot, ".png") != 0))
+        return 0;
+    for (const char *c = n; c < dot; c++)
+        if (!(islower((unsigned char)*c) || isdigit((unsigned char)*c) || *c == '-'))
+            return 0;
+    if (strlen(n) >= len)
+        return 0;
+    strcpy(name, n);
+    return 1;
+}
+
+/* The picture copied beside the pages, once; 0 when it could not be. */
+static int copy_picture(const char *from, const char *name)
+{
+    for (int i = 0; i < n_pictures; i++)
+        if (strcmp(pictures[i], name) == 0)
+            return 1;
+    if (n_pictures == MAX_PICTURES)
+        return 0;
+    gchar *bytes = NULL;
+    gsize len = 0;
+    if (!g_file_get_contents(from, &bytes, &len, NULL))
+        return 0;
+    char dir[4096], to[4200];
+    snprintf(dir, sizeof dir, "%s/images", out_dir);
+    mkdir(dir, 0755);
+    snprintf(to, sizeof to, "%s/%s", dir, name);
+    gboolean ok = g_file_set_contents(to, bytes, (gssize)len, NULL);
+    g_free(bytes);
+    if (!ok)
+        return 0;
+    snprintf(pictures[n_pictures++], sizeof pictures[0], "%s", name);
+    return 1;
+}
 
 typedef struct {
     int line;
@@ -650,8 +697,9 @@ static void convert(Page *pg, const char *dir)
         char *t_own = strdup(l);
         char *t = trim(t_own);
         /* A line that is only a picture, "![what it shows](images/x.jpg)":
-         * the wiki shows it, the help does not, so it is left out here.
-         * The picture must be a file of the wiki's own, beside the pages. */
+         * copied beside the pages, its digest compiled in as theirs, and
+         * shown where it stands, what it shows as its text. The picture
+         * must be a file of the wiki's own, in its images/ folder. */
         if (t[0] == '!' && t[1] == '[') {
             const char *close = strstr(t, "](");
             size_t tl = strlen(t);
@@ -664,12 +712,25 @@ static void convert(Page *pg, const char *dir)
                 } else {
                     memcpy(target, close + 2, n);
                     target[n] = '\0';
-                    char pic[1024];
+                    char pic[1024], name[64];
                     snprintf(pic, sizeof pic, "%s/%s", wiki_dir, target);
-                    if (target[0] == '/' || strstr(target, "..") != NULL || strstr(target, "://") != NULL)
-                        err("a picture that is not a file of the wiki's own: %s", target);
+                    const char *alt = t + 2;
+                    size_t alt_n = (size_t)(close - alt);
+                    if (!picture_name(target, name, sizeof name))
+                        err("a picture that is not images/<a-z0-9->.jpg or .png of the wiki's own: %s", target);
                     else if (access(pic, R_OK) != 0)
                         err("a picture that is not there: %s", target);
+                    else if (alt_n == 0 || alt_n > 255)
+                        err("a picture whose text is empty or longer than 255 bytes: %s", target);
+                    else if (!copy_picture(pic, name))
+                        err("a picture that could not be copied: %s", target);
+                    else {
+                        fprintf(out, "(picture (file ");
+                        put_q(name, strlen(name));
+                        fprintf(out, ") (alt ");
+                        put_q(alt, alt_n);
+                        fprintf(out, "))\n");
+                    }
                 }
                 free(t_own);
                 continue;
@@ -831,7 +892,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: gaudit-wiki-help WIKI-DIR OUT-DIR LANG COMMIT DATE DIGESTS-C [--plugin PAGE]...\n");
         return 2;
     }
-    const char *wiki = wiki_dir = argv[1], *outdir = argv[2], *lang = argv[3], *commit = argv[4], *date = argv[5],
+    const char *wiki = wiki_dir = argv[1], *outdir = out_dir = argv[2], *lang = argv[3], *commit = argv[4], *date = argv[5],
                *digests = argv[6];
     if (!plain_name(lang)) {
         fprintf(stderr, "gaudit-wiki-help: a language code of letters only\n");
@@ -947,6 +1008,21 @@ int main(int argc, char **argv)
         snprintf(file, sizeof file, "%s/%s", lang, i < 0 ? "version" : pages[i].name);
         if (i >= 0)
             strcat(file, ".help");
+        snprintf(path, sizeof path, "%s/%s", outdir, file);
+        gchar *bytes = NULL;
+        gsize len = 0;
+        if (!g_file_get_contents(path, &bytes, &len, NULL)) {
+            fprintf(stderr, "gaudit-wiki-help: %s: not readable\n", path);
+            return 1;
+        }
+        gchar *sum = g_compute_checksum_for_data(G_CHECKSUM_SHA256, (const guchar *)bytes, len);
+        fprintf(c, "    { \"%s\", \"%s\" },\n", file, sum);
+        g_free(sum);
+        g_free(bytes);
+    }
+    for (int i = 0; i < n_pictures; i++) {
+        char file[128];
+        snprintf(file, sizeof file, "images/%s", pictures[i]);
         snprintf(path, sizeof path, "%s/%s", outdir, file);
         gchar *bytes = NULL;
         gsize len = 0;

@@ -64,7 +64,7 @@ gboolean gaudit_help_has(const char *page)
  * outside developer builds root's and written by root only, as is the
  * folder it is in; then its bytes must have the digest the build made.
  * NULL otherwise. */
-static char *read_checked(const GauditHelpDigest *d, gsize *len)
+static char *read_checked(const GauditHelpDigest *d, gsize max, gsize *len)
 {
     g_autofree char *path = g_build_filename(GAUDIT_HELP_DIR, d->file, NULL);
 #if !GAUDIT_DEVELOPER_BUILD
@@ -82,7 +82,7 @@ static char *read_checked(const GauditHelpDigest *d, gsize *len)
     }
     struct stat st;
     char *bytes = NULL;
-    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 && st.st_size <= HELP_MAX
+    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0 && (gsize)st.st_size <= max
 #if !GAUDIT_DEVELOPER_BUILD
         && st.st_uid == 0 && (st.st_mode & 022) == 0
 #endif
@@ -110,6 +110,22 @@ static char *read_checked(const GauditHelpDigest *d, gsize *len)
     }
     close(fd);
     return bytes;
+}
+
+/* A picture of the help, images/<name>: its digest, or NULL. */
+static const GauditHelpDigest *picture_digest(const char *name)
+{
+    size_t n = strlen(name);
+    if (n == 0 || n > 60 || !(g_str_has_suffix(name, ".jpg") || g_str_has_suffix(name, ".png")))
+        return NULL;
+    for (const char *c = name; c < name + n - 4; c++)
+        if (!g_ascii_islower(*c) && !g_ascii_isdigit(*c) && *c != '-')
+            return NULL;
+    g_autofree char *file = g_strdup_printf("images/%s", name);
+    for (const GauditHelpDigest *d = gaudit_help_digests; d->file != NULL; d++)
+        if (strcmp(d->file, file) == 0)
+            return d;
+    return NULL;
 }
 
 /* --- Opening a link ------------------------------------------------------------ */
@@ -209,7 +225,7 @@ static GHashTable *glossary_table(void)
 
     const GauditHelpDigest *d = digest_for("Glossary");
     gsize len = 0;
-    g_autofree char *raw = d != NULL ? read_checked(d, &len) : NULL;
+    g_autofree char *raw = d != NULL ? read_checked(d, HELP_MAX, &len) : NULL;
     if (raw == NULL)
         return NULL;
 
@@ -1141,6 +1157,73 @@ static gboolean add_link(Reader *r, long long ref, const char *text, const char 
 }
 
 /* One line, strictly; FALSE stops the page. */
+/* A picture where the wiki has it, checked as the pages are, what it
+ * shows as its text for a screen reader. One that is not as the program
+ * was built with is left out, and the page shown without it. */
+#define PICTURE_MAX (4 * 1024 * 1024)
+
+static GtkSizeRequestMode picture_request_mode(GtkWidget *widget)
+{
+    (void)widget;
+    return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH;
+}
+
+/* As wide as the space it gets, at most the picture's own width; as high
+ * as its shape takes at that width. */
+static void picture_measure(GtkWidget *widget, GtkOrientation orientation, int for_size, int *minimum,
+                            int *natural, int *minimum_baseline, int *natural_baseline)
+{
+    int ratio = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "gaudit-ratio"));
+    int width = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "gaudit-width"));
+    *minimum_baseline = *natural_baseline = -1;
+    if (orientation == GTK_ORIENTATION_HORIZONTAL) {
+        *minimum = 0;
+        *natural = width;
+    } else {
+        int w = for_size >= 0 ? MIN(for_size, width) : width;
+        *minimum = *natural = (int)((gint64)w * ratio / 10000);
+    }
+}
+
+static void picture_allocate(GtkWidget *widget, int width, int height, int baseline)
+{
+    GtkWidget *child = gtk_widget_get_first_child(widget);
+    if (child != NULL)
+        gtk_widget_allocate(child, width, height, baseline, NULL);
+}
+static void add_picture(Reader *r, const char *name, const char *alt)
+{
+    const GauditHelpDigest *d = picture_digest(name);
+    gsize len = 0;
+    char *bytes = d != NULL ? read_checked(d, PICTURE_MAX, &len) : NULL;
+    if (bytes == NULL)
+        return;
+    g_autoptr(GBytes) data = g_bytes_new_take(bytes, len);
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GdkTexture) texture = gdk_texture_new_from_bytes(data, &error);
+    if (texture == NULL) {
+        g_debug("help: images/%s: %s", name, error != NULL ? error->message : "not a picture");
+        return;
+    }
+    GtkWidget *picture = gtk_picture_new_for_paintable(GDK_PAINTABLE(texture));
+    gtk_picture_set_can_shrink(GTK_PICTURE(picture), TRUE);
+    gtk_picture_set_content_fit(GTK_PICTURE(picture), GTK_CONTENT_FIT_CONTAIN);
+    gtk_picture_set_alternative_text(GTK_PICTURE(picture), alt);
+    /* A scrolled page gives its content no more than its least height, and
+     * a picture that may shrink asks for none: so the frame asks for the
+     * height the picture's shape takes at the width it gets. */
+    GtkWidget *frame = adw_bin_new();
+    gtk_widget_set_layout_manager(frame, gtk_custom_layout_new(picture_request_mode, picture_measure,
+                                                               picture_allocate));
+    g_object_set_data(G_OBJECT(frame), "gaudit-ratio",
+                      GINT_TO_POINTER(gdk_texture_get_height(texture) * 10000 / MAX(1, gdk_texture_get_width(texture))));
+    g_object_set_data(G_OBJECT(frame), "gaudit-width", GINT_TO_POINTER(gdk_texture_get_width(texture)));
+    adw_bin_set_child(ADW_BIN(frame), picture);
+    gtk_widget_add_css_class(frame, "card");
+    gtk_widget_set_overflow(frame, GTK_OVERFLOW_HIDDEN);
+    gtk_box_append(GTK_BOX(r->box), frame);
+}
+
 static gboolean read_line(Reader *r, const char *line)
 {
     long long depth, n, ref, blocks, links;
@@ -1168,6 +1251,11 @@ static gboolean read_line(Reader *r, const char *line)
         { .key = "ref", .value = &ref, .max = 1000 },
         { .key = "text", .text = text, .text_len = sizeof text },
         { .key = "url", .text = url, .text_len = sizeof url },
+    };
+    char file[64];
+    const gaudit_sexpr_field picture_f[] = {
+        { .key = "file", .text = file, .text_len = sizeof file },
+        { .key = "alt", .text = text, .text_len = sizeof text },
     };
     const gaudit_sexpr_field end_f[] = {
         { .key = "blocks", .value = &blocks, .max = 100000 },
@@ -1243,6 +1331,14 @@ static gboolean read_line(Reader *r, const char *line)
         r->grid = NULL;
         return add_link(r, ref, text, url);
     }
+    if (gaudit_sexpr_parse(line, "picture", picture_f, 2) == 0) {
+        if (!valid_text(text))
+            return FALSE;
+        flush(r);
+        r->grid = NULL;
+        add_picture(r, file, text);
+        return TRUE;
+    }
     if (gaudit_sexpr_parse(line, "help-end", end_f, 2) == 0) {
         flush(r);
         r->blocks = (int)blocks;
@@ -1262,7 +1358,7 @@ static GtkWidget *version_line(const char *page)
         if (strcmp(d->file, want) == 0)
             v = d;
     gsize len = 0;
-    g_autofree char *text = v != NULL ? read_checked(v, &len) : NULL;
+    g_autofree char *text = v != NULL ? read_checked(v, HELP_MAX, &len) : NULL;
     char lang[16], commit[64], date[32];
     long long pages;
     const gaudit_sexpr_field f[] = {
@@ -1319,7 +1415,7 @@ AdwNavigationPage *gaudit_help_page_new(const char *page)
     if (d == NULL)
         g_debug("help: no page %s", page != NULL ? page : "(none)");
     gsize len = 0;
-    g_autofree char *text = d != NULL ? read_checked(d, &len) : NULL;
+    g_autofree char *text = d != NULL ? read_checked(d, HELP_MAX, &len) : NULL;
     if (text == NULL)
         return NULL;
     Reader r = { 0 };

@@ -31,7 +31,7 @@ if(EXISTS ${GAUDIT_WIKI_DIR}/Home.md)
   pkg_check_modules(HELP_GLIB REQUIRED IMPORTED_TARGET glib-2.0)
   add_executable(gaudit-wiki-help ${PROJECT_SOURCE_DIR}/src/help/wiki-help.c)
   target_link_libraries(gaudit-wiki-help PRIVATE PkgConfig::HELP_GLIB)
-  file(GLOB GAUDIT_WIKI_PAGES CONFIGURE_DEPENDS ${GAUDIT_WIKI_DIR}/*.md)
+  file(GLOB GAUDIT_WIKI_PAGES CONFIGURE_DEPENDS ${GAUDIT_WIKI_DIR}/*.md ${GAUDIT_WIKI_DIR}/images/*)
   # Which version of the wiki: read when configuring, and configured again
   # when the submodule moves to another commit.
   set(GAUDIT_WIKI_COMMIT "")

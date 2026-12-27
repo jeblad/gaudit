@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (sn-state (status "ok"))
+  (sn-refresh (known 1) (age 864000) (hold 172800))
+  (sn-app (name "app-1") (title "App 1") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))
+  (sn-app (name "app-2") (title "App 2") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))
+  (sn-app (name "app-3") (title "App 3") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))
+  (sn-app (name "app-4") (title "App 4") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))
+  (sn-app (name "app-5") (title "App 5") (type "app") (publisher "Someone") (verified 1) (confinement "strict") (local 0) (held 0) (base "core22") (inhibit 0))))

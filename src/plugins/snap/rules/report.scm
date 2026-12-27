@@ -60,9 +60,8 @@
 ;; one page per kind of problem, shared by the plugins that have it.
 (define wiki-pages
   (list (cons "Kept Up to Date" "Automatic-Updates")
-        (cons "Snaps That May Leave the Sandbox" "What-a-Sandbox-Lets-Through")
+        (cons "Snaps in a Sandbox" "What-a-Sandbox-Lets-Through")
         (cons "Snaps With Wide Access" "What-a-Sandbox-Lets-Through")
-        (cons "Snaps Within Their Sandbox" "What-a-Sandbox-Lets-Through")
         (cons "Snaps Without Updates" "Software-That-Lost-Its-Source-of-Updates")
         (cons "Runtimes Without Updates" "Software-That-Lost-Its-Source-of-Updates")
         (cons "Left Behind" "Left-Behind")
@@ -190,6 +189,20 @@
             (list (msg (G_ "not known whether the store has verified its publisher"))))
            (else '())))))
 
+;; The snaps that stay within their sandbox, as one row: how many, and at
+;; most three named, then how many more.
+(define (within-row within)
+  (let* ((n (length within))
+         (names (map (lambda (e) (list 'text (field (cdr e) 'title))) within))
+         (named (let take ((l names) (k 3)) (if (or (null? l) (= k 0)) '() (cons (car l) (take (cdr l) (- k 1))))))
+         (rest (- n (length named))))
+    (row 'ok
+         (msgn (N_ "{n} snap stays within its sandbox" "{n} snaps stay within their sandbox") n (list 'n n))
+         (cons 'join (append named
+                             (if (> rest 0)
+                                 (list (msgn (N_ "and {n} more" "and {n} more") rest (list 'n rest)))
+                                 '()))))))
+
 ;; A fragment is kept once, in lower case; the one that comes first gets its
 ;; capital from the GUI, after the translation (an `upcase` message).
 (define (cap m) (list 'upcase m))
@@ -281,7 +294,22 @@
                       (if (null? entries)
                           '()
                           (cons (apply section title description extra)
-                                (map (lambda (e) (app-row e conns)) entries))))))
+                                (map (lambda (e) (app-row e conns)) entries)))))
+             ;; Those that may leave their sandbox a row each, with their fix;
+             ;; those that stay within it one row together, which hides
+             ;; nothing that is not in order. The chevron in the header
+             ;; leads to a page with all of them.
+             (sandbox
+              (if (and (null? leaves) (null? within))
+                  '()
+                  (cons (section (G_ "Snaps in a Sandbox")
+                                 (G_ "Snaps that may leave their [[sandbox|Glossary#sandbox]] one by one, and those that stay within it counted together.")
+                                 (list 'summary (msgn (N_ "{n} snap stays within its sandbox"
+                                                          "{n} snaps stay within their sandbox")
+                                                      (length within) (list 'n (length within))))
+                                 (list 'fix 'sandbox-all (list 'item (car (car apps)))))
+                        (append (map (lambda (e) (app-row e conns)) leaves)
+                                (if (null? within) '() (list (within-row within))))))))
         (append
          (list (list 'report
                      (list 'verdict (if (or (pair? serious) stale) 'warning 'ok))
@@ -301,21 +329,13 @@
              (list (section (G_ "Snaps") (G_ "Each snap, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."))
                    (row 'ok (msg (G_ "No snaps with programs are installed")) (msg (G_ "Only the system's own, if anything"))))
              '())
-         (group (G_ "Snaps That May Leave the Sandbox")
-                (G_ "No [[sandbox|Glossary#sandbox]], developer mode, or an [[interface|Glossary#interface]] out of it: such a snap can do much of what you can.")
-                leaves)
+         sandbox
          (group (G_ "Snaps Without Updates")
                 (G_ "Installed from a file, so never refreshed, or held from updates.")
                 no-updates)
          (group (G_ "Snaps With Wide Access")
                 (G_ "[[Interfaces|Glossary#interface]] that reach your files, keys, camera, microphone or the network's settings. A warning when the store has not [[verified|Glossary#verified]] who publishes the snap.")
                 wide)
-         (group (G_ "Snaps Within Their Sandbox")
-                (G_ "Snaps that reach nothing far beyond their [[sandbox|Glossary#sandbox]].")
-                within
-                (list 'summary (msgn (N_ "{n} snap stays within its sandbox"
-                                         "{n} snaps stay within their sandbox")
-                                     (length within) (list 'n (length within)))))
          (if (pair? left)
              (append
               (list (section (G_ "Left Behind")

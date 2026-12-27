@@ -7,6 +7,7 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
+#include "gaudit-window.h"
 #include "snap-ifaces.h"
 #include "snap-lines.h"
 
@@ -239,6 +240,120 @@ static AdwNavigationPage *left_page(const gaudit_sn_left *l)
         cmd, P_("snapd refuses to remove what something still needs."), NULL, NULL, NULL, NULL);
 }
 
+/* --- The whole list of Snaps in a Sandbox -----------------------------------
+ *
+ * Behind the chevron in the group's header: every snap the group holds,
+ * those that may leave their sandbox first, each leading to its fix as its
+ * row in the report does. The same split as the rule's, with the same
+ * table of interfaces: no sandbox, or an interface out of it; or nothing
+ * far beyond it (no wide interface, and not without updates). */
+
+/* The kinds of the snap's connections, as GAUDIT_SN_IFACE_* bits. */
+static unsigned conn_kinds(GPtrArray *lines, const char *snap)
+{
+    unsigned kinds = 0;
+    for (guint i = 0; i < lines->len; i++) {
+        gaudit_sn_conn c;
+        if (gaudit_sn_parse_conn(g_ptr_array_index(lines, i), &c) == 0 && strcmp(c.snap, snap) == 0)
+            kinds |= 1u << gaudit_sn_iface_kind_of(c.iface, c.write);
+    }
+    return kinds;
+}
+
+static gboolean may_leave(const gaudit_sn_app *a, unsigned kinds)
+{
+    return strcmp(a->confinement, "strict") != 0 || (kinds & (1u << GAUDIT_SN_IFACE_ESCAPE)) != 0;
+}
+
+static gboolean stays_within(const gaudit_sn_app *a, unsigned kinds)
+{
+    return !may_leave(a, kinds) && !a->local && a->held == 0 && (kinds & (1u << GAUDIT_SN_IFACE_WIDE)) == 0;
+}
+
+typedef struct {
+    GPtrArray *lines;
+    guint item;
+    char fix[16];
+} SnapRow;
+
+static void snap_row_free(gpointer p)
+{
+    SnapRow *r = p;
+    g_ptr_array_unref(r->lines);
+    g_free(r);
+}
+
+static void on_snap_row(AdwActionRow *row, gpointer data)
+{
+    SnapRow *r = data;
+    AdwNavigationPage *page = gaudit_snap_fix_page(r->fix, r->lines, r->item);
+    if (page == NULL)
+        return;
+    gaudit_window_page_from_fix(page, "core.snap", r->fix, g_ptr_array_index(r->lines, r->item));
+    gaudit_window_open_page(GTK_WIDGET(row), page);
+}
+
+static void add_snap_rows(AdwPreferencesGroup *group, GPtrArray *lines, gboolean leaving, guint *n)
+{
+    for (guint i = 0; i < lines->len; i++) {
+        gaudit_sn_app a;
+        if (gaudit_sn_parse_app(g_ptr_array_index(lines, i), &a) != 0 || strcmp(a.type, "app") != 0)
+            continue;
+        unsigned kinds = conn_kinds(lines, a.name);
+        if (!(leaving ? may_leave(&a, kinds) : stays_within(&a, kinds)))
+            continue;
+        g_autofree char *title = g_utf8_make_valid(a.title, -1);
+        GtkWidget *row = adw_action_row_new();
+        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), title);
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
+                                    leaving ? P_("May leave its sandbox") : P_("Stays within its sandbox"));
+        adw_action_row_add_prefix(ADW_ACTION_ROW(row),
+                                  gaudit_verdict_icon_new(leaving ? GAUDIT_VERDICT_WARNING : GAUDIT_VERDICT_OK));
+        if (leaving) {
+            /* The fix its row has, as the rule picks it: its connections
+             * first, then no sandbox. */
+            SnapRow *r = g_new0(SnapRow, 1);
+            r->lines = g_ptr_array_ref(lines);
+            r->item = i;
+            gboolean conns = (kinds & ((1u << GAUDIT_SN_IFACE_ESCAPE) | (1u << GAUDIT_SN_IFACE_WIDE))) != 0;
+            g_strlcpy(r->fix, conns ? "reach" : "classic", sizeof r->fix);
+            adw_action_row_add_suffix(ADW_ACTION_ROW(row), gtk_image_new_from_icon_name("go-next-symbolic"));
+            gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+            g_signal_connect_data(row, "activated", G_CALLBACK(on_snap_row), r,
+                                  (GClosureNotify)(void (*)(void))snap_row_free, 0);
+        }
+        adw_preferences_group_add(group, row);
+        (*n)++;
+    }
+}
+
+static AdwNavigationPage *sandbox_page(GPtrArray *lines)
+{
+    AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    guint n = 0;
+    add_snap_rows(group, lines, TRUE, &n);
+    add_snap_rows(group, lines, FALSE, &n);
+    if (n == 0) {
+        g_object_unref(g_object_ref_sink(group));
+        return NULL;
+    }
+    AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
+    adw_status_page_set_icon_name(status, "gaudit-status-info-symbolic");
+    adw_status_page_set_title(status, P_("Snaps in a Sandbox"));
+    /* Translators: %u is a count of snaps. */
+    g_autofree char *lead = g_strdup_printf(P_("All %u snaps in the group, those that may leave their sandbox first."), n);
+    adw_status_page_set_description(status, lead);
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_child(ADW_CLAMP(clamp), GTK_WIDGET(group));
+    adw_status_page_set_child(status, clamp);
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), GTK_WIDGET(status));
+    gtk_widget_set_vexpand(scroll, TRUE);
+    return gaudit_page_wrap(scroll, P_("Snaps in a Sandbox"), NULL);
+}
+
 static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, guint item)
 {
     if (fix_id == NULL || lines == NULL || item >= lines->len)
@@ -253,6 +368,8 @@ static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, g
         return gaudit_missing_software_page_new(pkg, P_("Software needed to check snaps is missing"),
                                                 cap->packages);
     }
+    if (strcmp(fix_id, "sandbox-all") == 0)
+        return sandbox_page(lines);
     if (strcmp(fix_id, "left") == 0) {
         gaudit_sn_left l;
         return gaudit_sn_parse_left(g_ptr_array_index(lines, item), &l) == 0 ? left_page(&l) : NULL;

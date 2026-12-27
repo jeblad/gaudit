@@ -72,7 +72,7 @@ for n in 1 2 3 4 5 6 7 8; do
         echo "appimage-$n: report differs:" >&2; diff "$data/appimage-$n.out" out.$$ >&2; status=1
     fi
 done
-for n in 1 2 3; do
+for n in 1 2 3 4; do
     if ! "$engine" report core.snap < "$data/snap-$n.in" > out.$$ 2>/dev/null; then
         echo "snap-$n: no report" >&2; status=1
     elif ! cmp -s out.$$ "$data/snap-$n.out"; then

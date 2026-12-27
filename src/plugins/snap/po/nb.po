@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-snap\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 09:03+0100\n"
+"POT-Creation-Date: 2026-12-27 15:16+0100\n"
 "PO-Revision-Date: 2026-11-22 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -15,7 +15,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/plugins/snap/gaudit-snap.c:49
+#: src/plugins/snap/gaudit-snap.c:50
 msgid ""
 "personal-files: it may change particular hidden files in your home folder, "
 "such as those that start programs when you log in."
@@ -23,21 +23,21 @@ msgstr ""
 "personal-files: den kan endre bestemte skjulte filer i hjemmemappen din, for "
 "eksempel dem som starter programmer når du logger inn."
 
-#: src/plugins/snap/gaudit-snap.c:51
+#: src/plugins/snap/gaudit-snap.c:52
 msgid ""
 "personal-files: it may read particular hidden files in your home folder."
 msgstr ""
 "personal-files: den kan lese bestemte skjulte filer i hjemmemappen din."
 
-#: src/plugins/snap/gaudit-snap.c:53
+#: src/plugins/snap/gaudit-snap.c:54
 msgid "system-files: it may change particular files of the system."
 msgstr "system-files: den kan endre bestemte filer i systemet."
 
-#: src/plugins/snap/gaudit-snap.c:54
+#: src/plugins/snap/gaudit-snap.c:55
 msgid "system-files: it may read particular files of the system."
 msgstr "system-files: den kan lese bestemte filer i systemet."
 
-#: src/plugins/snap/gaudit-snap.c:56
+#: src/plugins/snap/gaudit-snap.c:57
 msgid ""
 "snapd-control: it may install, remove and change snaps, so it can give "
 "itself anything."
@@ -45,11 +45,11 @@ msgstr ""
 "snapd-control: den kan installere, fjerne og endre snaps, så den kan gi seg "
 "selv hva som helst."
 
-#: src/plugins/snap/gaudit-snap.c:58
+#: src/plugins/snap/gaudit-snap.c:59
 msgid "docker-support: it may run containers, which in practice is root."
 msgstr "docker-support: den kan kjøre containere, noe som i praksis er root."
 
-#: src/plugins/snap/gaudit-snap.c:60
+#: src/plugins/snap/gaudit-snap.c:61
 msgid ""
 "lxd-support: it may run containers and virtual machines, which in practice "
 "is root."
@@ -57,36 +57,36 @@ msgstr ""
 "lxd-support: den kan kjøre containere og virtuelle maskiner, noe som i "
 "praksis er root."
 
-#: src/plugins/snap/gaudit-snap.c:62
+#: src/plugins/snap/gaudit-snap.c:63
 msgid ""
 "multipass-support: it may run virtual machines with the system's rights."
 msgstr ""
 "multipass-support: den kan kjøre virtuelle maskiner med systemets "
 "rettigheter."
 
-#: src/plugins/snap/gaudit-snap.c:64
+#: src/plugins/snap/gaudit-snap.c:65
 msgid "kubernetes-support: it may run containers, which in practice is root."
 msgstr ""
 "kubernetes-support: den kan kjøre containere, noe som i praksis er root."
 
-#: src/plugins/snap/gaudit-snap.c:66
+#: src/plugins/snap/gaudit-snap.c:67
 msgid "greengrass-support: it may run containers, which in practice is root."
 msgstr ""
 "greengrass-support: den kan kjøre containere, noe som i praksis er root."
 
-#: src/plugins/snap/gaudit-snap.c:68
+#: src/plugins/snap/gaudit-snap.c:69
 msgid "kernel-module-control: it may load code into the kernel."
 msgstr "kernel-module-control: den kan laste kode inn i kjernen."
 
-#: src/plugins/snap/gaudit-snap.c:70
+#: src/plugins/snap/gaudit-snap.c:71
 msgid "kernel-module-load: it may load kernel modules."
 msgstr "kernel-module-load: den kan laste kjernemoduler."
 
-#: src/plugins/snap/gaudit-snap.c:72
+#: src/plugins/snap/gaudit-snap.c:73
 msgid "mount-control: it may mount filesystems."
 msgstr "mount-control: den kan montere filsystemer."
 
-#: src/plugins/snap/gaudit-snap.c:74
+#: src/plugins/snap/gaudit-snap.c:75
 msgid ""
 "block-devices: it may read and write whole disks, past every file's "
 "permissions."
@@ -94,31 +94,31 @@ msgstr ""
 "block-devices: den kan lese og skrive hele disker, utenom rettighetene på "
 "hver enkelt fil."
 
-#: src/plugins/snap/gaudit-snap.c:76
+#: src/plugins/snap/gaudit-snap.c:77
 msgid "raw-volume: it may read and write disk partitions directly."
 msgstr "raw-volume: den kan lese og skrive diskpartisjoner direkte."
 
-#: src/plugins/snap/gaudit-snap.c:78
+#: src/plugins/snap/gaudit-snap.c:79
 msgid "physical-memory-control: it may write the computer's memory directly."
 msgstr ""
 "physical-memory-control: den kan skrive direkte til datamaskinens minne."
 
-#: src/plugins/snap/gaudit-snap.c:80
+#: src/plugins/snap/gaudit-snap.c:81
 msgid "io-ports-control: it may talk to hardware directly."
 msgstr "io-ports-control: den kan snakke direkte med maskinvaren."
 
-#: src/plugins/snap/gaudit-snap.c:82
+#: src/plugins/snap/gaudit-snap.c:83
 msgid "desktop-launch: it may start other programs outside its sandbox."
 msgstr "desktop-launch: den kan starte andre programmer utenfor sandkassen."
 
-#: src/plugins/snap/gaudit-snap.c:84
+#: src/plugins/snap/gaudit-snap.c:85
 msgid ""
 "home: it may read and change the files in your home folder that are not "
 "hidden."
 msgstr ""
 "home: den kan lese og endre filene i hjemmemappen din som ikke er skjulte."
 
-#: src/plugins/snap/gaudit-snap.c:86
+#: src/plugins/snap/gaudit-snap.c:87
 msgid ""
 "removable-media: it may read and change what is on USB sticks and other "
 "removable disks."
@@ -126,90 +126,90 @@ msgstr ""
 "removable-media: den kan lese og endre det som ligger på minnepinner og "
 "andre flyttbare disker."
 
-#: src/plugins/snap/gaudit-snap.c:88
+#: src/plugins/snap/gaudit-snap.c:89
 msgid ""
 "ssh-keys: it may read your SSH keys, which log you in to other computers."
 msgstr ""
 "ssh-keys: den kan lese SSH-nøklene dine, som logger deg inn på andre "
 "datamaskiner."
 
-#: src/plugins/snap/gaudit-snap.c:90
+#: src/plugins/snap/gaudit-snap.c:91
 msgid "gpg-keys: it may read your GPG keys, which sign and decrypt for you."
 msgstr ""
 "gpg-keys: den kan lese GPG-nøklene dine, som signerer og dekrypterer for deg."
 
-#: src/plugins/snap/gaudit-snap.c:92
+#: src/plugins/snap/gaudit-snap.c:93
 msgid "password-manager-service: it may read the passwords your desktop keeps."
 msgstr ""
 "password-manager-service: den kan lese passordene skrivebordet ditt tar vare "
 "på."
 
-#: src/plugins/snap/gaudit-snap.c:94
+#: src/plugins/snap/gaudit-snap.c:95
 msgid "x11: it uses X11, which lets it see keys typed in other windows."
 msgstr ""
 "x11: den bruker X11, slik at den kan fange opp tastetrykk i andre vinduer."
 
-#: src/plugins/snap/gaudit-snap.c:96
+#: src/plugins/snap/gaudit-snap.c:97
 msgid "camera: it may use the cameras."
 msgstr "camera: den kan bruke kameraene."
 
-#: src/plugins/snap/gaudit-snap.c:98
+#: src/plugins/snap/gaudit-snap.c:99
 msgid "audio-record: it may record from the microphones."
 msgstr "audio-record: den kan ta opp fra mikrofonene."
 
-#: src/plugins/snap/gaudit-snap.c:100
+#: src/plugins/snap/gaudit-snap.c:101
 msgid "raw-usb: it may talk to any USB device directly."
 msgstr "raw-usb: den kan snakke direkte med enhver USB-enhet."
 
-#: src/plugins/snap/gaudit-snap.c:102
+#: src/plugins/snap/gaudit-snap.c:103
 msgid "network-control: it may change the network's settings."
 msgstr "network-control: den kan endre nettverkets innstillinger."
 
-#: src/plugins/snap/gaudit-snap.c:104
+#: src/plugins/snap/gaudit-snap.c:105
 msgid "firewall-control: it may change the firewall."
 msgstr "firewall-control: den kan endre brannmuren."
 
-#: src/plugins/snap/gaudit-snap.c:106
+#: src/plugins/snap/gaudit-snap.c:107
 msgid ""
 "system-observe: it may see every process and much of the system's state."
 msgstr ""
 "system-observe: den kan se alle prosesser og mye av systemets tilstand."
 
-#: src/plugins/snap/gaudit-snap.c:108
+#: src/plugins/snap/gaudit-snap.c:109
 msgid "process-control: it may stop and change other processes."
 msgstr "process-control: den kan stoppe og endre andre prosesser."
 
-#: src/plugins/snap/gaudit-snap.c:110
+#: src/plugins/snap/gaudit-snap.c:111
 msgid "login-session-control: it may control login sessions."
 msgstr "login-session-control: den kan styre innloggingsøkter."
 
-#: src/plugins/snap/gaudit-snap.c:152
+#: src/plugins/snap/gaudit-snap.c:153
 msgid "It was connected by hand, not by the store's decision."
 msgstr "Den ble koblet til for hånd, ikke etter butikkens avgjørelse."
 
-#: src/plugins/snap/gaudit-snap.c:153
+#: src/plugins/snap/gaudit-snap.c:154
 msgid "It was connected automatically, as the store allows for this snap."
 msgstr ""
 "Den ble koblet til automatisk, slik butikken tillater for denne snapen."
 
 #. Translators: %s is a snap's name, e.g. "Spotify".
-#: src/plugins/snap/gaudit-snap.c:166
+#: src/plugins/snap/gaudit-snap.c:167
 #, c-format
 msgid "%s may reach beyond its sandbox."
 msgstr "%s kan nå utenfor sandkassen sin."
 
 #. Translators: %s is a list of commands, e.g. "sudo snap connect vlc:home".
-#: src/plugins/snap/gaudit-snap.c:168
+#: src/plugins/snap/gaudit-snap.c:169
 #, c-format
 msgid "To connect it again: %s"
 msgstr "For å koble den til igjen: %s"
 
-#: src/plugins/snap/gaudit-snap.c:170
+#: src/plugins/snap/gaudit-snap.c:171
 msgid "What the Snap May Reach"
 msgstr "Hva snapen kan nå"
 
 #
-#: src/plugins/snap/gaudit-snap.c:171
+#: src/plugins/snap/gaudit-snap.c:172
 msgid ""
 "Each command takes one of these away. Some snaps stop doing what you need "
 "without what they asked for: try the snap afterwards, and if it no longer "
@@ -221,13 +221,13 @@ msgstr ""
 "for deg, så koble den til igjen. Bryteren i tittellinjen ber om "
 "administratorpassordet."
 
-#: src/plugins/snap/gaudit-snap.c:183
+#: src/plugins/snap/gaudit-snap.c:184
 #, c-format
 msgid "%s runs in developer mode: its sandbox only logs what it would stop."
 msgstr ""
 "%s kjører i utviklermodus: sandkassen logger bare det den ville ha stoppet."
 
-#: src/plugins/snap/gaudit-snap.c:184
+#: src/plugins/snap/gaudit-snap.c:185
 #, c-format
 msgid ""
 "%s has classic confinement: it runs without a sandbox, and may do anything "
@@ -236,15 +236,15 @@ msgstr ""
 "%s har klassisk innesperring: den kjører uten sandkasse, og kan gjøre alt du "
 "kan."
 
-#: src/plugins/snap/gaudit-snap.c:187
+#: src/plugins/snap/gaudit-snap.c:188
 msgid "Developer Mode"
 msgstr "Utviklermodus"
 
-#: src/plugins/snap/gaudit-snap.c:187
+#: src/plugins/snap/gaudit-snap.c:188
 msgid "No Sandbox"
 msgstr "Ingen sandkasse"
 
-#: src/plugins/snap/gaudit-snap.c:188
+#: src/plugins/snap/gaudit-snap.c:189
 msgid ""
 "Developer mode is for trying a snap while it is made, and is not allowed in "
 "the store's stable channel, so it is most often left from testing. If you "
@@ -254,7 +254,7 @@ msgstr ""
 "butikkens stabile kanal, så den er oftest igjen fra testing. Var det ikke "
 "meningen, så installer den på nytt fra butikken som en vanlig snap."
 
-#: src/plugins/snap/gaudit-snap.c:191
+#: src/plugins/snap/gaudit-snap.c:192
 msgid ""
 "Some programs need it, such as editors and tools that work on the whole "
 "computer, and the store reviews every classic snap. All the same it means "
@@ -270,7 +270,7 @@ msgstr ""
 "eller en Flatpak det samme, så vurder den i stedet. Å fjerne den er ditt "
 "valg; programmet fjerner aldri noe."
 
-#: src/plugins/snap/gaudit-snap.c:203
+#: src/plugins/snap/gaudit-snap.c:204
 #, c-format
 msgid ""
 "%s was installed from a file, not from the store: it is never updated, and "
@@ -279,11 +279,11 @@ msgstr ""
 "%s ble installert fra en fil, ikke fra butikken: den oppdateres aldri, og "
 "butikken har ikke signert den."
 
-#: src/plugins/snap/gaudit-snap.c:208
+#: src/plugins/snap/gaudit-snap.c:209
 msgid "Installed From a File"
 msgstr "Installert fra en fil"
 
-#: src/plugins/snap/gaudit-snap.c:209
+#: src/plugins/snap/gaudit-snap.c:210
 msgid ""
 "If the store has the same snap, this switches it to the store's, which then "
 "gets updates. If you built it yourself, or it comes from somewhere you "
@@ -293,25 +293,25 @@ msgstr ""
 "oppdateringer. Har du bygd den selv, eller kommer den fra et sted du stoler "
 "på, blir den som den er til du installerer en nyere fil."
 
-#: src/plugins/snap/gaudit-snap.c:212
+#: src/plugins/snap/gaudit-snap.c:213
 msgid "snapd replaces the snap with the store's; its data stays."
 msgstr "snapd erstatter snapen med butikkens; dataene dens blir værende."
 
-#: src/plugins/snap/gaudit-snap.c:217
+#: src/plugins/snap/gaudit-snap.c:218
 #, c-format
 msgid "%s is held from updates indefinitely."
 msgstr "%s holdes igjen fra oppdateringer på ubestemt tid."
 
-#: src/plugins/snap/gaudit-snap.c:219
+#: src/plugins/snap/gaudit-snap.c:220
 #, c-format
 msgid "%s is held from updates for now."
 msgstr "%s holdes igjen fra oppdateringer inntil videre."
 
-#: src/plugins/snap/gaudit-snap.c:222
+#: src/plugins/snap/gaudit-snap.c:223
 msgid "Held From Updates"
 msgstr "Holdt igjen fra oppdateringer"
 
-#: src/plugins/snap/gaudit-snap.c:223
+#: src/plugins/snap/gaudit-snap.c:224
 msgid ""
 "Someone held it on purpose, maybe because a new version broke something. "
 "Until it is let go, it gets no fixes. This lets snapd update it again as "
@@ -321,13 +321,13 @@ msgstr ""
 "den slippes, får den ingen rettelser. Dette lar snapd oppdatere den igjen "
 "som vanlig."
 
-#: src/plugins/snap/gaudit-snap.c:231
+#: src/plugins/snap/gaudit-snap.c:232
 #, c-format
 msgid "%s is a base, what snaps are built on, and no installed snap uses it."
 msgstr ""
 "%s er et grunnlag, det snaps bygges på, og ingen installert snap bruker det."
 
-#: src/plugins/snap/gaudit-snap.c:232
+#: src/plugins/snap/gaudit-snap.c:233
 #, c-format
 msgid ""
 "%s holds shared content, such as themes or libraries, and no installed snap "
@@ -336,11 +336,11 @@ msgstr ""
 "%s har delt innhold, for eksempel temaer eller biblioteker, og ingen "
 "installert snap bruker det."
 
-#: src/plugins/snap/gaudit-snap.c:236 src/plugins/snap/rules/report.scm:321
+#: src/plugins/snap/gaudit-snap.c:237 src/plugins/snap/rules/report.scm:341
 msgid "Left Behind"
 msgstr "Ligger igjen"
 
-#: src/plugins/snap/gaudit-snap.c:237
+#: src/plugins/snap/gaudit-snap.c:238
 msgid ""
 "It was most likely installed with a snap that is gone, and left. If you no "
 "longer need it, this removes it. Removing it is your choice; the program "
@@ -350,200 +350,236 @@ msgstr ""
 "liggende igjen. Trenger du den ikke lenger, fjerner dette den. Å fjerne den "
 "er ditt valg; programmet fjerner aldri noe."
 
-#: src/plugins/snap/gaudit-snap.c:239
+#: src/plugins/snap/gaudit-snap.c:240
 msgid "snapd refuses to remove what something still needs."
 msgstr "snapd nekter å fjerne det noe fortsatt trenger."
 
-#: src/plugins/snap/gaudit-snap.c:253 src/plugins/snap/rules/report.scm:262
+#: src/plugins/snap/gaudit-snap.c:310
+msgid "May leave its sandbox"
+msgstr "Kan forlate sandkassen"
+
+#: src/plugins/snap/gaudit-snap.c:310 src/plugins/snap/rules/report.scm:211
+msgid "Stays within its sandbox"
+msgstr "Holder seg i sandkassen"
+
+#: src/plugins/snap/gaudit-snap.c:344 src/plugins/snap/gaudit-snap.c:354
+#: src/plugins/snap/rules/report.scm:305
+msgid "Snaps in a Sandbox"
+msgstr "Snaps i sandkasse"
+
+#. Translators: %u is a count of snaps.
+#: src/plugins/snap/gaudit-snap.c:346
+#, c-format
+msgid "All %u snaps in the group, those that may leave their sandbox first."
+msgstr ""
+"Alle de %u snapene i gruppen, med dem som kan forlate sandkassen først."
+
+#: src/plugins/snap/gaudit-snap.c:368 src/plugins/snap/rules/report.scm:275
 msgid "Software needed to check snaps is missing"
 msgstr "Programvare som trengs for å sjekke snaps, mangler"
 
-#: src/plugins/snap/rules/report.scm:86
+#: src/plugins/snap/rules/report.scm:85
 msgid "less than a day ago"
 msgstr "for mindre enn et døgn siden"
 
-#: src/plugins/snap/rules/report.scm:87
+#: src/plugins/snap/rules/report.scm:86
 msgid "{n} day ago"
 msgid_plural "{n} days ago"
 msgstr[0] "for {n} dag siden"
 msgstr[1] "for {n} dager siden"
 
-#: src/plugins/snap/rules/report.scm:95
+#: src/plugins/snap/rules/report.scm:94
 msgid "When the snaps were last refreshed is not known"
 msgstr "Når snapene sist ble oppdatert, er ikke kjent"
 
-#: src/plugins/snap/rules/report.scm:96
+#: src/plugins/snap/rules/report.scm:95
 msgid "snapd did not say"
 msgstr "snapd sa det ikke"
 
-#: src/plugins/snap/rules/report.scm:98
+#: src/plugins/snap/rules/report.scm:97
 msgid "The snaps were last refreshed {when}"
 msgstr "Snapene ble sist oppdatert {when}"
 
-#: src/plugins/snap/rules/report.scm:99
+#: src/plugins/snap/rules/report.scm:98
 msgid "snapd refreshes them by itself, but has not done so for a week"
 msgstr "snapd oppdaterer dem selv, men har ikke gjort det på en uke"
 
-#: src/plugins/snap/rules/report.scm:101 src/plugins/snap/rules/report.scm:104
+#: src/plugins/snap/rules/report.scm:100 src/plugins/snap/rules/report.scm:103
 msgid "snapd refreshes the snaps by itself"
 msgstr "snapd oppdaterer snapene selv"
 
-#: src/plugins/snap/rules/report.scm:102
+#: src/plugins/snap/rules/report.scm:101
 msgid "Last {when}"
 msgstr "Sist {when}"
 
-#: src/plugins/snap/rules/report.scm:105
+#: src/plugins/snap/rules/report.scm:104
 msgid "It has not said when it last did"
 msgstr "Den har ikke sagt når den sist gjorde det"
 
-#: src/plugins/snap/rules/report.scm:107
+#: src/plugins/snap/rules/report.scm:106
 msgid "Refreshes are held for every snap"
 msgstr "Oppdateringer holdes igjen for alle snaps"
 
-#: src/plugins/snap/rules/report.scm:108
+#: src/plugins/snap/rules/report.scm:107
 msgid "For {n} more day · until then, no snap gets fixes"
 msgid_plural "For {n} more days · until then, no snap gets fixes"
 msgstr[0] "I {n} dag til · til da får ingen snap rettelser"
 msgstr[1] "I {n} dager til · til da får ingen snap rettelser"
 
-#: src/plugins/snap/rules/report.scm:114
+#: src/plugins/snap/rules/report.scm:113
 msgid "Updated automatically by snapd, last {when}"
 msgstr "Oppdateres automatisk av snapd, sist {when}"
 
-#: src/plugins/snap/rules/report.scm:163
+#: src/plugins/snap/rules/report.scm:162
 msgid "has no sandbox (classic)"
 msgstr "har ingen sandkasse (klassisk)"
 
-#: src/plugins/snap/rules/report.scm:165
+#: src/plugins/snap/rules/report.scm:164
 msgid "its sandbox only logs (developer mode)"
 msgstr "sandkassen logger bare (utviklermodus)"
 
-#: src/plugins/snap/rules/report.scm:168
+#: src/plugins/snap/rules/report.scm:167
 msgid "may leave its sandbox: {ifaces}"
 msgstr "kan forlate sandkassen: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:171
+#: src/plugins/snap/rules/report.scm:170
 msgid "wide access: {ifaces}"
 msgstr "bred tilgang: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:174
+#: src/plugins/snap/rules/report.scm:173
 msgid "connected by hand: {ifaces}"
 msgstr "koblet til for hånd: {ifaces}"
 
-#: src/plugins/snap/rules/report.scm:177
+#: src/plugins/snap/rules/report.scm:176
 msgid "installed from a file: never updated, not signed by the store"
 msgstr "installert fra en fil: oppdateres aldri, ikke signert av butikken"
 
-#: src/plugins/snap/rules/report.scm:180
+#: src/plugins/snap/rules/report.scm:179
 msgid "held from updates indefinitely"
 msgstr "holdt igjen fra oppdateringer på ubestemt tid"
 
-#: src/plugins/snap/rules/report.scm:182
+#: src/plugins/snap/rules/report.scm:181
 msgid "held from updates for now"
 msgstr "holdt igjen fra oppdateringer inntil videre"
 
-#: src/plugins/snap/rules/report.scm:185
+#: src/plugins/snap/rules/report.scm:184
 msgid "an update waits until it is closed"
 msgstr "en oppdatering venter til den lukkes"
 
-#: src/plugins/snap/rules/report.scm:188
+#: src/plugins/snap/rules/report.scm:187
 msgid "its publisher is not verified by the store"
 msgstr "butikken har ikke verifisert utgiveren"
 
-#: src/plugins/snap/rules/report.scm:190
+#: src/plugins/snap/rules/report.scm:189
 msgid "not known whether the store has verified its publisher"
 msgstr "ikke kjent om butikken har verifisert utgiveren"
 
-#: src/plugins/snap/rules/report.scm:198
-msgid "Stays within its sandbox"
-msgstr "Holder seg i sandkassen"
+#: src/plugins/snap/rules/report.scm:200 src/plugins/snap/rules/report.scm:307
+msgid "{n} snap stays within its sandbox"
+msgid_plural "{n} snaps stay within their sandbox"
+msgstr[0] "{n} snap holder seg innenfor sandkassen"
+msgstr[1] "{n} snaps holder seg innenfor sandkassen"
 
-#: src/plugins/snap/rules/report.scm:217
+#: src/plugins/snap/rules/report.scm:203
+msgid "and {n} more"
+msgid_plural "and {n} more"
+msgstr[0] "og {n} til"
+msgstr[1] "og {n} til"
+
+#: src/plugins/snap/rules/report.scm:230
 msgid "A base no installed snap uses"
 msgstr "Et grunnlag ingen installert snap bruker"
 
-#: src/plugins/snap/rules/report.scm:218
+#: src/plugins/snap/rules/report.scm:231
 msgid "Shared content no installed snap uses"
 msgstr "Delt innhold ingen installert snap bruker"
 
-#: src/plugins/snap/rules/report.scm:223
+#: src/plugins/snap/rules/report.scm:236
 msgid ""
-"The program reads what each snap may reach, from the [[interfaces|Glossary#interface]] "
-"snapd has connected, and whether the snaps are kept up to date. It says nothing "
-"about how well a snap is made."
+"The program reads what each snap may reach, from the [[interfaces|"
+"Glossary#interface]] snapd has connected, and whether the snaps are kept up "
+"to date. It says nothing about how well a snap is made."
 msgstr ""
-"Programmet leser hva hver snap kan nå, ut fra [[grensesnittene|Glossary#interface]] "
-"snapd har koblet til, og om snapene holdes oppdatert. Det sier ingenting om hvor "
-"godt en snap er laget."
+"Programmet leser hva hver snap kan nå, ut fra [[grensesnittene|"
+"Glossary#interface]] snapd har koblet til, og om snapene holdes oppdatert. "
+"Det sier ingenting om hvor godt en snap er laget."
 
-#: src/plugins/snap/rules/report.scm:239
+#: src/plugins/snap/rules/report.scm:252
 msgid "Snap is not installed"
 msgstr "Snap er ikke installert"
 
-#: src/plugins/snap/rules/report.scm:241
+#: src/plugins/snap/rules/report.scm:254
 msgid "There are no snaps on this computer."
 msgstr "Det er ingen snaps på denne datamaskinen."
 
-#: src/plugins/snap/rules/report.scm:247 src/plugins/snap/rules/report.scm:258
+#: src/plugins/snap/rules/report.scm:260 src/plugins/snap/rules/report.scm:271
 msgid "snapd does not answer"
 msgstr "snapd svarer ikke"
 
-#: src/plugins/snap/rules/report.scm:248
+#: src/plugins/snap/rules/report.scm:261
 msgid "The snaps could not be checked"
 msgstr "Snapene kunne ikke undersøkes"
 
-#: src/plugins/snap/rules/report.scm:252
+#: src/plugins/snap/rules/report.scm:265
 msgid "snapd, which runs and updates the snaps, does not answer."
 msgstr "snapd, som kjører og oppdaterer snapene, svarer ikke."
 
-#: src/plugins/snap/rules/report.scm:254
+#: src/plugins/snap/rules/report.scm:267
 msgid "A library the program reads snapd with, json-glib, is not installed."
 msgstr ""
 "Et bibliotek programmet leser snapd med, json-glib, er ikke installert."
 
-#: src/plugins/snap/rules/report.scm:255
+#: src/plugins/snap/rules/report.scm:268
 msgid "Nothing is known about the snaps."
 msgstr "Ingenting er kjent om snapene."
 
-#: src/plugins/snap/rules/report.scm:257 src/plugins/snap/rules/report.scm:297
+#: src/plugins/snap/rules/report.scm:270 src/plugins/snap/rules/report.scm:325
 msgid "Kept Up to Date"
 msgstr "Holdes oppdatert"
 
-#: src/plugins/snap/rules/report.scm:257 src/plugins/snap/rules/report.scm:297
+#: src/plugins/snap/rules/report.scm:270 src/plugins/snap/rules/report.scm:325
 msgid "Whether snapd refreshes the snaps by itself."
 msgstr "Om snapd oppdaterer snapene selv."
 
-#: src/plugins/snap/rules/report.scm:259
+#: src/plugins/snap/rules/report.scm:272
 msgid "Nothing keeps the snaps up to date while it does not run"
 msgstr "Ingenting holder snapene oppdatert mens den ikke kjører"
 
-#: src/plugins/snap/rules/report.scm:261
+#: src/plugins/snap/rules/report.scm:274
 msgid "Checking Snap"
 msgstr "Sjekk av Snap"
 
-#: src/plugins/snap/rules/report.scm:261
+#: src/plugins/snap/rules/report.scm:274
 msgid "What the program needs to look at the snaps."
 msgstr "Det programmet trenger for å se på snapene."
 
-#: src/plugins/snap/rules/report.scm:263
+#: src/plugins/snap/rules/report.scm:276
 msgid "json-glib, the library the program reads snapd with"
 msgstr "json-glib, biblioteket programmet leser snapd med"
 
-#: src/plugins/snap/rules/report.scm:289
+#: src/plugins/snap/rules/report.scm:306
+msgid ""
+"Snaps that may leave their [[sandbox|Glossary#sandbox]] one by one, and "
+"those that stay within it counted together."
+msgstr ""
+"Snaps som kan forlate [[sandkassen|Glossary#sandbox]], står hver for seg. De "
+"som holder seg innenfor, telles sammen."
+
+#: src/plugins/snap/rules/report.scm:317
 msgid "{n} snap needs attention"
 msgid_plural "{n} snaps need attention"
 msgstr[0] "{n} snap trenger oppmerksomhet"
 msgstr[1] "{n} snaps trenger oppmerksomhet"
 
-#: src/plugins/snap/rules/report.scm:291
+#: src/plugins/snap/rules/report.scm:319
 msgid "The snaps are not kept up to date"
 msgstr "Snapene holdes ikke oppdatert"
 
-#: src/plugins/snap/rules/report.scm:292
+#: src/plugins/snap/rules/report.scm:320
 msgid "No snap reaches far beyond its sandbox"
 msgstr "Ingen snap når langt utenfor sandkassen"
 
-#: src/plugins/snap/rules/report.scm:294
+#: src/plugins/snap/rules/report.scm:322
 msgid ""
 "What keeps the snaps up to date comes first. Then each snap is listed once, "
 "under the most serious thing found about it."
@@ -551,83 +587,59 @@ msgstr ""
 "Først kommer det som holder snapene oppdatert. Så er hver snap listet én "
 "gang, under det mest alvorlige som ble funnet om den."
 
-#: src/plugins/snap/rules/report.scm:295
+#: src/plugins/snap/rules/report.scm:323
 msgid ""
-"Snaps run in a [[sandbox|Glossary#sandbox]], so a flaw in a snap reaches only what "
-"the sandbox lets through. That holds only while the [[interfaces|Glossary#interface]] "
-"stay narrow and snapd keeps the snaps updated."
+"Snaps run in a [[sandbox|Glossary#sandbox]], so a flaw in a snap reaches "
+"only what the sandbox lets through. That holds only while the [[interfaces|"
+"Glossary#interface]] stay narrow and snapd keeps the snaps updated."
 msgstr ""
-"Snaps kjøres i en [[sandkasse|Glossary#sandbox]], så en feil i en snap når bare "
-"det sandkassen slipper gjennom. Det gjelder bare så lenge [[grensesnittene|Glossary#interface]] "
-"er snevre og snapd holder snapene oppdatert."
+"Snaps kjøres i en [[sandkasse|Glossary#sandbox]], så en feil i en snap når "
+"bare det sandkassen slipper gjennom. Det gjelder bare så lenge "
+"[[grensesnittene|Glossary#interface]] er snevre og snapd holder snapene "
+"oppdatert."
 
-#: src/plugins/snap/rules/report.scm:301
+#: src/plugins/snap/rules/report.scm:329
 msgid "Snaps"
 msgstr "Snaps"
 
-#: src/plugins/snap/rules/report.scm:301
-msgid "Each snap, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."
+#: src/plugins/snap/rules/report.scm:329
+msgid ""
+"Each snap, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."
 msgstr "Hver snap, og hva den kan nå utenfor [[sandkassen|Glossary#sandbox]]."
 
-#: src/plugins/snap/rules/report.scm:302
+#: src/plugins/snap/rules/report.scm:330
 msgid "No snaps with programs are installed"
 msgstr "Ingen snaps med programmer er installert"
 
-#: src/plugins/snap/rules/report.scm:302
+#: src/plugins/snap/rules/report.scm:330
 msgid "Only the system's own, if anything"
 msgstr "Bare systemets egne, om noen"
 
-#: src/plugins/snap/rules/report.scm:304
-msgid "Snaps That May Leave the Sandbox"
-msgstr "Snaps som kan forlate sandkassen"
-
-#: src/plugins/snap/rules/report.scm:305
-msgid ""
-"No [[sandbox|Glossary#sandbox]], developer mode, or an [[interface|Glossary#interface]] "
-"out of it: such a snap can do much of what you can."
-msgstr ""
-"Ingen [[sandkasse|Glossary#sandbox]], utviklermodus eller et [[grensesnitt|Glossary#interface]] "
-"ut av sandkassen: en slik snap kan gjøre mye av det du kan."
-
-#: src/plugins/snap/rules/report.scm:307
+#: src/plugins/snap/rules/report.scm:333
 msgid "Snaps Without Updates"
 msgstr "Snaps uten oppdateringer"
 
-#: src/plugins/snap/rules/report.scm:308
+#: src/plugins/snap/rules/report.scm:334
 msgid "Installed from a file, so never refreshed, or held from updates."
 msgstr ""
 "Installert fra en fil, så den oppdateres aldri, eller holdt igjen fra "
 "oppdateringer."
 
-#: src/plugins/snap/rules/report.scm:310
+#: src/plugins/snap/rules/report.scm:336
 msgid "Snaps With Wide Access"
 msgstr "Snaps med bred tilgang"
 
-#: src/plugins/snap/rules/report.scm:311
+#: src/plugins/snap/rules/report.scm:337
 msgid ""
-"[[Interfaces|Glossary#interface]] that reach your files, keys, camera, microphone "
-"or the network's settings. A warning when the store has not [[verified|Glossary#verified]] "
-"who publishes the snap."
+"[[Interfaces|Glossary#interface]] that reach your files, keys, camera, "
+"microphone or the network's settings. A warning when the store has not "
+"[[verified|Glossary#verified]] who publishes the snap."
 msgstr ""
-"[[Grensesnitt|Glossary#interface]] som når filene dine, nøkler, kamera, mikrofon eller "
-"nettverksinnstillingene. En advarsel når butikken ikke har [[verifisert|Glossary#verified]] "
-"hvem som gir ut snapen."
+"[[Grensesnitt|Glossary#interface]] som når filene dine, nøkler, kamera, "
+"mikrofon eller nettverksinnstillingene. En advarsel når butikken ikke har "
+"[[verifisert|Glossary#verified]] hvem som gir ut snapen."
 
-#: src/plugins/snap/rules/report.scm:313
-msgid "Snaps Within Their Sandbox"
-msgstr "Snaps innenfor sandkassen"
-
-#: src/plugins/snap/rules/report.scm:314
-msgid "Snaps that reach nothing far beyond their [[sandbox|Glossary#sandbox]]."
-msgstr "Snaps som ikke når noe langt utenfor [[sandkassen|Glossary#sandbox]]."
-
-#: src/plugins/snap/rules/report.scm:316
-msgid "{n} snap stays within its sandbox"
-msgid_plural "{n} snaps stay within their sandbox"
-msgstr[0] "{n} snap holder seg innenfor sandkassen"
-msgstr[1] "{n} snaps holder seg innenfor sandkassen"
-
-#: src/plugins/snap/rules/report.scm:322
+#: src/plugins/snap/rules/report.scm:342
 msgid ""
 "Not snaps you use, but parts that came along when a snap was installed, and "
 "that no installed snap needs now."
@@ -635,17 +647,33 @@ msgstr ""
 "Ikke snaps du bruker, men deler som kom med da en snap ble installert, og "
 "som ingen installert snap trenger nå."
 
-#: src/plugins/snap/rules/report.scm:326
+#: src/plugins/snap/rules/report.scm:346
 msgid "There were more than can be listed; the first are shown."
 msgstr "Det var flere enn det er plass til; de første vises."
 
-#: src/plugins/snap/rules/report.scm:328
+#: src/plugins/snap/rules/report.scm:348
 msgid ""
 "What a snap may reach is what snapd has connected for it. Whether it uses "
 "that is not seen from here."
 msgstr ""
 "Det en snap kan nå, er det snapd har koblet til for den. Om den bruker det, "
 "ses ikke herfra."
+
+#~ msgid "Snaps That May Leave the Sandbox"
+#~ msgstr "Snaps som kan forlate sandkassen"
+
+#~ msgid ""
+#~ "No [[sandbox|Glossary#sandbox]], developer mode, or an [[interface|"
+#~ "Glossary#interface]] out of it: such a snap can do much of what you can."
+#~ msgstr ""
+#~ "Ingen [[sandkasse|Glossary#sandbox]], utviklermodus eller et "
+#~ "[[grensesnitt|Glossary#interface]] ut av sandkassen: en slik snap kan "
+#~ "gjøre mye av det du kan."
+
+#~ msgid ""
+#~ "Snaps that reach nothing far beyond their [[sandbox|Glossary#sandbox]]."
+#~ msgstr ""
+#~ "Snaps som ikke når noe langt utenfor [[sandkassen|Glossary#sandbox]]."
 
 #~ msgid "{a} · {b}"
 #~ msgstr "{a} · {b}"
@@ -655,9 +683,6 @@ msgstr ""
 
 #~ msgid "Its sandbox only logs (developer mode)"
 #~ msgstr "Sandkassen logger bare (utviklermodus)"
-
-#~ msgid "May leave its sandbox: {ifaces}"
-#~ msgstr "Kan forlate sandkassen: {ifaces}"
 
 #~ msgid "Wide access: {ifaces}"
 #~ msgstr "Bred tilgang: {ifaces}"

@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <sys/stat.h>
 
 #include <glib.h>
@@ -185,6 +186,7 @@ static int ext_ref(const char *url, const char *text)
 #define WIKI_URL "https://github.com/jeblad/gaudit/wiki/"
 
 static Page *page_now;
+static const char *wiki_dir;  /* where the wiki's pages, and its pictures, are */
 
 typedef struct {
     int line;
@@ -647,6 +649,32 @@ static void convert(Page *pg, const char *dir)
         char *l = lines[i];
         char *t_own = strdup(l);
         char *t = trim(t_own);
+        /* A line that is only a picture, "![what it shows](images/x.jpg)":
+         * the wiki shows it, the help does not, so it is left out here.
+         * The picture must be a file of the wiki's own, beside the pages. */
+        if (t[0] == '!' && t[1] == '[') {
+            const char *close = strstr(t, "](");
+            size_t tl = strlen(t);
+            if (close != NULL && tl > 0 && t[tl - 1] == ')' && strchr(close + 2, ' ') == NULL) {
+                END_PARA();
+                char target[512];
+                size_t n = (size_t)(t + tl - 1 - (close + 2));
+                if (n == 0 || n >= sizeof target) {
+                    err("a picture with no file or too long a name");
+                } else {
+                    memcpy(target, close + 2, n);
+                    target[n] = '\0';
+                    char pic[1024];
+                    snprintf(pic, sizeof pic, "%s/%s", wiki_dir, target);
+                    if (target[0] == '/' || strstr(target, "..") != NULL || strstr(target, "://") != NULL)
+                        err("a picture that is not a file of the wiki's own: %s", target);
+                    else if (access(pic, R_OK) != 0)
+                        err("a picture that is not there: %s", target);
+                }
+                free(t_own);
+                continue;
+            }
+        }
         if (strncmp(t, "```", 3) == 0) {
             END_PARA();
             block("code", 0, 0);
@@ -803,7 +831,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: gaudit-wiki-help WIKI-DIR OUT-DIR LANG COMMIT DATE DIGESTS-C [--plugin PAGE]...\n");
         return 2;
     }
-    const char *wiki = argv[1], *outdir = argv[2], *lang = argv[3], *commit = argv[4], *date = argv[5],
+    const char *wiki = wiki_dir = argv[1], *outdir = argv[2], *lang = argv[3], *commit = argv[4], *date = argv[5],
                *digests = argv[6];
     if (!plain_name(lang)) {
         fprintf(stderr, "gaudit-wiki-help: a language code of letters only\n");

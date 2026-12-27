@@ -60,6 +60,22 @@ printf '<!-- term: plugged-in -->\nAgain.\n' >> "$dir/wiki/Plug.md"
 "$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" && fail "a term key used twice was taken"
 grep -q 'used twice' "$dir/err" || fail "the twice-used key is not named"
 
+# A picture of the wiki's own is shown by the wiki and left out of the
+# help; one that is not there, or not the wiki's own, stops the build.
+make_wiki
+mkdir -p "$dir/wiki/images"
+printf 'x' > "$dir/wiki/images/a.jpg"
+printf '\n![A picture](images/a.jpg)\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" || fail "a picture of the wiki's own was refused"
+grep -q 'images/a.jpg' "$dir/out/en/Plug.help" && fail "a picture was put in the help"
+make_wiki
+printf '\n![A picture](images/none.jpg)\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>"$dir/err" && fail "a missing picture was taken"
+grep -q 'none.jpg' "$dir/err" || fail "the missing picture is not named"
+make_wiki
+printf '\n![A picture](../secret.jpg)\n' >> "$dir/wiki/Plug.md"
+"$tool" "$dir/wiki" "$dir/out" en x y "$dir/out/d.c" 2>/dev/null && fail "a picture outside the wiki was taken"
+
 # A link to a page that is not there.
 make_wiki
 printf 'See [[Nowhere]].\n' >> "$dir/wiki/Plug.md"

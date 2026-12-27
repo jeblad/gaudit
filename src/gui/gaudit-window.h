@@ -48,8 +48,9 @@ void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean w
  * turn has come. */
 void gaudit_window_task_queued(GauditWindow *self, gsize task_index, const char *behind);
 
-/* The switch's disc in the accent color, while any check waits for it. */
-void gaudit_window_set_attention(GauditWindow *self, gboolean on);
+/* What waits for administrator rights, said on each page's banner with
+ * Unlock…; NULL while nothing waits. */
+void gaudit_window_set_wanted(GauditWindow *self, const char *text);
 
 /* A result of a task shown on Home, kept for the rest of the session: its
  * row then shows the verdict and what was found. rows (GauditHomeRow, may
@@ -62,11 +63,6 @@ void gaudit_window_toast(GauditWindow *self, const char *text);
 /* A warning (something did not go as asked): it stays until the user
  * closes it, so it is not missed. */
 void gaudit_window_toast_warning(GauditWindow *self, const char *text);
-/* A toast that a run waits for administrator rights, one per key (the
- * run's command): no time limit, so it stays until the user closes it or
- * it is withdrawn, for one key or every one (key NULL). */
-void gaudit_window_admin_toast(GauditWindow *self, const char *key, const char *text);
-void gaudit_window_admin_toast_withdraw(GauditWindow *self, const char *key);
 
 /* The summary at the top of Home, after a result came in. */
 void gaudit_window_set_worst(GauditWindow *self, gaudit_verdict worst);

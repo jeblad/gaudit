@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:29+0100\n"
+"POT-Creation-Date: 2026-12-27 11:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,60 +18,59 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/gui/gaudit-app.c:216 src/gui/gaudit-window.c:853
+#: src/gui/gaudit-app.c:209 src/gui/gaudit-app.c:376
+#: src/gui/gaudit-window.c:852
 msgid "The program's self-check"
 msgstr ""
 
-#: src/gui/gaudit-app.c:373
+#: src/gui/gaudit-app.c:353
+msgid "Some checks need administrator rights"
+msgstr ""
+
+#. Translators: %s is a plugin, e.g. "Updates".
+#: src/gui/gaudit-app.c:359
 #, c-format
-msgid "%s needs administrator rights. Use the switch in the header bar."
+msgid "%s needs administrator rights"
 msgstr ""
 
-#: src/gui/gaudit-app.c:376
-msgid ""
-"The program's self-check needs administrator rights. Use the switch in the "
-"header bar."
+#: src/gui/gaudit-app.c:360
+msgid "A change needs administrator rights"
 msgstr ""
 
-#: src/gui/gaudit-app.c:378
-msgid ""
-"This change needs administrator rights. Use the switch in the header bar."
-msgstr ""
-
-#: src/gui/gaudit-app.c:399
+#: src/gui/gaudit-app.c:407
 msgid "General"
 msgstr ""
 
-#: src/gui/gaudit-app.c:402 src/plugins/cloud/plugin.c:34
+#: src/gui/gaudit-app.c:410 src/plugins/cloud/plugin.c:34
 msgid "There is nothing to set yet."
 msgstr ""
 
-#: src/gui/gaudit-app.c:412
+#: src/gui/gaudit-app.c:420
 msgid "Open Main Menu"
 msgstr ""
 
-#: src/gui/gaudit-app.c:413
+#: src/gui/gaudit-app.c:421
 msgid "Preferences"
 msgstr ""
 
-#: src/gui/gaudit-app.c:414 src/gui/gaudit-app.c:434
+#: src/gui/gaudit-app.c:422 src/gui/gaudit-app.c:442
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: src/gui/gaudit-app.c:415
+#: src/gui/gaudit-app.c:423
 msgid "Quit"
 msgstr ""
 
-#: src/gui/gaudit-app.c:459 data/gaudit.desktop.in:6
+#: src/gui/gaudit-app.c:467 data/gaudit.desktop.in:6
 msgid "Check the security status of this computer"
 msgstr ""
 
 #. Translators: Replace with your names, one per line.
-#: src/gui/gaudit-app.c:466
+#: src/gui/gaudit-app.c:474
 msgid "translator-credits"
 msgstr ""
 
-#: src/gui/gaudit-app.c:529 src/gui/gaudit-run-page.c:371
+#: src/gui/gaudit-app.c:537 src/gui/gaudit-run-page.c:371
 msgid "The report could not be made"
 msgstr ""
 
@@ -121,63 +120,63 @@ msgstr ""
 msgid "Thorough"
 msgstr ""
 
-#: src/gui/gaudit-window.c:130
+#: src/gui/gaudit-window.c:129
 msgid "Not checked: no administrator rights in a remote session"
 msgstr ""
 
-#: src/gui/gaudit-window.c:131
+#: src/gui/gaudit-window.c:130
 msgid "Not checked: it needs an administrator's account"
 msgstr ""
 
-#: src/gui/gaudit-window.c:138
+#: src/gui/gaudit-window.c:137
 msgid "Not checked: the password was not accepted"
 msgstr ""
 
-#: src/gui/gaudit-window.c:196 src/gui/gaudit-window.c:414
-#: src/gui/gaudit-window.c:667
+#: src/gui/gaudit-window.c:195 src/gui/gaudit-window.c:413
+#: src/gui/gaudit-window.c:666
 msgid "Checking…"
 msgstr ""
 
-#: src/gui/gaudit-window.c:197
+#: src/gui/gaudit-window.c:196
 msgid "Checking the status of this computer."
 msgstr ""
 
-#: src/gui/gaudit-window.c:202
+#: src/gui/gaudit-window.c:201
 msgid "No signs of problems found"
 msgstr ""
 
 #. Translators: Keep the meaning: a clean result is not a guarantee.
-#: src/gui/gaudit-window.c:204
+#: src/gui/gaudit-window.c:203
 msgid ""
 "This does not prove the computer is safe, only that the checks found nothing "
 "wrong."
 msgstr ""
 
-#: src/gui/gaudit-window.c:209
+#: src/gui/gaudit-window.c:208
 msgid "Some things need attention"
 msgstr ""
 
-#: src/gui/gaudit-window.c:214
+#: src/gui/gaudit-window.c:213
 msgid "Serious problems found"
 msgstr ""
 
-#: src/gui/gaudit-window.c:220
+#: src/gui/gaudit-window.c:219
 msgid "Some checks could not be completed"
 msgstr ""
 
-#: src/gui/gaudit-window.c:350
+#: src/gui/gaudit-window.c:349
 msgid "No report at this level"
 msgstr ""
 
-#: src/gui/gaudit-window.c:385 src/gui/gaudit-window.c:386
-#: src/gui/gaudit-window.c:812 src/gui/gaudit-window.c:814
+#: src/gui/gaudit-window.c:384 src/gui/gaudit-window.c:385
+#: src/gui/gaudit-window.c:811 src/gui/gaudit-window.c:813
 #: src/gui/gaudit-report.c:912 src/gui/gaudit-report.c:914
 msgid "Recommendation"
 msgstr ""
 
 #. Translators: a check under way on Home, e.g. "Checking… 12 345 files
 #. * and folders looked at".
-#: src/gui/gaudit-window.c:420
+#: src/gui/gaudit-window.c:419
 #, c-format
 msgid "Checking… %s file or folder looked at"
 msgid_plural "Checking… %s files and folders looked at"
@@ -185,7 +184,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: under a plugin's group on Home, e.g. "Checked at 14:32".
-#: src/gui/gaudit-window.c:483
+#: src/gui/gaudit-window.c:482
 #, c-format
 msgid "Checked at %s"
 msgstr ""
@@ -193,124 +192,124 @@ msgstr ""
 #. Translators: "<what was found> · checked at <time>", e.g.
 #. * "No changed package files found · checked at 14:32".
 #. Translators: "<what was found> · checked at <time>".
-#: src/gui/gaudit-window.c:498 src/gui/gaudit-self.c:171
+#: src/gui/gaudit-window.c:497 src/gui/gaudit-self.c:171
 #, c-format
 msgid "%s · checked at %s"
 msgstr ""
 
 #. Translators: the level a plugin's report on Home first shows
 #. * at, e.g. "Shown from Thorough".
-#: src/gui/gaudit-window.c:552
+#: src/gui/gaudit-window.c:551
 #, c-format
 msgid "Shown from %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:556
+#: src/gui/gaudit-window.c:555
 msgid "Its check runs on the plugin's own page"
 msgstr ""
 
 #. Translators: a check on Home waiting for another that needs
 #. * administrator rights too, e.g. "Waiting for Updates to finish:
 #. * checks with administrator rights run one at a time".
-#: src/gui/gaudit-window.c:566 src/gui/gaudit-window.c:656
+#: src/gui/gaudit-window.c:565 src/gui/gaudit-window.c:655
 #, c-format
 msgid ""
 "Waiting for %s to finish: checks with administrator rights run one at a time"
 msgstr ""
 
-#: src/gui/gaudit-window.c:573 src/gui/gaudit-window.c:626
-#: src/gui/gaudit-window.c:662 src/gui/gaudit-window.c:683
+#: src/gui/gaudit-window.c:572 src/gui/gaudit-window.c:625
+#: src/gui/gaudit-window.c:661 src/gui/gaudit-window.c:682
 msgid "Switch to administrator to run this check"
 msgstr ""
 
-#: src/gui/gaudit-window.c:623 src/gui/gaudit-task-page.c:1796
+#: src/gui/gaudit-window.c:622 src/gui/gaudit-task-page.c:1796
 msgid "Not available on this system"
 msgstr ""
 
-#: src/gui/gaudit-window.c:624 src/gui/gaudit-task-page.c:1755
+#: src/gui/gaudit-window.c:623 src/gui/gaudit-task-page.c:1755
 msgid "Software is missing"
 msgstr ""
 
-#: src/gui/gaudit-window.c:628 src/gui/gaudit-window.c:685
+#: src/gui/gaudit-window.c:627 src/gui/gaudit-window.c:684
 msgid "Not run yet"
 msgstr ""
 
-#: src/gui/gaudit-window.c:771
+#: src/gui/gaudit-window.c:770
 msgid "checked as Debian"
 msgstr ""
 
-#: src/gui/gaudit-window.c:772
+#: src/gui/gaudit-window.c:771
 msgid "checked as Fedora"
 msgstr ""
 
-#: src/gui/gaudit-window.c:773
+#: src/gui/gaudit-window.c:772
 msgid "checked as Arch"
 msgstr ""
 
-#: src/gui/gaudit-window.c:774
+#: src/gui/gaudit-window.c:773
 msgid "general checks only"
 msgstr ""
 
-#: src/gui/gaudit-window.c:777
+#: src/gui/gaudit-window.c:776
 msgid "Unknown system"
 msgstr ""
 
 #. Translators: "<system> · <how gAudit checks it>",
 #. * e.g. "Ubuntu 26.04 LTS · checked as Debian".
 #. Translators: "<the file a module is loaded from> · <who can change it>".
-#: src/gui/gaudit-window.c:780 src/gui/gaudit-environ-page.c:229
+#: src/gui/gaudit-window.c:779 src/gui/gaudit-environ-page.c:229
 #, c-format
 msgid "%s · %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:783
+#: src/gui/gaudit-window.c:782
 msgid "This computer"
 msgstr ""
 
-#: src/gui/gaudit-window.c:787
+#: src/gui/gaudit-window.c:786
 msgid "Unknown host name"
 msgstr ""
 
-#: src/gui/gaudit-window.c:800
+#: src/gui/gaudit-window.c:799
 msgid "The program was started with settings that load other code"
 msgstr ""
 
-#: src/gui/gaudit-window.c:802
+#: src/gui/gaudit-window.c:801
 msgid ""
 "They point only to folders the administrator controls. Removed before the "
 "program opened."
 msgstr ""
 
-#: src/gui/gaudit-window.c:804
+#: src/gui/gaudit-window.c:803
 msgid ""
 "Some point to places that someone other than the administrator can change. "
 "Removed before the program opened."
 msgstr ""
 
-#: src/gui/gaudit-window.c:828
+#: src/gui/gaudit-window.c:827
 msgid "The program runs in a remote session"
 msgstr ""
 
-#: src/gui/gaudit-window.c:830
+#: src/gui/gaudit-window.c:829
 msgid ""
 "It checks the computer it runs on, from that computer's own desktop. Here it "
 "cannot get administrator rights, so checks and changes that need the "
 "password are not run."
 msgstr ""
 
-#: src/gui/gaudit-window.c:842
+#: src/gui/gaudit-window.c:841
 msgid "Your account is not an administrator"
 msgstr ""
 
-#: src/gui/gaudit-window.c:844
+#: src/gui/gaudit-window.c:843
 msgid ""
 "Checks and changes that need administrator rights are not run. You can still "
 "check and fix what is your own. An administrator can run the rest from their "
 "own account."
 msgstr ""
 
-#: src/gui/gaudit-window.c:890 src/gui/gaudit-window.c:968
-#: src/gui/gaudit-window.c:1977 src/gui/gaudit-task-page.c:1383
+#: src/gui/gaudit-window.c:889 src/gui/gaudit-window.c:967
+#: src/gui/gaudit-window.c:2008 src/gui/gaudit-task-page.c:1383
 msgid "Home"
 msgstr ""
 
@@ -319,159 +318,163 @@ msgstr ""
 #. * right-to-left languages if it reads wrong.
 #. Translators: the content's title, "<page> › <page>", here "Home › Information".
 #. Translators: the content's title on a page of the help, "Help › <page>".
-#: src/gui/gaudit-window.c:908 src/gui/gaudit-window.c:968
+#: src/gui/gaudit-window.c:907 src/gui/gaudit-window.c:967
 #: src/gui/gaudit-help.c:1363
 #, c-format
 msgid "%s › %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:946
+#: src/gui/gaudit-window.c:945
 msgid "The parameters are reset"
 msgstr ""
 
-#: src/gui/gaudit-window.c:968 src/gui/gaudit-window.c:1179
-#: src/gui/gaudit-window.c:1198 src/gui/gaudit-task-page.c:1374
+#: src/gui/gaudit-window.c:967 src/gui/gaudit-window.c:1221
+#: src/gui/gaudit-window.c:1240 src/gui/gaudit-task-page.c:1374
 msgid "Information"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1082
+#: src/gui/gaudit-window.c:1081
 msgid "Report Level: how thorough the reports are"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1083
+#: src/gui/gaudit-window.c:1082
 msgid "Report Level: this page has no report"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1086
+#: src/gui/gaudit-window.c:1085
 msgid "Report Level"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1101 src/gui/gaudit-window.c:1103
+#: src/gui/gaudit-window.c:1100 src/gui/gaudit-window.c:1102
 msgid "Show or Hide the Sidebar"
 msgstr ""
 
 #. Translators: the content's title while the sidebar is hidden,
 #. * "<the window's title> – <the page's title>", with an en dash.
-#: src/gui/gaudit-window.c:1125
+#: src/gui/gaudit-window.c:1124
 #, c-format
 msgid "%s – %s"
 msgstr ""
 
 #. Translators: Title of the main window and its sidebar.
-#: src/gui/gaudit-window.c:1125 src/gui/gaudit-window.c:1967
-#: src/gui/gaudit-window.c:1992
+#: src/gui/gaudit-window.c:1124 src/gui/gaudit-window.c:1998
+#: src/gui/gaudit-window.c:2023
 msgid "Audit Center"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1151
+#: src/gui/gaudit-window.c:1160
+msgid "Unlock…"
+msgstr ""
+
+#: src/gui/gaudit-window.c:1192
 msgid "Back"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1152
+#: src/gui/gaudit-window.c:1193
 msgid "Forward"
 msgstr ""
 
 #. Translators: %s is the application name, which is not translated.
-#: src/gui/gaudit-window.c:1181 src/gui/gaudit-window.c:1197
+#: src/gui/gaudit-window.c:1223 src/gui/gaudit-window.c:1239
 #, c-format
 msgid "About %s"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1186 src/gui/gaudit-window.c:1188
-#: src/gui/gaudit-window.c:1203 src/gui/gaudit-window.c:1205
+#: src/gui/gaudit-window.c:1228 src/gui/gaudit-window.c:1230
+#: src/gui/gaudit-window.c:1245 src/gui/gaudit-window.c:1247
 msgid "Menu for this page"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1219
+#: src/gui/gaudit-window.c:1261
 msgid "Check again"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1220
+#: src/gui/gaudit-window.c:1262
 msgid "Reset the parameters"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1221
+#: src/gui/gaudit-window.c:1263
 msgid "Collect again with the same settings"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1289 src/gui/gaudit-run-page.c:84
+#: src/gui/gaudit-window.c:1331 src/gui/gaudit-run-page.c:84
 #: src/gui/gaudit-run-page.c:635 src/gui/gaudit-run-page.c:669
 #: src/gui/gaudit-report.c:1303
 msgid "Report"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1679
+#: src/gui/gaudit-window.c:1721
 msgid "_Preferences"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1680
+#: src/gui/gaudit-window.c:1722
 msgid "_Keyboard Shortcuts"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1691
+#: src/gui/gaudit-window.c:1733
 msgid "Main Menu"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1740
+#: src/gui/gaudit-window.c:1782
 msgid "No administrator rights in a remote session"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1773 src/gui/gaudit-window.c:1775
+#: src/gui/gaudit-window.c:1809 src/gui/gaudit-window.c:1811
 msgid "Running as you. Click to switch to administrator"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1780 src/gui/gaudit-window.c:1782
+#: src/gui/gaudit-window.c:1816 src/gui/gaudit-window.c:1818
 msgid "Running with administrator rights"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1790
+#: src/gui/gaudit-window.c:1826
 msgid ""
 "The program holds administrator rights. They end 2 minutes after the last "
 "check that needs them, and at the latest 30 minutes after you gave the "
 "password."
 msgstr ""
 
-#: src/gui/gaudit-window.c:1796
+#: src/gui/gaudit-window.c:1832
 msgid "Drop Administrator Rights"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1870
+#: src/gui/gaudit-window.c:1906
 msgid "Stop the Check and Close?"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1871
+#: src/gui/gaudit-window.c:1907
 msgid ""
 "A check is still running. Closing stops it, and what it has found so far is "
 "lost."
 msgstr ""
 
-#: src/gui/gaudit-window.c:1872 src/gui/gaudit-task-page.c:790
+#: src/gui/gaudit-window.c:1908 src/gui/gaudit-task-page.c:790
 #: src/gui/gaudit-task-page.c:1241 src/disks/copies.c:1292
 msgid "_Cancel"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1873
+#: src/gui/gaudit-window.c:1909
 msgid "_Stop and Close"
 msgstr ""
 
-#: src/gui/gaudit-window.c:1977 src/gui/gaudit-task-page.c:1384
+#: src/gui/gaudit-window.c:2008 src/gui/gaudit-task-page.c:1384
 msgid "Overall status"
 msgstr ""
 
-#: src/gui/gaudit-window.c:2189 src/gui/gaudit-window.c:2210
+#: src/gui/gaudit-window.c:2222 src/gui/gaudit-window.c:2243
 msgid "Not checked: no password was given, or the check was stopped"
 msgstr ""
 
-#: src/gui/gaudit-window.c:2192 src/gui/gaudit-window.c:2213
+#: src/gui/gaudit-window.c:2225 src/gui/gaudit-window.c:2246
 msgid "Another check is running. Try again when it has finished"
 msgstr ""
 
-#: src/gui/gaudit-window.c:2193 src/gui/gaudit-window.c:2214
+#: src/gui/gaudit-window.c:2226 src/gui/gaudit-window.c:2247
 #: src/gui/gaudit-run-page.c:413
 msgid "The check could not be completed"
 msgstr ""
 
-#: src/gui/gaudit-window.c:2209
+#: src/gui/gaudit-window.c:2242
 msgid "Not checked: it was stopped"
 msgstr ""
 

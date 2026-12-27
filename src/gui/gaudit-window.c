@@ -48,17 +48,16 @@ struct _GauditWindow {
     AdwApplicationWindow parent_instance;
 
     GSettings *settings;  /* NULL when the schema is not installed */
-    /* The toasts saying a run waits for administrator rights, by the run's
-     * command: they stay until the user closes them, the switch is
-     * pressed, or the run no longer waits. */
-    GHashTable *admin_toasts;
+    /* Each page's banner while something waits for administrator rights:
+     * what waits, and the button that unlocks it. */
+    GPtrArray *banners;
+    char *wanted;                /* the banner's text; NULL while nothing waits */
     GPtrArray *warning_toasts;   /* warnings on the page shown now: gone when it is left */
     /* The user/administrator switch, in the content's header bar on every
      * page, left of Reload. GtkBox each, holding "gaudit-as-user" (a button) and
      * "gaudit-elevated" (a menu button); "gaudit-collapsed-only" on the
      * content's. Weak: a page's goes with it. */
     GPtrArray *switches;
-    gboolean attention;          /* a check waits for administrator rights */
     guint progress_id;           /* updates the running rows' counters on Home */
 
     AdwOverlaySplitView *split;  /* the sidebar beside the content when wide, over it when narrow */
@@ -1129,6 +1128,48 @@ static void on_content_title(GtkLabel *label)
     }
 }
 
+/* --- Unlocking ---------------------------------------------------------------
+ *
+ * While something waits for administrator rights, a banner under the
+ * page's header bar says what, with Unlock… in the accent color: the way on,
+ * as in GNOME's Settings. The switch in the header bar stays, plain. Each
+ * page has its own banner; the window keeps them alike. */
+
+static void banner_update(GauditWindow *self, AdwBanner *banner)
+{
+    if (self->wanted != NULL)
+        adw_banner_set_title(banner, self->wanted);
+    adw_banner_set_revealed(banner, self->wanted != NULL);
+}
+
+static void banner_gone(gpointer data, GObject *banner)
+{
+    GauditWindow *self = data;
+    if (self->banners != NULL)
+        g_ptr_array_remove(self->banners, banner);
+}
+
+static void page_banner(GauditWindow *self, AdwHeaderBar *header)
+{
+    GtkWidget *toolbar = gtk_widget_get_ancestor(GTK_WIDGET(header), ADW_TYPE_TOOLBAR_VIEW);
+    if (toolbar == NULL || !gaudit_session_admin_account())
+        return;
+    AdwBanner *banner = ADW_BANNER(adw_banner_new(""));
+    /* The text is the program's own, never markup. */
+    adw_banner_set_use_markup(banner, FALSE);
+    adw_banner_set_button_label(banner, _("Unlock…"));
+#if ADW_CHECK_VERSION(1, 7, 0)
+    adw_banner_set_button_style(banner, ADW_BANNER_BUTTON_SUGGESTED);
+#endif
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(banner), "app.elevate");
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(toolbar), GTK_WIDGET(banner));
+    if (self->banners == NULL)
+        self->banners = g_ptr_array_new();
+    g_ptr_array_add(self->banners, banner);
+    g_object_weak_ref(G_OBJECT(banner), banner_gone, self);
+    banner_update(self, banner);
+}
+
 static void decorate(GauditWindow *self, AdwNavigationPage *page)
 {
     AdwHeaderBar *header = page != NULL ? g_object_get_data(G_OBJECT(page), "gaudit-header") : NULL;
@@ -1162,6 +1203,7 @@ static void decorate(GauditWindow *self, AdwNavigationPage *page)
         gtk_box_append(GTK_BOX(walk_box), b);
     }
     adw_header_bar_pack_start(header, walk_box);
+    page_banner(self, header);
     g_object_set_data(G_OBJECT(title), "gaudit-page", page);
     g_object_set_data(G_OBJECT(title), "gaudit-window", self);
     g_signal_connect_object(page, "notify::title", G_CALLBACK(on_content_title), title, G_CONNECT_SWAPPED);
@@ -1744,12 +1786,6 @@ static void switch_update(GauditWindow *self, GtkWidget *box)
     gtk_widget_set_visible(box, gaudit_session_admin_account()
                                 && (g_object_get_data(G_OBJECT(box), "gaudit-collapsed-only") == NULL
                                     || collapsed));
-    /* A disc in the accent color behind it while a check waits for the
-     * rights: not an error, it shows where the switch is. */
-    if (self->attention)
-        gtk_widget_add_css_class(as_user, "gaudit-attention");
-    else
-        gtk_widget_remove_css_class(as_user, "gaudit-attention");
 }
 
 static void switch_gone(gpointer data, GObject *box)
@@ -1938,15 +1974,10 @@ static void gaudit_window_dispose(GObject *object)
     g_clear_pointer(&win->switches, g_ptr_array_unref);
     g_clear_object(&GAUDIT_WINDOW(object)->settings);
     g_clear_pointer(&win->warning_toasts, g_ptr_array_unref);
-    if (win->admin_toasts != NULL) {
-        /* Gone with the window: nothing of theirs should reach it after. */
-        GHashTableIter it;
-        gpointer toast;
-        g_hash_table_iter_init(&it, win->admin_toasts);
-        while (g_hash_table_iter_next(&it, NULL, &toast))
-            g_signal_handlers_disconnect_by_data(toast, win);
-        g_clear_pointer(&win->admin_toasts, g_hash_table_unref);
-    }
+    for (guint i = 0; win->banners != NULL && i < win->banners->len; i++)
+        g_object_weak_unref(g_ptr_array_index(win->banners, i), banner_gone, win);
+    g_clear_pointer(&win->banners, g_ptr_array_unref);
+    g_clear_pointer(&win->wanted, g_free);
     G_OBJECT_CLASS(gaudit_window_parent_class)->dispose(object);
 }
 
@@ -2170,13 +2201,15 @@ void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean w
     fill_check_row(self, task_index);
 }
 
-/* A disc in the accent color behind the switch while a check waits for
- * administrator rights: not an error, it shows where the switch is. */
-void gaudit_window_set_attention(GauditWindow *self, gboolean on)
+/* What waits for administrator rights, said on every page's banner with
+ * the button that unlocks it; NULL takes the banners away. */
+void gaudit_window_set_wanted(GauditWindow *self, const char *text)
 {
     g_return_if_fail(GAUDIT_IS_WINDOW(self));
-    self->attention = on;
-    switches_update(self);
+    g_free(self->wanted);
+    self->wanted = g_strdup(text);
+    for (guint i = 0; self->banners != NULL && i < self->banners->len; i++)
+        banner_update(self, g_ptr_array_index(self->banners, i));
 }
 
 void gaudit_window_task_failed(GauditWindow *self, gsize task_index, gaudit_run_status status)
@@ -2257,57 +2290,6 @@ static void on_content_page_changed(G_GNUC_UNUSED GObject *nav, G_GNUC_UNUSED GP
     self->warning_toasts = NULL;
     for (guint i = 0; i < all->len; i++)
         adw_toast_dismiss(g_ptr_array_index(all, i));
-}
-
-static void on_admin_toast_dismissed(AdwToast *toast, gpointer data)
-{
-    GauditWindow *self = data;
-    if (self->admin_toasts == NULL)
-        return;
-    GHashTableIter it;
-    gpointer value;
-    g_hash_table_iter_init(&it, self->admin_toasts);
-    while (g_hash_table_iter_next(&it, NULL, &value))
-        if (value == toast) {
-            g_hash_table_iter_remove(&it);
-            break;
-        }
-}
-
-void gaudit_window_admin_toast(GauditWindow *self, const char *key, const char *text)
-{
-    g_return_if_fail(GAUDIT_IS_WINDOW(self) && key != NULL && text != NULL);
-    GtkWidget *overlay = adw_application_window_get_content(ADW_APPLICATION_WINDOW(self));
-    if (!ADW_IS_TOAST_OVERLAY(overlay))
-        return;
-    if (self->admin_toasts == NULL)
-        self->admin_toasts = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_object_unref);
-    if (g_hash_table_contains(self->admin_toasts, key))
-        return;
-    AdwToast *toast = adw_toast_new(text);
-    adw_toast_set_timeout(toast, 0);  /* until closed, or what it says is over */
-    g_signal_connect(toast, "dismissed", G_CALLBACK(on_admin_toast_dismissed), self);
-    g_hash_table_insert(self->admin_toasts, g_strdup(key), g_object_ref(toast));
-    adw_toast_overlay_add_toast(ADW_TOAST_OVERLAY(overlay), toast);
-}
-
-void gaudit_window_admin_toast_withdraw(GauditWindow *self, const char *key)
-{
-    g_return_if_fail(GAUDIT_IS_WINDOW(self));
-    if (self->admin_toasts == NULL)
-        return;
-    /* Dismissing calls back into the table, so take them out first. */
-    g_autoptr(GPtrArray) gone = g_ptr_array_new_with_free_func(g_object_unref);
-    GHashTableIter it;
-    gpointer k, toast;
-    g_hash_table_iter_init(&it, self->admin_toasts);
-    while (g_hash_table_iter_next(&it, &k, &toast))
-        if (key == NULL || strcmp(k, key) == 0) {
-            g_ptr_array_add(gone, g_object_ref(toast));
-            g_hash_table_iter_remove(&it);
-        }
-    for (guint i = 0; i < gone->len; i++)
-        adw_toast_dismiss(g_ptr_array_index(gone, i));
 }
 
 void gaudit_window_set_worst(GauditWindow *self, gaudit_verdict worst)

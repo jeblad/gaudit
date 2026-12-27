@@ -56,13 +56,6 @@ static const char app_css[] =
     "  background-color: var(--accent-bg-color);\n"
     "  color: var(--accent-fg-color);\n"
     "}\n"
-    /* The switch while a check waits for administrator rights: a round
-     * disc in the accent color, which shows where it is. */
-    "button.gaudit-attention {\n"
-    "  border-radius: 9999px;\n"
-    "  background-color: var(--accent-bg-color);\n"
-    "  color: var(--accent-fg-color);\n"
-    "}\n"
     /* A default button that has nothing to do looks like any button that
      * has nothing to do: the accent says "this is the way on", and a gray
      * one is not. */
@@ -340,46 +333,61 @@ static void on_elevate(GSimpleAction *action, GVariant *param, gpointer app)
 {
     (void)action;
     (void)param;
-    /* The switch pressed: the toasts pointing to it have done their job. */
-    for (GList *w = gtk_application_get_windows(GTK_APPLICATION(app)); w != NULL; w = w->next)
-        if (GAUDIT_IS_WINDOW(w->data))
-            gaudit_window_admin_toast_withdraw(GAUDIT_WINDOW(w->data), NULL);
+    /* The banners go once nothing waits any more (on_waiting). */
     if (gaudit_session_resume() || gaudit_session_elevated())
         return;
     gaudit_session_run("elevate", NULL, on_elevate_done, app);  /* FALSE: already asked for */
 }
 
-/* A check waits for administrator rights: once per run, a toast saying
- * which and where the switch is; the switch has its disc while any waits;
- * on Home, the waiting row says so. */
+/* What waits for administrator rights, by the run's command: the title it
+ * is said by. */
+static GHashTable *wanted;
+
+/* The banner's text: the one that waits by name, several said together. */
+static char *wanted_text(void)
+{
+    guint n = wanted != NULL ? g_hash_table_size(wanted) : 0;
+    if (n == 0)
+        return NULL;
+    if (n > 1)
+        return g_strdup(_("Some checks need administrator rights"));
+    GHashTableIter it;
+    gpointer title;
+    g_hash_table_iter_init(&it, wanted);
+    g_hash_table_iter_next(&it, NULL, &title);
+    /* Translators: %s is a plugin, e.g. "Updates". */
+    return title != NULL ? g_strdup_printf(_("%s needs administrator rights"), (const char *)title)
+                         : g_strdup(_("A change needs administrator rights"));
+}
+
+/* A check waits for administrator rights, or no longer does: every page's
+ * banner says what waits, with Unlock…; on Home, the waiting row says so. */
 static void on_waiting(const char *command, gboolean waiting, gboolean first, gpointer app)
 {
+    (void)first;
     gsize index;
     const GauditTaskInfo *task = gaudit_task_for_command(command, &index);
     gboolean is_self = g_strcmp0(command, GAUDIT_SELF_COMMAND) == 0;
-    gboolean any = gaudit_session_any_waiting();
+    if (wanted == NULL)
+        wanted = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    if (waiting)
+        g_hash_table_insert(wanted, g_strdup(command),
+                            task != NULL ? g_strdup(_(task->title))
+                            : is_self ? g_strdup(_("The program's self-check")) : NULL);
+    else
+        g_hash_table_remove(wanted, command);
+    if (!gaudit_session_any_waiting())
+        g_hash_table_remove_all(wanted);
+    g_autofree char *text = wanted_text();
     for (GList *w = gtk_application_get_windows(GTK_APPLICATION(app)); w != NULL; w = w->next) {
         if (!GAUDIT_IS_WINDOW(w->data))
             continue;
         GauditWindow *view = GAUDIT_WINDOW(w->data);
-        gaudit_window_set_attention(view, any);
+        gaudit_window_set_wanted(view, text);
         if (task != NULL)
             gaudit_window_task_waiting(view, index, waiting);
         else if (is_self)
             gaudit_window_task_waiting(view, GAUDIT_WINDOW_SELF, waiting);
-        if (waiting && first) {
-            /* Translators: %s is a plugin, e.g. "Updates". */
-            g_autofree char *text = task != NULL
-                ? g_strdup_printf(_("%s needs administrator rights. Use the switch in the header bar."),
-                                  _(task->title))
-                : is_self
-                ? g_strdup(_("The program's self-check needs administrator rights. Use the switch "
-                             "in the header bar."))
-                : g_strdup(_("This change needs administrator rights. Use the switch in the header bar."));
-            gaudit_window_admin_toast(view, command, text);
-        } else if (!waiting) {
-            gaudit_window_admin_toast_withdraw(view, command);  /* what it said is over */
-        }
     }
 }
 

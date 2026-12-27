@@ -9,6 +9,7 @@
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
 #include "gaudit-task.h"
+#include "gaudit-window.h"
 
 #include <string.h>
 
@@ -611,6 +612,101 @@ static AdwNavigationPage *auto_page(GPtrArray *lines, guint item)
     return page;
 }
 
+/* --- The whole list of Apps in a Sandbox ------------------------------------
+ *
+ * Behind the chevron in the group's header: every app the group holds, those
+ * that may leave their sandbox first, each leading to its fix as its row in
+ * the report does. The same split as the rule's: a way out of the sandbox
+ * (escape or the whole bus), or nothing far beyond it (no wide reach, and
+ * not without updates). */
+
+static gboolean may_leave(const gaudit_fp_app *a)
+{
+    return a->escape || a->bus;
+}
+
+static gboolean stays_within(const gaudit_fp_app *a)
+{
+    return !may_leave(a) && !a->eol && a->offered != 0 && a->home == 0 && a->host == 0 && !a->x11 && !a->devall;
+}
+
+typedef struct {
+    GPtrArray *lines;
+    guint item;
+} AppRow;
+
+static void app_row_free(gpointer p)
+{
+    AppRow *r = p;
+    g_ptr_array_unref(r->lines);
+    g_free(r);
+}
+
+static void on_app_row(AdwActionRow *row, gpointer data)
+{
+    AppRow *r = data;
+    AdwNavigationPage *page = gaudit_flatpak_fix_page("reach", r->lines, r->item);
+    if (page == NULL)
+        return;
+    gaudit_window_page_from_fix(page, "core.flatpak", "reach", g_ptr_array_index(r->lines, r->item));
+    gaudit_window_open_page(GTK_WIDGET(row), page);
+}
+
+static void add_app_rows(AdwPreferencesGroup *group, GPtrArray *lines, gboolean leaving, guint *n)
+{
+    for (guint i = 0; i < lines->len; i++) {
+        gaudit_fp_app a;
+        if (gaudit_fp_parse_app(g_ptr_array_index(lines, i), &a) != 0
+            || !(leaving ? may_leave(&a) : stays_within(&a)))
+            continue;
+        g_autofree char *name = g_utf8_make_valid(a.name, -1);
+        GtkWidget *row = adw_action_row_new();
+        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), name);
+        adw_action_row_set_subtitle(ADW_ACTION_ROW(row),
+                                    leaving ? P_("May leave its sandbox") : P_("Stays within its sandbox"));
+        adw_action_row_add_prefix(ADW_ACTION_ROW(row),
+                                  gaudit_verdict_icon_new(leaving ? GAUDIT_VERDICT_WARNING : GAUDIT_VERDICT_OK));
+        if (leaving) {
+            adw_action_row_add_suffix(ADW_ACTION_ROW(row), gtk_image_new_from_icon_name("go-next-symbolic"));
+            gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+            AppRow *r = g_new0(AppRow, 1);
+            r->lines = g_ptr_array_ref(lines);
+            r->item = i;
+            g_signal_connect_data(row, "activated", G_CALLBACK(on_app_row), r,
+                                  (GClosureNotify)(void (*)(void))app_row_free, 0);
+        }
+        adw_preferences_group_add(group, row);
+        (*n)++;
+    }
+}
+
+static AdwNavigationPage *sandbox_page(GPtrArray *lines)
+{
+    AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    guint n = 0;
+    add_app_rows(group, lines, TRUE, &n);
+    add_app_rows(group, lines, FALSE, &n);
+    if (n == 0) {
+        g_object_unref(g_object_ref_sink(group));
+        return NULL;
+    }
+    AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
+    gaudit_status_page_top(status);
+    adw_status_page_set_icon_name(status, "gaudit-status-info-symbolic");
+    adw_status_page_set_title(status, P_("Apps in a Sandbox"));
+    /* Translators: %u is a count of apps. */
+    g_autofree char *lead = g_strdup_printf(P_("All %u apps in the group, those that may leave their sandbox first."), n);
+    adw_status_page_set_description(status, lead);
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_child(ADW_CLAMP(clamp), GTK_WIDGET(group));
+    adw_status_page_set_child(status, clamp);
+    GtkWidget *scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), GTK_WIDGET(status));
+    gtk_widget_set_vexpand(scroll, TRUE);
+    return gaudit_page_wrap(scroll, P_("Apps in a Sandbox"), NULL);
+}
+
 static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, guint item)
 {
     gaudit_fp_app a;
@@ -618,6 +714,8 @@ static AdwNavigationPage *fix_page_inner(const char *fix_id, GPtrArray *lines, g
         return NULL;
     if (strcmp(fix_id, "auto") == 0)
         return auto_page(lines, item);
+    if (strcmp(fix_id, "sandbox-all") == 0)
+        return sandbox_page(lines);
     if (strcmp(fix_id, "library") == 0) {
         /* The library the collector needs, from the backend's own table. */
         const gaudit_pkg_backend *pkg = gaudit_pkg_backend_default();

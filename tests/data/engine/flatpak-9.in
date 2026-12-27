@@ -1,0 +1,10 @@
+(input (system (host "h") (distro "Ubuntu 26.10") (backend "debian"))
+ (level "quick")
+ (collection
+  (fp-state (status "ok"))
+  (fp-app (id "org.ex.A1") (name "App 1") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+  (fp-app (id "org.ex.A2") (name "App 2") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+  (fp-app (id "org.ex.A3") (name "App 3") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+  (fp-app (id "org.ex.A4") (name "App 4") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+  (fp-app (id "org.ex.A5") (name "App 5") (where "system") (eol 0) (home 0) (host 0) (x11 0) (devall 0) (bus 0) (escape 0) (extra 0) (verified 1) (deployed 1763700000) (offered 1))
+))

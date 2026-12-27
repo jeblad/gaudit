@@ -68,9 +68,8 @@
 ;; one page per kind of problem, shared by the plugins that have it.
 (define wiki-pages
   (list (cons "Kept Up to Date" "Automatic-Updates")
-        (cons "Apps That May Leave the Sandbox" "What-a-Sandbox-Lets-Through")
+        (cons "Apps in a Sandbox" "What-a-Sandbox-Lets-Through")
         (cons "Apps With Wide Access" "What-a-Sandbox-Lets-Through")
-        (cons "Apps Within Their Sandbox" "What-a-Sandbox-Lets-Through")
         (cons "Apps Without Updates" "Software-That-Lost-Its-Source-of-Updates")
         (cons "Runtimes Without Updates" "Software-That-Lost-Its-Source-of-Updates")
         (cons "Left Behind" "Left-Behind")
@@ -156,6 +155,20 @@
                     (else #f))))
     (apply row verdict (list 'text (field a 'name)) (join-msgs (facts a))
            (if fix (list (list 'fix fix (list 'item n))) '()))))
+
+;; The apps that stay within their sandbox, as one row: how many, and at
+;; most three named, then how many more.
+(define (within-row within)
+  (let* ((n (length within))
+         (names (map (lambda (e) (list 'text (field (cdr e) 'name))) within))
+         (named (let take ((l names) (k 3)) (if (or (null? l) (= k 0)) '() (cons (car l) (take (cdr l) (- k 1))))))
+         (rest (- n (length named))))
+    (row 'ok
+         (msgn (N_ "{n} app stays within its sandbox" "{n} apps stay within their sandbox") n (list 'n n))
+         (cons 'join (append named
+                             (if (> rest 0)
+                                 (list (msgn (N_ "and {n} more" "and {n} more") rest (list 'n rest)))
+                                 '()))))))
 
 ;; A runtime or extension its source no longer offers gets no updates (GL extensions installed from gnome-nightly): a warning while
 ;; an app runs on it or on what it extends, also on Home; a recommendation
@@ -383,6 +396,23 @@
               (rest2 (keep (lambda (e) (not (memq e no-updates))) rest1))
               (wide (keep (lambda (e) (wide? (cdr e))) rest2))
               (within (keep (lambda (e) (not (memq e wide))) rest2))
+              ;; Those that may leave their sandbox a row each, with their fix;
+              ;; those that stay within it one row together, which hides
+              ;; nothing that is not in order. The chevron in the header
+              ;; leads to a page with all of them.
+              (sandbox
+               (if (and (null? leaves) (null? within))
+                   '()
+                   (cons (section (G_ "Apps in a Sandbox")
+                                  (G_ "Apps that may leave their [[sandbox|Glossary#sandbox]] one by one, and those that stay within it counted together.")
+                                  (list 'summary (msgn (N_ "{n} app stays within its sandbox"
+                                                           "{n} apps stay within their sandbox")
+                                                       (length within) (list 'n (length within))))
+                                  (list 'fix 'sandbox-all (list 'item (car (car apps)))))
+                         (append (map app-row leaves)
+                                 (if (null? within)
+                                     '()
+                                     (list (within-row within)))))))
               (group (lambda (title description entries . extra)
                        (if (null? entries)
                            '()
@@ -392,21 +422,14 @@
               (list (section (G_ "Apps") (G_ "Each app, and what it may reach beyond its [[sandbox|Glossary#sandbox]]."))
                     (row 'ok (msg (G_ "No apps are installed")) (msg (G_ "Only runtimes, if anything"))))
               '())
-          (group (G_ "Apps That May Leave the Sandbox")
-                 (G_ "A way out of the [[sandbox|Glossary#sandbox]], or the whole session or system bus: such an app can do much of what you can.")
-                 leaves)
+          sandbox
           (group (G_ "Apps Without Updates")
                  (G_ "Apps on a [[runtime|Glossary#runtime]] that no longer gets security updates, or that are no longer offered by their source.")
                  no-updates)
           (group (G_ "Apps With Wide Access")
                  (G_ "Your whole home folder or the computer, [[X11|Glossary#x11]] without Wayland, or every device. A warning when Flathub has not [[verified|Glossary#verified]] who publishes the app.")
                  wide)
-          (group (G_ "Apps Within Their Sandbox")
-                 (G_ "Apps that ask for nothing far beyond their [[sandbox|Glossary#sandbox]].")
-                 within
-                 (list 'summary (msgn (N_ "{n} app stays within its sandbox"
-                                          "{n} apps stay within their sandbox")
-                                      (length within) (list 'n (length within)))))))
+          ))
        (let ((eol-unused (if end (field end 'eol-unused) 0))
              (eol-pinned (if end (field end 'eol-pinned) 0)))
          (if (or (pair? stale) (> eol-unused 0) (> eol-pinned 0))

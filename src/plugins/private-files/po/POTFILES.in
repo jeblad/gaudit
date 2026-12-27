@@ -1,1 +1,2 @@
 src/plugins/private-files/gaudit-private-files.c
+src/plugins/private-files/gaudit-pf-schedule-section.c

@@ -110,20 +110,44 @@ static void set_child(AdwStatusPage *status, GtkWidget *child, gboolean busy)
 }
 
 /* A report page of task's: with its parameters on it, when it takes some. */
+/* A section's heading and its lead, a level above the groups. */
+static GtkWidget *section_head(const char *title, const char *lead, gboolean first)
+{
+    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    GtkWidget *t = gaudit_section_title_new(title);
+    if (!first)
+        gtk_widget_set_margin_top(t, 12);
+    gtk_box_append(GTK_BOX(head), t);
+    GtkWidget *l = gtk_label_new(lead);
+    gtk_label_set_wrap(GTK_LABEL(l), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
+    gtk_box_append(GTK_BOX(head), l);
+    return head;
+}
+
+/* A report page of task's, when it takes parameters: Configuration (what
+ * is searched for, with Undo), Schedule (when it runs by itself, where the
+ * plugin has one), Run Now (Run and Cancel), then the report, so each
+ * button sits with what it belongs to. */
 static void with_parameters(AdwStatusPage *status, const GauditTaskInfo *task)
 {
     if (!gaudit_task_has_parameters(task))
         return;
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
-    GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
-    gtk_box_append(GTK_BOX(head), gaudit_section_title_new(_("Parameters")));
-    GtkWidget *lead = gtk_label_new(_("What the report below is made with. A change is kept at once, and Search "
-                                      "makes the report again."));
-    gtk_label_set_wrap(GTK_LABEL(lead), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(lead), 0.0f);
-    gtk_box_append(GTK_BOX(head), lead);
-    gtk_box_append(GTK_BOX(top), head);
-    gtk_box_append(GTK_BOX(top), gaudit_task_params_new(task));
+    gtk_box_append(GTK_BOX(top), section_head(_("Configuration"),
+        _("What the report below is made with. A change is kept at once, and Undo puts back what the report was "
+          "made with."), TRUE));
+    GtkWidget *params = gaudit_task_params_new(task);
+    gtk_box_append(GTK_BOX(top), params);
+    if (task->schedule != NULL) {
+        gtk_box_append(GTK_BOX(top), section_head(_("Schedule"),
+            _("When the search runs by itself, with the configuration above. It runs as you, while you are logged "
+              "in, and tells you only when files others can read have changed."), FALSE));
+        gtk_box_append(GTK_BOX(top), task->schedule());
+    }
+    gtk_box_append(GTK_BOX(top), section_head(_("Run Now"),
+        _("A run by hand, at the level chosen in the header bar, with the configuration above."), FALSE));
+    gtk_box_append(GTK_BOX(top), gaudit_task_run_now_new(params));
     g_object_set_data_full(G_OBJECT(status), "gaudit-top", g_object_ref_sink(top), g_object_unref);
     set_child(status, NULL, TRUE);
 }

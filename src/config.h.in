@@ -39,5 +39,9 @@
 #define GAUDIT_APPIMAGE_PROBE_PATH "@GAUDIT_APPIMAGE_PROBE_PATH@"
 #define GAUDIT_COPIES_PATH "@GAUDIT_COPIES_PATH@"
 #define GAUDIT_DISK_SCAN_PATH "@GAUDIT_DISK_SCAN_PATH@"
+/* Private Files' search on a schedule, a background program with no window. */
+#define GAUDIT_PF_SCHEDULE_PATH "@GAUDIT_PF_SCHEDULE_PATH@"
+/* gAudit itself, which that program starts when its notification is clicked. */
+#define GAUDIT_GUI_RUN_PATH "@GAUDIT_GUI_RUN_PATH@"
 #define GAUDIT_XS_FOLDER_PATH "@GAUDIT_XS_FOLDER_PATH@"
 #define GAUDIT_PLACES_NOTIFY_PATH "@GAUDIT_PLACES_NOTIFY_PATH@"

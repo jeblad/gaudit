@@ -17,4 +17,8 @@ gboolean gaudit_private_files_line(const char *line, gboolean *last);
  * collection, which also names the areas). */
 AdwNavigationPage *gaudit_private_files_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
+/* The Schedule section of the plugin's page: how often the search runs by
+ * itself (gaudit-pf-schedule-section.c). */
+GtkWidget *gaudit_private_files_schedule(void);
+
 G_END_DECLS

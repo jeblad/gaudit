@@ -35,4 +35,6 @@ data/gaudit-copies.desktop.in
 data/gaudit-disk-scan.desktop.in
 src/places-notify/main.c
 data/gaudit-places-notify.desktop.in
+data/gaudit-pf-schedule.desktop.in
 data/gaudit.policy.in
+src/plugins/private-files/schedule/main.c

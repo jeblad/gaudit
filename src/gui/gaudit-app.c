@@ -22,6 +22,7 @@ struct _GauditApp {
     AdwApplication parent_instance;
     gaudit_model *model;
     gboolean self_done;  /* gAudit has checked itself in this session */
+    gboolean search_secrets;  /* started from Private Files' notification */
 };
 
 G_DEFINE_FINAL_TYPE(GauditApp, gaudit_app, ADW_TYPE_APPLICATION)
@@ -485,6 +486,8 @@ static void on_quit(GSimpleAction *action, GVariant *param, gpointer app)
     g_application_quit(G_APPLICATION(app));
 }
 
+static void on_search_secrets(GSimpleAction *action, GVariant *param, gpointer app);
+
 static const GActionEntry app_actions[] = {
     { .name = "preferences", .activate = on_preferences },
     { .name = "shortcuts",   .activate = on_shortcuts },
@@ -493,6 +496,7 @@ static const GActionEntry app_actions[] = {
     { .name = "run-level",    .activate = on_run_level },
     { .name = "reload-home",  .activate = on_reload_home },
     { .name = "elevate",      .activate = on_elevate },
+    { .name = "search-secrets", .activate = on_search_secrets },
 };
 
 static void set_accel(GApplication *app, const char *action, const char *accel)
@@ -675,6 +679,17 @@ static void gaudit_app_startup(GApplication *app)
     g_object_unref(css);
 }
 
+/* Private Files' search on a schedule told the user something changed, and
+ * the user clicked it (AGENTS.md, "A search on a schedule"): gAudit on
+ * Private Files at Normal, the level of that search, searching anew there.
+ * Opened for that, no other report runs until the user goes to its page,
+ * and Home's when Home is gone to; no password is asked for. */
+static void open_search(GauditApp *self, GauditWindow *view, gboolean fresh)
+{
+    gaudit_window_open_search(view, "core.private-files", GAUDIT_LEVEL_NORMAL, fresh);
+    (void)self;
+}
+
 static void gaudit_app_activate(GApplication *app)
 {
     GauditApp *self = GAUDIT_APP(app);
@@ -683,9 +698,28 @@ static void gaudit_app_activate(GApplication *app)
     if (win == NULL) {
         GauditWindow *view = gaudit_window_new(GTK_APPLICATION(app));
         refresh_status(self, view);
-        start_level_job(self, view, FALSE);  /* the password only ever from the switch */
+        if (self->search_secrets)
+            open_search(self, view, TRUE);
+        else
+            start_level_job(self, view, FALSE);  /* the password only ever from the switch */
         win = GTK_WINDOW(view);
     }
+    self->search_secrets = FALSE;
+    gtk_window_present(win);
+}
+
+/* The same, asked of gAudit already open: its window goes to the search. */
+static void on_search_secrets(GSimpleAction *action, GVariant *param, gpointer app)
+{
+    (void)action;
+    (void)param;
+    GtkWindow *win = gtk_application_get_active_window(GTK_APPLICATION(app));
+    if (!GAUDIT_IS_WINDOW(win)) {
+        GAUDIT_APP(app)->search_secrets = TRUE;
+        g_application_activate(G_APPLICATION(app));
+        return;
+    }
+    open_search(GAUDIT_APP(app), GAUDIT_WINDOW(win), FALSE);
     gtk_window_present(win);
 }
 
@@ -704,10 +738,23 @@ static void gaudit_app_class_init(GauditAppClass *klass)
     G_APPLICATION_CLASS(klass)->activate = gaudit_app_activate;
 }
 
-#if GAUDIT_DEVELOPER_BUILD
 static int on_local_options(GApplication *app, GVariantDict *options, gpointer data)
 {
-    (void)app; (void)data;
+    (void)data;
+    /* From Private Files' notification: gAudit already open is told so;
+     * otherwise this start opens on the search. */
+    if (g_variant_dict_contains(options, "search-secrets")) {
+        if (!g_application_register(app, NULL, NULL))
+            return 1;
+        if (g_application_get_is_remote(app)) {
+            g_action_group_activate_action(G_ACTION_GROUP(app), "search-secrets", NULL);
+            /* Sent before this start ends. */
+            g_dbus_connection_flush_sync(g_application_get_dbus_connection(app), NULL, NULL);
+            return 0;
+        }
+        GAUDIT_APP(app)->search_secrets = TRUE;
+    }
+#if GAUDIT_DEVELOPER_BUILD
     const char *ids = NULL;
     if (g_variant_dict_lookup(options, "pretend-missing", "&s", &ids)
         && gaudit_capability_pretend_missing(ids) != 0) {
@@ -716,9 +763,9 @@ static int on_local_options(GApplication *app, GVariantDict *options, gpointer d
     }
     if (g_variant_dict_contains(options, "pretend-not-admin"))
         gaudit_session_pretend_not_admin();
+#endif
     return -1;  /* go on */
 }
-#endif
 
 static void gaudit_app_init(GauditApp *self)
 {
@@ -732,8 +779,12 @@ static void gaudit_app_init(GauditApp *self)
                                   G_OPTION_ARG_NONE,
                                   "Pretend this account cannot become administrator (developer builds)",
                                   NULL);
-    g_signal_connect(self, "handle-local-options", G_CALLBACK(on_local_options), NULL);
 #endif
+    /* Started from Private Files' notification: only opens Private Files and
+     * runs its search, so nothing more than a click on the window does. */
+    g_application_add_main_option(G_APPLICATION(self), "search-secrets", 0, G_OPTION_FLAG_HIDDEN,
+                                  G_OPTION_ARG_NONE, "Open Private Files and search", NULL);
+    g_signal_connect(self, "handle-local-options", G_CALLBACK(on_local_options), NULL);
     /* Only fails on out-of-memory, which GLib treats as fatal anyway. */
     if (gaudit_model_new(&self->model) != GAUDIT_OK)
         g_error("gaudit: could not allocate model");

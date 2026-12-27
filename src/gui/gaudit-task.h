@@ -90,6 +90,9 @@ typedef struct {
     /* What can be started at once, under the shield (Scan Now, Back Up Now),
      * made from the cached collection; NULL for none. */
     GtkWidget *(*actions)(GPtrArray *lines);
+    /* The search on a schedule, between the parameters and the report:
+     * its group and buttons; NULL for a plugin without one. */
+    GtkWidget *(*schedule)(void);
     const char *run_waiting;  /* page 2 while the password is asked for, N_()-marked */
     const char *run_running;  /* page 2 while the check runs, N_()-marked */
 } GauditTaskInfo;

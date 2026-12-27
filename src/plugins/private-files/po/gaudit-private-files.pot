@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:37+0100\n"
+"POT-Creation-Date: 2026-12-27 17:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,63 +73,122 @@ msgstr ""
 msgid "All %u secrets only you can read."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:385
+#: src/plugins/private-files/gaudit-private-files.c:387
 msgid "Others can change what is in your home folder."
 msgstr ""
 
 #. Translators: %s is a file name, e.g. "~/.netrc".
-#: src/plugins/private-files/gaudit-private-files.c:388
+#: src/plugins/private-files/gaudit-private-files.c:390
 #, c-format
 msgid "Every account on this computer can read %s."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:389
+#: src/plugins/private-files/gaudit-private-files.c:391
 #, c-format
 msgid "Members of a group can read %s."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:394
+#: src/plugins/private-files/gaudit-private-files.c:396
 msgid ""
 "It belongs to another account, so only that account or the administrator can "
 "change who may read it."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:397
+#: src/plugins/private-files/gaudit-private-files.c:399
 msgid ""
 "Run this command in a terminal. Others can still see the names of your "
 "files, but no longer change them."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:402
+#: src/plugins/private-files/gaudit-private-files.c:404
 msgid ""
 "Its name has characters that cannot be shown exactly here, so no command is "
 "given. In the file manager, open its properties and let only you read it."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:405
+#: src/plugins/private-files/gaudit-private-files.c:407
 msgid ""
 "Run this command in a terminal. Afterwards only you can read it; it stays "
 "where it is."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:411
+#: src/plugins/private-files/gaudit-private-files.c:413
 msgid ""
 "It is on a network folder: the server decides who can read it, so this may "
 "not be enough. Check it on the server too."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:414
+#: src/plugins/private-files/gaudit-private-files.c:416
 msgid ""
 "Afterwards, check again: it should then be listed under the files only you "
 "can read."
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:416
+#: src/plugins/private-files/gaudit-private-files.c:418
 msgid "Close Your Home Folder"
 msgstr ""
 
-#: src/plugins/private-files/gaudit-private-files.c:416
+#: src/plugins/private-files/gaudit-private-files.c:418
 msgid "Make It Private"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:98
+msgid ""
+"Files of that name not written by the program are there, so nothing was "
+"changed."
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:100
+msgid "The schedule could not be changed."
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:102
+msgid "The search no longer runs by itself."
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:102
+msgid "The search runs by itself now."
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:157
+msgid "Never"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:158
+msgid "Every week"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:159
+msgid "About every two weeks"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:160
+msgid "Every month"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:162
+msgid "Search Automatically"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:164
+msgid ""
+"Files of that name not written by the program are there; change them by hand"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:165
+msgid "At the Normal level, at the lowest priority, and only on mains power"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:175
+msgid "_Undo"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:176
+msgid "Put back the schedule the page opened with"
+msgstr ""
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:181
+msgid "_Apply"
 msgstr ""
 
 #: src/plugins/private-files/rules/report.scm:77

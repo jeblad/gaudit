@@ -64,6 +64,7 @@ const GauditTaskInfo gaudit_plugin_private_files = {
     .param_read_limit = TRUE,
     .param_look_for = TRUE,
     .fix_page = gaudit_private_files_fix_page,
+    .schedule = gaudit_private_files_schedule,
     .run_waiting = N_("Searching your home folder…"),
     .run_running = N_("Searching… Large folders can take a long time."),
 };

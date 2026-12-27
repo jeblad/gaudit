@@ -73,6 +73,7 @@ struct _GauditWindow {
 
     const gaudit_pkg_backend *pkg;
     gboolean have_status;  /* the summary may be shown */
+    gboolean home_deferred;  /* opened on one plugin's search: Home's reports run when Home is gone to */
     gaudit_verdict worst;
 
     /* Widgets on the Home page while it exists (weak pointers), so rows
@@ -1583,6 +1584,11 @@ static gboolean nav_show(GauditWindow *self, NavEntry *e, AdwNavigationPage *pag
     case NAV_HOME:
         self->folder = -1;
         content_set(self, NULL);
+        if (self->home_deferred) {
+            /* Opened on one plugin's search: the reports of the level only now. */
+            self->home_deferred = FALSE;
+            gtk_widget_activate_action(GTK_WIDGET(self), "app.run-level", NULL);
+        }
         break;
     case NAV_REPORT:
         show_report(self);
@@ -1739,6 +1745,31 @@ static void on_start(GSimpleAction *action, GVariant *param, gpointer user_data)
     if (self->folder < 0 || (gsize)self->folder >= n_tasks)
         return;
     AdwNavigationPage *page = gaudit_level_report_page_fresh(&tasks[self->folder], home_level(self));
+    if (page == NULL)
+        return;
+    title_in_folder(self, page);
+    content_set(self, page);
+}
+
+void gaudit_window_open_search(GauditWindow *self, const char *task_id, guint level, gboolean defer_home)
+{
+    g_return_if_fail(GAUDIT_IS_WINDOW(self) && task_id != NULL && level < N_HOME_LEVELS);
+    const GauditTaskInfo *task = gaudit_task_by_id(task_id);
+    gsize n_tasks, index = 0;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
+    while (task != NULL && index < n_tasks && &tasks[index] != task)
+        index++;
+    if (task == NULL || index >= n_tasks)
+        return;
+    self->home_deferred = self->home_deferred || defer_home;
+    /* The level in the header bar, as the search's: every dropdown follows
+     * the setting; picking it this way runs nothing else. */
+    if (self->settings != NULL && home_level(self) != level) {
+        g_settings_set_string(self->settings, "home-level", home_levels[level]);
+        fill_check_rows(self);
+    }
+    nav_go(self, NAV_REPORT, (int)index, NULL, TRUE);
+    AdwNavigationPage *page = gaudit_level_report_page_search(task, level);
     if (page == NULL)
         return;
     title_in_folder(self, page);

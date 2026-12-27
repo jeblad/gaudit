@@ -48,6 +48,12 @@ void gaudit_window_task_waiting(GauditWindow *self, gsize task_index, gboolean w
  * turn has come. */
 void gaudit_window_task_queued(GauditWindow *self, gsize task_index, const char *behind);
 
+/* The plugin task_id's page at level, searching anew: the level set in
+ * the header bar without running any other report. defer_home: Home's
+ * reports at the level run only once Home is gone to (gAudit opened from
+ * a notification for this one plugin). */
+void gaudit_window_open_search(GauditWindow *self, const char *task_id, guint level, gboolean defer_home);
+
 /* What waits for administrator rights, said on each page's banner with
  * Unlock…; NULL while nothing waits. */
 void gaudit_window_set_wanted(GauditWindow *self, const char *text);

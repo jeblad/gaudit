@@ -14,12 +14,21 @@
  * and a deeper level finds everything a shallower one does. Reports path,
  * reason, mode and reach, never any content. Those others can reach come
  * first, so they are always among the findings sent. */
+#include "config.h"
+
 #include "secrets-mode.h"
 
 #include "private-files.h"
 #include "secret-scan.h"
 #include "secrets.h"
 #include "probe-quote.h"
+#include "pf-schedule.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/prctl.h>
+#include <sys/wait.h>
 
 #include <grp.h>
 #include <pwd.h>
@@ -506,8 +515,71 @@ static int check_item(const char *index_text, const char *root, const char *rel,
     return ok && fflush(stdout) == 0 ? 0 : 1;
 }
 
+/* systemctl --user verb [--now] [unit], as the user: an environment of
+ * HOME, LC_ALL=C and XDG_RUNTIME_DIR worked out from the uid, never taken
+ * from the environment. Its exit status, or -1. */
+static int user_systemctl(const char *home, unsigned uid, const char *verb, int now, const char *unit)
+{
+    pid_t pid = fork();
+    if (pid < 0)
+        return -1;
+    if (pid == 0) {
+        char env_home[1100], env_run[64];
+        snprintf(env_home, sizeof env_home, "HOME=%s", home);
+        snprintf(env_run, sizeof env_run, "XDG_RUNTIME_DIR=/run/user/%u", uid);
+        char *const env[] = { env_home, (char *)"LC_ALL=C", env_run, NULL };
+        char *argv[6];
+        size_t n = 0;
+        argv[n++] = (char *)"/usr/bin/systemctl";
+        argv[n++] = (char *)"--user";
+        argv[n++] = (char *)verb;
+        if (now)
+            argv[n++] = (char *)"--now";
+        if (unit != NULL)
+            argv[n++] = (char *)unit;
+        argv[n] = NULL;
+        int null = open("/dev/null", O_RDWR | O_CLOEXEC);
+        if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0 || null < 0 || dup2(null, STDIN_FILENO) < 0
+            || dup2(null, STDOUT_FILENO) < 0 || dup2(null, STDERR_FILENO) < 0 || chdir("/") != 0)
+            _exit(126);
+        execve(argv[0], argv, env);
+        _exit(127);
+    }
+    int status;
+    while (waitpid(pid, &status, 0) < 0)
+        if (errno != EINTR)
+            return -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+}
+
+/* "secrets schedule <profile>|off": the search on a schedule switched on
+ * at profile, or off; only the program's own files are written or
+ * removed. "(pf-schedule-done (result R))". */
+static int schedule(const char *what)
+{
+    const struct passwd *pw = getpwuid(getuid());
+    int profile = strcmp(what, "off") == 0 ? -1 : gaudit_pf_sched_from_id(what);
+    if (pw == NULL || pw->pw_dir == NULL || (profile < 0 && strcmp(what, "off") != 0))
+        return 2;
+    char result[16];
+    unsigned uid = (unsigned)getuid();
+    if (profile < 0)  /* stopped before its files go */
+        (void)user_systemctl(pw->pw_dir, uid, "disable", 1, GAUDIT_PF_SCHED_TIMER);
+    int r = gaudit_pf_sched_user_files(pw->pw_dir, GAUDIT_PF_SCHEDULE_PATH, profile, result, sizeof result);
+    if (r == 0
+        && (user_systemctl(pw->pw_dir, uid, "daemon-reload", 0, NULL) != 0
+            || (profile >= 0
+                && (user_systemctl(pw->pw_dir, uid, "enable", 0, GAUDIT_PF_SCHED_TIMER) != 0
+                    || user_systemctl(pw->pw_dir, uid, "restart", 0, GAUDIT_PF_SCHED_TIMER) != 0))))
+        snprintf(result, sizeof result, "error");
+    printf("(pf-schedule-done (result \"%s\"))\n", result);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+
 int gaudit_private_files_secrets(const char *level, const char *const *args, size_t n_args)
 {
+    if (level != NULL && strcmp(level, "schedule") == 0)
+        return n_args == 1 ? schedule(args[0]) : 2;
     if (level != NULL && strcmp(level, "item") == 0)
         return n_args == 3 || n_args == 4
                ? check_item(args[0], args[1], args[2], n_args == 4 ? args[3] : NULL) : 2;

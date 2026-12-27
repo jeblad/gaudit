@@ -244,6 +244,9 @@ void gaudit_plugin_about_dialog(const GauditTaskInfo *task, GtkWidget *parent);
 /* A plugin's parameters, for the top of its report page:
  * edited in place and kept at once, with Undo and Update. */
 GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task);
+/* The Run Now section's buttons for the parameters made above (params,
+ * from gaudit_task_params_new): Cancel and Run. */
+GtkWidget *gaudit_task_run_now_new(GtkWidget *params);
 
 /* Page 1 for a task: settings, or an explanation if software is missing. */
 AdwNavigationPage *gaudit_task_page_new(const GauditTaskInfo *task,

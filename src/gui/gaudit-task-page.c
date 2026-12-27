@@ -1133,8 +1133,10 @@ static void params_buttons(Params *ps)
     gboolean running = command != NULL && gaudit_session_running_for(command) != NULL;
     if (ps->undo != NULL)
         gtk_widget_set_sensitive(ps->undo, changed);
+    /* A run by hand, at any time; while one goes on, only with other
+     * parameters, which starts it again with them. */
     if (ps->search != NULL)
-        gtk_widget_set_sensitive(ps->search, changed && command != NULL);
+        gtk_widget_set_sensitive(ps->search, command != NULL && (!running || changed));
     if (ps->cancel != NULL)
         gtk_widget_set_sensitive(ps->cancel, running);
 }
@@ -1228,32 +1230,43 @@ GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
     gtk_box_append(GTK_BOX(box), groups);
     params_fill(ps);
 
-    /* Undo at the far left; Cancel and Search at the right, neither the
-     * default. */
+    /* Undo at the far left, with what it puts back. */
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gtk_button_new_with_mnemonic(_("_Undo"));
-    gtk_widget_set_tooltip_text(undo, _("Restore the parameters the report below was made with"));
+    gtk_widget_set_tooltip_text(undo, _("Restore the configuration the report below was made with"));
     g_signal_connect(undo, "clicked", G_CALLBACK(on_params_undo), ps);
     gtk_box_append(GTK_BOX(row), undo);
+    gtk_box_append(GTK_BOX(box), row);
+    params_weak(&ps->undo, undo);
+    params_buttons(ps);
+    return box;
+}
+
+GtkWidget *gaudit_task_run_now_new(GtkWidget *params)
+{
+    Params *ps = params != NULL ? g_object_get_data(G_OBJECT(params), "gaudit-params") : NULL;
+    g_return_val_if_fail(ps != NULL, NULL);
+    /* Cancel and Run at the right, neither the default: a run by hand, at
+     * the level chosen, with the configuration above. */
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *gap = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_hexpand(gap, TRUE);
     gtk_box_append(GTK_BOX(row), gap);
     GtkWidget *cancel = gtk_button_new_with_mnemonic(_("_Cancel"));
-    gtk_widget_set_tooltip_text(cancel, _("Stop the search under way"));
+    gtk_widget_set_tooltip_text(cancel, _("Stop the run under way"));
     g_signal_connect(cancel, "clicked", G_CALLBACK(on_params_cancel), ps);
     gtk_box_append(GTK_BOX(row), cancel);
-    GtkWidget *search = gtk_button_new_with_mnemonic(_("_Search"));
-    gtk_widget_set_tooltip_text(search, _("Search again with these parameters, at the level chosen"));
-    g_signal_connect(search, "clicked", G_CALLBACK(on_params_search), ps);
-    gtk_box_append(GTK_BOX(row), search);
-    gtk_box_append(GTK_BOX(box), row);
-    params_weak(&ps->undo, undo);
+    GtkWidget *run = gtk_button_new_with_mnemonic(_("_Run"));
+    gtk_widget_set_tooltip_text(run, _("Run it now, at the level chosen, with the configuration above"));
+    g_signal_connect(run, "clicked", G_CALLBACK(on_params_search), ps);
+    gtk_box_append(GTK_BOX(row), run);
     params_weak(&ps->cancel, cancel);
-    params_weak(&ps->search, search);
+    params_weak(&ps->search, run);
     params_buttons(ps);
-    /* Whether a search is under way changes without a signal here. */
-    ps->tick = g_timeout_add_seconds(1, on_params_tick, ps);
-    return box;
+    /* Whether a run is under way changes without a signal here. */
+    if (ps->tick == 0)
+        ps->tick = g_timeout_add_seconds(1, on_params_tick, ps);
+    return row;
 }
 
 /* --- Page 0: about the plugin ---------------------------------------------- */

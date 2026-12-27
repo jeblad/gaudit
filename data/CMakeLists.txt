@@ -31,6 +31,14 @@ gaudit_i18n_merge(desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop)
 configure_file(gaudit-places-notify.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.service @ONLY)
 
+# Private Files' search on a schedule tells its findings by a notification
+# of its own, under the plugin's name: the same, for the same reason.
+configure_file(gaudit-pf-schedule.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit-pf-schedule.desktop.in @ONLY)
+gaudit_i18n_merge(desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/gaudit-pf-schedule.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.PrivateFiles.desktop)
+configure_file(gaudit-pf-schedule.service.in ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.PrivateFiles.service @ONLY)
+
 # polkit action for the helper.
 configure_file(gaudit.policy.in ${CMAKE_CURRENT_BINARY_DIR}/gaudit.policy.in @ONLY)
 gaudit_i18n_merge(xml
@@ -55,6 +63,7 @@ add_custom_target(data ALL DEPENDS
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.DiskScan.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
+  ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.PrivateFiles.desktop
   ${CMAKE_CURRENT_BINARY_DIR}/schemas/gschemas.compiled)
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/schemas/${GAUDIT_APP_ID}.gschema.xml
@@ -73,4 +82,8 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Copies.service
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.Places.service
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.PrivateFiles.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${GAUDIT_APP_ID}.PrivateFiles.service
         DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)

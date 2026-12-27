@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gaudit-private-files\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 10:37+0100\n"
+"POT-Creation-Date: 2026-12-27 17:13+0100\n"
 "PO-Revision-Date: 2026-11-14 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Norwegian Bokmål\n"
@@ -75,22 +75,22 @@ msgstr "Viser %u av de %u hemmelighetene bare du kan lese."
 msgid "All %u secrets only you can read."
 msgstr "Alle de %u hemmelighetene bare du kan lese."
 
-#: src/plugins/private-files/gaudit-private-files.c:385
+#: src/plugins/private-files/gaudit-private-files.c:387
 msgid "Others can change what is in your home folder."
 msgstr "Andre kan endre innholdet i hjemmemappen din."
 
 #. Translators: %s is a file name, e.g. "~/.netrc".
-#: src/plugins/private-files/gaudit-private-files.c:388
+#: src/plugins/private-files/gaudit-private-files.c:390
 #, c-format
 msgid "Every account on this computer can read %s."
 msgstr "Alle kontoer på denne datamaskinen kan lese %s."
 
-#: src/plugins/private-files/gaudit-private-files.c:389
+#: src/plugins/private-files/gaudit-private-files.c:391
 #, c-format
 msgid "Members of a group can read %s."
 msgstr "Medlemmer av en gruppe kan lese %s."
 
-#: src/plugins/private-files/gaudit-private-files.c:394
+#: src/plugins/private-files/gaudit-private-files.c:396
 msgid ""
 "It belongs to another account, so only that account or the administrator can "
 "change who may read it."
@@ -98,7 +98,7 @@ msgstr ""
 "Den tilhører en annen konto, så bare den kontoen eller administratoren kan "
 "endre hvem som kan lese den."
 
-#: src/plugins/private-files/gaudit-private-files.c:397
+#: src/plugins/private-files/gaudit-private-files.c:399
 msgid ""
 "Run this command in a terminal. Others can still see the names of your "
 "files, but no longer change them."
@@ -106,7 +106,7 @@ msgstr ""
 "Kjør denne kommandoen i en terminal. Andre kan fortsatt se navnene på filene "
 "dine, men ikke lenger endre dem."
 
-#: src/plugins/private-files/gaudit-private-files.c:402
+#: src/plugins/private-files/gaudit-private-files.c:404
 msgid ""
 "Its name has characters that cannot be shown exactly here, so no command is "
 "given. In the file manager, open its properties and let only you read it."
@@ -115,7 +115,7 @@ msgstr ""
 "gitt. Åpne egenskapene i filbehandleren, og sett tilgangen slik at bare du "
 "kan lese den."
 
-#: src/plugins/private-files/gaudit-private-files.c:405
+#: src/plugins/private-files/gaudit-private-files.c:407
 msgid ""
 "Run this command in a terminal. Afterwards only you can read it; it stays "
 "where it is."
@@ -123,7 +123,7 @@ msgstr ""
 "Kjør denne kommandoen i en terminal. Etterpå kan bare du lese den; den blir "
 "liggende der den er."
 
-#: src/plugins/private-files/gaudit-private-files.c:411
+#: src/plugins/private-files/gaudit-private-files.c:413
 msgid ""
 "It is on a network folder: the server decides who can read it, so this may "
 "not be enough. Check it on the server too."
@@ -131,19 +131,82 @@ msgstr ""
 "Den ligger i en nettverksmappe: serveren bestemmer hvem som kan lese den, så "
 "dette er kanskje ikke nok. Sjekk den på serveren også."
 
-#: src/plugins/private-files/gaudit-private-files.c:414
+#: src/plugins/private-files/gaudit-private-files.c:416
 msgid ""
 "Afterwards, check again: it should then be listed under the files only you "
 "can read."
 msgstr "Sjekk etterpå igjen: da skal den stå blant filene bare du kan lese."
 
-#: src/plugins/private-files/gaudit-private-files.c:416
+#: src/plugins/private-files/gaudit-private-files.c:418
 msgid "Close Your Home Folder"
 msgstr "Steng hjemmemappen"
 
-#: src/plugins/private-files/gaudit-private-files.c:416
+#: src/plugins/private-files/gaudit-private-files.c:418
 msgid "Make It Private"
 msgstr "Gjør den privat"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:98
+msgid ""
+"Files of that name not written by the program are there, so nothing was "
+"changed."
+msgstr ""
+"Det finnes filer med det navnet som programmet ikke har skrevet, så "
+"ingenting ble endret."
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:100
+msgid "The schedule could not be changed."
+msgstr "Tidsplanen kunne ikke endres."
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:102
+msgid "The search no longer runs by itself."
+msgstr "Søket kjører ikke lenger av seg selv."
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:102
+msgid "The search runs by itself now."
+msgstr "Søket kjører av seg selv nå."
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:157
+msgid "Never"
+msgstr "Aldri"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:158
+msgid "Every week"
+msgstr "Hver uke"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:159
+msgid "About every two weeks"
+msgstr "Omtrent annenhver uke"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:160
+msgid "Every month"
+msgstr "Hver måned"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:162
+msgid "Search Automatically"
+msgstr "Automatisk søk"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:164
+msgid ""
+"Files of that name not written by the program are there; change them by hand"
+msgstr ""
+"Det finnes filer med det navnet som programmet ikke har skrevet. Endre dem "
+"for hånd"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:165
+msgid "At the Normal level, at the lowest priority, and only on mains power"
+msgstr "Nivået Vanlig, med laveste prioritet og bare på strøm fra nettet"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:175
+msgid "_Undo"
+msgstr "_Angre"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:176
+msgid "Put back the schedule the page opened with"
+msgstr "Sett tilbake tidsplanen siden åpnet med"
+
+#: src/plugins/private-files/gaudit-pf-schedule-section.c:181
+msgid "_Apply"
+msgstr "_Bruk"
 
 #: src/plugins/private-files/rules/report.scm:77
 msgid "Your home folder can be changed by others"
@@ -549,9 +612,6 @@ msgid ""
 msgstr ""
 "Denne datamaskinen viser dem som lesbare for andre, men i en nettverksmappe "
 "er det serveren som bestemmer."
-
-#~ msgid "The search stopped before the end"
-#~ msgstr "Søket stoppet før det var ferdig"
 
 #~ msgid "Whether every place was searched."
 #~ msgstr "Om alle steder ble søkt gjennom."

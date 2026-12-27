@@ -1288,13 +1288,20 @@ static GtkWidget *version_line(const char *page)
     g_autofree char *esc = g_markup_escape_text(said, -1);
     g_autofree char *more = g_markup_escape_text(_("The newest is on the wiki"), -1);
     g_autofree char *markup = NULL;
-    if (strcmp(page, "Glossary") != 0 && gaudit_help_has("Glossary")) {
-        g_autofree char *gloss = g_markup_escape_text(_("Glossary"), -1);
-        markup = g_strdup_printf("%s <a href=\"%s\">%s</a> · <a href=\"" HELP_SCHEME "Glossary\">%s</a>",
-                                 esc, uri, more, gloss);
-    } else {
-        markup = g_strdup_printf("%s <a href=\"%s\">%s</a>", esc, uri, more);
-    }
+    /* Then the Glossary and the Principles, each where the help has it and
+     * it is not the page itself. */
+    GString *line = g_string_new(NULL);
+    g_string_append_printf(line, "%s <a href=\"%s\">%s</a>", esc, uri, more);
+    static const struct { const char *page, *title; } also[] = {
+        { "Glossary", N_("Glossary") },
+        { "Principles", N_("Principles") },
+    };
+    for (gsize k = 0; k < G_N_ELEMENTS(also); k++)
+        if (strcmp(page, also[k].page) != 0 && gaudit_help_has(also[k].page)) {
+            g_autofree char *t = g_markup_escape_text(_(also[k].title), -1);
+            g_string_append_printf(line, " · <a href=\"" HELP_SCHEME "%s\">%s</a>", also[k].page, t);
+        }
+    markup = g_string_free(line, FALSE);
     GtkWidget *label = gtk_label_new(NULL);
     gtk_label_set_markup(GTK_LABEL(label), markup);
     gtk_label_set_wrap(GTK_LABEL(label), TRUE);

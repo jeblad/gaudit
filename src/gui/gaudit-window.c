@@ -304,6 +304,11 @@ static guint home_level(GauditWindow *self)
  * none). When nothing of it is shown at the chosen level, a row says so,
  * so no plugin drops out of the list; when its report does not apply here,
  * the group goes. slot: where to keep the group. */
+static const GauditTaskInfo *task_at(gsize i);
+static void group_text(AdwPreferencesGroup *group, const char *text, const char *more);
+static void set_group_when(AdwPreferencesGroup *group, const GauditTaskInfo *task, const char *when,
+                           gboolean show);
+
 static GtkWidget *build_group(GauditWindow *self, const char *title, int task, AdwPreferencesGroup **slot)
 {
     gsize n_tasks;
@@ -328,6 +333,8 @@ static GtkWidget *build_group(GauditWindow *self, const char *title, int task, A
     }
     if (slot != NULL)
         set_weak(slot, group);
+    if (task >= 0)
+        set_group_when(group, task_at((gsize)task), NULL, FALSE);
     gboolean with_task = task >= 0 && task < GAUDIT_WINDOW_MAX_TASKS;
     if (!with_task)
         return GTK_WIDGET(group);
@@ -470,17 +477,49 @@ static gboolean home_timestamps_differ(GauditWindow *self)
     return FALSE;
 }
 
-static void set_group_when(AdwPreferencesGroup *group, const char *when, gboolean show)
+/* A group's description on Home, with Read more where it has a page in the
+ * help: opened there, or in the browser where the help lacks it. */
+static void group_text(AdwPreferencesGroup *group, const char *text, const char *more)
 {
-    if (group == NULL)
-        return;
-    if (!show || when == NULL || when[0] == '\0') {
+    if (text == NULL) {
         adw_preferences_group_set_description(group, NULL);
         return;
     }
-    /* Translators: under a plugin's group on Home, e.g. "Checked at 14:32". */
-    g_autofree char *at = g_strdup_printf(_("Checked at %s"), when);
-    adw_preferences_group_set_description(group, at);
+    gaudit_help_set_terms(GTK_WIDGET(group), text, more);
+    if (more != NULL)
+        gaudit_help_links(GTK_WIDGET(group));
+}
+
+/* The task at index i, or NULL. */
+static const GauditTaskInfo *task_at(gsize i)
+{
+    gsize n;
+    const GauditTaskInfo *tasks = gaudit_tasks_get(&n);
+    return i < n ? &tasks[i] : NULL;
+}
+
+/* A plugin's group on Home is a summary, so its header says in one line
+ * what the plugin does; when the checks on Home ran at different times, the
+ * time it ran follows. */
+static void set_group_when(AdwPreferencesGroup *group, const GauditTaskInfo *task, const char *when,
+                           gboolean show)
+{
+    if (group == NULL)
+        return;
+    const char *what = task != NULL && task->summary != NULL ? _(task->summary) : NULL;
+    g_autofree char *at = NULL, *both = NULL;
+    if (show && when != NULL && when[0] != '\0') {
+        /* Translators: under a plugin's group on Home, e.g. "Checked at 14:32". */
+        at = g_strdup_printf(_("Checked at %s"), when);
+        /* Translators: under a plugin's group on Home: what it does, then when
+         * it ran, e.g. "Shows what each snap may reach beyond its sandbox. ·
+         * Checked at 14:32". */
+        both = what != NULL ? g_strdup_printf(_("%s · %s"), what, at) : NULL;
+    }
+    const char *text = both != NULL ? both : at != NULL ? at : what;
+    /* Read more, to the plugin's own page in the help. */
+    g_autofree char *more = task != NULL && task->wiki != NULL ? gaudit_wiki_link_markup("", task->wiki) : NULL;
+    group_text(group, text, more);
 }
 
 static void set_row_title_when(AdwActionRow *row, const char *title, const char *when,
@@ -508,7 +547,7 @@ static void sync_home_timestamps(GauditWindow *self)
         if (!self->results[i].have || self->results[i].running)
             continue;
         if (self->results[i].rows != NULL && self->results[i].rows->len > 0)
-            set_group_when(self->task_groups[i], self->results[i].when, show);
+            set_group_when(self->task_groups[i], task_at(i), self->results[i].when, show);
         else if (self->results[i].rows == NULL)
             set_row_title_when(self->check_rows[i], self->results[i].title,
                                self->results[i].when, show);
@@ -525,8 +564,7 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
     if (row == NULL)
         return;
     clear_more_rows(self, i);
-    if (self->task_groups[i] != NULL)
-        adw_preferences_group_set_description(self->task_groups[i], NULL);
+    set_group_when(self->task_groups[i], task_at(i), NULL, FALSE);
     GtkWidget *prefix = g_object_get_data(G_OBJECT(row), "gaudit-prefix");
     GtkWidget *old = gtk_widget_get_first_child(prefix);
     if (old != NULL)
@@ -597,7 +635,8 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
             adw_preferences_group_add(self->task_groups[i], GTK_WIDGET(more));
             gtk_widget_set_visible(GTK_WIDGET(more), shown);
         }
-        set_group_when(self->task_groups[i], self->results[i].when, home_timestamps_differ(self));
+        set_group_when(self->task_groups[i], task_at(i), self->results[i].when,
+                       home_timestamps_differ(self));
         return;
     }
     if (self->results[i].have) {
@@ -761,6 +800,47 @@ static AdwNavigationPage *build_home(GauditWindow *self)
     set_weak(&self->home_status, status);
 
     {
+        /* Two paragraphs before the groups, as a plugin's page has: what the
+         * program does, then why it matters, with Read more to the help's
+         * front page. */
+        GtkWidget *intro = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+        GtkWidget *what = gtk_label_new("");
+        gtk_label_set_wrap(GTK_LABEL(what), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(what), 0.0f);
+        gtk_box_append(GTK_BOX(intro), what);
+        gaudit_help_set_terms(what,
+            _("The program checks that the basics of the computer's security are in place and running: "
+              "updates, the firewall, backups, who can read your secrets, and what is shared. It reads, "
+              "and changes nothing unless you ask it to."),
+            NULL);
+        GtkWidget *why = gtk_label_new("");
+        gtk_label_set_wrap(GTK_LABEL(why), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(why), 0.0f);
+        gtk_box_append(GTK_BOX(intro), why);
+        g_autofree char *more = gaudit_wiki_link_markup("", "Home");
+        gaudit_help_set_terms(why,
+            _("Each part left open or out of date is a way in, and they are easy to overlook. "
+              "Seeing what needs attention, and why, lets you put it right without having to guess."),
+            more);
+        gtk_widget_set_tooltip_text(why, _("Read more: in the program's help"));
+        gaudit_help_links(why);
+        gtk_box_append(GTK_BOX(box), intro);
+
+        /* All that follows is the report on this computer: its heading, and
+         * under it what it holds, as on a plugin's page. */
+        GtkWidget *head = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+        GtkWidget *title = gaudit_section_title_new(_("Report"));
+        gtk_widget_set_margin_top(title, 12);
+        gtk_box_append(GTK_BOX(head), title);
+        GtkWidget *lead = gtk_label_new(_("What each check found, one group each. The arrow beside a group's "
+                                          "title opens its whole report."));
+        gtk_label_set_wrap(GTK_LABEL(lead), TRUE);
+        gtk_label_set_xalign(GTK_LABEL(lead), 0.0f);
+        gtk_box_append(GTK_BOX(head), lead);
+        gtk_box_append(GTK_BOX(box), head);
+    }
+
+    {
         /* Host and distribution come from the system and are shown as
          * plain text, never as markup. */
         char host[256], distro[256], full[256];
@@ -780,6 +860,10 @@ static AdwNavigationPage *build_home(GauditWindow *self)
 
         AdwPreferencesGroup *machine = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
         adw_preferences_group_set_title(machine, _("This computer"));
+        /* In one line, as the plugins' groups have it. */
+        g_autofree char *more = gaudit_wiki_link_markup("", "This-Computer");
+        group_text(machine, _("Which computer this is, and whether the program itself can be relied on here."),
+                   more);
         AdwActionRow *id_row = ADW_ACTION_ROW(adw_action_row_new());
         adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(id_row), FALSE);
         adw_preferences_row_set_title(ADW_PREFERENCES_ROW(id_row),

@@ -3,7 +3,11 @@
 <!-- Compiled into the GUI, so every icon the app uses is always there.
      GtkApplication adds <app path>/icons to the icon search: these are
      found by name. The active icon theme still wins where it has the same
-     name, so the look follows the user's theme; these are the fallback. -->
+     name, so the look follows the user's theme; these are the fallback.
+     Every plain color in them, where it was another gray or black, is set
+     to the gray of gaudit-home-symbolic, #2e3436, so they look alike where
+     they are not recolored; colors given on purpose (the accent) and
+     transparency are kept. By John Erling Blad. -->
 <gresources>
   <gresource prefix="/io/github/jeblad/gaudit/icons/scalable/actions">
     <!-- From the GNOME icon library, Jakub Steiner, CC0; its line thinned
@@ -57,9 +61,6 @@
     <file preprocess="xml-stripblanks" alias="gaudit-publicshare-symbolic.svg">icons/scalable/actions/gaudit-publicshare-symbolic.svg</file>
     <!-- Exported with the Icon Library app; source and license to be confirmed. -->
     <file preprocess="xml-stripblanks" alias="emblem-ok-symbolic.svg">icons/scalable/actions/emblem-ok-symbolic.svg</file>
-    <!-- From adwaita-icon-theme, the GNOME Project, used under LGPL-3.0
-         (dual-licensed LGPL-3.0 or CC-BY-SA-3.0). -->
-    <file preprocess="xml-stripblanks" alias="content-loading-symbolic.svg">icons/scalable/actions/content-loading-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-error-symbolic.svg">icons/scalable/actions/dialog-error-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-information-symbolic.svg">icons/scalable/actions/dialog-information-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="dialog-password-symbolic.svg">icons/scalable/actions/dialog-password-symbolic.svg</file>
@@ -122,10 +123,6 @@
          emblem-documents-symbolic, (c) 2018 Sam Hewitt, CC-BY-SA-4.0
          (https://github.com/ubuntu/yaru), renamed so no theme can change it. -->
     <file preprocess="xml-stripblanks" alias="gaudit-documents-symbolic.svg">icons/scalable/actions/gaudit-documents-symbolic.svg</file>
-    <!-- Taking an entry off a list (nothing is deleted, so no bin): the
-         GNOME icon library's ⨯-button-symbolic, Jakub Steiner, CC0, under its
-         own name. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-remove-symbolic.svg">icons/scalable/actions/gaudit-remove-symbolic.svg</file>
     <!-- Running a fix gAudit can do itself, beside the copy button: the
          GNOME icon library's pegged-wheels-symbolic, Jakub Steiner, CC0,
          under its own name. -->

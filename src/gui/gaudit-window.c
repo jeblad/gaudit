@@ -74,6 +74,7 @@ struct _GauditWindow {
     const gaudit_pkg_backend *pkg;
     gboolean have_status;  /* the summary may be shown */
     gboolean home_deferred;  /* opened on one plugin's search: Home's reports run when Home is gone to */
+    int level_restore;       /* the level kept before a search from a notification set its own; -1 none */
     gaudit_verdict worst;
 
     /* Widgets on the Home page while it exists (weak pointers), so rows
@@ -1134,6 +1135,7 @@ static void on_level_dropdown(GObject *dropdown, GParamSpec *pspec, gpointer use
     guint level = gtk_drop_down_get_selected(GTK_DROP_DOWN(dropdown));
     if (level >= N_HOME_LEVELS || level == home_level(self) || self->settings == NULL)
         return;
+    self->level_restore = -1;  /* the user's own choice is kept */
     g_settings_set_string(self->settings, "home-level", home_levels[level]);
     fill_check_rows(self);
     gaudit_window_set_worst(self, self->worst);
@@ -1765,6 +1767,10 @@ void gaudit_window_open_search(GauditWindow *self, const char *task_id, guint le
     /* The level in the header bar, as the search's: every dropdown follows
      * the setting; picking it this way runs nothing else. */
     if (self->settings != NULL && home_level(self) != level) {
+        /* For this session only: the level kept is put back when the
+         * window goes, unless the user picks one meanwhile. */
+        if (self->level_restore < 0)
+            self->level_restore = (int)home_level(self);
         g_settings_set_string(self->settings, "home-level", home_levels[level]);
         fill_check_rows(self);
     }
@@ -2059,6 +2065,11 @@ static void restore_size(GauditWindow *self)
 static void gaudit_window_dispose(GObject *object)
 {
     GauditWindow *win = GAUDIT_WINDOW(object);
+    if (win->level_restore >= 0 && win->settings != NULL) {
+        g_settings_set_string(win->settings, "home-level", home_levels[win->level_restore]);
+        g_settings_sync();
+    }
+    win->level_restore = -1;
     if (win->progress_id != 0) {
         g_source_remove(win->progress_id);
         win->progress_id = 0;
@@ -2108,6 +2119,7 @@ static void gaudit_window_init(GauditWindow *self)
     self->pkg = gaudit_pkg_backend_default();
     self->have_status = FALSE;
     self->worst = GAUDIT_VERDICT_UNKNOWN;
+    self->level_restore = -1;
 
     /* Translators: Title of the main window and its sidebar. */
     gtk_window_set_title(GTK_WINDOW(self), _("Audit Center"));

@@ -236,9 +236,10 @@ static Recheck *recheck_new(GPtrArray *lines, guint item)
 
 /* --- Every file found by the user's own list ----------------------------------
  *
- * The report lists show-up-to of them and a row whose chevron leads here:
- * all that the collection holds, made from it, each with who can read it
- * and the entry that found it; one others can read leads on to its fix. */
+ * Files the Search Found lists show-up-to of them, and its header's
+ * chevron leads to a page with all that the collection holds, made from
+ * it, each with who can read it and the entry that found it; one others
+ * can read leads on to its fix. */
 
 typedef struct {
     GPtrArray *lines;
@@ -271,82 +272,83 @@ static const char *entry_of(GPtrArray *lines, int own)
     return "?";
 }
 
-/* A group's whole list, behind the chevron in its header: the files the
- * user's own list found (own: item is the own-list line), or the secrets
- * only the user can read (item is the summary line). */
-static AdwNavigationPage *list_page(GPtrArray *lines, guint item, gboolean own_list)
+/* Files the Search Found, whole, behind the chevron in the group's header
+ * (item is the summary line): every finding in the group, the program's
+ * and the user's list's, those every account can read first, then those
+ * a group can, then those only the user can read. Those others can read
+ * on a network folder are a group of their own, so not here. */
+static AdwNavigationPage *list_page(GPtrArray *lines, guint item)
 {
-    guint total;
-    gaudit_own_summary own;
     gaudit_secret_finding f0;
     gaudit_secrets_summary sum;
-    if (own_list) {
-        if (gaudit_secrets_parse_own(g_ptr_array_index(lines, item), &own) != 0)
-            return NULL;
-        total = own.count;
-    } else {
-        if (gaudit_secrets_parse_line(g_ptr_array_index(lines, item), &f0, &sum) != 2)
-            return NULL;
-        total = sum.count - sum.others - sum.groups;
-    }
+    if (gaudit_secrets_parse_line(g_ptr_array_index(lines, item), &f0, &sum) != 2)
+        return NULL;
+    guint total = sum.count, far = 0;
+    gaudit_own_summary own;
+    for (guint i = 0; i < lines->len; i++)
+        if (gaudit_secrets_parse_own(g_ptr_array_index(lines, i), &own) == 0) {
+            total += own.count;
+            break;
+        }
     AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
     guint n = 0;
-    for (guint i = 0; i < lines->len; i++) {
-        gaudit_secret_finding f;
-        gaudit_secrets_summary s;
-        gaudit_secret_area area;
-        if (gaudit_secrets_parse_line(g_ptr_array_index(lines, i), &f, &s) != 1
-            || (own_list ? f.own == 0 : (f.own != 0 || f.reach >= GAUDIT_SECRET_GROUP))
-            || !find_area(lines, f.area, &area))
-            continue;
-        g_autofree char *name = g_utf8_make_valid(f.path, -1);
-        g_autofree char *root = g_utf8_make_valid(area.path, -1);
-        g_autofree char *shown = f.area == 0 ? g_strdup_printf("~/%s", name) : g_strdup_printf("%s/%s", root, name);
-        const char *who = f.reach == GAUDIT_SECRET_OTHERS ? P_("Every account can read it")
-                        : f.reach == GAUDIT_SECRET_GROUP  ? P_("Members of a group can read it")
-                                                          : P_("Only you can read it");
-        g_autofree char *entry = own_list ? g_utf8_make_valid(entry_of(lines, f.own), -1) : NULL;
-        g_autofree char *sub = own_list
-            /* Translators: the facts on a row, as "Every account can read it · 0644 · found by *.env". */
-            ? g_strdup_printf(P_("%s · %04o · found by %s"), who, f.mode, entry)
-            /* The kind's name is the rule's; here its permissions only. */
-            : g_strdup_printf("%04o", f.mode);
-        GtkWidget *row = adw_action_row_new();
-        adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
-        adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), shown);
-        adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
-        gboolean bad = f.reach >= GAUDIT_SECRET_GROUP;
-        adw_action_row_add_prefix(ADW_ACTION_ROW(row),
-                                  gaudit_verdict_icon_new(bad ? (area.remote ? GAUDIT_VERDICT_UNKNOWN
-                                                                             : GAUDIT_VERDICT_WARNING)
-                                                              : GAUDIT_VERDICT_OK));
-        if (bad) {
-            adw_action_row_add_suffix(ADW_ACTION_ROW(row), gtk_image_new_from_icon_name("go-next-symbolic"));
-            gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
-            ListRow *r = g_new0(ListRow, 1);
-            r->lines = g_ptr_array_ref(lines);
-            r->item = i;
-            g_signal_connect_data(row, "activated", G_CALLBACK(on_list_row), r,
-                                  (GClosureNotify)(void (*)(void))list_row_free, 0);
+    static const int order[] = { GAUDIT_SECRET_OTHERS, GAUDIT_SECRET_GROUP, -1 };
+    for (guint pass = 0; pass < G_N_ELEMENTS(order); pass++)
+        for (guint i = 0; i < lines->len; i++) {
+            gaudit_secret_finding f;
+            gaudit_secrets_summary s;
+            gaudit_secret_area area;
+            if (gaudit_secrets_parse_line(g_ptr_array_index(lines, i), &f, &s) != 1
+                || !find_area(lines, f.area, &area))
+                continue;
+            gboolean bad = f.reach >= GAUDIT_SECRET_GROUP;
+            if (order[pass] >= 0 ? (int)f.reach != order[pass] : bad)
+                continue;
+            if (bad && area.remote) {  /* in a group of its own */
+                far++;
+                continue;
+            }
+            g_autofree char *name = g_utf8_make_valid(f.path, -1);
+            g_autofree char *root = g_utf8_make_valid(area.path, -1);
+            g_autofree char *shown = f.area == 0 ? g_strdup_printf("~/%s", name)
+                                                 : g_strdup_printf("%s/%s", root, name);
+            const char *who = f.reach == GAUDIT_SECRET_OTHERS ? P_("Every account can read it")
+                            : f.reach == GAUDIT_SECRET_GROUP  ? P_("Members of a group can read it")
+                                                              : P_("Only you can read it");
+            g_autofree char *entry = f.own > 0 ? g_utf8_make_valid(entry_of(lines, f.own), -1) : NULL;
+            g_autofree char *sub = entry != NULL
+                /* Translators: the facts on a row, as "Every account can read it · 0644 · found by *.env". */
+                ? g_strdup_printf(P_("%s · %04o · found by %s"), who, f.mode, entry)
+                /* Translators: the facts on a row, as "Only you can read it · 0600". */
+                : g_strdup_printf(P_("%s · %04o"), who, f.mode);
+            GtkWidget *row = adw_action_row_new();
+            adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(row), FALSE);
+            adw_preferences_row_set_title(ADW_PREFERENCES_ROW(row), shown);
+            adw_action_row_set_subtitle(ADW_ACTION_ROW(row), sub);
+            adw_action_row_add_prefix(ADW_ACTION_ROW(row),
+                                      gaudit_verdict_icon_new(bad ? GAUDIT_VERDICT_WARNING : GAUDIT_VERDICT_OK));
+            if (bad) {
+                adw_action_row_add_suffix(ADW_ACTION_ROW(row), gtk_image_new_from_icon_name("go-next-symbolic"));
+                gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), TRUE);
+                ListRow *r = g_new0(ListRow, 1);
+                r->lines = g_ptr_array_ref(lines);
+                r->item = i;
+                g_signal_connect_data(row, "activated", G_CALLBACK(on_list_row), r,
+                                      (GClosureNotify)(void (*)(void))list_row_free, 0);
+            }
+            adw_preferences_group_add(group, row);
+            n++;
         }
-        adw_preferences_group_add(group, row);
-        n++;
-    }
+    total = total > far ? total - far : 0;
     AdwStatusPage *status = ADW_STATUS_PAGE(adw_status_page_new());
     gaudit_status_page_top(status);
     adw_status_page_set_icon_name(status, "gaudit-status-info-symbolic");
-    const char *title = own_list ? P_("From Your Own List") : P_("Only you can read these");
+    const char *title = P_("Files the Search Found");
     adw_status_page_set_title(status, title);
-    g_autofree char *lead = own_list
-        ? (total > n
-           /* Translators: %u are counts of files. */
-           ? g_strdup_printf(P_("Showing %u of the %u files found by your own list, those others can read first."),
-                             n, total)
-           : g_strdup_printf(P_("All %u files found by your own list, those others can read first."), n))
-        : (total > n
-           /* Translators: %u are counts of secrets. */
-           ? g_strdup_printf(P_("Showing %u of the %u secrets only you can read."), n, total)
-           : g_strdup_printf(P_("All %u secrets only you can read."), n));
+    g_autofree char *lead = total > n
+        /* Translators: %u are counts of files. */
+        ? g_strdup_printf(P_("Showing %u of the %u files the search found, those others can read first."), n, total)
+        : g_strdup_printf(P_("All %u files the search found, those others can read first."), n);
     adw_status_page_set_description(status, lead);
     GtkWidget *clamp = adw_clamp_new();
     adw_clamp_set_child(ADW_CLAMP(clamp), GTK_WIDGET(group));
@@ -363,10 +365,8 @@ static AdwNavigationPage *list_page(GPtrArray *lines, guint item, gboolean own_l
  * from the report: a rule can name a fix, not write one. */
 AdwNavigationPage *gaudit_private_files_fix_page(const char *fix_id, GPtrArray *lines, guint item)
 {
-    if (g_strcmp0(fix_id, "own-list-all") == 0 && lines != NULL && item < lines->len)
-        return list_page(lines, item, TRUE);
-    if (g_strcmp0(fix_id, "only-you-all") == 0 && lines != NULL && item < lines->len)
-        return list_page(lines, item, FALSE);
+    if (g_strcmp0(fix_id, "found-all") == 0 && lines != NULL && item < lines->len)
+        return list_page(lines, item);
     gaudit_secret_finding f;
     gaudit_secrets_summary s;
     gaudit_secret_area area;

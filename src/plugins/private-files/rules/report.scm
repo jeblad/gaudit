@@ -144,20 +144,26 @@
     ((2) (msg (G_ "Members of a group can read it")))
     (else (msg (G_ "Only you can read it")))))
 
+;; Who can read it, as a later fragment of a row in Files the Search Found.
+(define (reach-later item)
+  (if (= (field item 'reach) 3)
+      (msg (G_ "every account can read it"))
+      (msg (G_ "members of a group can read it"))))
+
 (define (row areas entry)
   (let* ((n (car entry))
          (item (cdr entry))
          (far (remote? areas item))
          (bad (problem? item))
+         (facts (msg (if (and bad far)
+                         (G_ "{kind} · {mode} · on a network folder")
+                         (G_ "{kind} · {mode}"))
+                     (list 'kind (reason-text (field item 'reason)))
+                     (list 'mode (octal (field item 'mode)))))
          (head (list 'row
                      (list 'verdict (cond ((and bad far) 'unknown) (bad 'warning) (else 'ok)))
                      (list 'title (list 'text (shown-path areas item)))
-                     (list 'subtitle
-                           (msg (if (and bad far)
-                                    (G_ "{kind} · {mode} · on a network folder")
-                                    (G_ "{kind} · {mode}"))
-                                (list 'kind (reason-text (field item 'reason)))
-                                (list 'mode (octal (field item 'mode))))))))
+                     (list 'subtitle (if (and bad (not far)) (join facts (reach-later item)) facts)))))
     (if bad
         (append head (list (list 'fix (if (and (= (field item 'area) 0)
                                                (equal? (field item 'path) "."))
@@ -210,21 +216,6 @@
                       (if summary (list (list 'summary summary)) '()))
               (map (lambda (e) (append (row areas e) (list short))) mine)))))
 
-;; Those only the user can read: one row, never a row each.
-(define (only-you-section findings summary-n)
-  (let* ((mine (map cdr (keep (lambda (e) (< (field (cdr e) 'reach) 2)) findings)))
-         (n (length mine))
-         (forms (N_ "{n} secret found, only you can read it" "{n} secrets found, only you can read them")))
-    (if (= n 0)
-        '()
-        (list (list 'section (list 'title (msg (G_ "Only you can read these")))
-                    (list 'description (msg (G_ "This is how [[secrets|Glossary#secret]] should be kept. They are counted here, not listed one by one.")))
-                    (list 'summary (msgn forms n (list 'n n)))
-                    ;; The chevron in the header leads to the whole list.
-                    (list 'fix 'only-you-all (list 'item summary-n)))
-              (append (ok-row n forms (tally (map (lambda (i) (field i 'reason)) mine)) reason-text)
-                      (list (list 'short (msgn (N_ "{n} secret" "{n} secrets") n (list 'n n)))))))))
-
 ;; --- The user's own list --------------------------------------------------
 
 (define (own? item) (field item 'entry))
@@ -268,42 +259,49 @@
 (define (drop lst n)
   (if (or (null? lst) (<= n 0)) lst (drop (cdr lst) (- n 1))))
 
-;; Its own group. Those others can read are a row each, naming the entry
-;; that found it: at most show-up-to of them, then a row saying how many
-;; there are, whose chevron leads to a page with all that were sent (the
-;; own-list line names it). Those only the user can read are one row.
-(define (own-section areas looks own-entries own-line own-line-n)
-  (if (or (not own-line) (null? own-entries))
-      '()
-      (let* ((up-to (field own-line 'show-up-to))
-             (count (field own-line 'count))
-             (bad-count (+ (field own-line 'others) (field own-line 'groups)))
-             (ok-count (- count bad-count))
-             (bad-entries (keep (lambda (e) (problem? (cdr e))) own-entries))
-             (ok-items (map cdr (keep (lambda (e) (not (problem? (cdr e)))) own-entries)))
-             (rows (map (lambda (e) (own-row areas looks e)) bad-entries))
-             (listed (take rows up-to))
-             (rest (drop rows up-to))
-             (forms (N_ "{n} file found by your list, only you can read it"
-                        "{n} files found by your list, only you can read them"))
-             (short (list 'short (msgn (N_ "{n} file" "{n} files") count (list 'n count))))
-             (more (if (or (pair? rest) (< (length rows) bad-count))
-                       (list (list 'row (list 'verdict (worst rest))
-                                   (list 'title (msg (G_ "Showing {shown} of {count}")
-                                                     (list 'shown (length listed)) (list 'count bad-count)))
-                                   (list 'subtitle (msg (G_ "The list is cut short here")))
-                                   (list 'fix 'own-list-all (list 'item own-line-n))))
-                       '()))
-             (fine (if (> ok-count 0)
-                       (list (ok-row ok-count forms
-                                     (tally (map (lambda (i) (entry-text looks i)) ok-items))
-                                     (lambda (text) (list 'text text))))
-                       '())))
-        (cons (list 'section (list 'title (msg (G_ "From Your Own List")))
-                    (list 'description (msg (G_ "Found by the names you added under Parameters, judged by who can read them.")))
-                    (list 'summary (msgn forms count (list 'n count)))
-                    (list 'fix 'own-list-all (list 'item own-line-n)))
-              (map (lambda (r) (append r (list short))) (append listed more fine))))))
+;; --- Files the Search Found ----------------------------------------------
+;;
+;; One group, as Flatpak's Apps in a Sandbox: those others can read are a
+;; row each, with the fix, every account first; those the user's own list
+;; found the same, naming the entry, at most show-up-to of them, then a
+;; row saying how many; those only the user can read, the program's and
+;; the list's together, are one row with a check mark. The chevron in the
+;; header leads to a page with every file in the group.
+(define (found-section areas looks findings own-entries own-line summary-n far)
+  (let* ((bad (keep (lambda (e) (and (problem? (cdr e)) (not (far (cdr e))))) findings))
+         (ok-items (map cdr (keep (lambda (e) (not (problem? (cdr e)))) findings)))
+         (up-to (if own-line (field own-line 'show-up-to) 50))
+         (own-bad-count (if own-line (+ (field own-line 'others) (field own-line 'groups)) 0))
+         (own-ok-count (if own-line (- (field own-line 'count) own-bad-count) 0))
+         (own-bad (keep (lambda (e) (problem? (cdr e))) own-entries))
+         (own-ok (map cdr (keep (lambda (e) (not (problem? (cdr e)))) own-entries)))
+         (own-rows (map (lambda (e) (own-row areas looks e)) own-bad))
+         (own-listed (take own-rows up-to))
+         (own-rest (drop own-rows up-to))
+         (more (if (or (pair? own-rest) (< (length own-rows) own-bad-count))
+                   (list (list 'row (list 'verdict (worst own-rest))
+                               (list 'title (msg (G_ "Showing {shown} of {count} found by your own list")
+                                                 (list 'shown (length own-listed)) (list 'count own-bad-count)))
+                               (list 'subtitle (msg (G_ "The list is cut short here")))
+                               (list 'fix 'found-all (list 'item summary-n))))
+                   '()))
+         (ok-n (+ (length ok-items) own-ok-count))
+         (forms (N_ "{n} file found that only you can read" "{n} files found that only you can read"))
+         (tallied (tally (append (map (lambda (i) (cons 'r (field i 'reason))) ok-items)
+                                 (map (lambda (i) (cons 'e (entry-text looks i))) own-ok))))
+         (name (lambda (key) (if (eq? (car key) 'r) (reason-text (cdr key)) (list 'text (cdr key)))))
+         (fine (if (> ok-n 0) (list (ok-row ok-n forms tallied name)) '()))
+         (rows (append (map (lambda (e) (row areas e)) bad) own-listed more fine)))
+    (if (null? rows)
+        '()
+        (cons (append (list 'section (list 'title (msg (G_ "Files the Search Found")))
+                            (list 'description (msg (G_ "Those others can read are listed one by one, each with its fix. Those only you can read are counted in one row."))))
+                      (if (> ok-n 0) (list (list 'summary (msgn forms ok-n (list 'n ok-n)))) '())
+                      (list (list 'fix 'found-all (list 'item summary-n))))
+              ;; No short: Home names the files with a problem by their
+              ;; paths, as Flatpak names its apps, never a count that takes
+              ;; in those that are fine.
+              rows))))
 
 (define (count-of pred entries)
   (length (keep (lambda (e) (pred (cdr e))) entries)))
@@ -487,10 +485,6 @@
                       (cond ((null? es) #f)
                             ((eq? (car (cdar es)) 'secrets) (caar es))
                             (else (loop (cdr es))))))
-         (own-line-n (let loop ((es entries))
-                       (cond ((null? es) #f)
-                             ((eq? (car (cdar es)) 'own-list) (caar es))
-                             (else (loop (cdr es))))))
          (looks (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'look-for)) entries)))
          (stats (map cdr (keep (lambda (e) (eq? (car (cdr e)) 'area-stats)) entries)))
          (far (lambda (item) (and (problem? item) (remote? searched item))))
@@ -505,22 +499,11 @@
          ;; Why it matters, with the one link to the wiki.
          (list (list 'note (msg (G_ "A [[secret|Glossary#secret]] is only as safe as the file it is in. If another account on this computer can read the file, so can every program that runs as that account."))
                      (list 'more "Private-Files")))
-         (section searched findings
-                  (lambda (i) (and (= (field i 'reach) 3) (not (far i))))
-                  (G_ "Every account can read these")
-                  (G_ "Any other account on this computer can read them, including programs running as those accounts.")
-                  #f)
-         (section searched findings
-                  (lambda (i) (and (= (field i 'reach) 2) (not (far i))))
-                  (G_ "Members of a group can read these")
-                  (G_ "Accounts in a group that has access to the file, or to a folder on the way, can read them.")
-                  #f)
+         (found-section searched looks findings own-entries own-line summary-n far)
          (section searched findings far
                   (G_ "On network folders, perhaps readable by others")
                   (G_ "This computer shows them as readable by others, but on a network folder the server decides.")
                   #f)
-         (only-you-section findings summary-n)
-         (own-section searched looks own-entries own-line own-line-n)
          (searched-section summary (quick? input) entries areas stats)
          (rechecked-notes entries)
          (notes summary stats (count-of problem? findings))))))

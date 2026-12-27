@@ -1016,6 +1016,11 @@ static AdwPreferencesGroup *read_limit_group(const GauditTaskInfo *task, gboolea
 {
     static const guint sizes[] = GAUDIT_TASK_READ_LIMITS;
     AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+    adw_preferences_group_set_title(group, _("Limits"));
+    /* Quick reads nothing, so there only the report's limit is shown. */
+    adw_preferences_group_set_description(group, task->param_read_limit && reads
+        ? _("How much of each file the search reads, and how many findings the report shows.")
+        : _("How many findings the report shows."));
     if (task->param_read_limit && reads) {
         GtkStringList *names = gtk_string_list_new(NULL);
         guint now = gaudit_task_read_limit(task), selected = 0;
@@ -1230,25 +1235,15 @@ GtkWidget *gaudit_task_params_new(const GauditTaskInfo *task)
     gtk_box_append(GTK_BOX(box), groups);
     params_fill(ps);
 
-    /* Undo at the far left, with what it puts back. */
+    /* Undo at the far left, with what it puts back; Cancel and Run at the
+     * right, neither the default: a run by hand, at the level chosen, with
+     * the configuration above. Kept apart, so a second click cannot undo
+     * what was just set off. */
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *undo = gtk_button_new_with_mnemonic(_("_Undo"));
     gtk_widget_set_tooltip_text(undo, _("Restore the configuration the report below was made with"));
     g_signal_connect(undo, "clicked", G_CALLBACK(on_params_undo), ps);
     gtk_box_append(GTK_BOX(row), undo);
-    gtk_box_append(GTK_BOX(box), row);
-    params_weak(&ps->undo, undo);
-    params_buttons(ps);
-    return box;
-}
-
-GtkWidget *gaudit_task_run_now_new(GtkWidget *params)
-{
-    Params *ps = params != NULL ? g_object_get_data(G_OBJECT(params), "gaudit-params") : NULL;
-    g_return_val_if_fail(ps != NULL, NULL);
-    /* Cancel and Run at the right, neither the default: a run by hand, at
-     * the level chosen, with the configuration above. */
-    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     GtkWidget *gap = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_hexpand(gap, TRUE);
     gtk_box_append(GTK_BOX(row), gap);
@@ -1260,13 +1255,14 @@ GtkWidget *gaudit_task_run_now_new(GtkWidget *params)
     gtk_widget_set_tooltip_text(run, _("Run it now, at the level chosen, with the configuration above"));
     g_signal_connect(run, "clicked", G_CALLBACK(on_params_search), ps);
     gtk_box_append(GTK_BOX(row), run);
+    gtk_box_append(GTK_BOX(box), row);
+    params_weak(&ps->undo, undo);
     params_weak(&ps->cancel, cancel);
     params_weak(&ps->search, run);
     params_buttons(ps);
     /* Whether a run is under way changes without a signal here. */
-    if (ps->tick == 0)
-        ps->tick = g_timeout_add_seconds(1, on_params_tick, ps);
-    return row;
+    ps->tick = g_timeout_add_seconds(1, on_params_tick, ps);
+    return box;
 }
 
 /* --- Page 0: about the plugin ---------------------------------------------- */

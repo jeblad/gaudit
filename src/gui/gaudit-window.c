@@ -654,12 +654,12 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
     gboolean needs_admin = missing != NULL && missing->len == 0 && self->results[i].note == NULL
                            && gaudit_task_home_needs_admin(task, home_level(self))
                            && !gaudit_session_can_elevate();
-    /* A row that needs the user to switch to administrator gets a question
-     * mark: something must be done. Otherwise the plugin's own icon, also
-     * where the account cannot become administrator: nothing to be done
-     * here. */
-    gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
-        waits_for_admin ? "gaudit-row-question-waiting-symbolic" : task->icon));
+    /* A row that waits for the user to switch to administrator has the
+     * spinner, as every row that waits. Otherwise the plugin's own icon,
+     * also where the account cannot become administrator: nothing to be
+     * done here. */
+    gtk_box_append(GTK_BOX(prefix), waits_for_admin ? row_spinner()
+                                                    : gtk_image_new_from_icon_name(task->icon));
     adw_action_row_set_subtitle(row, missing == NULL ? _("Not available on this system")
                                    : missing->len > 0 ? _("Software is missing")
                                    : self->results[i].note != NULL ? self->results[i].note
@@ -717,8 +717,7 @@ static void fill_self_row(GauditWindow *self)
     }
     gboolean can = gaudit_session_can_elevate();
     gboolean waits = !gaudit_session_elevated() && can;
-    gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
-        waits ? "gaudit-row-question-waiting-symbolic" : "gaudit-status-unknown-symbolic"));
+    gtk_box_append(GTK_BOX(prefix), waits ? row_spinner() : verdict_icon(GAUDIT_VERDICT_UNKNOWN));
     adw_action_row_set_subtitle(row, self->self_note != NULL ? self->self_note
                                    : waits ? _("Switch to administrator to run this check")
                                    : !can ? admin_needed_text()

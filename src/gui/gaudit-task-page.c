@@ -1298,7 +1298,7 @@ static void add_from(AdwPreferencesPage *page, const GauditTaskInfo *task, Gaudi
     GtkWidget *card = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_widget_add_css_class(card, "card");
     GtkWidget *icon = gtk_image_new_from_icon_name(params ? "preferences-system-symbolic"
-                                                   : home ? "gaudit-home-symbolic"
+                                                   : home ? "gaudit-page-home-symbolic"
                                                           : "gaudit-documents-symbolic");
     gtk_image_set_pixel_size(GTK_IMAGE(icon), 32);
     gtk_widget_set_valign(icon, GTK_ALIGN_START);
@@ -1394,7 +1394,7 @@ AdwNavigationPage *gaudit_home_info_page_new(void)
         .id = "home",
         .title = N_("Home"),
         .summary = N_("Overall status"),
-        .icon = "gaudit-home-symbolic",
+        .icon = "gaudit-page-home-symbolic",
         .details = N_("Home shows the state of this computer at a glance. At the top, which "
                       "computer this is and how the program checks it. Below, one group for each "
                       "check, with a short summary of what it found: a check mark when all is "

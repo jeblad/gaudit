@@ -265,7 +265,7 @@ GtkWidget *gaudit_folders_group_new(const GauditTaskInfo *task)
     adw_preferences_row_set_use_markup(ADW_PREFERENCES_ROW(home), FALSE);
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(home), _("Your Home Folder"));
     adw_action_row_set_subtitle(ADW_ACTION_ROW(home), _("Always searched"));
-    adw_action_row_add_prefix(ADW_ACTION_ROW(home), gtk_image_new_from_icon_name("gaudit-home-symbolic"));
+    adw_action_row_add_prefix(ADW_ACTION_ROW(home), gtk_image_new_from_icon_name("gaudit-page-home-symbolic"));
     gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(home), FALSE);
     adw_preferences_group_add(group, home);
 

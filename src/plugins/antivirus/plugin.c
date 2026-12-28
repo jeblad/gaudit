@@ -43,7 +43,7 @@ const GauditTaskInfo gaudit_plugin_antivirus = {
                        "These are recommendations:\n"
                        "• no scheduled scan\n"
                        "• no program to scan with"),
-    .icon = "gaudit-bug-symbolic",
+    .icon = "gaudit-page-antivirus-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

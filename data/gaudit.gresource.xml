@@ -5,7 +5,7 @@
      found by name. The active icon theme still wins where it has the same
      name, so the look follows the user's theme; these are the fallback.
      Every plain color in them, where it was another gray or black, is set
-     to the gray of gaudit-home-symbolic, #2e3436, so they look alike where
+     to the gray of gaudit-page-home-symbolic, #2e3436, so they look alike where
      they are not recolored; colors given on purpose (the accent) and
      transparency are kept. By John Erling Blad. -->
 <gresources>
@@ -13,55 +13,55 @@
     <!-- From the GNOME icon library, Jakub Steiner, CC0; its line thinned
          from 2 to 1.5 px to match the other sidebar icons, by John Erling Blad
         . -->
-    <file preprocess="xml-stripblanks" alias="gaudit-fire-symbolic.svg">icons/scalable/actions/gaudit-fire-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-firewall-symbolic.svg">icons/scalable/actions/gaudit-page-firewall-symbolic.svg</file>
     <!-- Backup's sidebar icon: backups-app-symbolic from the Yaru icon theme,
          (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no theme replaces
          it (identical with Yaru's file, checked 2026-11-23), its frame made
          heavier inward, 1 to about 1.5 px, the figure inside unchanged, by John
          Erling Blad. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-backup-symbolic.svg">icons/scalable/actions/gaudit-backup-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-backup-symbolic.svg">icons/scalable/actions/gaudit-page-backup-symbolic.svg</file>
     <!-- Cloud Services' sidebar icon, under its own name so no theme replaces
          it: drawn again for gAudit after the shape of weather-cloudy-symbolic,
          with 1.5 px lines like the bug and the fire, by John Erling Blad (that icon's source and license to be
          confirmed). -->
-    <file preprocess="xml-stripblanks" alias="gaudit-cloud-service-symbolic.svg">icons/scalable/actions/gaudit-cloud-service-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-cloud-symbolic.svg">icons/scalable/actions/gaudit-page-cloud-symbolic.svg</file>
     <!-- The AppImages plugin's sidebar icon, under its own name so no theme
          replaces it: the AppImage logo (an arrow above a gear), with the
          rounded square around it taken away and the arrow and gear filled,
          changed by John Erling Blad. The logo is a simplified version of the
          one shown at appimage.org; the copy it was made from was marked CC0,
          which is not known to hold for the logo itself. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-appimage-symbolic.svg">icons/scalable/actions/gaudit-appimage-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-appimage-symbolic.svg">icons/scalable/actions/gaudit-page-appimage-symbolic.svg</file>
     <!-- Flatpak's sidebar icon, under its own name so no theme replaces it:
          the Flatpak logo, licensed CC-BY-3.0, changed by John Erling Blad.
          CC-BY-3.0 asks that the creator is named, the
          license and the source are given, and that a change is stated; the
          logo comes from the press page at flatpak.org/press, which gives no
          more about how to credit it, so the README names it and the page. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-flatpak-symbolic.svg">icons/scalable/actions/gaudit-flatpak-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-flatpak-symbolic.svg">icons/scalable/actions/gaudit-page-flatpak-symbolic.svg</file>
     <!-- Antivirus' sidebar icon: bug-symbolic from the GNOME icon library,
          Jakub Steiner, CC0 (its own metadata), under its own name, its line
          thinned from 2 to 1.5 px to match the other sidebar icons, by John
          Erling Blad. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-bug-symbolic.svg">icons/scalable/actions/gaudit-bug-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-antivirus-symbolic.svg">icons/scalable/actions/gaudit-page-antivirus-symbolic.svg</file>
     <!-- File Sharing's sidebar icon: manage-symbolic from the GNOME icon
          library, Jakub Steiner, CC0 (its own metadata), under its own name,
          its line thinned from 2 to 1.5 px to match the other sidebar icons, by
          John Erling Blad. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-fileshare-symbolic.svg">icons/scalable/actions/gaudit-fileshare-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-file-sharing-symbolic.svg">icons/scalable/actions/gaudit-page-file-sharing-symbolic.svg</file>
     <!-- Snap's sidebar icon: package-snap-symbolic from the Yaru icon theme,
          (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no theme replaces
          it; it marks Snap, the product it belongs to. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-snap-symbolic.svg">icons/scalable/actions/gaudit-snap-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-snap-symbolic.svg">icons/scalable/actions/gaudit-page-snap-symbolic.svg</file>
     <!-- Shared Folder's sidebar icon: folder-publicshare-symbolic from the Yaru
          icon theme, (C) Sam Hewitt, CC-BY-SA-4.0, under its own name so no
          theme replaces it; drawn again with 1.5 px lines like the other
          sidebar icons, its rings and bands where Yaru has them, by John Erling
          Blad. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-publicshare-symbolic.svg">icons/scalable/actions/gaudit-publicshare-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-shared-folder-symbolic.svg">icons/scalable/actions/gaudit-page-shared-folder-symbolic.svg</file>
     <!-- Exported with the Icon Library app; source and license to be confirmed. -->
     <file preprocess="xml-stripblanks" alias="edit-copy-symbolic.svg">icons/scalable/actions/edit-copy-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="gaudit-home-symbolic.svg">icons/scalable/actions/gaudit-home-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-home-symbolic.svg">icons/scalable/actions/gaudit-page-home-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="go-next-symbolic.svg">icons/scalable/actions/go-next-symbolic.svg</file>
     <!-- Mirrored for right-to-left, under both names GTK has looked for. -->
     <file preprocess="xml-stripblanks" alias="go-next-rtl-symbolic.svg">icons/scalable/actions/go-next-rtl-symbolic.svg</file>
@@ -116,10 +116,10 @@
     <file preprocess="xml-stripblanks" alias="gaudit-status-info-symbolic.svg">icons/scalable/actions/gaudit-status-info-symbolic.svg</file>
     <!-- The Updates plugin's sidebar icon: adwaita-icon-theme's
          package-x-generic-symbolic (LGPL-3.0, as above), renamed. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-packages-symbolic.svg">icons/scalable/actions/gaudit-packages-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-updates-symbolic.svg">icons/scalable/actions/gaudit-page-updates-symbolic.svg</file>
     <!-- The Remote Access plugin's sidebar icon: adwaita-icon-theme's
          screen-shared-symbolic (LGPL-3.0, as above), renamed. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-shared-symbolic.svg">icons/scalable/actions/gaudit-shared-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-remote-access-symbolic.svg">icons/scalable/actions/gaudit-page-remote-access-symbolic.svg</file>
     <!-- A plugin's reports in its sidebar folder: the Yaru icon theme's
          emblem-documents-symbolic, (c) 2018 Sam Hewitt, CC-BY-SA-4.0
          (https://github.com/ubuntu/yaru), renamed so no theme can change it. -->
@@ -149,7 +149,7 @@
     <file preprocess="xml-stripblanks" alias="gaudit-row-info-symbolic.svg">icons/scalable/actions/gaudit-row-info-symbolic.svg</file>
     <!-- The Private Files plugin's sidebar icon: adwaita-icon-theme's
          dialog-password-symbolic (LGPL-3.0, as above), renamed. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-private-files-symbolic.svg">icons/scalable/actions/gaudit-private-files-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-page-private-files-symbolic.svg">icons/scalable/actions/gaudit-page-private-files-symbolic.svg</file>
     <!-- The user/administrator switch: from the GNOME icon library, Jakub
          Steiner, CC0 (one person, and two, the front one in the accent
          color), under own names so no theme can change or hide them. -->

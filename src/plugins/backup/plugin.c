@@ -37,7 +37,7 @@ const GauditTaskInfo gaudit_plugin_backup = {
                        "\n"
                        "A manual backup is only noted as a fact while another backup is up to date. "
                        "Having no program for backups is a recommendation."),
-    .icon = "gaudit-backup-symbolic",
+    .icon = "gaudit-page-backup-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

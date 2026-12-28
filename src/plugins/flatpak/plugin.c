@@ -41,7 +41,7 @@ const GauditTaskInfo gaudit_plugin_flatpak = {
                        "also notes whether an app downloads software from its vendor, and whether "
                        "Flathub has verified who publishes it. Each problem leads to what can be "
                        "done."),
-    .icon = "gaudit-flatpak-symbolic",
+    .icon = "gaudit-page-flatpak-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

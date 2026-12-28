@@ -28,7 +28,7 @@ const GauditTaskInfo gaudit_plugin_firewall = {
                        "how many services listen for connections from the network. A problem "
                        "leads on to what to do about it. Without the rules, the report says "
                        "only how the programs are set up."),
-    .icon = "gaudit-fire-symbolic",
+    .icon = "gaudit-page-firewall-symbolic",
     .capabilities = NULL,  /* reads the kernel's rules: nothing to install */
     .params = NULL,
     .n_params = 0,

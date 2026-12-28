@@ -363,7 +363,7 @@ static void on_show_writing(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpo
     close_window(app, uuid);
     g_autofree char *title = g_strdup_printf(_("Writing the copy to %s"), w->name);
     GtkWidget *page = adw_status_page_new();
-    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-page-backup-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
     if (w->page != NULL)
         g_object_remove_weak_pointer(G_OBJECT(w->page), (gpointer *)&w->page);
@@ -1283,7 +1283,7 @@ static void on_show_room(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpoint
         name, other_shown, day);
 
     GtkWidget *page = adw_status_page_new();
-    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-page-backup-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
     g_autofree char *escaped = g_markup_escape_text(text, -1);
     adw_status_page_set_description(ADW_STATUS_PAGE(page), escaped);
@@ -1345,7 +1345,7 @@ static void on_show(G_GNUC_UNUSED GSimpleAction *a, GVariant *param, gpointer ap
     g_autofree char *text = where[0] != '\0' ? g_strdup_printf("%s\n\n%s", body, where) : g_strdup(body);
 
     GtkWidget *page = adw_status_page_new();
-    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-page-backup-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), title);
     /* A status page's description is markup: the mount point comes from
      * the system, so it is escaped and shown as plain text. */
@@ -1401,7 +1401,7 @@ static void on_activate(GApplication *app, G_GNUC_UNUSED gpointer unused)
         return;
     }
     GtkWidget *page = adw_status_page_new();
-    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-backup-symbolic");
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-page-backup-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), _("Secondary Copies"));
     adw_status_page_set_description(ADW_STATUS_PAGE(page),
         _("When one of your external disks for secondary copies is plugged in, the program offers to write a copy "

@@ -44,7 +44,7 @@ const GauditTaskInfo gaudit_plugin_private_files = {
                        "where they are.\n\n"
                        "The notes at the end say what the search left out, and where it stopped "
                        "before the end."),
-    .icon = "gaudit-private-files-symbolic",
+    .icon = "gaudit-page-private-files-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

@@ -2132,7 +2132,7 @@ static void gaudit_window_init(GauditWindow *self)
     self->sidebar = GTK_LIST_BOX(gtk_list_box_new());
     gtk_widget_add_css_class(GTK_WIDGET(self->sidebar), "navigation-sidebar");
     gtk_list_box_append(self->sidebar,
-                        sidebar_row("gaudit-home-symbolic", _("Home"), _("Overall status")));
+                        sidebar_row("gaudit-page-home-symbolic", _("Home"), _("Overall status")));
     gsize n_tasks;
     const GauditTaskInfo *tasks = gaudit_tasks_get(&n_tasks);
     for (gsize i = 0; i < n_tasks; i++)

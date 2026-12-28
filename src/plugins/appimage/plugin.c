@@ -36,7 +36,7 @@ const GauditTaskInfo gaudit_plugin_appimage = {
                        "An AppImage can carry its own update information, and the report then says so. "
                        "The program never runs it, since it knows nothing about the app inside and "
                        "there is no signature to check. Running it is your own responsibility."),
-    .icon = "gaudit-appimage-symbolic",
+    .icon = "gaudit-page-appimage-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

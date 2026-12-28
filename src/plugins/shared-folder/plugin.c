@@ -50,7 +50,7 @@ const GauditTaskInfo gaudit_plugin_shared_folder = {
                        "recommendation. From the Thorough level, every other folder a service "
                        "shares is searched too. A folder on another disk, a network folder or a "
                        "link is not searched."),
-    .icon = "gaudit-publicshare-symbolic",
+    .icon = "gaudit-page-shared-folder-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

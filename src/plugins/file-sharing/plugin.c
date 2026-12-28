@@ -49,7 +49,7 @@ const GauditTaskInfo gaudit_plugin_file_sharing = {
                        "\n"
                        "At the Thorough level, what is shared is also searched for files that "
                        "look like secrets."),
-    .icon = "gaudit-fileshare-symbolic",
+    .icon = "gaudit-page-file-sharing-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

@@ -45,7 +45,7 @@ const GauditTaskInfo gaudit_plugin_updates = {
                        "\n"
                        "At the Thorough level it also looks at package files that were changed. "
                        "Each problem is marked with a warning and leads on to what to do about it."),
-    .icon = "gaudit-packages-symbolic",
+    .icon = "gaudit-page-updates-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

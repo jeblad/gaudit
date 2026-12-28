@@ -51,7 +51,7 @@ const GauditTaskInfo gaudit_plugin_snap = {
                        "the snap, and a recommendation when it has. Without verification, someone "
                        "other than the developer is one more who can change what runs. Each "
                        "problem leads to what can be done."),
-    .icon = "gaudit-snap-symbolic",
+    .icon = "gaudit-page-snap-symbolic",
     .capabilities = NULL,
     .params = NULL,
     .n_params = 0,

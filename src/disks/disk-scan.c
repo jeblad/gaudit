@@ -527,7 +527,7 @@ static gboolean on_stop_signal(gpointer app)
 static void on_activate(GApplication *app, G_GNUC_UNUSED gpointer unused)
 {
     GtkWidget *page = adw_status_page_new();
-    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-bug-symbolic");
+    adw_status_page_set_icon_name(ADW_STATUS_PAGE(page), "gaudit-page-antivirus-symbolic");
     adw_status_page_set_title(ADW_STATUS_PAGE(page), _("Disk Scan"));
     adw_status_page_set_description(ADW_STATUS_PAGE(page),
         _("When a disk is plugged in that has not been scanned for a while, the program offers to scan it for "

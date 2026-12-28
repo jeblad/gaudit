@@ -373,26 +373,29 @@ static GtkWidget *wrapped_label(const char *text)
 
 GtkWidget *gaudit_verdict_icon_new(gaudit_verdict verdict)
 {
-    const char *icon, *css, *label;
+    const char *icon, *label;
 
+    /* Each icon carries its own colors, a translucent fill by the theme's
+     * role and the outline and mark in the foreground, so no style class
+     * colors the whole of it. */
     switch (verdict) {
     case GAUDIT_VERDICT_OK:
-        icon = "emblem-ok-symbolic";      css = "success";   label = _("OK");
+        icon = "gaudit-row-ok-symbolic";       label = _("OK");
         break;
     case GAUDIT_VERDICT_WARNING:
-        icon = "dialog-warning-symbolic"; css = "warning";   label = _("Needs attention");
+        icon = "gaudit-row-warning-symbolic";  label = _("Needs attention");
         break;
     case GAUDIT_VERDICT_CRITICAL:
-        icon = "dialog-error-symbolic";   css = "error";     label = _("Serious");
+        icon = "gaudit-row-error-symbolic";    label = _("Serious");
         break;
     case GAUDIT_VERDICT_UNKNOWN:
     default:
-        icon = "dialog-question-symbolic"; css = "dim-label"; label = _("Unknown");
+        icon = "gaudit-row-question-symbolic"; label = _("Unknown");
         break;
     }
 
     GtkWidget *image = gtk_image_new_from_icon_name(icon);
-    gtk_widget_add_css_class(image, css);
+    gtk_image_set_pixel_size(GTK_IMAGE(image), GAUDIT_ROW_ICON_SIZE);
     gtk_widget_set_tooltip_text(image, label);
     gtk_accessible_update_property(GTK_ACCESSIBLE(image),
                                    GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);

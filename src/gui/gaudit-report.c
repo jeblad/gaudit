@@ -907,8 +907,8 @@ static GtkWidget *row_icon(const Sx *e, int *code)
     }
     *code = 100;
     /* gAudit's own name: the meaning matters, so no theme replaces it. */
-    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
-    gtk_widget_add_css_class(image, "accent");
+    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-row-info-symbolic");
+    gtk_image_set_pixel_size(GTK_IMAGE(image), GAUDIT_ROW_ICON_SIZE);
     gtk_widget_set_tooltip_text(image, _("Recommendation"));
     gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                    _("Recommendation"), -1);
@@ -962,7 +962,12 @@ void gaudit_report_row_wait(GtkWidget *widget, const char *text)
         b->icon = icon != NULL ? g_object_ref(icon) : NULL;
         b->code = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(row), "gaudit-verdict"));
         g_object_set_data_full(G_OBJECT(row), "gaudit-before", b, row_before_free);
-        GtkWidget *asks = gtk_image_new_from_icon_name("gaudit-questionmark-symbolic");
+#if ADW_CHECK_VERSION(1, 6, 0)
+        GtkWidget *asks = adw_spinner_new();
+#else
+        GtkWidget *asks = gtk_spinner_new();
+        gtk_spinner_start(GTK_SPINNER(asks));
+#endif
         gtk_widget_set_tooltip_text(asks, _("Waiting for administrator rights"));
         gtk_accessible_update_property(GTK_ACCESSIBLE(asks), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                        _("Waiting for administrator rights"), -1);

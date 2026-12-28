@@ -6,7 +6,6 @@
 
 #include "apt-ops.h"
 #include "firewall.h"
-#include "gaudit-category.h"
 #include "gaudit-report-run.h"
 #include "gaudit-session.h"
 #include "gaudit-task.h"
@@ -399,13 +398,6 @@ AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines
     }
     if (strcmp(fix_id, "places") == 0)
         return gaudit_places_page_new(lines, item, recollect);
-    if (strcmp(fix_id, "choose") == 0) {
-        gaudit_fw_end e;
-        const GauditCategory *firewalls = gaudit_category_for_probe("status.firewall");
-        return gaudit_fw_parse_end(line, &e) == 0 && firewalls != NULL
-                   ? gaudit_category_page_new(firewalls, gaudit_pkg_backend_default())
-                   : NULL;
-    }
     gaudit_fw_program p;
     if (gaudit_fw_parse_program(line, &p) != 0 || !p.installed)
         return NULL;
@@ -705,7 +697,7 @@ static gboolean fw_choice(FwSetup *a, int k, const Found *f, gboolean debian, gb
     return TRUE;
 }
 
-const char *const gaudit_firewall_setup_fixes[] = { "choose", "enable", "gui", NULL };
+const char *const gaudit_firewall_setup_fixes[] = { "enable", "gui", NULL };
 
 GtkWidget *gaudit_firewall_setup(GPtrArray *lines)
 {

@@ -14,8 +14,8 @@ G_BEGIN_DECLS
  * collection's own end. */
 gboolean gaudit_firewall_line(const char *line, gboolean *last);
 
-/* The fix the report names: "enable" or "ipv6" for the program at item,
- * "choose" (item: the end line) for choosing a firewall. */
+/* The fix the report names: "enable" or "ipv6" for the program at item.
+ * Choosing a firewall is the Set Up section's. */
 AdwNavigationPage *gaudit_firewall_fix_page(const char *fix_id, GPtrArray *lines, guint item);
 
 /* The rows at the end of the report's Places group, to change the list there. */

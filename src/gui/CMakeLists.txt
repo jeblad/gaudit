@@ -103,7 +103,6 @@ add_executable(gaudit
   gaudit-run-page.c
   gaudit-report.c
   gaudit-report-run.c
-  gaudit-category.c
   gaudit-crossfade.c
   gaudit-self.c
   gaudit-sourceless-page.c

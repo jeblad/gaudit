@@ -94,6 +94,10 @@ GtkWidget *gaudit_action_button_new(const char *label, gboolean opens_page, gboo
  * Set once per list. */
 void gaudit_list_escape_unselects(GtkWidget *list);
 
+/* The size of the icon that starts a row, its verdict: larger than a
+ * plain icon, so the verdict is seen at a glance. */
+#define GAUDIT_ROW_ICON_SIZE 20
+
 /* A verdict as an icon with its own shape (check mark, warning, error,
  * question mark), a tooltip and an accessible label, so it never depends
  * on color alone. */

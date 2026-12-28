@@ -245,7 +245,7 @@
                '()
                (append
                 (list (row 'warning (msg (G_ "No antivirus program found"))
-                           (msg (G_ "ClamAV is not installed")) (fix 'choose n)))
+                           (msg (G_ "ClamAV is not installed"))))
                 ;; Its own scan left after ClamAV went: it fails
                 ;; each time it starts.
                 (if (= (field c 'own) 1)

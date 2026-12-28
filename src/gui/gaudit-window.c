@@ -10,7 +10,6 @@
 #include "gaudit-help.h"
 #include "gaudit-self.h"
 #include "gaudit-crossfade.h"
-#include "gaudit-category.h"
 #include "gaudit-session.h"
 #include "gaudit-task.h"
 #include "gaudit-task-page.h"
@@ -388,8 +387,8 @@ static GtkWidget *home_row_icon(const GauditHomeRow *h)
 {
     if (!h->advice)
         return verdict_icon(h->verdict);
-    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
-    gtk_widget_add_css_class(image, "accent");
+    GtkWidget *image = gtk_image_new_from_icon_name("gaudit-row-info-symbolic");
+    gtk_image_set_pixel_size(GTK_IMAGE(image), GAUDIT_ROW_ICON_SIZE);
     gtk_widget_set_tooltip_text(image, _("Recommendation"));
     gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Recommendation"), -1);
     return image;
@@ -596,9 +595,9 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
         }
     }
     if (self->results[i].running && self->results[i].behind != NULL) {
-        /* Its turn in the helper's queue has not come: no spinner yet.
-         * */
-        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-exclamationmark-symbolic"));
+        /* Its turn in the helper's queue has not come: the spinner, and the
+         * text says what it waits for. */
+        gtk_box_append(GTK_BOX(prefix), row_spinner());
         /* Translators: a check on Home waiting for another that needs
          * administrator rights too, e.g. "Waiting for Updates to finish:
          * checks with administrator rights run one at a time". */
@@ -607,8 +606,9 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
         return;
     }
     if (self->results[i].running && self->results[i].waiting) {
-        /* Something must be done: switch to administrator. */
-        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-questionmark-symbolic"));
+        /* It waits for administrator rights: the spinner, and the text
+         * says what is needed. */
+        gtk_box_append(GTK_BOX(prefix), row_spinner());
         adw_action_row_set_subtitle(row, _("Switch to administrator to run this check"));
         return;
     }
@@ -659,7 +659,7 @@ static void fill_check_row_inner(GauditWindow *self, gsize i)
      * where the account cannot become administrator: nothing to be done
      * here. */
     gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
-        waits_for_admin ? "gaudit-questionmark-symbolic" : task->icon));
+        waits_for_admin ? "gaudit-row-question-waiting-symbolic" : task->icon));
     adw_action_row_set_subtitle(row, missing == NULL ? _("Not available on this system")
                                    : missing->len > 0 ? _("Software is missing")
                                    : self->results[i].note != NULL ? self->results[i].note
@@ -692,13 +692,13 @@ static void fill_self_row(GauditWindow *self)
     gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row),
                                      self->self_result != NULL && !self->self_running);
     if (self->self_running && self->self_behind != NULL) {
-        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-exclamationmark-symbolic"));
+        gtk_box_append(GTK_BOX(prefix), row_spinner());
         g_autofree char *text = g_strdup_printf(_("Waiting for %s to finish: checks with administrator rights run one at a time"), self->self_behind);
         adw_action_row_set_subtitle(row, text);
         return;
     }
     if (self->self_running && self->self_waiting) {
-        gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name("gaudit-questionmark-symbolic"));
+        gtk_box_append(GTK_BOX(prefix), row_spinner());
         adw_action_row_set_subtitle(row, _("Switch to administrator to run this check"));
         return;
     }
@@ -718,7 +718,7 @@ static void fill_self_row(GauditWindow *self)
     gboolean can = gaudit_session_can_elevate();
     gboolean waits = !gaudit_session_elevated() && can;
     gtk_box_append(GTK_BOX(prefix), gtk_image_new_from_icon_name(
-        waits ? "gaudit-questionmark-symbolic" : "gaudit-status-unknown-symbolic"));
+        waits ? "gaudit-row-question-waiting-symbolic" : "gaudit-status-unknown-symbolic"));
     adw_action_row_set_subtitle(row, self->self_note != NULL ? self->self_note
                                    : waits ? _("Switch to administrator to run this check")
                                    : !can ? admin_needed_text()
@@ -892,8 +892,8 @@ static AdwNavigationPage *build_home(GauditWindow *self)
             if (env == GAUDIT_VERDICT_OK) {
                 /* Nothing on the account can have put code there: a
                  * recommendation to know about, not a finding. */
-                GtkWidget *image = gtk_image_new_from_icon_name("gaudit-information-symbolic");
-                gtk_widget_add_css_class(image, "accent");
+                GtkWidget *image = gtk_image_new_from_icon_name("gaudit-row-info-symbolic");
+                gtk_image_set_pixel_size(GTK_IMAGE(image), GAUDIT_ROW_ICON_SIZE);
                 gtk_widget_set_tooltip_text(image, _("Recommendation"));
                 gtk_accessible_update_property(GTK_ACCESSIBLE(image), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                                _("Recommendation"), -1);

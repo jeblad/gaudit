@@ -84,7 +84,24 @@ static void set_child(AdwStatusPage *status, GtkWidget *child, gboolean busy)
     GtkWidget *title = gaudit_section_title_new(_("Report"));
     gtk_widget_set_margin_top(title, 12);
     gtk_box_append(GTK_BOX(box), title);
-    if (child == NULL && busy) {
+    if (child == NULL && busy && g_object_get_data(G_OBJECT(status), "gaudit-waiting") != NULL) {
+        /* It waits for administrator rights: the spinner, and the text
+         * says what is needed. */
+        GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+        gtk_widget_set_halign(row, GTK_ALIGN_CENTER);
+#if ADW_CHECK_VERSION(1, 6, 0)
+        GtkWidget *icon = adw_spinner_new();
+#else
+        GtkWidget *icon = gtk_spinner_new();
+        gtk_spinner_start(GTK_SPINNER(icon));
+#endif
+        gtk_widget_set_size_request(icon, 32, 32);
+        gtk_box_append(GTK_BOX(row), icon);
+        GtkWidget *label = gtk_label_new(_("Switch to administrator to run this check"));
+        gtk_widget_add_css_class(label, "dim-label");
+        gtk_box_append(GTK_BOX(row), label);
+        child = row;
+    } else if (child == NULL && busy) {
         GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
         gtk_widget_set_halign(row, GTK_ALIGN_CENTER);
 #if ADW_CHECK_VERSION(1, 6, 0)
@@ -152,6 +169,7 @@ static void show(RunJob *job, const char *icon, const char *title, const char *d
 {
     if (job->status == NULL)
         return;
+    g_object_set_data(G_OBJECT(job->status), "gaudit-waiting", NULL);
     set_child(job->status, NULL, FALSE);  /* done: no spinner */
     adw_status_page_set_paintable(job->status, NULL);
     adw_status_page_set_icon_name(job->status, icon);
@@ -186,6 +204,9 @@ static void on_waiting(const char *command, gboolean waiting, gboolean first, gp
     RunJob *job = user_data;
     if (job->status == NULL || gaudit_session_running_for(job->command) != command)
         return;
+    g_object_set_data(G_OBJECT(job->status), "gaudit-waiting", waiting ? GINT_TO_POINTER(1) : NULL);
+    if (job->ask == NULL)
+        set_child(job->status, NULL, TRUE);  /* the question mark, or the spinner again */
     if (!waiting) {
         /* Going on: the password dialog comes now (on_progress follows). */
         adw_status_page_set_title(job->status, _("Waiting for the password"));

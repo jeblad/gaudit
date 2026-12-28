@@ -86,7 +86,8 @@ static AdwActionRow *row_not_applicable(const char *title, const char *subtitle)
 
 GtkWidget *gaudit_self_not_applicable_icon_new(void)
 {
-    GtkWidget *icon = gtk_image_new_from_icon_name("gaudit-information-symbolic");
+    GtkWidget *icon = gtk_image_new_from_icon_name("gaudit-row-info-symbolic");
+    gtk_image_set_pixel_size(GTK_IMAGE(icon), GAUDIT_ROW_ICON_SIZE);
     gtk_widget_set_tooltip_text(icon, _("Does not apply"));
     gtk_accessible_update_property(GTK_ACCESSIBLE(icon), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                    _("Does not apply"), -1);

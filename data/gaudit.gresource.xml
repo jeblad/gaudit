@@ -60,10 +60,6 @@
          Blad. -->
     <file preprocess="xml-stripblanks" alias="gaudit-publicshare-symbolic.svg">icons/scalable/actions/gaudit-publicshare-symbolic.svg</file>
     <!-- Exported with the Icon Library app; source and license to be confirmed. -->
-    <file preprocess="xml-stripblanks" alias="emblem-ok-symbolic.svg">icons/scalable/actions/emblem-ok-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="dialog-error-symbolic.svg">icons/scalable/actions/dialog-error-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="dialog-question-symbolic.svg">icons/scalable/actions/dialog-question-symbolic.svg</file>
-    <file preprocess="xml-stripblanks" alias="dialog-warning-symbolic.svg">icons/scalable/actions/dialog-warning-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="edit-copy-symbolic.svg">icons/scalable/actions/edit-copy-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="gaudit-home-symbolic.svg">icons/scalable/actions/gaudit-home-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="go-next-symbolic.svg">icons/scalable/actions/go-next-symbolic.svg</file>
@@ -140,10 +136,17 @@
          view-refresh-symbolic (LGPL-3.0, as above), renamed. Not mirrored
          for right-to-left: clockwise is a clock's way, not reading's. -->
     <file preprocess="xml-stripblanks" alias="gaudit-reload-symbolic.svg">icons/scalable/actions/gaudit-reload-symbolic.svg</file>
-    <!-- A recommendation in a report (advice): adwaita-icon-theme's
-         dialog-information-symbolic (LGPL-3.0, as above), renamed so no
-         theme can replace it. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-information-symbolic.svg">icons/scalable/actions/gaudit-information-symbolic.svg</file>
+    <!-- A row's verdict, drawn for gAudit by John Erling Blad: an outline
+         with rounded corners and its mark, in the foreground, under
+         gAudit's own names so no theme replaces them: the meaning matters,
+         as for the shields, and the shape carries it. A square for OK and
+         for a recommendation, a triangle for a warning, a circle for what
+         is serious, a diamond for what is not known. -->
+    <file preprocess="xml-stripblanks" alias="gaudit-row-warning-symbolic.svg">icons/scalable/actions/gaudit-row-warning-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-row-error-symbolic.svg">icons/scalable/actions/gaudit-row-error-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-row-question-symbolic.svg">icons/scalable/actions/gaudit-row-question-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-row-ok-symbolic.svg">icons/scalable/actions/gaudit-row-ok-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-row-info-symbolic.svg">icons/scalable/actions/gaudit-row-info-symbolic.svg</file>
     <!-- The Private Files plugin's sidebar icon: adwaita-icon-theme's
          dialog-password-symbolic (LGPL-3.0, as above), renamed. -->
     <file preprocess="xml-stripblanks" alias="gaudit-private-files-symbolic.svg">icons/scalable/actions/gaudit-private-files-symbolic.svg</file>
@@ -155,12 +158,6 @@
     <!-- A Home row that cannot run until the user switches to administrator:
          something must be done. The GNOME icon library's
          questionmark-symbolic, Jakub Steiner, CC0, under its own name. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-questionmark-symbolic.svg">icons/scalable/actions/gaudit-questionmark-symbolic.svg</file>
-    <!-- A Home row waiting its turn behind another check that needs
-         administrator rights: the question mark's outline with an
-         exclamation mark, drawn after the GNOME icon library's
-         questionmark-symbolic, Jakub Steiner, CC0; changed by John Erling
-         Blad. -->
-    <file preprocess="xml-stripblanks" alias="gaudit-exclamationmark-symbolic.svg">icons/scalable/actions/gaudit-exclamationmark-symbolic.svg</file>
+    <file preprocess="xml-stripblanks" alias="gaudit-row-question-waiting-symbolic.svg">icons/scalable/actions/gaudit-row-question-waiting-symbolic.svg</file>
   </gresource>
 </gresources>

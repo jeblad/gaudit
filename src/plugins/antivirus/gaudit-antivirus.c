@@ -8,7 +8,6 @@
 #include "apt-ops.h"
 #include "av-scan.h"
 #include "av-disks.h"
-#include "gaudit-category.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-session.h"
 #include "gaudit-task-page.h"
@@ -574,10 +573,6 @@ AdwNavigationPage *gaudit_antivirus_fix_page(const char *fix_id, GPtrArray *line
     gaudit_av_clamav c;
     if (gaudit_av_parse_clamav(g_ptr_array_index(lines, item), &c) != 0)
         return NULL;
-    if (strcmp(fix_id, "choose") == 0) {
-        const GauditCategory *av = gaudit_category_for_probe("status.antivirus");
-        return av != NULL ? gaudit_category_page_new(av, gaudit_pkg_backend_default()) : NULL;
-    }
     if (strcmp(fix_id, "freshclam") == 0 && c.installed)
         return freshclam_page(&c);
     if (strcmp(fix_id, "gui") == 0 && c.installed)
@@ -640,7 +635,7 @@ static gboolean av_working(const gaudit_av_clamav *c)
     return c->installed && strcmp(c->updater, "none") != 0 && (c->own == 1 || c->scans > 0);
 }
 
-const char *const gaudit_antivirus_setup_fixes[] = { "choose", "freshclam", "gui", "scan", "own", NULL };
+const char *const gaudit_antivirus_setup_fixes[] = { "freshclam", "gui", "scan", "own", NULL };
 
 GtkWidget *gaudit_antivirus_setup(GPtrArray *lines)
 {

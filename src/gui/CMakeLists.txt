@@ -104,6 +104,7 @@ add_executable(gaudit
   gaudit-report.c
   gaudit-report-run.c
   gaudit-crossfade.c
+  gaudit-shield-color.c
   gaudit-self.c
   gaudit-sourceless-page.c
   gaudit-session.c

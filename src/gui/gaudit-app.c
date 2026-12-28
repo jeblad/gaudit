@@ -6,6 +6,7 @@
 #include <signal.h>
 #include <string.h>
 
+#include "gaudit-shield-color.h"
 #include "gaudit-app.h"
 #include "gaudit-orchestrator.h"
 #include "gaudit-report-run.h"
@@ -677,6 +678,7 @@ static void gaudit_app_startup(GApplication *app)
                                                GTK_STYLE_PROVIDER(css),
                                                GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     g_object_unref(css);
+    gaudit_shield_color_init();
 }
 
 /* Private Files' search on a schedule told the user something changed, and
